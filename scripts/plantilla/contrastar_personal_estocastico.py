@@ -79,8 +79,6 @@ def construir_perfiles(
     polivalente = contraste_det["escenarios"]["sensibilidad_polivalencia_por_familia"]
     if sum(parque.values()) != 116:
         raise ValueError("H-RES-01 debe sumar 116 puestos")
-    if sum(dedicado["dotacion"].values()) != 86:
-        raise ValueError("dedicado_86 debe sumar 86 puestos")
     puestos_polivalente = sum(polivalente["dotacion"].values())
     grupos_dedicado = None
     grupos_polivalente = dict(polivalente["grupo_por_recurso"])
@@ -108,8 +106,8 @@ def construir_perfiles(
             regla_fases="H-RES-01: reserva de ciclo completo y preparacion",
         ),
         PerfilPersonal(
-            nombre="dedicado_86",
-            puestos=86,
+            nombre="dedicado",
+            puestos=sum(dedicado["dotacion"].values()),
             dotacion=dict(dedicado["dotacion"]),
             fases=fases_catalogo,
             grupo_por_recurso=grupos_dedicado,
@@ -241,10 +239,10 @@ def calcular_largo(
                 "espera_personal_s": 0.0,
                 "replicas_comprobadas": 1,
             }
-            eventos = res_por_perfil["dedicado_86"][0]["telemetria"]["eventos_procesados"]
+            eventos = res_por_perfil["dedicado"][0]["telemetria"]["eventos_procesados"]
             if eventos <= LIMITE_EVENTOS_DEFECTO:
                 raise RuntimeError(
-                    "Se esperaba que dedicado_86 superase 2.000.000 de eventos en 18.000 entradas"
+                    "Se esperaba que dedicado superase 2.000.000 de eventos en 18.000 entradas"
                 )
         elif esc_id == "A996_base":
             (hres,) = correr(por_nombre["H-RES-01"], 1)
@@ -305,7 +303,7 @@ def calcular_largo(
         "alcance": (
             "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
             "334,54 h de llegadas sobre reloj continuo de apertura) con "
-            "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado_86 y polivalente), "
+            "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado y polivalente), "
             "3 mantenedores y LeyFallo operativa (R0_nominal, A996_base y A980_ZF). "
             "Sin relevos ni desplazamientos en polivalencia."
         ),
@@ -337,7 +335,7 @@ def calcular_largo(
                 f"El tope por defecto de {LIMITE_EVENTOS_DEFECTO:,} eventos basta para la "
                 "campaña larga sin personal (<= 458.772 eventos/réplica), pero al activar fases "
                 "de atención de personal en 18.000 entradas se superan los 2.000.000 de eventos "
-                f"(dedicado_86 alcanza {coste_activacion['R0_nominal']['dedicado_86']['eventos_procesados_max']:,} "
+                f"(dedicado alcanza {coste_activacion['R0_nominal']['dedicado']['eventos_procesados_max']:,} "
                 f"en R0), por lo que se amplía MAX_EVENTOS a {MAX_EVENTOS:,} mediante parámetro explícito."
             ),
             "por_escenario": coste_activacion,
@@ -660,7 +658,7 @@ def calcular() -> dict:
                 "Las réplicas comparten semilla por índice sobre el flujo global "
                 "rng_ciclos del motor (sin sincronización por operación o familia). "
                 "En H-RES-01 el orden de eventos coincide exactamente con ilimitado; "
-                "en dedicado_86 y el perfil polivalente la primera demora de personal "
+                "en dedicado y el perfil polivalente la primera demora de personal "
                 "desincroniza las extracciones posteriores incluso en familias sin "
                 "contención de personal, por lo que delta_*_vs_ilimitado debe leerse "
                 "junto con espera_personal_* y reservar la afirmación de efecto a los "

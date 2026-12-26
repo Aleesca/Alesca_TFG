@@ -1291,8 +1291,8 @@ def calcular() -> dict:
     desplazamientos = _matriz_desplazamientos_s(centroides, caso["parque"])
 
     # Grupos dedicados (1 grupo por recurso) vs polivalentes por familia
-    dot_ded_86 = dict(contraste_pers["perfiles"]["dedicado_86"]["dotacion"])
-    grupo_ded = {r: r for r in dot_ded_86}
+    dot_ded = dict(contraste_pers["perfiles"]["dedicado"]["dotacion"])
+    grupo_ded = {r: r for r in dot_ded}
 
     perfiles_pers = contraste_pers["perfiles"]
     clave_pol = clave_polivalente(perfiles_pers)
@@ -1304,9 +1304,11 @@ def calcular() -> dict:
                 grupo_pol[paso.recurso] = fam
 
     # Compensación de pausas escalonadas y desplazamientos
-    dot_ded_91 = dict(dot_ded_86)
+    dot_ded_relevo = dict(dot_ded)
     for rec in ("recepcion", "centro_culata", "metrologia_culata", "centro_tapa", "rectificadora_cbn_OP90"):
-        dot_ded_91[rec] += 1
+        dot_ded_relevo[rec] += 1
+
+    n_ded_relevo = sum(dot_ded_relevo.values())
 
     dot_pol_relevo = {
         "recepcion_comun": dot_pol["recepcion_comun"] + 1,
@@ -1315,11 +1317,11 @@ def calcular() -> dict:
         "CIG": dot_pol["CIG"] + 1,
     }
 
-    sim_ded_86 = _simular_turno_directo(
-        caso, fases, dot_ded_86, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
+    sim_ded = _simular_turno_directo(
+        caso, fases, dot_ded, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
-    sim_ded_91 = _simular_turno_directo(
-        caso, fases, dot_ded_91, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
+    sim_ded_relevo = _simular_turno_directo(
+        caso, fases, dot_ded_relevo, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
     sim_pol_continuo = _simular_turno_directo(
         caso, fases, dot_pol, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
@@ -1428,12 +1430,12 @@ def calcular() -> dict:
             ),
         },
         "sensibilidad_dedicado": {
-            "id": "dedicado_91_con_relevo_pausas",
-            "directos_por_turno": 91,
+            "id": "dedicado_con_relevo_pausas",
+            "directos_por_turno": n_ded_relevo,
             "indirectos_por_turno": indirectos_base,
-            "total_taller_por_turno": 91 + indirectos_base,
-            "encaja_en_sup08_108": (91 + indirectos_base) <= 108,
-            "exceso_frente_a_108": max(0, (91 + indirectos_base) - 108),
+            "total_taller_por_turno": n_ded_relevo + indirectos_base,
+            "encaja_en_sup08_108": (n_ded_relevo + indirectos_base) <= 108,
+            "exceso_frente_a_108": max(0, (n_ded_relevo + indirectos_base) - 108),
         },
         "desglose_indirectos_base": {
             "intralogistica_total": intralogistica["total_conductores_turno_base"],
@@ -1470,8 +1472,8 @@ def calcular() -> dict:
         },
         "desplazamientos": desplazamientos,
         "simulaciones_directos": {
-            "dedicado_86_turno_real": sim_ded_86,
-            "dedicado_91_con_relevo_pausas": sim_ded_91,
+            "dedicado_turno_real": sim_ded,
+            "dedicado_con_relevo_pausas": sim_ded_relevo,
             f"{clave_pol}_turno_real": sim_pol_continuo,
             id_pol_relevo: sim_pol_relevo,
         },
