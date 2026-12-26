@@ -16,3 +16,4 @@ variantes de proceso comparten el original del fabricante. Las piezas y los
 | [WIDMA Flex OH-900](widma-oh900/README.md) | Taladrado de galerías de aceite del cigüeñal (3); referencia geométrica, no la máquina elegida | [Conjunto en Fusion](widma-oh900/fusion/widma-oh900.f3d) · [STEP](widma-oh900/fusion/widma-oh900.step) |
 | [JUNKER JUCRANK 3S](junker-jucrank-3s/README.md) | Rectificado de apoyos y muñequillas de cigüeñales (4) | [Conjunto en Fusion](junker-jucrank-3s/fusion/junker-jucrank-3s.f3d) · [STEP](junker-jucrank-3s/fusion/junker-jucrank-3s.step) |
 | [NOYEN Compact 800](noyen-compact-800/README.md) | Lavado de tapas de culata (1) | [Conjunto en Fusion](noyen-compact-800/fusion/noyen-compact-800.f3d) · [STEP](noyen-compact-800/fusion/noyen-compact-800.step) |
+| [CEMB ZBK200-TA](cemb-zbk200-ta/README.md) | Equilibrado de cigüeñales (2) | [Conjunto en Fusion](cemb-zbk200-ta/fusion/cemb-zbk200-ta.f3d) · [STEP](cemb-zbk200-ta/fusion/cemb-zbk200-ta.step) |
