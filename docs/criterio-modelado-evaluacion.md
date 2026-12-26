@@ -513,6 +513,12 @@ la disponibilidad con el de la duración de parada:
   (`averias-por-tipo.json#/escenarios/A980_ZF`), para aislar el castigo adicional de alargar las
   reparaciones a igual disponibilidad.
 
+**Ruta con la que se calculó cada ensayo.** Las campañas guardan en `huella_planta` la planta que
+simularon. `averias-por-tipo.json` incluye el relevo de bridas de `CUL-01.3`
+([rutas](rutas-fabricacion.md)). Los registros con otra huella, entre ellos
+`fiabilidad-plazo-cobertura-continua.json`, `fiabilidad-plazo-cov3.json` y `respuesta-averias.json`, son
+de la ruta anterior, sin ese tiempo.
+
 **Ley común de las máquinas.** Todas las máquinas de proceso (más `OP-140`, sin mayores) siguen la
 misma ley; `CUL-04` no se avería por ser doce puestos iguales sin dato de campo de su equipo de
 medida:

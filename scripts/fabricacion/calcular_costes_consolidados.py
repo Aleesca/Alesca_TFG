@@ -592,7 +592,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
 
     def evaluar_capa(blk_42a: dict, blk_42b: dict, disponib: float) -> dict:
         puestos_out = []
-        por_familia = {f: {"unidades_activas": 0, "unidades_vdi": 0, "unidades_reserva_n_menos_1": 0,
+        por_familia = {f: {"unidades_activas": 0, "unidades_requeridas": 0, "unidades_reserva_n_menos_1": 0,
                            "amortizacion_total_eur_ano": 0.0, **{k: 0.0 for k in claves_causas}}
                        for f in FAMILIAS}
         for pid, fam, origen, n_act, n_vdi, t_s, fn_cost in estaciones_spec:
@@ -633,7 +633,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
                 raise ValueError(f"Subactividad inconsistente en {pid}")
             puestos_out.append({
                 "puesto": pid, "familia": fam, "bloque": origen,
-                "unidades_activas": n_act, "unidades_vdi": n_vdi, "unidades_reserva_n_menos_1": n_res,
+                "unidades_activas": n_act, "unidades_requeridas": n_vdi, "unidades_reserva_n_menos_1": n_res,
                 "tiempo_ocupacion_s_entrada": t_s,
                 "amortizacion_total_eur_ano": coste,
                 **desglose,
@@ -642,7 +642,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
             })
             pf = por_familia[fam]
             pf["unidades_activas"] += n_act
-            pf["unidades_vdi"] += n_vdi
+            pf["unidades_requeridas"] += n_vdi
             pf["unidades_reserva_n_menos_1"] += n_res
             pf["amortizacion_total_eur_ano"] = _r2(pf["amortizacion_total_eur_ano"] + coste)
             for k in claves_causas:
@@ -652,7 +652,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
             pf["subactividad_pct"] = round(pf["subactividad_total_eur_ano"] / pf["amortizacion_total_eur_ano"] * 100, 2)
         total = {
             "unidades_activas": sum(pf["unidades_activas"] for pf in por_familia.values()),
-            "unidades_vdi": sum(pf["unidades_vdi"] for pf in por_familia.values()),
+            "unidades_requeridas": sum(pf["unidades_requeridas"] for pf in por_familia.values()),
             "unidades_reserva_n_menos_1": sum(pf["unidades_reserva_n_menos_1"] for pf in por_familia.values()),
             "amortizacion_total_eur_ano": _r2(sum(pf["amortizacion_total_eur_ano"] for pf in por_familia.values())),
             **{k: _r2(sum(pf[k] for pf in por_familia.values())) for k in claves_causas},

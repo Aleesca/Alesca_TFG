@@ -98,8 +98,11 @@ def test_la_disponibilidad_solo_desplaza_coste_entre_averias_reserva_y_holgura(m
         delta_c4 = round(zf["total_planta"]["c4_holgura_ciclo_y_redondeo_eur_ano"] - vdi["total_planta"]["c4_holgura_ciclo_y_redondeo_eur_ano"], 2)
         delta_c3 = round(zf["total_planta"]["c3_reserva_fisica_n_menos_1_eur_ano"] - vdi["total_planta"]["c3_reserva_fisica_n_menos_1_eur_ano"], 2)
         assert round(delta_c2 + delta_c3 + delta_c4, 2) == 0.0
-        # Una máquina de reserva solo pasa a hacer falta, nunca al revés.
-        assert delta_c3 <= 0.0
+        # Solo en CUL-01 pasa una máquina de reserva a hacer falta.
+        reservas = [
+            {p["puesto"]: p["unidades_reserva_n_menos_1"] for p in caso["por_puesto"]} for caso in (vdi, zf)
+        ]
+        assert reservas[1] == {**reservas[0], "CUL-01": reservas[0]["CUL-01"] - 1}
 
 
 def test_incertidumbres_y_subactividad_laboral_coherentes(entradas, modelo):

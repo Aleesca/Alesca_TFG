@@ -174,7 +174,7 @@ las referencias de proceso no son automáticamente datums de aceptación.
 
 | Pieza | Localización y sujeción de estudio | Condición de uso |
 | --- | --- | --- |
-| Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; ningún apriete ocupa la cara que se planea; verificar la referencia tras cada cambio de bridas |
+| Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; en los dos planeados ningún apriete ocupa la cara; verificar la referencia tras cada cambio de bridas |
 | Tapa | A/B/C en disposición 3-2-1 sobre caras de entrada; tres aprietes de 2.500 N para los siete taladros. Para planear se sustituyen por uno de 7.500 N, desplazado después para terminar su huella | Mantener A/B/C en el traslado. Sin empuje hacia A existe separación del modelo. Los apoyos no ocupan junta ni taladros; los aprietes sí ocupan junta y no pueden atravesarse con la fresa |
 
 En los dos planeados de la culata, las tres bridas no pueden quedar enfrentadas a
@@ -191,6 +191,19 @@ comprueba también el momento del relevo, con ambos juegos cerrados, y la raíz 
 cada saliente como voladizo rectangular nominal, sin concentración de tensión,
 frente al `Rp0,2` objetivo de compra. Los demás montajes conservan las bridas
 ideales sobre los apoyos.
+
+El amarre de culata tiene tres puntos sin resolver:
+
+- **Desbaste de cierres.** El factor 2 se aplica a la carga hipotética del estudio, no
+  al par del desbaste. Con la fuerza tangencial media de ese par los seis contactos
+  siguen cargados, pero al duplicarla se despega el apoyo lateral.
+- **Laterales.** Los empujadores laterales quedan en el barrido del plato Ø63. Sin
+  ellos el modelo no da reacción en los apoyos B, así que el equilibrio calculado de
+  los dos laterales no acredita ese montaje.
+- **Travesaños.** Con la sección y los apoyos de la
+  [hipótesis de espacio](rutas-fabricacion.md#culata), como vigas biapoyadas no
+  resisten la fuerza prevista de las bridas. Hay que darles más canto o apoyos
+  intermedios.
 
 Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
 contenida en su cara y su zapata exterior de 20 mm

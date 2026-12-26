@@ -59,7 +59,8 @@ Límites de los amarres:
 - **Laterales y distribución.** El divisor con puente sigue
   [fuera de la inversión base](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
   El segundo lateral exige retirar los topes del lado trabajado, que no se
-  muestran en esa posición.
+  muestran en esa posición. La sujeción lateral y la sección de los travesaños
+  [están sin resolver](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
 - **Guías y cajas.** La ruta pide reorientar la pieza a 8° sin fijar el medio. La
   mesa basculante es una propuesta.
 - **Tapa.** La fresa pasa sobre el tope longitudinal y su empujador con poca
