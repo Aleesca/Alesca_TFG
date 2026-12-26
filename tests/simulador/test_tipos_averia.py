@@ -1,5 +1,7 @@
 """Averías por tipo: técnico libre durante la espera, oficio de cada tipo y averías de vehículos."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from ayudas_motor import fines, paso, simular_turnos
@@ -89,6 +91,23 @@ def test_el_montaje_con_respaldo_en_marcha_deja_paso_a_una_maquina_parada():
     assert fines(res, "CIG") == [1000 + 170 - 100]
     assert res.pendiente["cola de mantenimiento"] == 0
     assert res.makespan_s == 1070
+
+
+def test_la_pieza_de_una_averia_mayor_repite_el_paso_en_otra_maquina():
+    mayor = replace(MAYOR, media_reparacion_s=5000.0, apartado_s=7)
+    res = motor.simular(
+        {"CUL": (paso("a", 1000),)},
+        {"a": 2},
+        [motor.Llegadas("CUL", 3, 0)],
+        politica=motor.Politica(leyes_por_recurso={"a": _ley(mayor)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(10, 1), ("a", 1): Sorteos()},
+        comprobar=True,
+    )
+    # La primera pieza sale a los 30 s y va detrás de la que ya esperaba, sin aguardar a que la
+    # máquina vuelva en t=5010.
+    assert fines(res) == [3000, 1000, 2000]
+    assert res.averia_pieza_s["CUL", 0] == 20
+    assert res.reparacion_por_recurso_s["a"] == 5000
 
 
 def test_cada_tipo_conserva_su_frecuencia_su_duracion_y_su_oficio():

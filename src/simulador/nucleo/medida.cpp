@@ -24,8 +24,8 @@ void Motor::comprobar_conservacion() {
     for (size_t f = 0; f < familias.size(); ++f) comprobar_piezas(static_cast<int>(f));
     comprobar_personal();
     for (const Nodo& n : nodos)
-        exigir(n.capacidad < 0 ||
-                   (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
+        exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado &&
+                                   n.reservado <= n.capacidad + n.cuna_cambio),
                "Ocupación incoherente en un nodo");
 }
 

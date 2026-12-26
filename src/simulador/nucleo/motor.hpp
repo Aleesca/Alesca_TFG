@@ -279,11 +279,13 @@ struct Amarre {
 
 // Clase de avería de una ley. Sin ``trabajo_inicial`` el técnico está toda la reparación. Con él
 // solo está al principio y al final; ``rearranque`` es lo que tarda en volver a producir después.
+// Con ``apartado``, la pieza sale de la máquina parada, espera ese tiempo y repite el paso.
 struct TipoAveria {
     double media = 0.0, centro = NADA, sigma = NADA;  // Exponencial si no hay sigma.
     double acumulada = 1.0;  // Probabilidad de que salga este tipo o uno anterior.
     double mecanica = NADA;  // Probabilidad de que sea mecánica; ausente, la de la planta.
     double trabajo_inicial = NADA, trabajo_final = 0.0, rearranque = 0.0;
+    double apartado = NADA;
     int averias = 0;
 };
 
@@ -323,6 +325,7 @@ struct Recurso : Acumulados {
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     int campana = -1;
+    int cuna_cambio = 0;  // Piezas que caben junto a la máquina para cambiar sin poder descargar.
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
@@ -366,6 +369,7 @@ struct Grupo {
 
 struct Nodo {
     int capacidad = -1;  // Sin límite si es negativa.
+    int cuna_cambio = 0;
     bool medido = false;
     int reservado = 0, entregado = 0, pico_reservado = 0, pico_entregado = 0;
     int ocupacion_medida = 0, pico_medido = -1;
@@ -570,7 +574,8 @@ private:
     void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
     Unidad* elegir_unidad(const Recurso& r);
-    void cambiar_amarre(const Recurso& r, Unidad& u);
+    bool cambiar_amarre(const Recurso& r, Unidad& u, bool sin_salida = false);
+    bool ceder_centro(const Nodo& salida, Unidad& u);
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);
     void programar_paso(Unidad& u, double fin);
@@ -580,6 +585,7 @@ private:
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);
     void apartar_lote(Unidad& u);
+    void quitar_lote(Unidad& u);
     void avisar_sitio(const Paso& p);
     void bloquear(Unidad& u);
     double imputar_bloqueo(Unidad& u);
@@ -659,6 +665,7 @@ private:
     void empezar_preventivo(const Preventivo& p);
     void reanudar(Unidad& u);
     void retirar_interrumpidas(Unidad& u);
+    void sacar_piezas(Unidad& u, double apartado);
     int elegir_tecnico(int especialidad) const;
     bool tomar_tecnico(int& tecnico, int especialidad);
     void despachar_mantenedores();

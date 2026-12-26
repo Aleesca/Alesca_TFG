@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 9;
+constexpr int VERSION_FORMATO = 10;
 
 class Lector {
     std::span<const double> datos;
@@ -122,6 +122,7 @@ void Motor::leer_plantilla(Lector& c) {
         r.grupo = c.indice(grupos.size(), con_personal ? 0 : -1);
         r.cola_max = c.entero(-1);
         r.campana = c.entero(-1);
+        r.cuna_cambio = c.entero();
         r.primera_unidad = static_cast<int>(unidades.size());
         for (int i = 0; i < r.unidades; ++i) {
             Unidad u{};
@@ -213,6 +214,7 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
         t.trabajo_inicial = c.real();
         t.trabajo_final = c.real();
         t.rearranque = c.real();
+        t.apartado = c.real();
         if (hay(t.sigma) &&
             (!std::isfinite(t.sigma) || !(t.sigma > 0.0) || !std::isfinite(t.centro)))
             throw std::invalid_argument("Parámetros de reparación lognormal inválidos");
@@ -351,6 +353,9 @@ void Motor::leer_cadenas(Lector& c) {
             if (q.indice != 0 || p.cola >= 0)
                 throw std::invalid_argument("Inicio de cadena inválido");
             p.cola = static_cast<int>(&q - colas.data());
+            if (q.paso > 0)
+                nodos[q.origen].cuna_cambio =
+                    recursos[paso_de(q.familia, q.paso - 1).recurso].cuna_cambio;
         } else if (q.familia != anterior->familia || q.paso != anterior->paso ||
                    q.indice != anterior->indice + 1 || q.origen != anterior->destino) {
             throw std::invalid_argument("Cadena discontinua");

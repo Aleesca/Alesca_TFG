@@ -329,17 +329,28 @@ Unidad* Motor::elegir_unidad(const Recurso& r) {
 }
 
 // Las primeras unidades tienen un paso fijo cada una. Las demás cambian cuando otro paso reúne
-// una campaña y ellas ya han hecho la suya o no tienen más trabajo.
-void Motor::cambiar_amarre(const Recurso& r, Unidad& u) {
+// una campaña y ellas ya han hecho la suya, no tienen más trabajo o no pueden descargar.
+bool Motor::cambiar_amarre(const Recurso& r, Unidad& u, bool sin_salida) {
     const int pasos = static_cast<int>(r.amarres.size());
-    if (u.indice < pasos || (u.en_campana < r.campana && r.amarres[u.montado].esperando)) return;
+    if (u.indice < pasos ||
+        (!sin_salida && u.en_campana < r.campana && r.amarres[u.montado].esperando))
+        return false;
     for (int i = 0; i < pasos; ++i)
         if (i != u.montado && r.amarres[i].esperando >= r.campana) {
             u.montado = i;
             u.en_campana = 0;
             u.cambio_amarre = true;
-            return;
+            return true;
         }
+    return false;
+}
+
+// Si se avería la unidad fija de un paso, la línea se llena hasta él y la compartida se quedaría
+// bloqueada con una pieza del otro. La deja en la cuna de cambio y pasa a cubrirlo.
+bool Motor::ceder_centro(const Nodo& salida, Unidad& u) {
+    const int n = static_cast<int>(u.piezas.size());
+    return salida.reservado + n <= salida.capacidad + salida.cuna_cambio && salida.cuna_cambio &&
+           cambiar_amarre(recursos[u.recurso], u, true);
 }
 
 // Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.
@@ -416,12 +427,17 @@ void Motor::quitar_trabajo(Unidad& u) {
     --paso_de(u.familia, u.paso).lotes;
 }
 
-// Deja la unidad libre cuando su lote ya está en cuarentena y no pasa al paso siguiente.
-void Motor::apartar_lote(Unidad& u) {
+// Saca de la unidad un lote que ya está en cuarentena y no pasa al paso siguiente.
+void Motor::quitar_lote(Unidad& u) {
     Paso& p = paso_de(u.familia, u.paso);
     p.salidas += static_cast<int>(u.piezas.size());
     avisar_sitio(p);
     quitar_trabajo(u);
+}
+
+// Deja además la unidad libre para otro lote.
+void Motor::apartar_lote(Unidad& u) {
+    quitar_lote(u);
     soltar_unidad(u);
     arrancar(u.recurso);
 }
@@ -462,7 +478,7 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
     revisar_vaciado();
     if (siguiente.cola >= 0) {
         const Cola& q = colas[siguiente.cola];
-        if (!salida_admite(q, n)) {
+        if (!salida_admite(q, n) && !ceder_centro(nodos[q.origen], u)) {
             bloquear(u);
             bloqueos_salida.push_back(u.id);
             return;

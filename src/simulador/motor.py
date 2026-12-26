@@ -125,7 +125,9 @@ class TipoAveria:
     la repare un mecánico; sin ella vale la de toda la planta. Sin ``trabajo_inicial_s`` el técnico
     está toda la reparación. Con él, hace primero ese trabajo, queda libre mientras llega el
     repuesto o se enfría la máquina y vuelve para ``trabajo_final_s``; ``rearranque_s`` es lo que
-    tarda después la máquina en producir, sin técnico. La duración sorteada abarca todo.
+    tarda después la máquina en producir, sin técnico. La duración sorteada abarca todo. Con
+    ``apartado_s``, la pieza no espera dentro de la máquina: sale cuando se va el técnico y, pasado
+    ese tiempo, repite el paso entero en cualquier unidad libre.
     """
 
     nombre: str
@@ -136,6 +138,7 @@ class TipoAveria:
     trabajo_inicial_s: float | None = None
     trabajo_final_s: float = 0.0
     rearranque_s: float = 0.0
+    apartado_s: float | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -226,6 +229,9 @@ class Opciones:
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
     campanas: Mapping[str, int] = field(default_factory=dict)
+    # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
+    # paso reúne una campaña, deja ahí su pieza y cambia, para que la línea no se cierre sobre ella.
+    cuna_cambio: Mapping[str, int] = field(default_factory=dict)
     horizonte_s: float | None = None
     limite_eventos: int = LIMITE_EVENTOS_DEFECTO
     comprobar: bool = False  # Concilia piezas, personal y plazas tras cada evento.
@@ -599,11 +605,17 @@ def _validar_ley(ley: LeyFallo) -> None:
             _finito_no_negativo(tipo.sigma_reparacion, "sigma de reparacion")
             _exigir(tipo.sigma_reparacion > 0, "sigma de reparacion")
         _exigir(tipo.mecanica is None or 0 <= tipo.mecanica <= 1, "reparto mecánico de un tipo")
-        for tiempo in (tipo.trabajo_inicial_s or 0.0, tipo.trabajo_final_s, tipo.rearranque_s):
+        for tiempo in (
+            tipo.trabajo_inicial_s or 0.0,
+            tipo.trabajo_final_s,
+            tipo.rearranque_s,
+            tipo.apartado_s or 0.0,
+        ):
             _finito_no_negativo(tiempo, "trabajo de un tipo de avería")
         _exigir(
-            tipo.trabajo_inicial_s is not None or not (tipo.trabajo_final_s or tipo.rearranque_s),
-            "montaje o rearranque sin trabajo inicial",
+            tipo.trabajo_inicial_s is not None
+            or not (tipo.trabajo_final_s or tipo.rearranque_s or tipo.apartado_s is not None),
+            "montaje, rearranque o pieza apartada sin trabajo inicial",
         )
     _exigir(all(t.peso > 0 for t in tipos), "peso de un tipo de avería")
     _exigir(math.isclose(sum(t.peso for t in tipos), 1.0), "los pesos de los tipos no suman 1")
@@ -919,6 +931,11 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         ),
         "un recurso con campañas necesita una unidad por paso",
     )
+    _exigir(
+        o.cuna_cambio.keys() <= o.campanas.keys()
+        and all(_entero_positivo(n) for n in o.cuna_cambio.values()),
+        "cuna de cambio en un recurso sin campañas",
+    )
     grupos = _validar_personal(rutas, parque, o)
     for base, nombres in (("cadenas", _DE_MANUTENCION), ("turno_s", _DE_TURNOS)):
         sobran = [n for n in nombres if getattr(o, base) is None and getattr(o, n)]
@@ -933,7 +950,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 9
+_VERSION_FORMATO = 10
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -1049,6 +1066,7 @@ class _Caso:
                 self.grupo.get(self.grupos.get(nombre), -1),
                 _entero((o.cola_max or {}).get(nombre)),
                 _entero(o.campanas.get(nombre)),
+                o.cuna_cambio.get(nombre, 0),
             ]
             for i in range(n):
                 generador = (
@@ -1360,6 +1378,7 @@ def _codificar_ley(ley: LeyFallo | None) -> list:
             _real(t.trabajo_inicial_s),
             t.trabajo_final_s,
             t.rearranque_s,
+            _real(t.apartado_s),
         ]
     return datos
 

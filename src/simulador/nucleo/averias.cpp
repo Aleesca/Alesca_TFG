@@ -421,7 +421,13 @@ void Motor::empezar_trabajo(int obra) {
 }
 
 void Motor::terminar_trabajo(int obra) {
-    soltar_mantenedor(obras[obra].tecnico);
+    const Obra& o = obras[obra];
+    soltar_mantenedor(o.tecnico);
+    if (o.unidad >= 0 && !o.aparte && o.espera > 0.0) {
+        Unidad& u = unidades[o.unidad];
+        const double apartado = tipo_de(u)->apartado;
+        if (hay(apartado) && imputar_averia_pieza(u)) sacar_piezas(u, apartado);
+    }
     seguir_obra(obra);
     despachar_mantenedores();
 }
@@ -578,10 +584,16 @@ void Motor::empezar_preventivo(const Preventivo& p) {
 // Aparta el lote de un ciclo que no se puede retomar hasta que Calidad lo libere; después
 // repite el paso entero.
 void Motor::retirar_interrumpidas(Unidad& u) {
-    apartar(u.familia, u.paso, recursos[u.recurso].cuarentena_interrumpidos, ids_de(u.piezas));
+    sacar_piezas(u, recursos[u.recurso].cuarentena_interrumpidos);
+    soltar_unidad(u);
+    arrancar(u.recurso);
+}
+
+void Motor::sacar_piezas(Unidad& u, double apartado) {
+    apartar(u.familia, u.paso, apartado, ids_de(u.piezas));
     u.ciclo_cortado = u.con_segmento = false;
     u.sub_actual = -1;
-    apartar_lote(u);
+    quitar_lote(u);
 }
 
 void Motor::reanudar(Unidad& u) {
