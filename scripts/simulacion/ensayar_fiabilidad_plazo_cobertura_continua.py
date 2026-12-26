@@ -583,7 +583,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         opciones.update(propias)
         por_tipo = esc is not None and esc.get("por_tipo", False)
         if por_tipo:
-            opciones.update(opciones_por_tipo(opciones["flota"]))
+            opciones.update(opciones_por_tipo(opciones["flota"]) | propias)
 
         criterio_base = ajuste.criterio_riesgo()
         cupos = cupos_para_eta(float(eta)) if eta is not None else criterio_base["cupos_liberadas"]

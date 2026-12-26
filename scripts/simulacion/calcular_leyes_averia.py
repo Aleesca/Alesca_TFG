@@ -13,12 +13,14 @@ import math
 from statistics import NormalDist
 
 import almacen_datos as datos
+import dimensionar_ajuste_minimo as ajuste
+import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import reparto
 from contrastar_disponibilidad_estocastica import (
     HORAS_ANUALES,
     LEYES_AVERIA,
     escenario_disponibilidad,
 )
-from simulacion_determinista import simulacion_determinista as det
 from simulador import planta
 
 BASE = escenario_disponibilidad("A996_base")
@@ -41,10 +43,13 @@ PARTES_CENTRO = {
     "mesa": (None, 0.80, 0.45, 1.53e-8, 1.63, False),
     "servo": (None, 1.41, 0.28, 1.63e-10, 2.00, True),
 }
-SEGUIMIENTO_CENTRO_H = 44_728
+FALLOS_HIDRAULICOS, CENTROS_SEGUIDOS = 144, 12
+SEGUIMIENTO_CENTRO_H = 44_728  # Horas naturales, no de trabajo.
+HORAS_NATURALES = 8760  # De un año.
 LIMITE_MAYOR_H = 8.0  # Una avería mayor para la máquina más de un turno.
 
-# Minutos entre averías, por tiempo transcurrido, y de reparación de operaciones comparables.
+# Minutos entre averías, por tiempo transcurrido salvo ``EN_HORAS_DE_USO``, y de reparación de
+# operaciones comparables.
 OPERACIONES_REALES = {
     "torneado trasero": (3284.3, 43.3),
     "fresado de apoyos y muñequillas": (2896.8, 61.1),
@@ -62,14 +67,12 @@ OPERACIONES_REALES = {
     "medición final": (3302.0, 25.6),
     "horno de inducción": (97.05 * 60, 1.44 * 60),
 }
-# Con varias operaciones comparables se toma la de peor disponibilidad.
-CENTRO = ("taladro de aceite", "centrado y taladrado")
+EN_HORAS_DE_USO = frozenset({"horno de inducción"})
+CENTROS = ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES", "centro_tapa")
+# Las demás máquinas. Con varias operaciones comparables se toma la de peor disponibilidad.
 LAVADORA = ("lavado intermedio", "lavado final")
 COMPARABLES = {
-    **dict.fromkeys(
-        ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES", "centro_tapa"), CENTRO
-    ),
-    "centro_taladrado_OP60_110": CENTRO,
+    "centro_taladrado_OP60_110": ("taladro de aceite", "centrado y taladrado"),
     "lavadora_culata": LAVADORA,
     "lavadora_tapa": LAVADORA,
     "torno_pistas_OP20": ("torneado trasero",),
@@ -106,8 +109,8 @@ TRABAJO_MAYOR_HORNO = {
 }
 MAYOR_ELECTRICA = frozenset({"celda_induccion_OP70"})  # El generador.
 
-# Vehículos: averías al año, minutos de reparación y si la hace un mecánico. Las mayores cambian
-# el conjunto y sus minutos no se usan.
+# Vehículos: averías al año, minutos de reparación y si la hace un mecánico. Todas duran la media de
+# su tipo. Las mayores cambian el conjunto y sus minutos no se usan.
 PARTES_VEHICULO = {
     "software": (6.0, 30, False),
     "accesorios de carga": (2.0, 30, True),
@@ -166,8 +169,18 @@ def calcular_centro():
             duraciones[limite] += peso * _momentos_cola(media, desviacion, limite)[0]
     rutinarias = [a - b for a, b in zip(todas, mayores, strict=True)]
     media_rutinaria, sigma_rutinaria = _lognormal(*rutinarias)
-    media_mayor, sigma_mayor = _lognormal(*mayores)
+    # Las mayores duran el límite y un exceso sorteado: así ninguna baja de él.
+    probabilidad, primero, segundo = mayores
+    exceso, sigma_exceso = _lognormal(
+        probabilidad,
+        primero - LIMITE_MAYOR_H * probabilidad,
+        segundo - 2 * LIMITE_MAYOR_H * primero + LIMITE_MAYOR_H**2 * probabilidad,
+    )
+    averias = FALLOS_HIDRAULICOS / (PARTES_CENTRO["hidráulica"][0] / 100)
     return {
+        "averias_al_ano": averias
+        / CENTROS_SEGUIDOS
+        / (SEGUIMIENTO_CENTRO_H / HORAS_NATURALES),
         "parte_mayores": mayores[0],
         "horas_de_mayores": mayores[1] / todas[1],
         "averias_que_superan_h": duraciones,
@@ -177,8 +190,9 @@ def calcular_centro():
             "mecanica": 1 - electricas[0] / rutinarias[0],
         },
         "mayor": {
-            "media_h": media_mayor,
-            "sigma": sigma_mayor,
+            "media_h": LIMITE_MAYOR_H + exceso,
+            "fija_h": LIMITE_MAYOR_H,
+            "sigma": sigma_exceso,
             "mecanica": 1 - electricas[1] / mayores[0],
         },
     }
@@ -203,25 +217,43 @@ def _disponibilidad_real(operacion):
     return entre_averias / (entre_averias + reparacion)
 
 
-def calcular_maquinas(centro):
+def calcular_ocupacion():
+    """Parte del tiempo que cada máquina pasa ocupada en un año de la base."""
+    ano = ajuste.simular_anual(
+        (reparto.CADENCIA, fiab.MANTENIMIENTO, fiab.REPARTO_BASE, fiab.SEMILLA_INICIAL)
+    )
+    parque, horas = planta.entradas()[1], ajuste.horas_necesarias(ano)
+    return {
+        r: ano["ocupado_por_recurso_h"][r] / parque[r] / horas
+        for r in (*CENTROS, *COMPARABLES)
+    }
+
+
+def calcular_maquinas(centro, ocupacion):
     """Leyes de cada máquina en los dos escenarios.
 
-    Las averías mayores llegan con la misma frecuencia en ambos. Las rutinarias de la línea real se
-    publican por tiempo transcurrido y se pasan a horas ocupadas con la carga de cada máquina.
+    La frecuencia de la línea real se publica por tiempo transcurrido y se pasa a horas ocupadas con
+    la ``ocupacion`` de la base. Fuera de ``CENTROS`` solo se conoce la de las rutinarias, y las
+    mayores llegan como en la base.
     """
-    rutas, parque, takt, _ = planta.entradas()
-    cargas = det._cargas_modelo(rutas)
     base, real, comparadas = {}, {}, {}
-    for recurso, operaciones in COMPARABLES.items():
-        operacion = min(operaciones, key=_disponibilidad_real)
-        entre_averias_min, reparacion_min = OPERACIONES_REALES[operacion]
-        ocupacion = cargas[recurso] / (takt * parque[recurso])
-        comparadas[recurso] = {"operacion": operacion, "ocupacion": ocupacion}
-        tipos = {
-            "rutinaria": centro["rutinaria"]
-            if operaciones is CENTRO
-            else {"media_h": reparacion_min / 60, "sigma": BASE["sigma_reparacion"]}
-        }
+    for recurso in (*CENTROS, *COMPARABLES):
+        if recurso in CENTROS:
+            operacion, uso = "centros de automoción", ocupacion[recurso]
+            real_h = HORAS_ANUALES / centro["averias_al_ano"] * uso
+            tipos = {"rutinaria": centro["rutinaria"]}
+        else:
+            operacion = min(COMPARABLES[recurso], key=_disponibilidad_real)
+            uso = 1.0 if operacion in EN_HORAS_DE_USO else ocupacion[recurso]
+            entre_averias_min, reparacion_min = OPERACIONES_REALES[operacion]
+            real_h = entre_averias_min / 60 * uso
+            tipos = {
+                "rutinaria": {
+                    "media_h": reparacion_min / 60,
+                    "sigma": BASE["sigma_reparacion"],
+                }
+            }
+        comparadas[recurso] = {"operacion": operacion, "ocupacion": uso}
         partes = {"rutinaria": 1.0}
         if recurso not in SIN_MAYORES:
             horno = recurso == "horno_revenido_OP80"
@@ -230,6 +262,8 @@ def calcular_maquinas(centro):
             )
             if recurso in MAYOR_ELECTRICA:
                 tipos["mayor"]["mecanica"] = 0.0
+            elif recurso not in CENTROS:
+                del tipos["mayor"]["mecanica"]  # Vale el reparto de la planta.
             partes = {
                 "rutinaria": 1 - centro["parte_mayores"],
                 "mayor": centro["parte_mayores"],
@@ -240,13 +274,16 @@ def calcular_maquinas(centro):
         )
         entre_averias = {n: ttf_h / p for n, p in partes.items()}
         base[recurso] = _ley(entre_averias, tipos)
-        entre_averias["rutinaria"] = entre_averias_min / 60 * ocupacion
+        if recurso in CENTROS:
+            entre_averias = {n: real_h / p for n, p in partes.items()}
+        else:
+            entre_averias["rutinaria"] = real_h
         real[recurso] = _ley(entre_averias, tipos)
     return base, real, comparadas
 
 
 def calcular_vehiculos():
-    """Ley de un vehículo por hora en misión, tomando el año publicado como un año de esta planta."""
+    """Ley de un vehículo por hora en misión; la fuente reparte sus averías en el año natural."""
     al_ano = sum(n for n, *_ in PARTES_VEHICULO.values())
     menor = {
         "media_h": sum(n * minutos for n, minutos, _ in PARTES_VEHICULO.values())
@@ -256,8 +293,10 @@ def calcular_vehiculos():
         "mecanica": sum(n for n, _, mecanica in PARTES_VEHICULO.values() if mecanica)
         / al_ano,
     }
+    menor["fija_h"] = menor["media_h"]
     mayor = {
         "media_h": sum(MAYOR_VEHICULO.values()),
+        "fija_h": sum(MAYOR_VEHICULO.values()),
         "sigma": None,
         "mecanica": 1.0,
         "trabajo_inicial_h": MAYOR_VEHICULO["trabajo_inicial_h"],
@@ -266,8 +305,8 @@ def calcular_vehiculos():
     }
     ley = _ley(
         {
-            "rutinaria": HORAS_ANUALES / al_ano,
-            "mayor": HORAS_ANUALES / sum(PARTES_VEHICULO_MAYORES.values()),
+            "rutinaria": HORAS_NATURALES / al_ano,
+            "mayor": HORAS_NATURALES / sum(PARTES_VEHICULO_MAYORES.values()),
         },
         {"rutinaria": menor, "mayor": mayor},
     )
@@ -280,7 +319,7 @@ def calcular_vehiculos():
 
 def calcular():
     centro = calcular_centro()
-    base, real, comparadas = calcular_maquinas(centro)
+    base, real, comparadas = calcular_maquinas(centro, calcular_ocupacion())
     return {
         "centros_publicados": centro,
         "comparables": comparadas,

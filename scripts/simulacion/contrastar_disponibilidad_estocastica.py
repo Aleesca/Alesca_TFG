@@ -177,6 +177,7 @@ def _ley_por_tipos(fila: dict) -> LeyFallo:
                 trabajo_final_s=t.get("trabajo_final_h", 0.0) * 3600,
                 rearranque_s=t.get("rearranque_h", 0.0) * 3600,
                 apartado_s=t["apartado_h"] * 3600 if "apartado_h" in t else None,
+                fija_s=t.get("fija_h", 0.0) * 3600,
             )
             for nombre, t in fila["tipos"].items()
         ),

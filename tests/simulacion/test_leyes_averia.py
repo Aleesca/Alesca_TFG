@@ -9,8 +9,10 @@ from simulador import planta
 
 
 @pytest.fixture(scope="module")
-def registro():
-    return leyes.calcular()
+def maquinas():
+    ocupacion = dict.fromkeys((*leyes.CENTROS, *leyes.COMPARABLES), 0.6)
+    base, real, _ = leyes.calcular_maquinas(leyes.calcular_centro(), ocupacion)
+    return [base, real]
 
 
 def test_cola_de_la_lognormal_coincide_con_una_muestra():
@@ -25,19 +27,19 @@ def test_cola_de_la_lognormal_coincide_con_una_muestra():
     assert primero / probabilidad == pytest.approx(cola.mean(), rel=0.02)
 
 
-def test_todas_las_maquinas_tienen_ley_en_los_dos_escenarios(registro):
+def test_todas_las_maquinas_tienen_ley_en_los_dos_escenarios(maquinas):
     con_ley = (set(planta.entradas()[1]) - cde.RECURSOS_MANUALES) | {
         "control_final_OP140"
     }
-    for escenario in cde.ESCENARIOS_POR_TIPO:
-        assert set(registro["maquinas"][escenario["id"]]) == con_ley
+    assert [set(leyes_escenario) for leyes_escenario in maquinas] == [con_ley] * 2
 
 
-def test_la_linea_real_no_cambia_la_frecuencia_de_las_mayores(registro):
-    base, real = (registro["maquinas"][e["id"]] for e in cde.ESCENARIOS_POR_TIPO)
+def test_la_linea_real_solo_cambia_la_frecuencia_publicada(maquinas):
+    base, real = maquinas
     for recurso, ley in base.items():
         assert ley["disponibilidad"] == pytest.approx(0.996)
-        if "mayor" in ley["tipos"]:
+        assert real[recurso]["tipos"].keys() == ley["tipos"].keys()
+        if "mayor" in ley["tipos"] and recurso not in leyes.CENTROS:
             por_hora = [
                 x[recurso]["tipos"]["mayor"]["peso"] / x[recurso]["media_ttf_h"]
                 for x in (base, real)

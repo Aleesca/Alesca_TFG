@@ -465,30 +465,34 @@ siendo `A996_base`. Las leyes las calcula
 - *Base por tipos (`A996_tipos`):* `99,6 %` en todas las máquinas. Aquí se fija la frecuencia de cada
   avería. Al comparar repuestos o contratos solo debe cambiar la duración; si se volviera a buscar el
   `99,6 %`, reparar antes causaría más averías.
-- *Línea real (`linea_real`):* las rutinarias llegan con la frecuencia publicada para la operación más
-  parecida. Las mayores mantienen la de la base, porque ninguna fuente la publica aparte.
+- *Línea real (`linea_real`):* cada máquina se avería con la frecuencia publicada para la más parecida.
+  Fuera de los centros de culata y tapa las fuentes no separan las mayores, que mantienen la de la base.
 
 **Datos de cada máquina.**
 
 | Máquinas | Rutinaria | Mayor |
 |---|---|---|
-| Centros de culata, de tapa y de `OP-60/110` | Duración de [Yang et al. (2013)](https://web.archive.org/web/2020id_/http://www.ein.org.pl/sites/default/files/2013-02-10.pdf), tablas 1 y 9; frecuencia de la línea real, de Wang | Yang |
-| Resto del cigüeñal | [Wang et al. (2014)](https://koreascience.or.kr/article/JAKO201431057577259.pdf), tabla 3 | Supuesto: la parte de las averías y la duración de Yang |
+| Centros de culata y de tapa | [Yang et al. (2013)](https://web.archive.org/web/2020id_/http://www.ein.org.pl/sites/default/files/2013-02-10.pdf), tablas 1, 8 y 9 | Yang |
+| Cigüeñal | [Wang et al. (2014)](https://koreascience.or.kr/article/JAKO201431057577259.pdf), tabla 3 | Supuesto: la parte de las averías y la duración de Yang |
 | Lavadoras de culata y tapa | Lavado intermedio de Wang, el peor de los dos que publica | Ídem |
 | Inducción | Horno de inducción de una línea de forja, de [Sellitto y Pinho (2023)](https://doi.org/10.3311/PPso.18627), tabla 2 | Ídem, con oficio eléctrico (generador) |
 | Horno de revenido | Supuesto: el lavado intermedio de Wang, la peor operación de esa línea | Ídem, con enfriado y recalentado |
 | `OP-140` | Medición final de Wang | Ninguna |
 
-- Yang siguió `12` centros de dos líneas de automoción entre 2005 y 2010. Con una lognormal por
-  conjunto se separa lo que pasa de `8 h`. Las rutinarias de las demás máquinas usan el `σ` de la base.
-- Cuando hay varias operaciones comparables se toma la de peor disponibilidad. Para los centros son el
-  taladro de aceite y el centrado y taladrado, las dos que Wang hace con cambiador de herramienta.
+- Yang siguió `12` centros de dos líneas de automoción entre 2005 y 2010. Su frecuencia sale de los
+  `144` fallos hidráulicos en `44.728 h` por centro, que son el `18 %` de todos. Con una lognormal por
+  conjunto se separa lo que pasa de `8 h`: una mayor dura esas `8 h` y un exceso sorteado con la media
+  y la desviación de esa cola. Las rutinarias de las demás máquinas usan el `σ` de la base.
+- Cuando Wang tiene varias operaciones comparables se toma la de peor disponibilidad. Para `OP-60/110`
+  son el taladro de aceite y el centrado y taladrado.
 - `CUL-04` no se avería: son doce puestos iguales y no hay datos de campo de su equipo de medida.
 
 **Horas de calendario y de uso.** Wang supone que las averías llegan con el tiempo transcurrido, y el
-motor cuenta horas ocupadas. Su tiempo entre averías se multiplica por la ocupación prevista de cada
-máquina, así que las averías por turno son las publicadas. Los tiempos de Sellitto se tratan igual.
-Yang no dice si su duración incluye la espera del repuesto, y se toma como duración total.
+motor cuenta horas ocupadas. Su tiempo entre averías se multiplica por la parte del año que cada
+máquina pasa ocupada en un año simulado de la base, así que las averías por turno son las publicadas.
+Las `44.728 h` de Yang equivalen a los cinco años naturales del seguimiento: sus averías por año se
+reparten en el año de esta planta y se convierten igual. Sellitto ya cuenta horas de funcionamiento. Yang
+no dice si su duración incluye la espera del repuesto, y se toma como duración total.
 
 **Trabajo del técnico.** En una rutinaria está todo el tiempo con la máquina. En una mayor trabaja `3 h`
 en localizar y desmontar, queda libre hasta que llega el conjunto y vuelve `5 h` para montar y ajustar.
@@ -499,8 +503,8 @@ husillo y
 para uno de bolas. En el horno trabaja `0,5 h`, espera a que enfríe, monta en `5 h` y lo recalienta
 `1,5 h`, que es lo que tarda un
 [horno de circulación de aire](https://nabertherm.com/en/products/industrie/thermprozesstechnik/prozesse-unter-luft/forced-convection-furnaces/forced-0)
-de `500 l`. El oficio sale del conjunto averiado en los centros, y en las demás máquinas sigue el
-reparto de la planta.
+de `500 l`. El oficio sale del conjunto averiado en los centros de culata y tapa, y en las demás máquinas
+sigue el reparto de la planta.
 
 **Reglas que la base aún no usa.** El motor, por sí solo, dejaba la pieza dentro de la máquina toda la
 reparación y paraba el cigüeñal entero si fallaba un centro de `OP-60/110`. En planta lo evitaría el
@@ -514,19 +518,26 @@ mando de turno, así que en estos dos escenarios:
   no se ha comprobado en el plano.
 
 **Vehículos.** Cada subflota se avería según sus horas en misión, con las averías anuales de
-[Yan, Jackson y Dunnett (2017)](https://d-nb.info/1130291227/34) (tabla 3), que salen de bases de datos
-de fiabilidad y de expertos, no de una flota medida. Las de software, batería, navegación, seguridad y
-accesorios duran lo que indica [otro estudio](https://arxiv.org/pdf/2612.16578) (tabla II). Las de
-tracción, dirección y freno son mayores: `1 h` de técnico, `24 h` de espera, que es el plazo que ofrece
-[Jungheinrich](https://www.jungheinrich.co.uk/services/service-for-automated-components-107986) para sus
-recambios comunes en Europa, y `3 h` de montaje. Al fallar uno entra la
+[Yan, Jackson y Dunnett (2017)](https://d-nb.info/1130291227/34) (tabla 3), repartidas como allí en las
+horas del año natural. Salen de bases de datos de fiabilidad y de expertos, no de una flota medida. Las
+de software, batería, navegación, seguridad y accesorios duran lo que indica
+[otro estudio](https://arxiv.org/pdf/2612.16578) (tabla II). Las de tracción, dirección y freno son
+mayores. Ese estudio las repara en `40` o `60 min`; aquí se supone que falta el recambio: `1 h` de
+técnico, `24 h` de espera, que es el plazo que ofrece
+[Jungheinrich](https://www.jungheinrich.co.uk/services/service-for-automated-components-107986) para los
+comunes en Europa, y `3 h` de montaje. Al fallar uno entra la
 [reserva `N+1`](intralogistica-automatizada.md) de su subflota en `30 min`. El reparto de horas y ese
-cambio son supuestos. Las máquinas paradas se atienden antes que los vehículos.
+cambio son supuestos. Cada avería dura la media de su tipo, porque no se publica su dispersión. Las
+máquinas paradas se atienden antes que los vehículos.
 
-**Limitaciones.** Un año de Yan se toma como un año de esta planta. El reloj del motor salta los
-cierres, así que un repuesto que se espera en fin de semana retrasa más que en la planta. Wang describe
-una línea coreana en marcha, con jornada de `10 h`, y no dice qué paradas anota como avería. No se
-modelan el desgaste ni un almacén de repuestos con azar.
+**Limitaciones.** Un año de Yang se toma como un año de esta planta, aunque no publica los turnos de sus
+líneas. Las dos fuentes de máquinas discrepan: Wang da al taladrado de cigüeñal varias veces más averías
+que Yang a los centros. Para culata y tapa vale Yang, que sigue ese mismo tipo de máquina. El reloj del
+motor salta los cierres, así que un repuesto que se espera en fin de semana retrasa más que en la planta.
+Wang describe una línea coreana en marcha, con jornada de `10 h`, y no dice qué paradas anota como
+avería. Tampoco separa las mayores: si su reparación media ya incluye alguna, la línea real la cuenta dos
+veces y sale algo peor. Alguna rutinaria sorteada puede pasar de `8 h`. No se modelan el desgaste ni un
+almacén de repuestos con azar.
 
 ### Cobertura continua y alcance de la comparación
 
