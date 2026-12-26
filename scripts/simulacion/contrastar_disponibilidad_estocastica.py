@@ -181,6 +181,14 @@ def _escenario_por_tipo(
 BASE_POR_TIPO = _escenario_por_tipo(
     "A996_tipos", "base", "Base por tipos: 99,6 % en todas las máquinas.", 0.996
 )
+PLANTA_ADOPTADA = _escenario_por_tipo(
+    "A996_medidas",
+    "base",
+    "Planta adoptada: base por tipos con conjuntos en planta y entrega contratada en las demás.",
+    0.996,
+    en_planta=CONJUNTOS_EN_PLANTA,
+    entrega_24h=True,
+)
 LINEA_REAL = _escenario_por_tipo(
     "linea_real", "real", "Línea real: frecuencia publicada para cada operación."
 )
@@ -219,7 +227,7 @@ MEDIDAS = (
         preventivo_fuera_turno=True,
     ),
 )
-ESCENARIOS_POR_TIPO = (BASE_POR_TIPO, LINEA_REAL, *MEDIDAS)
+ESCENARIOS_POR_TIPO = (BASE_POR_TIPO, PLANTA_ADOPTADA, LINEA_REAL, *MEDIDAS)
 
 
 def escenario_disponibilidad(esc_id: str) -> dict:

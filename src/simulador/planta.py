@@ -98,8 +98,8 @@ PLAZAS_JUNTO_A_MAQUINA = {
 LLAMADAS_A_RECEPCION = 36
 # Centros compartidos de OP-60 y OP-110: doce cunas por cambio de útil.
 CAMPANAS = {"centro_taladrado_OP60_110": 48}
-# Cuna libre junto al tercer centro, para que cubra al averiado aunque no pueda descargar. La usan
-# los escenarios de averías por tipo; ``entradas()`` aún no la incluye.
+# Cuna libre junto al tercer centro, para que cubra al averiado aunque no pueda descargar. Solo la
+# usan los escenarios de averías por tipo.
 CUNA_CAMBIO = {"centro_taladrado_OP60_110": PIEZAS_CUNA}
 # Del temple al revenido: una cesta formándose y otra ante los hornos. Con las dos ocupadas,
 # OP-70 deja de templar. La cesta sale incompleta si su primera pieza agota la espera.
