@@ -11,3 +11,4 @@ variantes de proceso comparten el original del fabricante. Las piezas y los
 | [Bancos de trabajo](bancos/README.md) | Recepción (7), rebabado (10) y control final (15) de culatas y tapas; recepción y control final de cigüeñales (5) | Cuatro variantes sobre una base común, en Fusion y STEP |
 | [MecWash MWX600](mecwash-mwx600/README.md) | Lavado de culatas (4) | [Conjunto en Fusion](mecwash-mwx600/fusion/mecwash-mwx600.f3d) · [STEP](mecwash-mwx600/fusion/mecwash-mwx600.step) |
 | [Komatsu NTC GPM320](komatsu-gpm320/README.md) | Fresado de apoyos y muñequillas de cigüeñales (4) | [Conjunto en Fusion](komatsu-gpm320/fusion/komatsu-gpm320.f3d) · [STEP](komatsu-gpm320/fusion/komatsu-gpm320.step) |
+| [Nabertherm W 2200/60 A](nabertherm-w2200/README.md) | Revenido de cigüeñales (3) | [Conjunto en Fusion](nabertherm-w2200/fusion/nabertherm-w2200.f3d) · [STEP](nabertherm-w2200/fusion/nabertherm-w2200.step) |
