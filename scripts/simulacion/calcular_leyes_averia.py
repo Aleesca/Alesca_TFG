@@ -108,6 +108,10 @@ TRABAJO_MAYOR_HORNO = {
     "apartado_h": APARTADO_H,
 }
 MAYOR_ELECTRICA = frozenset({"celda_induccion_OP70"})  # El generador.
+# Con el conjunto guardado en planta solo falta traerlo del almacén. Con la entrega contratada, la
+# espera no pasa del plazo.
+TRAER_CONJUNTO_H = 0.5
+ENTREGA_CONTRATADA_H = 24.0
 
 # Vehículos: averías al año, minutos de reparación y si la hace un mecánico. Todas duran la media de
 # su tipo. Las mayores cambian el conjunto y sus minutos no se usan.
@@ -141,6 +145,26 @@ def _lognormal(probabilidad, primero, segundo):
     return media, math.sqrt(math.log(segundo / probabilidad / media**2))
 
 
+def calcular_medidas(mayor):
+    """Lo que dura una avería mayor con el conjunto en planta y con su entrega contratada."""
+    fija, media, sigma = mayor["fija_h"], mayor["media_h"], mayor["sigma"]
+    espera = media - fija
+    desviacion = espera * math.sqrt(math.exp(sigma**2) - 1)
+    cola = _momentos_cola(espera, desviacion, ENTREGA_CONTRATADA_H)
+    completos = (1.0, espera, espera**2 + desviacion**2)
+    espera_24h, sigma_24h = _lognormal(
+        *(
+            m - c + ENTREGA_CONTRATADA_H**k * cola[0]
+            for k, (m, c) in enumerate(zip(completos, cola, strict=True))
+        )
+    )
+    # Con dispersión en las dos, cada año repite los mismos sorteos que sin medidas.
+    return {
+        "en_planta": {"media_h": fija + TRAER_CONJUNTO_H, "sigma": sigma},
+        "entrega_24h": {"media_h": fija + espera_24h, "sigma": sigma_24h},
+    }
+
+
 def calcular_centro():
     """Reparte las averías de los centros en rutinarias y mayores según lo que duran."""
     intensidad = {
@@ -150,6 +174,7 @@ def calcular_centro():
     }
     resto = 1 - sum(pct for pct, *_ in PARTES_CENTRO.values() if pct is not None) / 100
     todas, mayores, electricas = [0.0] * 3, [0.0] * 3, [0.0, 0.0]
+    por_conjunto = {}
     duraciones = dict.fromkeys((0.5, 2.0, LIMITE_MAYOR_H), 0.0)
     for parte, (pct, media, desviacion, _, _, electrica) in PARTES_CENTRO.items():
         peso = (
@@ -162,6 +187,7 @@ def calcular_centro():
         for k in range(3):
             todas[k] += peso * completos[k]
             mayores[k] += peso * cola[k]
+        por_conjunto[parte] = peso * cola[0]
         if electrica:
             electricas[0] += peso * (1 - cola[0])
             electricas[1] += peso * cola[0]
@@ -183,6 +209,7 @@ def calcular_centro():
         / (SEGUIMIENTO_CENTRO_H / HORAS_NATURALES),
         "parte_mayores": mayores[0],
         "horas_de_mayores": mayores[1] / todas[1],
+        "mayores_por_conjunto": {p: x / mayores[0] for p, x in por_conjunto.items()},
         "averias_que_superan_h": duraciones,
         "rutinaria": {
             "media_h": media_rutinaria,
@@ -323,7 +350,8 @@ def calcular():
     return {
         "centros_publicados": centro,
         "comparables": comparadas,
-        "maquinas": {"A996_tipos": base, "linea_real": real},
+        "maquinas": {"base": base, "real": real},
+        "medidas": calcular_medidas(centro["mayor"]),
         "vehiculos": calcular_vehiculos(),
     }
 

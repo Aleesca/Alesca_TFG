@@ -129,10 +129,36 @@ ESCENARIOS_DISPONIBILIDAD = (
 )
 
 
-# Averías rutinarias y mayores, con una ley por máquina y averías de los vehículos. Las calcula
-# ``calcular_leyes_averia.py``.
-ESCENARIOS_POR_TIPO = tuple(
-    {
+# Máquinas con el conjunto de cambio guardado en planta. Las demás tienen su entrega contratada.
+CONJUNTOS_EN_PLANTA = (
+    "CUL-01-BRUTO",
+    "CUL-01-A",
+    "CUL-01-CIERRES",
+    "centro_tapa",
+    "lavadora_tapa",
+    "centro_taladrado_OP60_110",
+    "celda_induccion_OP70",
+    "horno_revenido_OP80",
+    "desbarbado_lavado_OP120",
+)
+
+
+def _escenario_por_tipo(
+    esc_id,
+    leyes,
+    descripcion,
+    disponibilidad=None,
+    en_planta=(),
+    entrega_24h=False,
+    preventivo_fuera_turno=False,
+):
+    """Averías rutinarias y mayores, con una ley por máquina y averías de los vehículos.
+
+    ``leyes`` es la entrada de ``LEYES_AVERIA``, que calcula ``calcular_leyes_averia.py``. Dos medidas
+    acortan las mayores: el conjunto en planta y su entrega contratada en las demás. La tercera lleva
+    el preventivo de turno a días sin producción.
+    """
+    return {
         "id": esc_id,
         "descripcion": descripcion,
         "disponibilidad_objetivo": disponibilidad,
@@ -141,12 +167,55 @@ ESCENARIOS_POR_TIPO = tuple(
         "sigma_reparacion": None,
         "cv_proceso": CV_PROCESO_BASE,
         "por_tipo": True,
+        "leyes": leyes,
+        "en_planta": en_planta,
+        "entrega_24h": entrega_24h,
+        "cambios": {"preventivo_fuera_turno": preventivo_fuera_turno},
     }
-    for esc_id, descripcion, disponibilidad in (
-        ("A996_tipos", "Base por tipos: A_T = 99,6 % en todas las máquinas.", 0.996),
-        ("linea_real", "Línea real: frecuencia publicada para cada operación.", None),
-    )
+
+
+BASE_POR_TIPO = _escenario_por_tipo(
+    "A996_tipos", "base", "Base por tipos: 99,6 % en todas las máquinas.", 0.996
 )
+LINEA_REAL = _escenario_por_tipo(
+    "linea_real", "real", "Línea real: frecuencia publicada para cada operación."
+)
+MEDIDAS = (
+    _escenario_por_tipo(
+        "real_entrega_24h",
+        "real",
+        "Línea real con entrega contratada en todas.",
+        entrega_24h=True,
+    ),
+    _escenario_por_tipo(
+        "real_en_planta",
+        "real",
+        "Línea real con conjuntos en planta.",
+        en_planta=CONJUNTOS_EN_PLANTA,
+    ),
+    _escenario_por_tipo(
+        "real_medidas",
+        "real",
+        "Línea real con conjuntos en planta y entrega contratada en las demás.",
+        en_planta=CONJUNTOS_EN_PLANTA,
+        entrega_24h=True,
+    ),
+    _escenario_por_tipo(
+        "real_preventivo",
+        "real",
+        "Línea real con el preventivo fuera de turno.",
+        preventivo_fuera_turno=True,
+    ),
+    _escenario_por_tipo(
+        "real_medidas_preventivo",
+        "real",
+        "Línea real con conjuntos, entrega contratada y preventivo fuera de turno.",
+        en_planta=CONJUNTOS_EN_PLANTA,
+        entrega_24h=True,
+        preventivo_fuera_turno=True,
+    ),
+)
+ESCENARIOS_POR_TIPO = (BASE_POR_TIPO, LINEA_REAL, *MEDIDAS)
 
 
 def escenario_disponibilidad(esc_id: str) -> dict:
@@ -157,11 +226,14 @@ def escenario_disponibilidad(esc_id: str) -> dict:
     raise KeyError(esc_id)
 
 
-def _ley_por_tipos(fila: dict) -> LeyFallo:
-    """Ley del motor a partir de un registro de ``LEYES_AVERIA``."""
+def _ley_por_tipos(fila: dict, mayor: dict | None = None) -> LeyFallo:
+    """Ley del motor a partir de un registro de ``LEYES_AVERIA``; ``mayor`` cambia lo que duran."""
+    tipos = fila["tipos"]
+    if mayor and "mayor" in tipos:
+        tipos = tipos | {"mayor": tipos["mayor"] | mayor}
     return LeyFallo(
         media_ttf_s=fila["media_ttf_h"] * 3600,
-        media_reparacion_s=fila["media_reparacion_h"] * 3600,
+        media_reparacion_s=sum(t["peso"] * t["media_h"] for t in tipos.values()) * 3600,
         max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
         reloj=RELOJ_OPERATIVO,
         tipos=tuple(
@@ -179,7 +251,7 @@ def _ley_por_tipos(fila: dict) -> LeyFallo:
                 apartado_s=t["apartado_h"] * 3600 if "apartado_h" in t else None,
                 fija_s=t.get("fija_h", 0.0) * 3600,
             )
-            for nombre, t in fila["tipos"].items()
+            for nombre, t in tipos.items()
         ),
     )
 
@@ -247,11 +319,17 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
 def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
     if esc.get("por_tipo"):
-        filas = datos.load(LEYES_AVERIA, pointer=f"/maquinas/{esc['id']}")
+        registro = datos.load(LEYES_AVERIA)
+        medidas = registro["medidas"]
+        otras = medidas["entrega_24h"] if esc["entrega_24h"] else None
         return Politica(
             cv_proceso=esc["cv_proceso"],
             mantenedores=MANTENEDORES,
-            leyes_por_recurso={r: _ley_por_tipos(f) for r, f in filas.items() if r in parque},
+            leyes_por_recurso={
+                r: _ley_por_tipos(f, medidas["en_planta"] if r in esc["en_planta"] else otras)
+                for r, f in registro["maquinas"][esc["leyes"]].items()
+                if r in parque
+            },
         )
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)

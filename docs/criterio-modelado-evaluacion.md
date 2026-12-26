@@ -506,16 +506,43 @@ para uno de bolas. En el horno trabaja `0,5 h`, espera a que enfríe, monta en `
 de `500 l`. El oficio sale del conjunto averiado en los centros de culata y tapa, y en las demás máquinas
 sigue el reparto de la planta.
 
-**Reglas que la base aún no usa.** El motor, por sí solo, dejaba la pieza dentro de la máquina toda la
-reparación y paraba el cigüeñal entero si fallaba un centro de `OP-60/110`. En planta lo evitaría el
-mando de turno, así que en estos dos escenarios:
+**Reglas de planta adoptadas.** El motor, por sí solo, dejaba la pieza dentro de la máquina toda la
+reparación y paraba el cigüeñal entero si fallaba un centro de `OP-60/110`. En planta lo evita el mando de
+turno. Las usan los escenarios de este apartado; `A996_base` las tendrá cuando se repita la campaña:
 
-- *La pieza de una avería mayor sale* cuando el técnico acaba de desmontar. Pasa apartada los mismos
-  `30 min` que un ciclo cortado y repite la operación en otra máquina igual.
+- *La pieza de una avería mayor sale* cuando el técnico acaba de desmontar. Es dudosa, como la de un ciclo
+  cortado: pasa apartada los mismos `30 min` y repite la operación en otra máquina igual.
 - *Junto al tercer centro de [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110)
   hay una cuna libre.* Si falla el centro fijo de la otra operación, la línea se llena hasta él y el
-  tercero no puede descargar. Deja ahí su pieza, paga el cambio y pasa a cubrirlo. El sitio de la cuna
-  no se ha comprobado en el plano.
+  tercero no puede descargar. Deja ahí su pieza, paga el cambio y pasa a cubrirlo. Cabe en superficie en
+  `RES-OP-60` junto a las de [la cola](distribucion-planta.md#plazas-de-espera-con-lavado-dedicado), con
+  la misma maniobra sin comprobar.
+
+**Medidas de mantenimiento.** El mismo script las ensaya sobre la línea real, por separado y juntas
+(`averias-por-tipo.json#/escenarios`, claves `real_*`). Cambian lo que dura una avería o quién está libre
+para atenderla, nunca su frecuencia.
+
+- *Conjunto de cambio en planta, desde el arranque.* `IATF 16949` §8.5.1.5 pide tener recambios para los
+  equipos clave. Lo tienen (`CONJUNTOS_EN_PLANTA`):
+  - los centros de tapa, `OP-60/110`, `OP-70`, `OP-80` y `OP-120`, cuyas averías mayores son las que más
+    acompañan a los años con menos margen;
+  - los centros de culata, que comparten [plataforma](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)
+    y juego con los de tapa;
+  - `TAP-03`, que [ya lo tenía](#averías-largas-en-op-20-y-tap-03).
+
+  En los centros son el husillo, la bomba de refrigerante, el grupo hidráulico, el cambiador de
+  herramientas y un husillo de bolas, los conjuntos que dan casi todas las mayores de Yang
+  (`leyes-averia.json#/centros_publicados/mayores_por_conjunto`). En los demás son supuestos: módulo de
+  potencia del generador en `OP-70`, ventilador y resistencias en `OP-80` y bomba de alta presión en
+  `OP-120`. La espera baja a la media hora que se supone para traerlo del almacén.
+- *Entrega contratada en `24 h` en las demás, desde el arranque.* Es el plazo que ya se pide para el
+  [husillo de los tornos](#averías-largas-en-op-20-y-tap-03). Se cuenta desde que se desmonta.
+- *Preventivo de turno a días sin producción, solo si hace falta.* Es la medida que más recupera, porque
+  en turno para máquinas y ocupa a los técnicos que harían falta para las averías. Con la base no se
+  necesita y cuesta más contrata. Se aplica si la [revisión mensual](#refuerzo-de-mantenimiento-adoptado)
+  da una disponibilidad menor del `99 %`, que es donde está la línea real.
+- *El reparto de oficios de `cov4` no cambia.* Con el preventivo fuera de turno, la línea real cumple el
+  plazo sin tocarlo.
 
 **Vehículos.** Cada subflota se avería según sus horas en misión, con las averías anuales de
 [Yan, Jackson y Dunnett (2017)](https://d-nb.info/1130291227/34) (tabla 3), repartidas como allí en las
@@ -537,7 +564,9 @@ motor salta los cierres, así que un repuesto que se espera en fin de semana ret
 Wang describe una línea coreana en marcha, con jornada de `10 h`, y no dice qué paradas anota como
 avería. Tampoco separa las mayores: si su reparación media ya incluye alguna, la línea real la cuenta dos
 veces y sale algo peor. Alguna rutinaria sorteada puede pasar de `8 h`. No se modelan el desgaste ni un
-almacén de repuestos con azar.
+almacén de repuestos con azar: dos averías seguidas del mismo conjunto encontrarían el almacén vacío. El
+primer juego de conjuntos no está valorado, porque no se han encontrado tarifas aplicables; los
+[recambios](costes-fabricacion.md#costes-complementarios-del-cierre) cubren solo la reposición anual.
 
 ### Cobertura continua y alcance de la comparación
 
@@ -1313,7 +1342,8 @@ tiempo de reparación:
 - **Revisión mensual.** Se mira la media de los tres últimos meses, como hace
   [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203) (§1.5.3.2) con la
   disponibilidad de sus máquinas. Se analiza si la reparación media pasa de `1 h` y se actúa con un plan
-  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Se mira también la avería más larga, que la
+  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Si falla la disponibilidad, lo
+  primero es [sacar el preventivo del turno](#averías-por-tipo). Se mira también la avería más larga, que la
   media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y
   un plan si no se cumplen, pero no da valores.
 

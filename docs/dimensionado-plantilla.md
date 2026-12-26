@@ -560,9 +560,8 @@ trasladan más horas de las que ya van fuera de turno: con la planta base, no pa
 turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
 `referencia_*`) y habría que pagar más contrata. Esa comparación
 [conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
-Es la primera palanca si la disponibilidad real se acerca al
-[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), aunque su efecto no
-se ha ensayado ahí con la planta actual.
+Es la primera palanca si la disponibilidad medida baja del `99 %`: se ha ensayado con la frecuencia de
+averías de una [línea real](criterio-modelado-evaluacion.md#averías-por-tipo).
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas

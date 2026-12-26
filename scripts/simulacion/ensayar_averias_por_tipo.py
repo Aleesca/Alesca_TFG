@@ -1,7 +1,7 @@
 """Años con averías rutinarias y mayores, y averías de los vehículos, en la base y en la línea real.
 
-Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py``. Es una
-prueba corta: la base de la campaña no cambia.
+Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py`` y, en la
+línea real, con cada medida de mantenimiento. Es una prueba corta: la base de la campaña no cambia.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py --anos 8
@@ -57,6 +57,7 @@ def calcular(anos=None):
             "reparto": fiab.REPARTO_BASE,
             "semilla": s,
             "escenario": esc["id"],
+            "cambios": esc["cambios"],
         }
         for esc in ESCENARIOS_POR_TIPO
         for s in semillas

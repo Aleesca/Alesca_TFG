@@ -47,6 +47,28 @@ def test_la_linea_real_solo_cambia_la_frecuencia_publicada(maquinas):
             assert por_hora[0] == pytest.approx(por_hora[1])
 
 
+def test_las_medidas_acortan_las_mayores_sin_cambiar_su_frecuencia():
+    parque = planta.entradas()[1]
+    real, medidas = (
+        cde._politica_disponibilidad(
+            parque, cde.escenario_disponibilidad(e)
+        ).leyes_por_recurso
+        for e in ("linea_real", "real_medidas")
+    )
+    for recurso, ley in real.items():
+        con_medidas = medidas[recurso]
+        assert con_medidas.media_ttf_s == ley.media_ttf_s
+        assert [t.peso for t in con_medidas.tipos] == [t.peso for t in ley.tipos]
+        assert con_medidas.tipos[0] == ley.tipos[0]
+        if len(ley.tipos) == 1:
+            continue
+        horas = con_medidas.tipos[1].media_reparacion_s / 3600
+        assert horas < ley.tipos[1].media_reparacion_s / 3600
+        assert (horas == leyes.LIMITE_MAYOR_H + leyes.TRAER_CONJUNTO_H) == (
+            recurso in cde.CONJUNTOS_EN_PLANTA
+        )
+
+
 def test_el_escenario_por_tipos_lleva_al_motor_las_visitas_del_tecnico():
     parque = {"horno_revenido_OP80": 3, "recepcion": 1}
     politica = cde._politica_disponibilidad(
