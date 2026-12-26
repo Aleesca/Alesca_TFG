@@ -22,3 +22,22 @@ se exporta desde Fusion a STEP u otro formato en ese momento.
 | [NOYEN Compact 800](noyen-compact-800/README.md) | Lavado de tapas de culata (1) | [Conjunto en Fusion](noyen-compact-800/fusion/noyen-compact-800.f3d) |
 | [CEMB ZBK200-TA](cemb-zbk200-ta/README.md) | Equilibrado de cigüeñales (2) | [Conjunto en Fusion](cemb-zbk200-ta/fusion/cemb-zbk200-ta.f3d) |
 | [LPW PowerJet 1400 T2](lpw-powerjet-1400/README.md) | Lavado de cigüeñales (3) | [Conjunto en Fusion](lpw-powerjet-1400/fusion/lpw-powerjet-1400.f3d) |
+
+## Implantación en planta
+
+El [plano de implantación](planta-maquinaria.dwg) coloca los 116 puestos base y
+el torno de reserva. El modelo está en metros y con el norte de proyecto hacia
+arriba; los rótulos, la leyenda y el cajetín están en la presentación `Planta`,
+en A0 y a escala 1:200.
+
+Las zonas salen de
+`data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
+del [almacén](../../docs/almacen-datos.md). Cada equipo es un bloque con las
+cajas de los componentes de su modelo de Fusion. El torno usa las medidas del
+[estudio de accesos](haas-st-30l/README.md#estudio-de-accesos-en-autocad).
+
+La posición, el giro y el frente de cada equipo dentro de su zona son
+propuestas. Todos los equipos caben en su zona sin cruzarse, contando
+periféricos y puertas dibujadas. Quedan fuera de esa comprobación la retirada
+del transportador de viruta de los tornos y el giro de las plumas, que el plano
+muestra invadiendo zonas contiguas. No acredita los accesos de mantenimiento.

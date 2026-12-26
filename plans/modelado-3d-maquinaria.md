@@ -3,7 +3,8 @@
 El objetivo es recorrer la planta U-45, acercarse a cualquier puesto y entender
 cómo se carga, trabaja y mantiene cada máquina. Las máquinas principales y los
 bancos ya están en la [biblioteca](../data/maquinaria-3d/README.md), cada uno
-con sus fuentes y pendientes. El trabajo no cambia la selección de equipos.
+con sus fuentes y pendientes, y colocados en el
+[plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg). El trabajo no cambia la selección de equipos.
 
 ## Trabajo pendiente
 
@@ -15,17 +16,8 @@ Se hace por este orden, de uno en uno.
    del fabricante, después sus planos y por último fichas y fotografías.
 2. **Variantes de la Lagun L2000.** Separar los amarres de culata y de tapa
    sobre el cuerpo común, con el indexador y la cuna que pide cada operación.
-3. **Implantación en AutoCAD.** Colocar cada equipo como bloque según
-   `data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
-   del [almacén](../docs/almacen-datos.md) y cotejarlo con el
-   [DWG de planta](../data/cad/planos/plano_planta_industrial.dwg), que está en
-   metros. Definir la posición y el giro de cada unidad dentro de su bloque,
-   porque la zona no fija el frente de carga. Separar por capas cuerpo,
-   apertura, carga y mantenimiento, y rotular con el nombre real del equipo o
-   la operación.
-4. **Vista de la nave en Blender.** Usar instancias ligeras para la vista
-   general y los conjuntos detallados para los primeros planos, conservando
-   nombres y escala.
+
+La vista de la nave en Blender queda fuera por ahora.
 
 ## Criterios
 
