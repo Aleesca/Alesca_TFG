@@ -1,12 +1,13 @@
-# Haas ST-30L · OP-20 y OP-100
+# Haas ST-30L · Torneado de cigüeñales
 
-## Conjunto de OP-20 en Fusion
+## Conjunto en Fusion
 
-Abrir [haas-st-30l-op20.f3d](fusion/haas-st-30l-op20.f3d) para editar el
-piloto. La [vista general](fusion/conjunto.png) muestra la máquina con las
+Es el torno de pistas y el de acabado de extremos (`OP-20` y `OP-100` en las
+[rutas de fabricación](../../../docs/rutas-fabricacion.md)). Abrir
+[haas-st-30l.f3d](fusion/haas-st-30l.f3d) para editarlo. La [vista general](fusion/conjunto.png) muestra la máquina con las
 puertas abiertas y la [vista de detalle](fusion/presentacion.png) identifica
 en amarillo la preforma del cigüeñal. Para ver la máquina vacía, ocultar el
-componente `OP-20 - Preforma en presentacion sin amarre`.
+componente `Preforma del cigüeñal · presentación sin amarre`.
 
 El archivo conserva los cuerpos del STEP de la variante seleccionada,
 incluidas superficies abiertas. Las dos puertas son componentes independientes
@@ -34,13 +35,13 @@ hacia el operario. Separar las hojas del cerramiento y trasladarlas desde
 la posición cerrada −673 mm y +857 mm en X. Para la vista de presentación,
 insertar la [preforma](../../cad/estudio/preforma-ciguenal-reservas-axiales.step)
 sin giro, con un desplazamiento de +879,7 mm en X. La pieza queda enfrentada
-al plato y separada de las garras. Quedan por definir los tres amarres de
-[OP-20](../../../docs/rutas-fabricacion.md), el apoyo y el cargador. La
-configuración de acabado de OP-100 necesita sus propios útiles.
+al plato y separada de las garras. Quedan por definir los tres amarres
+del torneado de pistas, el apoyo y el cargador. El torneado de acabado necesita
+sus propios útiles.
 
 ## Estudio de accesos en AutoCAD
 
-El [dibujo de los cuatro tornos](autocad/u45-tornos.dwg) está en metros, a tamaño
+El [dibujo de los cuatro tornos](autocad/implantacion-tornos.dwg) está en metros, a tamaño
 real y con el norte de proyecto hacia arriba. Usa los bloques de
 `data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
 del [almacén](../../../docs/almacen-datos.md). Las posiciones dentro de cada
@@ -53,15 +54,15 @@ La página 3 aporta el fondo de servicio y la distancia de retirada.
 
 | Capa | Lectura |
 | --- | --- |
-| `U45-PUESTOS` | Bloques del encaje y pasillo transversal. La reserva de OP-20 lleva un torno instalado. |
+| `PUESTOS` | Bloques del encaje y pasillo transversal. El puesto de reserva lleva un torno instalado. |
 | `HAAS-OPERACION` | Rectángulo de funcionamiento de 5,389 × 2,500 m, sin las bandas del puesto. |
 | `HAAS-FRENTE` | Referencia de acceso de 1,530 m. Posición esquemática. |
 | `HAAS-SERVICIO` | Ampliación del fondo hasta 2,968 m. |
 | `HAAS-RETIRADA` | Prolongación lateral de 2,845 m. Los 0,70 m de ancho de la marca solo sirven para localizarla. |
 
-Con los dos OP-20 mirando al sur, la retirada hacia el este entra en la banda
-de la plaza contigua y, para el torno de reserva, en el bloque de OP-30/40/50.
-Con los OP-100 mirando al este, la extracción hacia el norte entra en
-`TRUNK-CIG-M`. Revisar el giro y la maniobra antes de fijar la orientación.
+Con los dos tornos de pistas mirando al sur, la retirada hacia el este entra en la banda
+de la plaza contigua y, para el torno de reserva, en la zona de fresado de cigüeñales.
+Con los tornos de acabado mirando al este, la extracción hacia el norte entra en
+el pasillo central. Revisar el giro y la maniobra antes de fijar la orientación.
 El cruce de una marca con un bloque no demuestra una colisión entre sólidos
 ni autoriza a ocupar un pasillo durante el mantenimiento.

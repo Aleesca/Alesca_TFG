@@ -1,4 +1,4 @@
-# Lagun L2000 · CUL-01 y TAP-01
+# Lagun L2000 · Mecanizado de culatas y tapas
 
 Abrir [lagun-l2000.f3d](fusion/lagun-l2000.f3d) para editar el centro de
 mecanizado. El [STEP](fusion/lagun-l2000.step) sirve para intercambio y la
@@ -6,8 +6,8 @@ mecanizado. El [STEP](fusion/lagun-l2000.step) sirve para intercambio y la
 
 No se ha encontrado CAD público del fabricante. El cuerpo se ha modelado en
 Fusion a partir de la [ficha](https://www.lagunmachinery.com/en/l-2000/ficha-producto)
-y de las vistas del catálogo. Es la base común de los 45 puestos de culata y
-los cinco de tapa, sin amarres ni pieza.
+y de las vistas del catálogo. Es la base común de los 45 puestos de culata
+(`CUL-01`) y los cinco de tapa (`TAP-01`), sin amarres ni pieza.
 
 | Geometría | Procedencia |
 | --- | --- |
