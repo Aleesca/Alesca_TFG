@@ -174,14 +174,23 @@ las referencias de proceso no son automáticamente datums de aceptación.
 
 | Pieza | Localización y sujeción de estudio | Condición de uso |
 | --- | --- | --- |
-| Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; terminar las zonas ocupadas por aprietes tras reubicarlos y verificar referencia |
+| Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; ningún apriete ocupa la cara que se planea; verificar la referencia tras cada cambio de bridas |
 | Tapa | A/B/C en disposición 3-2-1 sobre caras de entrada; tres aprietes de 2.500 N para los siete taladros. Para planear se sustituyen por uno de 7.500 N, desplazado después para terminar su huella | Mantener A/B/C en el traslado. Sin empuje hacia A existe separación del modelo. Los apoyos no ocupan junta ni taladros; los aprietes sí ocupan junta y no pueden atravesarse con la fresa |
 
-En el planeado del plano inferior de la culata, las tres bridas no pueden quedar
-enfrentadas a los apoyos: actúan en resaltes del flanco de cierres, uno junto a
-cada apoyo (`culata_util.bridas_en_resaltes_mm`). Este montaje no lleva apriete
-primario opuesto, porque caería en la cara que se mecaniza. Los demás montajes
-conservan las bridas ideales sobre los apoyos.
+En los dos planeados de la culata, las tres bridas no pueden quedar enfrentadas a
+los apoyos, porque ocuparían la cara que se mecaniza. Sus posiciones están en
+`culata_util.bridas_reales` y ninguno lleva apriete primario opuesto:
+
+- **Plano inferior:** en resaltes del flanco de cierres, uno junto a cada apoyo.
+- **Cierres:** sobre el ala inferior, por debajo del corte. Toda la cara se planea
+  con una sola sujeción. Después cierran las bridas superiores sobre los cierres
+  terminados y solo entonces se sueltan las bajas.
+
+El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_estudio.py)
+comprueba también el momento del relevo, con ambos juegos cerrados, y la raíz de
+cada saliente como voladizo rectangular nominal, sin concentración de tensión,
+frente al `Rp0,2` objetivo de compra. Los demás montajes conservan las bridas
+ideales sobre los apoyos.
 
 Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
 contenida en su cara y su zapata exterior de 20 mm
@@ -494,8 +503,8 @@ Usan módulo hipotético de 70 GPa para aluminio,
 sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
-El modelo de rigidez del plano inferior conserva las bridas ideales y no incluye
-la flexión de los resaltes.
+Los modelos de rigidez del plano inferior y de los cierres conservan las bridas
+ideales y no incluyen la flexión de los resaltes ni del ala.
 
 Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) cubren la planitud del inferior, de los cierres y de los laterales. No se adoptó `UTIL-CUL-02` porque el incremento de corte superaba las cuotas de forma y abría contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`. Esto no declara capacidad ni prueba imposibilidad de fabricación.
 
