@@ -303,6 +303,7 @@ struct Ley {
 // con respaldo o la que deja libre al técnico mientras espera un repuesto o se enfría.
 struct Obra {
     int unidad = -1, flota = -1, vehiculo = -1;  // La máquina, o la flota y su vehículo.
+    int flota_respaldo = -1;  // Flota cuya reserva ocupa el respaldo de ``unidad``.
     int especialidad = -1, tecnico = -1;
     double trabajo = 0.0;  // Del técnico, en la visita pedida o en curso.
     double espera = 0.0, trabajo_final = 0.0, rearranque = 0.0;
@@ -331,8 +332,10 @@ struct Recurso : Acumulados {
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
-    // Máquina de respaldo: lo que tarda en entrar desde la avería y la parte del flujo que cubre.
+    // Máquina de respaldo: lo que tarda en entrar desde la avería, la parte del flujo que cubre y
+    // la flota cuya reserva comparte (-1 si no usa vehículo de reserva).
     double cambio_respaldo = NADA, parte_respaldo = 0.0;
+    int flota_respaldo = -1;
     vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
     // Estado.
     vector<Amarre> amarres;

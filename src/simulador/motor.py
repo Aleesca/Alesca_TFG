@@ -335,10 +335,14 @@ class Opciones:
     # Recursos cuyo ciclo automático no se retoma si una parada lo corta: el lote pasa este
     # tiempo en cuarentena y repite el paso.
     cuarentena_interrumpidos_s: Mapping[str, float] = field(default_factory=dict)
-    # ``(cambio_s, parte)`` por recurso de una sola unidad: tras una avería, otra máquina hace esa
-    # parte de su flujo desde ``cambio_s`` hasta que acaba la reparación. Tras una segunda avería,
-    # no entra antes de que acabe la primera reparación.
-    respaldos: Mapping[str, tuple[float, float]] = field(default_factory=dict)
+    # ``(cambio_s, parte)`` o ``(cambio_s, parte, flota_reserva)`` por recurso de una sola unidad:
+    # tras una avería, otra máquina hace esa parte de su flujo desde ``cambio_s`` hasta que acaba
+    # la reparación. Tras una segunda avería, no entra antes de que acabe la primera reparación.
+    # Con ``flota_reserva``, el respaldo comparte un vehículo de reserva de esa flota y no entra si
+    # está ocupado cubriendo otra avería.
+    respaldos: Mapping[str, tuple[float, float] | tuple[float, float, str]] = field(
+        default_factory=dict
+    )
 
     # Laboratorio, retención de fin de línea y calidad.
     auditorias: Mapping[tuple[str, int], Sequence[Auditoria]] = field(
@@ -927,9 +931,16 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         ),
         "fallo fuera de parque",
     )
-    for recurso, (cambio_s, parte) in o.respaldos.items():
+    for recurso, respaldo in o.respaldos.items():
+        _exigir(len(respaldo) in (2, 3), "respaldo de una sola máquina")
+        cambio_s, parte, *resto = respaldo
         _finito_no_negativo(cambio_s, "cambio al respaldo")
         _exigir(parque.get(recurso) == 1 and 0 < parte <= 1, "respaldo de una sola máquina")
+        if resto:
+            _exigir(
+                o.cadenas is not None and resto[0] in o.flota,
+                "flota de reserva del respaldo desconocida",
+            )
     _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
     pasos = [paso.recurso for ruta in rutas.values() for paso in ruta]
     _exigir(
@@ -958,7 +969,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 13
+_VERSION_FORMATO = 14
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -1141,8 +1152,14 @@ class _Caso:
         datos = _lista(self.recurso[r] for r in sorted(self.parque))
         for recurso in self.parque:
             datos += _codificar_ley(self.ley(recurso))
+        flota = {grupo: i for i, grupo in enumerate(self.o.flota)}
         for recurso in self.parque:
-            datos += self.o.respaldos.get(recurso, (math.nan,))
+            respaldo = self.o.respaldos.get(recurso)
+            if respaldo is None:
+                datos.append(math.nan)
+            else:
+                cambio_s, parte, *resto = respaldo
+                datos += [cambio_s, parte, flota[resto[0]] if resto else -1]
         datos.append(len(politica.fallos))
         for f in politica.fallos:
             unidad = self.primera_unidad[f.recurso] + f.unidad
@@ -1198,7 +1215,7 @@ class _Caso:
                             else:
                                 datos.append(0.0)
         numero = {nodo: i for i, nodo in enumerate(self.nodos)}
-        flota = {grupo: i for i, grupo in enumerate(o.flota)}
+        flota = {grupo: i for i, grupo in enumerate(self.o.flota)}
         datos.append(len(self.colas))
         for familia, paso, i in self.colas:
             cadena = self.cadenas[familia, paso]

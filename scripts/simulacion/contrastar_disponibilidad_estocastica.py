@@ -215,16 +215,20 @@ def _ley_por_tipos(fila: dict) -> LeyFallo:
     )
 
 
-def opciones_por_tipo(flota) -> dict:
-    """Averías y reserva de cada subflota y cuna de cambio de los escenarios por tipos."""
+def opciones_por_tipo(flota, respaldos=None) -> dict:
+    """Averías y reserva de cada subflota, cuna de cambio y arbitraje del respaldo de TAP-03."""
     vehiculos = datos.load(LEYES_AVERIA, pointer="/vehiculos")
     ley = _ley_por_tipos(vehiculos["ley"])
     reserva = (vehiculos["reservas"], vehiculos["cambio_reserva_h"] * 3600)
-    return {
+    salida = {
         "leyes_flota": dict.fromkeys(flota, ley),
         "reservas_flota": dict.fromkeys(flota, reserva),
         "cuna_cambio": planta.CUNA_CAMBIO,
     }
+    if respaldos and "lavadora_tapa" in respaldos and "Al" in flota:
+        cambio_s, parte = respaldos["lavadora_tapa"][:2]
+        salida["respaldos"] = {**respaldos, "lavadora_tapa": (cambio_s, parte, "Al")}
+    return salida
 
 
 def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[str, int]:

@@ -247,6 +247,48 @@ def test_el_vehiculo_reparado_sustituye_al_siguiente_averiado():
     assert res.manutencion["flota_desglose"]["g"]["averia_s"] == 10 + (141 + 10 - 61)
 
 
+def test_el_respaldo_de_maquina_y_las_averias_de_flota_arbitran_la_misma_reserva():
+    # Si la máquina 'a' ocupa la reserva de 'g' entre t=10 y t=110, el vehículo que falla en t=41
+    # no la recibe hasta que acaba la reparación de 'a' (t=110 + 10 s de cambio).
+    res_maq_primero = motor.simular(
+        {"CUL": (paso("a", 1000),), "TAP": (paso("b", 1), paso("c", 1))},
+        {"a": 1, "b": 1, "c": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 10, 20)],
+        politica=motor.Politica(mantenedores=2, leyes_por_recurso={"a": _ley(CON_TECNICO)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(10, 1)},
+        cadenas={("TAP", 1): (motor.Tramo("A", "B", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        ventana=(0, 2000),
+        leyes_flota={"g": _ley(CON_TECNICO)},
+        rng_flota={"g": Sorteos(25, 3)},
+        reservas_flota={"g": (1, 10)},
+        respaldos={"a": (15, 1.0, "g")},
+        comprobar=True,
+    )
+    assert fines(res_maq_primero) == [1015]
+    assert res_maq_primero.manutencion["flota_desglose"]["g"]["averia_s"] == (110 + 10) - 41
+
+    # Al revés: si la flota 'g' ya ocupa su única reserva (desde t=41 hasta t=341), cuando 'a'
+    # falla en t=50 el respaldo no entra y 'a' sufre los 100 s completos.
+    res_flota_primero = motor.simular(
+        {"CUL": (paso("a", 1000),), "TAP": (paso("b", 1), paso("c", 1))},
+        {"a": 1, "b": 1, "c": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 10, 20)],
+        politica=motor.Politica(mantenedores=2, leyes_por_recurso={"a": _ley(CON_TECNICO)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(50, 1)},
+        cadenas={("TAP", 1): (motor.Tramo("A", "B", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        ventana=(0, 2000),
+        leyes_flota={"g": _ley(CON_TECNICO)},
+        rng_flota={"g": Sorteos(25, 3)},
+        reservas_flota={"g": (1, 10)},
+        respaldos={"a": (15, 1.0, "g")},
+        comprobar=True,
+    )
+    assert fines(res_flota_primero) == [1100]
+    assert res_flota_primero.manutencion["flota_desglose"]["g"]["averia_s"] == 10
+
+
 @pytest.mark.parametrize(
     "ley",
     [

@@ -137,6 +137,10 @@ def test_el_escenario_por_tipos_lleva_al_motor_las_visitas_del_tecnico():
     assert mayor.media_reparacion_s == mayor.fija_s == 8.5 * 3600
     assert politica.leyes_por_recurso["celda_induccion_OP70"].tipos[1].mecanica == 0.0
     assert len(politica.leyes_por_recurso["control_final_OP140"].tipos) == 1
-    flota = cde.opciones_por_tipo({"Al": 7})
+    flota = cde.opciones_por_tipo(
+        {"Al": 7}, {"torno_pistas_OP20": (3600.0, 1.0), "lavadora_tapa": (3600.0, 0.7)}
+    )
     assert flota["reservas_flota"] == {"Al": (1, 1800.0)}
     assert flota["leyes_flota"]["Al"].tipos[1].media_reparacion_s == 4.5 * 3600
+    assert flota["respaldos"]["lavadora_tapa"] == (3600.0, 0.7, "Al")
+    assert flota["respaldos"]["torno_pistas_OP20"] == (3600.0, 1.0)

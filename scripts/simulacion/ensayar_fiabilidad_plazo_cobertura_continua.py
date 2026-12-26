@@ -544,6 +544,59 @@ def _soltar_nucleo(cpu):
         _LIBRES_LOCAL[_NUCLEOS_LOCAL.index(cpu)] = 1
 
 
+def _trimestres_moviles(res, maquinas, pausa) -> dict:
+    """Disponibilidad correctiva y efectiva en las 10 ventanas móviles de 3 meses (ZF §1.5.3.2)."""
+    from programacion_turnos import construir_calendario_anual_2025
+    from simulador.motor import aplicar_pausa
+
+    fechas = construir_calendario_anual_2025()["fechas_abiertas"]
+    dias_mes = []
+    acum = 0
+    for mes in range(1, 13):
+        acum += sum(1 for f in fechas if int(f[5:7]) == mes)
+        dias_mes.append(acum)
+    cortes_mes_s = [aplicar_pausa(d * 86400.0, pausa) for d in dias_mes]
+    maqs = tuple(maquinas)
+    maqs_set = frozenset(maqs)
+    por_instante = {round(s.instante_s): s for s in res.instantaneas_cortes}
+    ultimo_corte_s = res.instantaneas_cortes[-1].instante_s if res.instantaneas_cortes else 0.0
+
+    def acumulados_en(t_s: float) -> tuple[float, float, float]:
+        if t_s <= 0.0:
+            return (0.0, 0.0, 0.0)
+        s = por_instante.get(round(t_s))
+        if s is None and t_s <= ultimo_corte_s + 1.0:
+            s = min(res.instantaneas_cortes, key=lambda x: abs(x.instante_s - t_s))
+        if s is not None:
+            expo = sum(s.proceso_s[r] + s.preparacion_s[r] + s.espera_personal_s[r] for r in maqs)
+            rep = sum(s.reparacion_por_recurso_s[r] for r in maqs)
+            esp = sum(s.espera_mantenimiento_por_recurso_s[r] for r in maqs)
+            return (expo, rep, esp)
+        expo = sum(res.proceso_s[r] + res.preparacion_s[r] + res.espera_personal_s[r] for r in maqs)
+        rep = sum(res.reparacion_por_recurso_s[r] for r in maqs)
+        esp = sum(res.espera_mantenimiento_por_recurso_s[r] for r in maqs)
+        return (expo, rep, esp)
+
+    tiempos = [0.0, *cortes_mes_s]
+    puntos = [acumulados_en(t) for t in tiempos]
+    paradas_prev = [
+        (fin - dur, fin)
+        for r, _, _, fin, dur, es_prev in res.paradas_hechas
+        if es_prev and r in maqs_set
+    ]
+    corr, efec = [], []
+    for m in range(3, 13):
+        t0, t1 = tiempos[m - 3], tiempos[m]
+        expo = puntos[m][0] - puntos[m - 3][0]
+        rep_tot = puntos[m][1] - puntos[m - 3][1]
+        esp = puntos[m][2] - puntos[m - 3][2]
+        prev = sum(max(0.0, min(fin, t1) - max(ini, t0)) for ini, fin in paradas_prev)
+        rep_corr = max(0.0, rep_tot - prev)
+        corr.append(round(100.0 * expo / (expo + rep_corr), 4) if expo > 0 else 100.0)
+        efec.append(round(100.0 * expo / (expo + rep_corr + esp), 4) if expo > 0 else 100.0)
+    return {"correctiva": corr, "efectiva": efec}
+
+
 def _simular_tarea_worker(tarea: dict) -> dict:
     """Ejecuta una simulación anual parametrizada reutilizando los módulos vigentes."""
     cpu = _tomar_nucleo()
@@ -582,8 +635,11 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             opciones["bajas_turnos"] = plazo.bajas_turnos(semilla, MANTENIMIENTO)
         opciones.update(propias)
         por_tipo = esc is not None and esc.get("por_tipo", False)
-        if por_tipo:
-            opciones.update(opciones_por_tipo(opciones["flota"]) | propias)
+        con_flota = por_tipo or bool(tarea.get("con_flota_por_tipo"))
+        if con_flota:
+            opciones.update(
+                opciones_por_tipo(opciones["flota"], opciones.get("respaldos")) | propias
+            )
 
         criterio_base = ajuste.criterio_riesgo()
         cupos = cupos_para_eta(float(eta)) if eta is not None else criterio_base["cupos_liberadas"]
@@ -604,14 +660,26 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         escenario_etiqueta = esc["id"] if esc is not None else (
             piloto.CASO_BASE["id"] if a_t == A_T_NOMINAL else None
         )
+        medir_trimestres = bool(tarea.get("medir_trimestres"))
+        captura = None
         try:
-            trayectoria = ajuste.correr_calendario(
-                especificacion,
-                (rutas, parque, takt, opciones),
-                politica,
-                cupos,
-                pausa,
-            )
+            if medir_trimestres:
+                with piloto.capturar() as captura:
+                    trayectoria = ajuste.correr_calendario(
+                        especificacion,
+                        (rutas, parque, takt, opciones),
+                        politica,
+                        cupos,
+                        pausa,
+                    )
+            else:
+                trayectoria = ajuste.correr_calendario(
+                    especificacion,
+                    (rutas, parque, takt, opciones),
+                    politica,
+                    cupos,
+                    pausa,
+                )
         except (ajuste.ColapsoCierreAgostoError, piloto.LineaSinVaciarError) as exc:
             if not (
                 str(tarea["bloque"]).startswith(("C_", "D", "E"))
@@ -663,9 +731,13 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         fila["disponibilidad_desglose"] = trayectoria["disponibilidad_desglose"]
         fila["fallos"] = trayectoria["fallos"]
         fila["fallos_incluido_vaciado"] = trayectoria["fallos_incluido_vaciado"]
-        if por_tipo:
+        if con_flota:
             fila["fallos_por_tipo"] = trayectoria["fallos_por_tipo"]
             fila["averias_por_flota"] = trayectoria["averias_por_flota"]
+        if medir_trimestres and captura is not None:
+            fila["trimestres_disponibilidad_pct"] = _trimestres_moviles(
+                captura["resultado"], politica.leyes_por_recurso, pausa
+            )
         fila["huella_planta"] = planta.huella()
         fila["huella_config"] = huella_configuracion(MANTENIMIENTO)
         fila["version_metricas"] = VERSION_METRICAS
