@@ -24,9 +24,12 @@ void Motor::comprobar_conservacion() {
     for (size_t f = 0; f < familias.size(); ++f) comprobar_piezas(static_cast<int>(f));
     comprobar_personal();
     for (const Nodo& n : nodos)
-        exigir(n.capacidad < 0 ||
-                   (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
+        exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado &&
+                                   (n.cuna >= 0 || n.reservado <= n.capacidad)),
                "Ocupación incoherente en un nodo");
+    for (size_t r = 0; r < recursos.size(); ++r)
+        exigir(en_cuna(static_cast<int>(r)) <= recursos[r].cuna_cambio,
+               "No caben más piezas en una cuna de cambio");
 }
 
 // Cada pieza en curso de la familia está en un solo sitio.
@@ -169,7 +172,10 @@ void Motor::liquidar() {
     }
     contar_esperas();
     cerrar_agrupaciones();
-    for (Flota& f : flotas) cambiar_ocupados(f, 0);
+    for (Flota& f : flotas) {
+        cambiar_ocupados(f, 0);
+        cambiar_averiados(f, 0);
+    }
     for (Recurso& r : recursos) actualizar_inactividad(r, r.inact_libres);
     for (int id : bloqueos_salida) {
         const Unidad& u = unidades[id];
@@ -267,6 +273,8 @@ void Motor::escribir_manutencion(Escritor& e) {
         e.lista(r.horas);
     }
     for (const Flota& f : flotas) {
+        e(f.sorteo.tope_fallos);
+        for (const TipoAveria& t : f.ley.tipos) e(t.averias);
         e(f.tiempo_cargado, f.tiempo_devolucion_vacio, f.tiempo_aproximacion_vacia, f.tiempo_averia,
           f.espera_cargador, f.pico_recargas_simultaneas);
         int pares = 0;
@@ -286,8 +294,11 @@ void Motor::escribir_manutencion(Escritor& e) {
 void Motor::escribir(Escritor& e) {
     e(ahora, reparacion_total, espera_mantenimiento_total, caminata, preventivo_ejecutado);
     e(tiempo_traslado_lab, trabajo_tecnico, fin_vaciado_pausa, fin_vaciado);
+    // Una obra sin técnico que no para ninguna máquina no impide acabar.
+    const auto paradas =
+        std::ranges::count_if(cola_mant, [&](const PeticionTecnico& p) { return para_maquina(p); });
     e(eventos_procesados, fallos, pico_cola_mantenimiento,
-      cola_mant.size() + cola_preventivos.size());
+      static_cast<size_t>(paradas) + cola_preventivos.size());
     e(pico_lab, viajes_lab, calibraciones, lotes_repetidos, lotes_en_ensayo);
     e(cola_lab.size(), bolsa.size(), traslados_en_curso, pico_cuarentena);
     int maximo_fallos = 0;
@@ -298,11 +309,13 @@ void Motor::escribir(Escritor& e) {
     }
     e(maximo_fallos);
     for (const Recurso& r : recursos) escribir_acumulados(e, r);
-    for (const Recurso& r : recursos) e(r.preventivo_fijado);
+    for (const Recurso& r : recursos) e(r.preventivo_fijado, r.ocupado);
     for (size_t i = 0; i < recursos.size(); ++i) {
         const Recurso& r = recursos[i];
         e(r.fallos, r.demoradas, r.pico_cola, en_tope[i]);
     }
+    for (const Recurso& r : recursos)
+        for (const TipoAveria& t : r.ley.tipos) e(t.averias);
     for (const Grupo& g : grupos) e(g.caminata, g.pico_cola);
     for (int i = 0; i < ESPECIALIDADES; ++i) e(espera_especialidad[i], fallos_especialidad[i]);
     for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i], pico_por_equipo[i]);

@@ -47,6 +47,7 @@ import modelo_rechazo_produccion as rechazo
 import piloto_integrado as piloto
 import reparto as diseno
 import validar_plazo_reparto as plazo
+from contrastar_disponibilidad_estocastica import opciones_por_tipo
 from simulacion_determinista import simulacion_determinista as det
 from simulador import motor, planta
 from simulador.motor import MAX_CV, MAX_FALLOS_POR_UNIDAD
@@ -555,11 +556,11 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         esc_id = tarea.get("escenario")
         esc = piloto.escenario_disponibilidad(esc_id) if esc_id is not None else None
         a_t = (
-            float(esc["disponibilidad_objetivo"])
+            esc["disponibilidad_objetivo"]
             if esc is not None
             else float(tarea.get("a_t", A_T_NOMINAL))
         )
-        mttr_s = float(esc["mttr_s"]) if esc is not None else float(tarea.get("mttr_s", MTTR_NOMINAL_S))
+        mttr_s = esc["mttr_s"] if esc is not None else float(tarea.get("mttr_s", MTTR_NOMINAL_S))
         sigma_rep = esc["sigma_reparacion"] if esc is not None else tarea.get("sigma_reparacion", SIGMA_NOMINAL)
         cv_proceso = float(
             tarea["cv_proceso"]
@@ -580,6 +581,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         if "bajas_turnos" not in propias:
             opciones["bajas_turnos"] = plazo.bajas_turnos(semilla, MANTENIMIENTO)
         opciones.update(propias)
+        por_tipo = esc is not None and esc.get("por_tipo", False)
+        if por_tipo:
+            opciones.update(opciones_por_tipo(opciones["flota"]) | propias)
 
         criterio_base = ajuste.criterio_riesgo()
         cupos = cupos_para_eta(float(eta)) if eta is not None else criterio_base["cupos_liberadas"]
@@ -659,6 +663,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         fila["disponibilidad_desglose"] = trayectoria["disponibilidad_desglose"]
         fila["fallos"] = trayectoria["fallos"]
         fila["fallos_incluido_vaciado"] = trayectoria["fallos_incluido_vaciado"]
+        if por_tipo:
+            fila["fallos_por_tipo"] = trayectoria["fallos_por_tipo"]
+            fila["averias_por_flota"] = trayectoria["averias_por_flota"]
         fila["huella_planta"] = planta.huella()
         fila["huella_config"] = huella_configuracion(MANTENIMIENTO)
         fila["version_metricas"] = VERSION_METRICAS

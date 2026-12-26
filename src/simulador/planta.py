@@ -98,6 +98,9 @@ PLAZAS_JUNTO_A_MAQUINA = {
 LLAMADAS_A_RECEPCION = 36
 # Centros compartidos de OP-60 y OP-110: doce cunas por cambio de útil.
 CAMPANAS = {"centro_taladrado_OP60_110": 48}
+# Cuna libre junto al tercer centro, para que cubra al averiado aunque no pueda descargar. Solo la
+# usan los escenarios de averías por tipo.
+CUNA_CAMBIO = {"centro_taladrado_OP60_110": PIEZAS_CUNA}
 # Del temple al revenido: una cesta formándose y otra ante los hornos. Con las dos ocupadas,
 # OP-70 deja de templar. La cesta sale incompleta si su primera pieza agota la espera.
 PLAZAS_TEMPLADAS = {"WIP-CIG-2A": 36, "OP-80:entrada": 36}
@@ -227,6 +230,7 @@ def entradas(
     reparto_mec=0.70,
     semilla=SEMILLA,
     paradas_preventivo=True,
+    preventivo_fuera_turno=False,
     paradas_extra=(),
     retrabajo=0.02,
     enlaces_cul01_completos=True,
@@ -248,9 +252,10 @@ def entradas(
     Sin argumentos es la planta elegida; cada argumento ensaya un cambio sobre ella.
     ``dotacion`` sustituye a la de ``reparto``; ``zonas`` cambia el grupo de algunos recursos y
     ``cadencia`` las piezas por hora y familia que se admiten. Con ``paradas_preventivo=False``
-    el preventivo solo ocupa a los técnicos; ``paradas_extra`` añade paradas de máquina en el
-    formato del motor. ``retrabajo`` es la fracción que repasa cada puerta, ``semilla`` la del
-    mantenimiento y ``opciones_motor`` (bajas, cortes) se añade o sustituye tal cual.
+    el preventivo solo ocupa a los técnicos y con ``preventivo_fuera_turno=True`` lo hace la contrata
+    en días sin producción; ``paradas_extra`` añade paradas de máquina en el formato del motor.
+    ``retrabajo`` es la fracción que repasa cada puerta, ``semilla`` la del mantenimiento y
+    ``opciones_motor`` (bajas, cortes) se añade o sustituye tal cual.
     """
     caso = det.construir_referencia()
     rutas = rutas_dedicadas(caso)
@@ -382,7 +387,7 @@ def entradas(
     # Horas de preventivo en turno que solo ocupan técnico; las de máquina van como paradas.
     preventivo_tecnico_h = plan["horas_lv_anuales"]
     paradas = ()
-    if refuerzo["preventivo_trasladado"]:
+    if refuerzo["preventivo_trasladado"] or preventivo_fuera_turno:
         preventivo_tecnico_h = 0.0
     elif paradas_preventivo:
         preventivo_tecnico_h -= plan["horas_proceso_lv_anuales"]

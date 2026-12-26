@@ -76,8 +76,10 @@ enum class Accion : uint8_t {
     SALIR_DE_CUARENTENA,
     TERMINAR_RECARGA_VEHICULO,
     AVERIAR_VEHICULO,
-    SOLTAR_MANTENEDOR,
     REPONER_VEHICULO,
+    PEDIR_TRABAJO,
+    TERMINAR_TRABAJO,
+    TERMINAR_OBRA,
 };
 
 // ``p1, p2, p3`` desempatan: ``(familia, pieza, paso)``, o ``(-1, -1, índice)`` en los hitos
@@ -202,8 +204,17 @@ struct Familia {
     int pico_wip = 0, pico_retencion = 0;
 };
 
-struct Unidad {
-    int id, recurso, indice, flujo_fallos = -1, flujo_reparaciones = -1;
+// Generadores y próxima avería ya sorteada de una máquina o de una flota.
+struct SorteoAverias {
+    int flujo_fallos = -1, flujo_reparaciones = -1, flujo_tipos = -1;
+    int fallos = 0;
+    bool tope_fallos = false;
+    double ttf_restante = NADA, reparacion_siguiente = 0.0;
+    int tipo_siguiente = 0;
+};
+
+struct Unidad : SorteoAverias {
+    int id, recurso, indice;
     Estado estado = LIBRE;
     // Trabajo en máquina. ``retenida`` conserva el lote ya contabilizado que no cabe en destino.
     bool con_trabajo = false, retenida = false;
@@ -215,15 +226,15 @@ struct Unidad {
     // Avería y reloj operativo.
     double interrumpida_desde = NADA, espera_desde = NADA, reparacion_inicio = NADA;
     double reparacion_prevista = 0.0;
-    bool fallo_al_soltar = false, tope_fallos = false;
+    bool fallo_al_soltar = false;
     bool fallo_previsto = false;  // Su próxima avería de reloj de pared ya tiene fecha.
-    int fallos = 0;
-    double ttf_restante = NADA, reparacion_siguiente = 0.0, exposicion_desde = NADA;
+    int tipo = -1;                // De la avería en curso, si la sorteó una ley.
+    double exposicion_desde = NADA;
     int token_sonda = 0;
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
     double respaldo_ocupado_hasta = 0.0;  // Fin de la reparación anterior si aún no ha vuelto.
-    bool con_respaldo = false;            // Vuelve a producir antes de acabar la reparación.
+    bool tecnico_aparte = false;          // Su técnico no se suelta al volver a producir.
     // Parada fijada en curso. No toca ``ttf_restante``: la máquina no se desgasta ni se renueva.
     struct Parada {
         double pedida, duracion;
@@ -244,6 +255,7 @@ struct Unidad {
     bool por_abrir = false;  // Trabajaba en la apertura y se calienta al cargar otra pieza.
     // Amarre montado, como índice en ``Recurso::amarres``, y piezas hechas desde que se montó.
     int montado = 0, en_campana = 0;
+    double ocupada_desde = 0.0;
     bool cambio_amarre = false;
     Segmento segmento{};
     double duracion_segmento = 0.0, escala = 1.0;
@@ -266,12 +278,42 @@ struct Amarre {
     int en_vuelo = 0;   // Cargas que ya reservaron sitio en este amarre.
 };
 
+// Clase de avería de una ley. Sin ``trabajo_inicial`` el técnico está toda la reparación. Con él
+// solo está al principio y al final; ``rearranque`` es lo que tarda en volver a producir después.
+// Con ``apartado``, la pieza sale de la máquina parada, espera ese tiempo y repite el paso.
+struct TipoAveria {
+    double fija = 0.0;  // Duración mínima, a la que se suma lo sorteado.
+    double media = 0.0, centro = NADA, sigma = NADA;  // Exponencial si no hay sigma.
+    double tope = NADA;                               // De lo sorteado.
+    double acumulada = 1.0;  // Probabilidad de que salga este tipo o uno anterior.
+    double mecanica = NADA;  // Probabilidad de que sea mecánica; ausente, la de la planta.
+    double trabajo_inicial = NADA, trabajo_final = 0.0, rearranque = 0.0;
+    double apartado = NADA;
+    int averias = 0;
+};
+
 struct Ley {
-    double media_ttf = NADA, media_reparacion = 0.0;
-    double centro_reparacion = NADA, sigma_reparacion = NADA;
+    double media_ttf = NADA;
     int max_fallos = 0;
     bool operativo = false;
+    vector<TipoAveria> tipos;
     bool existe() const { return hay(media_ttf); }
+};
+
+// Reparación que no acaba a la vez que la visita del técnico: la de un vehículo, la de una máquina
+// con respaldo o la que deja libre al técnico mientras espera un repuesto o se enfría.
+struct Obra {
+    int unidad = -1, flota = -1, vehiculo = -1;  // La máquina, o la flota y su vehículo.
+    int especialidad = -1, tecnico = -1;
+    double trabajo = 0.0;  // Del técnico, en la visita pedida o en curso.
+    double espera = 0.0, trabajo_final = 0.0, rearranque = 0.0;
+    double pedida = 0.0, fin_previsto = 0.0;
+    bool aparte = false;  // Mientras tanto produce el respaldo o circula la reserva.
+};
+
+// Petición de técnico de una máquina recién parada o, si no es negativa, de una obra.
+struct PeticionTecnico {
+    int unidad = -1, obra = -1;
 };
 
 // Tiempos que suma un recurso, en el orden en que se escriben.
@@ -286,6 +328,7 @@ struct Recurso : Acumulados {
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     int campana = -1;
+    int cuna_cambio = 0;  // Piezas que caben junto a la máquina para cambiar sin poder descargar.
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
@@ -308,6 +351,7 @@ struct Recurso : Acumulados {
     int fallos = 0, demoradas = 0;
     double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
     double preventivo_fijado = 0.0;
+    double ocupado = 0.0;  // Lo que cuenta el reloj operativo de averías.
 };
 
 struct Persona {
@@ -329,6 +373,7 @@ struct Grupo {
 
 struct Nodo {
     int capacidad = -1;  // Sin límite si es negativa.
+    int cuna = -1;       // Recurso en cuya cuna de cambio esperan las piezas que no caben.
     bool medido = false;
     int reservado = 0, entregado = 0, pico_reservado = 0, pico_entregado = 0;
     int ocupacion_medida = 0, pico_medido = -1;
@@ -363,11 +408,18 @@ struct Flota {
     double tiempo_devolucion_vacio = 0.0;
     double tiempo_aproximacion_vacia = 0.0;
     double tiempo_averia = 0.0;
+    // Averías sorteadas sobre las horas en misión de toda la flota.
+    Ley ley;
+    SorteoAverias sorteo;
+    int reservas = 0;  // Vehículos parados que sustituyen a uno averiado.
+    double cambio_reserva = 0.0;
+    int averiados = 0;
+    double averiados_desde = 0.0;
     vector<Vehiculo> vehiculos;
     vector<vector<double>> t_vacio;  // ``[nodo_fisico_a][nodo_fisico_b]``.
     vector<int> conteo_vacio;        // ``[a * n_fis + b]`` dentro de la ventana.
     int disponibles() const {
-        if (!con_posicion) return medios < 0 ? 1 : std::max(0, medios - ocupados);
+        if (!con_posicion) return medios < 0 ? 1 : std::max(0, medios - ocupados - averiados);
         int n = 0;
         for (const Vehiculo& v : vehiculos) n += v.disponible();
         return n;
@@ -492,6 +544,9 @@ private:
     void leer_plantilla(Lector& caso);
     void leer_rutas(Lector& caso);
     void leer_averias(Lector& caso);
+    void leer_ley(Lector& caso, Ley& ley);
+    void leer_flujos_averia(Lector& caso, SorteoAverias& s);
+    void comprobar_flujos(const Ley& ley, const SorteoAverias& s) const;
     void leer_manutencion(Lector& caso);
     void leer_cadenas(Lector& caso);
     void leer_laboratorio(Lector& caso);
@@ -524,6 +579,10 @@ private:
     void arrancar(int recurso);
     Unidad* elegir_unidad(const Recurso& r);
     void cambiar_amarre(const Recurso& r, Unidad& u);
+    int campana_pendiente(const Unidad& u) const;
+    void montar_amarre(Unidad& u, int amarre);
+    int en_cuna(int recurso) const;
+    bool puede_ceder(const Nodo& salida, const Unidad& u) const;
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);
     void programar_paso(Unidad& u, double fin);
@@ -533,6 +592,7 @@ private:
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);
     void apartar_lote(Unidad& u);
+    void quitar_lote(Unidad& u);
     void avisar_sitio(const Paso& p);
     void bloquear(Unidad& u);
     double imputar_bloqueo(Unidad& u);
@@ -566,15 +626,17 @@ private:
 
     // Averías y mantenimiento.
     void programar_fallos();
-    void programar_fallo(Unidad& u, double instante, double reparacion);
-    bool sortear_fallo(Unidad& u, double& ttf, double& reparacion);
+    void programar_fallo(Unidad& u, double instante, double reparacion, int tipo = -1);
+    bool sortear_fallo(const Ley& ley, SorteoAverias& s, double& ttf);
     void siguiente_fallo(Unidad& u);
     void preparar_fallo_operativo(Unidad& u);
     void programar_sonda(Unidad& u, double instante);
     void activar_reloj_operativo(Unidad& u, double limite = INFINITO);
     void pausar_reloj_operativo(Unidad& u);
     bool sondar_fallo(Unidad& u, int token);
-    void fallar(Unidad& u, double reparacion);
+    void fallar(Unidad& u, double reparacion, int tipo);
+    TipoAveria* tipo_de(const Unidad& u);
+    int sortear_especialidad(const TipoAveria* tipo);
     void detener(Unidad& u, double reparacion);
     void averiar_vacia(Unidad& u);
     void averiar_con_pieza(Unidad& u);
@@ -584,7 +646,16 @@ private:
     void iniciar_reparacion(Unidad& u);
     double vuelta_con_respaldo(Unidad& u, double fin);
     void soltar_mantenedor(int tecnico);
+    bool para_maquina(const PeticionTecnico& p) const;
+    void encolar_peticion(const PeticionTecnico& p);
+    int abrir_obra(const TipoAveria* tipo, double duracion);
+    void seguir_obra(int obra);
+    void pedir_trabajo(int obra);
+    void empezar_trabajo(int obra);
+    void terminar_trabajo(int obra);
+    void terminar_obra(int obra);
     void imputar_espera_mantenimiento(Unidad& u);
+    void cerrar_reparacion(Unidad& u, double duracion);
     void imputar_reparacion(Unidad& u, double duracion);
     bool imputar_averia_pieza(Unidad& u);
     void terminar_reparacion(Unidad& u, double duracion);
@@ -601,8 +672,9 @@ private:
     void empezar_preventivo(const Preventivo& p);
     void reanudar(Unidad& u);
     void retirar_interrumpidas(Unidad& u);
+    void sacar_piezas(Unidad& u, double apartado);
     int elegir_tecnico(int especialidad) const;
-    bool tomar_tecnico(Unidad& u, int especialidad);
+    bool tomar_tecnico(int& tecnico, int especialidad);
     void despachar_mantenedores();
 
     // Transporte.
@@ -610,6 +682,7 @@ private:
     void actualizar_inactividad(Recurso& r, int nuevo);
     void aterrizar(int familia, int id, int paso);
     void cambiar_ocupados(Flota& f, int cantidad);
+    void cambiar_averiados(Flota& f, int cantidad);
     void cerrar_agrupacion(Cola& q);
     void cerrar_agrupaciones();
     void reanudar_agrupacion(Cola& q);
@@ -651,8 +724,13 @@ private:
     void terminar_recarga_vehiculo(int flota, int vehiculo);
     void programar_averias_flota();
     void averiar_vehiculo(int flota, int vehiculo, double duracion);
+    void apartar_vehiculo(int flota, int vehiculo);
     void iniciar_averia_vehiculo(int flota, int vehiculo, double duracion);
     void reponer_vehiculo(int flota, int vehiculo);
+    bool gastar_vehiculo(Flota& f, double trabajo);
+    void reparar_vehiculo(int flota, int vehiculo = -1);
+    void sustituir_vehiculo(Obra& o);
+    void terminar_obra_vehiculo(const Obra& o);
     void soltar_viaje(int viaje);
     int en_espera(int registro) const;
     void anotar_cola(int registro, int antes);
@@ -755,7 +833,9 @@ private:
     int fallos = 0;
     double reparacion_total = 0.0, espera_mantenimiento_total = 0.0;
     int mantenedores_ocupados = 0;
-    deque<int> cola_mant;                // Unidades paradas sin técnico.
+    deque<PeticionTecnico> cola_mant;  // Averías y paradas sin técnico.
+    vector<Obra> obras;
+    vector<int> obras_libres;
     deque<Preventivo> cola_preventivos;  // Vencidos cuya máquina sigue disponible.
     int bloques_preventivos = 0;         // Vencidos sin técnico.
     int tecnicos_libres[TECNICOS] = {};

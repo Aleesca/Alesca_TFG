@@ -335,6 +335,10 @@ def _correr(
     cortes_s = [t for t in cortes_s if t <= fin + 1e-9]
     rng_ciclos, rng_fallos = rng[:2] if rng else (None, None)
     rng_ciclos_por_clave, rng_fallos_por_unidad = _flujos_crn(rutas, parque, rng)
+    leyes_flota = opciones.get("leyes_flota") if rng else None
+    rng_flota = (
+        dict(zip(leyes_flota, rng[2].spawn(len(leyes_flota)), strict=True)) if leyes_flota else {}
+    )
     if limite_eventos is None:
         limite_eventos = max(MAX_EVENTOS, 120 * sum(piezas.values()))
     opciones_motor = _opciones_motor(
@@ -347,6 +351,7 @@ def _correr(
         rng_fallos=rng_fallos,
         rng_ciclos_por_clave=rng_ciclos_por_clave,
         rng_fallos_por_unidad=rng_fallos_por_unidad,
+        rng_flota=rng_flota,
         interrupcion_suministro=interrupcion_suministro,
         pausa_calendario=pausa_calendario,
         **opciones,
@@ -484,6 +489,9 @@ def _correr(
             "preparacion_por_recurso_h": _horas(res.preparacion_s),
             "espera_personal_total_por_recurso_h": _horas(res.espera_personal_s),
             "fallos_por_recurso": res.fallos_por_recurso,
+            "fallos_por_tipo": res.fallos_por_tipo,
+            "averias_por_flota": res.averias_por_flota,
+            "ocupado_por_recurso_h": _horas(res.ocupado_por_recurso_s),
             "bloqueo_por_recurso_h": _horas(corte_fin.bloqueo_s),
             "espera_personal_por_recurso_h": _horas(corte_fin.espera_personal_s),
         },

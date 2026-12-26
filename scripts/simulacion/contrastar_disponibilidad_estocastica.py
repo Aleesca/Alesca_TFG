@@ -44,10 +44,12 @@ from simulacion_estocastica.ventanas import (
 from simulador import planta
 from simulador.motor import (
     LIMITE_EVENTOS_DEFECTO,
+    MAX_FALLOS_POR_UNIDAD,
     RELOJ_OPERATIVO,
     FalloExplicito,
     LeyFallo,
     Politica,
+    TipoAveria,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +57,7 @@ DESTINO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json
 DESTINO_LARGO = (
     "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
 )
+LEYES_AVERIA = "data/fabricacion/resultados/leyes-averia.json"
 PILOTO_LARGO = 8
 MAX_REPLICAS_AMPLIACION = 24
 
@@ -126,13 +129,157 @@ ESCENARIOS_DISPONIBILIDAD = (
 )
 
 
+# Lo más que se espera el conjunto de una avería mayor: el plazo de entrega contratado o, en las
+# máquinas que lo tienen en planta, lo que se tarda en traerlo del almacén.
+ENTREGA_CONTRATADA_H = 24.0
+TRAER_CONJUNTO_H = 0.5
+# Máquinas con el conjunto de cambio guardado en planta.
+CONJUNTOS_EN_PLANTA = (
+    "CUL-01-BRUTO",
+    "CUL-01-A",
+    "CUL-01-CIERRES",
+    "centro_tapa",
+    "lavadora_tapa",
+    "centro_taladrado_OP60_110",
+    "celda_induccion_OP70",
+    "horno_revenido_OP80",
+    "desbarbado_lavado_OP120",
+)
+
+
+def _escenario_por_tipo(
+    esc_id,
+    leyes,
+    descripcion,
+    disponibilidad=None,
+    en_planta=(),
+    entrega_24h=False,
+    preventivo_fuera_turno=False,
+):
+    """Averías rutinarias y mayores, con una ley por máquina y averías de los vehículos.
+
+    ``leyes`` es la entrada de ``LEYES_AVERIA``, que calcula ``calcular_leyes_averia.py``. Dos medidas
+    acortan las mayores: el conjunto en planta y su entrega contratada en las demás. La tercera lleva
+    el preventivo de turno a días sin producción.
+    """
+    return {
+        "id": esc_id,
+        "descripcion": descripcion,
+        "disponibilidad_objetivo": disponibilidad,
+        "mttr_s": None,
+        "mttf_op_s": None,
+        "sigma_reparacion": None,
+        "cv_proceso": CV_PROCESO_BASE,
+        "por_tipo": True,
+        "leyes": leyes,
+        "en_planta": en_planta,
+        "entrega_24h": entrega_24h,
+        "cambios": {"preventivo_fuera_turno": preventivo_fuera_turno},
+    }
+
+
+BASE_POR_TIPO = _escenario_por_tipo(
+    "A996_tipos", "base", "Base por tipos: 99,6 % en todas las máquinas.", 0.996
+)
+PLANTA_ADOPTADA = _escenario_por_tipo(
+    "A996_medidas",
+    "base",
+    "Planta adoptada: base por tipos con conjuntos en planta y entrega contratada en las demás.",
+    0.996,
+    en_planta=CONJUNTOS_EN_PLANTA,
+    entrega_24h=True,
+)
+LINEA_REAL = _escenario_por_tipo(
+    "linea_real", "real", "Línea real: frecuencia publicada para cada operación."
+)
+MEDIDAS = (
+    _escenario_por_tipo(
+        "real_entrega_24h",
+        "real",
+        "Línea real con entrega contratada en todas.",
+        entrega_24h=True,
+    ),
+    _escenario_por_tipo(
+        "real_en_planta",
+        "real",
+        "Línea real con conjuntos en planta.",
+        en_planta=CONJUNTOS_EN_PLANTA,
+    ),
+    _escenario_por_tipo(
+        "real_medidas",
+        "real",
+        "Línea real con conjuntos en planta y entrega contratada en las demás.",
+        en_planta=CONJUNTOS_EN_PLANTA,
+        entrega_24h=True,
+    ),
+    _escenario_por_tipo(
+        "real_preventivo",
+        "real",
+        "Línea real con el preventivo fuera de turno.",
+        preventivo_fuera_turno=True,
+    ),
+    _escenario_por_tipo(
+        "real_medidas_preventivo",
+        "real",
+        "Línea real con conjuntos, entrega contratada y preventivo fuera de turno.",
+        en_planta=CONJUNTOS_EN_PLANTA,
+        entrega_24h=True,
+        preventivo_fuera_turno=True,
+    ),
+)
+ESCENARIOS_POR_TIPO = (BASE_POR_TIPO, PLANTA_ADOPTADA, LINEA_REAL, *MEDIDAS)
+
+
 def escenario_disponibilidad(esc_id: str) -> dict:
-    """Devuelve el escenario de ``ESCENARIOS_DISPONIBILIDAD`` con identificador ``esc_id``."""
-    for esc in ESCENARIOS_DISPONIBILIDAD:
+    """Devuelve el escenario con identificador ``esc_id``, distinga o no tipos de avería."""
+    for esc in (*ESCENARIOS_DISPONIBILIDAD, *ESCENARIOS_POR_TIPO):
         if esc["id"] == esc_id:
             return esc
     raise KeyError(esc_id)
 
+
+def _ley_por_tipos(fila: dict, espera_max_h: float | None = None) -> LeyFallo:
+    """Ley del motor a partir de un registro de ``LEYES_AVERIA``.
+
+    ``espera_max_h`` limita la espera del conjunto en las averías mayores.
+    """
+    tipos = fila["tipos"]
+    return LeyFallo(
+        media_ttf_s=fila["media_ttf_h"] * 3600,
+        media_reparacion_s=sum(t["peso"] * t["media_h"] for t in tipos.values()) * 3600,
+        max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
+        reloj=RELOJ_OPERATIVO,
+        tipos=tuple(
+            TipoAveria(
+                nombre=nombre,
+                peso=t["peso"],
+                media_reparacion_s=t["media_h"] * 3600,
+                sigma_reparacion=t["sigma"],
+                mecanica=t.get("mecanica"),
+                trabajo_inicial_s=(
+                    t["trabajo_inicial_h"] * 3600 if "trabajo_inicial_h" in t else None
+                ),
+                trabajo_final_s=t.get("trabajo_final_h", 0.0) * 3600,
+                rearranque_s=t.get("rearranque_h", 0.0) * 3600,
+                apartado_s=t["apartado_h"] * 3600 if "apartado_h" in t else None,
+                fija_s=t.get("fija_h", 0.0) * 3600,
+                tope_s=espera_max_h * 3600 if espera_max_h and nombre == "mayor" else None,
+            )
+            for nombre, t in tipos.items()
+        ),
+    )
+
+
+def opciones_por_tipo(flota) -> dict:
+    """Averías y reserva de cada subflota y cuna de cambio de los escenarios por tipos."""
+    vehiculos = datos.load(LEYES_AVERIA, pointer="/vehiculos")
+    ley = _ley_por_tipos(vehiculos["ley"])
+    reserva = (vehiculos["reservas"], vehiculos["cambio_reserva_h"] * 3600)
+    return {
+        "leyes_flota": dict.fromkeys(flota, ley),
+        "reservas_flota": dict.fromkeys(flota, reserva),
+        "cuna_cambio": planta.CUNA_CAMBIO,
+    }
 
 
 def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[str, int]:
@@ -185,6 +332,18 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
 
 def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
+    if esc.get("por_tipo"):
+        registro = datos.load(LEYES_AVERIA)
+        otras = ENTREGA_CONTRATADA_H if esc["entrega_24h"] else None
+        return Politica(
+            cv_proceso=esc["cv_proceso"],
+            mantenedores=MANTENEDORES,
+            leyes_por_recurso={
+                r: _ley_por_tipos(f, TRAER_CONJUNTO_H if r in esc["en_planta"] else otras)
+                for r, f in registro["maquinas"][esc["leyes"]].items()
+                if r in parque
+            },
+        )
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
     ley = LeyFallo(

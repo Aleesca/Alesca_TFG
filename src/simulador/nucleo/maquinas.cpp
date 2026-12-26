@@ -98,7 +98,7 @@ bool Motor::ejecutar(const Evento& e) {
             break;
         case Accion::FALLAR:
             unidades[e.a].fallo_previsto = false;
-            fallar(unidades[e.a], e.x);
+            fallar(unidades[e.a], e.x, e.b);
             break;
         case Accion::SONDAR_FALLO: return sondar_fallo(unidades[e.a], e.b);
         case Accion::PARAR:
@@ -126,10 +126,9 @@ bool Motor::ejecutar(const Evento& e) {
             preventivo_ejecutado += duracion_bloque_preventivo;
             despachar_mantenedores();
             break;
-        case Accion::SOLTAR_MANTENEDOR:
-            soltar_mantenedor(e.a);
-            despachar_mantenedores();
-            break;
+        case Accion::PEDIR_TRABAJO: pedir_trabajo(e.a); break;
+        case Accion::TERMINAR_TRABAJO: terminar_trabajo(e.a); break;
+        case Accion::TERMINAR_OBRA: terminar_obra(e.a); break;
         case Accion::ABRIR: abrir(); break;
         case Accion::VENCER_ESPERA: vencer_espera(colas[e.a]); break;
         case Accion::ENTREGAR_MUESTRAS:
@@ -157,6 +156,8 @@ void Motor::fijar_estado(Unidad& u, Estado estado) {
     const Estado anterior = u.estado;
     if (estado == anterior) return;
     u.estado = estado;
+    if (anterior == OCUPADA) recursos[u.recurso].ocupado += ahora - u.ocupada_desde;
+    if (estado == OCUPADA) u.ocupada_desde = ahora;
     if (anterior == LIBRE || estado == LIBRE) {
         Recurso& r = recursos[u.recurso];
         r.libres += estado == LIBRE ? 1 : -1;
@@ -329,18 +330,44 @@ Unidad* Motor::elegir_unidad(const Recurso& r) {
     return nullptr;
 }
 
-// Las primeras unidades tienen un paso fijo cada una. Las demás cambian cuando otro paso reúne
-// una campaña y ellas ya han hecho la suya o no tienen más trabajo.
-void Motor::cambiar_amarre(const Recurso& r, Unidad& u) {
+// Paso que ya reúne una campaña y al que puede pasar la unidad, o -1. Las primeras unidades tienen
+// uno fijo cada una.
+int Motor::campana_pendiente(const Unidad& u) const {
+    const Recurso& r = recursos[u.recurso];
     const int pasos = static_cast<int>(r.amarres.size());
-    if (u.indice < pasos || (u.en_campana < r.campana && r.amarres[u.montado].esperando)) return;
-    for (int i = 0; i < pasos; ++i)
-        if (i != u.montado && r.amarres[i].esperando >= r.campana) {
-            u.montado = i;
-            u.en_campana = 0;
-            u.cambio_amarre = true;
-            return;
-        }
+    for (int i = 0; u.indice >= pasos && i < pasos; ++i)
+        if (i != u.montado && r.amarres[i].esperando >= r.campana) return i;
+    return -1;
+}
+
+void Motor::montar_amarre(Unidad& u, int amarre) {
+    u.montado = amarre;
+    u.en_campana = 0;
+    u.cambio_amarre = true;
+}
+
+// Las unidades sin paso fijo cambian cuando otro reúne una campaña y ellas ya han hecho la suya o
+// no tienen más trabajo.
+void Motor::cambiar_amarre(const Recurso& r, Unidad& u) {
+    if (u.en_campana < r.campana && r.amarres[u.montado].esperando) return;
+    if (const int otro = campana_pendiente(u); otro >= 0) montar_amarre(u, otro);
+}
+
+// Piezas en la cuna de cambio de un recurso, que es la misma para las salidas de todos sus pasos.
+int Motor::en_cuna(int recurso) const {
+    int piezas = 0;
+    for (const Nodo& n : nodos)
+        if (n.cuna == recurso) piezas += std::max(0, n.reservado - n.capacidad);
+    return piezas;
+}
+
+// Si se avería la unidad fija de un paso, la línea se llena hasta él y la compartida se quedaría
+// bloqueada con una pieza del otro. Puede dejarla en la cuna de cambio y pasar a cubrirlo.
+bool Motor::puede_ceder(const Nodo& salida, const Unidad& u) const {
+    if (salida.cuna < 0 || campana_pendiente(u) < 0) return false;
+    const int huecos = std::max(0, salida.capacidad - salida.reservado);
+    return en_cuna(salida.cuna) + static_cast<int>(u.piezas.size()) - huecos <=
+           recursos[salida.cuna].cuna_cambio;
 }
 
 // Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.
@@ -417,12 +444,17 @@ void Motor::quitar_trabajo(Unidad& u) {
     --paso_de(u.familia, u.paso).lotes;
 }
 
-// Deja la unidad libre cuando su lote ya está en cuarentena y no pasa al paso siguiente.
-void Motor::apartar_lote(Unidad& u) {
+// Saca de la unidad un lote que ya está en cuarentena y no pasa al paso siguiente.
+void Motor::quitar_lote(Unidad& u) {
     Paso& p = paso_de(u.familia, u.paso);
     p.salidas += static_cast<int>(u.piezas.size());
     avisar_sitio(p);
     quitar_trabajo(u);
+}
+
+// Deja además la unidad libre para otro lote.
+void Motor::apartar_lote(Unidad& u) {
+    quitar_lote(u);
     soltar_unidad(u);
     arrancar(u.recurso);
 }
@@ -464,9 +496,12 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
     if (siguiente.cola >= 0) {
         const Cola& q = colas[siguiente.cola];
         if (!salida_admite(q, n)) {
-            bloquear(u);
-            bloqueos_salida.push_back(u.id);
-            return;
+            if (!puede_ceder(nodos[q.origen], u)) {
+                bloquear(u);
+                bloqueos_salida.push_back(u.id);
+                return;
+            }
+            montar_amarre(u, campana_pendiente(u));
         }
         reservar(q.origen, n);
         entregar(q.origen, n);

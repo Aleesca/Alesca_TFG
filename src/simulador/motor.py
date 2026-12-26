@@ -117,6 +117,34 @@ class FalloExplicito:
     reparacion_s: float
 
 
+@dataclass(frozen=True)
+class TipoAveria:
+    """Clase de avería de una ley, con su frecuencia, su duración y lo que exige al técnico.
+
+    ``peso`` es la parte de las averías que son de este tipo y ``mecanica``, la probabilidad de que
+    la repare un mecánico; sin ella vale la de toda la planta. Sin ``trabajo_inicial_s`` el técnico
+    está toda la reparación. Con él, hace primero ese trabajo, queda libre mientras llega el
+    repuesto o se enfría la máquina y vuelve para ``trabajo_final_s``; ``rearranque_s`` es lo que
+    tarda después la máquina en producir, sin técnico. La duración sorteada abarca todo. Con
+    ``apartado_s``, la pieza no espera dentro de la máquina: sale cuando se va el técnico y, pasado
+    ese tiempo, repite el paso entero en cualquier unidad libre. ``fija_s`` es la parte de la media
+    que dura siempre; solo se sortea el resto, que no pasa de ``tope_s``. La media es la de antes de
+    aplicar ese tope.
+    """
+
+    nombre: str
+    peso: float
+    media_reparacion_s: float
+    sigma_reparacion: float | None = None
+    mecanica: float | None = None
+    trabajo_inicial_s: float | None = None
+    trabajo_final_s: float = 0.0
+    rearranque_s: float = 0.0
+    apartado_s: float | None = None
+    fija_s: float = 0.0
+    tope_s: float | None = None
+
+
 @dataclass(frozen=True, eq=False)
 class LeyFallo:
     """Hipótesis de fallo exponencial sobre reloj de pared u operativo (busy-time).
@@ -125,7 +153,8 @@ class LeyFallo:
     exposición solo mientras la unidad permanece ocupada y la congela en espera, bloqueo,
     parada o reparación (Chwif, Banks y Vieira, 2014; Michaloski et al., 2010). Sin
     ``sigma_reparacion`` la reparación es exponencial; con ella es lognormal con media
-    ``media_reparacion_s`` y parámetro de forma ``sigma_reparacion``.
+    ``media_reparacion_s`` y parámetro de forma ``sigma_reparacion``. Con ``tipos``, cada avería
+    es de uno de ellos y ``media_reparacion_s`` es la media de todos.
     """
 
     media_ttf_s: float
@@ -133,6 +162,7 @@ class LeyFallo:
     max_fallos_por_unidad: int = 20
     reloj: str = RELOJ_PARED
     sigma_reparacion: float | None = None
+    tipos: tuple[TipoAveria, ...] = ()
 
 
 @dataclass(frozen=True, eq=False)
@@ -203,6 +233,9 @@ class Opciones:
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
     campanas: Mapping[str, int] = field(default_factory=dict)
+    # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
+    # paso reúne una campaña, deja ahí su pieza y cambia, para que la línea no se cierre sobre ella.
+    cuna_cambio: Mapping[str, int] = field(default_factory=dict)
     horizonte_s: float | None = None
     limite_eventos: int = LIMITE_EVENTOS_DEFECTO
     comprobar: bool = False  # Concilia piezas, personal y plazas tras cada evento.
@@ -244,6 +277,13 @@ class Opciones:
     espera_max_despacho_s: float | None = None
     # Averías explícitas de vehículos ``(grupo, vehiculo_idx, inicio_s, duracion_s)``.
     averias_flota: Sequence[tuple[str, int, float, float]] = ()
+    # Averías sorteadas por subflota. Su reloj operativo son las horas en misión de todos sus
+    # vehículos, y cada avería empieza al acabar la misión.
+    leyes_flota: Mapping[str, LeyFallo] = field(default_factory=dict)
+    rng_flota: Mapping[str, np.random.Generator] = field(default_factory=dict)
+    # ``(vehículos, cambio_s)`` de reserva por subflota: uno sustituye al averiado tras ese cambio
+    # si la reparación va a durar más.
+    reservas_flota: Mapping[str, tuple[int, float]] = field(default_factory=dict)
     nodos_medidos: Iterable[str] = ()  # Ocupación que se mide aunque no tengan límite.
     # Cola ``(familia, paso, tramo)`` con máximo horario y, si procede, la máquina cuya
     # espera se le suma.
@@ -332,6 +372,8 @@ _DE_MANUTENCION = (
     "nodo_fisico_por_nodo",
     "espera_max_despacho_s",
     "averias_flota",
+    "leyes_flota",
+    "reservas_flota",
     "nodos_medidos",
     "colas_horarias",
     "espera_carga_max_s",
@@ -423,11 +465,13 @@ class Resultado:
     fines_reparacion_s: list[float]
     max_fallos_por_unidad_observado: int
     unidades_en_tope_fallos_por_recurso: dict[str, int]
+    fallos_por_tipo: dict[str, dict[str, int]]  # De los recursos cuya ley distingue tipos.
     pico_cola_mantenimiento: int
     fallos_por_especialidad: dict[str, int]
     espera_mant_por_especialidad_s: dict[str, float]
     preventivo_ejecutado_s: float
     preventivo_fijado_por_recurso_s: dict[str, float]
+    ocupado_por_recurso_s: dict[str, float]  # Lo que cuenta el reloj operativo de averías.
     paradas_hechas: list[tuple[str, int, float, float, float, bool]]
     # Personal; vacío sin dotación.
     espera_personal_s: dict[str, float]
@@ -440,6 +484,8 @@ class Resultado:
     caminata_por_grupo_s: dict[str, float]
     # Manutención; None sin cadenas.
     manutencion: dict | None
+    averias_por_flota: dict[str, dict[str, int]]  # Sorteadas, por subflota y tipo.
+    flotas_en_tope_fallos: tuple[str, ...]
     recargas_flota: dict[str, int]
     tiempo_recarga_flota_s: dict[str, float]
     pico_nodos_medidos: dict[str, int]
@@ -474,8 +520,8 @@ class Resultado:
 
     @property
     def tope_fallos_alcanzado(self) -> bool:
-        """Indica si alguna unidad agotó los fallos que admite su ley."""
-        return bool(self.unidades_en_tope_fallos_por_recurso)
+        """Indica si alguna unidad o subflota agotó los fallos que admite su ley."""
+        return bool(self.unidades_en_tope_fallos_por_recurso or self.flotas_en_tope_fallos)
 
     def segundos_por_pieza(self, recurso: str, piezas: int) -> float:
         """Divide el proceso y la preparación acumulados entre las piezas indicadas."""
@@ -551,15 +597,50 @@ def _entero_positivo(n) -> bool:
 
 
 def _validar_ley(ley: LeyFallo) -> None:
-    """Valida medias, tope de fallos, reloj y dispersión de reparación de una ``LeyFallo``."""
-    for media in (ley.media_ttf_s, ley.media_reparacion_s):
+    """Valida medias, tope de fallos, reloj, dispersión de reparación y tipos de una ``LeyFallo``."""
+    tipos = _tipos(ley)
+    for media in (ley.media_ttf_s, ley.media_reparacion_s, *(t.media_reparacion_s for t in tipos)):
         _exigir(math.isfinite(media) and media > 0, "media de fallo")
     tope = ley.max_fallos_por_unidad
     _exigir(_entero_positivo(tope) and tope <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
     _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
-    if ley.sigma_reparacion is not None:
-        _finito_no_negativo(ley.sigma_reparacion, "sigma de reparacion")
-        _exigir(ley.sigma_reparacion > 0, "sigma de reparacion")
+    _exigir(not ley.tipos or ley.sigma_reparacion is None, "la dispersión va en cada tipo")
+    for tipo in tipos:
+        if tipo.sigma_reparacion is not None:
+            _finito_no_negativo(tipo.sigma_reparacion, "sigma de reparacion")
+            _exigir(tipo.sigma_reparacion > 0, "sigma de reparacion")
+        variable_s = tipo.media_reparacion_s - tipo.fija_s
+        _exigir(
+            tipo.fija_s >= 0 and (variable_s > 0 or variable_s == 0 and tipo.sigma_reparacion is None),
+            "parte fija de la reparación",
+        )
+        _exigir(tipo.mecanica is None or 0 <= tipo.mecanica <= 1, "reparto mecánico de un tipo")
+        for tiempo in (
+            tipo.trabajo_inicial_s or 0.0,
+            tipo.trabajo_final_s,
+            tipo.rearranque_s,
+            tipo.apartado_s or 0.0,
+            tipo.tope_s or 0.0,
+        ):
+            _finito_no_negativo(tiempo, "trabajo de un tipo de avería")
+        _exigir(
+            tipo.trabajo_inicial_s is not None
+            or not (tipo.trabajo_final_s or tipo.rearranque_s or tipo.apartado_s is not None),
+            "montaje, rearranque o pieza apartada sin trabajo inicial",
+        )
+    _exigir(all(t.peso > 0 for t in tipos), "peso de un tipo de avería")
+    _exigir(math.isclose(sum(t.peso for t in tipos), 1.0), "los pesos de los tipos no suman 1")
+    _exigir(
+        math.isclose(sum(t.peso * t.media_reparacion_s for t in tipos), ley.media_reparacion_s),
+        "la reparación media no es la de sus tipos",
+    )
+
+
+def _tipos(ley: LeyFallo) -> tuple[TipoAveria, ...]:
+    """Tipos de avería de la ley, o el único que describen sus medias."""
+    return ley.tipos or (
+        TipoAveria("avería", 1.0, ley.media_reparacion_s, ley.sigma_reparacion),
+    )
 
 
 def _validar_politica(politica: Politica) -> None:
@@ -590,6 +671,10 @@ def _validar_politica(politica: Politica) -> None:
     for ley in (politica.ley, *leyes.values()):
         if ley is not None:
             _validar_ley(ley)
+            _exigir(
+                all(t.trabajo_inicial_s is None or t.trabajo_inicial_s > 0 for t in ley.tipos),
+                "una máquina averiada empieza siempre por el técnico",
+            )
 
 
 def _validar_rutas(rutas, parque, llegadas):
@@ -749,6 +834,15 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
         )
         _finito_no_negativo(inicio_s, "inicio de avería de flota")
         _exigir(math.isfinite(duracion_s) and duracion_s > 0.0, "duración de avería de flota")
+    for grupo, ley in o.leyes_flota.items():
+        _validar_ley(ley)
+        _exigir(
+            o.flota.get(grupo) and ley.reloj == RELOJ_OPERATIVO and grupo in o.rng_flota,
+            "ley de una subflota sin vehículos contados, sin horas de misión o sin generador",
+        )
+    for grupo, (vehiculos, cambio_s) in o.reservas_flota.items():
+        _exigir(grupo in o.leyes_flota and _entero_no_negativo(vehiculos), "reserva sin averías")
+        _finito_no_negativo(cambio_s, "cambio al vehículo de reserva")
     for (familia, paso, tramo), maquina in o.colas_horarias.items():
         _exigir(
             tramo in range(len(o.cadenas.get((familia, paso), ())))
@@ -848,6 +942,11 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         ),
         "un recurso con campañas necesita una unidad por paso",
     )
+    _exigir(
+        o.cuna_cambio.keys() <= o.campanas.keys()
+        and all(_entero_positivo(n) for n in o.cuna_cambio.values()),
+        "cuna de cambio en un recurso sin campañas",
+    )
     grupos = _validar_personal(rutas, parque, o)
     for base, nombres in (("cadenas", _DE_MANUTENCION), ("turno_s", _DE_TURNOS)):
         sobran = [n for n in nombres if getattr(o, base) is None and getattr(o, n)]
@@ -862,7 +961,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 8
+_VERSION_FORMATO = 12
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -950,10 +1049,20 @@ class _Caso:
             self.sorteos.append(getattr(generador, distribucion))
         return self._flujos[clave]
 
-    def _ley(self, recurso: str) -> LeyFallo | None:
+    def ley(self, recurso: str) -> LeyFallo | None:
         politica = self.o.politica
         leyes = politica.leyes_por_recurso
         return politica.ley if leyes is None else leyes.get(recurso)
+
+    def _flujos_averia(self, generador, ley: LeyFallo | None) -> list[int]:
+        """Flujos de tiempo hasta el fallo, reparación lognormal y tipo, si hacen falta."""
+        tipos = _tipos(ley) if ley else ()
+        lognormal = any(t.sigma_reparacion is not None for t in tipos)
+        return [
+            self._flujo(generador, "standard_exponential"),
+            self._flujo(generador, "standard_normal") if lognormal else -1,
+            self._flujo(generador, "random") if len(tipos) > 1 else -1,
+        ]
 
     def _plantilla(self) -> list:
         """Grupos de personal, recursos con sus unidades y tiempos a pie."""
@@ -963,13 +1072,12 @@ class _Caso:
             datos.append(o.dotacion[g])
         datos.append(len(self.parque))
         for nombre, n in self.parque.items():
-            ley = self._ley(nombre)
-            lognormal = ley is not None and ley.sigma_reparacion is not None
             datos += [
                 n,
                 self.grupo.get(self.grupos.get(nombre), -1),
                 _entero((o.cola_max or {}).get(nombre)),
                 _entero(o.campanas.get(nombre)),
+                o.cuna_cambio.get(nombre, 0),
             ]
             for i in range(n):
                 generador = (
@@ -977,10 +1085,7 @@ class _Caso:
                     if o.rng_fallos_por_unidad is None
                     else o.rng_fallos_por_unidad.get((nombre, i))
                 )
-                datos += [
-                    self._flujo(generador, "standard_exponential"),
-                    self._flujo(generador, "standard_normal") if lognormal else -1,
-                ]
+                datos += self._flujos_averia(generador, self.ley(nombre))
         if self.grupo:
             datos += [
                 o.tiempos_a_pie_s.get((origen, destino), 0.0)
@@ -1038,24 +1143,7 @@ class _Caso:
         politica = self.o.politica
         datos = _lista(self.recurso[r] for r in sorted(self.parque))
         for recurso in self.parque:
-            ley = self._ley(recurso)
-            if ley is None:
-                datos.append(math.nan)
-                continue
-            sigma = ley.sigma_reparacion
-            if sigma is None:
-                centro_rep, sigma_rep = math.nan, math.nan
-            else:
-                centro_rep = math.log(ley.media_reparacion_s) - 0.5 * sigma * sigma
-                sigma_rep = sigma
-            datos += [
-                ley.media_ttf_s,
-                ley.media_reparacion_s,
-                centro_rep,
-                sigma_rep,
-                ley.max_fallos_por_unidad,
-                ley.reloj == RELOJ_OPERATIVO,
-            ]
+            datos += _codificar_ley(self.ley(recurso))
         for recurso in self.parque:
             datos += self.o.respaldos.get(recurso, (math.nan,))
         datos.append(len(politica.fallos))
@@ -1163,6 +1251,11 @@ class _Caso:
         datos.append(len(o.averias_flota))
         for grupo, vehiculo, inicio_s, duracion_s in o.averias_flota:
             datos += [flota[grupo], vehiculo, inicio_s, duracion_s]
+        for grupo in o.flota:
+            ley = o.leyes_flota.get(grupo)
+            datos += self._flujos_averia(o.rng_flota.get(grupo), ley)
+            datos += _codificar_ley(ley)
+            datos += o.reservas_flota.get(grupo, (0, 0.0))
         datos.append(len(o.colas_horarias))
         for cola, maquina in o.colas_horarias.items():
             datos += [self.colas.index(cola), _entero(self.recurso.get(maquina))]
@@ -1270,6 +1363,37 @@ class _Caso:
                 o.cuarentena_interrumpidos_s.get(recurso, math.nan),
             ]
         return datos
+
+
+def _codificar_ley(ley: LeyFallo | None) -> list:
+    """Ley y sus tipos en el orden en que los lee ``leer_ley``."""
+    if ley is None:
+        return [math.nan]
+    tipos = _tipos(ley)
+    datos = [
+        ley.media_ttf_s,
+        ley.max_fallos_por_unidad,
+        ley.reloj == RELOJ_OPERATIVO,
+        len(tipos),
+    ]
+    acumulada = 0.0
+    for i, t in enumerate(tipos, 1):
+        acumulada += t.peso
+        sigma, variable_s = t.sigma_reparacion, t.media_reparacion_s - t.fija_s
+        datos += [
+            t.fija_s,
+            variable_s,
+            math.nan if sigma is None else math.log(variable_s) - 0.5 * sigma * sigma,
+            _real(sigma),
+            _real(t.tope_s),
+            1.0 if i == len(tipos) else acumulada,
+            _real(t.mecanica),
+            _real(t.trabajo_inicial_s),
+            t.trabajo_final_s,
+            t.rearranque_s,
+            _real(t.apartado_s),
+        ]
+    return datos
 
 
 def _entero(n: int | None) -> int:
@@ -1442,13 +1566,16 @@ def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
     """Acumulados por recurso, por grupo de personal y por especialidad."""
     recursos = list(caso.parque)
     r |= _leer_acumulados(e, caso)
-    (r["preventivo_fijado_por_recurso_s"],) = e.tabla(recursos, 1, e.reales)
+    r["preventivo_fijado_por_recurso_s"], r["ocupado_por_recurso_s"] = e.tabla(recursos, 2, e.reales)
     r["fallos_por_recurso"], demoradas, pico_cola, en_tope = e.tabla(
         recursos, 4, e.enteros
     )
     r["peticiones_demoradas"] = demoradas if caso.grupo else {}
     r["pico_cola_recurso"] = _presentes(pico_cola)
     r["unidades_en_tope_fallos_por_recurso"] = _presentes(en_tope)
+    leyes = {recurso: caso.ley(recurso) for recurso in recursos}
+    por_tipo = {recurso: _leer_tipos(e, ley) for recurso, ley in leyes.items() if ley}
+    r["fallos_por_tipo"] = {q: n for q, n in por_tipo.items() if leyes[q].tipos}
     r["caminata_por_grupo_s"], pico_personal = e.tabla(caso.grupo, 2, e.reales)
     r["pico_cola_personal"] = {
         g: int(n) for g, n in _presentes(pico_personal, minimo=0).items()
@@ -1456,6 +1583,11 @@ def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
     esperas, averias = e.tabla(ORDEN_TECNICOS, 2, e.reales)
     r["espera_mant_por_especialidad_s"] = _presentes(esperas, minimo=0)
     r["fallos_por_especialidad"] = {t: int(n) for t, n in _presentes(averias).items()}
+
+
+def _leer_tipos(e: _Lector, ley: LeyFallo) -> dict[str, int]:
+    tipos = _tipos(ley)
+    return dict(zip((t.nombre for t in tipos), e.enteros(len(tipos)), strict=True))
 
 
 def _leer_laboratorio(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> None:
@@ -1562,7 +1694,12 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
         r["cola_horaria"][cola] = {primera + i: int(n) for i, n in enumerate(e.lista())}
     flota_desglose = {}
     aproximacion_od = {}
+    r["averias_por_flota"], en_tope = {}, []
     for g in o.flota:
+        if e.enteros(1)[0]:
+            en_tope.append(g)
+        if g in o.leyes_flota:
+            r["averias_por_flota"][g] = _leer_tipos(e, o.leyes_flota[g])
         cargado, dev_vacio, aprox_vacia, averia, espera_cargador = e.reales(5)
         (pico_rec,) = e.enteros(1)
         (n_pares,) = e.enteros(1)
@@ -1581,6 +1718,7 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
         }
         if conteos:
             aproximacion_od[g] = conteos
+    r["flotas_en_tope_fallos"] = tuple(en_tope)
     r["manutencion"] = None
     if o.cadenas is None:
         return 0

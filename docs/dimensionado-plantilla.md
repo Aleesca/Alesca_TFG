@@ -560,9 +560,8 @@ trasladan más horas de las que ya van fuera de turno: con la planta base, no pa
 turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
 `referencia_*`) y habría que pagar más contrata. Esa comparación
 [conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
-Es la primera palanca si la disponibilidad real se acerca al
-[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), aunque su efecto no
-se ha ensayado ahí con la planta actual.
+Es la primera palanca si la disponibilidad medida baja del `99 %`: se ha ensayado con la frecuencia de
+averías de una [línea real](criterio-modelado-evaluacion.md#averías-por-tipo).
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas
@@ -660,8 +659,9 @@ El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno.py)
 (`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno.json --pointer /mantenimiento`)
 modela las máquinas desde `SUP-01` y estima el preventivo sobre máquinas y
 vehículos, excluyendo el preventivo autónomo de nivel 1 y TUS/CFD. Los tiempos
-por vehículo son una hipótesis de cobertura. El correctivo de la simulación se
-limita a las máquinas; las tareas reales de reparación de los vehículos y el
+por vehículo son una hipótesis de cobertura. El correctivo de este ensayo y de la
+base se limita a las máquinas; el de los vehículos entra en los escenarios de
+[averías por tipo](criterio-modelado-evaluacion.md#averías-por-tipo). Las tareas reales de reparación de los vehículos y el
 alcance de apoyo del proveedor no se han consultado a fabricantes y quedan fuera
 del alcance digital del TFG.
 
