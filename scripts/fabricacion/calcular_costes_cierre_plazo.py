@@ -28,7 +28,7 @@ FAMILIAS = cons.FAMILIAS
 COLUMNAS = cons.COLUMNAS
 _r2 = cons._r2
 
-# Superficie medida en CAD de patio oeste y vial PCI (AutoTURN I-12;
+# Superficie medida en CAD de patio oeste y vial PCI (plano de I-12;
 # la unión exacta 11.191,69 m² difiere 0,01 m² de sumar cotas ya redondeadas).
 PATIO_VIAL_CAD_M2 = {
     "patio_oeste_m2": 6134.80,

@@ -307,7 +307,7 @@ las convierte en requisito. Su patio sigue como
 [partida condicionada](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000),
 sin sumar a la base.
 
-El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 documenta la variante con patio de `49 m`, vial PCI oeste desplazado y cuatro
 esperas paralelas al lindero. La variante contiene los giros de salida
 convencionales y los giros de EMS y dúo-tráiler en ventana exclusiva dentro
@@ -322,7 +322,7 @@ El diagnóstico comparativo ensaya el retroceso interior desde pose
 prealineada. Para I-12, las cotas del patio y las trayectorias del frente
 de cuatro puertas se consultan en el DWG.
 
-En la variante AutoTURN, las cuatro esperas quedan al oeste del vial PCI.
+En la variante dibujada, las cuatro esperas quedan al oeste del vial PCI.
 Los ensayos cinemáticos del DWG actual comprueban la entrada y la salida
 independientes con las plazas vecinas ocupadas. Las entradas a las cuatro
 esperas y las salidas de las plazas 1 a 3 ocupan el PCI oeste. Los casos habituales
@@ -349,7 +349,7 @@ y Badajoz las esquinas no contienen la corona de giro. Anchos, fachadas y
 radios están en `data/emplazamiento/resultados/giros-pci-esperas.json`,
 reproducible con [`medir_giros_pci.py`](../scripts/distribucion_planta/medir_giros_pci.py).
 
-En el [DWG de I-12 actualizado](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+En el [DWG de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 el anillo tiene cuatro giros de radios `5,3/12,5 m` y ancho `7,2 m`. El
 tramo este queda separado `5,3 m` de la fachada. Queda por acreditar la
 disponibilidad en los cruces con los pesados y peatones, el enlace exterior,

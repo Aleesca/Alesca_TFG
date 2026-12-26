@@ -138,7 +138,7 @@ contrahuella y la altura salvada por tramo.
 
 ### Planos de implantación y maniobras
 
-El [DWG de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+El [DWG de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 continúa la numeración con cuatro láminas A2. Usa el cajetín, los estilos y el
 bloque `TFG-NAVE-U45` de los planos de la nave. El bloque es una copia: si cambia
 la nave hay que volver a insertarlo.
@@ -151,12 +151,15 @@ la nave hay que volver a insertarlo.
 | 09 | EMS, dúo-tráiler y detalle de un muelle | 1:500, 1:1000 y 1:100 |
 
 Todas las ventanas miran la misma base y cada una muestra solo las capas de su
-maniobra. El azul indica avance y el naranja, retroceso. La leyenda separa los
-barridos de AutoTURN, con contorno continuo, de los ensayos cinemáticos propios,
-con contorno discontinuo, y de las prolongaciones dibujadas, con trama. En las láminas, `R1` y `R2` son los muelles `IN-1` e `IN-2`, y `E1` y
-`E2`, los muelles `OUT-1` y `OUT-2`. Los bloques de AutoTURN se conservan en
-las capas `U45_AT_*`, apagadas, porque cada uno incluye el aviso de versión de
-evaluación. Las láminas indican esa condición.
+maniobra. El azul indica avance y el naranja, retroceso. El contorno continuo
+corresponde a los barridos de salida; el discontinuo, a los de retroceso, esperas
+y acceso; y la trama, a las prolongaciones dibujadas. En las láminas, `R1` y `R2`
+son los muelles `IN-1` e `IN-2`, y `E1` y `E2`, los muelles `OUT-1` y `OUT-2`.
+
+Los barridos de salida se obtuvieron en su día con AutoTURN Pro 12.2, en versión
+de evaluación. Los demás son ensayos cinemáticos propios. Los bloques originales
+se conservan en las capas `U45_AT_*`, apagadas, solo como referencia de las
+medidas.
 
 La separación de una maniobra por recuadro, con el vehículo acotado al pie,
 sigue los planos de recorridos de
@@ -1151,16 +1154,16 @@ parada aislada de una puerta de `IN` o `OUT` durante `8 h` deja la otra del mism
 flujo en servicio.
 
 El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada frente de
-`12,0 m`. El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+`12,0 m`. El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 contiene en sus [láminas 06 a 09](#planos-de-implantación-y-maniobras) el giro
 al sur desde los cuatro muelles y su prolongación hasta el interior del lindero
-de calle París. El tramo AutoTURN es el bloque de
+de calle París. El barrido de salida es el tramo de
 maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
 La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
 escenario convencional, que comparten las seis salidas. El fondo se mide desde
 la fachada `x = -77 m`.
 
-| Salida | Fondo del bloque AutoTURN (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
+| Salida | Fondo del barrido de salida (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
 | --- | ---: | ---: | ---: | ---: |
 | `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 31,950 | 24,331 | 17,550 |
 | `OUT-2` · MdF 2016 ES (`A53F` / `10E42`) | 34,883 | 34,950 | 21,341 | 14,550 |
@@ -1180,14 +1183,15 @@ y las cuatro esperas en paralelo al lindero inclinado. El vial perimetral
 (`1135A` y `1135B`) tiene `6,0 m` en recta
 y cuatro curvas de radios `5,3/12,5 m` con `7,2 m` libres. El anillo queda
 dentro de la parcela y sin invadir nave, ampliación ni esperas. En la maniobra
-junto al muelle, el `EMS de 25,25 m` nominales, modelado con `25,36 m`, deja `8,008 m` al borde del patio y el
-`dúo-tráiler de 32,10 m`, `0,427 m`. Los seis corredores prolongados cruzan el tramo **sur** del vial PCI
+junto al muelle, el `EMS de 25,25 m` nominales, modelado con `25,36 m`,
+deja `8,008 m` al borde del patio y el `dúo-tráiler de 32,10 m`, `0,427 m`. Los
+seis corredores prolongados cruzan el tramo **sur** del vial PCI
 (`y = [-41,6; -35,6] m`), cuya coordinación operativa en obra o uso real queda
 fuera del alcance digital del TFG. Las llegadas de EMS y dúo-tráiler se estudian
 en ventana exclusiva; los vehículos contiguos dibujados sirven de contraste
 geométrico.
 
-El DWG conserva el acceso interior convencional en AutoTURN
+El DWG conserva, en capas apagadas, un primer acceso interior convencional
 (`U45_AT_ACCESO_CONV`) y el ensayo exploratorio de retroceso en `OUT-2`
 (`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `RUTA_ACCESO`, `RETROCESO_*`,
 `ESPERA_ENTRADA` y `ESPERA_SALIDA` contienen ensayos cinemáticos de apoyo con

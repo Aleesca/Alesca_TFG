@@ -35,7 +35,7 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
 - `mis_valoraciones.md` conserva las prioridades directas del autor. Los pesos
   normalizados para las rúbricas actuales están en `criterios-usuario.json`.
   `entradas-ahp.xlsx` y `juicios-ahp.json` conservan antecedentes de ponderación.
-- [Plano AutoTURN de I-12](resultados/tarancon-autoturn-piloto.dwg) reúne el
+- [Plano de implantación y maniobras de I-12](resultados/tarancon-implantacion-maniobras.dwg) reúne el
   contorno catastral en metros, los cuatro muelles, las cuatro esperas, el patio
   de 49 m y las maniobras de los camiones. Sus
   [láminas 06 a 09](../../docs/distribucion-planta.md#planos-de-implantación-y-maniobras)

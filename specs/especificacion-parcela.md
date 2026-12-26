@@ -157,7 +157,7 @@ conservan en dicho script y en `encaje-comercial.json`.
 La jornada punta simula cuatro muelles (`2 IN + 2 OUT`), con una sola
 maniobra simultánea en la playa y prioridad a las salidas. Las cotas del
 cribado base y de la sensibilidad se usan para la comparación de fincas.
-En I-12, el [contraste AutoTURN](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
+En I-12, el [contraste de maniobras](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
 mide el giro exigente de los articulados convencionales en `34,883 m`.
 En la variante CAD de `49 m` se desplazan el PCI oeste y las cuatro
 esperas para contrastar también el EMS (`25,25 m`) y el dúo-tráiler
