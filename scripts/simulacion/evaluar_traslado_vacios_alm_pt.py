@@ -318,6 +318,7 @@ def _sensibilidad_escenario(
     pointer_casos,
     escenario_id,
     prefijo_clave,
+    mantenimiento="cov4",
 ):
     """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de un escenario."""
     import ensayar_fiabilidad_plazo_cobertura_continua as fiab
@@ -328,16 +329,21 @@ def _sensibilidad_escenario(
         key=lambda kv: kv[1].get("espera_alm_ent_simultanea_max") or 0,
     )
     semilla = int(peor_fila["semilla"])
-    with repo.ajuste.piloto.capturar() as captura:
-        res_worker = fiab._simular_tarea_worker(
-            {
-                "bloque": "E_ALM_ENT",
-                "clave": f"{prefijo_clave}_alm_ent_s{semilla}",
-                "reparto": fiab.REPARTO_BASE,
-                "semilla": semilla,
-                "escenario": escenario_id,
-            }
-        )
+    mant_previo = fiab.MANTENIMIENTO
+    fiab._init_worker(mantenimiento=mantenimiento)
+    try:
+        with repo.ajuste.piloto.capturar() as captura:
+            res_worker = fiab._simular_tarea_worker(
+                {
+                    "bloque": "E_ALM_ENT",
+                    "clave": f"{prefijo_clave}_alm_ent_s{semilla}",
+                    "reparto": fiab.REPARTO_BASE,
+                    "semilla": semilla,
+                    "escenario": escenario_id,
+                }
+            )
+    finally:
+        fiab._init_worker(mantenimiento=mant_previo)
     cola = repo.leer_colas({"cola_horaria_piezas": repo.cola_horaria(captura["resultado"])})
     niveles_adoptados = con_adicional(niveles_base, adoptada)
     estres = repo.ESTRES.id
@@ -480,6 +486,19 @@ def analizar_reposicion(pool, futuros_descargas):
         escenario_id="A990_medidas",
         prefijo_clave="a990_medidas",
     )
+    sens_a980_medidas_prev = _sensibilidad_escenario(
+        pool,
+        descargas_estres,
+        niveles,
+        adoptada,
+        precios,
+        huecos,
+        registro_origen=averias_tipo,
+        pointer_casos="/escenarios/A980_medidas_preventivo/casos",
+        escenario_id="A980_medidas",
+        prefijo_clave="a980_medidas_preventivo",
+        mantenimiento="cov4_vent",
+    )
     return {
         "hipotesis": {
             "corte_h": CORTE_H,
@@ -507,6 +526,7 @@ def analizar_reposicion(pool, futuros_descargas):
         "sensibilidad_a996_largas": sens_largas,
         "sensibilidad_a996_medidas": sens_a996_medidas,
         "sensibilidad_a990_medidas": sens_a990_medidas,
+        "sensibilidad_a980_medidas_preventivo": sens_a980_medidas_prev,
     }
 
 

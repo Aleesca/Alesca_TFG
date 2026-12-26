@@ -94,15 +94,11 @@ RESERVAS_POR_SUBFLOTA = 1
 CAMBIO_RESERVA_H = 0.5
 
 
-def _momentos_cola(media, desviacion, limite):
-    """Probabilidad, media y segundo momento parciales de una lognormal por encima del límite."""
+def _probabilidad_cola(media, desviacion, limite):
+    """Probabilidad de que una lognormal supere ``limite``."""
     varianza = math.log1p((desviacion / media) ** 2)
     sigma, centro = math.sqrt(varianza), math.log(media) - varianza / 2
-    return [
-        math.exp(k * centro + k * k * varianza / 2)
-        * NormalDist().cdf((centro + k * varianza - math.log(limite)) / sigma)
-        for k in range(3)
-    ]
+    return NormalDist().cdf((centro - math.log(limite)) / sigma)
 
 
 def calcular_centro():
@@ -120,7 +116,7 @@ def calcular_centro():
             if pct is None
             else pct / 100
         )
-        por_conjunto[parte] = peso * _momentos_cola(media, desviacion, LIMITE_MAYOR_H)[0]
+        por_conjunto[parte] = peso * _probabilidad_cola(media, desviacion, LIMITE_MAYOR_H)
     parte_mayores = sum(por_conjunto.values())
     averias = FALLOS_HIDRAULICOS / (PARTES_CENTRO["hidráulica"][0] / 100)
     return {

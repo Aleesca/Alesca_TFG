@@ -20,9 +20,8 @@ def test_cola_de_la_lognormal_coincide_con_una_muestra():
         np.log(media) - varianza / 2, np.sqrt(varianza), 2_000_000
     )
     cola = muestra[muestra > limite]
-    probabilidad, primero, _ = leyes._momentos_cola(media, desviacion, limite)
+    probabilidad = leyes._probabilidad_cola(media, desviacion, limite)
     assert probabilidad == pytest.approx(cola.size / muestra.size, rel=0.01)
-    assert primero / probabilidad == pytest.approx(cola.mean(), rel=0.02)
 
 
 def test_conjuntos_en_planta_refleja_la_criticidad_adoptada():

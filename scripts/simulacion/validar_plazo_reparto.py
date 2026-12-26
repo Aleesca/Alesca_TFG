@@ -18,6 +18,7 @@ DESTINO = "data/fabricacion/resultados/plazo-reparto.json"
 ESCENARIOS = {
     "cov3": cuadrante.ESCENARIOS_AUSENCIA[-1],
     "cov4": cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1]),
+    "cov4_vent": cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1]),
 }
 ESCENARIO = ESCENARIOS["cov4"]
 
@@ -67,7 +68,7 @@ def bajas_turnos(semilla, mantenimiento="cov4", **escenario):
     """
     generar, tasa, tolerancia = _cuadrante()
     turnos = generar(tasa, random.Random(semilla), **escenario)
-    if mantenimiento != "cov4":
+    if mantenimiento not in ("cov4", "cov4_vent"):
         otro, tasa_otro, _ = _cuadrante(ESCENARIOS[mantenimiento])
         turnos = map(
             _con_tecnicos_de, turnos, otro(tasa_otro, random.Random(f"{semilla}:{mantenimiento}"), **escenario), strict=True

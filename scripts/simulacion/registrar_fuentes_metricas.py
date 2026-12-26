@@ -23,12 +23,12 @@ def main() -> None:
                 "La fracción manual utilizable de operarios (f = 0,85) se mantiene."
             ),
             "disponibilidad_tecnica_base_vdi3423": 0.996,
-            "escenarios_sensibilidad_vdi3423": [0.996, 0.980, 0.950],
+            "escenarios_sensibilidad_vdi3423": [0.996, 0.990, 0.980],
             "calidad_eta_vigente": 1.0 - 164.0 / 17441.0,
             "entradas_anuales_por_familia": 303461,
             "estrategia_parque": (
-                "Parque comercial validado por VDI 3423 (A_T = 99,6 % base, "
-                "sensibilidad 98,0 % ZF y 95,0 % estrés) y DES en reloj nominal "
+                "Parque comercial validado por VDI 3423 (escala homogénea A_T = 99,6 %, "
+                "99,0 % y 98,0 % más sensibilidad de averías largas de 4 h) y DES en reloj nominal "
                 "(66,908104 s/entrada): 116 puestos base (45 CUL-01, 4 CUL-03, 5 TAP-01 E1 ATC, "
                 "1 OP-20, 3 OP-60/110, 4 OP-90, 2 OP-130) más reserva condicional OP-95 y "
                 "reserva interior OP-20-RES, conservando las cajas de nave 193,0x125,2 m (U) y "

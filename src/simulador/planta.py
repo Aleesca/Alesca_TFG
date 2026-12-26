@@ -139,6 +139,7 @@ MANTENIMIENTOS = {
     "cov3": {"tecnicos_adicionales": 0, "preventivo_trasladado": False},
     "cov3_vent": {"tecnicos_adicionales": 0, "preventivo_trasladado": True},
     "cov4": {"tecnicos_adicionales": 1, "preventivo_trasladado": False},
+    "cov4_vent": {"tecnicos_adicionales": 1, "preventivo_trasladado": True},
 }
 SEMILLA = 20261130
 # Familias del plan preventivo (en su orden) y recursos a los que corresponden sus máquinas.

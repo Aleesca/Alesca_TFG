@@ -108,3 +108,7 @@ def test_otro_equipo_de_mantenimiento_conserva_las_bajas_de_produccion():
     produccion_cov3, tecnicos_cov3 = separar(plazo.bajas_turnos(20263001, "cov3"))
     assert produccion_cov3 == produccion
     assert tecnicos_cov3 != tecnicos and max(tecnicos_cov3) <= 3
+    assert plazo.bajas_turnos(20263001, "cov4_vent") == plazo.bajas_turnos(20263001, "cov4")
+    _, _, _, opciones = planta.entradas(mantenimiento="cov4_vent")
+    assert opciones["cobertura_mantenimiento"]["preventivo_lv_h"] == 0.0
+    assert opciones["paradas_fijadas"] == ()

@@ -128,14 +128,10 @@ están en `data/fabricacion/resultados/`, dentro del
 | Tiempos límite ante una avería larga | [`planificar_respuesta_averias.py`](../scripts/simulacion/planificar_respuesta_averias.py) | `respuesta-averias.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
 
-Los registros del calendario anterior de ocho oleadas de pausas se conservan
-solo como antecedente y el código ya no puede regenerarlos:
-`ensayo-capacidad-reparto.json`, `plazo-reparto.json`,
-`reposicion.json`, `reposicion-cobertura-continua.json`, `cola-ocupacion.json`, `fiabilidad-plazo.json`,
-`comparacion-cobertura-continua.json` y `comparacion-cobertura-plazo.json`.
-Los balances `cierre-capacidad.json` y `ajuste-minimo.json` son
-antecedentes del diseño, y las corridas dinámicas de
-`ensayo-parque-minimo.json` también usan aquel calendario.
+Los registros `ensayo-capacidad-reparto.json` y `plazo-reparto.json` se conservan solo como
+antecedente congelado del calendario anterior de ocho oleadas para el contraste económico
+histórico. Los balances `cierre-capacidad.json` y `ajuste-minimo.json` son antecedentes del diseño,
+y las corridas dinámicas de `ensayo-parque-minimo.json` también usan aquel calendario.
 
 ### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
 
@@ -148,8 +144,7 @@ Las hipótesis de disponibilidad están en
 
 El [contraste de disponibilidad](../scripts/simulacion/contrastar_disponibilidad_estocastica.py)
 define una sola vez en `ESCENARIOS_DISPONIBILIDAD` los escenarios de las 79 máquinas
-(`R0_nominal`, `A996_base`, `A996_largas` y `A980_ZF`; el escenario antiguo del `95,0 %`
-queda retirado) y ensaya aparte una parada de 45 min de `OP-20`
+(`R0_nominal`, `A996_base`, `A996_largas` y `A980_ZF`) y ensaya aparte una parada de 45 min de `OP-20`
 (`contraste-disponibilidad-estocastica.json#/ensayos_parada_puntual`). La
 decisión de parque se desarrolla en
 [distribución](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
@@ -472,9 +467,6 @@ pp. 12 y 17;
 [VDI 3633 Blatt 1](https://www.vdi.de/mitgliedschaft/vdi-richtlinien/details/vdi-3633-blatt-1-simulation-von-logistik-materialfluss-und-produktionssystemen-grundlagen)).
 La base de los demás ensayos y de la decisión sobre el plazo sigue siendo `A996_base`, porque los de
 [averías largas](#averías-largas-en-op-20-y-tap-03) añaden las suyas y no deben contarse dos veces.
-Los escenarios anteriores `linea_real`, `real_*` y `A996_tipos` quedan retirados: mezclaban
-frecuencias de fábricas ajenas con definiciones de avería no comparables y no representan equipos
-nuevos.
 
 Las leyes las calcula [`calcular_leyes_averia.py`](../scripts/simulacion/calcular_leyes_averia.py)
 (`leyes-averia.json`) y las prueba
@@ -503,11 +495,19 @@ la disponibilidad con el de la duración de parada:
   alargar la duración de cada avería. Evalúa el disparo del aviso mensual del `99 %` en ventanas
   móviles trimestrales y el margen disponible para reaccionar, y su balance dinámico de `ALM-ENT`
   figura en `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a990_medidas`.
-- *Caso bajo homogéneo (`A980_medidas`):* exactamente la misma planta adoptada, con las mismas
-  reglas de taller y repuestos en planta, calibrada al `98,0 %` efectivo (el mínimo contractual de
+- *Caso bajo homogéneo (`A980_medidas` y `A980_medidas_preventivo`):* exactamente la misma planta
+  adoptada, con las mismas reglas de taller y repuestos en planta, calibrada al `98,0 %` efectivo
+  (el mínimo contractual de
   [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.5.3) para medir el
-  efecto puro de la disponibilidad sin alterar la duración de las reparaciones
-  (`averias-por-tipo.json#/escenarios/A980_medidas`).
+  efecto puro de la disponibilidad sin alterar la duración de las reparaciones. Se evalúa en dos
+  variantes sobre la misma ley: con el preventivo dentro del turno
+  (`averias-por-tipo.json#/escenarios/A980_medidas`, `cov4`), como diagnóstico previo a la palanca
+  donde el cuello de `TAP-01` suma paradas preventivas y espera organizativa a técnico (que
+  `VDI 3423` separa de la disponibilidad técnica), y con la primera palanca activada
+  (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, que traslada el
+  preventivo a días sin producción conservando el cuadrante y las bajas de `cov4`), cuyo balance
+  dinámico de `ALM-ENT` figura en
+  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`.
 - *Prueba de estrés con averías largas (`A980_ZF`):* aparte de la escala principal, repite el
   escenario límite al `98 %` con reparaciones uniformes de `4 h` y la misma flota de vehículos
   (`averias-por-tipo.json#/escenarios/A980_ZF`), para aislar el castigo adicional de alargar las
@@ -611,8 +611,17 @@ contar restricciones de personal) para fijar `CONJUNTOS_EN_PLANTA` en
   desfavorable) y es la primera palanca si la
   [revisión mensual](#refuerzo-de-mantenimiento-adoptado) baja del `99 %`, según la práctica del
   sector ([GM Toluca, 1995](https://informs-sim.org/wsc95papers/1995_0133.pdf), pp. 882 y 883;
-  [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo)) y el ensayo ya
-  disponible sobre la base (`fase2-huecos.json#/casos`, `sin_preventivo_*`).
+  [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo)). Además del ensayo
+  sobre la base (`fase2-huecos.json#/casos`, `sin_preventivo_*`), su efecto en el suelo contractual
+  del `98 %` se comprueba en `averias-por-tipo.json#/escenarios/A980_medidas_preventivo`
+  (`cov4_vent`) y `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`.
+  Esta palanca (junto con eventuales turnos de recuperación en sábado como contingencia) permite
+  mantener `5` centros `TAP-01`
+  ([rutas](rutas-fabricacion.md#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01))
+  con carga nominal superior al rango habitual de planificación de máquinas herramienta
+  (`75–90 %`, Grundig, *Fabrikplanung*; efecto no lineal de colas en Hopp y Spearman, *Factory
+  Physics*) en lugar de invertir en un sexto centro, separando las pérdidas preventivas y
+  organizativas de la disponibilidad técnica (`VDI 3423`).
 
 **Vehículos.** Cada subflota se avería según sus horas en misión con una frecuencia fijada a la
 disponibilidad contratada del **`95 %`** que exige
@@ -1432,10 +1441,13 @@ tiempo de reparación:
 - **Revisión mensual.** Se mira la media de los tres últimos meses, como hace
   [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203) (§1.5.3.2) con la
   disponibilidad de sus máquinas. Se analiza si la reparación media pasa de `1 h` y se actúa con un plan
-  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Si falla la disponibilidad, lo
-  primero es [sacar el preventivo del turno](#averías-por-tipo). Se mira también la avería más larga, que la
-  media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y
-  un plan si no se cumplen, pero no da valores.
+  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Si falla la disponibilidad manteniendo
+  reparaciones cortas con los conjuntos críticos en planta, la primera palanca es
+  [sacar el preventivo del turno](#averías-por-tipo)
+  (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, y
+  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`). Se mira también
+  la avería más larga, que la media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide
+  objetivos de mantenimiento y un plan si no se cumplen, pero no da valores.
 
 El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
 (`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media y
@@ -1486,8 +1498,7 @@ equivalen a personal retirable.
 - Tres semillas y dos repartos son una sensibilidad, no una acreditación
   (véase la [decisión sobre la campaña](#decisión-sobre-una-campaña-de-fiabilidad)).
 - La reparación lognormal, el tiempo entre averías exponencial y `CV = 0,05` son hipótesis comunes
-  a las 79 máquinas, salvo en los escenarios de [averías por tipo](#averías-por-tipo); el escenario antiguo del `95,0 %` quedó retirado al unificar
-  `ESCENARIOS_DISPONIBILIDAD`.
+  a las 79 máquinas, salvo en los escenarios de [averías por tipo](#averías-por-tipo).
 - El tiempo entre averías no depende del preventivo, así que el modelo no sirve para elegir la
   periodicidad ni el contenido del plan. No hay datos de planta para la forma `β` de una ley de
   desgaste ni para la eficacia de cada intervención, y los publicados no se pueden trasladar: en la
