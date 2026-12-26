@@ -128,7 +128,8 @@ class TipoAveria:
     tarda después la máquina en producir, sin técnico. La duración sorteada abarca todo. Con
     ``apartado_s``, la pieza no espera dentro de la máquina: sale cuando se va el técnico y, pasado
     ese tiempo, repite el paso entero en cualquier unidad libre. ``fija_s`` es la parte de la media
-    que dura siempre; solo se sortea el resto.
+    que dura siempre; solo se sortea el resto, que no pasa de ``tope_s``. La media es la de antes de
+    aplicar ese tope.
     """
 
     nombre: str
@@ -141,6 +142,7 @@ class TipoAveria:
     rearranque_s: float = 0.0
     apartado_s: float | None = None
     fija_s: float = 0.0
+    tope_s: float | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -618,6 +620,7 @@ def _validar_ley(ley: LeyFallo) -> None:
             tipo.trabajo_final_s,
             tipo.rearranque_s,
             tipo.apartado_s or 0.0,
+            tipo.tope_s or 0.0,
         ):
             _finito_no_negativo(tiempo, "trabajo de un tipo de avería")
         _exigir(
@@ -958,7 +961,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 11
+_VERSION_FORMATO = 12
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -1382,6 +1385,7 @@ def _codificar_ley(ley: LeyFallo | None) -> list:
             variable_s,
             math.nan if sigma is None else math.log(variable_s) - 0.5 * sigma * sigma,
             _real(sigma),
+            _real(t.tope_s),
             1.0 if i == len(tipos) else acumulada,
             _real(t.mecanica),
             _real(t.trabajo_inicial_s),

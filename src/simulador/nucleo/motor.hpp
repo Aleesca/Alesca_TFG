@@ -284,6 +284,7 @@ struct Amarre {
 struct TipoAveria {
     double fija = 0.0;  // Duración mínima, a la que se suma lo sorteado.
     double media = 0.0, centro = NADA, sigma = NADA;  // Exponencial si no hay sigma.
+    double tope = NADA;                               // De lo sorteado.
     double acumulada = 1.0;  // Probabilidad de que salga este tipo o uno anterior.
     double mecanica = NADA;  // Probabilidad de que sea mecánica; ausente, la de la planta.
     double trabajo_inicial = NADA, trabajo_final = 0.0, rearranque = 0.0;

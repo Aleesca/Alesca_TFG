@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 11;
+constexpr int VERSION_FORMATO = 12;
 
 class Lector {
     std::span<const double> datos;
@@ -210,6 +210,7 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
         t.media = c.real();
         t.centro = c.real();
         t.sigma = c.real();
+        t.tope = c.real();
         t.acumulada = c.real();
         t.mecanica = c.real();
         t.trabajo_inicial = c.real();

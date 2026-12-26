@@ -1,5 +1,7 @@
 """Leyes de avería por tipo de las máquinas y de los vehículos."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -47,7 +49,7 @@ def test_la_linea_real_solo_cambia_la_frecuencia_publicada(maquinas):
             assert por_hora[0] == pytest.approx(por_hora[1])
 
 
-def test_las_medidas_acortan_las_mayores_sin_cambiar_su_frecuencia():
+def test_las_medidas_solo_limitan_la_espera_de_las_mayores():
     parque = planta.entradas()[1]
     real, medidas = (
         cde._politica_disponibilidad(
@@ -57,15 +59,11 @@ def test_las_medidas_acortan_las_mayores_sin_cambiar_su_frecuencia():
     )
     for recurso, ley in real.items():
         con_medidas = medidas[recurso]
+        espera_h = 0.5 if recurso in cde.CONJUNTOS_EN_PLANTA else 24
         assert con_medidas.media_ttf_s == ley.media_ttf_s
-        assert [t.peso for t in con_medidas.tipos] == [t.peso for t in ley.tipos]
-        assert con_medidas.tipos[0] == ley.tipos[0]
-        if len(ley.tipos) == 1:
-            continue
-        horas = con_medidas.tipos[1].media_reparacion_s / 3600
-        assert horas < ley.tipos[1].media_reparacion_s / 3600
-        assert (horas == leyes.LIMITE_MAYOR_H + leyes.TRAER_CONJUNTO_H) == (
-            recurso in cde.CONJUNTOS_EN_PLANTA
+        assert con_medidas.tipos == tuple(
+            replace(t, tope_s=espera_h * 3600) if t.nombre == "mayor" else t
+            for t in ley.tipos
         )
 
 

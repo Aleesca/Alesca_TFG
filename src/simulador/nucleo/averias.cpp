@@ -56,9 +56,10 @@ bool Motor::sortear_fallo(const Ley& ley, SorteoAverias& s, double& ttf) {
         while (azar >= ley.tipos[s.tipo_siguiente].acumulada) ++s.tipo_siguiente;
     }
     const TipoAveria& t = ley.tipos[s.tipo_siguiente];
-    s.reparacion_siguiente =
-        t.fija + (hay(t.sigma) ? exponencial(t.centro + t.sigma * sortear(s.flujo_reparaciones))
-                               : t.media * sortear(s.flujo_fallos));
+    const double sorteada = hay(t.sigma)
+                                ? exponencial(t.centro + t.sigma * sortear(s.flujo_reparaciones))
+                                : t.media * sortear(s.flujo_fallos);
+    s.reparacion_siguiente = t.fija + (hay(t.tope) ? std::min(sorteada, t.tope) : sorteada);
     return true;
 }
 

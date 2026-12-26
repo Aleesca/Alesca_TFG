@@ -129,7 +129,11 @@ ESCENARIOS_DISPONIBILIDAD = (
 )
 
 
-# Máquinas con el conjunto de cambio guardado en planta. Las demás tienen su entrega contratada.
+# Lo más que se espera el conjunto de una avería mayor: el plazo de entrega contratado o, en las
+# máquinas que lo tienen en planta, lo que se tarda en traerlo del almacén.
+ENTREGA_CONTRATADA_H = 24.0
+TRAER_CONJUNTO_H = 0.5
+# Máquinas con el conjunto de cambio guardado en planta.
 CONJUNTOS_EN_PLANTA = (
     "CUL-01-BRUTO",
     "CUL-01-A",
@@ -226,11 +230,12 @@ def escenario_disponibilidad(esc_id: str) -> dict:
     raise KeyError(esc_id)
 
 
-def _ley_por_tipos(fila: dict, mayor: dict | None = None) -> LeyFallo:
-    """Ley del motor a partir de un registro de ``LEYES_AVERIA``; ``mayor`` cambia lo que duran."""
+def _ley_por_tipos(fila: dict, espera_max_h: float | None = None) -> LeyFallo:
+    """Ley del motor a partir de un registro de ``LEYES_AVERIA``.
+
+    ``espera_max_h`` limita la espera del conjunto en las averías mayores.
+    """
     tipos = fila["tipos"]
-    if mayor and "mayor" in tipos:
-        tipos = tipos | {"mayor": tipos["mayor"] | mayor}
     return LeyFallo(
         media_ttf_s=fila["media_ttf_h"] * 3600,
         media_reparacion_s=sum(t["peso"] * t["media_h"] for t in tipos.values()) * 3600,
@@ -250,6 +255,7 @@ def _ley_por_tipos(fila: dict, mayor: dict | None = None) -> LeyFallo:
                 rearranque_s=t.get("rearranque_h", 0.0) * 3600,
                 apartado_s=t["apartado_h"] * 3600 if "apartado_h" in t else None,
                 fija_s=t.get("fija_h", 0.0) * 3600,
+                tope_s=espera_max_h * 3600 if espera_max_h and nombre == "mayor" else None,
             )
             for nombre, t in tipos.items()
         ),
@@ -320,13 +326,12 @@ def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
     if esc.get("por_tipo"):
         registro = datos.load(LEYES_AVERIA)
-        medidas = registro["medidas"]
-        otras = medidas["entrega_24h"] if esc["entrega_24h"] else None
+        otras = ENTREGA_CONTRATADA_H if esc["entrega_24h"] else None
         return Politica(
             cv_proceso=esc["cv_proceso"],
             mantenedores=MANTENEDORES,
             leyes_por_recurso={
-                r: _ley_por_tipos(f, medidas["en_planta"] if r in esc["en_planta"] else otras)
+                r: _ley_por_tipos(f, TRAER_CONJUNTO_H if r in esc["en_planta"] else otras)
                 for r, f in registro["maquinas"][esc["leyes"]].items()
                 if r in parque
             },

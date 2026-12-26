@@ -130,8 +130,9 @@ def test_el_respaldo_no_vuelve_hasta_que_acaba_la_reparacion_que_cubre():
     assert fines(res) == [1000 + 15 + (290 - 125) + 100]
 
 
-def test_la_parte_fija_de_una_averia_no_se_sortea():
-    fija = motor.TipoAveria("mayor", 1.0, 100.0, fija_s=80)
+@pytest.mark.parametrize(("tope_s", "segunda_s"), [(None, 2 * 20), (30, 30)])
+def test_solo_se_sortea_hasta_el_tope_lo_que_pasa_de_la_parte_fija(tope_s, segunda_s):
+    fija = motor.TipoAveria("mayor", 1.0, 100.0, fija_s=80, tope_s=tope_s)
     res = motor.simular(
         {"CUL": (paso("a", 1000),)},
         {"a": 1},
@@ -140,7 +141,7 @@ def test_la_parte_fija_de_una_averia_no_se_sortea():
         rng_fallos_por_unidad={("a", 0): Sorteos(10, 0, 20, 2)},
         comprobar=True,
     )
-    assert res.reparacion_s == 80 + (80 + 2 * 20)
+    assert res.reparacion_s == 80 + (80 + segunda_s)
     assert res.ocupado_por_recurso_s == {"a": 1000}
 
 
