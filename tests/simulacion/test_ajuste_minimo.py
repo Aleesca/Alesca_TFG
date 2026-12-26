@@ -172,6 +172,37 @@ def test_disponibilidad_separa_preventivo_y_usa_exposicion_ocupada():
     assert res["disponibilidad_efectiva_pct"] == pytest.approx(100.0 * 1000 / 1005)
 
 
+def test_preventivo_aplazado_no_entra_como_correctivo_en_disponibilidad():
+    import piloto_integrado as piloto
+    from simulacion_estocastica.muestreo import flujos
+    from simulador import motor, planta
+
+    rutas, parque, takt, opciones = planta.entradas(semilla=20263041, paradas_preventivo=False)
+    maquina = "torno_pistas_OP20"
+    # Con llegadas activas en el primer recurso de CIG, el preventivo en t=5000 s se aplaza.
+    opciones = {
+        **opciones,
+        "paradas_fijadas": ((maquina, 0, 5000.0, 3600.0, True),),
+    }
+    resumen, _, _ = piloto._correr(
+        (rutas, parque, takt, opciones),
+        120,
+        motor.Politica(),
+        next(flujos(20263041, 1)),
+    )
+    mant = resumen["mantenimiento_detalle"]
+    hechas = resumen["paradas_fijadas_hechas"]
+    assert len(hechas) == 1
+    rec, u, pedida, fin, dur, preventiva = hechas[0]
+    assert (rec, u, pedida, dur, preventiva) == (maquina, 0, 5000.0, 3600.0, True)
+    assert fin - dur > pedida  # Aplazado tras la fecha solicitada.
+    assert mant["preventivo_fijado_por_recurso_h"][maquina] == pytest.approx(1.0)
+    desglose = _desglose_disponibilidad(rutas, {"CUL": 120, "TAP": 120, "CIG": 120}, {maquina}, mant)
+    assert desglose["preventivo_fijado_h"] == pytest.approx(1.0)
+    assert desglose["reparacion_correctiva_h"] == pytest.approx(0.0)
+    assert desglose["disponibilidad_correctiva_pct"] == pytest.approx(100.0)
+
+
 def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):
     casos = [(r, s) for r in REPARTOS_MEC for s in SEMILLAS]
     alternativas = (

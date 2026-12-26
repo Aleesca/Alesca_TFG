@@ -34,6 +34,29 @@ def test_se_prefiere_el_primer_puesto_sin_desplazamiento():
     assert res.caminata_s == 0
 
 
+@pytest.mark.parametrize(
+    ("respaldo", "fallos", "esperado"),
+    [
+        (None, [(10, 60)], 110),
+        ((20, 1.0), [(10, 60)], 70),
+        ((20, 0.5), [(10, 60)], 90),
+        ((60, 1.0), [(10, 60)], 110),
+        # Vuelve en 30 y falla en 40, pero la primera máquina no está reparada hasta 70.
+        ((20, 1.0), [(10, 60), (40, 60)], 100),
+    ],
+)
+def test_el_respaldo_acorta_la_parada_si_ya_esta_reparado(respaldo, fallos, esperado):
+    res = motor.simular(
+        {"CUL": (paso("m", 50),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        politica=_fallos(*(("m", 0, *f) for f in fallos), mantenedores=2),
+        respaldos={"m": respaldo} if respaldo else {},
+        comprobar=True,
+    )
+    assert fines(res) == [esperado]
+
+
 def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
     res = _con_personal(
         {"CUL": (paso("m", 10),)},
@@ -217,6 +240,30 @@ def test_la_baja_de_un_grupo_no_la_suple_otro(baja, esperado):
     assert fines(res) == esperado
 
 
+@pytest.mark.parametrize(
+    ("puestos", "baja", "fines_cul", "fin_tap"),
+    [
+        ({}, 0, [10, 10], 20),
+        ({"g": ("a", "b")}, 0, [10, 20], 10),
+        # Quien queda atiende también el puesto del ausente.
+        ({"g": ("a", "b")}, 1, [10, 20], 30),
+    ],
+)
+def test_con_puestos_fijos_solo_se_ayudan_si_falta_alguien(puestos, baja, fines_cul, fin_tap):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
+        {"a": 2, "b": 1},
+        [motor.Llegadas("CUL", 2, 0), motor.Llegadas("TAP", 1, 0)],
+        dotacion={"g": 2},
+        grupo_por_recurso={"a": "g", "b": "g"},
+        puestos_fijos=puestos,
+        bajas_turnos=[{"g": baja}],
+        ventana=(0, TURNO_S),
+    )
+    assert fines(res) == fines_cul
+    assert fines(res, "TAP") == [fin_tap]
+
+
 def test_la_pausa_sin_relevo_quita_a_la_persona_solo_mientras_dura():
     def correr(pausas):
         return fines(
@@ -349,7 +396,7 @@ def test_paradas_encadenadas_cuentan_la_espera_sin_cargar_la_pieza_de_la_cola():
         paradas_fijadas=(("a", 0, 20, 30), ("a", 0, 25, 30)),
         ventana=(0, 1000),
     )
-    assert [p[2:] for p in res.paradas_hechas] == [(20, 80, 30), (25, 110, 30)]
+    assert [p[2:] for p in res.paradas_hechas] == [(20, 80, 30, False), (25, 110, 30, False)]
     assert res.fallos == 1
     # Solo la pieza interrumpida sufre la avería y las dos paradas.
     assert [t for t in res.averia_pieza_s.values() if t] == [100]
@@ -361,9 +408,9 @@ def test_paradas_encadenadas_cuentan_la_espera_sin_cargar_la_pieza_de_la_cola():
     [
         # El preventivo pedido en t=10 espera al correctivo de 'c' pedido en t=20. 'b' sigue
         # disponible hasta que hay técnico, acaba en t=70 la pieza de 'a' y para entonces.
-        (0, 20.0, 10.0, [55, 65, 90], ("b", 0, 70, 90, 20)),
+        (0, 20.0, 10.0, [55, 65, 90], ("b", 0, 10.0, 90, 20, True)),
         # Con 'elec' libre atiende el preventivo y 'c' espera a 'mec'.
-        (1, 10.0, 15.0, [35, 55, 65], ("b", 0, 15, 35, 20)),
+        (1, 10.0, 15.0, [35, 55, 65], ("b", 0, 15.0, 35, 20, True)),
     ],
 )
 def test_correctivo_tiene_prioridad_sobre_parada_preventiva(
@@ -402,7 +449,8 @@ def test_el_preventivo_no_corta_el_ciclo_y_busca_un_hueco(piezas, parada_desde):
         ventana=(0, 90_000),
         **_mantenimiento(poli=1),
     )
-    assert res.paradas_hechas == [("a", 0, parada_desde, parada_desde + 100, 100)]
+    assert res.paradas_hechas == [("a", 0, 500.0, parada_desde + 100, 100, True)]
+    assert res.preventivo_fijado_por_recurso_s["a"] == pytest.approx(100.0)
     assert not any(res.averia_pieza_s.values())
 
 
@@ -510,7 +558,11 @@ def test_dos_preventivos_seguidos_en_una_maquina_se_registran_los_dos():
         ventana=(0, 6000),
         **_mantenimiento(poli=1),
     )
-    assert res.paradas_hechas == [("a", 0, 100, 150, 50), ("a", 0, 150, 180, 30)]
+    assert res.paradas_hechas == [
+        ("a", 0, 100, 150, 50, True),
+        ("a", 0, 120, 180, 30, True),
+    ]
+    assert res.preventivo_fijado_por_recurso_s["a"] == pytest.approx(80.0)
 
 
 def test_un_preventivo_sin_especialidades_no_quita_el_suelo_de_una_averia_posterior():

@@ -328,10 +328,20 @@ caudal sostenido y de la recuperación tras avería.
   pausa sin liberar antes el recurso ni repetir el viaje. Siguen contando
   carga, descarga, preparación, control y desplazamientos. Los dos puestos
   de lavado conservan su dotación sin retirar a nadie de producción de culata.
-- **Manutención.** Usa la flota, los lotes, los retornos y las plazas finitas del
-  contraste comercial. Los seis enlaces de `CUL-01` operan con vehículos
-  compartidos, cunas de `2 pz` y `4 pz`, plazas `ESP-*` y existencias finitas de
-  soportes, según
+- **Manutención.** Usa la flota adoptada (`TALLER_AL_HORIZ` `7` activos,
+  `TALLER_FE_HORIZ` `7` activos, `TERMICO_OP80` `1`, `CUL01_CELDA` `6`), los
+  lotes, las devoluciones obligatorias de portapiezas (`CIRCUITOS`,
+  `PILA_VACIOS`) y las plazas finitas del contraste comercial, e incluye las
+  misiones de frontera `OP-IN -> ALM-ENT` (`L-01` y `L-03A`). En las subflotas
+  de nave (`Al` y `Fe`) el motor modela posición individual por vehículo,
+  aproximación vacía `O-D` previa a la recogida, despacho por carga más cercana
+  con tope anti-inanición de `1.800 s` y recarga individual escalonada del
+  `10 %` (`600 s` cada `5.400 s` de trabajo); la sensibilidad de tráfico
+  desacoplado y averías AGV se registra en
+  `data/fabricacion/resultados/cribado-agv-anual.json` y se resume en
+  [intralogística automatizada](intralogistica-automatizada.md). Los seis
+  enlaces de `CUL-01` operan con vehículos compartidos, cunas de `2 pz` y
+  `4 pz`, plazas `ESP-*` y existencias finitas de soportes, según
   [intralogística automatizada](intralogistica-automatizada.md#verificación-des-de-seis-enlaces-con-soportes-y-tráfico-en-8-cruces-crn).
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
@@ -379,14 +389,20 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     (`196 h` entre averías), dentro del rango de
     [Todmal et al. (2022)](https://ieomsociety.org/proceedings/2022india/484.pdf) (`3,4–4,3 h`) y
     [Shen et al. (2017)](http://dx.doi.org/10.17531/ein.2017.4.15) (`5,6 h` en cinco CNC).
+  - *Relación con el preventivo.* `A_T` es la disponibilidad correctiva de una planta que cumple su
+    [plan de preventivo](dimensionado-plantilla.md#correctivo-y-preventivo), exigido por
+    `IATF 16949` §8.5.1.5, y no la de una planta sin mantenimiento. La tasa de fallos por hora
+    ocupada es una entrada: el motor no la cambia al mover o quitar preventivo.
   - *Viaje, primera pieza y espera.* Según las definiciones de `VDI 3423` que reproducen
     [un despacho técnico](https://maschinenkanzlei.de/maschinenverfuegbarkeit-vdi-3423-sachmangel/)
     y [4ming](https://4ming.de/de/forming-handbuch/nutzungsgrad-und-verfuegbarkeit/) (cap. 26.6),
     la espera al servicio y las pruebas tras reparar ya cuentan en la indisponibilidad técnica, y el
     preventivo va en un tiempo propio. Por ello, en las averías el tiempo sorteado incluye viaje del
     técnico y primera pieza buena tras avería mecánica; si el sorteo sale menor, la parada dura ese
-    mínimo (`max(sorteo, viaje + primera pieza)`), con sesgo despreciable en la media. La espera a
-    un técnico libre sigue aparte para comparar `cov4` y `cov3` (supuesto desfavorable declarado).
+    mínimo (`max(sorteo, viaje + primera pieza)`). Absorber la primera pieza tras avería mecánica
+    dentro de `u.reparacion_prevista` evita el doble cómputo `VDI 3423` con sesgo despreciable en
+    el `MTTR` medio y efecto marginal sobre la carga del personal directo. La espera a un técnico
+    libre sigue aparte para comparar `cov4` y `cov3` (supuesto desfavorable declarado).
   - *Limitaciones declaradas.* Todas las máquinas comparten la misma ley (no se han encontrado
     datos de rectificadoras, inducción, hornos ni equilibradoras), las fuentes no detallan qué
     paradas registran como avería, el `99,6 %` sigue siendo hipótesis sin dato propio y no se ha
@@ -401,6 +417,12 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   propia reparación para no doblar la pérdida. En cada apertura las máquinas con husillo se
   calientan `20 min` antes; el reloj salta el cierre, así que el ciclo en curso acaba antes de
   cerrar y el calentamiento precede al siguiente.
+- **Respaldos.** Tras una avería sorteada en `OP-20` o en `TAP-03`, el puesto recupera el flujo al
+  cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, solo la parte
+  de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos`). El técnico sigue con
+  la máquina averiada, y si falla también el respaldo no hay relevo hasta que se repara la primera. El
+  modelo no ralentiza la culata mientras `CUL-03` lava tapa. Las paradas fijadas de los ensayos de
+  avería larga no usan el respaldo, porque miden cuánto se puede perder sin él.
 - **Ciclos interrumpidos.** En inducción, revenido y lavado, la carga cortada se retiene
   `30 min`, el mismo supuesto que el retrabajo, y repite el ciclo entera. En las demás máquinas
   sigue donde se quedó. [CQI-9](https://uploads-ssl.webflow.com/5ce60004d355ee060ae09de8/6070634bea45a1f34b572c55_CQI-9%204th%20Ed%20AMP%20041021.pdf)
@@ -423,12 +445,11 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   (lo que requiere personal presente), y esas horas cuentan en el plazo una sola vez. Las piezas
   que dejan de entrar se admiten al final del año.
 - **Laboratorio.** El técnico lleva las muestras y no ensaya mientras tanto.
-- **Cuello de tapa.** `TAP-01` marca el caudal de tapa y va sin holgura: en pruebas cortas con
-  la línea saturada no todas las semillas alcanzan la admisión. Ni otra persona ni otro banco o
+- **Cuello de tapa.** `TAP-01` marca el caudal de tapa. Con la línea saturada supera la admisión
+  (`personal-ciguenal.json#/caudales/matriz`), pero con poca holgura. Ni otra persona ni otro banco o
   lavadora lo suben, y otro centro sí. No se amplía el parque: lo que no entra a tiempo espera en
   `ALM-ENT` y consume margen del plazo. En los años completos con la base ese margen basta y
-  limita antes el cigüeñal (`prueba-conjunta.json#/casos/*/margen_por_familia_h`). El caudal
-  por familia está en `personal-ciguenal.json#/caudales/matriz`.
+  limita antes el cigüeñal (`prueba-conjunta.json#/casos/*/margen_por_familia_h`).
 
 ### Cobertura continua y alcance de la comparación
 
@@ -474,11 +495,14 @@ en [ALM-ENT](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-po
 y de las piezas por bastidor.
 
 El [ensayo de capacidad](../scripts/simulacion/ensayar_capacidad_reparto.py)
-alimenta `36.000` piezas por familia a `62 pz/h` con los buffers finitos y
-el mantenimiento `cov4`. Mide las salidas entre las horas 16 y 576
-con tres semillas comunes. El mínimo por familia muestra si se sostiene la
-admisión. El 1 % adicional sobre la cadencia se contrasta con la media y
-sirve para comparar la reserva, sin determinar por sí solo la entrega.
+alimenta `36.000` piezas por familia a `62 pz/h` desde `ALM-ENT` (omitiendo la
+frontera `OP-IN -> ALM-ENT` para no inyectar descargas sintéticas de camiones a
+`62 pz/h` sobre la flota, mientras los ensayos anuales a cadencia nominal sí
+incluyen `L-01` y `L-03A`), con los buffers finitos y el mantenimiento `cov4`.
+Mide las salidas entre las horas 16 y 576 con tres semillas comunes. El mínimo
+por familia muestra si se sostiene la admisión. El 1 % adicional sobre la
+cadencia se contrasta con la media y sirve para comparar la reserva, sin
+determinar por sí solo la entrega.
 
 El reparto por zonas y sus motivos están en la
 [plantilla](dimensionado-plantilla.md#cobertura-real-por-turno).
@@ -649,11 +673,20 @@ una sola vez en `ESCENARIOS_DISPONIBILIDAD` de
 y calendario sin abrir fines de semana ni el 31 de diciembre. Con la base cumplen el plazo, la
 reserva semanal y el límite de `ALM-PT` todos los años de `plazo-cobertura-continua.json` y de la
 [campaña](#decisión-sobre-una-campaña-de-fiabilidad), y el balance dinámico de
-`traslado-vacios-alm-pt.json` acredita `ALM-ENT` (incluyendo la semilla de cola máxima en
-`reposicion-colas-criticas.json`). Con averías largas todas las semillas liberan los cupos y
-cubren la reserva semanal y `ALM-PT` sin activar los respaldos adoptados de `OP-20` ni `TAP-03`,
-por lo que se acepta como sensibilidad sin modificar la operación base. En planta peor (`A980_ZF`)
-la planta no sostiene el plazo con ninguna de las dos dotaciones de mantenimiento.
+`traslado-vacios-alm-pt.json` acredita `ALM-ENT` (incluyendo la semilla de cola máxima de
+`cierre-limitaciones.json`). La adopción de `cov4` frente a `cov3`
+(`fiabilidad-plazo-cobertura-continua.json` frente a `fiabilidad-plazo-cov3.json`) se justifica
+por la reducción de la espera de mantenimiento y la contención de daños ante degradación, no por
+incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
+averías largas (`A996_largas`) todas las semillas liberan los cupos y cubren la reserva semanal y
+`ALM-PT`, pero no todas acreditan el colchón operativo de un turno (`8 h` netas), y por eso queda
+declarado como sensibilidad. El balance dinámico de `ALM-ENT` con esas averías
+(`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro
+y, con las existencias adicionales, aguanta los de `48 h`. En planta peor (`A980_ZF`) la planta no
+sostiene el plazo con ninguna de las dos dotaciones, tampoco con los
+[respaldos](#averías-largas-en-op-20-y-tap-03) de `OP-20` y `TAP-03`, que todos estos casos activan; los colapsos adicionales observados en `cov3` están condicionados por la
+congelación de la plantilla del último turno fuera del horizonte nominal en
+[`calendario.cpp`](../src/simulador/nucleo/calendario.cpp).
 
 La [semana de domingo a viernes](dimensionado-plantilla.md#cuadrante-anual-por-rol)
 adelanta el reloj 8 h sin cambiar el orden de los equipos. El modelo solo
@@ -683,14 +716,15 @@ antemano y el caso base (`fiabilidad-plazo-cobertura-continua.json`). Separa:
   puntual cuando la curva no es monótona; no es una cota al 95 %). Remite por enlace a los
   ensayos independientes de ausencias y cortes de suministro sin incrustar copias previas.
 - **Bloque de averías largas (`/bloque_averias_largas_59`):** repite las 59 semillas con
-  `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No activa los respaldos de `OP-20` ni `TAP-03` y no
-  entra en las cotas de A.
+  `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No entra en las cotas de A.
 - **Bloque D planta peor (`/bloque_d_caso_exigente`):** repite las 59 semillas con
   `A980_ZF` (`98,0 %`, `4 h`, `σ = 1,0`). Es una sensibilidad y no entra en las cotas de A.
 - **Regla de decisión (`/decision_predeclarada` y `/meta`).** Evalúa el margen neto descontada la
   reserva semanal y el límite de `ALM-PT`, dejando la verificación formal de `ALM-ENT` al balance
-  dinámico de reposición (`traslado-vacios-alm-pt.json`). La disponibilidad técnica se informa
-  separando reparación correctiva, preventivo fijado y espera sobre la exposición ocupada real.
+  dinámico de reposición (`traslado-vacios-alm-pt.json`). El umbral de `8 h` netas es un colchón
+  operativo propio equivalente a un turno fijado como regla interna para la base, no un estándar
+  industrial. La disponibilidad técnica se informa separando reparación correctiva, preventivo
+  fijado y espera sobre la exposición ocupada real.
 
 Toda afirmación probabilística corresponde exclusivamente a **fiabilidad del modelo
 bajo operación nominal e hipótesis declaradas**, nunca a probabilidad física en
@@ -698,9 +732,16 @@ planta. Quedan fuera de alcance los huecos de relevista en turnos sin bajas, el 
 diferenciado por puerta, las bajas de servicios indirectos en el caudal y la
 validación física.
 
-Un redondeo mínimo en una entrada cambia el orden de algunos sucesos y mueve
-el margen de un año en varias horas. Las diferencias de ese tamaño entre ensayos no
-se atribuyen a una causa.
+Los huecos de relevista son una limitación declarada del plazo. En los turnos en que falta un
+relevista sin que falte nadie más (`huecos-relevistas.json#/base`), el coordinador escalona las
+pausas del grupo y las cubren los propios compañeros: nadie pierde su descanso, pero la atención de
+las máquinas baja durante esos ratos y el año simulado no lo descuenta. No se contrata la
+[reserva que los evitaría](dimensionado-plantilla.md#relevistas-de-pausa), que sigue como refuerzo
+fuera de la nómina.
+
+Un redondeo mínimo o un cambio puntual de secuencia produce bifurcaciones discretas en el orden de
+eventos que mueven el margen de una trayectoria aislada del orden de un turno (`~8 h`). Las
+diferencias de ese tamaño sobre una única semilla no se atribuyen a una causa determinista.
 
 **El suministro puede cambiar la conclusión.** El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
@@ -739,20 +780,30 @@ Valladolid, no los de la fábrica. Así funcionan los programas de entrega consu
   envía una orden vinculante, aunque al prepararla tiene en cuenta el calendario del
   proveedor.
 
-- *Reserva.* Se adoptan **325 bastidores por familia** en `ALM-PT`. Cubren que toda la
-  producción del año salga 24 h más tarde sin recuperar nada
-  (`/cliente_valladolid_235/retraso_de_24h_desde_el_inicio`) y la cota desfavorable de
-  la semilla crítica (`#/series/cota_inferior_semilla_critica`). La reserva mínima que
-  evita aplazar citas en los años simulados está en `/cliente_valladolid_235/simulados`.
+- *Reserva.* Se adoptan **325 bastidores por familia** en `ALM-PT`. Su suficiencia se fundamenta
+  en la medida directa de las 59 réplicas de la campaña
+  (`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59/verificacion_capacidad_interna`
+  y `entregas-cliente.json#/reserva_con_series_simuladas/cliente_valladolid_235/simulados`) bajo
+  la parada conjunta de agosto, y cubre además que toda la producción del año salga `24 h` más
+  tarde sin recuperar nada (`/cliente_valladolid_235/retraso_de_24h_desde_el_inicio`). Como cota
+  analítica desfavorable sin series horarias, la aproximación de Valladolid
+  (`#/series/cota_inferior_semilla_critica`) tampoco pide más de `325` bastidores de reserva en
+  ninguna familia.
 - *Arranque.* La producción diaria supera por poco a la expedida, así que un atraso
   inicial tarda semanas en recuperarse. La primera entrega no debe
   comprometerse hasta reunir la reserva durante la
   [preserie inicial](rendimiento-produccion.md#preserie-inicial-y-separación-del-año-de-arranque),
   separada del año estable que representan estos cálculos.
 - *Citas con la fábrica cerrada.* Tres de los 235 días del cliente (28 de enero, 19 de junio
-  y 31 de diciembre) caen en días cerrados de Tarancón. Esos camiones se cargan en el último
-  turno abierto anterior o se pacta con el cliente adelantar la entrega. No se ha comprobado si
-  ese turno tiene puertas y conductores para todos.
+  y 31 de diciembre) caen en días cerrados de Tarancón. Son 15 camiones, cinco por familia, y no
+  caben en el último turno abierto: con los tiempos de puerta de
+  [`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py) piden
+  más minutos que los que dan las dos puertas de salida en `8 h`. Se adelantan repartidos entre los
+  seis turnos de los dos días abiertos anteriores, además de sus citas normales, y las citas se
+  acuerdan con el cliente al fijar el calendario anual. El adelanto exige tener ya esas piezas en
+  `ALM-PT`. Si no están o el cliente no admite recibir antes, hay que pactar otra fecha.
+  El reparto es una regla de planificación comprobada solo por minutos de puerta; la cola de
+  camiones y el trabajo de los conductores en esos días no se han simulado.
 - *Condición de agosto.* Todo lo anterior supone la
   [parada conjunta](definicion-emplazamiento.md#almacenamiento) del 1 al 21 de agosto,
   que debe quedar firmada con el cliente porque las condiciones citadas no la dan por
@@ -784,16 +835,20 @@ agosto. La regla adoptada para las demás es esta:
   porque una demora larga puede causar grietas. No da un máximo para 42CrMo4.
 - *Motivo de secar.* El [manual de Alconox](https://www.alconox.com/wp-content/uploads/2024/02/Aqueous-Cleaning-Handbook-5th-Edition-Online-Protected-20240223.pdf)
   (cap. 3) recomienda retirar pronto el agua para reducir la corrosión.
-- *Motivo de que el horno termine solo y exclusión de `preparacion_s`.* Si se exige descargar la
-  cesta antes de cerrar, las piezas que se dejan de templar no caben en las plazas previas a
-  `OP-70` (`#/revenido/variantes`). La antelación de `OP-70` que forma la reserva anual excluye
-  la preparación de cambio de lote de `OP-80` (`preparacion_s`), porque esa coincidencia no ocurre
-  todas las semanas y el año simulado ya la cobra cuando toca; el turno conserva aparte la
+- *Motivo de que el horno termine solo y exclusión de `preparacion_s`.* La cota anual de reserva
+  de paradas semanales (`#/paradas` y `#/familias`) depende de la operación desatendida de `OP-80`
+  (variante `b2` en `#/revenido/variantes`): si se exige descargar la cesta antes de cerrar
+  (variante `b1`), las piezas que se dejan de templar no caben en las plazas previas a `OP-70` y
+  la pérdida anual se multiplica varias veces. La antelación de `OP-70` que forma la reserva anual
+  excluye la preparación de cambio de lote de `OP-80` (`preparacion_s`), porque esa coincidencia no
+  ocurre todas las semanas y el año simulado ya la cobra cuando toca; el turno conserva aparte la
   antelación con cambio de lote (`antelacion_con_cambio_lote_min`) como consigna operativa si ese
   día coincide cambio.
-- *Límite del cálculo.* Las pérdidas por familia (`#/familias`) son cotas analíticas:
-  suponen que la pérdida no se acumula entre estaciones. La recuperación tras dos
-  paradas seguidas (`#/des`) es una trayectoria sin averías.
+- *Límite del cálculo.* Las pérdidas por familia (`#/familias`) son cotas analíticas bajo la
+  hipótesis de no acumulación entre estaciones. En contraste, el ensayo DES sin averías tras dos
+  paradas seguidas (`#/des`) muestra una recuperación prolongada de la primera parada frente a esa
+  hipótesis analítica no acumulativa; por ello la cota analítica se usa como reserva mínima de
+  calendario y no como modelo dinámico completo de cada arranque semanal.
 - *Calentamiento.* Los hornos y los baños deben estar calientes a las 22 h. Los husillos
   pueden calentarse después de abrir: el año simulado cuenta `20 min` y la primera pieza por
   máquina en cada apertura, así que esa parte ya no se suma aparte.
@@ -838,9 +893,12 @@ campaña, así que sirve para buscar fallos y no da una probabilidad. Los casos
 
 - *Recorridos enteros* (`recorridos_*`). La regla de trabajo, y la
   alternativa descartada, están en la [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
-- *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma todas
-  las horas de turno como parada de máquina y estos casos las quitan. Con la base
-  apenas cambia el margen, así que se mantiene el horario. Ver
+- *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma como
+  parada todas las horas de turno de las máquinas de proceso. Estos casos quitan la parada y
+  conservan las horas de técnico, repartidas en bloques generales de última prioridad, y la ley de
+  averías. Miden lo que cuesta inmovilizar la máquina en turno, no el efecto de prescindir del
+  preventivo. Con la base apenas cambia el margen, así que se mantiene el horario. La diferencia
+  de una semilla incluye también la [reordenación de eventos](#decisión-sobre-una-campaña-de-fiabilidad). Ver
   [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo).
 - *Retrabajos* (`retrabajo_*`). La planta de partida devuelve el `2 %` en cada puerta por
   [su ruta](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes); los casos prueban tasas
@@ -889,9 +947,10 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   cambiar herramientas gastadas es el que sobra sobre la cota semanal.
 
 Con la base se aceptan los tres repartos, así que se elige el primero, `4+2`
-(`#/eleccion`); el contraste emparejado CRN confirma además que `4+3` no aporta mejora relevante
-en la base. En planta peor (`A980_ZF`, `98 %`, `4 h`), ningún reparto (`4+2`, `3+3` ni `4+3`)
-cumple el plazo.
+(`#/eleccion`); el contraste emparejado CRN da a `4+3` una ganancia de margen pequeña
+que no justifica contratar un puesto más por turno, porque `4+2` ya cumple en todas las semillas.
+En planta peor (`A980_ZF`, `98 %`, `4 h`), ningún reparto (`4+2`, `3+3` ni `4+3`) cumple el
+plazo.
 
 #### Averías largas en `OP-20` y `TAP-03`
 
@@ -904,26 +963,32 @@ estimación del peor momento, no una búsqueda. El margen se compara con la cota
 las paradas semanales (`parada-semanal.json#/familias` y `/revenido`), que
 supone la pérdida máxima en todas ellas.
 
-La planta base absorbe una parada de 8 h en cualquiera de las dos. Con 48 h a mitad de año y sin
-respaldo, ninguna cumple el plazo, así que una avería larga no se espera: se sustituye la máquina.
+La planta base absorbe una parada de 8 h en cualquiera de las dos. Con 48 h sin respaldo al cierre
+del año, `OP-20` incumple el plazo y `TAP-03` no cubre la reserva semanal
+(`fase2-huecos.json#/casos`, `respuesta-averias.json#/respuesta`), así que una avería larga
+no se espera: se activa el respaldo (`OP-20-RES` o el lavado alternativo/externo).
 
 **Estrategia adoptada.** Lo que cuenta no es lo que dura la avería, sino la producción que se
 pierde. El [ensayo de respuesta](../scripts/simulacion/planificar_respuesta_averias.py) alarga la
 parada con las tres semillas críticas, a mitad de año, antes de agosto y al final, y da la mayor
 pérdida que conserva el margen de las paradas semanales (`respuesta-averias.json#/respuesta`). De
-ahí salen los límites:
+ahí salen los límites, en `con_paradas_semanales/OP20` y `con_paradas_semanales/TAP03`
+(`perdida_admisible_h`). Los plazos de la tabla son consignas de planta fijadas por debajo
+de ellos. Se trabaja para que el respaldo produzca **en `1 h`**, y las `8 h` son el límite si algo
+sale mal:
 
 | | `OP-20` | `TAP-03` |
 | --- | --- | --- |
-| Producción que se puede perder | `16 h` | `28 h` |
-| Hasta 1 h | Diagnosticar y arrancar `OP-20-RES` | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03` |
+| En 1 h | Diagnosticar y tener `OP-20-RES` dando piezas buenas | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03`, que empieza a lavar su parte |
 | A las 4 h | Si la reserva no ha dado una pieza buena, avisar al servicio técnico y ponerla en marcha con piezas del otro torno, que es igual | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
-| A las 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
+| Límite, 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
 | Si falla el respaldo | Una `OP-100` tornea pistas en 4 h más | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
 
 - **El lavado externo se pide en el primer turno.** Con el plazo de entrega de 24 h que se exige
-  en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. Si se
-  espera más, llega tarde. Se anula si la reparación termina antes.
+  en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. La hora
+  a partir de la cual llegaría tarde está en
+  `con_paradas_semanales/TAP03/pedir_lavado_contratado_sin_cul03_antes_de_h`; se mantiene la
+  consigna de 4 h para no gastar ese margen. Se anula si la reparación termina antes.
 - **El torno averiado se repara con urgencia aunque la línea produzca.** Mientras tanto
   `OP-20-RES` trabaja sin otro torno detrás, y la `OP-100` se deja preparada.
 - **El fin de semana cuenta a favor.** La reparación sigue con la fábrica cerrada, con
@@ -967,7 +1032,13 @@ La decisión se comprobó con la avería junto a agosto
 (`cierre-limitaciones.json#/casos`) y la producción parada un turno mientras entra la reserva
 (`averia_OP20_cambio_8h_preagosto_*`): el margen apenas cambia.
 
-Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**. Tiene que estar
+Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**, con `1 h` como consigna.
+No se ha encontrado un plazo publicado para una máquina de reserva. La hora se calcula con los tiempos
+de [vuelta a producción](#reglas-de-operación-de-la-planta-simulada): el calentamiento, un ciclo y la
+primera pieza ocupan menos de la mitad y el resto queda para diagnosticar y decidir. Solo vale si el
+torno está preparado. [Freiheit et al. (2004)](https://doi.org/10.1081/00207540310001647596) describen el
+mismo sistema: una máquina idéntica entra con sus útiles y programas mientras se repara la averiada, y
+vuelve a la espera cuando acaba la reparación. `OP-20-RES` tiene que estar
 instalado, equipado y con el programa y los útiles preparados, y debe hacer piezas de
 forma periódica. Para repartir el desgaste y comprobar que ambos funcionan se propone
 **alternar los dos tornos por semanas** (uno produciendo y otro preparado, criterio `50:50`
@@ -994,9 +1065,11 @@ trabaja a media carga aproximadamente, y su sobrante basta casi para todo `OP-20
   la solución es temporal. El [ensayo](../scripts/simulacion/planificar_respuesta_averias.py) suma los
   dos cambios seguidos, ese déficit y otras 4 h para devolver la máquina a su trabajo, en los mismos
   tres momentos del año (`respuesta-averias.json#/doble_op20`).
-- **Uno de los dos tornos tiene que volver en 48 h** para cumplir el plazo. El objetivo es que
-  vuelva **en 24 h**, que conserva lo reservado a las paradas semanales salvo justo antes de agosto. Como son iguales, se reparan como uno solo: las
-  piezas sanas de uno sirven para el otro.
+- **Plazo de retorno en doble avería (`respuesta-averias.json#/doble_op20/respuesta`).** El
+  objetivo es que uno de los dos tornos vuelva **en 24 h**, que conserva lo reservado a las paradas
+  semanales en los tres momentos ensayados (incluido antes de agosto). El registro guarda la
+  parada más larga ensayada que se absorbe, que no es una cota exacta de rotura. Como los dos
+  tornos son iguales, se reparan como uno solo: las piezas sanas de uno sirven para el otro.
 - **El husillo es la excepción**, porque puede romperse en los dos. Se contrata uno reservado con
   entrega en 24 h, que deja otras 24 h para montarlo. El distribuidor de Haas en España publica
   [recambios en 24 h](https://web.archive.org/web/20241006104003/https://www.haascnc.com/es/HFO/HFO-Spain/service.html)
@@ -1011,7 +1084,9 @@ incluye esos recorridos, ni a pie ni de vehículos; todo el personal de cigüeñ
 
 **`TAP-03`: repuestos en planta, lavado en `CUL-03` y lavado externo.** Se adoptan tres
 medidas. La primera basta si la reparación acaba en 24 h. Si no, cada una de las otras dos cubre la
-avería por su cuenta, `CUL-03` hasta unas 50 h y el lavado externo sin ese límite:
+avería por su cuenta, `CUL-03` hasta la duración de
+`respuesta-averias.json#/respuesta/con_paradas_semanales/TAP03/averia_cubierta_con_cul03_h` y el
+lavado externo sin ese límite:
 
 1. **Repuestos críticos en planta**, para que mantenimiento los cambie en 24 h como
    máximo: bomba de lavado con su juego de cierres, una resistencia de cada tipo,
@@ -1088,8 +1163,8 @@ operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
-| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite `16 h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `48 h` como máximo (objetivo, `24 h`). |
-| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | `OP-20-RES` produciendo piezas buenas en **`1 h`** (límite, `8 h`); escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `24 h`, o en `48 h` si falla el husillo. |
+| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; `CUL-03` lavando su parte en **`1 h`** (límite, `8 h`); lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). La planta base absorbe un corte de `1 h`, sin contar la retención de piezas térmicas. |
 | Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las líneas no afectadas mediante los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN; con aislamiento por ramal entre `CUL-01` y `TAP-01` si se exige independencia en aluminio). Detener solo el circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
@@ -1123,6 +1198,42 @@ producción son las mismas en las dos y las de los técnicos salen de cada cuadr
   (`#/bloque_d_caso_exigente`). Sin embargo, `cov4` reduce de forma sustancial el atraso respecto
   a `cov3`, corta la espera de mantenimiento y evita los bloqueos terminales por falta de
   especialidad en bajas de cierre.
+
+**Reglas para no llegar a la planta peor.** `A980_ZF` usa la misma planta que la base y tiene casi las
+mismas averías al año. Lo que cambia es que cada una dura mucho más, así que lo que se controla es el
+tiempo de reparación:
+
+- **Reparación media de `2 h` como máximo y objetivo de `1 h`.** Lo que publican cinco plantas en sus
+  expedientes del premio TPM (JIPM; páginas del PDF) va de menos de `1 h` a más de `11 h`, y las
+  cinco se fijan un objetivo menor de `2 h`: [Sigma Electric](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-33.pdf)
+  (p. 17: de `64` a `46 min`, objetivo `40 min`),
+  [Advik](https://jipmglobal.com/tpm/wp-content/uploads/aa1cb2b648695af02dba9e5d69d5e299-1.pdf)
+  (p. 9: de `1,3` a `1,07 h`, objetivo `1 h`),
+  [Kalyani Technoforge](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-26.pdf)
+  (p. 15: de `2,21` a `1,7 h`, objetivo `1,6 h`),
+  [Komatsu Undercarriage](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-45.pdf)
+  (p. 8: de `2,1` a `3,3 h`, objetivo `1,6 h`) y
+  [RSB Transmissions](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-31.pdf)
+  (p. 9: de `11,59` a `11,25 h`, objetivo `1,89 h`). Dos de las cinco no lo cumplen, así que no se
+  da por hecho. No se ha encontrado un pliego de compra que lo exija.
+- **Cambiar el conjunto averiado y repararlo fuera de la línea**, con repuestos en planta. La media no
+  cubre cada avería: un cambio de husillo puede llevar
+  [`24 h` desde el diagnóstico](https://uk.dmgmori.com/service-and-training/customer-service/spindle-service)
+  y a un fabricante de automoción le costaba más de `31 h` hasta que lo bajó a
+  [menos de `10 h`](https://gearsolutions.com/features/five-ways-to-extend-cnc-spindle-life-for-gear-manufacturing).
+  Esas se cubren con los respaldos y con los [límites de avería larga](#averías-largas-en-op-20-y-tap-03).
+- **Revisión mensual.** Se mira la media de los tres últimos meses, como hace
+  [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203) (§1.5.3.2) con la
+  disponibilidad de sus máquinas. Se analiza si la reparación media pasa de `1 h` y se actúa con un plan
+  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Se mira también la avería más larga, que la
+  media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y
+  un plan si no se cumplen, pero no da valores.
+
+El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
+(`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media y
+los respaldos. Los respaldos ayudan, pero no bastan con averías de `4 h`: lo que recupera el plazo es
+acortar la reparación. Con el máximo de `2 h` aún puede fallar algún año, y por eso el objetivo es
+`1 h`. Al acortarla sube la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
 
 El cuarto técnico se mantiene como seguro operativo de arranque (reducción de daño ante
 degradación, sin asegurar el plazo al `98 %` con averías de `4 h`): el `99,6 %` es una hipótesis y
@@ -1166,8 +1277,30 @@ equivalen a personal retirable.
 
 - Tres semillas y dos repartos son una sensibilidad, no una acreditación
   (véase la [decisión sobre la campaña](#decisión-sobre-una-campaña-de-fiabilidad)).
-- Las leyes de avería lognormales y `CV = 0,05` son hipótesis comunes a las 79 máquinas; el
-  escenario antiguo del `95,0 %` quedó retirado al unificar `ESCENARIOS_DISPONIBILIDAD`.
+- La reparación lognormal, el tiempo entre averías exponencial y `CV = 0,05` son hipótesis comunes
+  a las 79 máquinas; el escenario antiguo del `95,0 %` quedó retirado al unificar
+  `ESCENARIOS_DISPONIBILIDAD`.
+- El tiempo entre averías no depende del preventivo, así que el modelo no sirve para elegir la
+  periodicidad ni el contenido del plan. No hay datos de planta para la forma `β` de una ley de
+  desgaste ni para la eficacia de cada intervención, y los publicados no se pueden trasladar: en la
+  tabla 2 de [Mahajan, Gargama y Sonawane (2024)](https://doi.org/10.21203/rs.3.rs-4928099/v1), 9 de
+  las 14 máquinas ajustan `β < 1` (ocho Weibull y un NHPP), y con esa forma rejuvenecer la máquina
+  aumentaría su tasa de averías. Además, `planta.py` trocea las horas de máquina en turno en
+  bloques de duración parecida y lo que se hace fuera de turno no genera eventos en el motor: una
+  mejora aplicada a cada bloque haría depender las averías de ese troceado.
+- *Ampliación opcional, no ejecutada.* Para acotar cuánto puede empeorar la tasa de averías basta
+  la banda de `A_T` en la que cambia de signo el margen de la semilla crítica
+  (`fiabilidad-plazo-cobertura-continua.json#/bloque_c_robustez_y_equilibrio/valores_equilibrio_semilla_critica/A_T`),
+  que mantiene fija la reparación media y da aparte el corte neto de la reserva semanal. Es una
+  sensibilidad local de esa semilla, sin desgaste a lo largo del año. Si con datos de planta se
+  estudiaran políticas de preventivo, el mínimo sería una ley Weibull (`β ≥ 1`, que con `β = 1` es
+  la exponencial actual) sobre horas ocupadas, con edad virtual por máquina, reparación mínima tras
+  avería y restauración proporcional en cada preventivo (Kijima II o ARA∞), sin volver a sortear la
+  avería pendiente. La restauración dependería de la duración `d` de cada intervención
+  (`v⁺ = e^(−k·d) · v⁻`), también fuera de turno, para que cuenten las horas y no el número de
+  bloques. Con `β` y `k` estimados de los datos, la escala Weibull se calibraría una sola vez por
+  recurso para dar los fallos esperados con el plan nominal y quedaría fija al comparar
+  alternativas, de modo que `A_T` pasaría a ser una salida.
 - Las averías extremas de 24 y 48 h en `OP-20` y `TAP-03` se
   [ensayan aparte](#averías-largas-en-op-20-y-tap-03) solo sobre la base (`A996_base`).
 - `η` es común a las tres familias, sin rechazo por puerta. Con una tasa de retrabajo

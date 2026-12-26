@@ -441,13 +441,42 @@ era la mitad de la distancia, y el efecto del cambio se mide con
 - **Sin personas de más.** El
   [ensayo de personal](../scripts/simulacion/ensayar_personal_ciguenal.py)
   (`personal-ciguenal.json#/caudales/matriz`) compara el reparto elegido (`4+2`, personas en
-  `OP-20/60/110` y `OP-90/100`) con `3+3` y con `4+3`. Ninguno lo mejora.
-- **Por qué se espera en `OP-90/100` y no se añade a nadie.** Una persona sola tendría que ir y
-  volver entre dos máquinas separadas y la línea se hundiría, así que hacen falta dos aunque
-  su carga manual sea baja. Lo que esas máquinas esperan cabe en su holgura. Las que van justas son
-  `OP-20`, `OP-30–50` y `OP-60/110`. Con la base, sin bajas el margen se acerca al de una planta sin
-  averías ni preventivo, así que tampoco se cambian el orden de atención, las `16` plazas
-  entre `OP-20` y `OP-30–50` ni las campañas de `48` piezas de `OP-60/110`.
+  `OP-20/60/110` y `OP-90/100`) con `3+3` y con `4+3`. `3+3` rinde menos. `4+3` rinde más con la
+  línea saturada, en parte porque con tres personas las dos máquinas se atienden en común, pero
+  `4+2` ya supera la admisión, así que la ganancia no justifica un puesto más por turno.
+- **Una persona fija en `OP-90` y otra en `OP-100`.** Una sola para las dos tendría que ir y
+  volver entre máquinas separadas y la línea se hundiría, así que hacen falta dos aunque
+  su carga manual sea baja. Cada una atiende su operación y solo cubre la otra si su compañera
+  está de baja o en una pausa sin relevista. Es lo habitual en las plantas de mecanizado
+  consultadas: cada persona tiene
+  [sus máquinas asignadas y la célula se dispone para andar poco](https://www.mmsonline.com/articles/evolving-the-surface-grinder),
+  aunque [pueda ir donde haga falta](https://www.mmsonline.com/articles/a-production-line-takes-shape). El
+  [ensayo emparejado](../scripts/simulacion/ensayar_cargadores_puestos_fijos.py)
+  (`cargadores-puestos-fijos.json#/resumen` y `#/detalle`) mantiene el plazo con las mismas
+  personas, con menos camino y menos espera de las máquinas. La planta base del modelo ya las
+  atiende así.
+- **Qué se pierde con el puesto fijo.** Con la línea saturada, dos personas en común sacan algo más
+  de caudal que cada una en su máquina (`cargadores-puestos-fijos.json#/plena_carga_cig_pz_h`). La
+  planta elegida sigue por encima de la admisión, pero con una baja en `OP-20/60/110` la holgura
+  es estrecha.
+- **Con retraso, se ayudan y luego cada una vuelve a su máquina.** Es la ayuda mutua que describe
+  Ohno en Toyota ([*Toyota Production System*](https://doi.org/10.4324/9780429273018), 1988,
+  p. 25). La señal es la cola de piezas ante una de las dos máquinas: un estudio de
+  [reparto de trabajo entre operarios](https://doi.org/10.1287/msom.2.1.49.23263) concluye que
+  decidir por la cola quién entra en una máquina compartida mejora la productividad cuando los
+  tiempos varían. El coordinador de turno fija el nivel de cola que la activa y la ordena en los
+  casos dudosos. No se ha encontrado un valor publicado, así que se ajusta en planta. El modelo no
+  incluye esta ayuda: mantiene los puestos fijos también con retraso y no cuenta con ese caudal de
+  más.
+- **Se cambian el puesto cada semana.** Las dos están habilitadas en ambas máquinas y tienen que
+  poder cubrirse, así que alternan `OP-90` y `OP-100` por semanas para no perder práctica en
+  ninguna. El periodo es una regla propia, sin fuente, y el modelo no lo distingue porque supone
+  el mismo ritmo en las dos personas.
+- **Por qué no se añade a nadie en `OP-90/100`.** Lo que esas máquinas esperan cabe en su holgura.
+  Las que van justas son `OP-20`, `OP-30–50` y `OP-60/110`. Con la base, sin bajas el margen se
+  acerca al de una planta sin averías ni preventivo, así que tampoco se cambian el orden de
+  atención, las `16` plazas entre `OP-20` y `OP-30–50` ni las campañas de `48` piezas de
+  `OP-60/110`.
 - **Bajas.** Lo que aguanta cada zona está en
   `personal-ciguenal.json#/bajas_y_relevos/*/tolerancia_individual_bajas`. El margen del año lo
   consumen unos pocos turnos en los que una zona se queda vacía, casi siempre `OP-70/80`, porque
@@ -462,9 +491,10 @@ era la mitad de la distancia, y el efecto del cambio se mide con
 La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta) compara este
 reparto con `3+3` y `4+3`.
 
-**Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
-por orden de llegada y cada persona se queda donde termina. Quien empieza las fases manuales
-seguidas de una pieza las acaba antes de atender otra máquina.
+**Acude la persona libre más cercana.** Las peticiones se atienden por orden de llegada y cada
+persona se queda donde termina. Es la regla de todas las zonas salvo `OP-90/100`, donde cada
+persona tiene su puesto. Quien empieza las fases manuales seguidas de una pieza las acaba antes de
+atender otra máquina.
 
 La zona se organiza así:
 
@@ -476,8 +506,10 @@ La zona se organiza así:
   ([Stecke y Aronson, 1983](https://hdl.handle.net/2027.42/36162), §4.4.2) recoge que
   atender la máquina más cercana es la regla que más máquinas mantiene en marcha y que dos
   personas en común rinden más que cada una con las suyas. Advierte de que el trayecto
-  puede restar parte de la ventaja. El modelo es más prudente: envía a la persona más
-  cercana, pero respeta el orden de las peticiones.
+  puede restar parte de la ventaja. Entre `OP-90` y `OP-100` la ventaja se mantiene con la línea
+  saturada, pero al ritmo de la admisión no hace falta y solo se anda más, por lo que ahí se
+  prefiere el puesto fijo. En las demás zonas el modelo es más prudente que esa regla: envía a la
+  persona más cercana, pero respeta el orden de las peticiones.
 - Cada máquina avisa de su petición con una señal visible desde el otro puesto. Al atender
   varias máquinas, las tareas de una hacen esperar a otra
   ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
@@ -513,9 +545,9 @@ en seguridad ni proceso. Apoyos de principio:
 [EMAG](https://www.emag.com/products-services/after-sales-service/technical-services/maintenance/)
 y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
-**Preventivo dentro del turno.** Se mantiene y la avería tiene prioridad. Todas sus horas se
-cuentan como parada de máquina, que es el caso desfavorable, porque los fabricantes no dicen qué
-tareas admiten la máquina en marcha ni cuánto duran. Comprobar niveles o fugas puede hacerse
+**Preventivo dentro del turno.** Se mantiene y la avería tiene prioridad. Todas las horas de
+las máquinas de proceso se cuentan como parada, que es el caso desfavorable, porque los fabricantes
+no dicen qué tareas admiten la máquina en marcha ni cuánto duran. Comprobar niveles o fugas puede hacerse
 produciendo; vaciar depósitos, ajustar la geometría o abrir hornos y lavadoras exige parar y
 consignar ([Haas](https://haascnc.com/content/dam/haascnc/en/service/manual/supplement/english---umc-operator%27s-manual-supplement---2020.pdf),
 [Bio-Circle](https://bio-circle.be/docs/htw-ii/htw-ii-max-eco-handleiding-en.pdf),
@@ -524,11 +556,13 @@ consignar ([Haas](https://haascnc.com/content/dam/haascnc/en/service/manual/supp
 En automoción lo habitual es llevar esas paradas al fin de semana o a turnos sin producción
 ([Honda Canadá](https://www.mromagazine.com/features/maximum-uptime),
 [Toyota](https://fm-college.com/wp-content/uploads/2021/02/PM-Imp-at-Toyota-LT.pdf)). Aquí no se
-trasladan más horas de las que ya van fuera de turno: con la planta base, quitar todas las de
+trasladan más horas de las que ya van fuera de turno: con la planta base, no parar las máquinas en
 turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
-`referencia_*`) y habría que pagar más contrata. Es la primera palanca si la disponibilidad real se
-acerca al [caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), donde
-sí pesan.
+`referencia_*`) y habría que pagar más contrata. Esa comparación
+[conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
+Es la primera palanca si la disponibilidad real se acerca al
+[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), aunque su efecto no
+se ha ensayado ahí con la planta actual.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas
@@ -544,6 +578,20 @@ para al acabar su ciclo y cuando ya hay técnico, no antes. Las guías
 de indicadores reparten las horas por tipo de mantenimiento y no por oficio
 ([SMRP](https://smrp.org/learning-resources/smrp-library/best-practices-metrics-guidelines)):
 no hay datos publicados del reparto por oficio, y es una limitación del modelo.
+
+**Reparto de las horas del plan.** Las horas anuales están en
+`cobertura-turno.json#/mantenimiento/plan_preventivo_estimado` y el año simulado trata cada partida
+de una forma:
+
+| Partida | Clave del plan | En el año simulado |
+|---|---|---|
+| Máquinas, en turno | `horas_proceso_lv_anuales` | Para la máquina y ocupa a un técnico (`disponibilidad_desglose/preventivo_fijado_h`) |
+| Vehículos, en turno | `horas_lv_anuales` menos la anterior | Solo ocupa a un técnico (`preventivo_ejecutado_h`) |
+| Máquinas, fuera de turno | `horas_proceso_fuera_turno_anuales` | Sin eventos; lo hace la contrata |
+| Vehículos, fuera de turno | `horas_fuera_turno_anuales` menos la anterior | Sin eventos; lo hace la contrata |
+
+En `sin_preventivo_*` la primera partida pasa a ocupar solo a los técnicos, en los mismos bloques
+generales que la de vehículos, por lo que se suma a `preventivo_ejecutado_h`.
 
 **Perfiles y reparto con proveedores.** El perfil dominante en plantas de mecanizado de
 automoción en España es el electromecánico polivalente de turno, para centros CNC, tornos,

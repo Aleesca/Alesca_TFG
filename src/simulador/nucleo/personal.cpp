@@ -72,14 +72,16 @@ void Motor::solicitar(Unidad& u) {
     g.pico_cola = std::max(g.pico_cola, static_cast<int>(g.peticiones.size()));
 }
 
-// Elige a quien menos tarda en llegar entre los presentes libres.
+// Elige a quien menos tarda en llegar entre los presentes libres. Con puestos fijos cada uno
+// atiende el suyo, salvo que falte alguien del grupo por baja o por pausa.
 bool Motor::elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const {
     persona = -1;
+    const bool fijos = !g.puestos.empty() && g.presentes >= g.dotacion;
     for (int i = 0; i < std::min(g.dotacion, g.presentes); ++i) {
         // Quienes aún no han trabajado están libres y no necesitan desplazarse.
         const Persona candidata =
             i == static_cast<int>(g.personas.size()) ? Persona{} : g.personas[i];
-        if (!candidata.libre) continue;
+        if (!candidata.libre || (fijos && g.puestos[i] != u.recurso)) continue;
         const int junto_a = candidata.ubicacion;
         const double tarda = junto_a < 0 || junto_a == u.id
                                  ? 0.0
@@ -97,11 +99,16 @@ void Motor::despachar_personal(int grupo) {
     Grupo& g = grupos[grupo];
     int persona;
     double viaje = 0.0;
-    while (g.libres > 0 && !g.peticiones.empty()) {
-        Unidad& u = unidades[g.peticiones.front()];
-        if (!elegir_persona(g, u, persona, viaje)) break;
-        g.peticiones.pop_front();
-        asignar_persona(grupo, u, persona, viaje);
+    for (size_t i = 0; g.libres > 0 && i < g.peticiones.size();) {
+        Unidad& u = unidades[g.peticiones[i]];
+        if (elegir_persona(g, u, persona, viaje)) {
+            g.peticiones.erase(g.peticiones.begin() + static_cast<std::ptrdiff_t>(i));
+            asignar_persona(grupo, u, persona, viaje);
+        } else if (g.puestos.empty()) {
+            break;
+        } else {
+            ++i;  // Su titular está ocupado, pero otro puede atender la siguiente.
+        }
     }
 }
 

@@ -56,6 +56,7 @@ DESTINO_COV3 = "data/fabricacion/resultados/fiabilidad-plazo-cov3.json"
 DESTINO_AUSENCIAS = "data/fabricacion/resultados/plazo-ausencias.json"
 DESTINO_REPOSICION = "data/fabricacion/resultados/reposicion-consumo-real.json"
 DESTINO_PARADA_SEMANAL = "data/fabricacion/resultados/parada-semanal.json"
+DESTINO_TRASLADO = "data/fabricacion/resultados/traslado-vacios-alm-pt.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-nivel0.json"
 
 SEMILLA_INICIAL = 20263001
@@ -66,6 +67,7 @@ TOP_PEORES_BLOQUE_A = 5
 REPARTO_BASE = 0.70
 REPARTO_CONTRASTE = 1.00
 MANTENIMIENTO = "cov4"  # Equipo de la campaña; ``main`` y ``_init_worker`` lo cambian.
+VERSION_METRICAS = 2  # v2: preventivo aplazado separado, huella_planta y ALM-ENT en bastidores.
 
 ALPHA_CONFIANZA = 0.05
 FIABILIDAD_OBJETIVO = 0.95
@@ -149,6 +151,20 @@ def resumen_distribucion(
     }
 
 
+def _configuracion_alm_ent_adoptada() -> dict:
+    """Lee de SQLite los huecos netos y niveles adoptados de ALM-ENT tras el traslado de vacíos."""
+    rep = datos.load(DESTINO_TRASLADO, pointer="/reposicion")
+    base = rep["hipotesis"]["niveles_actuales"]
+    adicional = rep["reserva_adoptada_S4"]["adicional_por_familia"]
+    return {
+        "fuente": f"{DESTINO_TRASLADO}#/reposicion/reserva_adoptada_S4",
+        "huecos_preformas": int(rep["hipotesis"]["huecos_preformas_tras_traslado"]),
+        "niveles_base": base,
+        "adicional_adoptado": adicional,
+        "niveles_adoptados": {f: int(base[f]) + int(adicional[f]) for f in base},
+    }
+
+
 def _cota_semanal_h() -> float:
     """Pérdida anual máxima de paradas semanales (h) leída del registro de paradas."""
     registro = datos.load(DESTINO_PARADA_SEMANAL)
@@ -166,7 +182,7 @@ def evaluar_regla_decision(
     """Aplica la regla predeclarada sobre margen neto (tras reserva semanal) y ALM-PT.
 
     ``ALM-ENT`` queda marcado explícitamente como pendiente de su balance dinámico sobre
-    la configuración adoptada (1.276 huecos, niveles 327/325/339).
+    la configuración adoptada en ``traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4``.
     """
     k_a = int(bloque_a["incumplimientos"])
     dist_a = bloque_a["distribucion_margen_h"]
@@ -261,7 +277,7 @@ def equivalencia_p_u_desde_cupo(
 def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
     """Resume colas simultáneas en ALM-ENT y atraso intranual en ALM-PT sobre ``filas``.
 
-    La suficiencia de ALM-ENT en la configuración adoptada (1.276 huecos, niveles 327/325/339)
+    La suficiencia de ALM-ENT en la configuración adoptada (``traslado-vacios-alm-pt.json``)
     se acredita con el balance dinámico de reposición, no frente al sobrante estático de 300 pz.
     """
     con_simultanea = [
@@ -427,8 +443,10 @@ def _politica_parametrizada(
     a_t: float = A_T_NOMINAL,
     cv_proceso: float = CV_NOMINAL,
     escenario: dict | str | None = None,
+    mttr_s: float | None = None,
+    sigma_reparacion: float | None = None,
 ):
-    """Construye Politica desde ``ESCENARIOS_DISPONIBILIDAD`` o variando A_T/CV sobre la base."""
+    """Construye Politica desde ``ESCENARIOS_DISPONIBILIDAD`` o variando A_T/CV/MTTR sobre la base."""
     if not 0.0 <= cv_proceso <= MAX_CV:
         raise ValueError(f"CV inválido: {cv_proceso}")
     if escenario is not None:
@@ -448,19 +466,26 @@ def _politica_parametrizada(
         )
     if not 0.0 < a_t < 1.0:
         raise ValueError(f"A_T inválido: {a_t}")
+    mttr = MTTR_NOMINAL_S if mttr_s is None else float(mttr_s)
+    sigma = SIGMA_NOMINAL if sigma_reparacion is None else sigma_reparacion
     base = ajuste.politica_nominal(parque)
-    if a_t == A_T_NOMINAL and cv_proceso == CV_NOMINAL:
+    if (
+        a_t == A_T_NOMINAL
+        and cv_proceso == CV_NOMINAL
+        and mttr == MTTR_NOMINAL_S
+        and sigma == SIGMA_NOMINAL
+    ):
         return base
-    mttf_op_s = MTTR_NOMINAL_S * a_t / (1.0 - a_t)
+    mttf_op_s = mttr * a_t / (1.0 - a_t)
     return replace(
         base,
         cv_proceso=cv_proceso,
         leyes_por_recurso={
             rec: replace(
                 ley,
-                media_ttf_s=ley.media_ttf_s if a_t == A_T_NOMINAL else mttf_op_s,
-                media_reparacion_s=MTTR_NOMINAL_S,
-                sigma_reparacion=SIGMA_NOMINAL,
+                media_ttf_s=mttf_op_s,
+                media_reparacion_s=mttr,
+                sigma_reparacion=sigma,
                 max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
             )
             for rec, ley in base.leyes_por_recurso.items()
@@ -534,8 +559,8 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             if esc is not None
             else float(tarea.get("a_t", A_T_NOMINAL))
         )
-        mttr_s = float(esc["mttr_s"]) if esc is not None else MTTR_NOMINAL_S
-        sigma_rep = esc["sigma_reparacion"] if esc is not None else SIGMA_NOMINAL
+        mttr_s = float(esc["mttr_s"]) if esc is not None else float(tarea.get("mttr_s", MTTR_NOMINAL_S))
+        sigma_rep = esc["sigma_reparacion"] if esc is not None else tarea.get("sigma_reparacion", SIGMA_NOMINAL)
         cv_proceso = float(
             tarea["cv_proceso"]
             if "cv_proceso" in tarea
@@ -565,7 +590,12 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
 
         politica = _politica_parametrizada(
-            parque, a_t=a_t, cv_proceso=cv_proceso, escenario=esc
+            parque,
+            a_t=a_t,
+            cv_proceso=cv_proceso,
+            escenario=esc,
+            mttr_s=mttr_s,
+            sigma_reparacion=sigma_rep,
         )
         escenario_etiqueta = esc["id"] if esc is not None else (
             piloto.CASO_BASE["id"] if a_t == A_T_NOMINAL else None
@@ -597,6 +627,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 "sigma_reparacion": sigma_rep,
                 "cv_proceso": cv_proceso,
                 "con_bajas": True,
+                "huella_planta": planta.huella(),
+                "huella_config": huella_configuracion(MANTENIMIENTO),
+                "version_metricas": VERSION_METRICAS,
                 "duracion_s": time.perf_counter() - t0,
             }
             if eta is not None:
@@ -626,6 +659,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         fila["disponibilidad_desglose"] = trayectoria["disponibilidad_desglose"]
         fila["fallos"] = trayectoria["fallos"]
         fila["fallos_incluido_vaciado"] = trayectoria["fallos_incluido_vaciado"]
+        fila["huella_planta"] = planta.huella()
+        fila["huella_config"] = huella_configuracion(MANTENIMIENTO)
+        fila["version_metricas"] = VERSION_METRICAS
         fila["con_bajas"] = True
         fila["turnos_con_bajas_mantenimiento"] = sum(
             any(g.startswith("mant_") for g in t["bajas_con_polivalencia"])
@@ -659,9 +695,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
 
 
 @functools.cache
-def huella_configuracion() -> str:
-    """SHA-256 determinista de los parámetros nominales (no detecta cambios internos del motor)."""
-    tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[MANTENIMIENTO]}/ausencia")
+def _huella_configuracion_para(mantenimiento: str) -> str:
+    """SHA-256 determinista de los parámetros nominales para ``mantenimiento``."""
+    tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[mantenimiento]}/ausencia")
     pausa_agosto_s = list(ajuste.cierre._calendario_anual()["pausa_calendario_s"])
     mttf_canonico_s = float(piloto.CASO_BASE["mttf_op_s"])
     manut = datos.load(planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
@@ -669,10 +705,11 @@ def huella_configuracion() -> str:
     configuracion = {
         "planta": planta.huella(),
         "version_formato_motor": motor._VERSION_FORMATO,
+        "version_metricas": VERSION_METRICAS,
         "cadencia_pz_h": diseno.CADENCIA,
-        "mantenimiento": MANTENIMIENTO,
+        "mantenimiento": mantenimiento,
         "reparto_mec": [REPARTO_BASE, REPARTO_CONTRASTE],
-        "escenario_bajas": plazo.ESCENARIOS[MANTENIMIENTO],
+        "escenario_bajas": plazo.ESCENARIOS[mantenimiento],
         "tasa_bajas": tasa_bajas,
         "tolerancia_bajas": plazo.tolerancia_bajas(),
         "pausa_sin_relevo_min": relevistas.AUSENCIA_PAUSA_MIN,
@@ -697,6 +734,14 @@ def huella_configuracion() -> str:
     }
     texto = json.dumps(configuracion, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def huella_configuracion(mantenimiento: str | None = None) -> str:
+    """SHA-256 determinista de los parámetros nominales (por defecto, el ``MANTENIMIENTO`` activo)."""
+    return _huella_configuracion_para(MANTENIMIENTO if mantenimiento is None else mantenimiento)
+
+
+huella_configuracion.cache_clear = _huella_configuracion_para.cache_clear
 
 
 def _cargar_checkpoint(ruta: Path) -> dict[tuple[str, str], dict]:
@@ -812,6 +857,63 @@ def _referencias_estres_estructural() -> dict:
             "reposicion_doble_corte": f"{DESTINO_REPOSICION}#/trayectorias/desabastecimiento",
         },
         "nota": "Ensayos independientes; se regeneran en su propio paso y no se incrustan aquí para evitar mezclar leyes de avería.",
+    }
+
+
+BARRIDO_MTTR_4H_AT = (0.996, 0.990, 0.985, 0.980)
+MTTR_LARGO_S = 14400.0
+SIGMA_LARGO = 1.0
+
+
+def ejecutar_barrido_mttr_4h(
+    pool: ProcessPoolExecutor,
+    semilla_critica: int,
+    cache: dict[tuple[str, str], dict],
+    checkpoint: Path | None,
+) -> dict:
+    """Barrido de A_T en {99,6 %, 99,0 %, 98,5 %, 98,0 %} con MTTR = 4 h (sigma = 1,0)."""
+    cota = _cota_semanal_h()
+    tareas = [
+        {
+            "bloque": "C_MTTR4H",
+            "clave": f"mttr4h_at_{a_t:.4f}_s{semilla_critica}",
+            "reparto": REPARTO_BASE,
+            "semilla": semilla_critica,
+            "a_t": a_t,
+            "mttr_s": MTTR_LARGO_S,
+            "sigma_reparacion": SIGMA_LARGO,
+            "cv_proceso": CV_NOMINAL,
+        }
+        for a_t in BARRIDO_MTTR_4H_AT
+    ]
+    res = _ejecutar_lote(pool, tareas, cache, checkpoint)
+    puntos = []
+    for t in tareas:
+        fila = res[t["clave"]]
+        m = fila.get("margen_h")
+        puntos.append(
+            {
+                "a_t": t["a_t"],
+                "mttf_op_h": round((MTTR_LARGO_S * t["a_t"] / (1.0 - t["a_t"])) / 3600.0, 2),
+                "cumple": fila["cumple"],
+                "margen_h": m,
+                "margen_neto_semanal_h": None if m is None else round(m - cota, 4),
+                "espera_alm_ent_simultanea_max_bastidores": fila.get(
+                    "espera_alm_ent_simultanea_max_bastidores",
+                    fila.get("espera_alm_ent_simultanea_bastidores"),
+                ),
+                "cabe_alm_pt_325": fila.get("cabe_alm_pt_325"),
+                "disponibilidad_correctiva_pct": fila.get("disponibilidad_correctiva_pct"),
+                "disponibilidad_efectiva_pct": fila.get("disponibilidad_efectiva_pct"),
+                "colapso_antes_agosto": fila.get("colapso_antes_agosto", False),
+            }
+        )
+    return {
+        "semilla_critica": semilla_critica,
+        "mttr_h": MTTR_LARGO_S / 3600.0,
+        "sigma_reparacion": SIGMA_LARGO,
+        "cota_semanal_h": cota,
+        "puntos": puntos,
     }
 
 
@@ -952,6 +1054,43 @@ def _buscar_equilibrios_bloque_c(
             if ym is not None and abs(ym) <= TOL_MARGEN_EQUILIBRIO_H:
                 terminado[k] = True
 
+    cota_semanal = _cota_semanal_h()
+
+    def _corte_umbral(
+        pts: dict[float, float | None], umbral: float, curva_monotona: bool
+    ) -> dict:
+        orden = sorted(pts.items())
+        iv_u = None
+        for (x1, y1), (x2, y2) in itertools.pairwise(orden):
+            b1 = y1 is not None and y1 > umbral
+            b2 = y2 is not None and y2 > umbral
+            if b1 != b2:
+                iv_u = (x1, x2)
+                break
+        if iv_u is None:
+            return {
+                "umbral_h": umbral,
+                "cruce_en_rango_valido": False,
+                "intervalo_final": None,
+                "margen_en_intervalo_h": None,
+                "valor_equilibrio_estimado": None,
+            }
+        lo_u, hi_u = iv_u
+        ylo_u, yhi_u = pts[lo_u], pts[hi_u]
+        if ylo_u is None or yhi_u is None or not curva_monotona:
+            eq_u = None
+        elif lo_u != hi_u and yhi_u != ylo_u:
+            eq_u = lo_u + (umbral - ylo_u) * (hi_u - lo_u) / (yhi_u - ylo_u)
+        else:
+            eq_u = 0.5 * (lo_u + hi_u)
+        return {
+            "umbral_h": umbral,
+            "cruce_en_rango_valido": True,
+            "intervalo_final": [lo_u, hi_u],
+            "margen_en_intervalo_h": [ylo_u, yhi_u],
+            "valor_equilibrio_estimado": eq_u,
+        }
+
     def resumir_parametro(
         nombre: str,
         nominal: float,
@@ -965,6 +1104,7 @@ def _buscar_equilibrios_bloque_c(
         curva_monotona = all(
             (b - a) * sentido_esperado >= 0.0 for a, b in itertools.pairwise(finitos)
         )
+        corte_neto = _corte_umbral(pts, cota_semanal, curva_monotona)
         cruce = iv is not None
         if cruce:
             lo, hi = iv
@@ -984,6 +1124,7 @@ def _buscar_equilibrios_bloque_c(
                 "intervalo_final": [lo, hi],
                 "margen_en_intervalo_h": [ylo, yhi],
                 "valor_equilibrio_estimado": eq,
+                "corte_neto_semanal": corte_neto,
                 "curva_sensibilidad": curva,
             }
         return {
@@ -994,6 +1135,7 @@ def _buscar_equilibrios_bloque_c(
             "intervalo_final": None,
             "margen_en_intervalo_h": None,
             "valor_equilibrio_estimado": None,
+            "corte_neto_semanal": corte_neto,
             "curva_sensibilidad": curva,
         }
 
@@ -1145,6 +1287,7 @@ def ejecutar_campana(
                 checkpoint,
                 tareas_previas=tareas_b,
             )
+            barrido_mttr4h = ejecutar_barrido_mttr_4h(pool, semilla_critica, cache, checkpoint)
         else:
             print(
                 f"=== Ejecutando Bloque B ({len(tareas_b)}); Bloque C omitido por colapso en Bloque A ===",
@@ -1152,6 +1295,7 @@ def ejecutar_campana(
             )
             casos_b = _ejecutar_lote(pool, tareas_b, cache, checkpoint)
             equilibrios_c = None
+            barrido_mttr4h = None
 
         print("=== Ejecutando Bloque E (averías largas: A996_largas) ===", flush=True)
         tareas_e = [
@@ -1197,9 +1341,11 @@ def ejecutar_campana(
     bloque_c = {
         "referencias_estres_estructural": _referencias_estres_estructural(),
         "valores_equilibrio_semilla_critica": equilibrios_c,
+        "barrido_mttr_4h": barrido_mttr4h,
     }
 
     decision = evaluar_regla_decision(bloque_a, bloque_b)
+    alm_ent_adoptado = _configuracion_alm_ent_adoptada()
     duracion_sesion_s = time.perf_counter() - t_inicio
     suma_duracion_s = sum(float(v.get("duracion_s", 0.0)) for v in cache.values())
     limitaciones = [
@@ -1214,12 +1360,18 @@ def ejecutar_campana(
         ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
-        "La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada (1.276 huecos, niveles 327/325/339) se comprueba aparte en el balance dinámico de reposición.",
+        "La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada "
+        f"({alm_ent_adoptado['huecos_preformas']} huecos, niveles "
+        f"{'/'.join(str(alm_ent_adoptado['niveles_adoptados'][f]) for f in ('culata', 'tapa', 'cigüeñal'))}) "
+        "se comprueba aparte en el balance dinámico de reposición.",
     ]
 
     resultado = {
         "meta": {
             "script": "scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py",
+            "huella_planta": planta.huella(),
+            "huella_config": huella_configuracion(MANTENIMIENTO),
+            "version_metricas": VERSION_METRICAS,
             "regimen_pausas": "cobertura_continua",
             "cadencia_pz_h": diseno.CADENCIA,
             "mantenimiento": MANTENIMIENTO,
@@ -1230,6 +1382,7 @@ def ejecutar_campana(
             "cupos_liberadas_nominal": ajuste.criterio_riesgo()["cupos_liberadas"],
             "horas_anuales": ajuste.HORAS,
             "alm_ent": plazo.espacio(),
+            "alm_ent_adoptado": alm_ent_adoptado,
             "procesos": max_workers,
             "nucleos_usados": list(nucleos),
             "duracion_ultima_sesion_s": duracion_sesion_s,
@@ -1311,6 +1464,11 @@ def main() -> None:
         help="archivo JSONL temporal para reanudar si se interrumpe",
     )
     parser.add_argument("--conservar-checkpoint", action="store_true")
+    parser.add_argument(
+        "--sensibilidad-mttr-4h",
+        action="store_true",
+        help="ejecuta solo el barrido MTTR=4 h sobre la semilla crítica guardada y actualiza Bloque C",
+    )
     args = parser.parse_args()
     if args.procesos < 1:
         parser.error("--procesos debe ser >= 1")
@@ -1318,6 +1476,27 @@ def main() -> None:
     MANTENIMIENTO = args.mantenimiento
     if args.nivel0:
         ejecutar_nivel0()
+    elif args.sensibilidad_mttr_4h:
+        destino = DESTINO if MANTENIMIENTO == "cov4" else DESTINO_COV3
+        registro = datos.load(destino)
+        semilla_critica = int(registro["bloque_a_nominal_59"]["semilla_critica"])
+        nucleos = _orden_nucleos_preferidos(min(args.procesos, len(BARRIDO_MTTR_4H_AT)))
+        contexto = multiprocessing.get_context("spawn")
+        afinidad = (
+            (nucleos, contexto.Array("b", [1] * len(nucleos)), contexto.Lock())
+            if nucleos
+            else (None, None, None)
+        )
+        with ProcessPoolExecutor(
+            max_workers=len(nucleos) or min(args.procesos, len(BARRIDO_MTTR_4H_AT)),
+            mp_context=contexto,
+            initializer=_init_worker,
+            initargs=(*afinidad, MANTENIMIENTO),
+        ) as pool:
+            barrido = ejecutar_barrido_mttr_4h(pool, semilla_critica, {}, None)
+        registro["bloque_c_robustez_y_equilibrio"]["barrido_mttr_4h"] = barrido
+        datos.save(destino, registro, ensure_ascii=False, indent=2)
+        print(json.dumps(barrido, ensure_ascii=False, indent=2), flush=True)
     else:
         ejecutar_campana(
             procesos=args.procesos,

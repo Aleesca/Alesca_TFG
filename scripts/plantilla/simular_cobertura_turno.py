@@ -870,7 +870,6 @@ def _conciliacion_y_refuerzo_mantenimiento(
     mttr_a980_min = esc_a980["mttr_s"] / 60.0
     # El viaje ya entra como suelo dentro de la duración sorteada (criterio homogéneo con el motor).
     techo_con_desp = _disponibilidad(mttf_a980, [0.0] * len(ev_a980), [d for _, d, _ in ev_a980])
-    techo_sin_desp = techo_con_desp
 
     opciones_specs = (
         ("actual_3_tecnicos_prev_interno", 1, 1, 1, prev_lv_h, None),
@@ -893,11 +892,8 @@ def _conciliacion_y_refuerzo_mantenimiento(
             )
             for etq, p_mec in repartos
         }
-        sin_desp = con_desp
         min_cd = min(v["disponibilidad_resultante_pct"] for v in con_desp.values())
         max_cd = max(v["disponibilidad_resultante_pct"] for v in con_desp.values())
-        min_sd = min(v["disponibilidad_resultante_pct"] for v in sin_desp.values())
-        max_sd = max(v["disponibilidad_resultante_pct"] for v in sin_desp.values())
         max_ext_h = max(v["horas_externas"] for v in con_desp.values())
         delta_tecnicos_turno = (nm + ne + np_) - 3
         escenarios_refuerzo[nombre] = {
@@ -907,19 +903,14 @@ def _conciliacion_y_refuerzo_mantenimiento(
             "preventivo_trasladado_fuera_turno_h": round(prev_lv_h - ph, 1),
             "respuesta_externa_min": None if resp_s is None else round(resp_s / 60.0, 1),
             "horas_externas_correctivo_max_h": max_ext_h,
-            "con_desplazamiento_extra_pct": {
+            "disponibilidad_a980_mttr_240m_pct": {
                 "min": min_cd,
                 "max": max_cd,
                 "por_reparto": {k: v["disponibilidad_resultante_pct"] for k, v in con_desp.items()},
                 "espera_media_min_por_reparto": {
                     k: v["espera_media_correctivo_min"] for k, v in con_desp.items()
                 },
-            },
-            "con_mttr_45m_incluye_desp_pct": {
-                "min": min_sd,
-                "max": max_sd,
-                "por_reparto": {k: v["disponibilidad_resultante_pct"] for k, v in sin_desp.items()},
-                "alcanza_98pct_en_todos_repartos": min_sd >= 97.95,
+                "alcanza_98pct_en_todos_repartos": min_cd >= 97.95,
             },
         }
 
@@ -931,8 +922,6 @@ def _conciliacion_y_refuerzo_mantenimiento(
             "desplazamiento_ida_vuelta_min": round(tiempo_desp_s / 60.0, 2),
             "techo_teorico_con_desp_pct": round(100.0 * esc_a980["disponibilidad_objetivo"], 3),
             "techo_muestra_con_desp_pct": techo_con_desp["disponibilidad_resultante_pct"],
-            "techo_teorico_mttr_45m_total_pct": round(100.0 * esc_a980["disponibilidad_objetivo"], 3),
-            "techo_muestra_mttr_45m_total_pct": techo_sin_desp["disponibilidad_resultante_pct"],
             "conclusion_techo": (
                 f"Con el desplazamiento ({round(tiempo_desp_s / 60.0, 2)} min) integrado como suelo "
                 f"dentro de la reparación lognormal (MTTR = {mttr_a980_min:g} min, MTTF_op = {mttf_a980:g} h), "
@@ -1027,8 +1016,6 @@ def _simular_mantenimiento_anual(
     from contrastar_disponibilidad_estocastica import escenario_disponibilidad
 
     esc_a996 = escenario_disponibilidad("A996_base")
-    from contrastar_disponibilidad_estocastica import escenario_disponibilidad
-
     esc_a980 = escenario_disponibilidad("A980_ZF")
     mttf_a996 = esc_a996["mttf_op_s"] / 3600.0
     mttf_a980 = esc_a980["mttf_op_s"] / 3600.0
@@ -1119,7 +1106,7 @@ def _simular_mantenimiento_anual(
             "ocupacion_neta_a996_pct": round(100.0 * carga_a996 / cap_neta_h, 2),
             "ocupacion_neta_a980_pct": round(100.0 * carga_a980 / cap_neta_h, 2),
             "preventivo_compartido_3_tecnicos": prev_comp,
-            "opciones_refuerzo_mttr_45m_total": ref_sd,
+            "opciones_refuerzo_a980_mttr_240m": ref_sd,
         }
 
     return {

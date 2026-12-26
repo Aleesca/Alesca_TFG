@@ -208,11 +208,15 @@ siempre que se liberen enteros. El 1 % restante es un límite asignado al plazo,
 no un riesgo medido. Por eso el objetivo conjunto es de diseño y la memoria no
 debe presentarlo como probabilidad obtenida.
 
-**Objetivo y evidencia del plazo.** El objetivo es liberar los cupos a tiempo en
-el 99 % de los años. La campaña de años simulados
-(`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59`) no lo demuestra: su
-tamaño solo permite acreditar el 95 %, dentro del modelo y con el
+**Objetivo y evidencia del plazo.** El objetivo de diseño es liberar los cupos a
+tiempo en el `99 %` de los años. La campaña de `59` semillas
+(`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59`) no acredita
+ese `99 %`: su tamaño acredita el `95 %` con `95 %` de confianza (`95/95`),
+dentro del modelo y bajo el
 [caso base](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos).
+Ampliar la campaña a `299` semillas solo cierra el error de muestreo Monte Carlo
+dentro del modelo (`99/95` si `k = 0`), sin eliminar el error de especificación
+(hipótesis de averías, tasa de rechazo o ausencias sin dato de planta).
 
 **Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
 del que salen al menos 300.000 piezas buenas de cada familia. El plazo se

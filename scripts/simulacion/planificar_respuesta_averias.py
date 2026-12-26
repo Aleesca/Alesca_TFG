@@ -14,6 +14,7 @@ import almacen_datos as datos
 import comprobar_reposicion as reposicion
 import ensayar_fase2_huecos as fase2
 import ensayar_prueba_conjunta as conjunta
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/respuesta-averias.json"
 PERDIDAS_H = tuple(range(8, 37, 4))
@@ -111,7 +112,7 @@ def perdida_admisible(filas, maquina, minimo_h):
 
 
 def resumir(filas):
-    parte = reposicion.lavado_tapa_en_cul03()
+    parte = planta.lavado_tapa_en_cul03()
     cambio = reposicion.CAMBIO_RESPALDO_H
     resumen = {}
     for criterio, minimo in (("con_paradas_semanales", conjunta.COTA_SEMANAL_H), ("solo_plazo", 0.0)):

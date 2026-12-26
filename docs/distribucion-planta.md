@@ -569,10 +569,10 @@ aparcar vehículos o montar cargadores.
 **Reservas de manutención.** La [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas.py)
 (`data/distribucion-planta/resultados/reservas.json`) busca en el suelo libre
 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de
-corredores y cruces peatonales. Cubren todas las necesidades (reserva y cargador
-de cada una de las cinco subflotas, más el rescate de P06) **evitando asignar
-puestos fijos al fondo de saco `TRUNK-DIV-W`** (se ubican en `TRUNK-MID2` y
-`TRUNK-SEP-FE`); los accesos por subflota y la asignación están en
+corredores y cruces peatonales. Cubren todas las necesidades (una reserva por
+subflota, [dos cargadores para aluminio y dos para acero](intralogistica-automatizada.md#criterio-de-dimensionado-márgenes-sin-apilar-y-reserva-física),
+uno para cada una de las otras tres y el rescate de P06) **evitando asignar
+puestos fijos al fondo de saco `TRUNK-DIV-W`**; los accesos por subflota y la asignación están en
 `cobertura_de_necesidades`. El giro a 90° con la banda peatonal de 1,2 m tiene
 margen positivo para MiR y MP2000. Para `ALM_5N` (`Ast <= 3,40 m`) es negativo en
 los ramales de 4,2 m, incluido `BR-U-E`, y positivo en los troncales de 5,0 m
@@ -779,7 +779,7 @@ crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
 
 Ese es el caso sin respaldo. Con las
 [medidas adoptadas](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03),
-listas en 8 h, y todos los envíos firmes, `OP-20-RES` evita los remolques en
+listas en su límite de 8 h, y todos los envíos firmes, `OP-20-RES` evita los remolques en
 `OP-20`; en `TAP-03` quedan algunos, que caben en las esperas
 (`#/averia_con_respaldo`).
 
@@ -943,8 +943,9 @@ incluye en ese contrato. El balance no ensaya viajes sin retirada.
 (`data/fabricacion/resultados/traslado-vacios-alm-pt.json`, claves `/alm_pt`,
 `/reposicion` y `/retractiles`) evalúa trasladar los bastidores vacíos de
 terminado desde `ALM-ENT`, donde apenas quedaban posiciones libres, a una zona
-físicamente separada de `ALM-PT`, sobre las tres semillas con la base de
-`prueba-conjunta.json#/casos` y `24` réplicas `S4` de muelles con `48 h`
+físicamente separada de `ALM-PT`, sobre las semillas críticas de la base en
+`prueba-conjunta.json#/casos` más la semilla de mayor cola simultánea en
+`cierre-limitaciones.json#/casos` y `24` réplicas `S4` de muelles con `48 h`
 de envíos firmes:
 
 - *Espacio (`#/alm_pt` y `#/reposicion`):* `ALM-PT` admite los vacíos,
@@ -952,16 +953,17 @@ de envíos firmes:
   `ALM-ENT` gana huecos disponibles.
 - *Existencias adicionales adoptadas (`#/reposicion`):* para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
   de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
-  asimétrico de `88` bastidores adicionales de culata, `109` de tapa y `123` de
-  cigüeñal** (`#/reposicion/reserva_adoptada_S4`): el mínimo sin pérdida
-  (`#/reposicion/ajuste_por_familia_S4`) más `5` por familia, una hora de consumo.
-  El adoptado cabe en `ALM-ENT` con sitio de sobra, también ante una avería de `48 h` en
+  asimétrico por familia calculado en `traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`**:
+  el mínimo sin pérdida (`#/reposicion/ajuste_por_familia_S4`) más una hora de consumo
+  por familia (`MARGEN_BASTIDORES`).
+  El nivel adoptado cabe en `ALM-ENT` con sitio de sobra, también ante una avería de `48 h` en
   `OP-20` o `TAP-03` con envíos firmes y sin respaldo
-  (`#/reposicion/averias_con_reserva_adoptada`). Se calcula con la planta base: con más averías
+  (`#/reposicion/averias_con_reserva_adoptada`). Se calcula con la planta base (incluida la
+  semilla de cola máxima simultánea): con más averías
   las colas crecen y harían falta más bastidores, para los que quedan posiciones libres.
   El inmovilizado, sin bastidores metálicos, está en el mismo registro. No se han
-  simulado años completos con estos niveles: en el balance de las tres semillas
-  críticas ninguna línea se queda sin preformas, así que los cortes no quitan
+  simulado años completos con estos niveles: en el balance de las semillas críticas
+  (incluida la de cola máxima) ninguna línea se queda sin preformas, así que los cortes no quitan
   admisión a la producción ya simulada. El balance no acopla
   con las líneas las esperas de manutención durante la recuperación.
 - *Carga de retráctiles y gestión consensuada de vacíos de preforma (`#/retractiles`):*

@@ -281,6 +281,13 @@ def test_checkpoint_huella_coincide_y_discrepa(tmp_path, monkeypatch):
     assert campana.huella_configuracion() == original
 
 
+def test_huellas_cov3_y_cov4_difieren_en_campana_y_fase2():
+    import ensayar_fase2_huecos as fase2
+
+    assert campana.huella_configuracion("cov4") != campana.huella_configuracion("cov3")
+    assert fase2.huella_fase2("cov4") != fase2.huella_fase2("cov3")
+
+
 class _PoolSincrono:
     """Sustituye al ProcessPoolExecutor ejecutando cada tarea en el momento."""
 
