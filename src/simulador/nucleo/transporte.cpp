@@ -654,7 +654,9 @@ void Motor::descargar_bloqueadas() {
     for (int id : bloqueadas) {
         Unidad& u = unidades[id];
         const Cola& q = colas[paso_de(u.familia, u.paso + 1).cola];
-        if (!salida_admite(q, static_cast<int>(u.piezas.size()))) continue;
+        if (!salida_admite(q, static_cast<int>(u.piezas.size())) &&
+            !puede_ceder(nodos[q.origen], u))
+            continue;
         recursos[u.recurso].bloqueo_ventana += en_ventana(u.bloqueo_desde, ahora);
         std::erase(bloqueos_salida, id);
         desbloquear(u);

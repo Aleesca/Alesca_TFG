@@ -110,6 +110,26 @@ def test_la_pieza_de_una_averia_mayor_repite_el_paso_en_otra_maquina():
     assert res.reparacion_por_recurso_s["a"] == 5000
 
 
+def test_el_respaldo_no_vuelve_hasta_que_acaba_la_reparacion_que_cubre():
+    # El respaldo cubre 'a' desde t=25. Su montaje se pide en t=95, pero el técnico sigue con 'b'
+    # hasta t=290. Cuando 'a' vuelve a fallar en t=125, el respaldo aún es la máquina que produce.
+    res = motor.simular(
+        {"CUL": (paso("a", 1000),), "TAP": (paso("b", 1000),)},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 1, 0)],
+        politica=motor.Politica(leyes_por_recurso={"a": _ley(MAYOR), "b": _ley(CORTA)}),
+        rng_fallos_por_unidad={
+            ("a", 0): Sorteos(10, 1, 100, 1),
+            ("b", 0): Sorteos(90, 200),
+        },
+        respaldos={"a": (15, 1.0)},
+        comprobar=True,
+    )
+    assert res.fallos_por_tipo["a"] == {"mayor": 2}
+    # Primera parada de 15 s. La segunda espera al técnico hasta t=290 y dura los 100 s enteros.
+    assert fines(res) == [1000 + 15 + (290 - 125) + 100]
+
+
 def test_cada_tipo_conserva_su_frecuencia_su_duracion_y_su_oficio():
     unidades, ttf_s = 10, 1e5
     corta = motor.TipoAveria("corta", 0.9, 100.0, 0.5, mecanica=0.0)
@@ -157,6 +177,8 @@ CON_TECNICO = motor.TipoAveria("avería", 1.0, 100.0)
         (CON_TECNICO, None, 0, lambda averia: 100),
         (CON_TECNICO, (1, 30), 0, lambda averia: 30),
         (CON_TECNICO, (1, 150), 0, lambda averia: 100),
+        # Salen 10 s, pero los trabajos y el rearranque suman 35: la reserva llega antes.
+        (replace(MAYOR, media_reparacion_s=10), (1, 30), 0, lambda averia: 30),
         (CON_TECNICO, None, 500, lambda averia: 500 - averia + 100),
         (REARME, None, 500, lambda averia: 100),
     ],

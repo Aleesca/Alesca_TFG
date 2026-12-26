@@ -192,8 +192,9 @@ def test_cada_amarre_reserva_su_cola_y_respeta_el_orden_de_llegada():
         assert fines(res, f) == [11, 11, 21, 21, 31, 31]
 
 
+@pytest.mark.parametrize("ida_s", [0, 30])  # Con 30 s, la campaña se completa ya bloqueados.
 @pytest.mark.parametrize("con_cuna", [False, True])
-def test_el_centro_compartido_cubre_al_fijo_averiado_si_puede_apartar_su_pieza(con_cuna):
+def test_el_centro_compartido_cubre_al_fijo_averiado_si_puede_apartar_su_pieza(con_cuna, ida_s):
     # 'c' hace el primer paso y el tercero. La unidad fija del tercero empieza averiada, las colas
     # se llenan hasta él y la compartida acaba con una pieza del primero que no puede descargar.
     averia_s = 5000
@@ -210,7 +211,7 @@ def test_el_centro_compartido_cubre_al_fijo_averiado_si_puede_apartar_su_pieza(c
         politica=motor.Politica(fallos=(motor.FalloExplicito("c", 1, 0, averia_s),)),
         cadenas={
             ("CUL", 1): (motor.Tramo("c:salida", "b", "g", 1, 0, 0, 0, 0),),
-            ("CUL", 2): (motor.Tramo("b:salida", "c", "g", 1, 0, 0, 0, 0),),
+            ("CUL", 2): (motor.Tramo("b:salida", "c", "g", 1, ida_s, 0, 0, 0),),
         },
         plazas={"c:salida": 2, "b:salida": 1},
         flota={"g": None},

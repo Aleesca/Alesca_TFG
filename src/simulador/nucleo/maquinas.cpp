@@ -328,29 +328,35 @@ Unidad* Motor::elegir_unidad(const Recurso& r) {
     return nullptr;
 }
 
-// Las primeras unidades tienen un paso fijo cada una. Las demás cambian cuando otro paso reúne
-// una campaña y ellas ya han hecho la suya, no tienen más trabajo o no pueden descargar.
-bool Motor::cambiar_amarre(const Recurso& r, Unidad& u, bool sin_salida) {
+// Paso que ya reúne una campaña y al que puede pasar la unidad, o -1. Las primeras unidades tienen
+// uno fijo cada una.
+int Motor::campana_pendiente(const Unidad& u) const {
+    const Recurso& r = recursos[u.recurso];
     const int pasos = static_cast<int>(r.amarres.size());
-    if (u.indice < pasos ||
-        (!sin_salida && u.en_campana < r.campana && r.amarres[u.montado].esperando))
-        return false;
-    for (int i = 0; i < pasos; ++i)
-        if (i != u.montado && r.amarres[i].esperando >= r.campana) {
-            u.montado = i;
-            u.en_campana = 0;
-            u.cambio_amarre = true;
-            return true;
-        }
-    return false;
+    for (int i = 0; u.indice >= pasos && i < pasos; ++i)
+        if (i != u.montado && r.amarres[i].esperando >= r.campana) return i;
+    return -1;
+}
+
+void Motor::montar_amarre(Unidad& u, int amarre) {
+    u.montado = amarre;
+    u.en_campana = 0;
+    u.cambio_amarre = true;
+}
+
+// Las unidades sin paso fijo cambian cuando otro reúne una campaña y ellas ya han hecho la suya o
+// no tienen más trabajo.
+void Motor::cambiar_amarre(const Recurso& r, Unidad& u) {
+    if (u.en_campana < r.campana && r.amarres[u.montado].esperando) return;
+    if (const int otro = campana_pendiente(u); otro >= 0) montar_amarre(u, otro);
 }
 
 // Si se avería la unidad fija de un paso, la línea se llena hasta él y la compartida se quedaría
-// bloqueada con una pieza del otro. La deja en la cuna de cambio y pasa a cubrirlo.
-bool Motor::ceder_centro(const Nodo& salida, Unidad& u) {
+// bloqueada con una pieza del otro. Puede dejarla en la cuna de cambio y pasar a cubrirlo.
+bool Motor::puede_ceder(const Nodo& salida, const Unidad& u) const {
     const int n = static_cast<int>(u.piezas.size());
-    return salida.reservado + n <= salida.capacidad + salida.cuna_cambio && salida.cuna_cambio &&
-           cambiar_amarre(recursos[u.recurso], u, true);
+    return salida.cuna_cambio && salida.reservado + n <= salida.capacidad + salida.cuna_cambio &&
+           campana_pendiente(u) >= 0;
 }
 
 // Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.
@@ -478,10 +484,13 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
     revisar_vaciado();
     if (siguiente.cola >= 0) {
         const Cola& q = colas[siguiente.cola];
-        if (!salida_admite(q, n) && !ceder_centro(nodos[q.origen], u)) {
-            bloquear(u);
-            bloqueos_salida.push_back(u.id);
-            return;
+        if (!salida_admite(q, n)) {
+            if (!puede_ceder(nodos[q.origen], u)) {
+                bloquear(u);
+                bloqueos_salida.push_back(u.id);
+                return;
+            }
+            montar_amarre(u, campana_pendiente(u));
         }
         reservar(q.origen, n);
         entregar(q.origen, n);

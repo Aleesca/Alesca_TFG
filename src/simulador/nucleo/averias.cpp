@@ -371,7 +371,10 @@ int Motor::abrir_obra(const TipoAveria* tipo, double duracion) {
         duracion - tipo->trabajo_inicial - tipo->trabajo_final - tipo->rearranque;
     o.rearranque = tipo->rearranque;
     o.trabajo = tipo->trabajo_inicial + tipo->trabajo_final;
-    if (sin_tecnico <= 0.0) return obra;
+    if (sin_tecnico <= 0.0) {
+        o.fin_previsto = ahora + o.trabajo + o.rearranque;
+        return obra;
+    }
     o.espera = sin_tecnico;
     o.trabajo = tipo->trabajo_inicial;
     o.trabajo_final = tipo->trabajo_final;
@@ -395,10 +398,14 @@ void Motor::seguir_obra(int obra) {
 void Motor::pedir_trabajo(int obra) {
     Obra& o = obras[obra];
     o.pedida = ahora;
-    if (o.unidad >= 0 && !o.aparte) {
+    if (o.unidad >= 0) {
         Unidad& u = unidades[o.unidad];
-        cerrar_reparacion(u, ahora - u.reparacion_inicio);
-        u.espera_desde = ahora;
+        if (o.aparte) {
+            u.respaldo_ocupado_hasta = std::numeric_limits<double>::infinity();
+        } else {
+            cerrar_reparacion(u, ahora - u.reparacion_inicio);
+            u.espera_desde = ahora;
+        }
     }
     encolar_peticion({-1, obra});
 }
@@ -410,8 +417,7 @@ void Motor::empezar_trabajo(int obra) {
     if (o.unidad >= 0) {
         Unidad& u = unidades[o.unidad];
         if (o.aparte) {
-            u.respaldo_ocupado_hasta =
-                std::max(u.respaldo_ocupado_hasta, ahora + o.trabajo + o.rearranque);
+            u.respaldo_ocupado_hasta = ahora + o.trabajo + o.rearranque;
         } else {
             imputar_espera_mantenimiento(u);
             u.reparacion_inicio = ahora;

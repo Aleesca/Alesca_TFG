@@ -574,8 +574,10 @@ private:
     void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
     Unidad* elegir_unidad(const Recurso& r);
-    bool cambiar_amarre(const Recurso& r, Unidad& u, bool sin_salida = false);
-    bool ceder_centro(const Nodo& salida, Unidad& u);
+    void cambiar_amarre(const Recurso& r, Unidad& u);
+    int campana_pendiente(const Unidad& u) const;
+    void montar_amarre(Unidad& u, int amarre);
+    bool puede_ceder(const Nodo& salida, const Unidad& u) const;
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);
     void programar_paso(Unidad& u, double fin);
