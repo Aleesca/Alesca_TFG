@@ -294,7 +294,7 @@ Cálculo reproducible en [`calcular_costes_emplazamiento_nave.py`](../scripts/fa
 
 ### Patio oeste y vial PCI de I-12
 
-El [plano AutoTURN](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+El [plano de implantación](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 de I-12 permite medir en CAD el patio oeste, de `49 m`, y el anillo PCI
 perimetral. El vial se mide entre sus dos bordes cerrados, con `6,0 m` en recta
 y `7,2 m` en curva. La unión descuenta el pavimento compartido con el patio en
@@ -309,7 +309,7 @@ Para incorporar la geometría CAD habría que recalcular la unión del exterior
 completo, incluidas esperas, accesos, aparcamiento y protecciones. Superficies e
 importes:
 `results/costes/costes-cierre-plazo-v300000.json#/modificaciones_y_condicionadas/partidas_condicionadas_aparte_no_sumadas/patio_oeste_y_vial_pci_cad_orientativo`.
-[Cotas y alcance de AutoTURN](distribucion-planta.md#jornada-punta-del-frente-oeste)
+[Cotas y alcance de las maniobras](distribucion-planta.md#jornada-punta-del-frente-oeste)
 
 ## Bloque 4.2a: Fábrica — Maquinaria CNC general (`V300000`)
 

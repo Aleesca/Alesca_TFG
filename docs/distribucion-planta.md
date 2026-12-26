@@ -55,6 +55,119 @@ El encaje cierra la envolvente en **`193,0 × 125,2 m`**. Las superficies y la
 comparación con `I-45-COM` están en `encaje-comercial.json`; los comparadores,
 en `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`.
 
+## Planos de planta en AutoCAD
+
+El [DWG de la planta industrial](../data/cad/planos/plano_planta_industrial.dwg)
+presenta el anteproyecto en cinco láminas. El espacio modelo contiene solo el
+dibujo, en metros y a tamaño real. Los textos, las cotas y el cajetín están en
+el espacio papel de cada presentación, a la escala y el formato indicados.
+
+| Plano | Contenido | Papel y escala |
+| --- | --- | --- |
+| 01 | Distribución general, accesos y usos de la nave | A2 · 1:500 |
+| 02 | Producción, muelles, almacenes, pasillos y reservas | A1 · 1:250 |
+| 03 | Planta baja, recepción, vestuarios, comedor y cocina (`PB`) | A2 · 1:100 |
+| 04 | Planta primera, ingeniería y recursos humanos (`P2`) | A2 · 1:100 |
+| 05 | Planta segunda, dirección y administración (`P3`) | A2 · 1:100 |
+
+El cajetín indica el título, la fase de anteproyecto y la escala. Los rótulos
+identifican el uso del recinto o la operación de taller según los
+[nombres de zona](../scripts/distribucion_planta/etiquetas_planos_planta.py).
+Las claves de simulación se consultan en el registro del encaje.
+
+Cada lámina lleva dos nortes. La flecha «Norte de proyecto» apunta hacia arriba y
+da nombre a las fachadas en los planos y en esta documentación. La flecha `N`
+señala el norte geográfico del contorno catastral de I-12, a `131,5°` en sentido
+horario. Con ese giro, la fachada norte de proyecto mira al suroeste y el frente
+oeste de los muelles, al sureste.
+
+Las dos primeras láminas muestran la misma inserción del bloque `TFG-NAVE-U45`.
+Al editar el bloque cambian ambas, pero sus cotas y rótulos no se desplazan con
+él y hay que revisarlos en cada presentación.
+La geometría de partida procede del [encaje comercial](../scripts/distribucion_planta/calcular_encaje_comercial.py),
+`dp/encaje-comercial.json#/layouts/U-45/layout/elementos`. Los contornos de
+producción delimitan zonas de trabajo. Quedan por replantear las máquinas,
+la retícula de pilares y los huecos de fachada.
+
+Las tres plantas de SUP-08 conservan la orientación y la posición del núcleo
+vertical. Como en las plantas de distribución del
+[edificio administrativo de Vélez-Málaga, hojas A 1.1 y A 1.2](https://www.velezmalaga.es/contenido/datos/brick-beach/Proyecto-del-Edificio-BRICK-BEACH.pdf#page=12),
+cada estancia lleva su nombre y las superficies se consultan en el cuadro
+lateral. El cuadro de cada planta agrupa por uso las áreas asignadas en el
+[programa espacial](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py),
+`dp/encaje-espacial-iu.json#/programa_espacial/apoyos/3/desglose_plantas`.
+Así, la fila de despachos de ingeniería reúne todos los despachos de ese uso.
+Para obtener superficies útiles habrá que descontar cerramientos y divisiones.
+El dibujo propone la tabiquería, las puertas y ventanas y una disposición
+indicativa del mobiliario y los sanitarios. Quedan por comprobar las dotaciones,
+los pasos libres, la accesibilidad y la evacuación.
+
+La separación entre conjunto y oficinas sigue los planos 3 y 4 del
+[proyecto de Álvaro Maínz Esain (UPNA)](https://hdl.handle.net/2454/7743).
+Los esquemas de localización de cada planta toman como
+referencia los planos 5 y 6 del
+[proyecto de Alejandro Arnedo Muñoz (Universidad de Zaragoza)](https://zaguan.unizar.es/record/32643?ln=es).
+El recuadro «Situación en la nave» es una ventana gráfica a 1:2000 del bloque
+`TFG-NAVE-U45`: recoge la envolvente, los muelles, los recintos y las zonas de
+producción, y se actualiza con el bloque. El macizo negro que señala la planta
+se dibuja en la presentación y se corrige aparte.
+Las hojas 02 y 05 de la [adaptación de una nave en Valladolid](https://www.valladolid.gob.es/es/perfil-contratante/expedientes-contratacion/direccion-facultativa-obras-adaptacion-nave-vivero-empresas.ficheros/446871-II-PLANOS.pdf)
+ilustran el uso de cadenas de cotas exteriores.
+
+Siguiendo las explicaciones de arqMANES sobre
+[grosores de línea](https://www.youtube.com/watch?v=h3x4DP2V-jU) e
+[impresión desde presentaciones](https://www.youtube.com/watch?v=pwI6zR-BsUk),
+el corte tiene más peso que las carpinterías y el mobiliario y las ventanas
+gráficas quedan bloqueadas a escala. Los muros de las tres plantas de SUP-08
+son contornos cerrados con los encuentros
+[en esquina y en T](https://www.youtube.com/watch?v=4zNh06cEBKU) resueltos,
+[sin líneas superpuestas en los huecos](https://www.youtube.com/watch?v=21ionCt8zyo)
+y con [relleno sólido en capa propia](https://www.youtube.com/watch?v=kSOoZnUan0U)
+(`N-RELLENO`). Los tabiques acaban en la cara interior de la fachada.
+En estas láminas se usa Times New Roman en negro para textos, cotas y cajetín.
+Los fondos de color distinguen usos.
+
+Las escaleras ocupan todo el ancho de su caja: cada tramo va de la pared al
+murete central. El [DB-SUA 1, 4.2](https://www.codigotecnico.org/pdf/Documentos/SUA/DccSUA.pdf#page=22)
+mide la anchura entre paredes, la quiere libre de obstáculos e impide que se
+reduzca en la meseta cuando la escalera cambia de dirección. Por eso la meseta
+tiene la anchura del tramo, el frente al distribuidor queda abierto y la huella
+es de `0,28 m`, el mínimo en tramos rectos. Cada tramo se dibuja con `11`
+contrahuellas. Falta fijar la altura entre plantas para comprobar la
+contrahuella y la altura salvada por tramo.
+
+### Planos de implantación y maniobras
+
+El [DWG de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
+continúa la numeración con cuatro láminas A2. Usa el cajetín, los estilos y el
+bloque `TFG-NAVE-U45` de los planos de la nave. El bloque es una copia: si cambia
+la nave hay que volver a insertarlo.
+
+| Plano | Contenido | Escala |
+| --- | --- | --- |
+| 06 | Implantación en la parcela, superficies y accesos | 1:1000 |
+| 07 | Retroceso y salida del articulado en cada muelle | 1:500 |
+| 08 | Entrada y salida de las esperas, acceso y salida a calle París | 1:500 y 1:1000 |
+| 09 | EMS, dúo-tráiler y detalle de un muelle | 1:500, 1:1000 y 1:100 |
+
+Todas las ventanas miran la misma base y cada una muestra solo las capas de su
+maniobra. El azul indica avance y el naranja, retroceso. El contorno continuo
+corresponde a los barridos de salida; el discontinuo, a los de retroceso, esperas
+y acceso; y la trama, a las prolongaciones dibujadas. En las láminas, `R1` y `R2`
+son los muelles `IN-1` e `IN-2`, y `E1` y `E2`, los muelles `OUT-1` y `OUT-2`.
+
+Los barridos de salida se obtuvieron en su día con AutoTURN Pro 12.2, en versión
+de evaluación. Los demás son ensayos cinemáticos propios. Los bloques originales
+se conservan en las capas `U45_AT_*`, apagadas, solo como referencia de las
+medidas.
+
+La separación de una maniobra por recuadro, con el vehículo acotado al pie,
+sigue los planos de recorridos de
+[Hatfield Business Park](https://planning.welhat.gov.uk/Document/Download?fileName=ITL18151-GA-008.pdf&imageId=587579&isPlan=True&module=PLA&planId=577579&recordNumber=108465)
+y las [trayectorias de una planta en Santa Perpètua de Mogoda](https://www.staperpetua.cat/media/repository/serveis/territori/2026/activitats/QUIMIDROGA/Q20_-_Licencia_ambiental_-_Anexos/260508_QMDR_Q20_Con_trayectorias_ET_Santa_Perpetua_de_Mogoda_compressed.pdf).
+La lámina de implantación, con superficies de color y cuadro lateral, toma como
+modelo una [nave logística en Avonmouth](https://docs.planning.org.uk/20240319/65/SA8SPGDNM5200/0csi4r8yr4gn9qrj.pdf).
+
 ## Criterio de organización
 
 **Distribución por familias de producto** (culata, tapa y cigüeñal) con
@@ -1043,15 +1156,16 @@ parada aislada de una puerta de `IN` o `OUT` durante `8 h` deja la otra del mism
 flujo en servicio.
 
 El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada frente de
-`12,0 m`. El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-contiene el giro al sur desde los cuatro muelles y su prolongación hasta el
-interior del lindero de calle París. El tramo AutoTURN es el bloque de
+`12,0 m`. El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
+contiene en sus [láminas 06 a 09](#planos-de-implantación-y-maniobras) el giro
+al sur desde los cuatro muelles y su prolongación hasta el interior del lindero
+de calle París. El barrido de salida es el tramo de
 maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
 La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
-escenario convencional, trasladando los paneles EMS y dúo-tráiler `390 m` y
-`780 m` al oeste respectivamente. El fondo se mide desde la fachada `x = -77 m`.
+escenario convencional, que comparten las seis salidas. El fondo se mide desde
+la fachada `x = -77 m`.
 
-| Salida | Fondo del bloque AutoTURN (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
+| Salida | Fondo del barrido de salida (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
 | --- | ---: | ---: | ---: | ---: |
 | `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 31,950 | 24,331 | 17,550 |
 | `OUT-2` · MdF 2016 ES (`A53F` / `10E42`) | 34,883 | 34,950 | 21,341 | 14,550 |
@@ -1068,20 +1182,22 @@ cuatro giros.
 La variante dibujada de I-12 sitúa el patio de `49 m` en
 `x = [-126; -77] m`, la recta oeste del PCI en `x = [-132,5; -126,5] m`
 y las cuatro esperas en paralelo al lindero inclinado. El vial perimetral
-(`1135A` y `1135B` en el panel convencional) tiene `6,0 m` en recta
+(`1135A` y `1135B`) tiene `6,0 m` en recta
 y cuatro curvas de radios `5,3/12,5 m` con `7,2 m` libres. El anillo queda
 dentro de la parcela y sin invadir nave, ampliación ni esperas. En la maniobra
-junto al muelle, el `EMS de 25,25 m` deja `8,008 m` al borde del patio y el
-`dúo-tráiler de 32,10 m`, `0,427 m`. Los seis corredores prolongados cruzan el tramo **sur** del vial PCI
+junto al muelle, el `EMS de 25,25 m` nominales, modelado con `25,36 m`,
+deja `8,008 m` al borde del patio y el `dúo-tráiler de 32,10 m`, `0,427 m`. Los
+seis corredores prolongados cruzan el tramo **sur** del vial PCI
 (`y = [-41,6; -35,6] m`), cuya coordinación operativa en obra o uso real queda
 fuera del alcance digital del TFG. Las llegadas de EMS y dúo-tráiler se estudian
-en ventana exclusiva; los vehículos contiguos de los paneles de AutoTURN sirven
-de contraste geométrico.
+en ventana exclusiva; los vehículos contiguos dibujados sirven de contraste
+geométrico.
 
-El DWG conserva el acceso interior convencional en AutoTURN
+El DWG conserva, en capas apagadas, un primer acceso interior convencional
 (`U45_AT_ACCESO_CONV`) y el ensayo exploratorio de retroceso en `OUT-2`
-(`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `U45_CIN_*` contienen ensayos
-cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
+(`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `RUTA_ACCESO`, `RETROCESO_*`,
+`ESPERA_ENTRADA` y `ESPERA_SALIDA` contienen ensayos cinemáticos de apoyo con
+el articulado de `16,49 × 2,55 m`:
 
 - El acceso interior (`11368`) queda dentro de la parcela y cruza el
   PCI sur. La interfaz de `2,55 m` de ancho (`11416`)
@@ -1092,16 +1208,16 @@ cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
   enlazar esa pose con la llegada desde el vial exterior.
 - Las salidas (`1136D`–`11370`) y las entradas recalculadas
   (`11401`–`11404`) libran las plazas vecinas ocupadas. Las cuatro entradas y
-  las salidas de `E1`–`E3` cruzan el PCI oeste. Cada plaza puede ocuparse y
+  las salidas de las plazas 1 a 3 ocupan el PCI oeste. Cada plaza puede ocuparse y
   liberarse con las otras tres ocupadas. La capacidad geométrica de cuatro
   esperas del DES se conserva.
 
-El panel convencional dibuja la acera de salida de los muelles y su paso
+El plano dibuja la acera de salida de los muelles y su paso
 sobre el PCI sur (`11409`), las zonas de resguardo de ambos cruces y el
 enlace este de `2,50 m` hasta la fachada sur de `SUP-08-PB` (`11407`).
-Ese enlace deja `14,50 m` al área de catering y llega a fachada sin
-presuponer un hueco de acceso. La acera requiere coordinar el despiece de
-las plazas y el hueco de entrada. Si ocupa un módulo adicional de la
+Ese enlace llega a la puerta de personal de la planta baja y deja `17,25 m` al
+área de catering. La acera requiere coordinar el despiece de las plazas. Si
+ocupa un módulo adicional de la
 primera fila, la banda conserva `273` plazas y `9` PMR. Los márgenes dependen
 del [turno y la flota](#encaje-de-la-plantilla-ampliada). Para conservar las `274` del cribado
 puede recuperarse un módulo en el margen longitudinal de las filas
@@ -1111,18 +1227,18 @@ Los cuatro muelles tienen un foso de estudio de `2,00 × 2,50 m`, un
 labio de `0,40 m`, zonas de retención dibujadas (`1140C`–`1140F`) y
 pares de guías de `3,00 m` a `5,00 m` del tope. La separación
 `2,625 m` se mide como luz libre entre guías. El primer eje de referencia
-del semirremolque queda a `5,61 m` del tope en posición atracada, dentro
+del semirremolque dibujado queda a `5,52 m` del tope en posición atracada, dentro
 del tramo longitudinal de la guía. Una rampa de `2,50 m` al `12,5 %`
 salva teóricamente `0,31 m` en altura. La selección de la rampa y la
 retención se verifica con la altura de caja, la sección real y el ancho
 exterior de neumáticos durante la maniobra.
 
-Las reservas `H1`–`H3` (`11410`, `11412`, `11414`) alojan una
+Las reservas `D1`–`D3` (`11410`, `11412`, `11414`) alojan una
 huella de `16,49 × 3,00 m` dentro de la parcela y a `2,00 m` del PCI.
 La comprobación de solapes confirma espacio para detenerse. Las reservas
 son de estudio porque falta verificar su conexión con cada trayectoria:
-`H2` queda fuera de varios corredores de salida y `H3` solo se
-superpone al corredor de entrada de `E2`. Se requiere una ruta hasta el
+`D2` queda fuera de varios corredores de salida y `D3` solo se
+superpone al corredor de entrada de la plaza 2. Se requiere una ruta hasta el
 punto de detención de cada cruce antes de implantar el paso alternado con
 prioridad de bomberos. El vial queda libre de espera y estacionamiento.
 
