@@ -563,7 +563,8 @@ turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventiv
 [conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
 Sigue siendo la primera palanca si la disponibilidad medida baja del `99 %`
 ([revisión mensual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado) y
-[caso medio al `99 %`](criterio-modelado-evaluacion.md#averías-por-tipo)).
+[caso medio al `99 %`](criterio-modelado-evaluacion.md#averías-por-tipo)); ese traslado no se ha
+vuelto a simular al `99 %`.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas
