@@ -1,8 +1,8 @@
-"""Años con averías rutinarias y mayores, y averías de los vehículos, en la base y en la línea real.
+"""Años con averías rutinarias y mayores, y averías de los vehículos, al 99,6 % y al 99 %.
 
-Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py``: en la base,
-en la planta adoptada, a la que aplica la regla de decisión de esa campaña, y en la línea real con cada
-medida de mantenimiento. La planta adoptada se simula también con tres técnicos.
+Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py``: en la
+planta adoptada al 99,6 %, a la que aplica la regla de decisión de esa campaña y también con tres
+técnicos, y en el caso medio al 99 %.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py --anos 8
@@ -66,7 +66,6 @@ def _lanzar(pool, escenario, semillas, reparto=fiab.REPARTO_BASE):
                 "reparto": reparto,
                 "semilla": s,
                 "escenario": escenario["id"],
-                "cambios": escenario["cambios"],
             }
             for s in semillas
         ],

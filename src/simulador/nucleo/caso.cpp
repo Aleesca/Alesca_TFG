@@ -210,7 +210,6 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
         t.media = c.real();
         t.centro = c.real();
         t.sigma = c.real();
-        t.tope = c.real();
         t.acumulada = c.real();
         t.mecanica = c.real();
         t.trabajo_inicial = c.real();

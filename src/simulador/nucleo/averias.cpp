@@ -59,7 +59,7 @@ bool Motor::sortear_fallo(const Ley& ley, SorteoAverias& s, double& ttf) {
     const double sorteada = hay(t.sigma)
                                 ? exponencial(t.centro + t.sigma * sortear(s.flujo_reparaciones))
                                 : t.media * sortear(s.flujo_fallos);
-    s.reparacion_siguiente = t.fija + (hay(t.tope) ? std::min(sorteada, t.tope) : sorteada);
+    s.reparacion_siguiente = t.fija + sorteada;
     return true;
 }
 
