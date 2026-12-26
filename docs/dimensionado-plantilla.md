@@ -253,7 +253,7 @@ con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
 - **Cigüeñal:** `434 s/entrada` en 14 filas. Incluye `15 s` de atención en
   `OP-80` (cesta de `36`, con `10 s` como sensibilidad) y `30 s` en `OP-140`;
   `OP-95` y preparaciones quedan fuera.
-- **Culata:** **`2.170 s-persona/entrada`** de reserva de ciclo más **`300
+- **Culata:** **`2.200 s-persona/entrada`** de reserva de ciclo más **`300
   s-persona/entrada`** de reglajes amortizados, con `1.500 s` de controles
   íntegramente reservados ([catálogo de fases](rutas-fabricacion.md#catálogo-de-fases-de-atención)).
 

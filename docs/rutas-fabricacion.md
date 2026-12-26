@@ -157,8 +157,9 @@ Durante el planeado de cierres no puede haber travesaños ni pilares: su cabeza
 queda por encima del corte. La culata se sujeta entonces con tres
 [bridas bajas sobre el ala inferior](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
 Terminados los cierres, se montan y cierran los travesaños, se sueltan las bajas y
-se retiran del barrido del plato Ø63 antes de girar a los laterales. El tiempo de
-este relevo no está incluido en la ruta. El acceso de
+se retiran del barrido del plato Ø63 antes de girar a los laterales. El relevo
+ocupa el centro y a una persona `30 s` por pieza, una hipótesis sin medir ni tomada
+de catálogo. El acceso de
 `CUL-01.4` a `A = 0°` queda comprobado en el
 [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
 
@@ -208,9 +209,10 @@ ni el movimiento de los órganos de la máquina.
 vf=1.500 mm/min. Las cuatro pasadas de 463,5 mm suman **74,16 s de corte**.
 Son condiciones de estudio, no recomendaciones transferidas de la 245 ni
 datos medidos. Se asignan 40 s a aproximaciones y retornos, 40 s al indexado
-0→+90→−90→0, 12 s al cambio de herramienta y 60 s al palpado/control.
+0→+90→−90→0, 12 s al cambio de herramienta, 60 s al palpado/control y 30 s al
+relevo de bridas.
 Sin duplicar la manipulación compartida con CUL-01.2, CUL-01.3 ocupa
-**226,16 s/pieza**. La preparación de lote se conserva separada.
+**256,16 s/pieza**. La preparación de lote se conserva separada.
 Los factores 0,8–1,5 son sensibilidad de tiempo, no confianza estadística.
 
 El objetivo de inspección conserva planitud 0,05 mm, posición ±0,10 mm y
@@ -269,7 +271,7 @@ La secuencia nominal de culata conserva las precedencias, los amarres conceptual
 - **`CUL-R` (Recepción, `MAN-CUL`, `120 s` proceso / `210 s` residencia):** sin amarre de corte; identifica y libera la preforma (durómetro y control documental/lote) antes de abastecer. La aceptación del lote (documental y muestreo) ocurre al descargar y permite guardarlo en `ALM-ENT`; la comprobación unitaria (durómetro e identidad) se hace después, al abastecer la línea y a su ritmo ([efecto del abastecimiento](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
 - **`1 · CUL-01.1` (Plano inferior `CUL-1`, `CUL-BRUTO`, `178,7 s` / `410,7 s`):** sujeción sobre zonas exteriores de fundición en bruto (superior y laterales) dejando libre el plano inferior; fresado con `CoroMill Dura Ø25 H10F` (`Weldon Ø25`) y transferencia al plano inferior obtenido como datum `A`. **Parada:** continuidad de apoyos, planitud `0,05 mm` (`0,02/100 mm`) y `Ra ≤ 0,8 µm` antes de invertir.
 - **`2 · CUL-01.2` (Cierres superiores `CUL-1`, `CUL-A`, `34,9 s` / `278,9 s`):** apoyo sobre plano inferior terminado `A`, tope longitudinal y orientación lateral, con bridas bajas sobre el ala inferior; planeado (`CoroMill 245 Ø125` y `Ø76`, fresa `Ø10` de despeje) dejando terminadas las huellas `Ø12 mm` para el apoyo posterior. El avance del desbaste `Ø125` se reduce al par continuo de `61 Nm` del husillo de serie de la VF-6/40 (la [ficha](https://www.haas.co.uk/machines/vf-6-40/) da `122 Nm` a `2.000 rpm` y la [curva](https://haascnc.com/content/dam/haascnc/productivity/spindles/torque-chart-jpg/torque-chart-machine-pdp-binder-/VF-40T%20Series%20Binder.pdf#page=1) está al `200 %` de carga). **Parada:** planitud `0,03 mm`, perfil respecto de `A` `0,05 mm` y repetibilidad de amarre.
-- **`3 · CUL-01.3` (Huellas escape/admisión y referencias `B`, `CUL-A`, `74,2 s` / `226,2 s`):** mismo apoyo sobre `A` con tope lateral opuesto y extremo, tras relevar las bridas bajas por las superiores; plato funcional `Ø63` con indexador `A = +90°/−90°` en dos capas por lado, terminando ambos discos de referencia `B` (el primer lateral controlado antes del segundo). **Parada:** planitud `0,05 mm`, posición `±0,10 mm` y `Ra ≤ 1,6 µm` antes de transferir.
+- **`3 · CUL-01.3` (Huellas escape/admisión y referencias `B`, `CUL-A`, `74,2 s` / `256,2 s`):** mismo apoyo sobre `A` con tope lateral opuesto y extremo, tras relevar las bridas bajas por las superiores; plato funcional `Ø63` con indexador `A = +90°/−90°` en dos capas por lado, terminando ambos discos de referencia `B` (el primer lateral controlado antes del segundo). **Parada:** planitud `0,05 mm`, posición `±0,10 mm` y `Ra ≤ 1,6 µm` antes de transferir.
 - **`4 · CUL-01.4` (Catorce caras parciales `CUL-4`, `CUL-A`, `395,8 s` / `587,8 s`):** en el mismo amarre `CUL-A`, interpolación con fresa esférica funcional `Ø5`; después invertir sobre las zonas de cierre superior terminadas y transferir la referencia. **Parada:** perfil total `0,03 mm`; no aceptar un alojamiento cerrado desde superficies parciales sin sus cierres.
 - **`5 · CUL-01.5G` y `5 · CUL-01.5C` (Ocho guías antes de sus cajas, `CUL-CIERRES`, `114,1 s` / `560,1 s` y `117,4 s` / `473,4 s`):** apoyo en cierres superiores terminados con localización lateral/longitudinal en caras ya usadas, acceso inferior y reorientación para cada familia a `8°`, manteniendo la localización entre guía (`broca Ø5,8` + `escariador Ø6,005`) y caja (`apertura Ø20` + perfiladores propios `UT-CUL-P31/P35`) del mismo eje. **Parada:** `Ø6,000–6,010`, `Ø31,000–31,020` / `Ø35,000–35,020 mm`, coaxialidad diametral `0,030 mm`, fondo `±0,03 mm`, `Ra ≤ 0,8 µm` y conservación del exterior `Ø12`.
 - **`6 · CUL-02` → `CUL-03` → `CUL-04` (Acabado y liberación, `MAN-CUL`):** descarga en apoyos protectores hacia `CUL-02` (`120 s` / `280 s`, rascado/desbarbado de aristas, bocas y fondos accesibles; **retención** antes de lavado de toda pieza pendiente o no conforme), lavado individual `CUL-03` (`140 s` / `200 s`) y control final `CUL-04` (`0 s` / `630 s`, retención si falta conformidad o protección en bastidor).

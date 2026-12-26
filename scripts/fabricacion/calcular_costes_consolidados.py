@@ -596,6 +596,10 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
                            "amortizacion_total_eur_ano": 0.0, **{k: 0.0 for k in claves_causas}}
                        for f in FAMILIAS}
         for pid, fam, origen, n_act, n_vdi, t_s, fn_cost in estaciones_spec:
+            # Con menos disponibilidad pueden hacer falta máquinas que en VDI son reserva.
+            n_vdi = max(n_vdi, math.ceil(entradas * t_s / (h_ano_s * disponib)))
+            if n_vdi > n_act:
+                raise ValueError(f"Faltan máquinas en {pid} con A_T={disponib}")
             bloque = blk_42a if origen == "4.2a" else blk_42b
             coste = _r2(fn_cost(bloque))
             # OP-20-RES se compra pero no trabaja a la vez que OP-20-1.
@@ -610,7 +614,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
             }
             if pesos["c4_holgura_ciclo_y_redondeo_eur_ano"] < -1e-9:
                 raise ValueError(f"Holgura negativa en {pid} con A_T={disponib}")
-            # Fija útil, C1 y C3 independientemente de A_T para preservar invarianza exacta al variar disponibilidad.
+            # Fija útil y C1 independientemente de A_T; el redondeo se lleva a C2 y C4.
             util_r = _r2(pesos["util_piezas_buenas_eur_ano"])
             c1_r = _r2(pesos["c1_rechazos_y_destructivas_eur_ano"])
             c3_r = _r2(pesos["c3_reserva_fisica_n_menos_1_eur_ano"])

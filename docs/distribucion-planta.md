@@ -690,7 +690,7 @@ familias sobre el reloj nominal de **66,908104 s/entrada** y el
 ```
 
 La atención manual difiere de las máquinas (`144 s/entrada` en `TAP-01 E1` +
-finales; `434 s/entrada` en cigüeñal; `2.170 + 300 s-p` en culata;
+finales; `434 s/entrada` en cigüeñal; `2.200 + 300 s-p` en culata;
 [plantilla](dimensionado-plantilla.md)), y la auditoría de tapa añade horas de
 CMM y de extracción en `SUP-03`. El límite nominal calcula
 `techo(300.000 × residencia / (5.640 × 3.600))` (`PF-CUL-J`, `Ø63`; lotes

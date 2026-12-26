@@ -103,6 +103,17 @@ def cronograma_culata(op, origen, lavado):
             fases.append(
                 fase("manipulacion", manipulacion, True, REGISTRO, fuente_manipulacion)
             )
+    if auxiliares.get("relevo_bridas"):
+        fases.append(
+            fase(
+                "relevo_bridas",
+                auxiliares["relevo_bridas"],
+                True,
+                HIPOTESIS,
+                f"{origen}/auxiliares_s/relevo_bridas",
+                "Una persona monta y cierra los travesaños y retira las bridas bajas.",
+            )
+        )
     for tarea in ("aproximacion", "indexado_A", "cambios"):
         if auxiliares.get(tarea):
             fases.append(
