@@ -23,6 +23,12 @@ se exporta desde Fusion a STEP u otro formato en ese momento.
 | [CEMB ZBK200-TA](cemb-zbk200-ta/README.md) | Equilibrado de cigüeñales (2) | [Conjunto en Fusion](cemb-zbk200-ta/fusion/cemb-zbk200-ta.f3d) |
 | [LPW PowerJet 1400 T2](lpw-powerjet-1400/README.md) | Lavado de cigüeñales (3) | [Conjunto en Fusion](lpw-powerjet-1400/fusion/lpw-powerjet-1400.f3d) |
 
+## Equipos auxiliares
+
+| Fabricante y modelo | Uso y unidades | Archivos |
+| --- | --- | --- |
+| [Vetter PRAKTIKUS PS de 250 kg](vetter-ps-250/README.md) | Cambio de fresa en las fresadoras de cigüeñales (2) | [Conjunto en Fusion](vetter-ps-250/fusion/vetter-ps-250.f3d) |
+
 ## Implantación en planta
 
 El [plano de implantación](planta-maquinaria.dwg) coloca los 116 puestos base y
