@@ -1,10 +1,10 @@
-# Propuesta de modelado 3D de las máquinas de fabricación
+# Modelado 3D de las máquinas de fabricación
 
 El objetivo es poder recorrer la planta U-45, acercarse a cualquier puesto y
 entender cómo se carga, trabaja y mantiene la máquina. Para ello se propone
 una biblioteca de conjuntos editables, con una versión ligera de cada conjunto
-para la nave completa. El primer encargo sería una célula de torneado. La
-propuesta queda pendiente de aprobación y no cambia la selección de equipos.
+para la nave completa. El piloto es una célula de torneado. El trabajo no
+cambia la selección de equipos.
 
 ## Qué podemos reconstruir
 
@@ -37,9 +37,9 @@ El catálogo por sí solo no permite afirmar que el interior sea una réplica.
 
 ## Piloto con el Haas ST-30L de OP-20
 
-1. **Comprobar el material de partida.** La [ficha de Haas](https://www.haascnc.com/es/machines/lathes/st/models/standard/st-30l.html)
-   anuncia un modelo 3D en ZIP. Queda por comprobar su descarga, contenido y
-   revisión. Si falta o viene simplificado, reconstruir lo necesario con el
+1. **Configurar el modelo del fabricante.** El [ZIP de Haas](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/3d/ST30L-LY-35L-LY_%202020-06.zip)
+   incluye STEP y Parasolid de junio de 2020 con opciones superpuestas.
+   Usar el STEP en Fusion y contrastar la configuración con el
    [plano de instalación](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30l-ly-35l-ly_mld_2020-07.pdf).
    El plano abarca varias máquinas. Separar ST-30L de las versiones con eje Y
    y elegir una sola configuración de torreta para cada estudio.
@@ -97,8 +97,8 @@ variantes antes de distribuir las copias.
   rótulos, iluminación y cámaras. Probar en el piloto la conversión a malla
   conservando nombres, escala y pivotes. Usar instancias ligeras para la vista
   general y el conjunto detallado para primeros planos y secuencias de uso.
-- **Python** automatiza la repetición y las comprobaciones una vez probado el
-  piloto. Leer por identificador los bloques de
+- **Implantación en AutoCAD.** Usar bloques para repetir equipos e identificar
+  sus posiciones según
   `data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
   del [almacén](../docs/almacen-datos.md). Para bloques de varias unidades,
   definir y revisar la posición y el giro de cada máquina dentro del bloque.
