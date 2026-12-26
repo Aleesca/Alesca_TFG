@@ -31,8 +31,10 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
     bases = montaje["limite_bases_coaxiales"]
     assert bases["margen_lateral_y_mm"] == 0 < bases["separacion_libre_minima_mm"]
     bridas = montaje["bridas_de_estudio"]
-    assert bridas["margen_con_zapata_de_20_mm"] < 0 < bridas["altura_travesano_mm"]
-    assert bridas["separacion_x_pilar_base_mm"] > 0
+    assert bridas["holgura_marco_sobre_cierre_mm"] > 0
+    assert bridas["placa_extremo_bajo_cierre_mm"] > 0
+    assert bridas["separacion_x_placa_base_mm"] > 0
+    assert bridas["radio_giro_marco_mm"] < complementos["sensibilidad_puente_no_incluido"]["radio_caja_apoyada_en_eje_mm"]
     axial = montaje["margenes_axiales_x_mm"]
     assert all(0 < b < h for b, h in zip(axial["bridas"], axial["herramienta_en_pasada"], strict=True))
     divisor = montaje["divisor_derecho"]

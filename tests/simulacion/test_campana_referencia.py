@@ -30,7 +30,7 @@ def test_el_fallo_sale_de_la_residencia_y_de_la_carga():
     fallo = fallo_centro_culata(caso)
     assert fallo.recurso == "centro_culata"
     assert fallo.unidad == 0
-    assert fallo.inicio_s == pytest.approx(3887.067)
+    assert fallo.inicio_s == pytest.approx(3923.067)
     assert fallo.reparacion_s == 120
 
 

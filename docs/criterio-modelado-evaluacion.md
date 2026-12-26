@@ -230,7 +230,7 @@ recuperación apoyarán esa verificación; una animación espacial será opciona
 ## Contraste de continuidad de las tres familias
 
 El [ensayo](../scripts/simulacion/contrastar_continuidad_fabricacion.py) usa el
-perfil `dedicado_86` con los traslados fijos del encaje `I-45`. Compara el nominal
+perfil `dedicado` con los traslados fijos del encaje `I-45`. Compara el nominal
 con y sin viajes y la pérdida de una unidad en `CUL-04`, `TAP-03` u `OP-20`, y mide
 el atraso frente al nominal en una ventana posterior al llenado.
 
@@ -260,7 +260,7 @@ digital al no haberse consultado a fabricantes.
 El [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) vigente
 cubre solo `U-45`. La comparación con `I-45` es un registro cerrado, que se
 recupera en la copia del almacén del commit `e183a78`. Ambos grafos
-usaron el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
+usaron el mismo parque, takt nominal, perfil `dedicado` y unidades de
 transferencia de 4, 12 o 36 piezas, con `15 s` de recogida y otros `15 s` de
 depósito por misión. El contraste vigente toma `40 s` y deposita en `30 s` con los
 AGV de taller, los máximos de la ficha del MiR1200
@@ -514,10 +514,7 @@ la disponibilidad con el de la duración de parada:
   reparaciones a igual disponibilidad.
 
 **Ruta con la que se calculó cada ensayo.** Las campañas guardan en `huella_planta` la planta que
-simularon. `averias-por-tipo.json` incluye el relevo de bridas de `CUL-01.3`
-([rutas](rutas-fabricacion.md)). Los registros con otra huella, entre ellos
-`fiabilidad-plazo-cobertura-continua.json`, `fiabilidad-plazo-cov3.json` y `respuesta-averias.json`, son
-de la ruta anterior, sin ese tiempo.
+simularon. Un registro con una huella distinta de la vigente es de una ruta anterior.
 
 **Ley común de las máquinas.** Todas las máquinas de proceso (más `OP-140`, sin mayores) siguen la
 misma ley; `CUL-04` no se avería por ser doce puestos iguales sin dato de campo de su equipo de

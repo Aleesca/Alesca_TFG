@@ -690,7 +690,7 @@ familias sobre el reloj nominal de **66,908104 s/entrada** y el
 ```
 
 La atención manual difiere de las máquinas (`144 s/entrada` en `TAP-01 E1` +
-finales; `434 s/entrada` en cigüeñal; `2.200 + 300 s-p` en culata;
+finales; `434 s/entrada` en cigüeñal; `2.260 + 300 s-p` en culata;
 [plantilla](dimensionado-plantilla.md)), y la auditoría de tapa añade horas de
 CMM y de extracción en `SUP-03`. El límite nominal calcula
 `techo(300.000 × residencia / (5.640 × 3.600))` (`PF-CUL-J`, `Ø63`; lotes
@@ -1283,8 +1283,9 @@ Con `4` pares locales y `2` entre esperas (`26` directos), se distinguen dos
 registros SQLite:
 
 - **Ensayo local inicial (`buscar_contexto.py --leer data/distribucion-planta/resultados/reparto-local-culata.json --pointer /casos_reparto_local`):**
-  con `45` centros, `I-45_45` y `U-45_45` completaron todas las salidas sin
-  bloqueo; con `44`, `I-45` no llegó a completarlas.
+  con `45` y con `44` centros, los dos layouts mantienen el ritmo de entrada sin
+  cola creciente; las diferencias de salidas son piezas en curso al cerrar la
+  ventana.
 - **Revalidación sobre `U-45-COM` compactado (`buscar_contexto.py --leer data/distribucion-planta/resultados/encaje-comercial.json --pointer /layouts/U-45/revalidacion_local_cul01`):**
   repite el ensayo con las distancias del redibujo, `comprobar=True` y `6` pares
   `(1,1,1,1)`. No hubo bloqueos y el vaciado fue completo.
@@ -1299,11 +1300,12 @@ tráfico con averías en pasillo queda fuera del alcance digital del TFG.
 
 ### Parada puntual en CUL-A
 
-Parada de `2.687,067 s` tras `1.800` intervalos sobre el primer puesto `CUL-A`
+Parada de `2.753,067 s` tras `1.800` intervalos sobre el primer puesto `CUL-A`
 que está cortando en ese instante (`CUL-A-A_1_0` en I, `CUL-A-N_4_0` en U;
 `buscar_contexto.py --leer data/distribucion-planta/resultados/parada-cul-a.json
---pointer /casos`). Con esta parada, `44` y `45` centros apenas se distinguen;
-**`8 + 19 + 18`** se apoya en la reserva `N-1` validada por DES.
+--pointer /casos`). La parada se recupera con ambos parques, pero con `44` centros el grupo
+`CUL-A` trabaja sin margen sobre el ritmo de entrada. Por eso se mantiene
+**`8 + 19 + 18`**, con la reserva `N-1` validada por DES.
 
 ### Capacidad de lavado, control y auditoría de culata
 

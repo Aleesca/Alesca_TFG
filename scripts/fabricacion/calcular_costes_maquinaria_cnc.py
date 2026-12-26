@@ -222,13 +222,14 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     if sorted(p[:2] for p in superiores) != sorted(p[:2] for p in puntos):
         raise ValueError("Las bridas de CUL-A deben quedar sobre los tres apoyos")
     z_cierre = max(p[2] for p in superiores)
-    alto_contacto, lado_pilar = 6.0, 20.0
-    pilares_x = (-635.0, 20.0)
+    marco = datos.load(ROOT / "data/fabricacion/estudio-fabricacion.json")["culata_util"]["marco_superior"]
+    placas_x = marco["placas_extremo_x_mm"]
+    largueros_x = marco["largueros_x_mm"]
     radio_herramienta = max(fresa[k] for k in (
         "diametro_mm", "cuello_diametro_mm", "porta_diametro_mm", "husillo_diametro_mm")) / 2
     axial = {
         "extremos_puente": [x0, x1],
-        "bridas": [min(pilares_x) - lado_pilar / 2 - x0, x1 - max(pilares_x) - lado_pilar / 2],
+        "bridas": [largueros_x[0] - x0, x1 - largueros_x[1]],
         "herramienta_en_pasada": [x_salida - radio_herramienta - x0, x1 - x_entrada - radio_herramienta],
         "alcance": "Distancias a los planos extremos del puente, sin incluir las placas de unión.",
     }
@@ -243,14 +244,12 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     }
     geometria["montaje_indexado"]["bridas_de_estudio"] = {
         "contactos_mm": superiores,
-        "altura_contacto_mm": alto_contacto,
-        "margen_con_zapata_de_20_mm": round(z_max - z_cierre - alto_apoyo, 3),
-        "altura_travesano_mm": round(z_max - z_cierre - alto_contacto, 3),
-        "lado_pilar_mm": lado_pilar,
-        "centros_pilares_x_mm": list(pilares_x),
-        "separacion_x_pilar_base_mm": round(min(abs(x - u) for x, _, _ in puntos for u in pilares_x)
-                                            - lado_pilar / 2 - radio_base, 3),
-        "alcance": "Envolventes para las pasadas laterales tras acabar los cierres, sin cálculo de apriete.",
+        "holgura_marco_sobre_cierre_mm": round(marco["z_inferior_mm"] - z_cierre, 3),
+        "placa_extremo_bajo_cierre_mm": round(z_cierre - marco["placas_extremo_z_mm"][1], 3),
+        "radio_giro_marco_mm": round(max(hypot(y, z - z_min) for y, z in marco["envolvente_giro_yz_mm"]), 2),
+        "separacion_x_placa_base_mm": round(min(max(a - x, x - b) for x, _, _ in puntos for a, b in placas_x)
+                                            - radio_base, 3),
+        "alcance": "Envolvente del marco superior de estudio para las pasadas laterales, tras acabar los cierres.",
     }
     geometria["montaje_indexado"]["limite_bases_coaxiales"] = {
         "altura_mm": min(z for _, _, z in puntos) - alto_apoyo - z_min,

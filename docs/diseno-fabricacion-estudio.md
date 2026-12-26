@@ -174,36 +174,43 @@ las referencias de proceso no son automáticamente datums de aceptación.
 
 | Pieza | Localización y sujeción de estudio | Condición de uso |
 | --- | --- | --- |
-| Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; en los dos planeados ningún apriete ocupa la cara; verificar la referencia tras cada cambio de bridas |
+| Culata | A: plano inferior en tres contactos; B: dos contactos en un costado; C: contacto longitudinal. En cierres, laterales y distribución B apoya siempre en el costado −Y; en guías y cajas, en el lateral terminado +Y. Precargas por montaje en `estudio-fabricacion.json#/culata_util` | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; en los dos planeados ningún apriete ocupa la cara; verificar la referencia tras cada cambio de bridas |
 | Tapa | A/B/C en disposición 3-2-1 sobre caras de entrada; tres aprietes de 2.500 N para los siete taladros. Para planear se sustituyen por uno de 7.500 N, desplazado después para terminar su huella | Mantener A/B/C en el traslado. Sin empuje hacia A existe separación del modelo. Los apoyos no ocupan junta ni taladros; los aprietes sí ocupan junta y no pueden atravesarse con la fresa |
 
-En los dos planeados de la culata, las tres bridas no pueden quedar enfrentadas a
-los apoyos, porque ocuparían la cara que se mecaniza. Sus posiciones están en
-`culata_util.bridas_reales` y ninguno lleva apriete primario opuesto:
+Las posiciones de los aprietes que se apartan de los contactos ideales están en
+`culata_util.bridas_reales`, y ninguno de esos montajes lleva apriete primario
+opuesto:
 
-- **Plano inferior:** en resaltes del flanco de cierres, uno junto a cada apoyo.
-- **Cierres:** sobre el ala inferior, por debajo del corte. Toda la cara se planea
-  con una sola sujeción. Después cierran las bridas superiores sobre los cierres
-  terminados y solo entonces se sueltan las bajas.
+- **Plano inferior:** las bridas aprietan en resaltes del flanco de cierres, uno
+  junto a cada apoyo, porque enfrente de los apoyos ocuparían la cara que se mecaniza.
+- **Cierres:** tres bridas sobre el ala inferior, por debajo del corte. Los topes y
+  empujes laterales se llevan casi a los extremos de la culata para aguantar el giro
+  que provoca el desbaste. Este montaje no usa la carga común del estudio, sino la
+  fuerza y el par del [desbaste elegido](rutas-fabricacion.md#culata).
+- **Laterales y distribución:** un marco superior de una pieza lleva las tres bridas
+  verticales, dos topes en el costado −Y y dos palancas de empuje en el +Y. Topes y
+  palancas tocan la franja alta del costado, por encima del barrido del plato Ø63. Así
+  una sola sujeción sirve para los dos laterales y las catorce caras de distribución,
+  sin retirar topes ni cambiar de referencia entre un lado y otro.
 
-El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_estudio.py)
-comprueba también el momento del relevo, con ambos juegos cerrados, y la raíz de
-cada saliente como voladizo rectangular nominal, sin concentración de tensión,
-frente al `Rp0,2` objetivo de compra. Los demás montajes conservan las bridas
-ideales sobre los apoyos.
+El marco cierra sobre los cierres terminados y solo entonces se sueltan las bridas
+bajas. El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_estudio.py)
+comprueba:
 
-El amarre de culata tiene tres puntos sin resolver:
+- las seis reacciones con factor 2, sin que se despegue ningún contacto;
+- el momento del relevo, con ambos juegos de bridas cerrados;
+- la raíz de cada saliente de la pieza, como voladizo nominal frente al `Rp0,2`
+  objetivo de compra;
+- los largueros del marco, como vigas biapoyadas en acero S355, y los montantes
+  abatibles, con el límite elástico dividido por dos.
 
-- **Desbaste de cierres.** El factor 2 se aplica a la carga hipotética del estudio, no
-  al par del desbaste. Con la fuerza tangencial media de ese par los seis contactos
-  siguen cargados, pero al duplicarla se despega el apoyo lateral.
-- **Laterales.** Los empujadores laterales quedan en el barrido del plato Ø63. Sin
-  ellos el modelo no da reacción en los apoyos B, así que el equilibrio calculado de
-  los dos laterales no acredita ese montaje.
-- **Travesaños.** Con la sección y los apoyos de la
-  [hipótesis de espacio](rutas-fabricacion.md#culata), como vigas biapoyadas no
-  resisten la fuerza prevista de las bridas. Hay que darles más canto o apoyos
-  intermedios.
+Ninguna de estas tensiones incluye concentraciones. La flecha del marco al apretar es
+la de un cierre estático y se absorbe al palpar después del amarre; no se ha calculado
+la vibración bajo corte.
+
+Quedan fuera del cálculo las bisagras, los bulones, la tornillería, los cilindros y
+las mangueras. La fuerza axial del desbaste de cierres sigue siendo la hipótesis común
+del estudio, y con una bastante mayor el tercer apoyo se quedaría sin reserva.
 
 Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
 contenida en su cara y su zapata exterior de 20 mm
@@ -516,8 +523,8 @@ Usan módulo hipotético de 70 GPa para aluminio,
 sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
-Los modelos de rigidez del plano inferior y de los cierres conservan las bridas
-ideales y no incluyen la flexión de los resaltes ni del ala.
+Los modelos de rigidez conservan los apoyos y aprietes ideales. No incluyen la flexión
+de los resaltes, del ala ni del marco superior, ni las nuevas posiciones laterales.
 
 Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) cubren la planitud del inferior, de los cierres y de los laterales. No se adoptó `UTIL-CUL-02` porque el incremento de corte superaba las cuotas de forma y abría contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`. Esto no declara capacidad ni prueba imposibilidad de fabricación.
 
@@ -562,7 +569,7 @@ El tope longitudinal `C` y su apriete `OC` actúan enfrentados en el canto exter
 
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 
-**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). El apilado de fijación admite la solución estudiada y no una zapata de `20 mm`. El puente con divisor `HRT450` queda como cribado excluido de la inversión base (`4.2a`). Para oferta e implantación quedan el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
+**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. El puente con divisor `HRT450` queda como cribado excluido de la inversión base (`4.2a`). Para oferta e implantación quedan el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
 
 **D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. El desequilibrio inicial de la forja no está medido.
 

@@ -135,7 +135,7 @@ def _medir_herramientas_y_accesos(entrega, preforma, longitudes_data):
     ).Shape()
     d_inf_pieza = float(BRepExtrema_DistShapeShape(cil_d25, entrega).Value())
 
-    # 2. CUL-01.2 (R245 D125 + RA245 D76 en cierres z=80.559..83.559; fresa D10 para despeje local de 7 huellas Ø12)
+    # 2. CUL-01.2 (R245 D125 + RA245 D76 en cierres z=80.559..83.559)
     # Comprueba que las 7 bridas superiores de R=10 mm y L=30 mm en cierres están separadas >= 5,0 mm de las caras parciales Ø11
     caras_cam = []
     exp = TopExp_Explorer(entrega, TopAbs_FACE)

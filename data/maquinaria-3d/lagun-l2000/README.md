@@ -33,34 +33,33 @@ propios, con la pieza ni con la máquina en la posición guardada.
 | Amarre | Operación | Colocación de la pieza |
 | --- | --- | --- |
 | [Planeado de la base](fusion/amarre-culata-base.f3d) · [vista](fusion/amarre-culata-base.png) | Plano inferior de la culata en bruto | Invertida sobre tres apoyos regulables, con dos topes laterales y uno de extremo |
-| [Planeado de los cierres](fusion/amarre-culata-cierres.f3d) · [vista](fusion/amarre-culata-cierres.png) | Cierres superiores | Sobre el plano inferior, en el puente a 0°, con tres bridas bajas en el ala inferior |
-| [Laterales y distribución](fusion/amarre-culata-laterales.f3d) · [vista](fusion/amarre-culata-laterales.png) | Huellas laterales y caras de distribución | En el mismo puente, con travesaños sobre los cierres terminados; se muestra a +90° |
+| [Planeado de los cierres](fusion/amarre-culata-cierres.f3d) · [vista](fusion/amarre-culata-cierres.png) | Cierres superiores | Sobre el plano inferior, en el puente a 0°, con tres bridas bajas en el ala inferior y topes y empujadores en montantes |
+| [Laterales y distribución](fusion/amarre-culata-laterales.f3d) · [vista](fusion/amarre-culata-laterales.png) | Huellas laterales y caras de distribución | En el mismo puente, con el marco superior sobre los cierres terminados y las sujeciones bajas abatidas; se muestra a +90° |
 | [Guías y cajas de asiento](fusion/amarre-culata-guias.f3d) · [vista](fusion/amarre-culata-guias.png) | Ocho guías y sus cajas, a 8° | Invertida sobre los cierres terminados, en una mesa que bascula a ±8° |
 | [Tapa](fusion/amarre-tapa.f3d) · [vista](fusion/amarre-tapa.png) | Mandrinado y planeado de la junta | Con la junta arriba, girada 8°; se muestra con los brazos de mandrinado cerrados |
 
 | Geometría | Procedencia |
 | --- | --- |
 | Puntos de contacto y zapatas de 12 mm (8 mm en el tope longitudinal de la tapa y su empujador) | [Diseño de estudio](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio). |
-| Puente de 700 × 304,8 mm, eje a 292,1 mm, travesaños, pilares y placas de unión | [Montaje indexado](../../../docs/rutas-fabricacion.md) de la ruta de culata. |
+| Puente de 700 × 304,8 mm, eje a 292,1 mm, y placas de unión | [Montaje indexado](../../../docs/rutas-fabricacion.md) de la ruta de culata. |
 | Divisor Haas HRT450: plato de 450 mm y envolvente de 286 × 725 × 568 mm | Plano de Haas citado en la ruta. La forma de la carcasa y su posición transversal son propias. |
 | Brazos, guías, contrapuntos y carreras del amarre de tapa | [Cierre de compatibilidad](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación). |
-| Placas, columnas, soportes, cilindros, mesa basculante y apoyo exterior | Diseño propio, sin cálculo de resistencia. |
+| Marco superior y montantes abatibles | Diseño propio, con [cálculo nominal](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio) de largueros y montantes. |
+| Placas, columnas, soportes, cilindros, bisagras, mesa basculante y apoyo exterior | Diseño propio, sin cálculo de resistencia. |
 
 Límites de los amarres:
 
 - **Planeado de la base.** Las bridas aprietan en los resaltes más próximos a los
   apoyos, no enfrente de ellos. La raíz de los resaltes se ha comprobado como
   voladizo nominal, sin concentración de tensión.
-- **Planeado de los cierres.** Los travesaños y sus pilares se montan después de
-  planear, porque sobresalen del corte. Las bridas bajas deben soltarse y quedar
-  fuera del barrido antes de mecanizar los laterales; su retirada no se ha
-  modelado. El plato y la carcasa del divisor quedan más altos que el corte y
-  limitan la salida de la fresa por ese extremo.
+- **Planeado de los cierres.** El marco superior se monta después de planear, porque
+  sobresale del corte. El plato y la carcasa del divisor quedan más altos que el
+  corte y limitan la salida de la fresa por ese extremo.
 - **Laterales y distribución.** El divisor con puente sigue
   [fuera de la inversión base](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
-  El segundo lateral exige retirar los topes del lado trabajado, que no se
-  muestran en esa posición. La sujeción lateral y la sección de los travesaños
-  [están sin resolver](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
+  El plato pasa a menos de 3 mm de los topes, las palancas y los montantes abatidos.
+  El marco pesa unos 20 kg y necesita un brazo de carga, que no se ha modelado. Las
+  mangueras tampoco.
 - **Guías y cajas.** La ruta pide reorientar la pieza a 8° sin fijar el medio. La
   mesa basculante es una propuesta.
 - **Tapa.** La fresa pasa sobre el tope longitudinal y su empujador con poca
@@ -68,5 +67,5 @@ Límites de los amarres:
 
 En el planeado de los cierres, la culata es la preforma con el plano inferior
 cortado. En los laterales y en las guías es la pieza terminada, porque no hay
-sólidos de esos estados intermedios. No se ha comprobado el recorrido de las
-herramientas con estos útiles.
+sólidos de esos estados intermedios. Solo se ha comprobado el recorrido de las
+herramientas en los dos laterales y en la distribución.
