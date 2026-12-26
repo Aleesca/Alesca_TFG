@@ -39,7 +39,7 @@ propios, con la pieza ni con la máquina en la posición guardada.
 
 | Geometría | Procedencia |
 | --- | --- |
-| Puntos de contacto y zapatas de 12 mm | [Diseño de estudio](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio). |
+| Puntos de contacto y zapatas de 12 mm (8 mm en el tope longitudinal de la tapa y su empujador) | [Diseño de estudio](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio). |
 | Puente de 700 × 304,8 mm, eje a 292,1 mm, travesaños, pilares y placas de unión | [Montaje indexado](../../../docs/rutas-fabricacion.md) de la ruta de culata. |
 | Divisor Haas HRT450: plato de 450 mm y envolvente de 286 × 725 × 568 mm | Plano de Haas citado en la ruta. La forma de la carcasa y su posición transversal son propias. |
 | Brazos, guías, contrapuntos y carreras del amarre de tapa | [Cierre de compatibilidad](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación). |
@@ -56,8 +56,8 @@ Límites de los amarres:
   muestran en esa posición.
 - **Guías y cajas.** La ruta pide reorientar la pieza a 8° sin fijar el medio. La
   mesa basculante es una propuesta.
-- **Tapa.** El tope longitudinal y su apriete, en rojo, caen dentro de la
-  cavidad. Se dibujan solo las zapatas porque su soporte no está resuelto.
+- **Tapa.** La fresa pasa sobre el tope longitudinal y su empujador con poca
+  holgura. Sus soportes son una propuesta sin cálculo de rigidez.
 
 La culata de los dos amarres posteriores al planeado es la pieza terminada, porque
 no hay sólidos de los estados intermedios. No se ha comprobado el recorrido de las
