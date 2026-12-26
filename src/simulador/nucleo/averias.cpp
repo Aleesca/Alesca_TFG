@@ -33,33 +33,39 @@ void Motor::programar_fallos() {
                 siguiente_fallo(u);
         }
     }
+    for (Flota& f : flotas)
+        if (f.ley.existe()) sortear_fallo(f.ley, f.sorteo, f.sorteo.ttf_restante);
 }
 
-void Motor::programar_fallo(Unidad& u, double instante, double reparacion) {
+void Motor::programar_fallo(Unidad& u, double instante, double reparacion, int tipo) {
     u.fallo_previsto = true;
     if (instante < horizonte)
-        programar_hito(instante, CIERRE, Accion::FALLAR, u.indice, u.id, 0, 0, reparacion);
+        programar_hito(instante, CIERRE, Accion::FALLAR, u.indice, u.id, tipo, 0, reparacion);
 }
 
-// Extrae tiempo hasta el fallo y reparación, salvo que la unidad haya llegado al tope.
-bool Motor::sortear_fallo(Unidad& u, double& ttf, double& reparacion) {
-    const Ley& ley = recursos[u.recurso].ley;
-    if (u.fallos >= ley.max_fallos) {
-        u.tope_fallos = true;
+// Extrae el tiempo hasta la próxima avería, su tipo y su reparación, salvo que se llegue al tope.
+bool Motor::sortear_fallo(const Ley& ley, SorteoAverias& s, double& ttf) {
+    if (s.fallos >= ley.max_fallos) {
+        s.tope_fallos = true;
         return false;
     }
-    ttf = ley.media_ttf * sortear(u.flujo_fallos);
-    if (hay(ley.sigma_reparacion))
-        reparacion = exponencial(ley.centro_reparacion +
-                                 ley.sigma_reparacion * sortear(u.flujo_reparaciones));
-    else
-        reparacion = ley.media_reparacion * sortear(u.flujo_fallos);
+    ttf = ley.media_ttf * sortear(s.flujo_fallos);
+    s.tipo_siguiente = 0;
+    if (ley.tipos.size() > 1) {
+        const double azar = sortear(s.flujo_tipos);
+        while (azar >= ley.tipos[s.tipo_siguiente].acumulada) ++s.tipo_siguiente;
+    }
+    const TipoAveria& t = ley.tipos[s.tipo_siguiente];
+    s.reparacion_siguiente = hay(t.sigma)
+                                 ? exponencial(t.centro + t.sigma * sortear(s.flujo_reparaciones))
+                                 : t.media * sortear(s.flujo_fallos);
     return true;
 }
 
 void Motor::siguiente_fallo(Unidad& u) {
-    double espera, reparacion;
-    if (sortear_fallo(u, espera, reparacion)) programar_fallo(u, ahora + espera, reparacion);
+    double espera;
+    if (sortear_fallo(recursos[u.recurso].ley, u, espera))
+        programar_fallo(u, ahora + espera, u.reparacion_siguiente, u.tipo_siguiente);
 }
 
 // Tras una parada fijada conserva la avería ya sorteada, sin extraer otra.
@@ -69,7 +75,7 @@ void Motor::preparar_fallo_operativo(Unidad& u) {
     ++u.token_sonda;
     if (u.en_parada) return;
     u.ttf_restante = NADA;
-    sortear_fallo(u, u.ttf_restante, u.reparacion_siguiente);
+    sortear_fallo(recursos[u.recurso].ley, u, u.ttf_restante);
 }
 
 void Motor::programar_sonda(Unidad& u, double instante) {
@@ -112,16 +118,23 @@ bool Motor::sondar_fallo(Unidad& u, int token) {
     }
     u.exposicion_desde = NADA;
     u.ttf_restante = NADA;
-    fallar(u, u.reparacion_siguiente);
+    fallar(u, u.reparacion_siguiente, u.tipo_siguiente);
     return true;
 }
 
-void Motor::fallar(Unidad& u, double reparacion) {
+// Clase de la avería en curso, o nulo en las paradas y en los fallos fijados por el escenario.
+TipoAveria* Motor::tipo_de(const Unidad& u) {
+    return u.en_parada || u.tipo < 0 ? nullptr : &recursos[u.recurso].ley.tipos[u.tipo];
+}
+
+void Motor::fallar(Unidad& u, double reparacion, int tipo) {
     if (u.estado == AVERIADA || u.fallo_al_soltar) return;
     pausar_reloj_operativo(u);
     ++fallos;
     ++recursos[u.recurso].fallos;
     ++u.fallos;
+    u.tipo = tipo;
+    if (TipoAveria* t = tipo_de(u)) ++t->averias;
     detener(u, reparacion);
 }
 
@@ -215,6 +228,14 @@ void Motor::interrumpir_atencion(Unidad& u) {
     terminar(u);
 }
 
+// Oficio que repara la avería: el reparto de su tipo o, si no lo tiene, el de toda la planta.
+int Motor::sortear_especialidad(const TipoAveria* tipo) {
+    const double mecanica = tipo && hay(tipo->mecanica) ? tipo->mecanica : reparto_mecanico;
+    const int especialidad = sortear(flujo_mantenimiento) < mecanica ? ES_MECANICA : ES_ELECTRICA;
+    ++fallos_especialidad[especialidad];
+    return especialidad;
+}
+
 // Encola la unidad por tipo de parada y especialidad, y despacha.
 void Motor::pedir_mantenimiento(Unidad& u) {
     u.espera_desde = ahora;
@@ -227,16 +248,22 @@ void Motor::pedir_mantenimiento(Unidad& u) {
         iniciar_reparacion(u);
         return;
     }
-    if (con_cobertura) {
-        if (u.en_parada) {
-            u.especialidad = CUALQUIERA;  // Sin sorteo: no altera las averías.
-        } else {
-            u.especialidad =
-                sortear(flujo_mantenimiento) < reparto_mecanico ? ES_MECANICA : ES_ELECTRICA;
-            ++fallos_especialidad[u.especialidad];
-        }
-    }
-    cola_mant.push_back(u.id);
+    if (con_cobertura)  // Una parada no sortea: así no altera las averías.
+        u.especialidad = u.en_parada ? CUALQUIERA : sortear_especialidad(tipo_de(u));
+    encolar_peticion({u.id});
+}
+
+bool Motor::para_maquina(const PeticionTecnico& p) const {
+    return p.obra < 0 || (obras[p.obra].unidad >= 0 && !obras[p.obra].aparte);
+}
+
+// Las máquinas paradas van por orden de petición y pasan por delante de los vehículos y de las
+// máquinas que sustituye su respaldo.
+void Motor::encolar_peticion(const PeticionTecnico& p) {
+    auto lugar = cola_mant.end();
+    if (para_maquina(p))
+        lugar = std::ranges::find_if_not(cola_mant, [&](const auto& q) { return para_maquina(q); });
+    cola_mant.insert(lugar, p);
     despachar_mantenedores();
     pico_cola_mantenimiento = std::max(pico_cola_mantenimiento, static_cast<int>(cola_mant.size()));
 }
@@ -247,30 +274,34 @@ int Motor::elegir_tecnico(int especialidad) const {
     return -1;
 }
 
-// Asigna a la unidad un técnico libre que sirva, si lo hay.
-bool Motor::tomar_tecnico(Unidad& u, int especialidad) {
+// Asigna un técnico libre que sirva, si lo hay.
+bool Motor::tomar_tecnico(int& tecnico, int especialidad) {
     if (!con_cobertura) return mantenedores_ocupados < mantenedores;
-    const int tecnico = elegir_tecnico(especialidad);
-    if (tecnico < 0) return false;
-    --tecnicos_libres[tecnico];
-    u.tecnico = tecnico;
+    const int elegido = elegir_tecnico(especialidad);
+    if (elegido < 0) return false;
+    --tecnicos_libres[elegido];
+    tecnico = elegido;
     return true;
 }
 
 // Atiende primero correctivos y luego preventivos; los bloques generales van al final.
 void Motor::despachar_mantenedores() {
     for (size_t i = 0; i < cola_mant.size();) {
-        Unidad& u = unidades[cola_mant[i]];
-        if (!tomar_tecnico(u, u.especialidad)) {
+        const auto [unidad, obra] = cola_mant[i];
+        if (!(obra < 0 ? tomar_tecnico(unidades[unidad].tecnico, unidades[unidad].especialidad)
+                       : tomar_tecnico(obras[obra].tecnico, obras[obra].especialidad))) {
             ++i;
             continue;
         }
         cola_mant.erase(cola_mant.begin() + static_cast<std::ptrdiff_t>(i));
-        iniciar_reparacion(u);
+        if (obra < 0)
+            iniciar_reparacion(unidades[unidad]);
+        else
+            empezar_trabajo(obra);
     }
     for (size_t i = 0; i < cola_preventivos.size();) {
         const Preventivo p = cola_preventivos[i];
-        if (!toca_preventivo(p) || !tomar_tecnico(unidades[p.unidad], PREVENTIVO)) {
+        if (!toca_preventivo(p) || !tomar_tecnico(unidades[p.unidad].tecnico, PREVENTIVO)) {
             ++i;
             continue;
         }
@@ -289,23 +320,121 @@ void Motor::despachar_mantenedores() {
 void Motor::iniciar_reparacion(Unidad& u) {
     if (con_cobertura && u.especialidad >= 0)
         sumar(espera_especialidad[u.especialidad], ahora - u.espera_desde);
+    const TipoAveria* tipo = tipo_de(u);
+    const bool con_espera = tipo && hay(tipo->trabajo_inicial);
     if (!u.en_parada) {
         double minimo = desplazamiento_mantenedor;
         if (u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
             minimo += recursos[u.recurso].verificacion;
+        if (con_espera)
+            minimo =
+                std::max(minimo, tipo->trabajo_inicial + tipo->trabajo_final + tipo->rearranque);
         u.reparacion_prevista = std::max(u.reparacion_prevista, minimo);
     }
     ++mantenedores_ocupados;
     const double fin = ahora + u.reparacion_prevista, vuelta = vuelta_con_respaldo(u, fin);
-    if (vuelta < fin) {
-        u.reparacion_prevista = vuelta - ahora;
-        u.con_respaldo = true;
-        programar_hito(fin, APERTURA, Accion::SOLTAR_MANTENEDOR, u.indice, u.tecnico);
+    const bool con_respaldo = vuelta < fin;
+    u.tecnico_aparte = con_espera || con_respaldo;
+    if (u.tecnico_aparte) {
+        const int obra = abrir_obra(tipo, u.reparacion_prevista);
+        Obra& o = obras[obra];
+        o.unidad = u.id;
+        o.especialidad = u.especialidad;
+        o.tecnico = u.tecnico;
+        o.aparte = con_respaldo;
+        programar_hito(ahora + o.trabajo, APERTURA, Accion::TERMINAR_TRABAJO, u.indice, obra);
     }
     imputar_espera_mantenimiento(u);
     u.reparacion_inicio = ahora;
-    programar_hito(ahora + u.reparacion_prevista, APERTURA, Accion::TERMINAR_REPARACION, u.indice,
-                   u.id, 0, 0, u.reparacion_prevista);
+    if (con_respaldo) u.reparacion_prevista = vuelta - ahora;
+    if (con_respaldo || !con_espera)
+        programar_hito(ahora + u.reparacion_prevista, APERTURA, Accion::TERMINAR_REPARACION,
+                       u.indice, u.id, 0, 0, u.reparacion_prevista);
+}
+
+// Reparte la duración total de la avería entre las visitas del técnico y lo que pasa sin él.
+int Motor::abrir_obra(const TipoAveria* tipo, double duracion) {
+    int obra;
+    if (obras_libres.empty()) {
+        obra = static_cast<int>(obras.size());
+        obras.emplace_back();
+    } else {
+        obra = obras_libres.back();
+        obras_libres.pop_back();
+        obras[obra] = {};
+    }
+    Obra& o = obras[obra];
+    o.fin_previsto = ahora + duracion;
+    o.trabajo = duracion;
+    if (!tipo || !hay(tipo->trabajo_inicial)) return obra;
+    const double sin_tecnico =
+        duracion - tipo->trabajo_inicial - tipo->trabajo_final - tipo->rearranque;
+    o.rearranque = tipo->rearranque;
+    o.trabajo = tipo->trabajo_inicial + tipo->trabajo_final;
+    if (sin_tecnico <= 0.0) return obra;
+    o.espera = sin_tecnico;
+    o.trabajo = tipo->trabajo_inicial;
+    o.trabajo_final = tipo->trabajo_final;
+    return obra;
+}
+
+// Pasa a lo que queda tras una visita: la espera y el montaje, o el fin de la reparación.
+void Motor::seguir_obra(int obra) {
+    Obra& o = obras[obra];
+    o.trabajo = std::exchange(o.trabajo_final, 0.0);
+    const double espera = std::exchange(o.espera, 0.0);
+    if (o.trabajo > 0.0)
+        programar_hito(ahora + espera, APERTURA, Accion::PEDIR_TRABAJO, obra, obra);
+    else if (espera + o.rearranque > 0.0)
+        programar_hito(ahora + espera + o.rearranque, APERTURA, Accion::TERMINAR_OBRA, obra, obra);
+    else
+        terminar_obra(obra);
+}
+
+// Ya está el repuesto o la máquina se ha enfriado: pide otra vez al técnico para el montaje.
+void Motor::pedir_trabajo(int obra) {
+    Obra& o = obras[obra];
+    o.pedida = ahora;
+    if (o.unidad >= 0 && !o.aparte) {
+        Unidad& u = unidades[o.unidad];
+        cerrar_reparacion(u, ahora - u.reparacion_inicio);
+        u.espera_desde = ahora;
+    }
+    encolar_peticion({-1, obra});
+}
+
+void Motor::empezar_trabajo(int obra) {
+    const Obra& o = obras[obra];
+    ++mantenedores_ocupados;
+    if (con_cobertura) sumar(espera_especialidad[o.especialidad], ahora - o.pedida);
+    if (o.unidad >= 0) {
+        Unidad& u = unidades[o.unidad];
+        if (o.aparte) {
+            u.respaldo_ocupado_hasta =
+                std::max(u.respaldo_ocupado_hasta, ahora + o.trabajo + o.rearranque);
+        } else {
+            imputar_espera_mantenimiento(u);
+            u.reparacion_inicio = ahora;
+        }
+    }
+    programar_hito(ahora + o.trabajo, APERTURA, Accion::TERMINAR_TRABAJO, obra, obra);
+}
+
+void Motor::terminar_trabajo(int obra) {
+    soltar_mantenedor(obras[obra].tecnico);
+    seguir_obra(obra);
+    despachar_mantenedores();
+}
+
+void Motor::terminar_obra(int obra) {
+    const Obra o = std::exchange(obras[obra], {});
+    obras_libres.push_back(obra);
+    if (o.flota >= 0) {
+        terminar_obra_vehiculo(o);
+    } else if (!o.aparte) {
+        Unidad& u = unidades[o.unidad];
+        terminar_reparacion(u, ahora - u.reparacion_inicio);
+    }
 }
 
 // Instante en que el puesto recupera el flujo si la avería acaba en ``fin``. El respaldo entra con
@@ -332,6 +461,13 @@ void Motor::imputar_espera_mantenimiento(Unidad& u) {
     u.espera_desde = NADA;
 }
 
+// Anota un tramo de reparación acabado: entero o hasta que falta el técnico para el montaje.
+void Motor::cerrar_reparacion(Unidad& u, double duracion) {
+    inicios_reparacion.push_back(u.reparacion_inicio);
+    fines_reparacion.push_back(ahora);
+    imputar_reparacion(u, duracion);
+}
+
 void Motor::imputar_reparacion(Unidad& u, double duracion) {
     reparacion_total += duracion;
     recursos[u.recurso].reparacion += duracion;
@@ -348,16 +484,14 @@ bool Motor::imputar_averia_pieza(Unidad& u) {
 }
 
 void Motor::terminar_reparacion(Unidad& u, double duracion) {
-    if (!std::exchange(u.con_respaldo, false)) soltar_mantenedor(u.tecnico);
+    if (!std::exchange(u.tecnico_aparte, false)) soltar_mantenedor(u.tecnico);
     u.tecnico = -1;
-    inicios_reparacion.push_back(u.reparacion_inicio);
-    fines_reparacion.push_back(ahora);
+    cerrar_reparacion(u, duracion);
     // Tras una parada fijada no preventiva se verifica la primera pieza; en averías ya entra
     // en la duración de reparación.
     if (u.en_parada && recursos[u.recurso].verificacion > 0.0 && u.especialidad != PREVENTIVO)
         u.por_verificar = true;
     u.especialidad = -1;
-    imputar_reparacion(u, duracion);
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
     // Se cierra antes de soltar la unidad, que puede empezar en este instante un preventivo.

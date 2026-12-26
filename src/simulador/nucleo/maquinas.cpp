@@ -98,7 +98,7 @@ bool Motor::ejecutar(const Evento& e) {
             break;
         case Accion::FALLAR:
             unidades[e.a].fallo_previsto = false;
-            fallar(unidades[e.a], e.x);
+            fallar(unidades[e.a], e.x, e.b);
             break;
         case Accion::SONDAR_FALLO: return sondar_fallo(unidades[e.a], e.b);
         case Accion::PARAR:
@@ -126,10 +126,9 @@ bool Motor::ejecutar(const Evento& e) {
             preventivo_ejecutado += duracion_bloque_preventivo;
             despachar_mantenedores();
             break;
-        case Accion::SOLTAR_MANTENEDOR:
-            soltar_mantenedor(e.a);
-            despachar_mantenedores();
-            break;
+        case Accion::PEDIR_TRABAJO: pedir_trabajo(e.a); break;
+        case Accion::TERMINAR_TRABAJO: terminar_trabajo(e.a); break;
+        case Accion::TERMINAR_OBRA: terminar_obra(e.a); break;
         case Accion::ABRIR: abrir(); break;
         case Accion::VENCER_ESPERA: vencer_espera(colas[e.a]); break;
         case Accion::ENTREGAR_MUESTRAS:

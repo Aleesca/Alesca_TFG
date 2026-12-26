@@ -44,6 +44,12 @@ void Motor::cambiar_ocupados(Flota& f, int cantidad) {
     f.ocupados += cantidad;
 }
 
+void Motor::cambiar_averiados(Flota& f, int cantidad) {
+    f.tiempo_averia += f.averiados * en_ventana(f.averiados_desde, ahora);
+    f.averiados_desde = ahora;
+    f.averiados += cantidad;
+}
+
 // Devenga la espera de una cola que aún no reunía su carga.
 void Motor::cerrar_agrupacion(Cola& q) {
     if (!hay(q.agrupando_desde)) return;
@@ -308,10 +314,12 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     if (q.final && q.recurso >= 0)
         recursos[q.recurso].amarres[paso_de(q.familia, q.paso).amarre].en_vuelo += carga;
     Flota& f = flotas[q.flota];
+    Viaje& v = viajes[viaje];
     cambiar_ocupados(f, 1);
     if (ventana_inicio <= ahora && ahora < ventana_fin) ++q.viajes;
     if (!f.con_posicion) {
-        const double recarga = recargar(f, q.recogida + q.ida + q.deposito + q.retorno);
+        v.trabajo_vehiculo = q.recogida + q.ida + q.deposito + q.retorno;
+        const double recarga = recargar(f, v.trabajo_vehiculo);
         const double recogida = ahora + q.recogida;
         const double llegada = recogida + q.ida + q.deposito;
         const double fin_mision = llegada + q.retorno;
@@ -339,7 +347,6 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     f.tiempo_aproximacion_vacia += en_ventana(ahora, ahora + t_aprox);
     f.tiempo_cargado += en_ventana(ahora + t_aprox, llegada);
     f.tiempo_devolucion_vacio += en_ventana(llegada, fin_mision);
-    Viaje& v = viajes[viaje];
     v.vehiculo = vehiculo;
     v.nodo_final_fis = nodo_final;
     v.trabajo_vehiculo = t_aprox + q.recogida + q.ida + q.deposito + t_dev;
@@ -410,10 +417,12 @@ void Motor::retornar(int viaje) {
     Viaje& v = viajes[viaje];
     const int flota_id = colas[v.cola].flota;
     Flota& f = flotas[flota_id];
+    const bool averia = gastar_vehiculo(f, v.trabajo_vehiculo);
     if (!f.con_posicion) {
         por_clasificar = true;
         cambiar_ocupados(f, -1);
         soltar_viaje(viaje);
+        if (averia) reparar_vehiculo(flota_id);
         return;
     }
     const int vid = v.vehiculo;
@@ -428,6 +437,11 @@ void Motor::retornar(int viaje) {
         veh.averia_pendiente = 0.0;
         cambiar_ocupados(f, -1);
         iniciar_averia_vehiculo(flota_id, vid, dur);
+        return;
+    }
+    if (averia) {
+        cambiar_ocupados(f, -1);
+        reparar_vehiculo(flota_id, vid);
         return;
     }
     if (hay(f.umbral_recarga) && veh.trabajo_recarga >= f.umbral_recarga) {
@@ -493,17 +507,74 @@ void Motor::averiar_vehiculo(int flota_id, int vid, double duracion) {
 }
 
 void Motor::iniciar_averia_vehiculo(int flota_id, int vid, double duracion) {
-    Flota& f = flotas[flota_id];
-    Vehiculo& veh = f.vehiculos[vid];
-    veh.averiado = true;
-    f.tiempo_averia += en_ventana(ahora, ahora + duracion);
-    por_clasificar = true;
+    apartar_vehiculo(flota_id, vid);
     programar_hito(ahora + duracion, APERTURA, Accion::REPONER_VEHICULO, vid, flota_id, vid);
 }
 
-void Motor::reponer_vehiculo(int flota_id, int vid) {
-    flotas[flota_id].vehiculos[vid].averiado = false;
+// Sin posición los vehículos no se distinguen: solo cuenta cuántos faltan.
+void Motor::apartar_vehiculo(int flota_id, int vid) {
+    Flota& f = flotas[flota_id];
+    if (vid >= 0) f.vehiculos[vid].averiado = true;
+    cambiar_averiados(f, 1);
     por_clasificar = true;
+}
+
+void Motor::reponer_vehiculo(int flota_id, int vid) {
+    Flota& f = flotas[flota_id];
+    if (vid >= 0) f.vehiculos[vid].averiado = false;
+    cambiar_averiados(f, -1);
+    por_clasificar = true;
+}
+
+// Descuenta una misión del tiempo hasta la próxima avería de la flota e indica si lo agota. Con una
+// ley exponencial da igual contar las horas de cada vehículo o las de todos juntos.
+bool Motor::gastar_vehiculo(Flota& f, double trabajo) {
+    if (!hay(f.sorteo.ttf_restante)) return false;
+    f.sorteo.ttf_restante -= trabajo;
+    return f.sorteo.ttf_restante <= 0.0;
+}
+
+// El vehículo se avería al acabar la misión, con la carga ya entregada.
+void Motor::reparar_vehiculo(int flota_id, int vid) {
+    Flota& f = flotas[flota_id];
+    TipoAveria& tipo = f.ley.tipos[f.sorteo.tipo_siguiente];
+    const int obra = abrir_obra(&tipo, f.sorteo.reparacion_siguiente);
+    ++f.sorteo.fallos;
+    ++tipo.averias;
+    f.sorteo.ttf_restante = NADA;
+    sortear_fallo(f.ley, f.sorteo, f.sorteo.ttf_restante);
+    apartar_vehiculo(flota_id, vid);
+    Obra& o = obras[obra];
+    o.flota = flota_id;
+    o.vehiculo = vid;
+    sustituir_vehiculo(o);
+    if (o.trabajo > 0.0) {
+        if (con_cobertura) o.especialidad = sortear_especialidad(&tipo);
+        pedir_trabajo(obra);
+    } else {
+        seguir_obra(obra);  // Se rearma sin técnico.
+    }
+}
+
+// Entra un vehículo de reserva, si lo hay y llega antes de lo previsto para la reparación.
+void Motor::sustituir_vehiculo(Obra& o) {
+    Flota& f = flotas[o.flota];
+    if (o.aparte || !f.reservas || o.fin_previsto - ahora <= f.cambio_reserva) return;
+    --f.reservas;
+    o.aparte = true;
+    programar_hito(ahora + f.cambio_reserva, APERTURA, Accion::REPONER_VEHICULO, o.vehiculo,
+                   o.flota, o.vehiculo);
+}
+
+// El vehículo reparado vuelve a su puesto o, si lo cubría la reserva, pasa a serlo él.
+void Motor::terminar_obra_vehiculo(const Obra& o) {
+    if (!o.aparte) {
+        reponer_vehiculo(o.flota, o.vehiculo);
+        return;
+    }
+    ++flotas[o.flota].reservas;
+    for (Obra& otra : obras)
+        if (otra.flota == o.flota) sustituir_vehiculo(otra);
 }
 
 // Descarga máquinas bloqueadas y despacha cargas hasta que ninguna pueda salir.

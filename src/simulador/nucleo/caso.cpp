@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 8;
+constexpr int VERSION_FORMATO = 9;
 
 class Lector {
     std::span<const double> datos;
@@ -128,8 +128,7 @@ void Motor::leer_plantilla(Lector& c) {
             u.id = static_cast<int>(unidades.size());
             u.recurso = static_cast<int>(&r - recursos.data());
             u.indice = i;
-            u.flujo_fallos = c.indice(flujos.size(), -1);
-            u.flujo_reparaciones = c.indice(flujos.size(), -1);
+            leer_flujos_averia(c, u);
             unidades.push_back(std::move(u));
         }
         if (con_manutencion) r.inact_libres = r.libres;
@@ -192,24 +191,49 @@ void Motor::leer_rutas(Lector& c) {
         if (u.indice < static_cast<int>(recursos[u.recurso].amarres.size())) u.montado = u.indice;
 }
 
+void Motor::leer_flujos_averia(Lector& c, SorteoAverias& s) {
+    s.flujo_fallos = c.indice(flujos.size(), -1);
+    s.flujo_reparaciones = c.indice(flujos.size(), -1);
+    s.flujo_tipos = c.indice(flujos.size(), -1);
+}
+
+void Motor::leer_ley(Lector& c, Ley& ley) {
+    ley.media_ttf = c.real();
+    if (!ley.existe()) return;
+    ley.max_fallos = c.entero(1);
+    ley.operativo = c.logico();
+    ley.tipos.resize(c.cantidad());
+    if (ley.tipos.empty()) throw std::invalid_argument("Ley de fallo sin tipos de avería");
+    for (TipoAveria& t : ley.tipos) {
+        t.media = c.real();
+        t.centro = c.real();
+        t.sigma = c.real();
+        t.acumulada = c.real();
+        t.mecanica = c.real();
+        t.trabajo_inicial = c.real();
+        t.trabajo_final = c.real();
+        t.rearranque = c.real();
+        if (hay(t.sigma) &&
+            (!std::isfinite(t.sigma) || !(t.sigma > 0.0) || !std::isfinite(t.centro)))
+            throw std::invalid_argument("Parámetros de reparación lognormal inválidos");
+    }
+}
+
+void Motor::comprobar_flujos(const Ley& ley, const SorteoAverias& s) const {
+    if (!ley.existe()) return;
+    for (const TipoAveria& t : ley.tipos)
+        if (hay(t.sigma) && s.flujo_reparaciones < 0)
+            throw std::invalid_argument("Falta el generador de reparación lognormal");
+    if (ley.tipos.size() > 1 && s.flujo_tipos < 0)
+        throw std::invalid_argument("Falta el generador de tipos de avería");
+}
+
 void Motor::leer_averias(Lector& c) {
     orden_alfabetico = c.indices(recursos.size());
     for (Recurso& r : recursos) {
-        r.ley.media_ttf = c.real();
-        if (!r.ley.existe()) continue;
-        r.ley.media_reparacion = c.real();
-        r.ley.centro_reparacion = c.real();
-        r.ley.sigma_reparacion = c.real();
-        r.ley.max_fallos = c.entero(1);
-        r.ley.operativo = c.logico();
-        if (hay(r.ley.sigma_reparacion)) {
-            if (!std::isfinite(r.ley.sigma_reparacion) || !(r.ley.sigma_reparacion > 0.0) ||
-                !std::isfinite(r.ley.centro_reparacion))
-                throw std::invalid_argument("Parámetros de reparación lognormal inválidos");
-            for (int i = 0; i < r.unidades; ++i)
-                if (unidades[r.primera_unidad + i].flujo_reparaciones < 0)
-                    throw std::invalid_argument("Falta el generador de reparación lognormal");
-        }
+        leer_ley(c, r.ley);
+        for (int i = 0; i < r.unidades; ++i)
+            comprobar_flujos(r.ley, unidades[r.primera_unidad + i]);
     }
     for (Recurso& r : recursos) {
         r.cambio_respaldo = c.real();
@@ -269,6 +293,15 @@ void Motor::leer_manutencion(Lector& c) {
         const Flota& f = flotas[af.flota];
         if (!f.con_posicion || af.vehiculo >= f.medios || !(af.duracion > 0.0))
             throw std::invalid_argument("Avería de flota inválida");
+    }
+    for (Flota& f : flotas) {
+        leer_flujos_averia(c, f.sorteo);
+        leer_ley(c, f.ley);
+        comprobar_flujos(f.ley, f.sorteo);
+        if (f.ley.existe() && (!f.ley.operativo || f.medios < 1))
+            throw std::invalid_argument("Las averías de flota cuentan horas en misión");
+        f.reservas = c.entero();
+        f.cambio_reserva = c.real();
     }
     registros.resize(c.cantidad());
     for (RegistroCola& r : registros) {
