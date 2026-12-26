@@ -455,50 +455,71 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
 ### Averías por tipo
 
 Otros escenarios distinguen en cada máquina una avería *rutinaria*, que resuelve el técnico de
-turno, y otra *mayor*, que la para más de un turno (`8 h`) y exige cambiar un conjunto. Comprueban que
-la decisión sobre el plazo no depende de esa diferencia. La base de los demás ensayos sigue siendo
-`A996_base`, porque los de [averías largas](#averías-largas-en-op-20-y-tap-03) añaden las suyas y no
-deben contarse dos veces. Las leyes las calcula
-[`calcular_leyes_averia.py`](../scripts/simulacion/calcular_leyes_averia.py)
+turno, y otra *mayor*, que la para más de un turno (`8 h`) y exige cambiar un conjunto. Siguen la
+práctica habitual al proyectar una planta nueva sin historial propio: estimar a partir de referencias
+comparables y compromisos contractuales
+([Skoogh y Johansson, 2008](https://www.informs-sim.org/wsc08papers/212.pdf), §4.4;
+[Delphi, 2008](https://www.informs-sim.org/wsc08papers/055.pdf), §4.2 y p. 472), aplicar un perfil
+común variando la disponibilidad objetivo
+([Ford, 2001](https://www.informs-sim.org/wsc01papers/113.PDF), §4.2; con datos de planta en marcha
+se ajusta por máquina sin descartar paradas de más de `10 h`,
+[Ford, 2018](https://www.informs-sim.org/wsc18papers/includes/files/293.pdf), §2.3.1), cubrir la
+incertidumbre con un caso bueno, uno medio y uno malo
+([Dürr](https://www.durr-consulting.com/en/market-insights/case-studies/virtual-factory-planning)) y
+fijar las réplicas según la confianza exigida
+([VDA 4811](https://www.vda.de/dam/jcr:c667e5ea-115b-4aa9-b2c0-e35ceb69c4ef/1395759260_en_358330402.pdf),
+pp. 12 y 17). La base de los demás ensayos y de la decisión sobre el plazo sigue siendo `A996_base`,
+porque los de [averías largas](#averías-largas-en-op-20-y-tap-03) añaden las suyas y no deben
+contarse dos veces. Los escenarios anteriores `linea_real`, `real_*` y `A996_tipos` quedan retirados:
+mezclaban frecuencias de fábricas ajenas con definiciones de avería no comparables y no representan
+equipos nuevos.
+
+Las leyes las calcula [`calcular_leyes_averia.py`](../scripts/simulacion/calcular_leyes_averia.py)
 (`leyes-averia.json`) y las prueba
 [`ensayar_averias_por_tipo.py`](../scripts/simulacion/ensayar_averias_por_tipo.py)
 (`averias-por-tipo.json#/escenarios`) en los mismos `59` años de la
-[campaña de fiabilidad](#decisión-sobre-una-campaña-de-fiabilidad):
+[campaña de fiabilidad](#decisión-sobre-una-campaña-de-fiabilidad), formando tres escalones junto a
+`A980_ZF`:
 
-- *Base por tipos (`A996_tipos`):* `99,6 %` en todas las máquinas. Aquí se fija la frecuencia de cada
-  avería. Al comparar repuestos o contratos solo debe cambiar la duración; si se volviera a buscar el
-  `99,6 %`, reparar antes causaría más averías.
-- *Planta adoptada (`A996_medidas`):* la anterior con los repuestos y los plazos que se adoptan más
-  abajo. Se le aplica la [regla de decisión](#decisión-sobre-una-campaña-de-fiabilidad) de la campaña
-  (`averias-por-tipo.json#/planta_adoptada/decision`) y la cumple, también con tres técnicos por turno.
-- *Línea real (`linea_real`):* cada máquina se avería con la frecuencia publicada para la más parecida.
-  Fuera de los centros de culata y tapa las fuentes no separan las mayores, que mantienen la de la base.
+- *Planta adoptada (`A996_medidas`):* ley común al `99,6 %` con los conjuntos críticos en planta y
+  entrega contratada en `24 h` en el resto. Se le aplica la
+  [regla de decisión](#decisión-sobre-una-campaña-de-fiabilidad) de la campaña
+  (`averias-por-tipo.json#/planta_adoptada/decision`) y se repite con tres técnicos por turno
+  (`averias-por-tipo.json#/planta_adoptada/cov3`). Con `cov4`, todos los años cumplen el plazo y
+  `ALM-PT`, pero la cola extrema bajo vehículos al suelo contractual del `95 %` activa
+  `revision_cola_extrema` respecto a la reserva semanal; con `cov3`, esa misma cola incumple el
+  plazo.
+- *Caso medio (`A990_medidas`):* la misma planta adoptada al `99 %`, subiendo la frecuencia de
+  averías sin alargar su duración (que ya prueba `A980_ZF`). Coincide con el umbral de la
+  [revisión mensual](#refuerzo-de-mantenimiento-adoptado) y comprueba si al saltar el aviso todavía
+  queda margen para reaccionar: casi todos los años cumplen el plazo, pero ya aparecen colas que
+  comprometen la reserva semanal y el plazo antes de degradar hasta `A980_ZF` (el límite contractual
+  del `98 %` en [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.5.3).
 
-**Datos de cada máquina.**
+**Ley común de las máquinas.** Todas las máquinas de proceso (más `OP-140`, sin mayores) siguen la
+misma ley; `CUL-04` no se avería por ser doce puestos iguales sin dato de campo de su equipo de
+medida:
 
-| Máquinas | Rutinaria | Mayor |
-|---|---|---|
-| Centros de culata y de tapa | [Yang et al. (2013)](https://web.archive.org/web/2020id_/http://www.ein.org.pl/sites/default/files/2013-02-10.pdf), tablas 1, 8 y 9 | Yang |
-| Cigüeñal | [Wang et al. (2014)](https://koreascience.or.kr/article/JAKO201431057577259.pdf), tabla 3 | Supuesto: la parte de las averías y la duración de Yang |
-| Lavadoras de culata y tapa | Lavado intermedio de Wang, el peor de los dos que publica | Ídem |
-| Inducción | Horno de inducción de una línea de forja, de [Sellitto y Pinho (2023)](https://doi.org/10.3311/PPso.18627), tabla 2 | Ídem, con oficio eléctrico (generador) |
-| Horno de revenido | Supuesto: el lavado intermedio de Wang, la peor operación de esa línea | Ídem, con enfriado y recalentado |
-| `OP-140` | Medición final de Wang | Ninguna |
-
-- Yang siguió `12` centros de dos líneas de automoción entre 2005 y 2010. Su frecuencia sale de los
-  `144` fallos hidráulicos en `44.728 h` por centro, que son el `18 %` de todos. Con una lognormal por
-  conjunto se separa lo que pasa de `8 h`: una mayor dura esas `8 h` y un exceso sorteado con la media
-  y la desviación de esa cola. Las rutinarias de las demás máquinas usan el `σ` de la base.
-- Cuando Wang tiene varias operaciones comparables se toma la de peor disponibilidad. Para `OP-60/110`
-  son el taladro de aceite y el centrado y taladrado.
-- `CUL-04` no se avería: son doce puestos iguales y no hay datos de campo de su equipo de medida.
-
-**Horas de calendario y de uso.** Wang supone que las averías llegan con el tiempo transcurrido, y el
-motor cuenta horas ocupadas. Su tiempo entre averías se multiplica por la parte del año que cada
-máquina pasa ocupada en un año simulado de la base, así que las averías por turno son las publicadas.
-Las `44.728 h` de Yang equivalen a los cinco años naturales del seguimiento: sus averías por año se
-reparten en el año de esta planta y se convierten igual. Sellitto ya cuenta horas de funcionamiento. Yang
-no dice si su duración incluye la espera del repuesto, y se toma como duración total.
+- *Rutinaria:* la misma que `A996_base` (`45 min` y `σ = 0,95`).
+- *Mayor:* duración fija (no sorteada) compuesta por lo que se hace en planta: desmontar, esperar el
+  conjunto y montar. La espera es la entrega contratada (`24 h`, como exige
+  [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.6.2, en días
+  laborables durante `15` años) o el tiempo supuesto de traerlo del almacén (`30 min`) si está en
+  planta.
+- *Parte de mayores:* supuesto común a todas las máquinas a partir de los centros de mecanizado de
+  automoción seguidos cinco años por
+  [Yang et al. (2013)](https://web.archive.org/web/2020id_/http://www.ein.org.pl/sites/default/files/2013-02-10.pdf)
+  (tablas 1, 8 y 9; `12` centros, `144` fallos hidráulicos en `44.728 h`, que son el `18 %` del
+  total; fracción que pasa de `8 h` en `leyes-averia.json#/centros_publicados/parte_mayores`), por
+  falta de datos equivalentes del resto de equipos. La frecuencia publicada de Yang
+  (`leyes-averia.json#/centros_publicados/averias_al_ano`) queda como contraste que respalda el
+  orden de magnitud del `99,6 %` en los centros de culata y tapa, sin importar sus tasas al modelo.
+- *Frecuencia:* se fija con la entrega contratada de `24 h` en todas las máquinas para la
+  disponibilidad del escenario (`99,6 %` o `99 %`). Tener el conjunto en planta acorta la avería
+  mayor, pero no la hace más frecuente.
+- *Oficio:* sigue el reparto `70/30` de la planta.
+- *Solo cambia lo propio de cada máquina:* el horno (`OP-80`) se enfría y se recalienta, la avería
+  mayor de inducción (`OP-70`, el generador) la repara un eléctrico y `OP-140` no tiene mayores.
 
 **Trabajo del técnico.** En una rutinaria está todo el tiempo con la máquina. En una mayor trabaja `3 h`
 en localizar y desmontar, queda libre hasta que llega el conjunto y vuelve `5 h` para montar y ajustar.
@@ -506,11 +527,10 @@ El reparto es un supuesto; las `8 h` salen de los fabricantes y talleres que pub
 [una jornada](https://bmsspindleservice.com/spindle-removal-and-installation/) para quitar y montar un
 husillo y
 [de `6` a `8 h`](https://trakmtsupport.dozuki.com/Guide/2OP+M10+&+M11+Replace+Y+Axis+Ball+Screw/68)
-para uno de bolas. En el horno trabaja `0,5 h`, espera a que enfríe, monta en `5 h` y lo recalienta
-`1,5 h`, que es lo que tarda un
+para uno de bolas. En el horno trabaja `0,5 h`, se suma `1 h` de enfriado a la espera del conjunto
+(supuesto conservador), monta en `5 h` y lo recalienta `1,5 h`, que es lo que tarda un
 [horno de circulación de aire](https://nabertherm.com/en/products/industrie/thermprozesstechnik/prozesse-unter-luft/forced-convection-furnaces/forced-0)
-de `500 l`. El oficio sale del conjunto averiado en los centros de culata y tapa, y en las demás máquinas
-sigue el reparto de la planta.
+de `500 l`.
 
 **Reglas de planta adoptadas.** El motor, por sí solo, dejaba la pieza dentro de la máquina toda la
 reparación y paraba el cigüeñal entero si fallaba un centro de `OP-60/110`. En planta lo evita el mando de
@@ -528,68 +548,78 @@ averías pasa de un turno:
   `RES-OP-60` junto a las de [la cola](distribucion-planta.md#plazas-de-espera-con-lavado-dedicado), con
   la misma maniobra sin comprobar.
 
-**Medidas de mantenimiento.** El mismo script las ensaya sobre la línea real, por separado y juntas
-(`averias-por-tipo.json#/escenarios`, claves `real_*`). Cambian lo que dura una avería o quién está libre
-para atenderla, nunca su frecuencia.
+**Repuestos por criticidad y medidas de mantenimiento.** `IATF 16949` §8.5.1.5 exige recambios para
+los equipos clave y [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590)
+(§1.6.2.1) los selecciona por análisis de riesgo (consecuencia del fallo, frecuencia y facilidad de
+detección), sin extraerlos de una simulación. La tabla aplica ese criterio al parque instalado para
+fijar `CONJUNTOS_EN_PLANTA` en
+[`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py):
 
-- *Conjunto de cambio en planta, desde el arranque.* `IATF 16949` §8.5.1.5 pide tener recambios para los
-  equipos clave. Lo tienen (`CONJUNTOS_EN_PLANTA`):
-  - los centros de tapa, `OP-60/110` y `OP-120`, cuyas averías mayores son las que más acompañan a los
-    años con menos margen;
-  - `OP-70` y `OP-80`, por el [plazo entre temple y revenido](rutas-fabricacion.md);
-  - los centros de culata, que comparten [plataforma](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)
-    y juego con los de tapa;
-  - `TAP-03`, que [ya lo tenía](#averías-largas-en-op-20-y-tap-03).
+| Máquina | Uds | Si falla 1 ud | Frecuencia en estación | ¿Se ve venir? | Respaldo | Decisión |
+|---|---:|---|---|---|---|---|
+| `CUL-01` (`BRUTO`/`A`/`CIERRES`) | `8/19/18` | Sostiene el ritmo; misma [plataforma](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) que `TAP-01` | Muy alta (`45` centros) | Parcial | Juego común con `TAP-01` | En planta |
+| `CUL-03` (`lavadora_culata`) | `4` | Pierde ritmo en culata y respalda `TAP-03` | Media | Parcial | Ninguno | En planta |
+| `TAP-01` (`centro_tapa`) | `5` | Marca el ritmo de tapa (cuello) | Media-alta | Parcial | Ninguno (juego común `CUL-01`) | En planta |
+| `TAP-03` (`lavadora_tapa`) | `1` | Única; para el lavado de tapa | Baja | Parcial | `CUL-03` parcial + externo `24 h` | En planta |
+| `OP-20` (`torno_pistas_OP20`) | `1` | Única, cubierta al `100 %` por `OP-20-RES` | Baja | Parcial | `OP-20-RES` + `OP-100` | Entrega `24 h` |
+| `OP-30–50` (`turn_mill_OP30_40_50`) | `4` | Pierde ritmo en cigüeñal | Media | Parcial | Ninguno | En planta |
+| `OP-60/110` (`centro_taladrado_OP60_110`) | `3` | Compartida entre dos operaciones; mayor déficit con `N−1` | Media | Parcial | Ninguno | En planta |
+| `OP-70` (`celda_induccion_OP70`) | `2` | Pierde ritmo de temple; fallo súbito de generador | Baja-media | Baja | Ninguno | En planta |
+| `OP-80` (`horno_revenido_OP80`) | `3` | Pierde ritmo y arriesga piezas templadas sin revenir ([plazo](rutas-fabricacion.md)) | Media | Parcial | Ninguno | En planta |
+| `OP-90` (`rectificadora_cbn_OP90`) | `4` | Sostiene el ritmo con `N−1` | Media | Parcial | Ninguno | Entrega `24 h` |
+| `OP-100` (`torno_extremos_OP100`) | `2` | Déficit marginal y baja ocupación; misma plataforma que `OP-20` | Baja | Parcial | Plataforma `OP-20` (`24 h`) | Entrega `24 h` |
+| `OP-120` (`desbarbado_lavado_OP120`) | `3` | Pierde ritmo en cigüeñal | Media | Parcial | Ninguno | En planta |
+| `OP-130` (`equilibradora_OP130`) | `2` | Sostiene el ritmo con `N−1` | Baja | Parcial | Ninguno | Entrega `24 h` |
+| `OP-140` (`control_final_OP140`) | `2` | Sin averías mayores | — | — | — | Sin mayores |
 
-  En los centros son el husillo, la bomba de refrigerante, el grupo hidráulico, el cambiador de
-  herramientas y un husillo de bolas, los conjuntos que dan casi todas las mayores de Yang
-  (`leyes-averia.json#/centros_publicados/mayores_por_conjunto`). En los demás son supuestos: módulo de
-  potencia del generador en `OP-70`, ventilador y resistencias en `OP-80` y bomba de alta presión en
-  `OP-120`. La espera no pasa de la media hora que se supone para traerlo del almacén; en el horno se
-  suma a la hora que tarda en enfriar.
-- *Entrega contratada en `24 h` en las demás, desde el arranque.* Es el plazo que ya se pide para el
-  [husillo de los tornos](#averías-largas-en-op-20-y-tap-03). Se cuenta desde que se desmonta, y ninguna
-  espera lo supera.
-- *Preventivo de turno a días sin producción, solo si hace falta.* Es la medida que más recupera, sobre
-  todo porque en turno para máquinas. Con la base no se necesita y cuesta más contrata. Se aplica si la
-  [revisión mensual](#refuerzo-de-mantenimiento-adoptado) da una disponibilidad menor del `99 %`, que es
-  donde está la línea real. El ensayo lo aplica desde enero; pasarlo a mitad de año no se ha probado.
-- *El reparto de oficios de `cov4` no cambia.* Con las tres medidas, la línea real cumple el plazo y la
-  reserva de las [paradas semanales](#parada-de-fin-de-semana-y-festivos) sin tocarlo.
+- *Conjuntos guardados en planta, desde el arranque:* en los centros de culata y tapa son el
+  husillo, la bomba de refrigerante, el grupo hidráulico, el cambiador de herramientas y un husillo
+  de bolas, los conjuntos que concentran casi todas las mayores de Yang
+  (`leyes-averia.json#/centros_publicados/mayores_por_conjunto`). En `TAP-03` y `CUL-03` son el
+  juego de lavado [ya definido](#averías-largas-en-op-20-y-tap-03). En el resto son supuestos:
+  cartucho de husillo y actuador hidráulico en `OP-30–50`, módulo de potencia del generador en
+  `OP-70`, ventilador y resistencias en `OP-80` y bomba de alta presión en `OP-120`.
+- *Entrega contratada en `24 h` en las demás, desde el arranque:* es el plazo ya exigido para el
+  [husillo de los tornos](#averías-largas-en-op-20-y-tap-03) y en el pliego de ZF (§1.6.2).
+- *Preventivo de turno a días sin producción, solo si hace falta:* sigue en turno por defecto (caso
+  desfavorable) y es la primera palanca si la
+  [revisión mensual](#refuerzo-de-mantenimiento-adoptado) baja del `99 %`, según la práctica del
+  sector ([GM Toluca, 1995](https://informs-sim.org/wsc95papers/1995_0133.pdf), pp. 882 y 883;
+  [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo)) y el ensayo ya
+  disponible (`fase2-huecos.json#/casos`, `sin_preventivo_*`).
 
-**Vehículos.** Cada subflota se avería según sus horas en misión, con las averías anuales de
-[Yan, Jackson y Dunnett (2017)](https://d-nb.info/1130291227/34) (tabla 3), repartidas como allí en las
-horas del año natural. Salen de bases de datos de fiabilidad y de expertos, no de una flota medida. Las
-de software, batería, navegación, seguridad y accesorios duran lo que indica
+**Vehículos.** Cada subflota se avería según sus horas en misión con la disponibilidad contratada
+del **`95 %`** que exige
+[ZF para AGV](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=905) (§2, desviación de
+§§1.5.2.2 y 1.5.3.2, §§3.15 y 3.16, medida según `VDI 2710` Parte 5). Como en las máquinas, la
+frecuencia sale de esa disponibilidad; el reparto entre averías rutinarias y mayores y el oficio
+mantienen los pesos relativos de [Yan, Jackson y Dunnett (2017)](https://d-nb.info/1130291227/34)
+(tabla 3, procedentes de bases de fiabilidad y expertos, no de una flota medida). Las rutinarias
+(software, batería, navegación, seguridad y accesorios) duran lo que indica
 [otro estudio](https://arxiv.org/pdf/2612.16578) (tabla II). Las de tracción, dirección y freno son
-mayores. Ese estudio las repara en `40` o `60 min`; aquí se supone que falta el recambio: `1 h` de
-técnico, `24 h` de espera, que es el plazo que ofrece
+mayores; ese estudio las repara en `40` o `60 min`, pero aquí se supone que falta el recambio:
+`1 h` de técnico, `24 h` de espera —el plazo que ofrece
 [Jungheinrich](https://www.jungheinrich.co.uk/services/service-for-automated-components-107986) para los
-comunes en Europa, y `3 h` de montaje. Al fallar uno entra la
+comunes en Europa— y `3 h` de montaje. Al fallar uno entra la
 [reserva `N+1`](intralogistica-automatizada.md) de su subflota en `30 min`. El reparto de horas y ese
 cambio son supuestos. Cada avería dura la media de su tipo, porque no se publica su dispersión. Las
 máquinas paradas se atienden antes que los vehículos.
 
-**Limitaciones.** Un año de Yang se toma como un año de esta planta, aunque no publica los turnos de sus
-líneas; si trabajaban menos que aquí, sus máquinas se averiaban más por hora de uso. Con esta conversión
-los centros de culata y tapa quedan cerca de la base, y la línea real exige sobre todo al cigüeñal y a las
-lavadoras. Las dos fuentes de máquinas discrepan: Wang da al taladrado de cigüeñal varias veces más averías
-que Yang a los centros. Para culata y tapa vale Yang, que sigue ese mismo tipo de máquina. El reloj del
-motor salta los cierres, así que un repuesto que se espera en fin de semana retrasa más que en la planta.
-Wang describe una línea coreana en marcha, con jornada de `10 h`, y no dice qué paradas anota como
-avería. Tampoco separa las mayores: si su reparación media ya incluye alguna, la línea real la cuenta dos
-veces y sale algo peor. Alguna rutinaria sorteada puede pasar de `8 h`.
+**Limitaciones.** La fracción de averías mayores de Yang se extiende por supuesto a todas las
+máquinas, y el reloj del motor salta los cierres, así que un repuesto esperado en fin de semana
+retrasa más que en la planta; además, alguna rutinaria sorteada puede pasar de `8 h`. En los
+vehículos se aplica el mínimo contractual de aceptación (`95 %`, análogo al `98 %` en máquinas)
+sobre horas en misión (mientras `VDI 2710` Parte 5 mide tiempo planificado) y con espera de `24 h`
+en todas las mayores; cuando varias averías mayores coinciden en la misma subflota (`Al`), la única
+reserva `N+1` se satura, las cargas superan el tope de `1.800 s` del despacho (más viajes en vacío)
+y ese episodio explica la cola extrema de `averias-por-tipo.json#/planta_adoptada/decision`. Si dos
+vehículos de una subflota coinciden averiados y el técnico tarda, el segundo puede quedarse sin la
+reserva cuando vuelve a estar libre. Tampoco se ha repetido el balance dinámico de `ALM-ENT` para
+`averias-por-tipo.json`.
 
-En la línea real se juntan muchas paradas y las cargas esperan más que el tope de `1.800 s` del despacho.
-Los vehículos pasan entonces a la más antigua y hacen más viajes en vacío, lo que agrava el retraso. Una
-avería distinta puede cambiar mucho el margen de un año, así que las medidas se comparan por los `59` años
-y no uno a uno. En esa línea tampoco se ha hecho el balance de `ALM-ENT`. Si dos vehículos de una subflota
-coinciden averiados y el técnico tarda, el segundo puede quedarse sin la reserva cuando vuelve a estar
-libre, lo que perjudica al resultado.
-
-No se modelan el desgaste ni un
-almacén de repuestos con azar: dos averías seguidas del mismo conjunto encontrarían el almacén vacío. El
-primer juego de conjuntos no está valorado, porque no se han encontrado tarifas aplicables; los
+No se modelan el desgaste ni un almacén de repuestos con azar: dos averías seguidas del mismo
+conjunto encontrarían el almacén vacío. El primer juego de conjuntos no está valorado, porque no se
+han encontrado tarifas aplicables; los
 [recambios](costes-fabricacion.md#costes-complementarios-del-cierre) cubren solo la reposición anual.
 
 ### Cobertura continua y alcance de la comparación
@@ -813,10 +843,12 @@ una sola vez en `ESCENARIOS_DISPONIBILIDAD` de
 **Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4`, cobertura continua, reparto `4+2`
 y calendario sin abrir fines de semana ni el 31 de diciembre. Con la base cumplen el plazo, la
 reserva semanal y el límite de `ALM-PT` todos los años de `plazo-cobertura-continua.json` y de la
-[campaña](#decisión-sobre-una-campaña-de-fiabilidad), igual que con [averías por tipo](#averías-por-tipo)
-en la planta adoptada, y el balance dinámico de
+[campaña](#decisión-sobre-una-campaña-de-fiabilidad), y el balance dinámico de
 `traslado-vacios-alm-pt.json` acredita `ALM-ENT` (incluyendo la semilla de cola máxima de
-`cierre-limitaciones.json`). La adopción de `cov4` frente a `cov3`
+`cierre-limitaciones.json`). Con [averías por tipo](#averías-por-tipo) en la planta adoptada
+(`A996_medidas`) todos los años cumplen el plazo y `ALM-PT` con `cov4`, aunque la cola extrema con
+vehículos al suelo contractual del `95 %` señala `revision_cola_extrema` sobre la reserva semanal
+(`averias-por-tipo.json#/planta_adoptada/decision`). La adopción de `cov4` frente a `cov3`
 (`fiabilidad-plazo-cobertura-continua.json` frente a `fiabilidad-plazo-cov3.json`) se justifica
 por la reducción de la espera de mantenimiento y la contención de daños ante degradación, no por
 incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
@@ -1332,10 +1364,12 @@ La [campaña de 59 años](#decisión-sobre-una-campaña-de-fiabilidad) se ha rep
 sin el segundo polivalente (`fiabilidad-plazo-cov3.json`, con `--mantenimiento cov3`). Las bajas de
 producción son las mismas en las dos y las de los técnicos salen de cada cuadrante.
 
-- *Con la base, con averías largas y con [averías por tipo](#averías-por-tipo) en la planta adoptada* el
-  plazo se cumple igual con tres que con cuatro, aunque
+- *Con la base y con averías largas* el plazo se cumple igual con tres que con cuatro, aunque
   `cov4` reduce sustancialmente la espera acumulada de mantenimiento. Tampoco empeoran los
   [límites ante una avería larga](#averías-largas-en-op-20-y-tap-03) (`respuesta-averias.json#/cov3`).
+  Con [averías por tipo](#averías-por-tipo) en la planta adoptada (`A996_medidas`, con vehículos al
+  `95 %` contractual), `cov4` mantiene el cumplimiento del plazo en todos los años mientras `cov3`
+  incumple en la cola extrema (`averias-por-tipo.json#/planta_adoptada/cov3`).
 - *En planta peor (`A980_ZF`, `98 %`, `4 h`)* ninguna de las dos dotaciones garantiza el plazo:
   las reparaciones largas repetidas saturan los cuellos y la cola de mantenimiento
   (`#/bloque_d_caso_exigente`). Sin embargo, `cov4` reduce de forma sustancial el atraso respecto
