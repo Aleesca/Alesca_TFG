@@ -37,6 +37,10 @@ El catálogo por sí solo no permite afirmar que el interior sea una réplica.
 
 ## Piloto con el Haas ST-30L de OP-20
 
+El [conjunto de Fusion y el DWG de accesos](../data/maquinaria-3d/haas-st-30l/README.md)
+son la base para estudiar el amarre y la maniobra. Mantener los modelos de las
+demás familias en la misma [biblioteca](../data/maquinaria-3d/README.md).
+
 1. **Configurar el modelo del fabricante.** El [ZIP de Haas](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/3d/ST30L-LY-35L-LY_%202020-06.zip)
    incluye STEP y Parasolid de junio de 2020 con opciones superpuestas.
    Usar el STEP en Fusion y contrastar la configuración con el

@@ -1,5 +1,21 @@
 # Haas ST-30L · OP-20 y OP-100
 
+## Conjunto de OP-20 en Fusion
+
+Abrir [haas-st-30l-op20.f3d](fusion/haas-st-30l-op20.f3d) para editar el
+piloto. La [vista general](fusion/conjunto.png) muestra la máquina con las
+puertas abiertas y la [vista de detalle](fusion/presentacion.png) identifica
+en amarillo la preforma del cigüeñal. Para ver la máquina vacía, ocultar el
+componente `OP-20 - Preforma en presentacion sin amarre`.
+
+El archivo conserva los cuerpos del STEP de la variante seleccionada,
+incluidas superficies abiertas. Las dos puertas son componentes independientes
+en posición de apertura. Para cerrarlas, desplazar la izquierda +673 mm y la
+derecha −857 mm sobre X desde la posición guardada. No se han definido
+uniones cinemáticas ni se ha comprobado el barrido completo. Para implantar
+la máquina se emplean las cotas del plano de instalación, que difieren de
+la envolvente de los cuerpos importados.
+
 ## Modelo de partida
 
 El [paquete original](original/haas-st30l-ly-35l-ly-2020-06.zip) procede de
