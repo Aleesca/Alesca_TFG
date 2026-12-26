@@ -17,3 +17,4 @@ variantes de proceso comparten el original del fabricante. Las piezas y los
 | [JUNKER JUCRANK 3S](junker-jucrank-3s/README.md) | Rectificado de apoyos y muñequillas de cigüeñales (4) | [Conjunto en Fusion](junker-jucrank-3s/fusion/junker-jucrank-3s.f3d) · [STEP](junker-jucrank-3s/fusion/junker-jucrank-3s.step) |
 | [NOYEN Compact 800](noyen-compact-800/README.md) | Lavado de tapas de culata (1) | [Conjunto en Fusion](noyen-compact-800/fusion/noyen-compact-800.f3d) · [STEP](noyen-compact-800/fusion/noyen-compact-800.step) |
 | [CEMB ZBK200-TA](cemb-zbk200-ta/README.md) | Equilibrado de cigüeñales (2) | [Conjunto en Fusion](cemb-zbk200-ta/fusion/cemb-zbk200-ta.f3d) · [STEP](cemb-zbk200-ta/fusion/cemb-zbk200-ta.step) |
+| [LPW PowerJet 1400 T2](lpw-powerjet-1400/README.md) | Lavado de cigüeñales (3) | [Conjunto en Fusion](lpw-powerjet-1400/fusion/lpw-powerjet-1400.f3d) · [STEP](lpw-powerjet-1400/fusion/lpw-powerjet-1400.step) |
