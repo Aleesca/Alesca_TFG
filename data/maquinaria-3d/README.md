@@ -28,6 +28,7 @@ se exporta desde Fusion a STEP u otro formato en ese momento.
 | Fabricante y modelo | Uso y unidades | Archivos |
 | --- | --- | --- |
 | [Vetter PRAKTIKUS PS de 250 kg](vetter-ps-250/README.md) | Cambio de fresa en las fresadoras de cigüeñales (2) | [Conjunto en Fusion](vetter-ps-250/fusion/vetter-ps-250.f3d) |
+| [ZEISS CONTURA 7/10/6](zeiss-contura-7106/README.md) | Medición por coordenadas en el laboratorio; unidades sin fijar | [Conjunto en Fusion](zeiss-contura-7106/fusion/zeiss-contura-7106.f3d) |
 
 ## Implantación en planta
 
