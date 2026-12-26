@@ -229,7 +229,11 @@ def main():
     )
     reacciones = np.linalg.solve(matriz, -externo)
     assert np.linalg.matrix_rank(matriz) == 6
-    assert min(reacciones) > 0 and max(reacciones) / (math.pi * 36) < 80
+    assert min(reacciones) > 0
+    assert all(
+        r / (math.pi * a["radio_huella_mm"] ** 2) < 80
+        for a, r in zip(apoyos, reacciones, strict=True)
+    )
     sn, cs = math.sin(math.radians(8)), math.cos(math.radians(8))
     separacion_cabezal = min(
         math.dist(

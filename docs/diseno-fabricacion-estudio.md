@@ -177,7 +177,8 @@ las referencias de proceso no son automáticamente datums de aceptación.
 | Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; terminar las zonas ocupadas por aprietes tras reubicarlos y verificar referencia |
 | Tapa | A/B/C en disposición 3-2-1 sobre caras de entrada; tres aprietes de 2.500 N para los siete taladros. Para planear se sustituyen por uno de 7.500 N, desplazado después para terminar su huella | Mantener A/B/C en el traslado. Sin empuje hacia A existe separación del modelo. Los apoyos no ocupan junta ni taladros; los aprietes sí ocupan junta y no pueden atravesarse con la fresa |
 
-Cada huella Ø12 debe estar contenida en su cara y su zapata exterior de 20 mm
+Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
+contenida en su cara y su zapata exterior de 20 mm
 quedar libre. Usar la normal exterior de cara, no la normal matemática del
 plano sin comprobarla. El equilibrio rígido de seis reacciones supone precargas
 aplicadas; no mide anclaje, elasticidad ni repetibilidad. Presión media no
@@ -527,7 +528,7 @@ Las condiciones que debe cumplir el útil, como hipótesis del estudio sin model
 - Secuencia: localizar en `A/B/C`, cerrar aprietes laterales y `JA`, bloquear `CP1/CP2` y mandrinar; cerrar `JI1` y retirar `JA`; planear; cerrar `JI2` y retirar `JI1`; pasada final y descarga.
 - Enclavamiento: el husillo solo avanza con el brazo saliente retirado y presión confirmada en el entrante.
 
-El tope longitudinal `C` y su apriete `OC` quedan dentro de la cavidad de la tapa, cerrada por la cúpula. La comprobación solo incluye sus zapatas de 20 mm. Un soporte tendría que entrar por el lado de la fresa, así que el útil no está resuelto en ese eje.
+El tope longitudinal `C` y su apriete `OC` actúan enfrentados en el canto exterior del ala, en `x = −60 mm`. Las paredes interiores no sirven: la cúpula cierra la cavidad y el soporte tendría que entrar por el lado de la fresa. La posición queda cerca del centro del recorrido de planeado, para reducir el giro que descarga `B`, y separada de las orejetas y de las guías de los brazos. Las zapatas son `Ø8` porque el canto mide `10 mm` tras planear y una `Ø12` invadiría el corte. La fresa pasa por encima de ellas, así que nada de su soporte puede sobresalir de la zapata hacia el husillo en la zona barrida.
 
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 

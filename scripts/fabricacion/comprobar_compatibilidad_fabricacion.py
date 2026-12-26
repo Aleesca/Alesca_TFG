@@ -342,14 +342,14 @@ def comprobar_tapa():
         zapatas[nombre] = (
             a_maquina(a["punto_mm"]),
             a_maquina(a["normal_exterior"]),
-            6.0,
+            a["radio_huella_mm"],
             20.0,
         )
     c = next(a for a in amarre["apoyos"] if a["nombre"] == "C")
     zapatas["C"] = (
         a_maquina(c["punto_mm"]),
         a_maquina(c["normal_exterior"]),
-        6.0,
+        c["radio_huella_mm"],
         20.0,
     )
     solidos = {n: cilindro(p, v, r, largo) for n, (p, v, r, largo) in zapatas.items()}
