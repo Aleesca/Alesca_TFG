@@ -25,8 +25,11 @@ void Motor::comprobar_conservacion() {
     comprobar_personal();
     for (const Nodo& n : nodos)
         exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado &&
-                                   n.reservado <= n.capacidad + n.cuna_cambio),
+                                   (n.cuna >= 0 || n.reservado <= n.capacidad)),
                "Ocupación incoherente en un nodo");
+    for (size_t r = 0; r < recursos.size(); ++r)
+        exigir(en_cuna(static_cast<int>(r)) <= recursos[r].cuna_cambio,
+               "No caben más piezas en una cuna de cambio");
 }
 
 // Cada pieza en curso de la familia está en un solo sitio.

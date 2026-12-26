@@ -372,7 +372,7 @@ struct Grupo {
 
 struct Nodo {
     int capacidad = -1;  // Sin límite si es negativa.
-    int cuna_cambio = 0;
+    int cuna = -1;       // Recurso en cuya cuna de cambio esperan las piezas que no caben.
     bool medido = false;
     int reservado = 0, entregado = 0, pico_reservado = 0, pico_entregado = 0;
     int ocupacion_medida = 0, pico_medido = -1;
@@ -580,6 +580,7 @@ private:
     void cambiar_amarre(const Recurso& r, Unidad& u);
     int campana_pendiente(const Unidad& u) const;
     void montar_amarre(Unidad& u, int amarre);
+    int en_cuna(int recurso) const;
     bool puede_ceder(const Nodo& salida, const Unidad& u) const;
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);

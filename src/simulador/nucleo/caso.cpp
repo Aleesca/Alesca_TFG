@@ -354,9 +354,10 @@ void Motor::leer_cadenas(Lector& c) {
             if (q.indice != 0 || p.cola >= 0)
                 throw std::invalid_argument("Inicio de cadena inválido");
             p.cola = static_cast<int>(&q - colas.data());
-            if (q.paso > 0)
-                nodos[q.origen].cuna_cambio =
-                    recursos[paso_de(q.familia, q.paso - 1).recurso].cuna_cambio;
+            if (q.paso > 0) {
+                const int previo = paso_de(q.familia, q.paso - 1).recurso;
+                if (recursos[previo].cuna_cambio) nodos[q.origen].cuna = previo;
+            }
         } else if (q.familia != anterior->familia || q.paso != anterior->paso ||
                    q.indice != anterior->indice + 1 || q.origen != anterior->destino) {
             throw std::invalid_argument("Cadena discontinua");

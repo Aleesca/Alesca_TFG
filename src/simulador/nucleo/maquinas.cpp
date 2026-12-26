@@ -353,12 +353,21 @@ void Motor::cambiar_amarre(const Recurso& r, Unidad& u) {
     if (const int otro = campana_pendiente(u); otro >= 0) montar_amarre(u, otro);
 }
 
+// Piezas en la cuna de cambio de un recurso, que es la misma para las salidas de todos sus pasos.
+int Motor::en_cuna(int recurso) const {
+    int piezas = 0;
+    for (const Nodo& n : nodos)
+        if (n.cuna == recurso) piezas += std::max(0, n.reservado - n.capacidad);
+    return piezas;
+}
+
 // Si se avería la unidad fija de un paso, la línea se llena hasta él y la compartida se quedaría
 // bloqueada con una pieza del otro. Puede dejarla en la cuna de cambio y pasar a cubrirlo.
 bool Motor::puede_ceder(const Nodo& salida, const Unidad& u) const {
-    const int n = static_cast<int>(u.piezas.size());
-    return salida.cuna_cambio && salida.reservado + n <= salida.capacidad + salida.cuna_cambio &&
-           campana_pendiente(u) >= 0;
+    if (salida.cuna < 0 || campana_pendiente(u) < 0) return false;
+    const int huecos = std::max(0, salida.capacidad - salida.reservado);
+    return en_cuna(salida.cuna) + static_cast<int>(u.piezas.size()) - huecos <=
+           recursos[salida.cuna].cuna_cambio;
 }
 
 // Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.

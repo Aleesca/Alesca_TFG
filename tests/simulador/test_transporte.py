@@ -225,6 +225,38 @@ def test_el_centro_compartido_cubre_al_fijo_averiado_si_puede_apartar_su_pieza(c
     assert (max(fines(res)) < averia_s) == con_cuna
 
 
+def test_las_salidas_de_un_centro_compartido_se_reparten_una_sola_cuna():
+    # Con 'b' y 'd' averiadas se llenan las dos salidas de 'c'. La compartida deja una pieza en la
+    # cuna para cambiar de paso, pero ya no cabe otra al bloquearse en el nuevo: ``comprobar`` lo
+    # vigila en cada evento.
+    averias = [motor.FalloExplicito("b", 0, 60, 5000), motor.FalloExplicito("d", 0, 0, 5000)]
+    res = motor.simular(
+        {
+            "CUL": (
+                motor.Paso("c", 1, (motor.Suboperacion("bruto", 10, 0, 0, "bruto"),)),
+                paso("b", 1),
+                motor.Paso("c", 1, (motor.Suboperacion("fino", 10, 0, 0, "fino"),)),
+                paso("d", 1),
+            )
+        },
+        {"c": 3, "b": 1, "d": 1},
+        [motor.Llegadas("CUL", 60, 0)],
+        politica=motor.Politica(mantenedores=2, fallos=averias),
+        cadenas={
+            ("CUL", i): (motor.Tramo(f"{i}:salida", destino, "g", 1, 0, 0, 0, 0),)
+            for i, destino in enumerate("bcd", 1)
+        },
+        plazas=dict.fromkeys(("1:salida", "2:salida", "3:salida"), 1),
+        flota={"g": None},
+        cola_max={"b": 1, "c": 6, "d": 1},
+        campanas={"c": 4},
+        cuna_cambio={"c": 1},
+        ventana=(0, 1e4),
+        comprobar=True,
+    )
+    assert res.terminadas["CUL"] == 60
+
+
 def _al_almacen(carga):
     """Cadena tras la única máquina: 2 s de toma, 5 de ida, 3 de depósito y 7 de vuelta."""
     tramo = motor.Tramo("a:salida", "ALM-PT", "g", carga, 5, 7, 2, 3)
