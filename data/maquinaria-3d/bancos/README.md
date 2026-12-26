@@ -1,17 +1,17 @@
 # Bancos manuales
 
 Cuatro bancos con la misma base cubren los puestos manuales de recepción,
-rebabado y control. Cada archivo de Fusion se abre para editar y el STEP sirve
-para intercambio. No representan un producto comercial: el
+rebabado y control. Cada archivo se edita en Fusion.
+No representan un producto comercial: el
 [inventario](../../../docs/inventario-equipos-comerciales.md) solo pide bancos
 con dotación según ruta.
 
 | Banco | Puestos que cubre | Archivos |
 | --- | --- | --- |
-| Recepción de fundición de aluminio | 7 de recepción de culata y tapa (`REC-AL`) | [Fusion](../banco-recepcion/fusion/banco-recepcion.f3d) · [STEP](../banco-recepcion/fusion/banco-recepcion.step) · [conjunto](../banco-recepcion/fusion/conjunto.png) · [detalle](../banco-recepcion/fusion/interior.png) |
-| Rebabado de culata y tapa | 6 de culata (`CUL-02`) y 4 de tapa (`TAP-02`) | [Fusion](../banco-rebabado/fusion/banco-rebabado.f3d) · [STEP](../banco-rebabado/fusion/banco-rebabado.step) · [conjunto](../banco-rebabado/fusion/conjunto.png) · [detalle](../banco-rebabado/fusion/interior.png) |
-| Control final de culata y tapa | 12 de culata (`CUL-04`) y 3 de tapa (`TAP-04`) | [Fusion](../banco-control-final/fusion/banco-control-final.f3d) · [STEP](../banco-control-final/fusion/banco-control-final.step) · [conjunto](../banco-control-final/fusion/conjunto.png) · [detalle](../banco-control-final/fusion/interior.png) |
-| Control de cigüeñales | 3 de recepción de forja (`OP-10`) y 2 de control final (`OP-140`) | [Fusion](../banco-ciguenal/fusion/banco-ciguenal.f3d) · [STEP](../banco-ciguenal/fusion/banco-ciguenal.step) · [conjunto](../banco-ciguenal/fusion/conjunto.png) · [detalle](../banco-ciguenal/fusion/interior.png) |
+| Recepción de fundición de aluminio | 7 de recepción de culata y tapa (`REC-AL`) | [Fusion](../banco-recepcion/fusion/banco-recepcion.f3d) · [conjunto](../banco-recepcion/fusion/conjunto.png) · [detalle](../banco-recepcion/fusion/interior.png) |
+| Rebabado de culata y tapa | 6 de culata (`CUL-02`) y 4 de tapa (`TAP-02`) | [Fusion](../banco-rebabado/fusion/banco-rebabado.f3d) · [conjunto](../banco-rebabado/fusion/conjunto.png) · [detalle](../banco-rebabado/fusion/interior.png) |
+| Control final de culata y tapa | 12 de culata (`CUL-04`) y 3 de tapa (`TAP-04`) | [Fusion](../banco-control-final/fusion/banco-control-final.f3d) · [conjunto](../banco-control-final/fusion/conjunto.png) · [detalle](../banco-control-final/fusion/interior.png) |
+| Control de cigüeñales | 3 de recepción de forja (`OP-10`) y 2 de control final (`OP-140`) | [Fusion](../banco-ciguenal/fusion/banco-ciguenal.f3d) · [conjunto](../banco-ciguenal/fusion/conjunto.png) · [detalle](../banco-ciguenal/fusion/interior.png) |
 
 Cada banco muestra a la vez la dotación de sus dos usos. En planta, cada puesto
 lleva solo la suya, así que hay que ocultar el componente y la pieza que no

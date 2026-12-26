@@ -1,8 +1,8 @@
 # CEMB ZBK200-TA · Equilibrado de cigüeñales
 
 Abrir [cemb-zbk200-ta.f3d](fusion/cemb-zbk200-ta.f3d) para editar la
-equilibradora. El [STEP](fusion/cemb-zbk200-ta.step) sirve para intercambio. La
-[vista general](fusion/conjunto.png) muestra el conjunto con el capó abierto y la
+equilibradora.
+La [vista general](fusion/conjunto.png) muestra el conjunto con el capó abierto y la
 [vista interior](fusion/interior.png), los soportes, el arrastre y el cabezal de
 taladrado.
 

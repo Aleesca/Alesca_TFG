@@ -1,7 +1,7 @@
 # JUNKER JUCRANK 3S · Rectificado de apoyos y muñequillas del cigüeñal
 
 Abrir [junker-jucrank-3s.f3d](fusion/junker-jucrank-3s.f3d) para editar la
-rectificadora. El [STEP](fusion/junker-jucrank-3s.step) sirve para intercambio.
+rectificadora.
 La [vista general](fusion/conjunto.png) la muestra con la puerta abierta y la
 [vista interior](fusion/interior.png), sin cerramientos.
 

@@ -1,8 +1,8 @@
 # LPW PowerJet 1400 T2 · Lavado de cigüeñales
 
 Abrir [lpw-powerjet-1400.f3d](fusion/lpw-powerjet-1400.f3d) para editar la
-lavadora. El [STEP](fusion/lpw-powerjet-1400.step) sirve para intercambio. La
-[vista general](fusion/conjunto.png) muestra la cabina con la carga automática
+lavadora.
+La [vista general](fusion/conjunto.png) muestra la cabina con la carga automática
 delante y la [vista interior](fusion/interior.png), la parte trasera sin
 cerramientos.
 

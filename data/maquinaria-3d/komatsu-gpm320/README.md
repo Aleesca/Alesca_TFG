@@ -1,8 +1,8 @@
 # Komatsu NTC GPM320 · Fresado de apoyos y muñequillas del cigüeñal
 
 Abrir [komatsu-gpm320.f3d](fusion/komatsu-gpm320.f3d) para editar la
-fresadora. El [STEP](fusion/komatsu-gpm320.step) sirve para intercambio. Hay
-una [vista general](fusion/conjunto.png) con la puerta abierta y otra del
+fresadora.
+Hay una [vista general](fusion/conjunto.png) con la puerta abierta y otra del
 [interior](fusion/interior.png) sin cerramiento.
 
 No se ha encontrado CAD público del fabricante. El cuerpo se ha modelado en

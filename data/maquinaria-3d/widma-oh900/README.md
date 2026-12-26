@@ -1,8 +1,7 @@
 # WIDMA Flex OH-900 · taladrado de galerías de aceite del cigüeñal
 
-Abrir [widma-oh900.f3d](fusion/widma-oh900.f3d) para editar la taladradora. El
-[STEP](fusion/widma-oh900.step) sirve para intercambio. La
-[vista general](fusion/conjunto.png) la muestra con las puertas abiertas y la
+Abrir [widma-oh900.f3d](fusion/widma-oh900.f3d) para editar la taladradora.
+La [vista general](fusion/conjunto.png) la muestra con las puertas abiertas y la
 [vista interior](fusion/interior.png), sin cerramientos.
 
 Se usa como referencia geométrica del puesto (`OP-60/110`) porque publica las

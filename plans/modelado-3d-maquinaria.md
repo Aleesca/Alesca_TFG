@@ -29,7 +29,8 @@ Se hace por este orden, de uno en uno.
 
 ## Criterios
 
-- Conservar en Fusion el conjunto editable en milímetros y exportar STEP.
+- Conservar solo el conjunto de Fusion, en milímetros, y exportar a otros formatos
+  cuando se necesiten.
 - Distinguir la geometría documentada, el detalle visible sin cota y lo
   reconstruido. Solo la primera sirve para comprobar holguras.
 - Las reservas de espacio se muestran como tales, sin equipamiento ficticio.

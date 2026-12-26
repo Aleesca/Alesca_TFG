@@ -1,8 +1,8 @@
 # Nabertherm W 2200/60 A · revenido de cigüeñales
 
 Abrir [nabertherm-w2200.f3d](fusion/nabertherm-w2200.f3d) para editar el horno
-de carro. El [STEP](fusion/nabertherm-w2200.step) sirve para intercambio, la
-[vista general](fusion/conjunto.png) lo muestra abierto y con el carro fuera, y
+de carro.
+La [vista general](fusion/conjunto.png) lo muestra abierto y con el carro fuera, y
 la [vista interior](fusion/interior.png), sin la pared izquierda ni el techo.
 
 No se ha encontrado CAD público del fabricante. El cuerpo se ha modelado en
@@ -23,7 +23,7 @@ Los quince subconjuntos se pueden ocultar por separado. La puerta, el carro y
 los raíles exteriores quedan fuera de la envolvente y su nombre lo indica. No
 llevan uniones cinemáticas. El conjunto no presenta solapes entre sólidos, ni
 abierto ni con la puerta cerrada y el carro dentro. Cada grupo de tornillos,
-letras o piezas menudas es un solo cuerpo en Fusion y el STEP los separa.
+letras o piezas menudas es un solo cuerpo.
 
 Con esta reconstrucción, el carro extraído llega a 2,42 m por delante del cuerpo
 y la puerta abierta, a 1,40 m, además de sobresalir 0,42 m por la derecha. No

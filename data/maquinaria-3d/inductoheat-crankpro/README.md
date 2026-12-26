@@ -1,8 +1,8 @@
 # Inductoheat CrankPro · Temple por inducción de cigüeñales
 
 Abrir [inductoheat-crankpro.f3d](fusion/inductoheat-crankpro.f3d) para editar la
-célula de dos estaciones. El [STEP](fusion/inductoheat-crankpro.step) sirve para
-intercambio, la [vista general](fusion/conjunto.png) muestra el cuerpo cerrado y la
+célula de dos estaciones.
+La [vista general](fusion/conjunto.png) muestra el cuerpo cerrado y la
 [vista interior](fusion/interior.png), las dos estaciones sin puertas.
 
 No se ha encontrado CAD público del fabricante. El cuerpo se ha modelado en Fusion
@@ -44,9 +44,9 @@ pieza.
 Los periféricos van detrás, en componentes marcados «fuera de cuerpo», con un paso
 de unos 800 mm hasta la máquina. El conjunto ocupa 4.826 × 3.970 mm.
 
-Los sólidos no se solapan. En el F3D, las piezas repetidas, como la tornillería o
-las letras, forman un solo cuerpo; el STEP las separa y muestra más sólidos. El giro de las semibobinas superiores se ha comprobado
-cada 5° sin choques con la pieza ni con el útil dibujado. No llevan uniones
+Los sólidos no se solapan. Las piezas repetidas, como la tornillería o las
+letras, forman un solo cuerpo. El giro de las semibobinas superiores se ha
+comprobado cada 5° sin choques con la pieza ni con el útil dibujado. No llevan uniones
 cinemáticas. No usar las partes reconstruidas para acreditar holguras.
 
 Quedan pendientes la altura, los periféricos y las distancias de mantenimiento

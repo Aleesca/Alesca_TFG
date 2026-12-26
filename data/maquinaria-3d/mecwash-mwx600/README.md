@@ -1,7 +1,7 @@
 # MecWash MWX600 · Lavado de culatas
 
 Abrir [mecwash-mwx600.f3d](fusion/mecwash-mwx600.f3d) para editar la lavadora.
-El [STEP](fusion/mecwash-mwx600.step) sirve para intercambio. Hay una
+Hay una
 [vista general](fusion/conjunto.png) con la puerta cerrada y otra del
 [interior](fusion/interior.png) sin paneles, puerta ni los marcos frontal y
 derecho.

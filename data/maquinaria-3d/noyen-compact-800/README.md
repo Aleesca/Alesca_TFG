@@ -1,8 +1,8 @@
 # NOYEN Compact 800 · Lavado de tapas de culata
 
 Abrir [noyen-compact-800.f3d](fusion/noyen-compact-800.f3d) para editar la
-lavadora. El [STEP](fusion/noyen-compact-800.step) sirve para intercambio. La
-[vista general](fusion/conjunto.png) la muestra cerrada con el carro de carga
+lavadora.
+La [vista general](fusion/conjunto.png) la muestra cerrada con el carro de carga
 delante y la [vista interior](fusion/interior.png), sin cerramientos.
 
 No se ha encontrado CAD público del fabricante. El cuerpo se ha modelado en
