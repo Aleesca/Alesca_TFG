@@ -480,21 +480,29 @@ Las leyes las calcula [`calcular_leyes_averia.py`](../scripts/simulacion/calcula
 (`leyes-averia.json`) y las prueba
 [`ensayar_averias_por_tipo.py`](../scripts/simulacion/ensayar_averias_por_tipo.py)
 (`averias-por-tipo.json#/escenarios`) en los mismos `59` años de la
-[campaña de fiabilidad](#decisión-sobre-una-campaña-de-fiabilidad), formando tres escalones junto a
-`A980_ZF`:
+[campaña de fiabilidad](#decisión-sobre-una-campaña-de-fiabilidad), con la misma flota de
+vehículos, el arbitraje conjunto de la reserva de aluminio y las diez ventanas móviles trimestrales
+por año (`#/escenarios/*/ventanas_trimestrales`, criterio mensual de tres meses de
+[ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203), §1.5.3.2), formando tres
+escalones homogéneos:
 
 - *Planta adoptada (`A996_medidas`):* ley común al `99,6 %` con los conjuntos críticos en planta y
   entrega contratada en `24 h` en el resto. Se le aplica la
   [regla de decisión](#decisión-sobre-una-campaña-de-fiabilidad) de la campaña
   (`averias-por-tipo.json#/planta_adoptada/decision`) y se repite con tres técnicos por turno
-  (`averias-por-tipo.json#/planta_adoptada/cov3`).
+  (`averias-por-tipo.json#/planta_adoptada/cov3`). Su balance dinámico de `ALM-ENT` se comprueba en
+  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_medidas`.
 - *Caso medio (`A990_medidas`):* la misma planta adoptada calibrada para que su disponibilidad
   correctiva ponderada por parque sea efectivamente del `99,0 %` (en línea con `VDI 3423` y
   `VDA 4811`, evitando desajustar el modelo frente al KPI medido), subiendo la frecuencia común sin
-  alargar la duración de cada avería (que ya prueba `A980_ZF`). Representa el nivel anual al que
-  apunta el umbral de la [revisión mensual](#refuerzo-de-mantenimiento-adoptado) para comprobar si
-  queda margen para reaccionar antes de degradar hasta `A980_ZF` (el límite contractual del `98 %`
-  en [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.5.3).
+  alargar la duración de cada avería (que ya prueba `A980_ZF`). Evalúa el disparo del aviso mensual
+  del `99 %` en ventanas móviles trimestrales y el margen disponible para reaccionar, y su balance
+  dinámico de `ALM-ENT` figura en
+  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a990_medidas`.
+- *Planta peor con vehículos (`A980_ZF`):* el escenario límite al `98 %` con averías de `4 h`
+  ([ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.5.3) repetido con la
+  misma flota de vehículos y arbitraje de reserva (`averias-por-tipo.json#/escenarios/A980_ZF`)
+  para cerrar los tres escalones en condiciones homogéneas.
 
 **Ley común de las máquinas.** Todas las máquinas de proceso (más `OP-140`, sin mayores) siguen la
 misma ley; `CUL-04` no se avería por ser doce puestos iguales sin dato de campo de su equipo de
@@ -617,27 +625,25 @@ fiabilidad y expertos, no de una flota medida). Las rutinarias (software, bater�
 seguridad y accesorios) duran lo que indica [otro estudio](https://arxiv.org/pdf/2612.16578)
 (tabla II). Las mayores (tracción, dirección y freno) suponen `1 h` de desmontaje, `30 min` de
 almacén y `3 h` de montaje. Al fallar un vehículo entra la
-[reserva `N+1`](intralogistica-automatizada.md) de su subflota en `30 min`. El reparto de horas y ese
-cambio son supuestos. Cada avería dura la media de su tipo, porque no se publica su dispersión. Las
-máquinas paradas se atienden antes que los vehículos.
+[reserva `N+1`](intralogistica-automatizada.md) de su subflota en `30 min`. El motor arbitra
+conjuntamente la reserva de aluminio (`Al`) entre las averías de esa subflota y el respaldo
+`TAP-03 → CUL-03`: si uno ocupa ese vehículo, el otro no puede disponer de él hasta que queda
+libre. El reparto de horas y ese cambio son supuestos. Cada avería dura la media de su tipo, porque
+no se publica su dispersión. Las máquinas paradas se atienden antes que los vehículos.
 
 **Limitaciones.** La fracción de averías mayores de Yang se extiende por supuesto a todas las
 máquinas, y Yang no publica los turnos de sus líneas, lo que condiciona el contraste de frecuencia
 anual. El reloj del motor salta los cierres, así que un repuesto esperado en fin de semana retrasa
-más que en la planta; además, alguna rutinaria sorteada puede pasar de `8 h`. En `A990_medidas` se
-calibra la disponibilidad media anual y no las ventanas móviles trimestrales de la revisión mensual,
-y `A980_ZF` no incluye averías de vehículos, por lo que los tres escalones no son homogéneos en la
-flota. En vehículos, `VDI 2710` Parte 5 mide tiempo planificado mientras el motor cuenta horas en
-misión; si dos vehículos de una subflota coinciden averiados y el técnico tarda, el segundo puede
-quedarse sin la reserva cuando vuelve a estar libre, y el respaldo `TAP-03 → CUL-03` comparte la
-misma reserva de aluminio sin arbitraje conjunto en el motor. El balance dinámico de `ALM-ENT` no se
-ha repetido para `averias-por-tipo.json` (los picos simultáneos se consultan en
-`averias-por-tipo.json#/escenarios/*/verificacion_capacidad_interna`).
+más que en la planta; además, alguna rutinaria sorteada puede pasar de `8 h`. En vehículos,
+`VDI 2710` Parte 5 mide tiempo planificado mientras el motor cuenta horas en misión; si dos
+vehículos de una subflota coinciden averiados y el técnico tarda, el segundo puede quedarse sin la
+reserva cuando vuelve a estar libre.
 
-No se modelan el desgaste ni un almacén de repuestos con azar: dos averías seguidas del mismo
-conjunto encontrarían el almacén vacío. El primer juego de conjuntos (máquinas y AGV) no está
-valorado, porque no se han encontrado tarifas aplicables; los
-[recambios](costes-fabricacion.md#costes-complementarios-del-cierre) cubren solo la reposición anual.
+Quedan fuera del alcance digital el desgaste, la gestión de existencias del almacén de repuestos
+(dos averías seguidas del mismo conjunto encontrarían el almacén vacío) y la valoración del primer
+juego de conjuntos (máquinas y AGV), que depende de ofertas de proveedores sin tarifa publicada;
+los [recambios](costes-fabricacion.md#costes-complementarios-del-cierre) cubren solo la reposición
+anual.
 
 ### Cobertura continua y alcance de la comparación
 
@@ -862,7 +868,8 @@ y calendario sin abrir fines de semana ni el 31 de diciembre. La decisión de pl
 `plazo-cobertura-continua.json`, la [campaña](#decisión-sobre-una-campaña-de-fiabilidad) y el
 balance dinámico de `traslado-vacios-alm-pt.json` (incluida la semilla de cola máxima de
 `cierre-limitaciones.json`), y se contrasta con [averías por tipo](#averías-por-tipo) en la planta
-adoptada (`averias-por-tipo.json#/planta_adoptada/decision`). La adopción de `cov4` frente a `cov3`
+adoptada (`averias-por-tipo.json#/planta_adoptada/decision` y
+`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_medidas`). La adopción de `cov4` frente a `cov3`
 (`fiabilidad-plazo-cobertura-continua.json` frente a `fiabilidad-plazo-cov3.json`) se justifica
 por la reducción de la espera de mantenimiento y la contención de daños ante degradación, no por
 incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
