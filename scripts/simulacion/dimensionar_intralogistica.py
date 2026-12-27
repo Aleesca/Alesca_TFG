@@ -301,9 +301,7 @@ def _trazar_ruta_corta(
 
 
 def _simular_cul01_6_enlaces_des(
-    encaje_com: dict,
     reval_cul01: dict,
-    apertura_h: float,
     *,
     horizonte_h: float = 720.0,
     semillas: tuple[int, ...] = (20261209, 20261210, 20261211),
@@ -2089,9 +2087,7 @@ def calcular() -> dict:
         )
         for s in specs
     }
-    verificacion_cul01_6_enlaces = _simular_cul01_6_enlaces_des(
-        encaje_com, reval_cul01, apertura_h
-    )
+    verificacion_cul01_6_enlaces = _simular_cul01_6_enlaces_des(reval_cul01)
     verificacion_trafico_y_averias = _simular_trafico_y_averias_des(
         encaje_com, flujos_medidos, specs, apertura_h
     )

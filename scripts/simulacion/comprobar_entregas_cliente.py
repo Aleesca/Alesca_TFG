@@ -23,6 +23,7 @@ import dimensionar_ajuste_minimo as ajuste
 import modelo_rechazo_produccion as rechazo
 from comprobar_jornada_muelles import citas_dia
 from piloto_integrado import muestras_destructivas
+from programa_anual import PIEZAS_BASTIDOR
 from programacion_turnos import CALENDARIO_2025, construir_calendario_anual_2025
 
 DESTINO = "data/fabricacion/resultados/entregas-cliente.json"
@@ -35,7 +36,6 @@ ANOS_CON_SERIE = (
 RETRASO_AVERIA_H = 24
 ENTREGAS_CLIENTE = "data/emplazamiento/entregas-cliente-2025.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-comercial.json"
-PIEZAS_BASTIDOR = 12
 BUENAS = rechazo.calcular()["buenas_por_familia"]
 NOMBRES = {"CUL": "culata", "TAP": "tapa", "CIG": "cigüeñal"}
 

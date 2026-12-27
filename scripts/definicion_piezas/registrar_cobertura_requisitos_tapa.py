@@ -20,14 +20,12 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import almacen_datos as datos
-from _comun import ROOT
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA, ROOT
 from _comun import area_cara_mm2 as _area_mm2
 from _comun import cargar_solido_step as _cargar_solido
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 from util_tap01 import ANGULO_CUNA_DEG
 
-ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
-PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
 DEST_REQUISITOS = (
     ROOT / "data/definicion-piezas/resultados/requisitos-completos-tapa.json"
@@ -236,8 +234,8 @@ def cobertura_junta(entrega_maquina, segs_fase1, residual, radio):
 
 def main():
     """Clasifica las 143 caras F000–F142, mide ligamentos/cobertura y guarda requisitos completos de la tapa."""
-    entrega = _cargar_solido(ENTREGA_STEP)
-    _cargar_solido(PREFORMA_STEP)
+    entrega = _cargar_solido(ENTREGA_TAPA)
+    _cargar_solido(PREFORMA_TAPA)
 
     (
         junta_9,
@@ -356,8 +354,8 @@ def main():
 
     cobertura = {
         "alcance": "Partición exhaustiva 143/143 caras F000–F142 de Tapa Culata.step, ligamentos de taladros y cobertura 2D BRep de junta.",
-        "fuente_entrega": ENTREGA_STEP.relative_to(ROOT).as_posix(),
-        "fuente_entrega_sha256": datos.digest(ENTREGA_STEP),
+        "fuente_entrega": ENTREGA_TAPA.relative_to(ROOT).as_posix(),
+        "fuente_entrega_sha256": datos.digest(ENTREGA_TAPA),
         "total_caras": 143,
         "conteo_superficies": {"Plane": 115, "Cylinder": 28, "Otras": 0},
         "recuento_por_tratamiento": por_trat,

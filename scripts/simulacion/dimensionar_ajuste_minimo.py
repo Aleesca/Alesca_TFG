@@ -188,13 +188,6 @@ def _desglose_disponibilidad(rutas, cupos, maquinas, mantenimiento):
     }
 
 
-def _disponibilidad_anual(rutas, cupos, maquinas, mantenimiento):
-    """Disponibilidad técnica efectiva sobre exposición ocupada, excluyendo el preventivo fijado."""
-    return _desglose_disponibilidad(rutas, cupos, maquinas, mantenimiento)[
-        "disponibilidad_efectiva_pct"
-    ]
-
-
 def politica_nominal(parque):
     """Disponibilidad base en las máquinas y averías bastantes para una campaña anual."""
     politica = piloto._politica_disponibilidad(parque, piloto.CASO_BASE)

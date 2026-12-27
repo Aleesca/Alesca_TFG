@@ -226,7 +226,6 @@ def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, hor
 
 
 def _opciones_motor(
-    rutas,
     parque,
     *,
     desplazamientos,
@@ -341,7 +340,6 @@ def _correr(
     if limite_eventos is None:
         limite_eventos = max(MAX_EVENTOS, 120 * sum(piezas.values()))
     opciones_motor = _opciones_motor(
-        rutas,
         parque,
         ventana=(0, corte_s),
         cortes_s=cortes_s,

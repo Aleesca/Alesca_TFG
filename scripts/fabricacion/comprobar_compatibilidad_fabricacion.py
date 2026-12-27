@@ -39,7 +39,7 @@ from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS, TopoDS_Compound
 
 import almacen_datos as datos
-from _comun import ROOT, cargar_solido_step
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA, ROOT, cargar_solido_step
 from calcular_ciclo_tapa import MARGEN_ZAPATA_MM, calcular_arco_abierto
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 from registrar_cobertura_requisitos_tapa import (
@@ -49,8 +49,6 @@ from registrar_cobertura_requisitos_tapa import (
 )
 
 DEST = ROOT / "data/fabricacion/resultados/cierre-compatibilidad-fabricacion.json"
-PREFORMA_TAPA = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
-ENTREGA_TAPA = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 CULATA = ROOT / "data/cad/estudio/culata-radios-estudio.step"
 MONTAJE_CULATA = ROOT / "data/cad/estudio/cul-01-3-indexado.f3d"
 CIGUENAL = ROOT / "data/cad/Ciguenal.step"

@@ -4,7 +4,7 @@ import math
 
 import almacen_datos as datos
 from calcular_almacenamiento_preliminar import disponer
-from programa_anual import BUENAS_ANUALES
+from programa_anual import BUENAS_ANUALES, PIEZAS_BASTIDOR
 
 ROOT = datos.ROOT
 
@@ -18,10 +18,10 @@ def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposi
         preformas = math.ceil(BUENAS_ANUALES / dias_productivos * 2 / rendimiento)
         corrientes.extend(
             [
-                {"id": f"preformas_{familia}", "bastidores": math.ceil(preformas / 12)},
+                {"id": f"preformas_{familia}", "bastidores": math.ceil(preformas / PIEZAS_BASTIDOR)},
                 {
                     "id": f"vacios_terminado_{familia}",
-                    "bastidores": math.ceil(BUENAS_ANUALES / dias_entrega * 2 / 12),
+                    "bastidores": math.ceil(BUENAS_ANUALES / dias_entrega * 2 / PIEZAS_BASTIDOR),
                 },
             ]
         )

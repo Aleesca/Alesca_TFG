@@ -4,6 +4,7 @@ import json
 
 import almacen_datos as datos
 import distribucion_elegida
+from replantear_op_in import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
 import dimensionar_intralogistica as motor
@@ -12,7 +13,6 @@ RESULTADOS = ROOT / "data/distribucion-planta/resultados"
 INTRALOGISTICA = (
     ROOT / "data/fabricacion/resultados/intralogistica-automatizada.json"
 )
-BANDA_PEATONAL_M = 1.2
 CUNAS_VACIAS_M2 = 9.6
 CARGADOR_MIR_FRENTE_M = 4.0
 CARGADOR_MIR_PROFUNDIDAD_M = 4.6

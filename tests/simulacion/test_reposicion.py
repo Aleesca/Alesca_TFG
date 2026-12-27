@@ -5,7 +5,6 @@ import comprobar_reposicion as reposicion
 from simulador import planta
 
 DIAS = 20
-TAKT = 100.0
 PAUSA = (1e9, 1e9 + 10.0)
 
 

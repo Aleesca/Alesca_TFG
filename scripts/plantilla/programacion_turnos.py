@@ -1160,12 +1160,6 @@ def _preparar_generador(cuad, calendario, ensayo, **reglas):
     return generar
 
 
-def generar_bajas_por_turno(cuad, calendario, ausencia_tasa, *, semilla=202604, **escenario):
-    """Devuelve un turno por fecha y franja, con bajas netas por grupo y rol."""
-    generar = _preparar_generador(cuad, calendario, ensayo_ausencias())
-    return generar(ausencia_tasa, random.Random(semilla), **escenario)
-
-
 def simular_absentismo_y_polivalencia(
     puestos: dict[str, int],
     personas_base: dict[str, int],

@@ -44,6 +44,7 @@ from calcular_encaje_espacial_iu import (
 )
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
+from programa_anual import PIEZAS_BASTIDOR
 from simulacion_determinista import simulacion_determinista as det
 from simular_cobertura_turno import VELOCIDAD_PEATON_M_S
 from simular_reparto_local_culata import (
@@ -124,7 +125,6 @@ PUERTA_SUP08_M = (150.5, 26.0)
 ORIGENES_CRITICOS = ("OP-10", "OP-140", "REC-AL-1", "TAP-")
 
 # Retención de tapas: bastidor de estudio y picos del piloto
-PIEZAS_BASTIDOR = 12
 BASTIDOR_FRENTE_M = 1.0
 BASTIDOR_FONDO_M = 1.2
 HOLGURA_BASTIDORES_M = 0.10
@@ -1050,7 +1050,7 @@ def _recalcular_traspasos_cul01(layout: dict, dist_fn) -> dict:
     return out
 
 
-def _medir_pasos_familia(layout: dict, dist_fn, geom_local: dict) -> dict[str, list[float]]:
+def _medir_pasos_familia(dist_fn, geom_local: dict) -> dict[str, list[float]]:
     """Mide cada transición productiva de TRAMOS integrando el traspaso interno de CUL-01."""
     res_loc = geom_local["resumen_distancias_locales_m"]
     trasp = geom_local["distancias_traspaso"]
@@ -1193,7 +1193,7 @@ def _auditar_hojas_perimetrales(layout: dict, hojas: list[dict]) -> dict:
     }
 
 
-def _resumir_revalidacion_local(layout_id: str, geom: dict, sim_res: dict | None, ref_loc_i: dict) -> dict:
+def _resumir_revalidacion_local(geom: dict, sim_res: dict | None, ref_loc_i: dict) -> dict:
     """Resume invariancia en I-45 comercial o resultados DES cerrados en U-45 comercial."""
     if sim_res is None:
         ref_dist = ref_loc_i["resumen_distancias_locales_m"]
@@ -1382,7 +1382,7 @@ def calcular() -> dict:
             },
             "cruces_catalogados": cruces[key],
             "distancias_por_paso_m": _medir_pasos_familia(
-                layout, nets[key]["distancia_fn"], geoms[key]
+                nets[key]["distancia_fn"], geoms[key]
             ),
             "geometria_local_cul01": {
                 k_g: (layout["id"] if k_g == "layout_id" else v_g)
@@ -1390,7 +1390,7 @@ def calcular() -> dict:
                 if k_g not in {"dist_borde", "dist_eje"}
             },
             "revalidacion_local_cul01": _resumir_revalidacion_local(
-                key, geoms[key], sim_local, ref_local_i45
+                geoms[key], sim_local, ref_local_i45
             ),
             "contraste_parcela": evaluar_contraste_parcela(layout, techos),
         }

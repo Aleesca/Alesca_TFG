@@ -6,6 +6,8 @@ from pathlib import Path
 import almacen_datos as datos
 
 ROOT = datos.ROOT
+ENTREGA_TAPA = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
+PREFORMA_TAPA = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 
 
 def sha256_path(path):

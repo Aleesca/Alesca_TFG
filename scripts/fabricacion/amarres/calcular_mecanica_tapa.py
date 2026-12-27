@@ -22,13 +22,12 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import almacen_datos as datos
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA
 from calcular_amarres_estudio import wrench
 from util_tap01 import ANGULO_CUNA_DEG
 from util_tap01 import brazos as brazos_util
 
 ROOT = datos.ROOT
-PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
-ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 AMARRE_PATH = ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json"
 ESTUDIO_PATH = ROOT / "data/fabricacion/estudio-fabricacion.json"
 TOOLGUIDE_PATH = (
@@ -409,8 +408,8 @@ def _evaluar_brazo_lateral_ji1(
 
 def main():
     """Ejecuta todos los cálculos mecánicos de estudio de la tapa de culata y los guarda en SQLite."""
-    preforma_m = _cargar_solido_maquina(PREFORMA_STEP)
-    _cargar_solido_maquina(ENTREGA_STEP)
+    preforma_m = _cargar_solido_maquina(PREFORMA_TAPA)
+    _cargar_solido_maquina(ENTREGA_TAPA)
     estudio = datos.load(ESTUDIO_PATH)
     amarre = datos.load(AMARRE_PATH)
     toolguide = datos.load(TOOLGUIDE_PATH)

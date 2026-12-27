@@ -19,6 +19,7 @@ from itertools import pairwise
 
 import almacen_datos as datos
 import distribucion_elegida
+from replantear_op_in import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
 import contrastar_manutencion_comercial_iu as man
@@ -32,7 +33,6 @@ INTRA = "data/fabricacion/resultados/intralogistica-automatizada.json"
 CONDUCTORES = "data/fabricacion/resultados/conductores-residuales.json"
 HORIZONTE_H = 72.0
 SEMILLAS = (20261209, 20261210, 20261211)
-BANDA_PEATONAL_M = 1.2
 ANCHO_DOS_VEHICULOS_M = 3.8
 PASO_NODO_S = 3.0
 # Cada cuántos sucesos se olvidan las reservas vencidas; solo afecta al tiempo de cálculo.

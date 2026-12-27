@@ -72,7 +72,6 @@ VERSION_METRICAS = 2  # v2: preventivo aplazado separado, huella_planta y ALM-EN
 
 ALPHA_CONFIANZA = 0.05
 FIABILIDAD_OBJETIVO = 0.95
-UMBRAL_CIERRE_MARGEN_H = 5.0
 UMBRAL_MARGEN_NETO_SEMANAL_H = 8.0
 
 A_T_NOMINAL = float(piloto.CASO_BASE["disponibilidad_objetivo"])

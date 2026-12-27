@@ -32,7 +32,7 @@ ANCHO_BASTIDOR_M, FONDO_BASTIDOR_M = 1.0, 1.2
 # Separación lateral y de testero de un AGV con almacenamiento en bloque, y la del MiR1200 de referencia.
 SEPARACION_M = (0.20, 0.10)
 SEPARACION_MIR1200_M = (0.30, 0.25)
-PEATONAL_M = 1.2
+BANDA_PEATONAL_M = 1.2
 PASILLO_TRABAJO_M = 3.6
 FRENTE_PUERTAS_M = 4.0
 FONDO_LLENOS = 4
@@ -77,7 +77,7 @@ def replanteo(separacion=SEPARACION_M):
     e = _elementos()[OP_IN]
     x0, y0 = e["x_m"], e["y_m"]
     x1, y1 = x0 + e["ancho_m"], y0 + e["alto_m"]
-    y_util = y1 - PEATONAL_M
+    y_util = y1 - BANDA_PEATONAL_M
     calles_llenos = PUERTAS * -(-LLENOS_POR_PUERTA // FONDO_LLENOS)
     x_llenos = x0 + FRENTE_PUERTAS_M
     x_pasillo = x_llenos + calles_llenos * paso_calle

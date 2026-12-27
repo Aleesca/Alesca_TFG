@@ -11,11 +11,10 @@ from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_Reader
 
 import almacen_datos as datos
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA
 from util_tap01 import ANGULO_CUNA_DEG
 
 ROOT = datos.ROOT
-PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
-ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 
 DENSIDAD_KG_DM3 = 2.75
@@ -76,8 +75,8 @@ def _presupuesto_zona(
 
 def main():
     """Calcula propiedades físicas exactas, marco ISO 8062-3:2023 y presupuesto de reservas de la tapa."""
-    preforma = _propiedades_step(PREFORMA_STEP)
-    entrega = _propiedades_step(ENTREGA_STEP)
+    preforma = _propiedades_step(PREFORMA_TAPA)
+    entrega = _propiedades_step(ENTREGA_TAPA)
     viruta_cm3 = round(preforma["volumen_cm3"] - entrega["volumen_cm3"], 4)
     viruta_kg = round(preforma["masa_kg"] - entrega["masa_kg"], 4)
 

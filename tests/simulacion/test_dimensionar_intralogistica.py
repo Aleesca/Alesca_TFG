@@ -34,10 +34,8 @@ def test_mapear_cruces_asigna_cruce_08_a_w03b():
 
 
 def test_cul01_6_enlaces_limita_soportes_y_con_crn_bloquea_solo_dedicado():
-    encaje_com, reval_cul01, _, apertura_h = _datos_base_intralogistica()
-    res = _simular_cul01_6_enlaces_des(
-        encaje_com, reval_cul01, apertura_h, horizonte_h=72.0, semillas=(42,)
-    )
+    _, reval_cul01, _, _ = _datos_base_intralogistica()
+    res = _simular_cul01_6_enlaces_des(reval_cul01, horizonte_h=72.0, semillas=(42,))
     esc = res["escenarios"]
     ded = esc["dedicado_6_enlaces_sin_baja"]
     pool = esc["pool_6_activos_nominal"]

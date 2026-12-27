@@ -25,7 +25,6 @@ COSTES = "results/costes/costes-preformas-v300000.json"
 CLAVE_COSTE = {"culata": "culata", "tapa": "tapa_culata", "cigüeñal": "ciguenal"}
 ENTREGAS = "data/fabricacion/resultados/entregas-cliente.json"
 # Reserva de terminado adoptada para el cliente, en bastidores por familia.
-RESERVA_CLIENTE = 325
 
 CORTE_H = 48
 # Mismas jornadas de inicio que los dos cortes de la prueba conjunta.
@@ -547,7 +546,7 @@ def espacio_alm_pt(alm):
     llenos = {
         "parada_conjunta_adoptada": simulado["pico_alm_pt_con_reserva_comun_bastidores"]
         - simulado["reserva_comun_bastidores"]
-        + RESERVA_CLIENTE,
+        + repo.ajuste.RESERVA_CLIENTE,
         "expedicion_en_agosto_sensibilidad": pt["huecos_minimos_requeridos"] // familias,
     }
     return {

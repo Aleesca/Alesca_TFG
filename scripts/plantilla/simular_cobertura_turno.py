@@ -645,20 +645,20 @@ def _simular_misma_cola_especialidades(
             seq += 1
             heapq.heappush(ev, (t_now + pausas_pendientes[servidor].pop(0), 4, seq, (servidor,)))
 
-    def libre(servidor: tuple[str, int], t_now: float) -> bool:
+    def libre(servidor: tuple[str, int]) -> bool:
         return not ocupado[servidor] and not pausando[servidor]
 
     def despachar(t_now: float) -> None:
         for sv in servs_mec:
-            if libre(sv, t_now) and cola_mec:
+            if libre(sv) and cola_mec:
                 t_l, d = cola_mec.pop(0)
                 asignar(sv, t_now, "mec", t_l, d)
         for sv in servs_elec:
-            if libre(sv, t_now) and cola_elec:
+            if libre(sv) and cola_elec:
                 t_l, d = cola_elec.pop(0)
                 asignar(sv, t_now, "elec", t_l, d)
         for sv in servs_poli:
-            if libre(sv, t_now):
+            if libre(sv):
                 if politica == "preventivo_protegido" and cola_prev:
                     t_l, d = cola_prev.pop(0)
                     asignar(sv, t_now, "prev", t_l, d)
@@ -676,7 +676,7 @@ def _simular_misma_cola_especialidades(
                         asignar(sv, t_now, "prev", t_l, d)
         if politica == "preventivo_compartido":
             for sv in servs_mec + servs_elec:
-                if libre(sv, t_now) and cola_prev:
+                if libre(sv) and cola_prev:
                     t_l, d = cola_prev.pop(0)
                     asignar(sv, t_now, "prev", t_l, d)
 

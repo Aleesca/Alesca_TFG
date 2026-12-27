@@ -140,7 +140,7 @@ def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
 
     def a_pie(desplazamientos):
         opciones = piloto._opciones_motor(
-            {}, parque, desplazamientos=desplazamientos, ventana=(0, 100)
+            parque, desplazamientos=desplazamientos, ventana=(0, 100)
         )
         return opciones["tiempos_a_pie_s"]
 

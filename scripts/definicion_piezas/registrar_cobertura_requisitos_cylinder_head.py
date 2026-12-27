@@ -98,7 +98,7 @@ def _medir_stock_normal(preforma, punto, normal):
     return round(15.0 - dist, 3)
 
 
-def _medir_herramientas_y_accesos(entrega, preforma, longitudes_data):
+def _medir_herramientas_y_accesos(entrega, longitudes_data):
     """Comprueba holguras geométricas OCCT de útiles, cuellos y fresas/perfiladores en CUL-01."""
     # Puntos de zapatas en CUL-CIERRES (apoyos/contrapuntos sobre cierres)
     zapatas_cierres = [
@@ -521,7 +521,7 @@ def main():
             }
         )
 
-    holguras_herramientas = _medir_herramientas_y_accesos(entrega, preforma, longitudes)
+    holguras_herramientas = _medir_herramientas_y_accesos(entrega, longitudes)
 
     cobertura = {
         "alcance": "Partición exhaustiva 817/817 caras F000–F816 de CUL-E-02 (culata-radios-estudio.step), ligamentos, stock PF-CUL-J, aristas de desbarbado y holguras OCCT de herramientas.",

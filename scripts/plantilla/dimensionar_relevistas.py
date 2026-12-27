@@ -17,7 +17,7 @@ import simular_cobertura_turno as sim
 import validar_sup08 as sup
 
 DESTINO = "data/fabricacion/resultados/relevistas-pausa.json"
-PAUSAS = (10, 20, 10)
+PAUSAS = sim.PAUSAS_TURNO_MIN
 ALTERNATIVA = (20, 20)
 PAUSA_TOTAL = sum(PAUSAS)
 TURNO = 480
