@@ -10,7 +10,7 @@ import dimensionar_relevistas as relevos
 
 def calcular():
     laboral = datos.load(cuad.COSTES_LABORAL)
-    escenarios, _ = cuad._calcular_escenarios(laboral, datos.load(cuad.VALIDACION_SUP08))
+    escenarios, _ = cuad.calcular_escenarios()
     caso = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]
     apertura = laboral["parametros_internos_nivel_1"]["apertura_h_anuales"]
     jornada = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]

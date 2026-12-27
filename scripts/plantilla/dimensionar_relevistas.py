@@ -311,9 +311,7 @@ def punta_pausas(grupos, pausas=PAUSAS):
 
 
 def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
-    laboral = datos.load(cuad.COSTES_LABORAL)
-    sup08 = datos.load(cuad.VALIDACION_SUP08)
-    escenarios, _ = cuad._calcular_escenarios(laboral, sup08)
+    escenarios, _ = cuad.calcular_escenarios()
     base = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]
     definiciones = grupos_base(base["roles"]) if definiciones is None else definiciones
     if compartir:
@@ -333,10 +331,13 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
             "culata",
         )
     cal = prog.construir_calendario_anual_2025()
-    apertura = laboral["parametros_internos_nivel_1"]["apertura_h_anuales"]
-    jornada = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
+    apertura = datos.load(cuad.COSTES_LABORAL, pointer=cuad.APERTURA)
+    jornada = datos.load(
+        cuad.COSTES_LABORAL,
+        pointer=f"/sensibilidades/{cuad.ESCENARIOS_AUSENCIA[0]}/parametros/jornada_h",
+    )
     ausencia = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]["ausencia"]
-    unitarios = laboral["coste_unitario_por_grupo_2026"]
+    unitarios = datos.load(cuad.COSTES_LABORAL, pointer="/coste_unitario_por_grupo_2026")
     # Encuadre central empleado en el cálculo laboral existente.
     categoria = {rol: grupos[1] for rol, grupos in costes.ENCUADRE.items()}
     grupos, primero = {}, 0

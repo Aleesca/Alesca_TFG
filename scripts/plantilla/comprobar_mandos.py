@@ -126,8 +126,7 @@ def calcular():
     calendario = prog.construir_calendario_anual_2025()
     unitario = laboral["coste_unitario_por_grupo_2026"]["3"]["coste_empresa_anual"]
     resultados = {}
-    sup08 = datos.load(cuad.VALIDACION_SUP08)
-    escenarios, _ = cuad._calcular_escenarios(laboral, sup08)
+    escenarios, _ = cuad.calcular_escenarios()
     roles = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]["roles"]
     for puestos in (6, 10):
         nomina = cuad.nomina_rol(

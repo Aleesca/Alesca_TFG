@@ -169,9 +169,7 @@ def _riesgo_directo(tarea):
     """Turnos que no sostienen la admisión con ``k`` titulares más en cada rol directo."""
     k, escenario = tarea
     cal = prog.construir_calendario_anual_2025()
-    escenarios, _ = cuad._calcular_escenarios(
-        datos.load(cuad.COSTES_LABORAL), datos.load(cuad.VALIDACION_SUP08)
-    )
+    escenarios, _ = cuad.calcular_escenarios()
     base = copy.deepcopy(escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])])
     for rol in ROLES_DIRECTOS:
         base["roles"][rol]["personas_nomina"] += k

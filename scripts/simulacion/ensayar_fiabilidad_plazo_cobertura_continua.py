@@ -141,9 +141,9 @@ def resumen_distribucion(
 @functools.cache
 def cota_semanal_h() -> float:
     """Pérdida anual máxima de una familia en las paradas de fin de semana y festivos, a la décima."""
-    registro = datos.load(DESTINO_PARADA_SEMANAL)
-    perdida_min = max(f["perdida_total_min"] for f in registro["familias"].values())
-    return round(registro["paradas"]["numero_sin_agosto"] * perdida_min / 60, 1)
+    familias = datos.load(DESTINO_PARADA_SEMANAL, pointer="/familias")
+    paradas = datos.load(DESTINO_PARADA_SEMANAL, pointer="/paradas/numero_sin_agosto")
+    return round(paradas * max(f["perdida_total_min"] for f in familias.values()) / 60, 1)
 
 
 def evaluar_regla_decision(

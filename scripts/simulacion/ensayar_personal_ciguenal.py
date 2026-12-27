@@ -181,9 +181,7 @@ def cuadrante_titulares():
 
     Dentro de ``reparto`` cuenta los puestos de ese reparto.
     """
-    escenarios, _ = cuadrante._calcular_escenarios(
-        datos.load(cuadrante.COSTES_LABORAL), datos.load(cuadrante.VALIDACION_SUP08)
-    )
+    escenarios, _ = cuadrante.calcular_escenarios()
     caso = escenarios[plazo.ESCENARIO]
     rol = caso["roles"]["ciguenal"]
     caso["roles"]["ciguenal"] = cuadrante.nomina_rol(
