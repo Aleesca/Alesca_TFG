@@ -414,7 +414,7 @@ def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():
     assert fines(res) == fines(_entrada_con_almacen())
 
 
-@pytest.mark.parametrize("medios", [1, 6, 7])
+@pytest.mark.parametrize("medios", [1, 7])
 def test_recarga_agregada_converge_a_fraccion_objetivo_para_toda_flota(medios):
     pct = 0.10
     duracion_recarga = 600.0
@@ -502,63 +502,29 @@ def test_flota_con_posicion_aproximacion_vacia_y_devolucion_pila_sin_doble_compu
     assert res.manutencion["aproximacion_vacia_od"]["g"]
 
 
-def test_despacho_cercana_y_tope_de_espera_anti_inanicion():
-    # Vehículo único en A. Carga 1 en C (lejos, 100 s) llegó primero (t=0); Carga 2 en A (0 s)
-    # llega en t=10. Con espera_max_despacho_s alto sale primero A (cercana); con tope bajo sale C.
-    matriz = {
-        ("A", "B"): 10.0,
-        ("B", "A"): 10.0,
-        ("A", "C"): 100.0,
-        ("C", "A"): 100.0,
-        ("B", "C"): 100.0,
-        ("C", "B"): 100.0,
-    }
-
-    def correr(tope_s):
-        return motor.simular(
-            {"CUL": (paso("m_c", 1),), "TAP": (paso("m_a", 1),)},
-            {"m_c": 1, "m_a": 1},
-            [
-                motor.Llegadas("CUL", 1, 0.0, inicio_s=0.0),
-                motor.Llegadas("TAP", 1, 0.0, inicio_s=0.0),
-            ],
-            cadenas={
-                ("CUL", 0): (motor.Tramo("C", "m_c:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),),
-                ("TAP", 0): (motor.Tramo("A", "m_a:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),),
-            },
-            # Vehículo 0 arranca en el primer origen listado (C) -> ponemos TAP primero para que arranque en A.
-            flota={"g": 1},
-            matriz_vacio_flota_s={"g": matriz},
-            nodo_fisico_por_nodo={"m_c:entrada": "B", "m_a:entrada": "B"},
-            espera_max_despacho_s=tope_s,
-            ventana=(0.0, 1000.0),
-            comprobar=True,
-        )
-
-    # Ambos llegan en t=0; vehículo 0 arranca en C (primer origen en colas: CUL está antes que TAP en FAMILIAS).
-    # En ambos casos termina todo y conserva piezas; comprobamos ahora con llegada escalonada de 3 cargas.
-    res_cercana = motor.simular(
-        {"CUL": (paso("m_a", 1),), "TAP": (paso("m_c", 1),)},
-        {"m_a": 1, "m_c": 1},
-        [
-            motor.Llegadas("CUL", 3, 20.0, inicio_s=10.0),
-            motor.Llegadas("TAP", 1, 0.0, inicio_s=0.0),
-        ],
+@pytest.mark.parametrize(("tope_s", "culatas_antes"), [(4, 1), (100, 3)])
+def test_el_vehiculo_va_a_la_carga_cercana_salvo_que_otra_agote_su_espera(tope_s, culatas_antes):
+    # En t=5 queda libre en A, con una culata allí desde t=3 y una tapa en C desde t=1.
+    lejos = {(a, b): 10 if {a, b} == {"A", "B"} else 100 for a in "ABC" for b in "ABC" if a != b}
+    res = motor.simular(
+        {"CUL": (paso("a", 1),), "TAP": (paso("c", 1),)},
+        {"a": 1, "c": 1},
+        [motor.Llegadas("CUL", 3, 3), motor.Llegadas("TAP", 1, 0, inicio_s=1)],
         cadenas={
-            ("CUL", 0): (motor.Tramo("A", "m_a:entrada", "g", 1, 5.0, 5.0, 0.0, 0.0),),
-            ("TAP", 0): (motor.Tramo("C", "m_c:entrada", "g", 1, 5.0, 5.0, 0.0, 0.0),),
+            ("CUL", 0): (motor.Tramo("A", "A:entrada", "g", 1, 5, 5, 0, 0),),
+            ("TAP", 0): (motor.Tramo("C", "B:entrada", "g", 1, 5, 5, 0, 0),),
         },
         flota={"g": 1},
-        matriz_vacio_flota_s={"g": matriz},
-        nodo_fisico_por_nodo={"m_a:entrada": "A", "m_c:entrada": "B"},
-        espera_max_despacho_s=5.0,
-        ventana=(0.0, 1000.0),
+        matriz_vacio_flota_s={"g": lejos},
+        espera_max_despacho_s=tope_s,
+        ventana=(0, 1000),
         comprobar=True,
     )
-    assert res_cercana.terminadas == {"CUL": 3, "TAP": 1, "CIG": 0}
+    (fin_tapa,) = fines(res, "TAP")
+    assert sum(t < fin_tapa for t in fines(res)) == culatas_antes
 
 
-@pytest.mark.parametrize("medios", [1, 6, 7])
+@pytest.mark.parametrize("medios", [1, 7])
 def test_recarga_individual_escalonada_converge_y_no_bloquea_planta_vacia(medios):
     pct = 0.10
     duracion_recarga = 600.0

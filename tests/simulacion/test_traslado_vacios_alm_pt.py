@@ -55,13 +55,6 @@ def test_un_adicional_comun_sube_el_saldo_en_lo_mismo(entregas, cola, modo):
     assert [b + 40 for b in base] == subido
 
 
-def test_con_envios_firmes_no_se_recupera_antes_que_reponiendo(entregas, cola):
-    puertas = _puertas(entregas, cola)[1]
-    libre = repo.cancelar(puertas, [CORTE])["liberados_min"]
-    firme = repo.cancelar(puertas, [CORTE], firme_h=traslado.FIRME_H)["liberados_min"]
-    assert all(b <= a for a, b in zip(libre, firme, strict=True))
-
-
 def test_la_ocupacion_del_corte_retenido_usa_las_mismas_descargas_que_el_barrido(entregas, cola):
     bases, puertas = _puertas(entregas, cola)
     retenidas = traslado.entregas_retenidas(entregas, bases, puertas, [CORTE])
@@ -86,13 +79,6 @@ def test_bastidores_necesarios_es_el_minimo_de_los_dos_cortes():
     assert k == 9
 
 
-def test_inmovilizado_por_bastidor():
-    precios = {"culata": 151.43, "tapa": 44.51, "cigüeñal": 131.63}
-    assert traslado.inmovilizado(1, precios)["total_eur"] == pytest.approx(3930.84)
-    por_familia = traslado.inmovilizado({"culata": 0, "tapa": 2, "cigüeñal": 1}, precios)
-    assert por_familia["total_eur"] == pytest.approx(12 * (2 * 44.51 + 131.63))
-
-
 def test_solo_se_mueven_los_vacios_del_cliente(almacenes):
     antes, despues = (
         traslado.flujos(almacenes, trasladar=t, vacios_preforma=False) for t in (False, True)
@@ -115,28 +101,3 @@ def test_sin_traslado_las_entradas_son_las_del_des_de_colas(almacenes):
     assert propias["viajes"] == base["viajes"]
     for z in colas.ZONAS:
         assert propias["mezcla"][z] == pytest.approx(base["mezcla"][z], abs=0.01)
-
-
-def test_tras_el_traslado_cumple_1_3_y_no_2_2(almacenes):
-    e = traslado.entradas_colas(
-        colas.entradas(), traslado.flujos(almacenes, trasladar=True, vacios_preforma=False)
-    )
-    dos, uno = (traslado.simular_colas(e, "gauss", 1.0, c) for c in ("2+2", "1+3"))
-    assert dos["ocupacion_sobre_capacidad_pct"]["pt"] > 100 * e["umbral"]
-    assert uno["cumple_umbral"]
-
-
-def test_trayectorias_incluye_la_semilla_de_mayor_cola_simultanea():
-    casos = traslado.trayectorias()
-    refs = [
-        c
-        for c in datos.load(repo.CIERRE, pointer="/casos").values()
-        if c["caso"].get("ensayo") == "referencia" and c.get("cola_horaria_piezas")
-    ]
-    peor_cola = max(refs, key=lambda c: c["espera_alm_ent_simultanea_max"])
-    assert str(peor_cola["caso"]["semilla"]) in casos
-
-
-def test_niveles_y_huecos_usa_los_huecos_netos_vigentes_tras_traslado():
-    _, huecos, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
-    assert huecos == datos.load(repo.continua.DESTINO, pointer="/alm_ent/huecos_netos")

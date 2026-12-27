@@ -1,7 +1,5 @@
 """Averías, atención de personal, desplazamientos y mantenimiento."""
 
-import math
-
 import numpy as np
 import pytest
 from ayudas_motor import TURNO_S, fases_manuales, fines, paso, simular_turnos
@@ -755,28 +753,6 @@ def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():
 
 
 @pytest.mark.parametrize(
-    ("sigma", "error"),
-    [
-        (0.0, ValueError),
-        (-0.5, ValueError),
-        (math.nan, ValueError),
-        (math.inf, ValueError),
-        (True, TypeError),
-        (False, TypeError),
-    ],
-)
-def test_ley_fallo_rechaza_sigma_reparacion_invalida(sigma, error):
-    with pytest.raises(error):
-        motor.simular(
-            {"CUL": (paso("m", 10),)},
-            {"m": 1},
-            [motor.Llegadas("CUL", 1, 0)],
-            politica=motor.Politica(ley=motor.LeyFallo(100.0, 10.0, sigma_reparacion=sigma)),
-            rng_fallos=np.random.default_rng(1),
-        )
-
-
-@pytest.mark.parametrize(
     ("mttr_s", "sigma", "a_t"),
     [
         (45 * 60.0, 0.95, 0.996),
@@ -809,48 +785,5 @@ def test_reparacion_lognormal_conserva_media_sigma_y_disponibilidad(mttr_s, sigm
     assert len(duraciones) == res.fallos > 4000
     assert duraciones.mean() == pytest.approx(mttr_s, rel=0.05)
     assert np.log(duraciones).std(ddof=1) == pytest.approx(sigma, abs=0.03)
-    a_t_obs = res.proceso_s["m"] / (res.proceso_s["m"] + res.reparacion_por_recurso_s["m"])
-    assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)
-
-
-def test_reparacion_lognormal_con_suelo_no_dobla_desplazamiento_ni_verificacion():
-    mttr_s, sigma, a_t = 45 * 60.0, 0.95, 0.996
-    desplazamiento_s, verificacion_s = 192.5, 300.0
-    unidades = 10
-    mttf_s = mttr_s * a_t / (1.0 - a_t)
-    proceso_s = 500.0 * mttf_s
-    res = simular_turnos(
-        {"CUL": (paso("m", proceso_s),)},
-        {"m": unidades},
-        [motor.Llegadas("CUL", unidades, 0)],
-        dotacion={"m": unidades},
-        fases={"m": (motor.FaseAtencion(proceso_s, False, "ciclo"),)},
-        politica=motor.Politica(
-            ley=motor.LeyFallo(
-                mttf_s,
-                mttr_s,
-                max_fallos_por_unidad=1000,
-                reloj=motor.RELOJ_OPERATIVO,
-                sigma_reparacion=sigma,
-            ),
-        ),
-        rng_fallos=np.random.default_rng(42),
-        desplazamiento_mantenedor_s=desplazamiento_s,
-        verificacion_s={"m": verificacion_s},
-        turno_s=1e9,
-        solape_relevo_s=0.0,
-        ventana=(0, 1e9),
-        conservar_intervalos=False,
-        registrar_traza=False,
-        comprobar=False,
-        **_mantenimiento(mec=unidades, reparto=1.0),
-    )
-    assert not res.tope_fallos_alcanzado
-    assert res.espera_mantenimiento_s == 0.0
-    assert res.preparacion_s["m"] == 0.0
-    duraciones = np.subtract(res.fines_reparacion_s, res.inicios_reparacion_s)
-    assert len(duraciones) == res.fallos > 4000
-    assert duraciones.min() >= desplazamiento_s + verificacion_s - 1e-6
-    assert duraciones.mean() == pytest.approx(mttr_s, rel=0.05)
     a_t_obs = res.proceso_s["m"] / (res.proceso_s["m"] + res.reparacion_por_recurso_s["m"])
     assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)

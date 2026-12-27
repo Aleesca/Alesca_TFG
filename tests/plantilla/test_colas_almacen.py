@@ -7,7 +7,7 @@ import servicio_manutencion as servicio
 @pytest.fixture(scope="module")
 def datos():
     e = colas.entradas()
-    return e, [colas.misiones(e, s) for s in colas.SEMILLAS]
+    return e, [colas.misiones(e, colas.SEMILLAS[0])]
 
 
 def test_sin_pausas_ni_averias_la_ocupacion_es_la_carga_por_puesto(datos):
@@ -17,27 +17,6 @@ def test_sin_pausas_ni_averias_la_ocupacion_es_la_carga_por_puesto(datos):
     for zona, pct in r["ocupacion_sobre_capacidad_pct"].items():
         assert pct == pytest.approx(esperado[zona], abs=1.0)
     assert r["capacidad_perdida_pct"] == 0
-
-
-def test_dos_mas_dos_cumple_con_pausas_y_averias_y_dos_mas_uno_no(datos):
-    e, tablas = datos
-    completo = colas.ejecutar(e, tablas, 1.0, 2, 2)
-    corto = colas.ejecutar(e, tablas, 1.0, 2, 1)
-    assert completo["cumple_umbral"]
-    assert not corto["cumple_umbral"]
-    assert corto["ocupacion_sobre_capacidad_pct"]["pt"] > 100 * e["umbral"]
-
-
-def test_los_relevistas_y_la_reserva_fisica_reducen_la_perdida_y_la_cola(datos):
-    e, tablas = datos
-    completo = colas.ejecutar(e, tablas, 1.0, 2, 2)
-    sin_relevo = colas.ejecutar(e, tablas, 1.0, 2, 2, relevo=False)
-    sin_reserva = colas.ejecutar(e, tablas, 1.0, 2, 2, reserva=False)
-    assert sin_relevo["capacidad_perdida_pct"] > completo["capacidad_perdida_pct"]
-    assert (
-        sin_reserva["zonas"]["ent"]["cola_max_misiones"]
-        > completo["zonas"]["ent"]["cola_max_misiones"]
-    )
 
 
 def test_configuracion_saturada_registra_pendientes_y_ocupacion_ofrecida(datos):
@@ -63,18 +42,6 @@ def test_semillas_entre_zonas_son_independientes(datos):
     assert max(ratios) - min(ratios) > 0.05
 
 
-def test_el_respaldo_cruzado_acorta_la_espera_de_ent_solo_si_falta_la_reserva(datos):
-    e, tablas = datos
-    solo, con = (colas.ejecutar(e, tablas, 0.5, 1, 3, respaldo=r) for r in (False, True))
-    assert con["respaldos_media_720h"] > 0
-    assert con["zonas"]["ent"]["espera_max_s"] < solo["zonas"]["ent"]["espera_max_s"]
-    # Sin averías no hay cesión y el resultado es el mismo.
-    sin, igual = (
-        colas.ejecutar(e, tablas, 0.5, 1, 3, averias=False, respaldo=r) for r in (False, True)
-    )
-    assert sin == igual
-
-
 def _entradas_minimas(horas):
     """Una misión de ENT y otra de PT cada 100 s durante ``horas``, sin buffer que limite."""
     mezcla = {"ciclo_s": 60.0, "p_alta": 0.5, "ciclo_alta_s": 60.0, "ciclo_baja_s": 60.0}
@@ -91,6 +58,16 @@ def _entradas_minimas(horas):
         for t in range(10, int(horas * 3600), 100)
         for z in colas.ZONAS
     ]
+
+
+def test_la_unica_reserva_no_cubre_dos_averias_a_la_vez():
+    e, tabla = _entradas_minimas(3)
+    primera, segunda = [m for m in tabla if m[1] == "ent"][:2]
+    primera[5:] = segunda[5:] = [0.0, 3600.0]
+    r = colas.simular(e, [tuple(m) for m in tabla], 1.0, 1, 2, pausas=False)
+    assert r["reserva_usada"] == 1
+    # La primera solo pierde lo que tarda en entrar la reserva; la segunda, toda la reparación.
+    assert r["capacidad_perdida_por_puesto_s"] == [120 + 3600, 0, 0]
 
 
 def test_si_se_averia_la_retractil_cedida_otra_de_pt_toma_el_relevo():

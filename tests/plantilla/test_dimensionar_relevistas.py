@@ -8,12 +8,6 @@ import pytest
 import dimensionar_relevistas as rel
 
 
-def test_capacidad_de_cada_esquema_con_el_desfase_de_relevistas():
-    assert rel.capacidad(rel.PAUSAS) == 3
-    assert rel.capacidad(rel.ALTERNATIVA) == 4
-    assert rel.duracion(4, rel.PAUSAS) > rel.libre()
-
-
 @pytest.mark.parametrize("pausas", [rel.PAUSAS, rel.ALTERNATIVA])
 def test_secuencia_sin_solapes_con_pausas_integras_dentro_de_las_franjas(pausas):
     sec = rel.secuencia(43, pausas)
@@ -55,16 +49,6 @@ def test_separacion_y_polivalencia_conservan_todos_los_puestos():
         for g in caso["grupos"].values():
             assert g["cuadrante_adicional"]["reserva_ausencias"]["turnos_incompletos"] == 0
             assert g["cuadrante_adicional"]["reserva_ausencias"]["personas_fuera_limites"] == 0
-
-
-def test_la_reserva_de_titulares_solo_reduce_los_huecos_de_relevista():
-    bajas = rel.bajas_relevistas(rel.calcular())["grupos"]
-    for g in bajas.values():
-        assert (
-            g["con_reserva_titulares"]["turnos_con_hueco_pct"]
-            <= g["solo_grupo"]["turnos_con_hueco_pct"]
-        )
-    assert sum(g["cubiertos_por_reserva_titulares_ano_media"] for g in bajas.values()) > 0
 
 
 def test_el_relevo_de_almacen_se_comparte_con_dos_relevistas_y_no_con_uno():

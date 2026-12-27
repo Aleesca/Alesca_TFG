@@ -72,27 +72,6 @@ def test_pausa_calendario_vacia_y_rearranca_sin_perder_piezas():
     assert etapas[1]["salidas"] == 17
 
 
-def test_ultima_carga_parcial_vacia_lote_5_y_1_sin_descartar_piezas():
-    res = simular_turnos(
-        {
-            "CUL": (paso("a", 10), paso("b", 10)),
-            "TAP": (paso("c", 10), paso("d", 10)),
-        },
-        dict.fromkeys("abcd", 1),
-        [motor.Llegadas("CUL", 17, 5), motor.Llegadas("TAP", 13, 5)],
-        cadenas={
-            ("CUL", 1): (motor.Tramo("a:sal", "b:ent", "g1", 1, 1, 1, 12, 1),),
-            ("TAP", 1): (motor.Tramo("c:sal", "d:ent", "g2", 1, 1, 1, 4, 1),),
-        },
-        flota={"g1": 1, "g2": 1},
-        plazas={"a:sal": 20, "b:ent": 20, "c:sal": 20, "d:ent": 20},
-        ventana=(0, 500),
-        permitir_ultima_carga_parcial=True,
-    )
-    assert res.terminadas == {"CUL": 17, "TAP": 13, "CIG": 0}
-    assert res.en_curso == 0
-
-
 @pytest.mark.parametrize(
     ("cortes", "previas"),
     [

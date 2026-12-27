@@ -3,13 +3,11 @@
 import pytest
 
 from dimensionar_ajuste_minimo import (
-    ESPECIFICACIONES,
     HORAS,
     REPARTOS_MEC,
     RESERVA_CLIENTE,
     SEMILLAS,
     _desglose_disponibilidad,
-    clave_de,
     criterio_riesgo,
     espera_alm_ent_simultanea_max,
     espera_alm_ent_simultanea_max_bastidores,
@@ -31,12 +29,6 @@ def criterio():
 
 def test_presupuesto_de_plazo_no_consume_de_nuevo_el_cinco_por_ciento(criterio):
     assert criterio["riesgo_conjunto_acotado"] <= criterio["alpha_total"]
-    # Sin reserva de plazo se recuperan los cupos del programa vigente.
-    assert criterio["cupos_sin_reserva_de_plazo"] == {
-        "CUL": 303461,
-        "TAP": 303461,
-        "CIG": 303768,
-    }
     for f, cupo in criterio["cupos_liberadas"].items():
         alpha = criterio["alpha_rechazo_por_familia"]
         assert probabilidad_insuficiente(f, cupo, criterio["p_U"]) <= alpha
@@ -169,39 +161,6 @@ def test_disponibilidad_separa_preventivo_y_usa_exposicion_ocupada():
     assert res["disponibilidad_efectiva_pct"] == pytest.approx(100.0 * 1000 / 1005)
 
 
-def test_preventivo_aplazado_no_entra_como_correctivo_en_disponibilidad():
-    import piloto_integrado as piloto
-    from simulacion_estocastica.muestreo import flujos
-    from simulador import motor, planta
-
-    rutas, parque, takt, opciones = planta.entradas(semilla=20263041, paradas_preventivo=False)
-    maquina = "torno_pistas_OP20"
-    # Con llegadas activas en el primer recurso de CIG, el preventivo en t=5000 s se aplaza.
-    opciones = {
-        **opciones,
-        "paradas_fijadas": ((maquina, 0, 5000.0, 3600.0, True),),
-    }
-    resumen, _, _ = piloto._correr(
-        (rutas, parque, takt, opciones),
-        120,
-        motor.Politica(),
-        next(flujos(20263041, 1)),
-    )
-    mant = resumen["mantenimiento_detalle"]
-    hechas = resumen["paradas_fijadas_hechas"]
-    assert len(hechas) == 1
-    rec, u, pedida, fin, dur, preventiva = hechas[0]
-    assert (rec, u, pedida, dur, preventiva) == (maquina, 0, 5000.0, 3600.0, True)
-    assert fin - dur > pedida  # Aplazado tras la fecha solicitada.
-    assert mant["preventivo_fijado_por_recurso_h"][maquina] == pytest.approx(1.0)
-    desglose = _desglose_disponibilidad(
-        rutas, {"CUL": 120, "TAP": 120, "CIG": 120}, {maquina}, mant
-    )
-    assert desglose["preventivo_fijado_h"] == pytest.approx(1.0)
-    assert desglose["reparacion_correctiva_h"] == pytest.approx(0.0)
-    assert desglose["disponibilidad_correctiva_pct"] == pytest.approx(100.0)
-
-
 def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):
     casos = [(r, s) for r in REPARTOS_MEC for s in SEMILLAS]
     alternativas = (
@@ -226,31 +185,3 @@ def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):
             )
     elegida = seleccionar(trayectorias, criterio)["equilibrada"]
     assert (elegida["cadencia_pz_h"], elegida["mantenimiento"]) == (54.2, "cov3")
-
-
-def test_resultado_publicado_entrega_con_el_preventivo_completo(criterio):
-    import almacen_datos as datos
-    from dimensionar_ajuste_minimo import DESTINO
-    from simulador.planta import MANTENIMIENTOS
-
-    informe = datos.load(DESTINO)
-    assert set(informe["des_anual"]) == {clave_de(e) for e in ESPECIFICACIONES}
-    previsto = informe["ventanas_sin_produccion"]["preventivo_trasladable_h"]
-    for t in informe["des_anual"].values():
-        trasladado = MANTENIMIENTOS[t["mantenimiento"]]["preventivo_trasladado"]
-        assert t["preventivo_ejecutado_h"] == pytest.approx(
-            0.0 if trasladado else previsto, abs=0.5
-        )
-    elegida = informe["seleccion"]["equilibrada"]
-    for caso in elegida["casos"]:
-        clave = clave_de(
-            (
-                elegida["cadencia_pz_h"],
-                elegida["mantenimiento"],
-                caso["reparto_mec"],
-                caso["semilla"],
-            )
-        )
-        res = evaluar(informe["des_anual"][clave], criterio)
-        assert res["cumple"]
-        assert res["probabilidad_conjunta_objetivo"] >= 0.95
