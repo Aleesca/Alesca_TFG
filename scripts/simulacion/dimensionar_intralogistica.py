@@ -33,7 +33,7 @@ from contrastar_manutencion_comercial_iu import (
     PUESTOS,
     RECOGIDA_AGV_S,
     TOPE_OCUPACION_BASE,
-    WIP_COM,
+    WIP,
     _capacidad_wip,
     _configuracion_comercial,
     _parametros_layout,
@@ -639,13 +639,13 @@ def _piezas_por_unidad_transporte(unidad: str) -> int:
 
 
 def _capacidad_buffer_destino_s(fila: dict, dt_lote_s: float) -> float | None:
-    """Calcula la autonomía temporal en destino según WIP_COM, PUESTOS y puesto activo."""
+    """Calcula la autonomía temporal en destino según WIP, PUESTOS y puesto activo."""
     dst = fila["destino"]
     if dst in ("ALM-PT", "ALM-ENT", "SUP-05-06", "SUP-03"):
         return None
     pz_viaje = _piezas_por_unidad_transporte(fila.get("unidad_transferencia", ""))
-    if dst in WIP_COM:
-        n_plazas, pz_plaza = WIP_COM[dst]
+    if dst in WIP:
+        n_plazas, pz_plaza = WIP[dst]
         lotes = max(1.0, (n_plazas * pz_plaza) / pz_viaje)
         return lotes * dt_lote_s
     pz_dest = PUESTOS.get(f"{dst}:entrada")
@@ -1478,7 +1478,7 @@ def _verificar_motor_manutencion(
         distribucion["layout"], dist_cul, matriz_od, caso["intervalo_s"]
     )
     cadenas = cadenas_motor(especificaciones)
-    plazas = _capacidad_wip(WIP_COM) | PUESTOS
+    plazas = _capacidad_wip(WIP) | PUESTOS
     piezas_serie = 3000
     llegadas = [det.Llegadas(f, piezas_serie, caso["intervalo_s"]) for f in det.FAMILIAS]
     ventana = (1000 * caso["intervalo_s"], piezas_serie * caso["intervalo_s"])

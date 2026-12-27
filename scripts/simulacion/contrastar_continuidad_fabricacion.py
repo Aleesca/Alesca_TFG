@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import math
 from bisect import bisect_left
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from itertools import pairwise
 
 import almacen_datos as datos
@@ -24,11 +24,11 @@ from simular_reparto_local_culata import VELOCIDAD_REF_M_S
 ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-continuidad-fabricacion.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
-CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
 LAYOUT = "I-45"
 BLOQUE = 180  # Múltiplo del cesto de 36, la cesta de 4 y la preparación de 20.
 INICIO_MEDIDA = 1080
 INICIO_FALLO = 1800
+CORTES = list(range(INICIO_MEDIDA, det.ENTRADAS_CONTRASTE + 1, BLOQUE))
 RECURSOS_FALLO = {
     "CUL": "metrologia_culata",
     "TAP": "lavadora_tapa",
@@ -96,18 +96,17 @@ def _recorridos():
     return medidas
 
 
+def estaciones_culata(parque):
+    """Separa CUL-01 en sus tres estaciones: máquinas de cada una y grupo que las atiende."""
+    dedicado = {r: n for r, n in parque.items() if r != "centro_culata"}
+    grupos = {r: r for r in dedicado} | dict.fromkeys(planta.ESTACIONES_CUL01, "centro_culata")
+    return dedicado | planta.ESTACIONES_CUL01, grupos
+
+
 def _configuracion(caso):
     """Adapta la referencia al parque dedicado y al perfil de atención publicado."""
-    rutas = dict(caso["rutas"])
-    parque = dict(caso["parque"])
-    parque.pop("centro_culata")
-    grupos = {recurso: recurso for recurso in parque}
-    parque.update(planta.ESTACIONES_CUL01)
-    grupos.update(dict.fromkeys(planta.ESTACIONES_CUL01, "centro_culata"))
-    ruta = list(rutas["CUL"])
-    for paso, recurso in enumerate(planta.ESTACIONES_CUL01, 1):
-        ruta[paso] = replace(ruta[paso], recurso=recurso)
-    rutas["CUL"] = tuple(ruta)
+    rutas = planta.rutas_dedicadas(caso)
+    parque, grupos = estaciones_culata(caso["parque"])
     dotacion = datos.load(
         ROOT / CONTRASTE_PERSONAL, pointer="/escenarios/fases_grupos_dedicados/dotacion"
     )
@@ -130,6 +129,22 @@ def _flujo(fines, intervalo, cortes):
     }
 
 
+def absorcion(deficit, cortes, intervalo, fin_reparacion, tolerancia=0):
+    """Segundos tras reparar hasta que el atraso queda en la tolerancia hasta el cierre."""
+    ultimo = max((i for i, d in enumerate(deficit) if d > tolerancia), default=None)
+    if ultimo is None:
+        return 0.0
+    # Se exige otro corte sin atraso para observar la persistencia.
+    return next(
+        (
+            corte * intervalo - fin_reparacion
+            for i, corte in enumerate(cortes[:-1])
+            if i > ultimo and corte * intervalo >= fin_reparacion
+        ),
+        None,
+    )
+
+
 def _recuperacion(fines_base, fines, *, intervalo, cortes, fin_reparacion, inicio_fallo):
     """Mide el atraso contra el nominal sin admitir el vaciado como recuperación."""
     t_fin = cortes[-1] * intervalo
@@ -138,7 +153,7 @@ def _recuperacion(fines_base, fines, *, intervalo, cortes, fin_reparacion, inici
     deficit = [a - b for a, b in zip(acumuladas_base, acumuladas, strict=True)]
     maximo = deficit_maximo(fines_base, fines, inicio_fallo, t_fin)
     ultimo_deficit = max((i for i, d in enumerate(deficit) if d > 0), default=-1)
-    ritmo = absorcion = None
+    ritmo = atraso_absorbido = None
     if ultimo_deficit >= 0:
         ritmos = [
             inicio * intervalo >= fin_reparacion and final <= inicial
@@ -152,21 +167,13 @@ def _recuperacion(fines_base, fines, *, intervalo, cortes, fin_reparacion, inici
             ),
             None,
         )
-        # Se exige otro corte sin atraso para observar la persistencia.
-        absorcion = next(
-            (
-                corte * intervalo - fin_reparacion
-                for i, corte in enumerate(cortes[:-1])
-                if i > ultimo_deficit and corte * intervalo >= fin_reparacion
-            ),
-            None,
-        )
+        atraso_absorbido = absorcion(deficit, cortes, intervalo, fin_reparacion)
     return {
         "deficit_maximo_piezas": max(0, maximo, deficit[-1]),
         "deficit_en_cortes": deficit,
         "saldo_piezas_pendientes_al_cierre": deficit[-1],
         "retorno_ritmo_desde_reparacion_s": ritmo,
-        "absorcion_desde_reparacion_s": absorcion,
+        "absorcion_desde_reparacion_s": atraso_absorbido,
     }
 
 
@@ -184,7 +191,7 @@ def calcular(*, comprobar=False):
         )
     intervalo = caso["intervalo_s"]
     piezas = det.ENTRADAS_CONTRASTE
-    cortes = list(range(INICIO_MEDIDA, piezas + 1, BLOQUE))
+    cortes = CORTES
     llegadas = [det.Llegadas(familia, piezas, intervalo) for familia in det.FAMILIAS]
     # Reutiliza la magnitud S3 como estímulo común, con otro instante de inicio.
     duracion = fallo_centro_culata(caso).reparacion_s

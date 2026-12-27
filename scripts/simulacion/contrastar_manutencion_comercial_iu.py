@@ -14,14 +14,15 @@ import replantear_op_in as op_in
 from calcular_encaje_espacial_iu import build_aisle_graph_and_distances
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_continuidad_fabricacion import (
-    BLOQUE,
+    CORTES,
     ENCAJE,
     INICIO_FALLO,
-    INICIO_MEDIDA,
     TRAMOS,
     VELOCIDAD_REF_M_S,
     _flujo,
     _recuperacion,
+    absorcion,
+    estaciones_culata,
 )
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
 from distribucion_elegida import ENCAJE_COMERCIAL
@@ -34,7 +35,6 @@ from simulador.motor import FalloExplicito, Politica, Tramo, simular
 
 ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
-CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
 
 MANIOBRA_S = 15.0
 # Toma y depósito de los AGV de taller (Al y Fe): máximos del fabricante con entrada frontal.
@@ -113,9 +113,9 @@ PARES_OD = {
 WIP = {
     "WIP-CUL-1": (6, 4),
     "WIP-TAP-1": (6, 4),
-    "WIP-CIG-1": (3, 12),
+    "WIP-CIG-1": (4, 12),
     "WIP-CIG-2A": (2, 36),
-    "WIP-CIG-2B": (2, 36),
+    "WIP-CIG-2B": (3, 36),
     "WIP-CIG-3": (6, 4),
 }
 
@@ -137,7 +137,6 @@ PUESTOS = {
     "OP-90:entrada": 72,
 }
 
-WIP_COM = {**WIP, "WIP-CIG-1": (4, 12), "WIP-CIG-2B": (3, 36)}
 TOLERANCIA_BANDA_PIEZAS = 4
 PARES_LOCALES_CUL01 = 6
 
@@ -254,23 +253,7 @@ def _configuracion_comercial(caso: dict) -> dict:
     """Adapta rutas, fases E1, parque comercial, dotación y ocupación estática."""
     rutas = planta.rutas_dedicadas(caso)
     parque_agrupado = dict(caso["parque"])
-    if (
-        parque_agrupado["centro_culata"] != 45
-        or parque_agrupado["lavadora_culata"] != 4
-        or parque_agrupado["centro_tapa"] != 5
-        or parque_agrupado["torno_pistas_OP20"] != 1
-        or parque_agrupado["turn_mill_OP30_40_50"] != 4
-        or parque_agrupado["centro_taladrado_OP60_110"] != 3
-    ):
-        raise ValueError(
-            "El parque base difiere del conjunto comercial (45 CUL, 4 lavadoras, 5 TAP, 1 OP-20, 4 OP-30-50, 3 OP-60-110)"
-        )
-
-    parque_dedicado = dict(parque_agrupado)
-    parque_dedicado.pop("centro_culata")
-    grupos = {rec: rec for rec in parque_dedicado}
-    parque_dedicado.update(planta.ESTACIONES_CUL01)
-    grupos.update(dict.fromkeys(planta.ESTACIONES_CUL01, "centro_culata"))
+    parque_dedicado, grupos = estaciones_culata(parque_agrupado)
 
     catalogo = copy.deepcopy(leer_catalogo())
     catalogo["escenario_activo_tap01"] = "E1"
@@ -424,12 +407,16 @@ def _capacidad_wip(wip: dict[str, tuple[int, int]]) -> dict[str, int]:
     return {nombre: plazas * carga for nombre, (plazas, carga) in wip.items()}
 
 
+def _flotas(demanda: dict[str, float]) -> tuple[dict, dict]:
+    """Vehículos por grupo para la carga media, sin margen y con la cobertura adoptada."""
+    return tuple({g: math.ceil(c / k) for g, c in demanda.items()} for k in (1, COBERTURA))
+
+
 def _ensayos_comerciales(demanda: dict[str, float]) -> dict[str, tuple]:
     """Construye la batería de seis ensayos del layout comercial."""
-    minimo = {grupo: math.ceil(carga) for grupo, carga in demanda.items()}
-    base = {grupo: math.ceil(carga / COBERTURA) for grupo, carga in demanda.items()}
+    minimo, base = _flotas(demanda)
     abierto = dict.fromkeys(base)
-    finito = _capacidad_wip(WIP_COM) | PUESTOS
+    finito = _capacidad_wip(WIP) | PUESTOS
     refuerzo = {grupo: base[grupo] + (grupo != "termico") for grupo in base}
     todos_fallos = tuple(FALLOS_COMERCIALES)
     return {
@@ -447,37 +434,6 @@ def _ensayos_comerciales(demanda: dict[str, float]) -> dict[str, tuple]:
     }
 
 
-def _absorcion_banda(
-    deficit: list[int],
-    *,
-    cortes: list[int],
-    intervalo: float,
-    fin_reparacion: float,
-    tolerancia_piezas: int = TOLERANCIA_BANDA_PIEZAS,
-) -> float | None:
-    """Devuelve segundos tras reparar desde que el atraso no supera la banda tolerada."""
-    ultimo_exceso = max((idx for idx, d in enumerate(deficit) if d > tolerancia_piezas), default=-1)
-    if ultimo_exceso == -1:
-        return 0.0
-    if ultimo_exceso >= len(cortes) - 1:
-        return None
-    return next(
-        (
-            corte * intervalo - fin_reparacion
-            for idx, corte in enumerate(cortes[:-1])
-            if idx > ultimo_exceso and corte * intervalo >= fin_reparacion
-        ),
-        None,
-    )
-
-
-def _cortes_medida(piezas: int) -> list[int]:
-    """Devuelve los cortes de entradas para la ventana nominal o una corrida corta de prueba."""
-    if piezas == det.ENTRADAS_CONTRASTE:
-        return list(range(INICIO_MEDIDA, piezas + 1, BLOQUE))
-    return [BLOQUE, piezas] if piezas >= 2 * BLOQUE else [0, piezas]
-
-
 def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
     """Ejecuta un ensayo completo (nominal + averías)."""
     (
@@ -488,7 +444,6 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
         produccion,
         traslados,
         comprobar,
-        piezas,
     ) = argumentos
     flota, plazas, enfriamiento, claves_fallos = configuracion
     rutas = produccion["rutas"]
@@ -498,7 +453,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
     fases = produccion["fases"]
 
     intervalo = caso["intervalo_s"]
-    cortes = _cortes_medida(piezas)
+    piezas, cortes = det.ENTRADAS_CONTRASTE, CORTES
     ventana = cortes[0] * intervalo, cortes[-1] * intervalo
     llegadas = [det.Llegadas(familia, piezas, intervalo) for familia in det.FAMILIAS]
     duracion = fallo_centro_culata(caso).reparacion_s
@@ -557,10 +512,9 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
     fines_base, nominal = correr(cadenas, flota, plazas)
 
     averias = {}
-    inicio_fallo_pieza = INICIO_FALLO if piezas == det.ENTRADAS_CONTRASTE else max(1, piezas // 2)
     for clave_fallo in claves_fallos:
         fam_afectada, recurso_fallo = FALLOS_COMERCIALES[clave_fallo]
-        fallo = FalloExplicito(recurso_fallo, 0, inicio_fallo_pieza * intervalo, duracion)
+        fallo = FalloExplicito(recurso_fallo, 0, INICIO_FALLO * intervalo, duracion)
         fines, resumen = correr(cadenas, flota, plazas, fallo)
         rec_map = {}
         for fam in det.FAMILIAS:
@@ -572,11 +526,12 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
                 inicio_fallo=fallo.inicio_s,
                 fin_reparacion=resumen["fallo"]["fin_reparacion_s"],
             )
-            rec["absorcion_banda_4_piezas_s"] = _absorcion_banda(
+            rec["absorcion_banda_4_piezas_s"] = absorcion(
                 rec["deficit_en_cortes"],
-                cortes=cortes,
-                intervalo=intervalo,
-                fin_reparacion=resumen["fallo"]["fin_reparacion_s"],
+                cortes,
+                intervalo,
+                resumen["fallo"]["fin_reparacion_s"],
+                TOLERANCIA_BANDA_PIEZAS,
             )
             rec_map[fam] = rec
         resumen["familia_estimulo"] = fam_afectada
@@ -597,12 +552,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
     }
 
 
-def calcular(
-    *,
-    comprobar: bool = False,
-    ensayos: tuple[str, ...] = (),
-    piezas: int = det.ENTRADAS_CONTRASTE,
-) -> dict:
+def calcular(*, comprobar: bool = False) -> dict:
     """Ejecuta el contraste de manutención y continuidad."""
     caso = det.construir_referencia()
     produccion = _configuracion_comercial(caso)
@@ -611,7 +561,6 @@ def calcular(
         ROOT / ENCAJE, pointer="/intralogistica_y_distancias/matriz_origen_destino"
     )
     intervalo = caso["intervalo_s"]
-    cortes = _cortes_medida(piezas)
 
     elegida = enc_com["configuracion_elegida"]
     distribucion = enc_com["layouts"][elegida]
@@ -621,25 +570,13 @@ def calcular(
         matriz_base,
         intervalo,
     )
-    mapa_ensayos = _ensayos_comerciales(demanda)
     tareas = [
-        (
-            nom,
-            mapa_ensayos[nom],
-            especificaciones,
-            caso,
-            produccion,
-            traslados,
-            comprobar,
-            piezas,
-        )
-        for nom in tuple(ensayos) or tuple(mapa_ensayos)
+        (nombre, ensayo, especificaciones, caso, produccion, traslados, comprobar)
+        for nombre, ensayo in _ensayos_comerciales(demanda).items()
     ]
-
     resultados = dict(paralelo.mapear(_ejecutar_ensayo, tareas))
 
-    minimo = {g: math.ceil(c) for g, c in demanda.items()}
-    base = {g: math.ceil(c / COBERTURA) for g, c in demanda.items()}
+    minimo, base = _flotas(demanda)
     contraste = {
         "layout_id": distribucion["layout"]["id"],
         "carga_media_en_pares": demanda,
@@ -675,9 +612,9 @@ def calcular(
             "interferencias de cruce en pasillo, relevos ni auxiliares."
         ),
         "condiciones_comunes": {
-            "piezas_por_familia": piezas,
+            "piezas_por_familia": det.ENTRADAS_CONTRASTE,
             "intervalo_s": intervalo,
-            "cortes_entradas": cortes,
+            "cortes_entradas": CORTES,
             "parque_comercial_dedicado": produccion["parque_dedicado"],
             "parque_comercial_agrupado": produccion["parque_agrupado"],
             "ciclo_tap01_e1_s": produccion["ciclo_tap01_e1_s"],
@@ -695,7 +632,7 @@ def calcular(
             "portapiezas_vacios_por_viaje": PILA_VACIOS,
             "cobertura_para_dotar": COBERTURA,
             "enfriamiento_base_s": planta.ENFRIAMIENTO_BASE_S,
-            "wip_plazas_y_piezas_por_plaza": WIP_COM,
+            "wip_plazas_y_piezas_por_plaza": WIP,
             "puestos_limites_piezas": PUESTOS,
             "fallos_equivalentes": FALLOS_COMERCIALES,
             "tolerancia_banda_piezas": TOLERANCIA_BANDA_PIEZAS,
@@ -705,26 +642,15 @@ def calcular(
 
 
 def main() -> None:
-    """Ejecuta el contraste comercial y publica en SQLite cuando corre la batería completa."""
+    """Ejecuta el contraste comercial y lo publica en SQLite."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--comprobar",
         action="store_true",
         help="comprueba las invariantes del motor en cada evento",
     )
-    parser.add_argument(
-        "--ensayo",
-        action="append",
-        default=[],
-        help="limita la ejecución a ensayos concretos, sin publicar en SQLite",
-    )
     args = parser.parse_args()
-    resultado = calcular(
-        comprobar=args.comprobar,
-        ensayos=tuple(args.ensayo),
-    )
-    if not args.ensayo:
-        datos.save(ROOT / DESTINO, resultado)
+    datos.save(ROOT / DESTINO, calcular(comprobar=args.comprobar))
 
 
 if __name__ == "__main__":
