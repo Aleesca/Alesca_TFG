@@ -1,6 +1,7 @@
 """Cribado espacial y de coincidencia de rutas, no simulación dinámica."""
 
 import json
+from itertools import pairwise
 
 import almacen_datos as datos
 import distribucion_elegida
@@ -17,13 +18,61 @@ CARGADOR_MIR_FRENTE_M = 4.0
 CARGADOR_MIR_PROFUNDIDAD_M = 4.6
 
 
+def _mapear_cruces_por_flujo(
+    encaje_com: dict, flujos_medidos: list[dict]
+) -> dict[str, tuple[str, ...]]:
+    """Asigna a cada flujo O-D los cruces CR-U-COM-01..08 y fondo de saco TRUNK-DIV-W que atraviesa."""
+    distribucion = distribucion_elegida.cargar(encaje_com)
+    layout = distribucion["layout"]
+    cruces = distribucion["cruces_catalogados"]["cruces"]
+    graph, bay_ports, _, points_per_aisle, *_ = construir_red(layout)
+    mapa: dict[str, tuple[str, ...]] = {}
+    for fila in flujos_medidos:
+        fid = fila["id"]
+        nodo_o = motor._mapear_nodo(fila["origen"], True, fid)
+        nodo_d = motor._mapear_nodo(fila["destino"], False, fid)
+        if nodo_o not in bay_ports or nodo_d not in bay_ports:
+            continue
+        tr = motor._trazar_ruta_corta(
+            graph,
+            bay_ports,
+            points_per_aisle,
+            nodo_o,
+            nodo_d,
+        )
+        tocados: list[str] = []
+        nodos = tr["nodos"]
+        for c in cruces:
+            cx, cy = c["ubicacion_m"]
+            for (x1, y1), (x2, y2) in pairwise(nodos):
+                if (
+                    min(x1, x2) - 3.0 <= cx <= max(x1, x2) + 3.0
+                    and min(y1, y2) - 3.0 <= cy <= max(y1, y2) + 3.0
+                ):
+                    tocados.append(c["id"])
+                    break
+        if "TRUNK-DIV-W" in tr["pasillos"]:
+            tocados.append("TRUNK-DIV-W")
+        # Interacciones en cabeceras Este frente a PED-E (CR-U-COM-06..08)
+        if any(x >= 165.0 for x, _ in nodos):
+            for pasillo, cruce in (
+                ("TRUNK-SEP-FE", "CR-U-COM-06"),
+                ("TRUNK-CIG-M", "CR-U-COM-07"),
+                ("TRUNK-N", "CR-U-COM-08"),
+            ):
+                if pasillo in tr["pasillos"]:
+                    tocados.append(cruce)
+        mapa[fid] = tuple(dict.fromkeys(tocados))
+    return mapa
+
+
 def calcular():
     encaje = datos.load(RESULTADOS / "encaje-comercial.json")
     layout = distribucion_elegida.cargar(encaje)["layout"]
     por_id = {e["id"]: e for e in layout["elementos"]}
     flota = datos.load(INTRALOGISTICA)
     flujos = flota["desglose_cargas_y_flujos"]["flujos_od_medidos"]
-    cruces = motor._mapear_cruces_por_flujo(encaje, flujos)
+    cruces = _mapear_cruces_por_flujo(encaje, flujos)
     graph, ports, _, points, *_ = construir_red(layout)
     grupos = {
         "Al": motor.FLUJOS_AL_TALLER,

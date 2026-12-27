@@ -103,8 +103,8 @@ y los llenos se siguen tomando desde `TRUNK-DIV-W`.
   capacidad residual al centro de carga real en el eje de toma térmico y
   verificación de los `15 s + 15 s` supuestos frente al cargador real (un
   activo seguía holgado incluso a `60 s + 60 s`).
-- **`CUL-01`:** en el DES de enlaces (véase al final), el despacho en pool
-  eliminaba los bloqueos que aparecían con vehículos dedicados. Quedan fuera del
+- **`CUL-01`:** la planta simulada comparte los seis vehículos entre los seis
+  enlaces, con las plazas `ESP-*` y los soportes finitos de cada etapa. Quedan fuera del
   alcance digital (sin consulta a integradores ni ensayo físico) la selección de
   la transferencia motorizada `4` vs `2` piezas, la distribución de carga de
   oportunidad fuera de `BASE-MAN-CUL` (`24 m²`) y la simulación física en
@@ -497,8 +497,7 @@ hay que medirla y asignarla antes de aceptar la dotación.
 ## Reproducción (solo lectura) y límites fuera del alcance digital
 
 ```powershell
-.\scripts\uv.ps1 run --locked ruff check scripts/simulacion/dimensionar_intralogistica.py
-.\scripts\uv.ps1 run --locked pytest tests/simulacion/test_dimensionar_intralogistica.py -q
+.\scripts\uv.ps1 run --locked --extra cad --group geometria python scripts/infra/comprobar_resultados.py simulacion/dimensionar_intralogistica.py
 ```
 
 Quedan fuera del alcance digital del TFG (sin consulta a fabricantes ni pruebas
@@ -513,26 +512,3 @@ planificación `MAPF 3D` con peatones reales y pasillo `4,2 m`; (5) tasas
 empíricas de correctivo AGV de fabricante y ofertas de las cinco retráctiles
 autónomas; y (6) el precio del AGILOX OCF, que no se ha encontrado en fuentes
 públicas (la flota se valora con el MiR1200).
-
-## Verificación DES de seis enlaces con soportes y tráfico en 8 cruces (CRN)
-
-Con semillas idénticas entre escenarios (`common random numbers`, `semillas_identicas = true`), el modelo DES verifica tanto la saturación por soportes en `CUL-01` como la asignación completa de cruces y el acoplamiento entre demoras de despacho y paro de máquina por hambre de buffer:
-
-1. **Seis enlaces de `CUL-01` (`720 h`, 3 semillas CRN):** el despacho limita la
-   admisión y propaga bloqueo a `CUL-01-BRUTO` por existencias finitas de soportes
-   de `2 pz` en cada etapa y `3` cunas por estación `ESP-*` (`16` cunas cerradas).
-   Con despacho dedicado se agotaban los soportes de `CUL-01-BRUTO` y se bloqueaba
-   el corte; pasar a despacho en `pool` sobre los mismos vehículos activos anulaba
-   los bloqueos de máquina con idénticas llegadas, también con la baja de `24 h`
-   (`intralogistica-automatizada.json#/verificacion_des/cul01_6_enlaces_acoplados`).
-
-2. **Tráfico en 8 cruces, `CR-U-COM-08` y paro por hambre acoplado a buffers (`240 h`, 3 semillas CRN):**
-   todos los flujos `O-D` trazados en grafo quedan asignados a sus cruces reales; `CR-U-COM-08` queda fuera de los flujos automáticos base (donde solo recibe tráfico el flujo tripulado ocasional `W-03B`: `['CR-U-COM-07', 'CR-U-COM-08']`). La sensibilidad de cota máxima sobre `W-03B` cargaba `CR-U-COM-07` y `CR-U-COM-08` sin alterar los restantes cruces ni los tiempos de espera automáticos.
-
-   Las esperas y paros por hambre de cada subflota y escenario están en `intralogistica-automatizada.json#/verificacion_des/trafico_8_cruces_relevo_y_averias/escenarios`.
-
-   La reserva física `N+1` absorbía la baja de 24 h en `TALLER_FE_HORIZ`; en
-   `TALLER_AL_HORIZ` y en `ALM_5N` la baja apenas pesaba. Los valores nominales
-   corresponden a microparos locales cuando una ráfaga de espera excede la holgura
-   instantánea del buffer del puesto y miden la sensibilidad local del parque,
-   mientras que las trayectorias continuas de planta completa corresponden a `P3`.

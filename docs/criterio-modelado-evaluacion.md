@@ -337,8 +337,7 @@ caudal sostenido y de la recuperación tras avería.
   `data/fabricacion/resultados/cribado-agv-anual.json` y se resume en
   [intralogística automatizada](intralogistica-automatizada.md). Los seis
   enlaces de `CUL-01` operan con vehículos compartidos, cunas de `2 pz` y
-  `4 pz`, plazas `ESP-*` y existencias finitas de soportes, según
-  [intralogística automatizada](intralogistica-automatizada.md#verificación-des-de-seis-enlaces-con-soportes-y-tráfico-en-8-cruces-crn).
+  `4 pz`, plazas `ESP-*` y existencias finitas de soportes.
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
   parámetros de `ESCENARIOS_DISPONIBILIDAD` con `CV = 0,05`. El modelo anual
