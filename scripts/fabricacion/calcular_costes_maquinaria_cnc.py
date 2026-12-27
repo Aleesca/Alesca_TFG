@@ -272,10 +272,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     }
     cad = cu["propiedades_cad_fusion"]
     m_util_cad = cad["util_giratorio_sin_culata_ni_plato_kg"]
-    m_cul_al = cad["culata_aluminio_kg"]
+    ratio_al_acero = cad["densidad_aluminio_kg_m3"] / cad["densidad_acero_kg_m3"]
+    m_cul_al = cad["culata_acero_cad_kg"] * ratio_al_acero
     m_ext_cad = m_util_cad + m_cul_al
-    m_puente_700_cad = 74.8
-    m_puente_stallion_48 = 226.8  # Martin Stallion 12-48: 500 lb aprox.
+    m_puente_700_cad = cad["masa_puente_700mm_cad_kg"]
+    m_puente_stallion_48 = cad["masa_puente_stallion_48in_kg"]
     m_ext_stallion_48 = m_ext_cad - m_puente_700_cad + m_puente_stallion_48
     lim_masa_hrt450 = 385.6    # Haas HRT450 con apoyo exterior (850 lb)
     lim_par_hrt450 = 542.0     # Haas HRT450 par máximo (400 ft-lbf)
@@ -286,11 +287,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     dy_cdg = (m_util_cad * (yu - ya) + m_cul_al * (yc - ya)) / m_ext_cad
     dz_cdg = (m_util_cad * (zu - za) + m_cul_al * (zc - za)) / m_ext_cad
     par_grav = m_ext_cad * 9.80665 * hypot(dy_cdg, dz_cdg) / 1000.0
-    i_cul_al = cad["culata_Ixx_acero_eje_a_kg_m2"] * (cad["densidad_aluminio_kg_m3"] / cad["densidad_acero_kg_m3"])
+    i_cul_al = cad["culata_Ixx_acero_eje_a_kg_m2"] * ratio_al_acero
     i_ext_cad = cad["util_giratorio_Ixx_eje_a_kg_m2"] + i_cul_al
     # Inercia adicional del puente comercial 48" (placa centrada sobre eje A de ancho 304,8 mm).
     i_ext_stallion_48 = i_ext_cad + (m_puente_stallion_48 - m_puente_700_cad) * ((ancho_puente / 1000.0) ** 2 / 12.0)
-    alpha_idx = (50.0 * pi / 180.0) / 0.2  # rampa 0,2 s hasta 50 deg/s
+    alpha_idx = (cad["velocidad_max_hrt450_deg_s"] * pi / 180.0) / cad["rampa_indexado_s"]
     par_idx_cad = par_grav + i_ext_cad * alpha_idx
     par_idx_stallion_48 = par_grav + i_ext_stallion_48 * alpha_idx
     env_corte = cu["envolvente_corte_mm"]

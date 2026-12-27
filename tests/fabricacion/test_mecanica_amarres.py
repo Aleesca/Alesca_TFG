@@ -68,6 +68,9 @@ def test_amarre_culata_carga_axial_relevo_y_piezas():
     assert util["presion_media_max_apoyo_MPa"] >= max_relevo
 
     piezas = util["piezas_util"]
+    assert piezas["bisagra_brida_baja"]["cumple_ec3_repartido"] is True
+    assert piezas["bisagra_brida_baja"]["von_mises_carga_puntual_L4_MPa"] > piezas["bisagra_brida_baja"]["von_mises_ec3_MPa"]
+    assert piezas["bisagra_brida_baja"]["cumple_carga_puntual_L4"] is False
     assert piezas["bisagra_montante_abatible"]["von_mises_carga_puntual_L4_MPa"] > piezas["bisagra_montante_abatible"]["von_mises_ec3_MPa"]
     assert piezas["bases_apoyos_A"]["sigma_tornillo_base_M6_MPa"] > 0
     assert piezas["tornillos_marco"]["fuerza_residual_junta_N"] > 0

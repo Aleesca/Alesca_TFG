@@ -43,38 +43,43 @@ def _huella_cuadrante() -> str:
 
 
 def _casos_punto_10() -> list[dict]:
-    instantes = (
-        ("mitad", fase2.INSTANTES_H["mitad"], None),
-        ("preagosto_cierre", resp.FIN_ADMISION_AGOSTO_H - PERDIDA_OP20_PARALELO_H, resp.FIN_ADMISION_AGOSTO_H),
-        ("preagosto_24h_antes", resp.FIN_ADMISION_AGOSTO_H - 24.0, resp.FIN_ADMISION_AGOSTO_H),
-        ("cierre", fase2.FIN_LLEGADAS_MIN_H - PERDIDA_OP20_PARALELO_H, fase2.FIN_LLEGADAS_MIN_H),
+    # Casos distintos (sin duplicar paradas idénticas cuando el corte de admisión trunca antes de 24 h):
+    # - mitad: 24 h y 48 h completos de OP-100 torneando pistas;
+    # - preagosto_24h_antes y cierre_24h_antes: 16 h efectivas de OP-100 en pistas hasta el corte horario;
+    # - preagosto_cierre y cierre (a 8 h del corte): OP-20 pierde 8 h hasta el corte horario.
+    escenarios = (
+        ("mitad", 24, fase2.INSTANTES_H["mitad"], None),
+        ("mitad", 48, fase2.INSTANTES_H["mitad"], None),
+        ("preagosto_24h_antes", 24, resp.FIN_ADMISION_AGOSTO_H - 24.0, resp.FIN_ADMISION_AGOSTO_H),
+        ("cierre_24h_antes", 24, fase2.FIN_LLEGADAS_MIN_H - 24.0, fase2.FIN_LLEGADAS_MIN_H),
+        ("preagosto_cierre", 24, resp.FIN_ADMISION_AGOSTO_H - PERDIDA_OP20_PARALELO_H, resp.FIN_ADMISION_AGOSTO_H),
     )
     lista = []
-    for vuelta_h in (24, 48):
-        for nombre, t0, corte_h in instantes:
-            d_pistas = (
-                min(float(vuelta_h), max(0.0, corte_h - (t0 + PERDIDA_OP20_PARALELO_H)))
-                if corte_h is not None
-                else float(vuelta_h)
+    for nombre, vuelta_h, t0, corte_h in escenarios:
+        d_pistas = (
+            min(float(vuelta_h), max(0.0, corte_h - (t0 + PERDIDA_OP20_PARALELO_H)))
+            if corte_h is not None
+            else float(vuelta_h)
+        )
+        dur_op100 = CAMBIO_OP100_H + d_pistas + CAMBIO_OP100_H
+        paradas = [
+            [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
+            [resp.OP100, 1, t0 + CAMBIO_PARALELO_INICIO_H, dur_op100],
+        ]
+        for semilla in fase2.SEMILLAS:
+            lista.append(
+                {
+                    "ensayo": "doble_averia_paralela_4h",
+                    "clave": f"paralela4h_{vuelta_h}h_{nombre}_s{semilla}",
+                    "semilla": semilla,
+                    "instante": nombre,
+                    "vuelta_torno_h": vuelta_h,
+                    "horas_op100_en_pistas": d_pistas,
+                    "vuelta_anticipada_fin_admision": True,
+                    "paradas_h": paradas,
+                }
             )
-            dur_op100 = CAMBIO_OP100_H + d_pistas + CAMBIO_OP100_H
-            paradas = [
-                [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
-                [resp.OP100, 1, t0 + CAMBIO_PARALELO_INICIO_H, dur_op100],
-            ]
-            for semilla in fase2.SEMILLAS:
-                lista.append(
-                    {
-                        "ensayo": "doble_averia_paralela_4h",
-                        "clave": f"paralela4h_{vuelta_h}h_{nombre}_s{semilla}",
-                        "semilla": semilla,
-                        "instante": nombre,
-                        "vuelta_torno_h": vuelta_h,
-                        "vuelta_anticipada_fin_admision": True,
-                        "paradas_h": paradas,
-                    }
-                )
-    # Contraste sin devolución anticipada antes de agosto (OP-100 retenida 48 h completas).
+    # Contraste sin devolución anticipada en preagosto_24h_antes (OP-100 retenida 48 h completas).
     t0 = resp.FIN_ADMISION_AGOSTO_H - 24.0
     paradas_sin = [
         [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
@@ -88,6 +93,7 @@ def _casos_punto_10() -> list[dict]:
                 "semilla": semilla,
                 "instante": "preagosto_24h_antes",
                 "vuelta_torno_h": 48,
+                "horas_op100_en_pistas": 48.0,
                 "vuelta_anticipada_fin_admision": False,
                 "paradas_h": paradas_sin,
             }
@@ -222,7 +228,7 @@ def main() -> None:
                 "inicio_preparacion_op100_h": CAMBIO_PARALELO_INICIO_H,
                 "perdida_op20_h": PERDIDA_OP20_PARALELO_H,
                 "cambio_op100_h": CAMBIO_OP100_H,
-                "regla_retorno_fin_admision": "Si la doble avería coincide con las últimas 24 h antes de agosto o cierre anual, OP-100 vuelve a extremos en cuanto salen de OP-20 las últimas entradas admitidas.",
+                "regla_retorno_fin_admision": "Modelada por horario fijo de corte de admisión (FIN_ADMISION_AGOSTO_H / FIN_LLEGADAS_MIN_H), no por vaciado dinámico de WIP; criterio operativo preventivo para no retener OP-100 en pistas sin entradas.",
             },
             "casos": p10_casos,
             "resumen_con_vuelta_anticipada": {

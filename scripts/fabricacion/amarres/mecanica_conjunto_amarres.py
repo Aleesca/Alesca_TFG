@@ -1212,12 +1212,6 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
     i_v = (b_m - vent) * h_m**3 / 12.0
     i_h = h_m * (b_m**3 - vent**3) / 12.0
 
-    def k_viga(a, luz, inercia, empotrada=False):
-        b = luz - a
-        if empotrada:
-            return 3.0 * e_s * inercia * luz**3 / (a**3 * b**3)
-        return 3.0 * e_s * inercia * luz / (a**2 * b**2)
-
     mont = util["montante_abatible"]
     l_mont = util["bridas_reales"]["CUL cierres"]["laterales"]["z_mm"] - mont["z_eje_mm"]
     i_mont = mont["ancho_mm"] * mont["canto_mm"]**3 / 12.0

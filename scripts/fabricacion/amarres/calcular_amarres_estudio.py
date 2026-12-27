@@ -246,8 +246,11 @@ def comprobar_piezas_util(d, fases):
     w_pin12 = math.pi * b_baja["bulon_diametro_mm"] ** 3 / 32
     tau_pin12 = f_pin12 / (2 * a_pin12)
     m_pin12_ec3 = f_pin12 * (b_baja["luz_horquilla_mm"] + 2 * b_baja["orejeta_espesor_mm"]) / 8
+    m_pin12_conc = f_pin12 * (b_baja["luz_horquilla_mm"] + b_baja["orejeta_espesor_mm"]) / 4
     sig_pin12_ec3 = m_pin12_ec3 / w_pin12
+    sig_pin12_conc = m_pin12_conc / w_pin12
     vm_pin12_ec3 = math.hypot(sig_pin12_ec3, math.sqrt(3) * tau_pin12)
+    vm_pin12_conc = math.hypot(sig_pin12_conc, math.sqrt(3) * tau_pin12)
     aplast12 = f_pin12 / (2 * b_baja["orejeta_espesor_mm"] * b_baja["bulon_diametro_mm"])
 
     b_mont = p["bisagra_montante"]
@@ -378,9 +381,11 @@ def comprobar_piezas_util(d, fases):
             "tau_bulon_MPa": round(tau_pin12, 2),
             "sigma_flexion_ec3_MPa": round(sig_pin12_ec3, 2),
             "von_mises_ec3_MPa": round(vm_pin12_ec3, 2),
+            "von_mises_carga_puntual_L4_MPa": round(vm_pin12_conc, 2),
             "aplastamiento_orejeta_MPa": round(aplast12, 2),
-            "cumple_nominal_verificado": bool(vm_pin12_ec3 <= lim_pin12 and aplast12 <= lim_s355),
-            "pendiente_oferta": "Brazo de brida real y geometría de palanca de Roemheld B1.827 tamaño 2.",
+            "cumple_ec3_repartido": bool(vm_pin12_ec3 <= lim_pin12 and aplast12 <= lim_s355),
+            "cumple_carga_puntual_L4": bool(vm_pin12_conc <= lim_pin12),
+            "pendiente_oferta": "Si no se usa Roemheld B1.827 autocontenido, el cubo de la brida debe repartir la carga en la luz de 42 mm (EC3) o subir el bulón a Ø14 mm para cubrir la cota puntual L/4.",
         },
         "bisagra_montante_abatible": {
             "carga_reaccion_max_N": round(f_mont, 1),

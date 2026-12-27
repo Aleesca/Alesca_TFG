@@ -218,9 +218,11 @@ bajas. El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_
   el espesor de `4 mm` solo en el borde exterior);
 - los largueros del marco (`S355`) y los montantes abatibles, con el límite elástico dividido por dos;
 - las piezas auxiliares del útil (`#/util_culata/piezas_util`): bisagras y bulones en acero aleado
-  `42CrMo4 +QT` (`EN ISO 683-2`, `Rp0,2 ≥ 900 MPa` para `d ≤ 16 mm`: `Ø12` en bridas bajas bajo carga
-  de fulcro y `Ø16` en montantes abatibles con tope mecánico a `35 mm` del eje, comprobados a doble
-  cortadura `EC3` y cota puntual `L/4`), fijación de las cuatro esquinas del marco (modelo 3D y cálculo
+  `42CrMo4 +QT` (`EN ISO 683-2`, `Rp0,2 ≥ 900 MPa` para `d ≤ 16 mm`): `Ø16` en montantes abatibles con
+  tope mecánico a `35 mm` del eje (comprobado tanto a doble cortadura `EC3` como bajo la cota puntual
+  `L/4`) y `Ø12` en bridas bajas bajo carga de fulcro (comprobado bajo reparto `EC3` en la horquilla; la
+  cota puntual `L/4` se registra aparte y exigiría cubo repartido en toda la luz, bulón `Ø14` o la brida
+  compacta autocontenida `Roemheld B1.827`), fijación de las cuatro esquinas del marco (modelo 3D y cálculo
   resistente `VDI 2230` sobre referencia `4 × M10` clase `10.9`, penetración `28 mm`; para cumplir el
   tiempo de descarga inversa en [rutas](rutas-fabricacion.md#culata) se requieren amarres rápidos de
   alta capacidad —punto cero o tracción hidráulica `≥ 10 kN` por esquina en alcance `4.2b`, pendientes de

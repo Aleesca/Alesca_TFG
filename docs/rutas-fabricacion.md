@@ -173,7 +173,7 @@ despresurización y abatimiento de los siete elementos con bulón rápido `24 s`
 despeje/cierre `8 s`, con el giro ya imputado en `indexado_A = 40 s`) y el límite estático
 de los `19` centros `CUL-A` se calculan en
 `estudio-fabricacion-calculos.json#/util_culata/relevo_bridas`. La descomposición separada
-en carga (`45 s`) y descarga inversa (`45 s`) muestra que los `4 × M10` del modelo actual
+en carga (`45 s`, al límite sin cronometraje de taller) y descarga inversa (`45 s`) muestra que los `4 × M10` del modelo actual
 caben en el relevo intermedio de `90 s`, pero superan el presupuesto de descarga inversa;
 sostener `45 + 45 s` sin ampliar recursos exige amarres rápidos de alta capacidad
 (`≥ 10 kN/esquina`, p. ej. punto cero o tracción hidráulica en el alcance de utillaje `4.2b`,

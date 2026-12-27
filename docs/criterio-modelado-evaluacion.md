@@ -1201,7 +1201,7 @@ sale mal:
 | En 1 h | Diagnosticar y tener `OP-20-RES` dando piezas buenas | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03`, que empieza a lavar su parte |
 | A las 4 h | Si `OP-20-RES` no ha dado una pieza buena, avisar al servicio técnico e **iniciar en paralelo la preparación de la `OP-100` designada** (`4 h` de cambio) mientras se intenta arrancar la reserva | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
 | Límite, 8 h | `OP-20-RES` produciendo o `OP-100` ya preparada entrando a tornear pistas (`contingencias-98-y-op20.json#/punto_10_doble_averia_op20`, frente a `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/perdida_admisible_h`) | `CUL-03` lavando su parte |
-| Si falla el respaldo | Si `OP-20-RES` falla tras arrancar, la `OP-100` entra de inmediato si ya estaba preparada o en `4 h` si requiere cambio; en las `24 h` previas a agosto o cierre, `OP-100` vuelve a extremos en cuanto terminan las entradas admitidas para no frenar el vaciado ([ensayo de contingencias](../scripts/simulacion/comprobar_contingencias_98_y_op20.py)) | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
+| Si falla el respaldo | Si `OP-20-RES` falla tras arrancar, la `OP-100` entra de inmediato si ya estaba preparada o en `4 h` si requiere cambio; como criterio operativo en las `24 h` previas a agosto o cierre, `OP-100` vuelve a extremos al finalizar las entradas admitidas (modelado por horario de corte de admisión en [ensayo de contingencias](../scripts/simulacion/comprobar_contingencias_98_y_op20.py)) | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
 
 - **El lavado externo se pide en el primer turno.** Con el plazo de entrega de 24 h que se exige
   en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. La hora
@@ -1466,12 +1466,14 @@ tiempo de reparación:
      simular el calendario de sábados), en paralelo con el plan de acciones correctoras para recuperar
      disponibilidad por encima del `99 %`. Dos cortes de preformas en el peor momento al `98 %` siguen
      fuera de cobertura.
-  Nota de vigencia: `huella_configuracion()` no incluye las tolerancias de bajas (`ensayo-ausencias.json`
-  y `personal-ciguenal.json`), por lo que las campañas largas almacenadas
-  (`fiabilidad-plazo-cobertura-continua.json`, `averias-por-tipo.json`, `respuesta-averias.json`,
+  Nota de vigencia: `huella_configuracion()` **sí incluye** las tolerancias de bajas
+  (`plazo.tolerancia_bajas()`), de modo que la huella vigente tras revisar las `20` semillas difiere de
+  la guardada en las campañas largas previas (`fiabilidad-plazo-cobertura-continua.json`,
+  `fiabilidad-plazo-cov3.json`, `averias-por-tipo.json`, `respuesta-averias.json`,
+  `fase2-huecos.json`, `averias-preagosto.json`, `cierre-limitaciones.json`,
   `respaldos-planta-peor.json`, `cargadores-puestos-fijos.json` y los casos `4+2` de
-  `prueba-conjunta.json`) reflejan todavía el cuadrante previo a la revisión sobre `20` semillas
-  (más conservador, sin tolerancia en `CIG_OP20_60_110`); al no variar el tiempo de `CUL-01`, su
+  `prueba-conjunta.json`). Esos registros conservan la base previa más conservadora (sin tolerancia en
+  `CIG_OP20_60_110`); al no variar el tiempo de `CUL-01`, no se mezclan casos nuevos sobre ellos y su
   relanzado completo queda pendiente de aprobación explícita. Se mira también la avería más larga, que
   la media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y un
   plan si no se cumplen, pero no da valores.
