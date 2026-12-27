@@ -603,7 +603,7 @@ publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
 [refuerzo adoptado](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado).
 [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
 publica `results/costes/comparativa-refuerzo-mantenimiento-v300000.json`, de donde
-el primero toma el coste incremental de `cov4` y el traslado de `cov3_vent`. Cada
+el primero toma el coste incremental de `cov4` y el de externalizar el preventivo en turno. Cada
 resultado se [lee en el almacén](busqueda-contexto.md) con su JSON pointer; los
 siguientes son del registro de cierre salvo que se indique otro.
 
@@ -624,8 +624,7 @@ siguientes son del registro de cierre salvo que se indique otro.
 
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
-cobertura estadística ni probabilidad asignada). El plazo se cumplía en las
-trayectorias sin bajas del calendario de oleadas y se cumple, también sin bajas, en el
+cobertura estadística ni probabilidad asignada). El plazo se cumple sin bajas en el
 [contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 con cobertura continua. La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
@@ -659,7 +658,7 @@ anuales y unitarios por caso:
   `ALM-ENT`. La cola de cigüeñal se cubre con la
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
   repetida con cobertura continua.
-- El traslado de preventivo de `cov3_vent` a `50 €/h` resultaba más caro que el
+- Externalizar el preventivo en turno a `50 €/h`, con tres técnicos, resultaba más caro que el
   refuerzo interno `cov4`, sobre la nómina del reparto actual:
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
@@ -667,12 +666,10 @@ anuales y unitarios por caso:
   `/tabla_comparativa_eur_pieza_buena/1/contraste_tarifa_75_eur_h_solo_traslado_sobre_base`,
   y aplicada al bloque externo completo, en
   `/tabla_comparativa_eur_pieza_buena/1/contraste_tarifa_75_eur_h_bloque_completo_sobre_base`.
-  En el registro de la comparación, las simulaciones y las horas están en
-  `/alternativas/cov3_vent`, `/alternativas/cov4` y `/preventivo_externo`.
+  En el registro de la comparación, el plazo y las horas están en
+  `/plazo_cov4` y `/preventivo_externo`.
 
-La evidencia de plazo de `cov3_vent` procede de un reparto anterior y del caso exigente, así que en
-el reparto adoptado `cov3_vent` solo se compara económicamente. El coste del
-traslado se imputa a `comun_planta`.
+Esa alternativa solo se compara económicamente. Su coste se imputa a `comun_planta`.
 
 **Conciliaciones y límites.**
 

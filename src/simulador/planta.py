@@ -137,7 +137,6 @@ CICLO_NO_REANUDABLE = (
 # de turno se traslada a los días sin producción.
 MANTENIMIENTOS = {
     "cov3": {"tecnicos_adicionales": 0, "preventivo_trasladado": False},
-    "cov3_vent": {"tecnicos_adicionales": 0, "preventivo_trasladado": True},
     "cov4": {"tecnicos_adicionales": 1, "preventivo_trasladado": False},
     "cov4_vent": {"tecnicos_adicionales": 1, "preventivo_trasladado": True},
 }

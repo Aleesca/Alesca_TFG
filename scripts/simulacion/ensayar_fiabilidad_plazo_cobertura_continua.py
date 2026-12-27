@@ -33,8 +33,8 @@ from itertools import pairwise
 import numpy as np
 
 import almacen_datos as datos
+import corte_anual
 import cuadrante_anual as cuadrante
-import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as relevistas
 import distribucion_elegida
 import modelo_rechazo_produccion as rechazo
@@ -69,7 +69,7 @@ MTTR_NOMINAL_S = float(piloto.CASO_BASE["mttr_s"])
 SIGMA_NOMINAL = float(piloto.CASO_BASE["sigma_reparacion"])
 CV_NOMINAL = float(piloto.CASO_BASE["cv_proceso"])
 ETA_NOMINAL = float(rechazo.calcular()["calidad_estimada"])
-BUENAS_OBJETIVO = int(ajuste.cierre.BUENAS)
+BUENAS_OBJETIVO = int(corte_anual.cierre.BUENAS)
 
 ECDF_UMBRALES_H = (0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 48, 50, 52, 54)
 TOL_MARGEN_EQUILIBRIO_H = 0.5
@@ -223,14 +223,16 @@ def cupos_para_eta(eta: float, buenas: int = BUENAS_OBJETIVO) -> dict[str, int]:
     return cupos
 
 
-def equivalencia_p_u_desde_cupo(cupo_cig: int, alpha: float = ajuste.ALPHA_RECHAZO_FAMILIA) -> dict:
-    """Invierte ajuste.cupo_minimo('CIG', alpha, p_u) para hallar el p_U equivalente."""
+def equivalencia_p_u_desde_cupo(
+    cupo_cig: int, alpha: float = corte_anual.ALPHA_RECHAZO_FAMILIA
+) -> dict:
+    """Invierte corte_anual.cupo_minimo('CIG', alpha, p_u) para hallar el p_U equivalente."""
     lo, hi = 0.0, 0.20
-    if ajuste.cupo_minimo("CIG", alpha, hi) < cupo_cig:
+    if corte_anual.cupo_minimo("CIG", alpha, hi) < cupo_cig:
         raise ValueError(f"Cupo CIG {cupo_cig} supera cota superior p_U={hi}")
     for _ in range(50):
         mid = 0.5 * (lo + hi)
-        if ajuste.cupo_minimo("CIG", alpha, mid) < cupo_cig:
+        if corte_anual.cupo_minimo("CIG", alpha, mid) < cupo_cig:
             lo = mid
         else:
             hi = mid
@@ -425,12 +427,12 @@ def simular_ano(tarea: dict) -> dict:
     try:
         with piloto.capturar() as captura:
             fila = plazo.simular_ano(**tarea, averias=escenario) | fila
-    except (ajuste.ColapsoCierreAgostoError, piloto.LineaSinVaciarError) as exc:
+    except (corte_anual.ColapsoCierreAgostoError, piloto.LineaSinVaciarError) as exc:
         return fila | {
             "cumple": False,
             "margen_h": None,
             "deficit_liberadas": None,
-            "colapso_antes_agosto": isinstance(exc, ajuste.ColapsoCierreAgostoError),
+            "colapso_antes_agosto": isinstance(exc, corte_anual.ColapsoCierreAgostoError),
             "error": str(exc),
         }
     if medir_trimestres:
@@ -446,7 +448,7 @@ def huella_configuracion(mantenimiento: str = "cov4") -> str:
     tasa_bajas = datos.load(
         cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[mantenimiento]}/ausencia"
     )
-    pausa_agosto_s = list(ajuste.cierre._calendario_anual()["pausa_calendario_s"])
+    pausa_agosto_s = list(corte_anual.cierre._calendario_anual()["pausa_calendario_s"])
     mttf_canonico_s = float(piloto.CASO_BASE["mttf_op_s"])
     manut = datos.load(
         planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}"
@@ -467,7 +469,7 @@ def huella_configuracion(mantenimiento: str = "cov4") -> str:
         "pausa_sin_relevo_min": relevistas.AUSENCIA_PAUSA_MIN,
         "pausa_calendario_s": pausa_agosto_s,
         "dotacion": diseno.DOTACION,
-        "cupos_liberadas": ajuste.criterio_riesgo()["cupos_liberadas"],
+        "cupos_liberadas": corte_anual.criterio_riesgo()["cupos_liberadas"],
         "a_t_nominal": A_T_NOMINAL,
         "mttr_nominal_s": MTTR_NOMINAL_S,
         "sigma_nominal": SIGMA_NOMINAL,
@@ -585,7 +587,7 @@ def buscar_equilibrios(pool, semilla: int, margen_nominal_h: float, mantenimient
     De cada parámetro simula unos valores de partida, los amplía si ninguno cruza el margen nulo y
     parte en dos el tramo del cruce hasta la tolerancia.
     """
-    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
+    cupos = corte_anual.criterio_riesgo()["cupos_liberadas"]
     # Rendimiento que agotaría el margen si las horas sobrantes se dedicaran a cigüeñales.
     cupo_cig = cupos["CIG"] + max(0.0, margen_nominal_h) * diseno.CADENCIA
     destructivas = piloto.muestras_destructivas("CIG", round(cupo_cig))
@@ -729,8 +731,8 @@ def ejecutar_campana(mantenimiento: str) -> dict:
             "reparto_mec": REPARTO_BASE,
             "escenario_bajas": plazo.ESCENARIOS[mantenimiento],
             "dotacion": diseno.DOTACION,
-            "cupos_liberadas_nominal": ajuste.criterio_riesgo()["cupos_liberadas"],
-            "horas_anuales": ajuste.HORAS,
+            "cupos_liberadas_nominal": corte_anual.criterio_riesgo()["cupos_liberadas"],
+            "horas_anuales": corte_anual.HORAS,
             "alm_ent": plazo.espacio(),
         },
         "bloque_a_nominal_59": bloque_a,

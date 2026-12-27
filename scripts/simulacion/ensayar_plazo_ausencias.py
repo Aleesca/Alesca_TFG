@@ -8,8 +8,8 @@ Ejecutar con:
 """
 
 import almacen_datos as datos
+import corte_anual
 import cubrir_huecos_relevistas as huecos
-import dimensionar_ajuste_minimo as ajuste
 import paralelo
 import validar_plazo_cobertura_continua as continua
 import validar_plazo_reparto as plazo
@@ -34,7 +34,7 @@ def simular(tarea):
 
 
 def ejecutar():
-    tareas = [(n, s) for n in ESCENARIOS for s in ajuste.SEMILLAS]
+    tareas = [(n, s) for n in ESCENARIOS for s in corte_anual.SEMILLAS]
     casos = dict(paralelo.mapear(simular, tareas))
     resultado = {
         "reparto_mecanico": REPARTO,

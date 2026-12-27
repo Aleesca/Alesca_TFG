@@ -51,13 +51,12 @@ def test_puente_y_denominadores_propios(entradas, modelo):
 def test_tabla_comparativa_y_servicios_origen(modelo):
     tabla = {f["id"]: f for f in modelo["tabla_comparativa_eur_pieza_buena"]}
     cov4 = tabla["cierre_cov4_base"]
-    cov3 = tabla["cierre_cov3_vent_contraste"]
+    externo = tabla["cierre_preventivo_externo"]
     assert cov4["peor_margen_h"] > 0
-    assert cov3["cumple_plazo"] is None
-    assert sum(cov3["deficit_100pct_mecanico_piezas"].values()) > 0
+    assert externo["cumple_plazo"] is None
     assert (
-        cov3["contraste_tarifa_75_eur_h_bloque_completo_sobre_base"]["total_planta"]
-        > (cov3["contraste_tarifa_75_eur_h_solo_traslado_sobre_base"]["total_planta"])
+        externo["contraste_tarifa_75_eur_h_bloque_completo_sobre_base"]["total_planta"]
+        > (externo["contraste_tarifa_75_eur_h_solo_traslado_sobre_base"]["total_planta"])
     )
 
     for col in mod.COLUMNAS:

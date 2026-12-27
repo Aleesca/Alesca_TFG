@@ -3,7 +3,7 @@ from itertools import pairwise
 
 import pytest
 
-from dimensionar_ajuste_minimo import politica_nominal
+from corte_anual import politica_nominal
 from piloto_integrado import (
     _absorcion_banda,
     _correr,
@@ -56,10 +56,10 @@ def test_parada_fijada_se_suma_a_las_averias_sin_cambiar_sus_sorteos():
 
 
 def test_paradas_preventivas_caben_en_el_ano_y_no_solapan_induccion():
-    import dimensionar_ajuste_minimo as ajuste
+    import corte_anual
 
-    pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
-    fin_s = aplicar_pausa(ajuste.HORAS * 3600.0, pausa)
+    pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
+    fin_s = aplicar_pausa(corte_anual.HORAS * 3600.0, pausa)
     paradas = planta.entradas()[3]["paradas_fijadas"]
 
     for _, _, inicio, duracion, _ in paradas:

@@ -7,8 +7,8 @@ from collections import Counter
 from functools import cache
 
 import almacen_datos as datos
+import corte_anual
 import cuadrante_anual as cuad
-import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
 import paralelo
 import programacion_turnos as prog
@@ -303,7 +303,7 @@ def reserva_mandos():
 def _tasas_avisos():
     """Fallos por hora de cada recurso con ley de fallo, con todas las unidades ocupadas (cota alta)."""
     parque = planta.entradas()[1]
-    leyes = ajuste.politica_nominal(parque).leyes_por_recurso
+    leyes = corte_anual.politica_nominal(parque).leyes_por_recurso
     return {r: parque[r] * 3600 / ley.media_ttf_s for r, ley in leyes.items()}, {
         r: ley.media_reparacion_s / 3600 for r, ley in leyes.items()
     }

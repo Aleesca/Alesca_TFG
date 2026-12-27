@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 
 import almacen_datos as datos
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import paralelo
 import piloto_integrado as piloto
@@ -28,7 +28,7 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/cribado-agv-anual.json"
 SEMILLAS = (20263054, 20263035, 20263033, 20263055, 20263001, 20263002)
 SEMILLA_CRITICA = 20263054
-MITAD_ANO_S = (ajuste.HORAS / 2.0) * 3600.0
+MITAD_ANO_S = (corte_anual.HORAS / 2.0) * 3600.0
 BAJA_24H_S = 24.0 * 3600.0
 
 

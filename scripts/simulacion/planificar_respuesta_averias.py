@@ -84,7 +84,7 @@ def casos_doble():
 
 
 def simular_doble(caso):
-    pausa = ensayo_anual.ajuste.cierre._calendario_anual()["pausa_calendario_s"]
+    pausa = ensayo_anual.corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
     return ensayo_anual.simular_caso(
         caso,
         cambios={

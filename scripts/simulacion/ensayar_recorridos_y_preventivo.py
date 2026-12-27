@@ -24,7 +24,7 @@ from functools import partial
 import almacen_datos as datos
 import comprobar_entregas_cliente as entregas
 import comprobar_reposicion as reposicion
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import paralelo
 import piloto_integrado as piloto
@@ -43,11 +43,11 @@ DURACIONES_H = (8, 24, 48)
 # Instantes en horas productivas (reloj previo a la pausa de agosto). Las entradas de la primera
 # familia terminan con su cupo, más lo que la admisión para antes de agosto.
 FIN_LLEGADAS_MIN_H = (
-    min(ajuste.criterio_riesgo()["cupos_liberadas"].values()) / fiab.diseno.CADENCIA
+    min(corte_anual.criterio_riesgo()["cupos_liberadas"].values()) / fiab.diseno.CADENCIA
     + planta.ANTELACION_CIERRE_S / 3600
 )
 INSTANTES_H = {
-    "mitad": ajuste.HORAS / 2,
+    "mitad": corte_anual.HORAS / 2,
     "cierre": round(FIN_LLEGADAS_MIN_H - DURACIONES_H[0], 2),
 }
 # Inicio (h productivas) de la avería de 24 h junto al cierre de agosto (3.480 h): ``OP-20`` vuelve
@@ -151,7 +151,7 @@ def cambios_caso(caso: dict) -> dict:
         )
     elif ensayo == "averia":
         horas = caso["inicio_h"] if "inicio_h" in caso else INSTANTES_H[caso["instante"]]
-        pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
+        pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
         cambios["paradas_extra"] = (
             (
                 MAQUINAS_AVERIA[caso["maquina"]],

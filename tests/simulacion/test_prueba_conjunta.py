@@ -1,7 +1,7 @@
 import pytest
 
 import ensayar_prueba_conjunta as conjunta
-from dimensionar_ajuste_minimo import politica_nominal
+from corte_anual import politica_nominal
 from simulacion_estocastica.muestreo import flujos
 from simulador import planta
 

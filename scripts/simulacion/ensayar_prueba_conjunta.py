@@ -23,7 +23,7 @@ from functools import partial
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import dimensionar_relevistas as relevistas
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_personal_ciguenal as personal
@@ -177,7 +177,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
     elif emergencia == "OP20_cambio_8h":
         averia = {"maquina": "OP20", **ensayo_anual.CAMBIO_OP20_RES}
     elif emergencia == "corte_electrico_1h":
-        pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
+        pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
         inicio = piloto.aplicar_pausa(ensayo_anual.INSTANTES_H["mitad"] * 3600.0, pausa)
         duracion = CORTE_ELECTRICO_H * 3600.0
         return {

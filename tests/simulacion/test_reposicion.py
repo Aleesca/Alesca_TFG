@@ -30,7 +30,7 @@ def test_el_margen_se_mide_por_la_liberacion_real_del_cupo():
         ]
     }
     margen = reposicion.margen_criterio(piezas, PAUSA, 2.0)["culata"]
-    assert margen == pytest.approx(reposicion.ajuste.HORAS - 5600.0)
+    assert margen == pytest.approx(reposicion.corte_anual.HORAS - 5600.0)
 
 
 def test_la_reposicion_para_al_recibir_el_cupo_de_preformas():
@@ -92,7 +92,7 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
 
 def test_la_cola_de_alm_ent_crece_con_las_piezas_que_recepcion_no_ha_llamado():
     """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
-    piloto = reposicion.ajuste.piloto
+    piloto = reposicion.corte_anual.piloto
     entradas = planta.entradas(cadencia=2 * reposicion.diseno.CADENCIA, paradas_preventivo=False)
     _, _, resultado = piloto._correr(entradas, 180, piloto.Politica())
     hora = resultado.cola_horaria[reposicion.COLAS["tapa"]]

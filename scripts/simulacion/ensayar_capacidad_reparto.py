@@ -13,7 +13,7 @@ import json
 import statistics
 
 import almacen_datos as datos
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import paralelo
 import piloto_integrado as piloto
 import reparto as diseno
@@ -27,7 +27,7 @@ DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto-continua.json"
 DESTINO_ADOPTADO = "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
 DESTINO_CON_BAJAS = "data/fabricacion/resultados/capacidad-cobertura-continua-bajas.json"
 CADENCIA_ENTRADA = 62.0
-SEMILLAS = ajuste.SEMILLAS
+SEMILLAS = corte_anual.SEMILLAS
 SEMILLAS_BAJAS = tuple(20261130 + i for i in range(20))
 PIEZAS = 36_000
 RESERVA_COMPARACION = 0.01
@@ -69,7 +69,7 @@ def correr_replica(semilla, piezas=PIEZAS, *, con_bajas=False, **cambios):
         cadencia=CADENCIA_ENTRADA, semilla=semilla, incluir_frontera_op_in=False, **cambios
     )
     resumen, _, _ = piloto._correr(
-        entradas, piezas, ajuste.politica_nominal(entradas[1]), next(flujos(semilla, 1))
+        entradas, piezas, corte_anual.politica_nominal(entradas[1]), next(flujos(semilla, 1))
     )
     salidas = {round(fila["hora"]): fila["salidas"] for fila in resumen["cortes"]}
     inicio, fin = ventana_h(piezas)
@@ -111,7 +111,7 @@ def _resumir_caso(cambios, piezas, semillas, replicas, cadencia):
             "ic95_inf_pz_h": ic95_inf(valores),
         }
     margen = min(v["ic95_inf_pz_h"] for v in por_familia.values()) - cadencia
-    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
+    cupos = corte_anual.criterio_riesgo()["cupos_liberadas"]
     return {
         "dotacion_efectiva_motor": cambios["dotacion"],
         "zonas": {**diseno.ZONA_POR_RECURSO, **cambios.get("zonas", {})},
@@ -123,7 +123,7 @@ def _resumir_caso(cambios, piezas, semillas, replicas, cadencia):
             {"semilla": s, "por_familia": r} for s, r in zip(semillas, replicas, strict=True)
         ],
         "resumen_por_familia": por_familia,
-        "minimo_teorico_pz_h": {f: n / ajuste.HORAS for f, n in cupos.items()},
+        "minimo_teorico_pz_h": {f: n / corte_anual.HORAS for f, n in cupos.items()},
         "margen_minimo_sobre_admision_pz_h": margen,
         "sostiene_admision": margen >= 0,
         "criterio_admision": "ic95_inf_media >= cadencia",

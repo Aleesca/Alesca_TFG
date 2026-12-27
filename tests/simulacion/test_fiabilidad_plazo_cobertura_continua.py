@@ -22,7 +22,7 @@ def test_cupos_para_eta_exacto():
 
 
 def test_equivalencia_p_u_desde_cupo():
-    criterio = campana.ajuste.criterio_riesgo()
+    criterio = campana.corte_anual.criterio_riesgo()
     eq = campana.equivalencia_p_u_desde_cupo(criterio["cupos_liberadas"]["CIG"])
     assert math.isclose(eq["p_u_equivalente"], criterio["p_U"], abs_tol=1e-4)
 

@@ -223,22 +223,12 @@ def calcular():
     }
 
 
-def main(destino=None):
-    """Ejecuta el balance en cobertura continua; exige un destino distinto del registro histórico."""
-    if destino is None or destino == DESTINO:
-        raise ValueError(
-            f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
-        )
+def main():
+    """Guarda el balance anual y la cota estática."""
     informe = calcular()
-    datos.save(destino, informe)
+    datos.save(DESTINO, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--destino", required=True, help="clave SQLite distinta del registro histórico"
-    )
-    main(parser.parse_args().destino)
+    main()

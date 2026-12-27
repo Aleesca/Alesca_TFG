@@ -2,7 +2,7 @@
 
 import pytest
 
-from dimensionar_ajuste_minimo import (
+from corte_anual import (
     HORAS,
     REPARTOS_MEC,
     RESERVA_CLIENTE,
@@ -15,7 +15,6 @@ from dimensionar_ajuste_minimo import (
     horas_de_presencia,
     probabilidad_insuficiente,
     resumir_familia,
-    seleccionar,
 )
 
 FAMILIAS = ("CUL", "TAP", "CIG")
@@ -158,29 +157,3 @@ def test_disponibilidad_separa_preventivo_y_usa_exposicion_ocupada():
     assert res["preventivo_fijado_h"] == pytest.approx(50.0)
     assert res["disponibilidad_correctiva_pct"] == pytest.approx(100.0 * 1000 / 1004)
     assert res["disponibilidad_efectiva_pct"] == pytest.approx(100.0 * 1000 / 1005)
-
-
-def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):
-    casos = [(r, s) for r in REPARTOS_MEC for s in SEMILLAS]
-    alternativas = (
-        # Sin refuerzo, pero falla en un caso: no es elegible.
-        (54.0, "cov3", casos, casos[-1]),
-        # Sin técnicos añadidos aunque corra más que la siguiente.
-        (54.2, "cov3", casos, None),
-        (54.0, "cov4", casos, None),
-        # Cumple, pero le faltan réplicas.
-        (54.1, "cov3", casos[:1], None),
-    )
-    trayectorias = {}
-    for cadencia, mant, probados, falla in alternativas:
-        for reparto, semilla in probados:
-            trayectorias[cadencia, mant, reparto, semilla] = _trayectoria(
-                criterio,
-                en_curso=1 if (reparto, semilla) == falla else 0,
-                cadencia=cadencia,
-                mant=mant,
-                reparto=reparto,
-                semilla=semilla,
-            )
-    elegida = seleccionar(trayectorias, criterio)["equilibrada"]
-    assert (elegida["cadencia_pz_h"], elegida["mantenimiento"]) == (54.2, "cov3")

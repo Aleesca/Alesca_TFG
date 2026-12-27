@@ -126,7 +126,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_costes_energia.py`](fabricacion/calcular_costes_energia.py) | Calcula la referencia parcial de energía a plena potencia por fase. |
 | [`calcular_costes_mantenimiento.py`](fabricacion/calcular_costes_mantenimiento.py) | Costes anuales de preventivo externo, repuestos y consumibles de V300000. |
 | [`calcular_costes_maquinaria_especial.py`](fabricacion/calcular_costes_maquinaria_especial.py) | Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas. |
-| [`comparar_refuerzo_mantenimiento.py`](fabricacion/comparar_refuerzo_mantenimiento.py) | Compara refuerzo interno y traslado del preventivo para el corte anual. |
+| [`comparar_refuerzo_mantenimiento.py`](fabricacion/comparar_refuerzo_mantenimiento.py) | Compara el refuerzo interno de mantenimiento con externalizar el preventivo en turno. |
 | [`programa_anual.py`](fabricacion/programa_anual.py) | Programa anual y supuestos de capacidad que comparten los cálculos de fabricación. |
 
 ## Fabricación — Amarres y mecánica (`amarres/`)
@@ -212,7 +212,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`ensayar_fiabilidad_plazo_cobertura_continua.py`](simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | Campaña de fiabilidad anual 95/95 en cobertura continua (Plano 0, Bloque A 59 semillas, Bloque B de cola y Bloque C de equilibrios). |
 | [`ensayar_parque_minimo.py`](simulacion/ensayar_parque_minimo.py) | Ensaya la planta con una máquina menos en cada etapa productiva: cota estática, saturación y año más ajustado. |
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
-| [`dimensionar_ajuste_minimo.py`](simulacion/dimensionar_ajuste_minimo.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y menor refuerzo de cadencia y mantenimiento que entrega en 5.640 h. |
+| [`corte_anual.py`](simulacion/corte_anual.py) | Corte anual con cupos exactos: riesgo conjunto de rechazo y plazo, entrega, existencias y ocupación a las 5.640 h. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Cunas del circuito cerrado entre los tres amarres de CUL-01 con una parada en CUL-A. |
 | [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste de continuidad y manutención. |

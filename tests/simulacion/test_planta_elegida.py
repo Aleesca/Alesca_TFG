@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import cerrar_capacidad
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import ensayar_capacidad_reparto as capacidad
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_parque_minimo as parque_minimo
@@ -82,10 +82,6 @@ ENSAYOS = {
         ),
         {"bajas_turnos"},
     ),
-    "ajuste": (
-        lambda: ajuste.simular_anual((reparto.CADENCIA, "cov4", 0.70, SEMILLA)),
-        set(),
-    ),
     "parque_minimo": (lambda: parque_minimo._saturar((None, {}, SEMILLA)), SATURACION_DECLARADOS),
     "personal_ciguenal": (
         lambda: personal._replica(personal._caso(), SEMILLA),
@@ -127,7 +123,7 @@ def test_una_corrida_corta_de_la_planta_elegida_la_vacia():
     entradas = planta.entradas()
     # ``_correr`` falla si quedan piezas, transportes o plazas ocupadas.
     resumen, fines, _ = piloto._correr(
-        entradas, 1800, ajuste.politica_nominal(entradas[1]), next(flujos(SEMILLA, 1))
+        entradas, 1800, corte_anual.politica_nominal(entradas[1]), next(flujos(SEMILLA, 1))
     )
     assert {f: len(t) for f, t in fines.items()} == dict.fromkeys(fines, 1800)
     assert len(resumen["paradas_fijadas_hechas"]) == len(entradas[3]["paradas_fijadas"])

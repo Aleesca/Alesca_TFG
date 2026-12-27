@@ -32,7 +32,7 @@ SENSIBILIDADES = {
     "a996_largas": (
         repo.PLAZO_59,
         "/bloque_averias_largas_59/casos",
-        repo.ajuste.piloto.CASO_AVERIAS_LARGAS["id"],
+        repo.corte_anual.piloto.CASO_AVERIAS_LARGAS["id"],
         "cov4",
     ),
     "a996_medidas": (AVERIAS_POR_TIPO, "/escenarios/A996_medidas/casos", "A996_medidas", "cov4"),
@@ -57,7 +57,7 @@ MODOS = {
 NOMINAL = repo.muelles.ESCENARIOS[0]
 ESCENARIOS = {e.id: e for e in (NOMINAL, repo.ESTRES)}
 # Minuto productivo en que empieza el cierre de agosto.
-CIERRE_MIN = int(repo.ajuste.cierre._calendario_anual()["pausa_calendario_s"][0] / 3600) * 60
+CIERRE_MIN = int(repo.corte_anual.cierre._calendario_anual()["pausa_calendario_s"][0] / 3600) * 60
 HORAS_BASTIDOR = repo.PIEZAS / repo.diseno.CADENCIA
 # La reserva adoptada añade al mínimo sin pérdida una hora de consumo de cada familia.
 MARGEN_BASTIDORES = math.ceil(1.0 / HORAS_BASTIDOR)
@@ -325,7 +325,7 @@ def sensibilidad(pool, descargas, niveles, adoptada, precios, huecos, origen):
         key=lambda kv: kv[1].get("espera_alm_ent_simultanea_max") or 0,
     )
     semilla = int(peor_fila["semilla"])
-    with repo.ajuste.piloto.capturar() as captura:
+    with repo.corte_anual.piloto.capturar() as captura:
         fila = fiab.simular_ano(
             {
                 "reparto": fiab.REPARTO_BASE,
@@ -482,7 +482,7 @@ def espacio_alm_pt(alm):
     llenos = {
         "parada_conjunta_adoptada": simulado["pico_alm_pt_con_reserva_comun_bastidores"]
         - simulado["reserva_comun_bastidores"]
-        + repo.ajuste.RESERVA_CLIENTE,
+        + repo.corte_anual.RESERVA_CLIENTE,
         "expedicion_en_agosto_sensibilidad": pt["huecos_minimos_requeridos"] // familias,
     }
     return {

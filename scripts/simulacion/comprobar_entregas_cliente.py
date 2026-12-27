@@ -19,7 +19,7 @@ from itertools import accumulate
 
 import almacen_datos as datos
 import cerrar_capacidad as cierre
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import modelo_rechazo_produccion as rechazo
 from comprobar_jornada_muelles import citas_dia
 from piloto_integrado import muestras_destructivas
@@ -103,7 +103,7 @@ def comprobar_entregas(familia, liberadas_por_hora, citas, eta):
 
 def serie_desde_fines(fines_s, pausa_s, vaciado_h):
     """Liberadas por hora de presencia a partir de los fines (s) de una familia en una trayectoria."""
-    horas = [int(ajuste.horas_de_presencia(t, pausa_s, vaciado_h)) for t in fines_s]
+    horas = [int(corte_anual.horas_de_presencia(t, pausa_s, vaciado_h)) for t in fines_s]
     serie = [0] * (max(horas) + 1)
     for h in horas:
         serie[h] += 1
@@ -117,7 +117,7 @@ def serie_retardada(cupo, takt, pausa_s, vaciado_h, retraso_h):
     for k in range(cupo):
         t = k * takt
         t += fin - inicio if t >= inicio else 0.0
-        fines.append(max(0.0, ajuste.horas_de_presencia(t, pausa_s, vaciado_h) + retraso_h))
+        fines.append(max(0.0, corte_anual.horas_de_presencia(t, pausa_s, vaciado_h) + retraso_h))
     serie = [0] * (int(max(fines)) + 1)
     for h in fines:
         serie[int(h)] += 1
@@ -129,8 +129,8 @@ def retraso_maximo_acotado(caso, cupo, takt, pausa_s):
     inicio, fin = pausa_s
     t = (cupo - 1) * takt
     t += fin - inicio if t >= inicio else 0.0
-    ultima = ajuste.horas_de_presencia(t, pausa_s, caso["vaciado_agosto_h"])
-    return ajuste.HORAS - caso["holgura_sobre_retraso_maximo_h"] - ultima
+    ultima = corte_anual.horas_de_presencia(t, pausa_s, caso["vaciado_agosto_h"])
+    return corte_anual.HORAS - caso["holgura_sobre_retraso_maximo_h"] - ultima
 
 
 def dias_cliente():

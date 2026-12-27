@@ -128,11 +128,6 @@ están en `data/fabricacion/resultados/`, dentro del
 | Tiempos límite ante una avería larga | [`planificar_respuesta_averias.py`](../scripts/simulacion/planificar_respuesta_averias.py) | `respuesta-averias.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
 
-Los registros `ensayo-capacidad-reparto.json` y `plazo-reparto.json` se conservan solo como
-antecedente congelado del calendario anterior de ocho oleadas para el contraste económico
-histórico. Los balances `cierre-capacidad.json` y `ajuste-minimo.json` son antecedentes del diseño,
-y las corridas dinámicas de `ensayo-parque-minimo.json` también usan aquel calendario.
-
 ### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
 
 El modelo avanza el reloj de fallo solo durante la ocupación de la máquina
@@ -694,7 +689,7 @@ simula el calendario completo (nivel 2), también si cambian cupos, calendario
 o plazo. Recalcular costes o el cuadrante con las mismas entradas del DES no
 requiere repetir el año.
 
-Los cupos del [cierre](../scripts/simulacion/dimensionar_ajuste_minimo.py)
+Los cupos del [cierre](../scripts/simulacion/corte_anual.py)
 divididos por las horas abiertas dan un mínimo teórico por familia. No incluyen
 el tiempo de vaciado. El objetivo es aumentar las horas disponibles tras
 entregar los cupos y reservar el retraso de flujo. Las 48 h son una referencia
@@ -1394,8 +1389,8 @@ Calidad y Planificación.
 #### Refuerzo de mantenimiento adoptado
 
 Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
-polivalentes por turno. El [contraste de mantenimiento](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
-descartó antes trasladar el preventivo a días sin producción.
+polivalentes por turno. La [comparación de costes](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
+da más caro externalizar el preventivo en turno.
 
 La [campaña de 59 años](#decisión-sobre-una-campaña-de-fiabilidad) se ha repetido con tres técnicos,
 sin el segundo polivalente (`fiabilidad-plazo-cov3.json`, con `--mantenimiento cov3`). Las bajas de

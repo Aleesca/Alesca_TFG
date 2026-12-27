@@ -5,8 +5,8 @@ import random
 from functools import cache
 
 import almacen_datos as datos
+import corte_anual
 import cuadrante_anual as cuadrante
-import dimensionar_ajuste_minimo as ajuste
 import dimensionar_intralogistica as logistica
 import dimensionar_relevistas as relevistas
 import programacion_turnos as prog
@@ -14,7 +14,6 @@ import reparto as diseno
 from contrastar_disponibilidad_estocastica import opciones_por_tipo
 from simulador import planta
 
-DESTINO = "data/fabricacion/resultados/plazo-reparto.json"
 # Cuadrante con las bajas ampliadas de cada equipo de mantenimiento; ``cov4`` es el adoptado.
 ESCENARIOS = {
     "cov3": cuadrante.ESCENARIOS_AUSENCIA[-1],
@@ -102,7 +101,7 @@ def comprobar_espacio(pico):
 
 
 def clave_caso(reparto, semilla, bajas, mantenimiento="cov4"):
-    return ajuste.clave_de((diseno.CADENCIA, mantenimiento, reparto, semilla)) + (
+    return corte_anual.clave_de((diseno.CADENCIA, mantenimiento, reparto, semilla)) + (
         "_bajas" if bajas else ""
     )
 
@@ -111,8 +110,8 @@ def tareas(nivel0=False):
     lista = [
         (r, s, bajas, nivel0)
         for bajas in (False, True)
-        for r in ajuste.REPARTOS_MEC
-        for s in ajuste.SEMILLAS
+        for r in corte_anual.REPARTOS_MEC
+        for s in corte_anual.SEMILLAS
     ]
     return [lista[0], lista[-1]] if nivel0 else lista
 
@@ -122,7 +121,7 @@ def simular_ano(
     reparto,
     mantenimiento="cov4",
     *,
-    averias=ajuste.piloto.CASO_BASE,
+    averias=corte_anual.piloto.CASO_BASE,
     cupos=None,
     bajas=True,
     fallan_vehiculos=False,
@@ -147,21 +146,21 @@ def simular_ano(
     motor |= opciones
     if fallan_vehiculos:
         motor |= opciones_por_tipo(motor["flota"], motor.get("respaldos")) | opciones
-    criterio = ajuste.criterio_riesgo()
+    criterio = corte_anual.criterio_riesgo()
     criterio["cupos_liberadas"] = cupos or criterio["cupos_liberadas"]
-    pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
+    pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
     if nivel0:
         criterio["cupos_liberadas"] = dict.fromkeys(criterio["cupos_liberadas"], 1800)
         pausa = (24 * 3600, 96 * 3600)
         motor["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
-    trayectoria = ajuste.correr_calendario(
+    trayectoria = corte_anual.correr_calendario(
         (diseno.CADENCIA, mantenimiento, reparto, semilla),
         (rutas, parque, takt, motor),
-        ajuste.politica_nominal(parque, averias),
+        corte_anual.politica_nominal(parque, averias),
         criterio["cupos_liberadas"],
         pausa,
     )
-    fila = ajuste.resumir_trayectoria(trayectoria, criterio)
+    fila = corte_anual.resumir_trayectoria(trayectoria, criterio)
     fila |= {"con_bajas": bajas, **comprobar_espacio(fila["espera_alm_ent_max"])}
     if fallan_vehiculos:
         fila |= {c: trayectoria[c] for c in ("fallos_por_tipo", "averias_por_flota")}

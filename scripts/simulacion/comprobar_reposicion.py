@@ -20,7 +20,7 @@ from functools import cache, lru_cache, partial
 import numpy as np
 
 import almacen_datos as datos
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import dimensionar_muelles_des as muelles
 import paralelo
 import reparto as diseno
@@ -76,11 +76,11 @@ ESTRES = muelles.ESCENARIOS[-1]
 
 def cola_horaria(resultado):
     """Serie horaria productiva de piezas en espera en ALM-ENT por familia, como texto."""
-    ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual()["pausa_calendario_s"])
+    ci, re = (int(s / 3600) for s in corte_anual.cierre._calendario_anual()["pausa_calendario_s"])
     colas = {}
     for familia, tramo in COLAS.items():
-        serie = [0] * int(ajuste.HORAS)
-        for h, piezas in ajuste.serie_alm_ent(resultado.cola_horaria, tramo[0]).items():
+        serie = [0] * int(corte_anual.HORAS)
+        for h, piezas in corte_anual.serie_alm_ent(resultado.cola_horaria, tramo[0]).items():
             # El vaciado de agosto se suma a la última hora productiva previa.
             h = h if h < ci else max(ci - 1, h - (re - ci))
             if h < len(serie):
@@ -92,7 +92,7 @@ def cola_horaria(resultado):
 
 def trayectoria(tarea):
     """Simula una trayectoria una vez y devuelve su fila de plazo y su cola horaria."""
-    with ajuste.piloto.capturar() as corrida:
+    with corte_anual.piloto.capturar() as corrida:
         clave, fila = plazo.simular(tarea)
     return clave, fila, {"cola_horaria_piezas": cola_horaria(corrida["resultado"])}
 
@@ -131,8 +131,8 @@ def _con_desplazamiento(cortes):
 def margen_criterio(piezas, pausa_s, vaciado_h):
     """Margen del criterio por familia a partir de la liberación real del cupo."""
     return {
-        familia: ajuste.HORAS
-        - ajuste.resumir_familia(fichas, pausa_s, vaciado_h, len(fichas))["h_liberacion_cupo"]
+        familia: corte_anual.HORAS
+        - corte_anual.resumir_familia(fichas, pausa_s, vaciado_h, len(fichas))["h_liberacion_cupo"]
         for familia, fichas in piezas.items()
     }
 
@@ -149,7 +149,7 @@ def con_desabastecimiento(tarea, **cambios):
     suministro = (
         dict.fromkeys(("CUL", "TAP", "CIG"), _con_desplazamiento(cortes)) if cortes else None
     )
-    with ajuste.piloto.capturar(interrupcion_suministro=suministro) as corrida:
+    with corte_anual.piloto.capturar(interrupcion_suministro=suministro) as corrida:
         clave, fila = plazo.simular((reparto, semilla, bajas, False), **cambios)
     margenes = margen_criterio(
         corrida["resultado"].salidas_piezas, corrida["pausa"], fila["vaciado_agosto_h"]
@@ -157,7 +157,7 @@ def con_desabastecimiento(tarea, **cambios):
     return f"{clave}{clave_cortes(jornadas_horas)}", {
         "cortes": [list(c) for c in jornadas_horas],
         "horas_perdidas_h": sum(h for _, h in jornadas_horas),
-        "margen_sobre_cierre_h": ajuste.HORAS - fila["h_liberacion_cupo"],
+        "margen_sobre_cierre_h": corte_anual.HORAS - fila["h_liberacion_cupo"],
         "margen_criterio_h": min(margenes.values()),
         "margen_criterio_por_familia_h": margenes,
         "deficit_liberadas": fila["deficit_liberadas"],
@@ -252,8 +252,8 @@ def repartir_descargas(pool):
 @cache
 def cupos_preformas():
     """Piezas que pide el año a cada familia: después no se admiten ni se reponen más."""
-    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
-    return dict(zip(COLAS, (cupos[f] for f in ajuste.det.FAMILIAS), strict=True))
+    cupos = corte_anual.criterio_riesgo()["cupos_liberadas"]
+    return dict(zip(COLAS, (cupos[f] for f in corte_anual.det.FAMILIAS), strict=True))
 
 
 def _pedido(nivel, posicion, carga_max):
@@ -273,7 +273,7 @@ def _descarga_extra(cantidad, minutos=muelles.DESCARGA_IN_MIN):
 def _consumo(cola_h, cupo):
     """Bastidores admitidos y vaciados hasta cada minuto; no dependen de las entregas."""
     minutos = np.arange(len(cola_h) * 60)
-    cierre = ajuste.cierre._calendario_anual()["horas_pre_agosto"] * 60
+    cierre = corte_anual.cierre._calendario_anual()["horas_pre_agosto"] * 60
     sin_admision = planta.ANTELACION_CIERRE_S / 60
     # Minutos con admisión transcurridos.
     minutos = minutos - np.clip(minutos - (cierre - sin_admision), 0, sin_admision)
@@ -705,13 +705,13 @@ def horas_perdidas(horas, respaldo):
 
 def cola_averia(horas, residencia_s, respaldo=None):
     """Cola horaria (pz) de una parada a mitad de año: crece al ritmo de admisión y se vacía con la capacidad sobrante."""
-    ritmo, inicio = diseno.CADENCIA, int(ajuste.HORAS / 2)
+    ritmo, inicio = diseno.CADENCIA, int(corte_anual.HORAS / 2)
     subida = ritmo * np.array(
         [h if respaldo is None else horas_perdidas(h, respaldo) for h in range(1, horas + 1)]
     )
     pico = subida[-1]
     baja = math.ceil(pico / (3600 / residencia_s - ritmo))
-    cola = np.zeros(int(ajuste.HORAS), dtype=int)
+    cola = np.zeros(int(corte_anual.HORAS), dtype=int)
     cola[inicio : inicio + horas] = subida
     cola[inicio + horas : inicio + horas + baja] = np.linspace(pico, 0, baja)
     return cola
@@ -730,7 +730,7 @@ def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
         "tapa": puestos["centro_tapa"]["residencia_equivalente_s_pieza"]
         / puestos["centro_tapa"]["unidades_validadas_des"],
     }
-    vacia = np.zeros(int(ajuste.HORAS), dtype=int)
+    vacia = np.zeros(int(corte_anual.HORAS), dtype=int)
     salida = {}
     for familia, residencia in residencias.items():
         for horas in AVERIAS_H:
@@ -858,7 +858,7 @@ def analizar(pool, trayectorias):
         for f in COLAS
     }
     # Último minuto productivo antes del cierre de agosto, con la trayectoria crítica.
-    parada = int(ajuste.cierre._calendario_anual()["pausa_calendario_s"][0] / 3600) * 60 - 1
+    parada = int(corte_anual.cierre._calendario_anual()["pausa_calendario_s"][0] / 3600) * 60 - 1
     al_parar = [
         [int(b["liberados"][parada]) for b in balances(e, colas[critica], niveles).values()]
         for e in descargas.values()

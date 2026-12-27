@@ -717,7 +717,7 @@ def calcular_modelo(e: dict) -> dict:
     max_val = cons_data["intervalo_min_max"]["max"]["fabricacion_en_planta_total"]["eur_ano"]
 
     cov4_inc = comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["costes"]
-    cov3_vent_ext = comp["preventivo_externo"]["escenarios"]
+    preventivo_ext = comp["preventivo_externo"]["escenarios"]
 
     d_h1_cig = pref_cierre["por_familia"]["ciguenal"]["escenarios"]["base"]["delta_h1_307_eur_ano"]
     paso_h1 = {
@@ -786,46 +786,44 @@ def calcular_modelo(e: dict) -> dict:
     cierre_cov4_min = construir_extremo(min_val, "min", float(cov4_inc["minimo"]["incremento_eur"]))
     cierre_cov4_max = construir_extremo(max_val, "max", float(cov4_inc["maximo"]["incremento_eur"]))
 
-    # Contraste cov3_vent: añade traslado externo (50 €/h en base/min, 75 €/h en max) a común de planta.
-    delta_cov3_min = float(cov3_vent_ext["min"]["traslado_adicional_eur"])
-    delta_cov3_max = float(cov3_vent_ext["max"]["traslado_adicional_eur"])
+    # Preventivo externo: añade traslado externo (50 €/h en base/min, 75 €/h en max) a común de planta.
+    delta_ext_min = float(preventivo_ext["min"]["traslado_adicional_eur"])
+    delta_ext_max = float(preventivo_ext["max"]["traslado_adicional_eur"])
     delta_base_prev_75 = _r2(
-        float(cov3_vent_ext["max"]["base_eur"]) - float(cov3_vent_ext["min"]["base_eur"])
+        float(preventivo_ext["max"]["base_eur"]) - float(preventivo_ext["min"]["base_eur"])
     )
-    cierre_cov3_vent_base = {
+    cierre_externo_base = {
         **{f: cierre_cov4_base[f] for f in FAMILIAS},
-        "comun_planta": _r2(float(base_val["comun_planta"]) + delta_cov3_min),
+        "comun_planta": _r2(float(base_val["comun_planta"]) + delta_ext_min),
         "total_planta": _r2(
             sum(cierre_cov4_base[f] for f in FAMILIAS)
             + float(base_val["comun_planta"])
-            + delta_cov3_min
+            + delta_ext_min
         ),
     }
-    cierre_cov3_vent_min = construir_extremo(min_val, "min", delta_cov3_min)
-    cierre_cov3_vent_max = construir_extremo(max_val, "max", delta_cov3_max)
-    cierre_cov3_vent_base_75 = {
+    cierre_externo_min = construir_extremo(min_val, "min", delta_ext_min)
+    cierre_externo_max = construir_extremo(max_val, "max", delta_ext_max)
+    cierre_externo_base_75 = {
         **{f: cierre_cov4_base[f] for f in FAMILIAS},
-        "comun_planta": _r2(float(base_val["comun_planta"]) + delta_cov3_max),
+        "comun_planta": _r2(float(base_val["comun_planta"]) + delta_ext_max),
         "total_planta": _r2(
             sum(cierre_cov4_base[f] for f in FAMILIAS)
             + float(base_val["comun_planta"])
-            + delta_cov3_max
+            + delta_ext_max
         ),
     }
-    cierre_cov3_vent_base_75_homogeneo = {
+    cierre_externo_base_75_homogeneo = {
         **{f: cierre_cov4_base[f] for f in FAMILIAS},
-        "comun_planta": _r2(float(base_val["comun_planta"]) + delta_cov3_max + delta_base_prev_75),
+        "comun_planta": _r2(float(base_val["comun_planta"]) + delta_ext_max + delta_base_prev_75),
         "total_planta": _r2(
             sum(cierre_cov4_base[f] for f in FAMILIAS)
             + float(base_val["comun_planta"])
-            + delta_cov3_max
+            + delta_ext_max
             + delta_base_prev_75
         ),
     }
 
-    alt_cov4 = comp["alternativas"]["cov4"]
-    alt_cov3_vent = comp["alternativas"]["cov3_vent"]
-    caso_fallo_cov3 = next(s for s in alt_cov3_vent["simulaciones"] if not s["cumple"])
+    alt_cov4 = comp["plazo_cov4"]
     cadencia = float(comp["criterio"]["cadencia_pz_h"])
     pers_base = int(
         comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["personas_base"]
@@ -833,10 +831,9 @@ def calcular_modelo(e: dict) -> dict:
     pers_cov4 = int(
         comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["personas_cov4"]
     )
-    tarifa_min = float(cov3_vent_ext["min"]["tarifa_eur_h"])
-    tarifa_max = float(cov3_vent_ext["max"]["tarifa_eur_h"])
+    tarifa_min = float(preventivo_ext["min"]["tarifa_eur_h"])
+    tarifa_max = float(preventivo_ext["max"]["tarifa_eur_h"])
     cumple_cov4 = alt_cov4["cumplen"] == alt_cov4["total_casos"]
-    cumple_cov3_vent = alt_cov3_vent["cumplen"] == alt_cov3_vent["total_casos"]
 
     tabla_comparativa = [
         _fila_cierre(
@@ -868,46 +865,37 @@ def calcular_modelo(e: dict) -> dict:
             },
         ),
         _fila_cierre(
-            "cierre_cov3_vent_contraste",
-            f"Contraste económico cov3_vent (traslado L-V externo {tarifa_min:.0f} €/h, {pers_base} pers.)",
-            cierre_cov3_vent_base,
+            "cierre_preventivo_externo",
+            f"Contraste económico con tres técnicos (preventivo L-V externo {tarifa_min:.0f} €/h, {pers_base} pers.)",
+            cierre_externo_base,
             buenas_contrato,
             buenas_esperadas,
             extra={
                 "cumple_plazo": None,
-                "cadencia_antecedente_pz_h": alt_cov3_vent["cadencia_pz_h"],
-                "cumple_plazo_antecedente": cumple_cov3_vent,
-                "casos_cumplen": f"{alt_cov3_vent['cumplen']}/{alt_cov3_vent['total_casos']}",
-                "peor_margen_h": round(float(alt_cov3_vent["peor_margen_h"]), 2),
-                "deficit_100pct_mecanico_piezas": caso_fallo_cov3["piezas_sin_liberar"],
-                "contraste_tarifa_75_eur_h_solo_traslado_sobre_base": cierre_cov3_vent_base_75,
-                "contraste_tarifa_75_eur_h_bloque_completo_sobre_base": cierre_cov3_vent_base_75_homogeneo,
+                "contraste_tarifa_75_eur_h_solo_traslado_sobre_base": cierre_externo_base_75,
+                "contraste_tarifa_75_eur_h_bloque_completo_sobre_base": cierre_externo_base_75_homogeneo,
                 "delta_vs_cov4_base_50_eur_h": _r2(
-                    cierre_cov3_vent_base["total_planta"] - cierre_cov4_base["total_planta"]
+                    cierre_externo_base["total_planta"] - cierre_cov4_base["total_planta"]
                 ),
                 "delta_vs_cov4_base_75_eur_h_solo_traslado": _r2(
-                    cierre_cov3_vent_base_75["total_planta"] - cierre_cov4_base["total_planta"]
+                    cierre_externo_base_75["total_planta"] - cierre_cov4_base["total_planta"]
                 ),
                 "delta_vs_cov4_base_75_eur_h_bloque_completo": _r2(
-                    cierre_cov3_vent_base_75_homogeneo["total_planta"]
+                    cierre_externo_base_75_homogeneo["total_planta"]
                     - cierre_cov4_base["total_planta"]
-                ),
-                "nota_contraste": (
-                    "La evidencia de plazo corresponde al reparto anterior. Con el 100 % de averías mecánicas "
-                    "quedaron piezas sin liberar. El coste del traslado se valora con la nómina actual."
                 ),
                 "intervalo_min_max": {
                     "min": _fila_cierre(
-                        "cierre_cov3_vent_min",
-                        f"Contraste cov3_vent mínimo ({tarifa_min:.0f} €/h)",
-                        cierre_cov3_vent_min,
+                        "cierre_preventivo_externo_min",
+                        f"Preventivo externo mínimo ({tarifa_min:.0f} €/h)",
+                        cierre_externo_min,
                         buenas_contrato,
                         buenas_esperadas,
                     ),
                     "max": _fila_cierre(
-                        "cierre_cov3_vent_max",
-                        f"Contraste cov3_vent máximo ({tarifa_max:.0f} €/h)",
-                        cierre_cov3_vent_max,
+                        "cierre_preventivo_externo_max",
+                        f"Preventivo externo máximo ({tarifa_max:.0f} €/h)",
+                        cierre_externo_max,
                         buenas_contrato,
                         buenas_esperadas,
                     ),
