@@ -50,7 +50,7 @@ def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout):
 def test_q_tap_retira_seis_bastidores_y_detecta_un_frente_tapado(layout):
     q_tap = comercial.ubicar_bastidores_q_tap(layout)
     assert q_tap["capacidad_piezas"] >= max(q_tap["picos_piezas"].values())
-    obstaculo = iu._block("OBSTACULO", "support", 99.8, 6.0, 0.2, 1.0, "none")
+    obstaculo = iu.bloque(("support", "none", "neutro"), "OBSTACULO", 99.8, 6.0, 0.2, 1.0)
     tapado = dict(layout, elementos=[*layout["elementos"], obstaculo])
     with pytest.raises(ValueError, match="sin retirada libre"):
         comercial.ubicar_bastidores_q_tap(tapado)

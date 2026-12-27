@@ -18,6 +18,30 @@ from _encaje_iu_grafo import (
 )
 from calcular_almacenamiento_preliminar import disponer
 from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO_OPERATIVO
+from calcular_aparcamiento_operativo import PLAZAS_BANDA_AMPLIADA
+from calcular_encaje_espacial_iu import (
+    ALMACEN,
+    APOYO,
+    BASE_MANUTENCION,
+    CALIDAD,
+    CUARENTENA_AL,
+    CUARENTENA_FE,
+    ESPERA_AL,
+    ESPERA_FE,
+    MUELLES_ENTRADA,
+    MUELLES_SALIDA,
+    PASILLO,
+    PASO_PEATONAL,
+    PUESTO_AL,
+    PUESTO_AL_EO,
+    PUESTO_FE,
+    RESERVA,
+    RESERVA_CONDICIONADA,
+    RESERVA_EO,
+    RESIDUOS,
+    SERVICIOS_PERSONAL,
+    bloque,
+)
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from simulacion_determinista import simulacion_determinista as det
@@ -63,7 +87,6 @@ ELEGIDA = "U-45"
 
 APARCAMIENTO_BASE_PLAZAS = 278
 APARCAMIENTO_BASE_M2 = 8340.0
-APARCAMIENTO_SENS_PLAZAS = 334
 APARCAMIENTO_SENS_M2 = 10020.0
 ESPERA_CAMIONES_BASE_M2 = 160.0
 FONDO_PATIO_BASE_M = 32.0
@@ -219,13 +242,13 @@ def build_layout_I45_com(base_i45: dict) -> dict:
     dx = -23.4
     largo, ancho = 204.6, 116.2
     items = [
-        iu._block("ALM-ENT", "warehouse", 0.0, 0.0, 28.4, 42.4, "any1", "almacen", label="ALM-ENT 5N (1.204,2 m²)"),
-        iu._block("SUP-01-07-OP-IN", "ops", 0.0, 42.4, 12.0, 42.0, "any1", "entrada", label="Muelles IN (504 m²)"),
-        iu._block("TRUNK-W-REC", "aisle", 12.0, 42.4, 5.0, 58.8, "none", "vehiculos", label="Troncal Recepción O (5,0 m)"),
-        iu._block("TRUNK-W-HOR", "aisle", 17.0, 42.4, 11.4, 5.0, "none", "vehiculos", label="Troncal Hor. O (5,0 m)"),
-        iu._block("REC-AL", "prod", 17.0, 47.4, 3.5, 21.0, "any1", "aluminio", label="REC-AL (7 uds)"),
-        iu._block("Q-REC-AL", "quarantine", 17.0, 70.0, 4.0, 6.0, "any1", "aluminio", label="Q-REC-AL"),
-        iu._block("TRUNK-W-INT", "aisle", 28.4, 0.0, 5.0, 82.5, "none", "vehiculos", label="Troncal Interior O (5,0 m)"),
+        bloque(ALMACEN, "ALM-ENT", 0.0, 0.0, 28.4, 42.4, "ALM-ENT 5N (1.204,2 m²)"),
+        bloque(MUELLES_ENTRADA, "SUP-01-07-OP-IN", 0.0, 42.4, 12.0, 42.0, "Muelles IN (504 m²)"),
+        bloque(PASILLO, "TRUNK-W-REC", 12.0, 42.4, 5.0, 58.8, "Troncal Recepción O (5,0 m)"),
+        bloque(PASILLO, "TRUNK-W-HOR", 17.0, 42.4, 11.4, 5.0, "Troncal Hor. O (5,0 m)"),
+        bloque(PUESTO_AL, "REC-AL", 17.0, 47.4, 3.5, 21.0, "REC-AL (7 uds)"),
+        bloque(CUARENTENA_AL, "Q-REC-AL", 17.0, 70.0, 4.0, 6.0),
+        bloque(PASILLO, "TRUNK-W-INT", 28.4, 0.0, 5.0, 82.5, "Troncal Interior O (5,0 m)"),
     ]
     for bid in (
         "TRUNK-S-AL",
@@ -262,57 +285,57 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         "PED-SUP-E",
         "PED-N-AL",
     ):
-        bloque = deepcopy(old[bid])
-        bloque["x_m"] = round(bloque["x_m"] + dx, 3)
-        items.append(bloque)
+        movido = deepcopy(old[bid])
+        movido["x_m"] = round(movido["x_m"] + dx, 3)
+        items.append(movido)
 
     items += [
-        iu._block("TAP-01-1", "prod", round(97.2 + dx, 3), 5.0, 16.0, 16.0, "both_EW", "aluminio", "TAP-01", "TAP-01 E1 (4 uds)", 4),
-        iu._block("TAP-01-2", "prod", round(97.2 + dx, 3), 21.0, 8.0, 8.0, "any1", "aluminio", "TAP-01", "TAP-01 E1 (1 ud)", 1),
-        iu._block("RES-TAP-01", "reserve", round(105.2 + dx, 3), 21.0, 8.0, 8.0, "any1", "condicional", label="RES-TAP-01"),
-        iu._block("RES-CUL-BRUTO", "reserve", round(56.8 + dx, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-BRUTO"),
-        iu._block("RES-CUL-A", "reserve", round(77.0 + dx, 3), 50.5, 16.0, 8.0, "both_EW", "condicional", label="RES-CUL-A"),
-        iu._block("RES-CUL-CIERRES", "reserve", round(105.2 + dx, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-CIERRES"),
-        iu._block("WIP-CUL-1", "wip", 114.2, 70.5, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
-        iu._block("Q-CUL", "quarantine", 114.2, 62.0, 4.0, 7.5, "any1", "aluminio", label="Q-CUL"),
-        iu._block("CUL-02", "prod", 118.2, 73.5, 8.0, 9.0, "any1", "aluminio", "CUL-02", "CUL-02 (6 uds)", 6),
-        iu._block("CUL-04", "prod", 118.2, 51.5, 8.0, 21.0, "any1", "aluminio", "CUL-04", "CUL-04 (12 uds)", 12),
-        iu._block("BR-AL5", "aisle", 126.2, 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 5 (4,2 m)"),
-        iu._block("CUL-03", "prod", 130.4, 53.484, 6.78, 29.016, "any1", "aluminio", "CUL-03", "CUL-03 (4 MWX600)", 4),
-        iu._block("TRUNK-E-INT", "aisle", 140.2, 0.0, 5.0, 96.2, "none", "vehiculos", label="Troncal Interior E (5,0 m)"),
-        iu._block("ALM-PT", "warehouse", 145.2, 0.0, 59.4, 66.6, "any1", "almacen", label="ALM-PT 5N (3.956,0 m²)"),
-        iu._block("SUP-01-07-OP-OUT", "ops", 154.6, 66.6, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
-        iu._block("TRUNK-E", "aisle", 145.2, 78.6, 59.4, 5.0, "none", "vehiculos", label="Troncal Norte PT (5,0 m)"),
-        iu._block("BR-FE-E", "aisle", 199.6, 83.6, 5.0, 12.6, "none", "vehiculos", label="Enlace Este Fe (5,0 m)"),
-        iu._block("TRUNK-SEP-FE", "aisle", 17.0, 82.5, 123.2, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
-        iu._block("OP-10", "prod", 17.0, 87.5, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
-        iu._block("Q-REC-FE", "quarantine", 17.0, 92.2, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
-        iu._block("WIP-CIG-1", "wip", 23.0, 92.2, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1 (48 pz · 4 bast.)"),
-        iu._block("OP-20-1", "prod", 32.3, 89.7, 8.389, 6.5, "any1", "acero", "OP-20", "OP-20-1 (1 ud)", 1),
-        iu._block("OP-20-RES", "reserve", 40.7, 89.7, 8.389, 6.5, "any1", "condicional", label="OP-20-RES"),
-        iu._block("OP-30-50", "prod", 49.5, 87.5, 39.2, 8.68, "any1", "acero", "OP-30-50", "OP-30/50 GPM320 (4 uds)", 4),
-        iu._block("OP-70", "prod", 89.2, 88.7, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
-        iu._block("WIP-CIG-2A", "wip", 104.7, 88.2, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
-        iu._block("OP-80", "prod", 110.2, 88.2, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
-        iu._block("WIP-CIG-2B", "wip", 133.2, 88.2, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2B (3x36 · 60 min)"),
-        iu._block("PED-N-CIG1", "aisle", 138.7, 87.5, 1.5, 8.7, "none", "peaton", label="Paso Peatonal Fe-1"),
-        iu._block("OP-120", "prod", 145.2, 88.7, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),
-        iu._block("Q-CIG-120", "quarantine", 171.2, 92.2, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
-        iu._block("OP-130", "prod", 173.7, 90.2, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
-        iu._block("OP-140", "prod", 186.2, 88.2, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
-        iu._block("Q-CIG-FIN", "quarantine", 191.7, 88.7, 4.0, 7.5, "any1", "acero", label="Q-CIG-FIN"),
-        iu._block("TRUNK-CIG", "aisle", 17.0, 96.2, 187.6, 5.0, "none", "vehiculos", label="Troncal Cigüeñal (5,0 m)"),
-        iu._block("OP-90", "prod", 17.0, 101.2, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
-        iu._block("Q-CIG-90", "quarantine", 55.5, 101.2, 4.0, 2.0, "any1", "acero", label="Q-CIG-90"),
-        iu._block("OP-95", "cond", 60.0, 101.2, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
-        iu._block("OP-100", "prod", 67.0, 101.2, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
-        iu._block("OP-60-110", "prod", 79.5, 101.2, 18.0, 8.0, "any1", "acero", label="OP-60/110 (3 uds)"),
-        iu._block("RES-OP-60", "reserve", 97.5, 101.2, 6.0, 8.0, "any1", "condicional", label="RES-OP-60"),
-        iu._block("WIP-CIG-3", "wip", 116.0, 101.2, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
-        iu._block("SUP-03", "support", 122.0, 101.2, 16.0, 15.0, "any1", "calidad", label="SUP-03 Laboratorio"),
-        iu._block("PED-N-CIG2", "aisle", 138.7, 101.2, 1.5, 15.0, "none", "peaton", label="Paso Peatonal Fe-N"),
-        iu._block("SUP-05-06", "support", 141.0, 101.2, 36.0, 15.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
-        iu._block("SUP-04", "support", 179.0, 101.2, 24.0, 15.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
+        bloque(PUESTO_AL_EO, "TAP-01-1", round(97.2 + dx, 3), 5.0, 16.0, 16.0, "TAP-01 E1 (4 uds)", canonico="TAP-01", uds=4),
+        bloque(PUESTO_AL, "TAP-01-2", round(97.2 + dx, 3), 21.0, 8.0, 8.0, "TAP-01 E1 (1 ud)", canonico="TAP-01", uds=1),
+        bloque(RESERVA, "RES-TAP-01", round(105.2 + dx, 3), 21.0, 8.0, 8.0),
+        bloque(RESERVA, "RES-CUL-BRUTO", round(56.8 + dx, 3), 42.5, 8.0, 8.0),
+        bloque(RESERVA_EO, "RES-CUL-A", round(77.0 + dx, 3), 50.5, 16.0, 8.0),
+        bloque(RESERVA, "RES-CUL-CIERRES", round(105.2 + dx, 3), 42.5, 8.0, 8.0),
+        bloque(ESPERA_AL, "WIP-CUL-1", 114.2, 70.5, 4.0, 12.0),
+        bloque(CUARENTENA_AL, "Q-CUL", 114.2, 62.0, 4.0, 7.5),
+        bloque(PUESTO_AL, "CUL-02", 118.2, 73.5, 8.0, 9.0, "CUL-02 (6 uds)", uds=6),
+        bloque(PUESTO_AL, "CUL-04", 118.2, 51.5, 8.0, 21.0, "CUL-04 (12 uds)", uds=12),
+        bloque(PASILLO, "BR-AL5", 126.2, 42.5, 4.2, 40.0, "Ramal Al 5 (4,2 m)"),
+        bloque(PUESTO_AL, "CUL-03", 130.4, 53.484, 6.78, 29.016, "CUL-03 (4 MWX600)", uds=4),
+        bloque(PASILLO, "TRUNK-E-INT", 140.2, 0.0, 5.0, 96.2, "Troncal Interior E (5,0 m)"),
+        bloque(ALMACEN, "ALM-PT", 145.2, 0.0, 59.4, 66.6, "ALM-PT 5N (3.956,0 m²)"),
+        bloque(MUELLES_SALIDA, "SUP-01-07-OP-OUT", 154.6, 66.6, 50.0, 12.0, "Muelles OUT (600 m²)"),
+        bloque(PASILLO, "TRUNK-E", 145.2, 78.6, 59.4, 5.0, "Troncal Norte PT (5,0 m)"),
+        bloque(PASILLO, "BR-FE-E", 199.6, 83.6, 5.0, 12.6, "Enlace Este Fe (5,0 m)"),
+        bloque(PASILLO, "TRUNK-SEP-FE", 17.0, 82.5, 123.2, 5.0, "Barrera Al/Fe (5,0 m)"),
+        bloque(PUESTO_FE, "OP-10", 17.0, 87.5, 15.0, 4.0, "OP-10 (3 uds)"),
+        bloque(CUARENTENA_FE, "Q-REC-FE", 17.0, 92.2, 6.0, 4.0),
+        bloque(ESPERA_FE, "WIP-CIG-1", 23.0, 92.2, 9.0, 4.0, "WIP-CIG-1 (48 pz · 4 bast.)"),
+        bloque(PUESTO_FE, "OP-20-1", 32.3, 89.7, 8.389, 6.5, "OP-20-1 (1 ud)", canonico="OP-20", uds=1),
+        bloque(RESERVA, "OP-20-RES", 40.7, 89.7, 8.389, 6.5),
+        bloque(PUESTO_FE, "OP-30-50", 49.5, 87.5, 39.2, 8.68, "OP-30/50 GPM320 (4 uds)", uds=4),
+        bloque(PUESTO_FE, "OP-70", 89.2, 88.7, 15.0, 7.5, "OP-70 (2 uds)"),
+        bloque(ESPERA_FE, "WIP-CIG-2A", 104.7, 88.2, 5.0, 8.0, "WIP-CIG-2A (4->36)"),
+        bloque(PUESTO_FE, "OP-80", 110.2, 88.2, 22.5, 8.0, "OP-80 (3 uds)"),
+        bloque(ESPERA_FE, "WIP-CIG-2B", 133.2, 88.2, 5.0, 8.0, "WIP-CIG-2B (3x36 · 60 min)"),
+        bloque(PASO_PEATONAL, "PED-N-CIG1", 138.7, 87.5, 1.5, 8.7, "Paso Peatonal Fe-1"),
+        bloque(PUESTO_FE, "OP-120", 145.2, 88.7, 25.5, 7.5, "OP-120 (3 uds)"),
+        bloque(CUARENTENA_FE, "Q-CIG-120", 171.2, 92.2, 2.0, 4.0),
+        bloque(PUESTO_FE, "OP-130", 173.7, 90.2, 12.0, 6.0, "OP-130 (2 uds)"),
+        bloque(PUESTO_FE, "OP-140", 186.2, 88.2, 5.0, 8.0, "OP-140 (2 uds)"),
+        bloque(CUARENTENA_FE, "Q-CIG-FIN", 191.7, 88.7, 4.0, 7.5),
+        bloque(PASILLO, "TRUNK-CIG", 17.0, 96.2, 187.6, 5.0, "Troncal Cigüeñal (5,0 m)"),
+        bloque(PUESTO_FE, "OP-90", 17.0, 101.2, 38.0, 8.0, "OP-90 CBN (4 uds)"),
+        bloque(CUARENTENA_FE, "Q-CIG-90", 55.5, 101.2, 4.0, 2.0),
+        bloque(RESERVA_CONDICIONADA, "OP-95", 60.0, 101.2, 6.5, 6.5, "OP-95 (Reserva)"),
+        bloque(PUESTO_FE, "OP-100", 67.0, 101.2, 12.0, 8.0, "OP-100 (2 uds)"),
+        bloque(PUESTO_FE, "OP-60-110", 79.5, 101.2, 18.0, 8.0, "OP-60/110 (3 uds)"),
+        bloque(RESERVA, "RES-OP-60", 97.5, 101.2, 6.0, 8.0),
+        bloque(ESPERA_FE, "WIP-CIG-3", 116.0, 101.2, 4.5, 8.0),
+        bloque(CALIDAD, "SUP-03", 122.0, 101.2, 16.0, 15.0, "SUP-03 Laboratorio"),
+        bloque(PASO_PEATONAL, "PED-N-CIG2", 138.7, 101.2, 1.5, 15.0, "Paso Peatonal Fe-N"),
+        bloque(RESIDUOS, "SUP-05-06", 141.0, 101.2, 36.0, 15.0, "SUP-05-06 Residuos/Salas"),
+        bloque(APOYO, "SUP-04", 179.0, 101.2, 24.0, 15.0, "SUP-04 Utillajes/Mant."),
     ]
     bruta = round(largo * ancho, 2)
     return {
@@ -334,33 +357,33 @@ def build_layout_U45_com(base_i45: dict) -> dict:
     largo, ancho = 193.0, 125.2
     dx_n = 71.6 - 56.8
     items = [
-        iu._block("ALM-PT", "warehouse", 0.0, 0.0, 66.6, 59.4, "any1", "almacen", label="ALM-PT 5N (3.956,0 m²)"),
-        iu._block("SUP-01-07-OP-OUT", "ops", 0.0, 59.4, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
-        iu._block("TRUNK-DIV-W", "aisle", 0.0, 71.4, 66.6, 5.0, "none", "vehiculos", label="Separación Logística O (5,0 m)"),
-        iu._block("SUP-01-07-OP-IN", "ops", 0.0, 76.4, 42.0, 12.0, "any1", "entrada", label="Muelles IN (504 m²)"),
-        iu._block("ALM-ENT", "warehouse", 0.0, 88.4, 42.4, 28.4, "any1", "almacen", label="ALM-ENT 5N (1.204,2 m²)"),
-        iu._block("TRUNK-MID1", "aisle", 42.4, 76.4, 5.0, 40.4, "none", "vehiculos", label="Troncal Servicio C1 (5,0 m)"),
-        iu._block("TRUNK-MID2", "aisle", 66.6, 0.0, 5.0, 82.5, "none", "vehiculos", label="Troncal Retorno Al/Fe (5,0 m)"),
-        iu._block("REC-AL-1", "prod", 47.4, 76.4, 14.0, 3.0, "any1", "aluminio", "REC-AL", "REC-AL 1 (4 uds)", 4),
-        iu._block("REC-AL-2", "prod", 47.4, 79.5, 10.5, 3.0, "any1", "aluminio", "REC-AL", "REC-AL 2 (3 uds)", 3),
-        iu._block("Q-REC-AL", "quarantine", 62.0, 76.4, 4.0, 6.0, "any1", "aluminio", label="Q-REC-AL"),
-        iu._block("TRUNK-S-AL", "aisle", 71.6, 0.0, 73.0, 5.0, "none", "vehiculos", label="Troncal Sur Al (5,0 m)"),
-        iu._block("TRUNK-AL-C", "aisle", 71.6, 37.5, 115.4, 5.0, "none", "vehiculos", label="Troncal Al-Centro (5,0 m)"),
-        iu._block("TAP-01-1", "prod", 71.6, 5.0, 16.0, 16.0, "both_EW", "aluminio", "TAP-01", "TAP-01 E1 (4 uds)", 4),
-        iu._block("TAP-01-2", "prod", 71.6, 21.0, 8.0, 8.0, "any1", "aluminio", "TAP-01", "TAP-01 E1 (1 ud)", 1),
-        iu._block("RES-TAP-01", "reserve", 79.6, 21.0, 8.0, 8.0, "any1", "condicional", label="RES-TAP-01"),
-        iu._block("BR-AL1S", "aisle", 87.6, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 1S (4,2 m)"),
-        iu._block("TAP-04", "prod", 91.8, 5.0, 3.5, 9.0, "any1", "aluminio", label="TAP-04 (3 uds)"),
-        iu._block("TAP-03", "prod", 91.8, 14.2, 7.0, 7.0, "any1", "aluminio", label="TAP-03 (1 ud)"),
-        iu._block("WIP-TAP-1", "wip", 91.8, 21.4, 4.0, 8.0, "any1", "aluminio", label="WIP-TAP-1"),
-        iu._block("TAP-02", "prod", 91.8, 29.6, 6.0, 6.0, "any1", "aluminio", label="TAP-02 (4 uds)"),
-        iu._block("Q-TAP", "quarantine", 95.8, 5.0, 4.0, 5.0, "any1", "aluminio", label="Q-TAP"),
-        iu._block("BR-AL2S", "aisle", 100.0, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 2S (4,2 m)"),
-        iu._block("CUL-A-B", "prod", 104.2, 5.0, 16.0, 24.0, "both_EW", "aluminio", "CUL-01-A", "CUL-A B (6 uds)", 6),
-        iu._block("BASE-MAN-CUL", "support", 104.2, 29.5, 4.0, 6.0, "any1", "aluminio", label="BASE-MAN-CUL"),
-        iu._block("BR-AL3S", "aisle", 120.2, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 3S (4,2 m)"),
-        iu._block("CUL-A-A", "prod", 124.4, 5.0, 16.0, 32.0, "both_EW", "aluminio", "CUL-01-A", "CUL-A A (8 uds)", 8),
-        iu._block("BR-AL4S", "aisle", 140.4, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 4S (4,2 m)"),
+        bloque(ALMACEN, "ALM-PT", 0.0, 0.0, 66.6, 59.4, "ALM-PT 5N (3.956,0 m²)"),
+        bloque(MUELLES_SALIDA, "SUP-01-07-OP-OUT", 0.0, 59.4, 50.0, 12.0, "Muelles OUT (600 m²)"),
+        bloque(PASILLO, "TRUNK-DIV-W", 0.0, 71.4, 66.6, 5.0, "Separación Logística O (5,0 m)"),
+        bloque(MUELLES_ENTRADA, "SUP-01-07-OP-IN", 0.0, 76.4, 42.0, 12.0, "Muelles IN (504 m²)"),
+        bloque(ALMACEN, "ALM-ENT", 0.0, 88.4, 42.4, 28.4, "ALM-ENT 5N (1.204,2 m²)"),
+        bloque(PASILLO, "TRUNK-MID1", 42.4, 76.4, 5.0, 40.4, "Troncal Servicio C1 (5,0 m)"),
+        bloque(PASILLO, "TRUNK-MID2", 66.6, 0.0, 5.0, 82.5, "Troncal Retorno Al/Fe (5,0 m)"),
+        bloque(PUESTO_AL, "REC-AL-1", 47.4, 76.4, 14.0, 3.0, "REC-AL 1 (4 uds)", canonico="REC-AL", uds=4),
+        bloque(PUESTO_AL, "REC-AL-2", 47.4, 79.5, 10.5, 3.0, "REC-AL 2 (3 uds)", canonico="REC-AL", uds=3),
+        bloque(CUARENTENA_AL, "Q-REC-AL", 62.0, 76.4, 4.0, 6.0),
+        bloque(PASILLO, "TRUNK-S-AL", 71.6, 0.0, 73.0, 5.0, "Troncal Sur Al (5,0 m)"),
+        bloque(PASILLO, "TRUNK-AL-C", 71.6, 37.5, 115.4, 5.0, "Troncal Al-Centro (5,0 m)"),
+        bloque(PUESTO_AL_EO, "TAP-01-1", 71.6, 5.0, 16.0, 16.0, "TAP-01 E1 (4 uds)", canonico="TAP-01", uds=4),
+        bloque(PUESTO_AL, "TAP-01-2", 71.6, 21.0, 8.0, 8.0, "TAP-01 E1 (1 ud)", canonico="TAP-01", uds=1),
+        bloque(RESERVA, "RES-TAP-01", 79.6, 21.0, 8.0, 8.0),
+        bloque(PASILLO, "BR-AL1S", 87.6, 5.0, 4.2, 32.5, "Ramal Al 1S (4,2 m)"),
+        bloque(PUESTO_AL, "TAP-04", 91.8, 5.0, 3.5, 9.0, "TAP-04 (3 uds)"),
+        bloque(PUESTO_AL, "TAP-03", 91.8, 14.2, 7.0, 7.0, "TAP-03 (1 ud)"),
+        bloque(ESPERA_AL, "WIP-TAP-1", 91.8, 21.4, 4.0, 8.0),
+        bloque(PUESTO_AL, "TAP-02", 91.8, 29.6, 6.0, 6.0, "TAP-02 (4 uds)"),
+        bloque(CUARENTENA_AL, "Q-TAP", 95.8, 5.0, 4.0, 5.0),
+        bloque(PASILLO, "BR-AL2S", 100.0, 5.0, 4.2, 32.5, "Ramal Al 2S (4,2 m)"),
+        bloque(PUESTO_AL_EO, "CUL-A-B", 104.2, 5.0, 16.0, 24.0, "CUL-A B (6 uds)", canonico="CUL-01-A", uds=6),
+        bloque(BASE_MANUTENCION, "BASE-MAN-CUL", 104.2, 29.5, 4.0, 6.0),
+        bloque(PASILLO, "BR-AL3S", 120.2, 5.0, 4.2, 32.5, "Ramal Al 3S (4,2 m)"),
+        bloque(PUESTO_AL_EO, "CUL-A-A", 124.4, 5.0, 16.0, 32.0, "CUL-A A (8 uds)", canonico="CUL-01-A", uds=8),
+        bloque(PASILLO, "BR-AL4S", 140.4, 5.0, 4.2, 32.5, "Ramal Al 4S (4,2 m)"),
     ]
     for bid in (
         "BR-AL1N",
@@ -377,57 +400,57 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         "ESP-CUL-C-IN",
         "CUL-CIERRES-F",
     ):
-        bloque = deepcopy(old_i[bid])
-        bloque["x_m"] = round(bloque["x_m"] + dx_n, 3)
-        items.append(bloque)
+        movido = deepcopy(old_i[bid])
+        movido["x_m"] = round(movido["x_m"] + dx_n, 3)
+        items.append(movido)
 
     items += [
-        iu._block("RES-CUL-BRUTO", "reserve", round(56.8 + dx_n, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-BRUTO"),
-        iu._block("RES-CUL-A", "reserve", round(77.0 + dx_n, 3), 50.5, 16.0, 8.0, "both_EW", "condicional", label="RES-CUL-A"),
-        iu._block("RES-CUL-CIERRES", "reserve", round(105.2 + dx_n, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-CIERRES"),
-        iu._block("WIP-CUL-1", "wip", round(114.2 + 38.2, 3), 70.5, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
-        iu._block("Q-CUL", "quarantine", round(114.2 + 38.2, 3), 62.0, 4.0, 7.5, "any1", "aluminio", label="Q-CUL"),
-        iu._block("CUL-02", "prod", round(118.2 + 38.2, 3), 73.5, 8.0, 9.0, "any1", "aluminio", "CUL-02", "CUL-02 (6 uds)", 6),
-        iu._block("CUL-04", "prod", round(118.2 + 38.2, 3), 51.5, 8.0, 21.0, "any1", "aluminio", "CUL-04", "CUL-04 (12 uds)", 12),
-        iu._block("BR-AL5", "aisle", round(126.2 + 38.2, 3), 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 5 (4,2 m)"),
-        iu._block("CUL-03", "prod", round(130.4 + 38.2, 3), 53.484, 6.78, 29.016, "any1", "aluminio", "CUL-03", "CUL-03 (4 MWX600)", 4),
-        iu._block("PED-PROD-W", "aisle", 149.0, 16.0, 1.5, 20.0, "none", "peaton", label="Paso Acceso Producción"),
-        iu._block("PED-SUP-N", "aisle", 149.0, 36.0, 44.0, 1.5, "none", "peaton", label="Paso Peatonal Social N"),
-        iu._block("SUP-08-PB", "support", 150.5, 16.0, 36.0, 20.0, "ped_only", "personas", "SUP-08", "SUP-08 PB+P2+P3"),
-        iu._block("SUP-08-COM", "support", 150.5, 6.0, 18.0, 10.0, "ped_only", "personas", "SUP-08", "SUP-08 Comedor"),
-        iu._block("SUP-08-OFF", "support", 150.5, 0.0, 10.0, 6.0, "ped_only", "personas", "SUP-08", "SUP-08 Office"),
-        iu._block("PED-E", "aisle", 191.5, 37.5, 1.5, 87.7, "none", "peaton", label="Paso Peatonal Este"),
-        iu._block("BR-U-E", "aisle", 187.0, 37.5, 4.5, 45.0, "none", "vehiculos", label="Ramal U-E (4,5 m)"),
-        iu._block("TRUNK-SEP-FE", "aisle", 47.4, 82.5, 144.1, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
-        iu._block("OP-140", "prod", 47.4, 87.5, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
-        iu._block("Q-CIG-FIN", "quarantine", 53.0, 88.0, 4.0, 7.5, "any1", "acero", label="Q-CIG-FIN"),
-        iu._block("OP-130", "prod", 58.0, 89.5, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
-        iu._block("Q-CIG-120", "quarantine", 70.5, 91.5, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
-        iu._block("OP-120", "prod", 73.0, 88.0, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),
-        iu._block("WIP-CIG-3", "wip", 99.0, 87.5, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
-        iu._block("OP-100", "prod", 104.0, 87.5, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
-        iu._block("OP-95", "cond", 116.5, 89.0, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
-        iu._block("OP-90", "prod", 123.5, 87.5, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
-        iu._block("Q-CIG-90", "quarantine", 162.0, 91.5, 2.0, 4.0, "any1", "acero", label="Q-CIG-90"),
-        iu._block("WIP-CIG-2B", "wip", 165.0, 87.5, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2B (3x36 · 60 min)"),
-        iu._block("BR-CIG-E1", "aisle", 187.0, 87.5, 4.5, 8.0, "none", "vehiculos", label="Enlace Este CIG-1 (4,5 m)"),
-        iu._block("TRUNK-CIG-M", "aisle", 47.4, 95.5, 144.1, 6.0, "none", "vehiculos", label="Troncal Cigüeñal M (6,0 m)"),
-        iu._block("Q-REC-FE", "quarantine", 47.4, 101.5, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
-        iu._block("WIP-CIG-1", "wip", 53.4, 101.5, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1 (48 pz · 4 bast.)"),
-        iu._block("OP-10", "prod", 47.4, 106.2, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
-        iu._block("OP-20-1", "prod", 62.6, 101.5, 8.389, 6.5, "any1", "acero", "OP-20", "OP-20-1 (1 ud)", 1),
-        iu._block("OP-20-RES", "reserve", 71.0, 101.5, 8.389, 6.5, "any1", "condicional", label="OP-20-RES"),
-        iu._block("OP-30-50", "prod", 79.6, 101.5, 39.2, 8.68, "any1", "acero", "OP-30-50", "OP-30/50 GPM320 (4 uds)", 4),
-        iu._block("OP-60-110", "prod", 119.0, 101.5, 18.0, 8.0, "any1", "acero", label="OP-60/110 (3 uds)"),
-        iu._block("RES-OP-60", "reserve", 137.0, 101.5, 6.0, 8.0, "any1", "condicional", label="RES-OP-60"),
-        iu._block("OP-70", "prod", 143.2, 101.5, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
-        iu._block("WIP-CIG-2A", "wip", 158.5, 101.5, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
-        iu._block("OP-80", "prod", 163.8, 101.5, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
-        iu._block("BR-CIG-E2", "aisle", 187.0, 101.5, 4.5, 8.7, "none", "vehiculos", label="Enlace Este CIG-2 (4,5 m)"),
-        iu._block("TRUNK-N", "aisle", 47.4, 110.2, 144.1, 5.0, "none", "vehiculos", label="Troncal Técnico N (5,0 m)"),
-        iu._block("SUP-03", "support", 47.4, 115.2, 24.0, 10.0, "any1", "calidad", label="SUP-03 Laboratorio"),
-        iu._block("SUP-05-06", "support", 75.0, 115.2, 54.0, 10.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
-        iu._block("SUP-04", "support", 133.0, 115.2, 36.0, 10.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
+        bloque(RESERVA, "RES-CUL-BRUTO", round(56.8 + dx_n, 3), 42.5, 8.0, 8.0),
+        bloque(RESERVA_EO, "RES-CUL-A", round(77.0 + dx_n, 3), 50.5, 16.0, 8.0),
+        bloque(RESERVA, "RES-CUL-CIERRES", round(105.2 + dx_n, 3), 42.5, 8.0, 8.0),
+        bloque(ESPERA_AL, "WIP-CUL-1", round(114.2 + 38.2, 3), 70.5, 4.0, 12.0),
+        bloque(CUARENTENA_AL, "Q-CUL", round(114.2 + 38.2, 3), 62.0, 4.0, 7.5),
+        bloque(PUESTO_AL, "CUL-02", round(118.2 + 38.2, 3), 73.5, 8.0, 9.0, "CUL-02 (6 uds)", uds=6),
+        bloque(PUESTO_AL, "CUL-04", round(118.2 + 38.2, 3), 51.5, 8.0, 21.0, "CUL-04 (12 uds)", uds=12),
+        bloque(PASILLO, "BR-AL5", round(126.2 + 38.2, 3), 42.5, 4.2, 40.0, "Ramal Al 5 (4,2 m)"),
+        bloque(PUESTO_AL, "CUL-03", round(130.4 + 38.2, 3), 53.484, 6.78, 29.016, "CUL-03 (4 MWX600)", uds=4),
+        bloque(PASO_PEATONAL, "PED-PROD-W", 149.0, 16.0, 1.5, 20.0, "Paso Acceso Producción"),
+        bloque(PASO_PEATONAL, "PED-SUP-N", 149.0, 36.0, 44.0, 1.5, "Paso Peatonal Social N"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 150.5, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3", canonico="SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 150.5, 6.0, 18.0, 10.0, "SUP-08 Comedor", canonico="SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 150.5, 0.0, 10.0, 6.0, "SUP-08 Office", canonico="SUP-08"),
+        bloque(PASO_PEATONAL, "PED-E", 191.5, 37.5, 1.5, 87.7, "Paso Peatonal Este"),
+        bloque(PASILLO, "BR-U-E", 187.0, 37.5, 4.5, 45.0, "Ramal U-E (4,5 m)"),
+        bloque(PASILLO, "TRUNK-SEP-FE", 47.4, 82.5, 144.1, 5.0, "Barrera Al/Fe (5,0 m)"),
+        bloque(PUESTO_FE, "OP-140", 47.4, 87.5, 5.0, 8.0, "OP-140 (2 uds)"),
+        bloque(CUARENTENA_FE, "Q-CIG-FIN", 53.0, 88.0, 4.0, 7.5),
+        bloque(PUESTO_FE, "OP-130", 58.0, 89.5, 12.0, 6.0, "OP-130 (2 uds)"),
+        bloque(CUARENTENA_FE, "Q-CIG-120", 70.5, 91.5, 2.0, 4.0),
+        bloque(PUESTO_FE, "OP-120", 73.0, 88.0, 25.5, 7.5, "OP-120 (3 uds)"),
+        bloque(ESPERA_FE, "WIP-CIG-3", 99.0, 87.5, 4.5, 8.0),
+        bloque(PUESTO_FE, "OP-100", 104.0, 87.5, 12.0, 8.0, "OP-100 (2 uds)"),
+        bloque(RESERVA_CONDICIONADA, "OP-95", 116.5, 89.0, 6.5, 6.5, "OP-95 (Reserva)"),
+        bloque(PUESTO_FE, "OP-90", 123.5, 87.5, 38.0, 8.0, "OP-90 CBN (4 uds)"),
+        bloque(CUARENTENA_FE, "Q-CIG-90", 162.0, 91.5, 2.0, 4.0),
+        bloque(ESPERA_FE, "WIP-CIG-2B", 165.0, 87.5, 5.0, 8.0, "WIP-CIG-2B (3x36 · 60 min)"),
+        bloque(PASILLO, "BR-CIG-E1", 187.0, 87.5, 4.5, 8.0, "Enlace Este CIG-1 (4,5 m)"),
+        bloque(PASILLO, "TRUNK-CIG-M", 47.4, 95.5, 144.1, 6.0, "Troncal Cigüeñal M (6,0 m)"),
+        bloque(CUARENTENA_FE, "Q-REC-FE", 47.4, 101.5, 6.0, 4.0),
+        bloque(ESPERA_FE, "WIP-CIG-1", 53.4, 101.5, 9.0, 4.0, "WIP-CIG-1 (48 pz · 4 bast.)"),
+        bloque(PUESTO_FE, "OP-10", 47.4, 106.2, 15.0, 4.0, "OP-10 (3 uds)"),
+        bloque(PUESTO_FE, "OP-20-1", 62.6, 101.5, 8.389, 6.5, "OP-20-1 (1 ud)", canonico="OP-20", uds=1),
+        bloque(RESERVA, "OP-20-RES", 71.0, 101.5, 8.389, 6.5),
+        bloque(PUESTO_FE, "OP-30-50", 79.6, 101.5, 39.2, 8.68, "OP-30/50 GPM320 (4 uds)", uds=4),
+        bloque(PUESTO_FE, "OP-60-110", 119.0, 101.5, 18.0, 8.0, "OP-60/110 (3 uds)"),
+        bloque(RESERVA, "RES-OP-60", 137.0, 101.5, 6.0, 8.0),
+        bloque(PUESTO_FE, "OP-70", 143.2, 101.5, 15.0, 7.5, "OP-70 (2 uds)"),
+        bloque(ESPERA_FE, "WIP-CIG-2A", 158.5, 101.5, 5.0, 8.0, "WIP-CIG-2A (4->36)"),
+        bloque(PUESTO_FE, "OP-80", 163.8, 101.5, 22.5, 8.0, "OP-80 (3 uds)"),
+        bloque(PASILLO, "BR-CIG-E2", 187.0, 101.5, 4.5, 8.7, "Enlace Este CIG-2 (4,5 m)"),
+        bloque(PASILLO, "TRUNK-N", 47.4, 110.2, 144.1, 5.0, "Troncal Técnico N (5,0 m)"),
+        bloque(CALIDAD, "SUP-03", 47.4, 115.2, 24.0, 10.0, "SUP-03 Laboratorio"),
+        bloque(RESIDUOS, "SUP-05-06", 75.0, 115.2, 54.0, 10.0, "SUP-05-06 Residuos/Salas"),
+        bloque(APOYO, "SUP-04", 133.0, 115.2, 36.0, 10.0, "SUP-04 Utillajes/Mant."),
     ]
     bruta = round(largo * ancho, 2)
     return {
@@ -445,15 +468,13 @@ def build_layout_U45_com(base_i45: dict) -> dict:
 
 def bloque_aseo_taller(nucleo_id: str, candidato: dict) -> dict:
     """Construye el recinto de un núcleo de taller en la ubicación indicada."""
-    return iu._block(
+    return bloque(
+        SERVICIOS_PERSONAL,
         nucleo_id,
-        "support",
         candidato["x_m"],
         candidato["y_m"],
         *candidato.get("lados_m", ASEO_TALLER_LADOS_M),
-        "ped_only",
-        "personas",
-        label="Aseos de taller",
+        "Aseos de taller",
     )
 
 
@@ -1532,7 +1553,7 @@ def render(resultado: dict) -> str:
             f"CUL-01 local: {escape(reval_txt)}</p>"
             f"<p>Cribado exterior base (32 m de patio / {APARCAMIENTO_BASE_PLAZAS} plazas): "
             f"<b>{rect_b['largo_m']:g} × {rect_b['ancho_m']:g} m ({rect_b['superficie_m2']:,.2f} m²)</b> · "
-            f"Sensibilidad de aparcamiento ({APARCAMIENTO_SENS_PLAZAS} plazas): "
+            f"Sensibilidad de aparcamiento ({PLAZAS_BANDA_AMPLIADA} plazas): "
             f"<b>{rect_s['largo_m']:g} × {rect_s['ancho_m']:g} m ({rect_s['superficie_m2']:,.2f} m²)</b>.</p>"
             f"{aparcamiento_operativo}{svg}{notas_equipos}</section>"
         )
