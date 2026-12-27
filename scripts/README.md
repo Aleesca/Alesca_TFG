@@ -215,7 +215,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
 | [`dimensionar_ajuste_minimo.py`](simulacion/dimensionar_ajuste_minimo.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y menor refuerzo de cadencia y mantenimiento que entrega en 5.640 h. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
-| [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
+| [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Cunas del circuito cerrado entre los tres amarres de CUL-01 con una parada en CUL-A. |
 | [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste de continuidad y manutención. |
 | [`dimensionar_muelles_des.py`](simulacion/dimensionar_muelles_des.py) | Compara dotaciones de muelles, espera y resiliencia en la playa oeste. |
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
@@ -223,7 +223,6 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`dimensionar_intralogistica.py`](simulacion/dimensionar_intralogistica.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual. |
 | [`paralelo.py`](simulacion/paralelo.py) | Procesos en paralelo para los cálculos largos, solo en los núcleos de rendimiento. |
 | [`piloto_integrado.py`](simulacion/piloto_integrado.py) | Piloto DES con turnos, manutención y liberación de auditorías. |
-| [`registrar_fuentes_metricas.py`](simulacion/registrar_fuentes_metricas.py) | Registra en SQLite las fuentes normativas y empíricas sobre disponibilidad, OEE y DES. |
 | [`simular_reparto_local_culata.py`](simulacion/simular_reparto_local_culata.py) | Simulación determinista del reparto local de culata en CUL-01 (I-45 y U-45). |
 | [`calcular_leyes_averia.py`](simulacion/calcular_leyes_averia.py) | Leyes de avería por tipo, rutinaria o mayor, de cada máquina y de los vehículos. |
 | [`comprobar_contingencias_98_y_op20.py`](simulacion/comprobar_contingencias_98_y_op20.py) | Comprobación reproducible de las contingencias al 98 % (punto 9) y doble avería OP-20 (punto 10). |
