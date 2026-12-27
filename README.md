@@ -123,8 +123,9 @@ las comprobaciones pendientes están en la
 ## Comprobar el código y los datos
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" -rs
+.\scripts\uv.ps1 run --locked --extra cad --group geometria pytest -q
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
+.\scripts\uv.ps1 run --locked --extra cad --group geometria python scripts/infra/comprobar_resultados.py
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .
 .\scripts\uv.ps1 run --locked clang-format --dry-run --Werror (git ls-files '*.cpp' '*.hpp')
@@ -137,10 +138,10 @@ En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
 argumentos de todos los comandos anteriores. En el de `clang-format`, escribe
 `$(git ls-files '*.cpp' '*.hpp')`.
 
-Las exclusiones de Ruff están en `pyproject.toml`.
-[Regresiones largas y suite completa](tests/README.md#cómo-ejecutar).
-`-rs` indica las pruebas omitidas. Tres pruebas de maniobras requieren
-el [diagnóstico completo regenerable](data/emplazamiento/README.md#reproducción).
+Las exclusiones de Ruff están en `pyproject.toml`. `comprobar_resultados.py` recalcula los
+[resultados guardados](tests/README.md#cómo-ejecutar) que tardan pocos segundos y avisa si
+el código ya no los reproduce. [GitHub Actions](.github/workflows/ci.yml) ejecuta estas
+mismas comprobaciones en Linux en cada pull request.
 
 Para inventariar las docstrings de `src/` y `scripts/`, ejecuta
 `.\scripts\uv.ps1 run --locked python scripts/infra/auditar_documentacion.py`.
