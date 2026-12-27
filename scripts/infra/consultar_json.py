@@ -70,16 +70,6 @@ def walk(value, pointer=""):
             yield from walk(item, child(pointer, index))
 
 
-def unique_object(pairs):
-    """Rechaza documentos cuya ubicación por clave sería ambigua."""
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Clave duplicada: {key}")
-        result[key] = value
-    return result
-
-
 def at(document, pointer):
     """Lee un JSON Pointer, sin extensiones ni índices negativos."""
     if pointer == "":
@@ -183,7 +173,7 @@ class Pilot:
         try:
             digest = _datos_sqlite.digest(self.safe_path(name))
             document = _datos_sqlite.load(
-                self.safe_path(name), object_pairs_hook=unique_object
+                self.safe_path(name), object_pairs_hook=_datos_sqlite.sin_claves_duplicadas
             )
         except (OSError, ValueError) as error:
             self.files[name] = {

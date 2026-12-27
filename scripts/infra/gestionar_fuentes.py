@@ -176,40 +176,9 @@ def retired_ids(catalog):
 @contextmanager
 def catalog_lock(root):
     """Exclusión entre procesos; el sistema libera el bloqueo tras un cierre."""
-    path = root / ".local/fuentes.lock"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as stream:
-        if path.stat().st_size == 0:
-            stream.write(b"0")
-            stream.flush()
-        stream.seek(0)
-        if os.name == "nt":
-            import msvcrt
-
-            try:
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError as exc:
-                raise ValueError(
-                    "Ya hay otro proceso gestionando las fuentes."
-                ) from exc
-            try:
-                yield
-            finally:
-                stream.seek(0)
-                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-        else:
-            import fcntl
-
-            try:
-                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError as exc:
-                raise ValueError(
-                    "Ya hay otro proceso gestionando las fuentes."
-                ) from exc
-            try:
-                yield
-            finally:
-                fcntl.flock(stream, fcntl.LOCK_UN)
+    ocupado = ValueError("Ya hay otro proceso gestionando las fuentes.")
+    with _datos_sqlite.bloqueo(root / ".local/fuentes.lock", 0, ocupado):
+        yield
 
 
 def git(root, *args):

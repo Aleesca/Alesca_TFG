@@ -66,7 +66,7 @@ siguen usando el sistema de archivos: PDF, CAD, CSV, figuras y logs.
 Los JSON comprimidos de proveedores, como las series meteorológicas, se
 conservan como entradas originales externas al conjunto migrado.
 
-`digest`, `exists`, `size`, `glob_paths` y `unlink` resuelven también los
+`digest`, `exists`, `size` y `unlink` resuelven también los
 identificadores lógicos. No usar `Path.read_text`, `Path.exists`, `glob` ni
 `open` sobre ellos. No parcheamos `pathlib` ni interceptamos globalmente Python.
 Lanzar Python mediante `scripts/uv.ps1 run --locked` o `scripts/uv.sh run --locked`;
