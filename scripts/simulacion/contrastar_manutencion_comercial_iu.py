@@ -381,6 +381,22 @@ def _parametros_layout(
     return cadenas, demanda, traslados
 
 
+def cadenas_motor(
+    especificaciones: dict, enfriamiento_s: float = planta.ENFRIAMIENTO_BASE_S
+) -> dict[tuple[str, int], tuple[Tramo, ...]]:
+    """Convierte en tramos del motor las cadenas medidas, con el enfriamiento tras OP-80."""
+    campos_tramo = {f.name for f in fields(Tramo)}
+    cadenas = {
+        clave: tuple(
+            Tramo(**{k: v for k, v in tramo.items() if k in campos_tramo}) for tramo in cadena
+        )
+        for clave, cadena in especificaciones.items()
+    }
+    termico, *resto = cadenas["CIG", 6]
+    cadenas["CIG", 6] = (replace(termico, espera_destino_s=enfriamiento_s), *resto)
+    return cadenas
+
+
 def marcha_termico_s(longitud_m: float) -> float:
     """Segundos de un trayecto del eje térmico, a velocidad constante."""
     return longitud_m / VELOCIDAD_REF_M_S
@@ -537,15 +553,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
             }
         return fines, resumen
 
-    campos_tramo = {f.name for f in fields(Tramo)}
-    cadenas = {
-        clave: tuple(
-            Tramo(**{k: v for k, v in tramo.items() if k in campos_tramo}) for tramo in cadena
-        )
-        for clave, cadena in especificaciones.items()
-    }
-    cadena_g07 = cadenas["CIG", 6]
-    cadenas["CIG", 6] = (replace(cadena_g07[0], espera_destino_s=enfriamiento), *cadena_g07[1:])
+    cadenas = cadenas_motor(especificaciones, enfriamiento)
     fines_base, nominal = correr(cadenas, flota, plazas)
 
     averias = {}

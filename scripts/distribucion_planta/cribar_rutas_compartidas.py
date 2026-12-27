@@ -4,6 +4,7 @@ import json
 
 import almacen_datos as datos
 import distribucion_elegida
+from _encaje_iu_grafo import construir_red
 from replantear_op_in import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
@@ -23,7 +24,7 @@ def calcular():
     flota = datos.load(INTRALOGISTICA)
     flujos = flota["desglose_cargas_y_flujos"]["flujos_od_medidos"]
     cruces = motor._mapear_cruces_por_flujo(encaje, flujos)
-    graph, ports, _, points, _, _ = motor._construir_grafo_detalle(layout)
+    graph, ports, _, points, *_ = construir_red(layout)
     grupos = {
         "Al": motor.FLUJOS_AL_TALLER,
         "Fe": motor.FLUJOS_FE_TALLER,

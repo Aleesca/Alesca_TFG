@@ -20,6 +20,7 @@ from itertools import pairwise
 import almacen_datos as datos
 import distribucion_elegida
 from _comun import p95
+from _encaje_iu_grafo import construir_red
 from replantear_op_in import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
@@ -74,7 +75,7 @@ class Red:
     def __init__(self):
         distribucion = distribucion_elegida.cargar()
         layout = distribucion["layout"]
-        self.graph, self.ports, _, self.points, _, _ = des._construir_grafo_detalle(layout)
+        self.graph, self.ports, _, self.points, *_ = construir_red(layout)
         self.ancho = {
             e["id"]: min(e["ancho_m"], e["alto_m"])
             for e in layout["elementos"]

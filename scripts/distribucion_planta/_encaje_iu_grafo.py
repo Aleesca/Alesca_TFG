@@ -5,6 +5,7 @@ from __future__ import annotations
 import heapq
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import pairwise
+from typing import NamedTuple
 
 
 def _r2(val: float | Decimal) -> float:
@@ -278,8 +279,20 @@ def _dijkstra_from_ports(
     return dist_map
 
 
-def build_aisle_graph_and_distances(layout: dict) -> dict:
-    """Construye la red ortogonal multipuerto de pasillos (>=4,2 m) y distancias."""
+class Red(NamedTuple):
+    """Red ortogonal multipuerto de los pasillos para vehículos (>=4,2 m) de un layout."""
+
+    grafo: dict
+    puertos: dict[str, list[tuple[list[tuple[float, float]], int]]]
+    lineas: list
+    puntos: dict[str, set[tuple[float, float]]]
+    uniones: list
+    nodos_hoja: list
+    puertas_directas: list
+
+
+def construir_red(layout: dict) -> Red:
+    """Construye la red de pasillos con los puertos de cada bahía y los puntos de cada pasillo."""
     items = layout["elementos"]
     veh_aisles = [
         a for a in items if a["categoria"] == "aisle" and min(a["ancho_m"], a["alto_m"]) >= 4.19
@@ -287,20 +300,24 @@ def build_aisle_graph_and_distances(layout: dict) -> dict:
     lines = [(a["id"], _aisle_centerline(a), a) for a in veh_aisles]
     points_per_aisle: dict[str, set[tuple[float, float]]] = {a["id"]: set() for a in veh_aisles}
     cross_edges = _build_aisle_crossings(lines, points_per_aisle)
-
     blocks = [r for r in items if r["categoria"] != "aisle"]
     block_ports_by_id = _attach_block_ports(blocks, lines, points_per_aisle, layout["id"])
     gate_edges, puertas_directas = _add_direct_warehouse_gates(blocks, block_ports_by_id)
-
     bay_ports: dict[str, list[tuple[list[tuple[float, float]], int]]] = {}
     for b, b_ports in block_ports_by_id.values():
         bay_ports.setdefault(b["canonical_id"], []).append(
             (list(dict.fromkeys(b_ports)), b["unidades_subbloque"] or 1)
         )
-
+    uniones = cross_edges + gate_edges
     graph, nodos_hoja = _build_graph_and_check_leaves(
-        lines, points_per_aisle, cross_edges + gate_edges, layout["id"]
+        lines, points_per_aisle, uniones, layout["id"]
     )
+    return Red(graph, bay_ports, lines, points_per_aisle, uniones, nodos_hoja, puertas_directas)
+
+
+def build_aisle_graph_and_distances(layout: dict) -> dict:
+    """Construye la red de pasillos del layout y la distancia media entre bahías."""
+    graph, bay_ports, _, _, _, nodos_hoja, puertas_directas = construir_red(layout)
 
     def shortest_between_ports(src_id: str, dst_id: str) -> float:
         """Devuelve la distancia media ponderada entre bahías origen y destino."""

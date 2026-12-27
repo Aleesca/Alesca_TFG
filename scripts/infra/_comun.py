@@ -55,3 +55,8 @@ def p95(valores):
     """Percentil 95 por rango, sin interpolar; 0 si no hay valores."""
     valores = sorted(valores)
     return valores[int(0.95 * (len(valores) - 1))] if valores else 0.0
+
+
+def media(valores):
+    """Media aritmética; 0 si no hay valores."""
+    return sum(valores) / len(valores) if valores else 0.0
