@@ -131,8 +131,9 @@ las comprobaciones pendientes están en la
 .\scripts\uv.ps1 run --locked clang-format --dry-run --Werror (git ls-files '*.cpp' '*.hpp')
 ```
 
-Para dar formato al C++, cambia `--dry-run --Werror` por `-i`. El estilo está en
-[`.clang-format`](.clang-format).
+El hook [`pre-commit`](.githooks/pre-commit) da formato al Python y al C++ preparados para cada
+commit; se activa con `git config core.hooksPath .githooks`. Para dar formato a mano al C++,
+cambia `--dry-run --Werror` por `-i`. El estilo está en [`.clang-format`](.clang-format).
 
 En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
 argumentos de todos los comandos anteriores. En el de `clang-format`, escribe
