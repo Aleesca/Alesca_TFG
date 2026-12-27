@@ -959,4 +959,4 @@ if __name__ == "__main__":
             else:
                 trayectorias = datos.load(DESTINO, pointer="/trayectorias")
             destino, resultado = DESTINO, analizar(pool, trayectorias)
-    datos.save(destino, resultado, ensure_ascii=False)
+    datos.save(destino, resultado)

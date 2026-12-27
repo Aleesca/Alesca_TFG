@@ -905,5 +905,5 @@ if __name__ == "__main__":
             "totales": alt["totales"],
             "punta_sup08": alt["punta_sup08"],
         }
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     print(json.dumps(resultado["alternativa_2x20"], ensure_ascii=False))

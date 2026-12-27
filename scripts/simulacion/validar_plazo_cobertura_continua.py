@@ -51,4 +51,4 @@ if __name__ == "__main__":
     nivel0 = parser.parse_args().nivel0
     resultado = calcular(nivel0)
     if not nivel0:
-        datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+        datos.save(DESTINO, resultado)

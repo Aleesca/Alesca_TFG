@@ -495,5 +495,5 @@ def calcular():
 
 if __name__ == "__main__":
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     print(json.dumps({f: b["minima_que_cumple"] for f, b in resultado["busqueda"].items()}))

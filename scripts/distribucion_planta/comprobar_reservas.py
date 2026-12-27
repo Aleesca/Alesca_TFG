@@ -258,7 +258,7 @@ def calcular():
 
 if __name__ == "__main__":
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     c = resultado["cobertura_de_necesidades"]
     print(
         json.dumps(

@@ -230,7 +230,7 @@ def main(destino=None):
             f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
         )
     informe = calcular()
-    datos.save(destino, informe, ensure_ascii=False, indent=2)
+    datos.save(destino, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 

@@ -916,7 +916,7 @@ def calcular() -> dict:
 
 def main() -> None:
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     print(f"Guardado {DESTINO}")
 
 

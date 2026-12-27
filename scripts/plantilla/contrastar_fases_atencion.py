@@ -286,7 +286,7 @@ def calcular():
 def main():
     """Publica el contraste determinista y muestra las esperas por perfil."""
     contraste = calcular()
-    datos.save(DESTINO, contraste, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, contraste)
     for nombre, escenario in contraste["escenarios"].items():
         print(
             nombre,

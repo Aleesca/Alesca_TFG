@@ -202,4 +202,4 @@ if __name__ == "__main__":
         )
     informe = datos.load(args.destino) if args.solo_robustez else ejecutar()
     informe["robustez_op90"] = robustez()
-    datos.save(args.destino, informe, ensure_ascii=False, indent=2)
+    datos.save(args.destino, informe)

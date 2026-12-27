@@ -342,7 +342,7 @@ def main() -> None:
     args = parser.parse_args()
 
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     for nombre, caso in res["escenarios"].items():
         t = caso["total"]
         print(

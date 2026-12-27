@@ -211,7 +211,7 @@ def main() -> None:
         },
         "limite": "Comprobación dirigida sobre las semillas críticas con el cuadrante de 20 semillas; no reemplaza las campañas largas de 59 años ni la matriz completa de respuesta-averias.json, cuyo relanzado queda pendiente de aprobación explícita.",
     }
-    datos.save(DESTINO, documento, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, documento)
     print(
         json.dumps(
             {

@@ -57,14 +57,7 @@ def main():
         ),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    datos.save(
-        args.salida,
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(args.salida, resultado)
     print(f"{len(resultado['cadencias'])} objetivos BASE; capacidad sin acreditar")
 
 

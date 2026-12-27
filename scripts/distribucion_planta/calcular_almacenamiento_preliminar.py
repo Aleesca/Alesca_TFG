@@ -264,14 +264,7 @@ def main():
         "sha256_codigo": datos.digest(Path(__file__)),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    datos.save(
-        args.salida,
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(args.salida, resultado)
     for fila in resultado["resultados"]:
         if fila["entregas"] == "ENTREGAS_CONTINUADAS" and fila["bloque"] == "reserva_sola":
             print(

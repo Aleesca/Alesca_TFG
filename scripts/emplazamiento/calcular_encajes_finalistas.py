@@ -9,7 +9,7 @@ import matplotlib
 
 import almacen_datos as datos
 import distribucion_elegida
-from _comun import ROOT, save_json
+from _comun import ROOT
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -1154,9 +1154,9 @@ def main():
     """Actualiza el resultado común y su figura."""
     result, geometries = calculate(read_json(CONFIG))
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    save_json(OUTPUT / "encajes-finalistas.json", result, suffix="\n")
+    datos.save(OUTPUT / "encajes-finalistas.json", result)
     summary = published_summary(result)
-    save_json(OUTPUT / "encajes-finalistas-resumen.json", summary, suffix="\n")
+    datos.save(OUTPUT / "encajes-finalistas-resumen.json", summary)
     plot(result, geometries)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

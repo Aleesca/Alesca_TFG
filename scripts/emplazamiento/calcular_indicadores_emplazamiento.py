@@ -189,14 +189,7 @@ def main():
         "logistica": road_indicators(roads, ids),
         "meteorologia": humidity,
     }
-    datos.save(
-        ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json",
-        result,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json", result)
 
 
 if __name__ == "__main__":

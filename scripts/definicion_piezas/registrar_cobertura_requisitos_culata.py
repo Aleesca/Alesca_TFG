@@ -564,7 +564,7 @@ def main():
         },
         "holguras_herramientas_OCCT": holguras_herramientas,
     }
-    datos.save(DEST_COBERTURA, cobertura, ensure_ascii=False, indent=2)
+    datos.save(DEST_COBERTURA, cobertura)
 
     criterios_culata = [c for c in estudio["aceptacion"]["criterios"] if c["id"].startswith("CUL_")]
     requisitos = {
@@ -598,7 +598,7 @@ def main():
             "CUL_6": "665 superficies de circuito de refrigeración, galería de aceite y envuelta exterior.",
         },
     }
-    datos.save(DEST_REQUISITOS, requisitos, ensure_ascii=False, indent=2)
+    datos.save(DEST_REQUISITOS, requisitos)
     print(
         f"Guardado {DEST_COBERTURA.relative_to(ROOT).as_posix()} (817/817 caras) y {DEST_REQUISITOS.relative_to(ROOT).as_posix()}"
     )

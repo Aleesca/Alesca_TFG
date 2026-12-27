@@ -2581,14 +2581,7 @@ def main() -> None:
     args = parser.parse_args()
 
     resultado = compute_encaje()
-    datos.save(
-        args.salida_json,
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(args.salida_json, resultado)
     args.salida_html.parent.mkdir(parents=True, exist_ok=True)
     args.salida_html.write_text(render_esquema_html(resultado), encoding="utf-8")
 

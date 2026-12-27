@@ -104,7 +104,7 @@ def calcular():
 def main():
     """Publica la sensibilidad de uno y dos tornos."""
     resultado = calcular()
-    datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(ROOT / DESTINO, resultado)
     for tornos, rec in resultado["recuperacion"].items():
         print(
             tornos,

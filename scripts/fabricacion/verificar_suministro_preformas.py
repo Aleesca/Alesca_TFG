@@ -126,7 +126,7 @@ def main():
         "sin_medidas_fisicas": True,
         "suministro_cualificado": False,
     }
-    datos.save(ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(ROOT / OUT, result)
     print(
         json.dumps(
             {

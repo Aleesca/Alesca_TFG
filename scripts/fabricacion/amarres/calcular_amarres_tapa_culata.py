@@ -383,7 +383,7 @@ def main():
             "estado_base": "requiere_revision_estabilizada_por_colision_zapata_y_flexion_JI",
         },
     }
-    datos.save(SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n")
+    datos.save(SALIDA, resultado)
 
 
 if __name__ == "__main__":

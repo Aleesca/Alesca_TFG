@@ -199,14 +199,7 @@ def main() -> None:
             },
         ],
     }
-    datos.save(
-        ROOT / DESTINO,
-        registro,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / DESTINO, registro)
     print(f"Guardado {DESTINO} con {len(registro['fuentes_verificadas'])} fuentes.")
 
 

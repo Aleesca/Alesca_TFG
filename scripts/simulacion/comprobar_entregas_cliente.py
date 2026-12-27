@@ -274,7 +274,7 @@ def calcular():
 def main():
     """Publica el resultado y lo muestra."""
     informe = calcular()
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=1))
 
 

@@ -311,7 +311,7 @@ def calcular() -> dict:
 
 
 def main() -> None:
-    datos.save(DESTINO, calcular(), ensure_ascii=False, indent=2)
+    datos.save(DESTINO, calcular())
     print(f"Resultado guardado: {datos.logical_name(DESTINO)}")
 
 

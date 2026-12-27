@@ -292,15 +292,7 @@ def main():
         args.fusion_sha256 or datos.digest(ROOT / datos.load(ROOT / DATA)["fuentes"]["fusion"])
     )
     target = ROOT / OUT
-    datos.save(
-        target,
-        result,
-        ensure_ascii=False,
-        indent=2,
-        allow_nan=False,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(target, result, allow_nan=False)
     print(
         json.dumps(
             {

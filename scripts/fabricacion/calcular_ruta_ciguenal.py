@@ -469,7 +469,7 @@ def main():
             "sin consumir los 0,30 mm de rectificado ni duplicar tiempo en OP-90."
         ),
     }
-    datos.save(DEST, payload, ensure_ascii=False, indent=2)
+    datos.save(DEST, payload)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
     print(
         f"Suma convencional de ciclos y preparacion: {payload['resumen_pieza']['residencia_pieza_total_s']} s ({payload['resumen_pieza']['residencia_pieza_total_min']} min) | Ocupacion eq.: {payload['resumen_pieza']['ocupacion_equivalente_total_s_pieza']} s"

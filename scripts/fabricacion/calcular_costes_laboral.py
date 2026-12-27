@@ -403,7 +403,7 @@ def calcular_modelo(e: dict) -> dict:
 
 def main() -> None:
     payload = calcular_modelo(_leer_entradas())
-    datos.save(DESTINO, payload, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, payload)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")
 
 

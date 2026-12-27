@@ -1004,7 +1004,7 @@ def main() -> None:
     res = ejecutar_campana(entradas, replicas=args.replicas, dias_medicion=dias)
     _imprimir_resumen(res)
     if not args.solo_imprimir:
-        datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+        datos.save(DESTINO, res)
         print(f"\nGuardado en SQLite: {DESTINO.relative_to(ROOT).as_posix()}")
 
 

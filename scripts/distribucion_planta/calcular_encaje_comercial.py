@@ -1676,7 +1676,7 @@ def render(resultado: dict) -> str:
 def main() -> None:
     """Calcula, guarda en SQLite y renderiza el encaje comercial en paridad de I-45 y U-45."""
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     HTML.write_text(render(resultado), encoding="utf-8")
     od = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
     print(

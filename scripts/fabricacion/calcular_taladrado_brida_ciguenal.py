@@ -44,7 +44,7 @@ def main():
         "sensibilidad": "Con avance reducido a la mitad, el tiempo axial básico se duplica; no incluye las retiradas y reentradas de un ciclo de desahogo.",
         "tiempo_avance_mitad_s": 10 * recorrido / (avance / 2) * 60,
     }
-    datos.save(DEST, resultado, ensure_ascii=False, indent=2)
+    datos.save(DEST, resultado)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

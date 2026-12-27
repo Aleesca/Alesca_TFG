@@ -170,7 +170,7 @@ def calcular() -> dict:
 def main() -> None:
     """Calcula el aparcamiento operativo y lo guarda en SQLite."""
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     op = res["escenarios_demanda"]["operativo_base"]
     geo = res["geometria_en_plano_banda_sur"]
     print(

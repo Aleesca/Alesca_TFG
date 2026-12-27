@@ -666,7 +666,7 @@ def main():
         "brazo_lateral_JI1": _evaluar_brazo_lateral_ji1(),
         "brazos_util_3d": _evaluar_brazos_util(),
     }
-    datos.save(DEST, payload, ensure_ascii=False, indent=2)
+    datos.save(DEST, payload)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

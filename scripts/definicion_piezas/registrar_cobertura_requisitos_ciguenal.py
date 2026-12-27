@@ -174,7 +174,7 @@ def main():
             "(F017/F027/F055/F065 en -Z y F029/F039/F045/F048 en +Z) se autoriza taladrado radial de corrección de equilibrado cuando sea necesario."
         ),
     }
-    datos.save(DEST_COBERTURA, cobertura, ensure_ascii=False, indent=2)
+    datos.save(DEST_COBERTURA, cobertura)
 
     requisitos = {
         "alcance": "Requisitos nominales completos de estudio del cigüeñal a 20 °C con cuotas U; hipótesis de planificación, no plano de motor aprobado.",
@@ -348,7 +348,7 @@ def main():
             },
         ],
     }
-    datos.save(DEST_REQUISITOS, requisitos, ensure_ascii=False, indent=2)
+    datos.save(DEST_REQUISITOS, requisitos)
     print(f"Guardado {DEST_COBERTURA.relative_to(ROOT).as_posix()}")
     print(f"Guardado {DEST_REQUISITOS.relative_to(ROOT).as_posix()}")
     print("Familias:", por_familia, "| Tratamientos:", por_tratamiento)

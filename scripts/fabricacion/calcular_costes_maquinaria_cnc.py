@@ -711,8 +711,8 @@ def main() -> None:
     censo = calcular_censo_electrico(entradas)
     ids = {"LAGUN-L2000-FICHA", "HAAS-VF6-40-TECH", "HAAS-ST30L-TECH", "HAAS-ST30L-PREINSTALL"}
     censo["fuentes"] = [f for f in fuentes if f["id"] in ids]
-    datos.save(DESTINO, modelo, ensure_ascii=False, indent=2)
-    datos.save(DESTINO_CENSO, censo, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, modelo)
+    datos.save(DESTINO_CENSO, censo)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")
     print(f"Guardado {DESTINO_CENSO.relative_to(ROOT).as_posix()}")
 

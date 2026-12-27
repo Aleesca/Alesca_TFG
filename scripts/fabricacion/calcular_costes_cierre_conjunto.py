@@ -167,7 +167,7 @@ def calcular():
 
 def main():
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     print(f"Guardado {datos.logical_name(DESTINO)}")
 
 

@@ -173,7 +173,7 @@ def main():
         "marco_normativo_iso_8062_3": iso_8062_3,
         "presupuesto_zonas_mm": presupuesto,
     }
-    datos.save(DEST, payload, ensure_ascii=False, indent=2)
+    datos.save(DEST, payload)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

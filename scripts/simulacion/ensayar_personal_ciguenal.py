@@ -276,14 +276,14 @@ def main():
                 },
                 "caudales": caudales(pool),
             }
-            datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+            datos.save(DESTINO, informe)
         informe["contraste_recorridos"] = contraste_recorridos(informe["caudales"]["recorridos"])
         tareas = [
             (z, termica, informe["caudales"])
             for z, termica in ((ELEGIDO, False), *((z, True) for z in MATRIZ))
         ]
         informe["bajas_y_relevos"] = dict(pool.map(bajas_y_relevos, tareas))
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, informe)
     print(informe["contraste_recorridos"], flush=True)
     for clave, fila in informe["bajas_y_relevos"].items():
         print(clave, fila["relevistas_por_turno"], fila["turnos_pct"], flush=True)

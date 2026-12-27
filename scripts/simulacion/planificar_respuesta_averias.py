@@ -164,4 +164,4 @@ if __name__ == "__main__":
         },
     }
     print(doble["respuesta"])
-    datos.save(DESTINO, documento, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, documento)

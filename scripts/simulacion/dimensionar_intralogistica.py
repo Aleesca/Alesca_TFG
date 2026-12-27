@@ -2057,7 +2057,7 @@ def calcular() -> dict:
 def main() -> None:
     """Calcula y guarda en SQLite el dimensionado de intralogística automatizada."""
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     r = res["resumen_parque_unico_3_turnos"]
     print(
         f"Guardado {DESTINO} | AGV/AMR: {r['agv_amr_activos_base']} activos + "

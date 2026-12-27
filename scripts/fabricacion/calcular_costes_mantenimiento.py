@@ -321,4 +321,4 @@ def calcular() -> dict:
 
 
 if __name__ == "__main__":
-    datos.save(DESTINO, calcular(), ensure_ascii=False, indent=2)
+    datos.save(DESTINO, calcular())

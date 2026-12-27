@@ -771,7 +771,7 @@ def main() -> None:
     else:
         registro = ejecutar_campana(args.mantenimiento)
         print(registro["decision_predeclarada"])
-    datos.save(destino, registro, ensure_ascii=False, indent=2)
+    datos.save(destino, registro)
 
 
 if __name__ == "__main__":

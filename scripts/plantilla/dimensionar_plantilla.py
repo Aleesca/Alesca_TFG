@@ -466,7 +466,7 @@ def calcular():
 def main():
     """Publica cotas y plantilla incompleta en el almacén canónico."""
     resultado = calcular()
-    datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(ROOT / DESTINO, resultado)
     for bloque in resultado["cargas"]:
         cota = bloque["con_fraccion_manual"]
         print(

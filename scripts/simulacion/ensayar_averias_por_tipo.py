@@ -155,4 +155,4 @@ if __name__ == "__main__":
         print(escenario, {c: v for c, v in resumen.items() if c != "casos"})
     print(registro["planta_adoptada"]["decision"])
     if args.anos is None:
-        datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
+        datos.save(DESTINO, registro)

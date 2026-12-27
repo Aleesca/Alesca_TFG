@@ -471,7 +471,7 @@ def main():
     config = datos.load(ROOT / CONFIG)
     result = calculate(config)
     output = ROOT / "data/emplazamiento/resultados/produccion-preliminar.json"
-    datos.save(output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n")
+    datos.save(output, result)
 
 
 if __name__ == "__main__":

@@ -544,12 +544,7 @@ def main():
         "documento_dueno": "docs/distribucion-planta.md#ampliacion-del-programa-de-emplazamiento-por-la-tapa",
         "limite": "Los bloques y encajes historicos de dos familias no incorporan automaticamente esta ampliacion; revisar distribucion, cargas y servicios antes de adoptar un total de planta o aptitud de parcela.",
     }
-    datos.save(
-        ROOT / "data/emplazamiento/envolvente-planta-preliminar.json",
-        config_planta,
-        ensure_ascii=False,
-        indent=2,
-    )
+    datos.save(ROOT / "data/emplazamiento/envolvente-planta-preliminar.json", config_planta)
     resultado = {
         "estado": "hipotesis_diseno_con_demanda_unica_300000",
         "estado_ciclo_activo": "escenario_1_atc_validado_des",
@@ -671,12 +666,7 @@ def main():
             "Superficies de proyecto y ampliacion de almacenes calculadas sin declarar capacidad libre en servicios comunes ni aptitud de parcelas.",
         ],
     }
-    datos.save(
-        ROOT / "data/fabricacion/resultados/balance-tapa.json",
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-    )
+    datos.save(ROOT / "data/fabricacion/resultados/balance-tapa.json", resultado)
     for e in escenarios:
         print(
             e["piezas_buenas_anuales"],

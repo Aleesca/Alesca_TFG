@@ -150,7 +150,7 @@ def main():
     assert all(abs(gf[k]["diameter_mm"] - 60) < 1e-6 for k in pins)
     assert all(abs(math.hypot(*gf[k]["origin_mm"][1:]) - 44) < 1e-6 for k in pins)
     out = ROOT / folder / "caracteristicas.json"
-    datos.save(out, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(out, result)
     print(
         json.dumps(
             {

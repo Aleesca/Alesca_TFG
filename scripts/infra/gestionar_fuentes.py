@@ -42,7 +42,7 @@ def unique_keys(pairs):
 def write_json(path, value):
     """Reemplaza el archivo completo, sin dejar un JSON parcial al interrumpir."""
     if datos.logical_name(path):
-        return datos.save(path, value, ensure_ascii=False, indent=2, newline="\n")
+        return datos.save(path, value, newline="\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:

@@ -365,7 +365,7 @@ def main():
         ],
         **mediciones,
     }
-    datos.save(DEST_COBERTURA, cobertura, ensure_ascii=False, indent=2)
+    datos.save(DEST_COBERTURA, cobertura)
 
     requisitos = {
         "alcance": "Requisitos nominales completos de estudio de la tapa de culata a 20 °C con cuotas U; hipótesis de planificación, no plano OEM.",
@@ -468,7 +468,7 @@ def main():
             },
         ],
     }
-    datos.save(DEST_REQUISITOS, requisitos, ensure_ascii=False, indent=2)
+    datos.save(DEST_REQUISITOS, requisitos)
     print(f"Guardado {DEST_COBERTURA.relative_to(ROOT).as_posix()}")
     print(f"Guardado {DEST_REQUISITOS.relative_to(ROOT).as_posix()}")
 

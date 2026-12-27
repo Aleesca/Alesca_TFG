@@ -631,13 +631,13 @@ def main():
             for tarea in as_completed(tareas):
                 clave = clave_de(tareas[tarea])
                 trayectorias[clave] = tarea.result()
-                datos.save(a.destino, analizar(trayectorias), ensure_ascii=False)
+                datos.save(a.destino, analizar(trayectorias))
                 print(
                     f"{clave}: {horas_necesarias(trayectorias[clave]):.2f} h",
                     flush=True,
                 )
     informe = analizar(trayectorias)
-    datos.save(a.destino, informe, ensure_ascii=False, indent=2)
+    datos.save(a.destino, informe)
     print(informe.get("seleccion"))
 
 

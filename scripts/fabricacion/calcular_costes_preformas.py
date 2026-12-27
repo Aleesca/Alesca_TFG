@@ -216,7 +216,7 @@ def main() -> None:
                 buenas,
             ),
         }
-    datos.save(DESTINO, payload, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, payload)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")
 
 

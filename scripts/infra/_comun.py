@@ -1,4 +1,4 @@
-"""Utilidades compartidas de rutas, huellas, serialización y lectura STEP."""
+"""Utilidades compartidas de rutas, huellas y lectura STEP."""
 
 import hashlib
 from pathlib import Path
@@ -13,18 +13,6 @@ PREFORMA_TAPA = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 def sha256_path(path):
     """Calcula el SHA-256 de un archivo físico."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def save_json(path, data, *, suffix=""):
-    """Guarda un documento JSON en el almacén canónico con formato uniforme."""
-    datos.save(
-        path,
-        data,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix=suffix,
-    )
 
 
 def cargar_solido_step(ruta):

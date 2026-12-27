@@ -230,10 +230,8 @@ def calcular_censo(n_vehiculos):
 def main():
     entradas = _leer_entradas()
     modelo = calcular_modelo(entradas)
-    datos.save(DESTINO, modelo, ensure_ascii=False, indent=2)
-    datos.save(
-        CENSO, calcular_censo(entradas["vehiculos_automaticos"]), ensure_ascii=False, indent=2
-    )
+    datos.save(DESTINO, modelo)
+    datos.save(CENSO, calcular_censo(entradas["vehiculos_automaticos"]))
     print(modelo["capex_lectura_eur"], modelo["efecto_neto_eur_ano"])
 
 

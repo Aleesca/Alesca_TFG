@@ -201,12 +201,7 @@ def calcular():
 def main():
     """Ejecuta la consolidación de validación digital parcial de la tapa y guarda el JSON."""
     resultado = calcular()
-    datos.save(
-        ROOT / "data/fabricacion/resultados/validacion-tapa.json",
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-    )
+    datos.save(ROOT / "data/fabricacion/resultados/validacion-tapa.json", resultado)
     print(resultado["cabezal_C3"]["resultado"])
     print(resultado["entrada_y_vacios_con_rechazo_hipotetico"]["estado"])
 

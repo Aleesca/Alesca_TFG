@@ -679,9 +679,9 @@ def main():
         "alternativas": reports,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    datos.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(OUTPUT, result)
     summary = implantation_verdict(reports)
-    datos.save(SUMMARY, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(SUMMARY, summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

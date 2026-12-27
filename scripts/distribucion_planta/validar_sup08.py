@@ -695,7 +695,7 @@ def calcular() -> dict:
 def main() -> None:
     """Valida SUP-08 y los aseos de taller y guarda el dictamen en SQLite."""
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     contraste = res["contraste_plantilla_turno"]
     print(
         f"Guardado {DESTINO} | Adoptada cov4: {contraste['adoptada_cov4_por_turno']}/{contraste['envolvente_sup08_por_turno']} | "

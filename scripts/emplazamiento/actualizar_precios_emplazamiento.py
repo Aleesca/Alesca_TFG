@@ -93,14 +93,7 @@ def main():
             and source.get("precio_base_publicado_eur") is None
         ):
             source["referencia_provincial_industrial"] = benchmarks[province]
-    datos.save(
-        ROOT / PRICES,
-        prices,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / PRICES, prices)
     matrix_path = ROOT / MATRIX
     matrix = datos.load(matrix_path)
     for parcel in matrix["parcelas"]:
@@ -124,7 +117,7 @@ def main():
         parcel["criterios_pendientes"] = [
             c for c in parcel.get("criterios_pendientes", []) if c != "Precio Suelo"
         ]
-    datos.save(matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(matrix_path, matrix)
 
 
 if __name__ == "__main__":

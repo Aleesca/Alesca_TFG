@@ -346,8 +346,8 @@ def calcular_censo_electrico(e):
 
 def main():
     e = leer_entradas()
-    datos.save(DESTINO, calcular_modelo(e), ensure_ascii=False, indent=2)
-    datos.save(DESTINO_CENSO, calcular_censo_electrico(e), ensure_ascii=False, indent=2)
+    datos.save(DESTINO, calcular_modelo(e))
+    datos.save(DESTINO_CENSO, calcular_censo_electrico(e))
     print("Guardados los resultados del Bloque 4.2b")
 
 

@@ -1529,7 +1529,7 @@ def calcular() -> dict:
 def main() -> None:
     """Ejecuta la simulación de cobertura por turno y la publica en SQLite."""
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     for k, s in res["simulaciones_directos"].items():
         print(
             f"{k}: {s['puestos_directos']} dir | caudal={s['caudal_realizado_pz_h']} | "

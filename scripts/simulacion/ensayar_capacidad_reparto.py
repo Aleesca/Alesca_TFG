@@ -159,7 +159,7 @@ def main():
     else:
         destino, informe = DESTINO, {"semillas_comunes": semillas, "casos": filas}
     if not a.nivel0:
-        datos.save(destino, informe, ensure_ascii=False, indent=2)
+        datos.save(destino, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 

@@ -1136,7 +1136,7 @@ def main():
         if a.incluir_p2 and not a.nominal and not a.solo_paradas_lavado:
             informe["riesgos_p2"] = ensayar_riesgos_p2(piezas=min(3600, a.piezas))
     if a.publicar or a.incluir_p2:
-        datos.save(DESTINO_PILOTO, informe, ensure_ascii=False, indent=2)
+        datos.save(DESTINO_PILOTO, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 

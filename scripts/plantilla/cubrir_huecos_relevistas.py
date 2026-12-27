@@ -315,7 +315,7 @@ if __name__ == "__main__":
     import json
 
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     print(json.dumps({k: resultado[k] for k in ("base", "solo_cruces")}, ensure_ascii=False)[:1500])
     for objetivo, o in resultado["objetivos"].items():
         print(

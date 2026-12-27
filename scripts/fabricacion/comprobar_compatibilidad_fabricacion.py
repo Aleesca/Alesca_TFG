@@ -893,7 +893,7 @@ def calcular():
 
 def main():
     """Calcula y guarda el resultado canónico."""
-    datos.save(DEST, calcular(), ensure_ascii=False, indent=2)
+    datos.save(DEST, calcular())
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

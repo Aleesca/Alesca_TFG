@@ -18,7 +18,7 @@ def main():
     valor["decision_demanda"] = (
         "Usuario: única demanda vigente de 300000 piezas buenas/año de culata, tapa de culata y cigüeñal. Se retiran los escenarios 240000 y 360000; eran demandas de salida, no entradas por rechazo."
     )
-    datos.save(calendario, valor, ensure_ascii=False, indent=2)
+    datos.save(calendario, valor)
     escenarios = ROOT / "data/emplazamiento/escenarios-produccion.json"
     valor = datos.load(escenarios)
     valor["escenarios"] = [
@@ -27,14 +27,14 @@ def main():
     assert len(valor["escenarios"]) == 1
     valor["escenarios"][0]["estado"] = "demanda_unica_requerida"
     valor["estado"] = "programa_300000_por_familia_rendimiento_diseno"
-    datos.save(escenarios, valor, ensure_ascii=False, indent=2)
+    datos.save(escenarios, valor)
     operaciones = ROOT / "data/fabricacion/operaciones-estudio.json"
     valor = datos.load(operaciones)
     valor["dimensionamiento_culata"]["sensibilidad_salida_buena"] = RENDIMIENTO
     valor["dimensionamiento_culata"]["estado_rendimiento"] = (
         "Extrapolación binomial del recuento Toyota, con reserva estadística por separado; no OEE."
     )
-    datos.save(operaciones, valor, ensure_ascii=False, indent=2)
+    datos.save(operaciones, valor)
     datos.save(
         ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json",
         {
@@ -47,8 +47,6 @@ def main():
             "modelo_estadistico": MODELO,
             "consecuencia": "Aplicar η=0.9906 como hipótesis propia a las tres rutas. No es OEE ni media industrial. Separar disponibilidad, velocidad y trabajo manual; no duplicar rechazo por operación ni en retornables de terminado.",
         },
-        ensure_ascii=False,
-        indent=2,
     )
 
 

@@ -240,14 +240,7 @@ def main():
         datos.load(ROOT / MATRIX),
     )
     resultado["escenario_produccion"] = balance["escenario_produccion"]
-    datos.save(
-        ROOT / SALIDA,
-        resultado,
-        indent=2,
-        ensure_ascii=False,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / SALIDA, resultado)
 
 
 if __name__ == "__main__":

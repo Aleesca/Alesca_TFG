@@ -420,6 +420,7 @@ def save(
 ):
     """Publica valores distintos de los ya guardados en SQLite."""
     name = logical_name(path)
+    options = {"ensure_ascii": False, "indent": 2, **options}
     text = json.dumps(value, **options) + suffix
     if name is None:
         return physical_path(path).write_text(text, encoding=encoding, newline=newline)
@@ -494,8 +495,6 @@ def write_text(path, text, encoding="utf-8", errors=None, newline=None):
         json.loads(text, object_pairs_hook=sin_claves_duplicadas),
         encoding=encoding,
         newline=newline,
-        ensure_ascii=False,
-        indent=2,
     )
 
 

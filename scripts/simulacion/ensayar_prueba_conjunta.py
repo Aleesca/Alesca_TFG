@@ -311,7 +311,7 @@ def evaluar() -> dict:
     evaluar_casos(registro["casos"])
     registro["cota_semanal_h"] = fiab.cota_semanal_h()
     registro["eleccion"] = elegir([registro["casos"][c["clave"]] for c in casos_base()])
-    datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, registro)
     return registro
 
 
@@ -378,7 +378,7 @@ def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
         prev = (doc.get(BLOQUE_CRN) or {}).get("casos") or {}
         if prev and any(f.get("huella_config") != firma for f in prev.values()):
             doc[BLOQUE_CRN] = {"casos": {}}
-            datos.save(DESTINO, doc, ensure_ascii=False, indent=2)
+            datos.save(DESTINO, doc)
     ensayo_anual.ejecutar(casos_crn(sems, disps), DESTINO, simular, firma, BLOQUE_CRN)
     registro = datos.load(DESTINO)
     bloque = registro[BLOQUE_CRN]
@@ -393,7 +393,7 @@ def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
     bloque["semillas"] = list(sems)
     bloque["emparejamiento"] = emparejamiento
     bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"], sems, disps)
-    datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, registro)
     mostrar_casos(bloque["casos"])
     print(
         json.dumps({k: v for k, v in bloque.items() if k != "casos"}, ensure_ascii=False, indent=1)

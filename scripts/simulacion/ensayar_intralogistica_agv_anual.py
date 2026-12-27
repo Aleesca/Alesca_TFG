@@ -297,7 +297,7 @@ def calcular() -> dict:
 
 if __name__ == "__main__":
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     print(json.dumps(resultado["resumen_cribado"], ensure_ascii=False, indent=2))
     print("\n=== SENSIBILIDADES TRAFICO Y AVERIAS (s20263054) ===")
     for k, v in resultado["sensibilidades_trafico_y_averias_s20263054"].items():

@@ -758,7 +758,7 @@ def main() -> None:
                         m["cuello_botella_reloj"],
                     )
         print(resultado["ensayos_parada_puntual"])
-    datos.save(destino, resultado, ensure_ascii=False, indent=2)
+    datos.save(destino, resultado)
 
 
 if __name__ == "__main__":

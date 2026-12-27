@@ -78,7 +78,7 @@ def ejecutar(nivel0):
         "casos": casos,
     }
     if not nivel0:
-        datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+        datos.save(DESTINO, informe)
 
 
 if __name__ == "__main__":

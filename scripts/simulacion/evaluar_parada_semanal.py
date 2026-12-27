@@ -200,7 +200,7 @@ def calcular():
 
 
 def main():
-    datos.save(DESTINO, calcular(), ensure_ascii=False, indent=2)
+    datos.save(DESTINO, calcular())
     print(json.dumps(datos.load(DESTINO), ensure_ascii=False, indent=1))
 
 

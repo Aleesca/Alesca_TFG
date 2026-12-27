@@ -286,7 +286,7 @@ def ejecutar(
                         flush=True,
                     )
     finally:
-        datos.save(destino, documento, ensure_ascii=False, indent=2)
+        datos.save(destino, documento)
     if errores:
         raise SystemExit(f"{len(errores)} casos sin simular")
 

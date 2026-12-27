@@ -1594,7 +1594,7 @@ def calcular_modelo(e: dict) -> dict:
 def main() -> None:
     """Calcula y guarda en SQLite el cierre consolidado de costes de fabricación V300000."""
     resultado = calcular_modelo(leer_entradas())
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     print(f"Guardado {datos.logical_name(DESTINO)}")
 
 

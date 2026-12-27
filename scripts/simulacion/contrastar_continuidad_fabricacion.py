@@ -271,7 +271,7 @@ def main():
     )
     args = parser.parse_args()
     resultado = calcular(comprobar=args.comprobar)
-    datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(ROOT / DESTINO, resultado)
     for familia, caso in resultado["averias_con_traslados"].items():
         nominal = resultado["nominal_con_traslados"]["familias"][familia]
         flujo = caso["familias"][familia]

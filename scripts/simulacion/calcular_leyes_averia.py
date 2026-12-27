@@ -267,7 +267,7 @@ def calcular():
 
 if __name__ == "__main__":
     registro = calcular()
-    datos.save(LEYES_AVERIA, registro, ensure_ascii=False, indent=2)
+    datos.save(LEYES_AVERIA, registro)
     print(registro["centros_publicados"])
     for escenario, leyes in registro["maquinas"].items():
         for recurso, ley in leyes.items():

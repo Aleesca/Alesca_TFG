@@ -213,14 +213,7 @@ def main():
         ("data/emplazamiento/resultados/indicadores-reunion.json", result),
         ("data/emplazamiento/comparacion-criterios.json", matrix),
     ):
-        datos.save(
-            ROOT / path,
-            value,
-            ensure_ascii=False,
-            indent=2,
-            encoding="utf-8",
-            suffix="\n",
-        )
+        datos.save(ROOT / path, value)
 
 
 if __name__ == "__main__":

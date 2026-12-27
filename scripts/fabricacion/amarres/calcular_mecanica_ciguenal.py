@@ -140,7 +140,7 @@ def main():
             "nota": "Solo sólido de revolución de la preforma; antes de elegir torno o rectificadora debe sumarse el voladizo radial de las garras y el útil.",
         },
     }
-    datos.save(DEST, payload, ensure_ascii=False, indent=2)
+    datos.save(DEST, payload)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

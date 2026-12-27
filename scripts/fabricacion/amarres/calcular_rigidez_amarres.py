@@ -198,7 +198,7 @@ def main():
         "limite": "Huella conservada en la definición; código retirado y no verificado en esta ejecución.",
     }
     result["auditoria_contactos"] = audits
-    datos.save(args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(args.salida, result)
     print(args.salida)
 
 

@@ -620,7 +620,7 @@ def main() -> None:
     else:
         destino, resultado = DESTINO, calcular()
         print(resultado["diseno_s2"])
-    datos.save(destino, resultado, ensure_ascii=False, indent=2)
+    datos.save(destino, resultado)
 
 
 if __name__ == "__main__":

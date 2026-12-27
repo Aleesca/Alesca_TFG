@@ -58,7 +58,7 @@ def ejecutar():
             for k, v in casos.items()
         },
     }
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     return resultado
 
 

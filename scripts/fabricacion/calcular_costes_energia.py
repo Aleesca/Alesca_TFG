@@ -148,7 +148,7 @@ def main():
     resultado = calcular_modelo(
         *(datos.load(p) for p in (CENSO_CNC, CENSO_ESPECIAL, CENSO_MANUTENCION, RUTA))
     )
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     print(f"Resultado guardado: {datos.logical_name(DESTINO)}")
 
 

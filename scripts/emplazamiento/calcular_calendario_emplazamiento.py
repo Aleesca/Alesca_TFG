@@ -152,9 +152,7 @@ def main():
         "sha256_codigo": datos.digest(Path(__file__)),
     }
     argumentos.salida.parent.mkdir(parents=True, exist_ok=True)
-    datos.save(
-        argumentos.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(argumentos.salida, resultado)
     for fila in resultado["calendarios"]:
         print(
             f"{fila['espacio_id']} | {fila['municipio_posible']} | {fila['escenario_calendario']} | "

@@ -399,14 +399,7 @@ def main():
     }
     for row in result["contraste_adquisicion"]["parcelas"]:
         row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(row["espacio_id"])
-    datos.save(
-        ROOT / "data/emplazamiento/resultados/balance-criterios.json",
-        result,
-        indent=2,
-        ensure_ascii=False,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / "data/emplazamiento/resultados/balance-criterios.json", result)
 
 
 if __name__ == "__main__":

@@ -186,5 +186,5 @@ def calculate():
 
 if __name__ == "__main__":
     result = calculate()
-    datos.save(OUTPUT, result, ensure_ascii=False, indent=2, suffix="\n")
+    datos.save(OUTPUT, result)
     print(json.dumps(result, ensure_ascii=False, indent=2))

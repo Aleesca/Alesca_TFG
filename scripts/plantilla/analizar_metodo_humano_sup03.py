@@ -616,7 +616,7 @@ def calcular() -> dict:
 def main() -> None:
     """Calcula el desglose humano y de SUP-03 y lo guarda en SQLite."""
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     sup = resultado["laboratorio_sup03"]
     print(
         f"Guardado {DESTINO} | Controles CUL humanos: "

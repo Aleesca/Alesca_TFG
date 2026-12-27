@@ -112,8 +112,6 @@ def main():
             "sensibilidad_axial_variacion_0_80": caso(axial, 0.80, 0.10, 0.05, 0.10, 0.10),
             "interpretacion": "La reserva nominal se reparte en variación de entrada, localización, distorsión, saneado y acabado. El remanente radial es material disponible para desbaste; el remanente axial es margen. Los resultados requieren que las cotas de variación se cumplan en cada zona; el muestreo CAD no demuestra mínimo global.",
         },
-        ensure_ascii=False,
-        indent=2,
     )
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 

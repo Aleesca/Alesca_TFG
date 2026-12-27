@@ -870,7 +870,7 @@ def leer_catalogo():
 def main():
     """Genera el catálogo y publica en SQLite sus fases y preparaciones."""
     catalogo = calcular()
-    datos.save(DESTINO, catalogo, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, catalogo)
     print(
         f"{len(catalogo['operaciones'])} cronogramas y {len(catalogo['preparaciones'])} preparaciones en {DESTINO}"
     )

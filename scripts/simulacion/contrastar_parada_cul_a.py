@@ -132,7 +132,7 @@ def calcular():
 def main():
     """Calcula y guarda en SQLite el contraste de parada puntual en CUL-A."""
     resultado = calcular()
-    datos.save(local.ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(local.ROOT / DESTINO, resultado)
     for nombre, caso in resultado["casos"].items():
         rec = caso["recuperacion"]
         print(

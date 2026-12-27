@@ -59,7 +59,7 @@ def main():
         },
         "limites": "Las cifras no incluyen entrada radial a la hélice, aproximación, salida, cambios de herramienta, aceleración, reorientación, medición, limpieza ni manipulación. La sensibilidad es un escenario de velocidad, no un intervalo de confianza. Las trayectorias y avances reales dependen de capacidad de máquina y puesta a punto. No incluye mecanizado de guías ni tiempos de la ruta completa; condicionado a la comprobación del amarre y herramienta.",
     }
-    datos.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(OUTPUT, result)
     print(f"Corte parcial ocho cajas: {total:.3f} s")
 
 

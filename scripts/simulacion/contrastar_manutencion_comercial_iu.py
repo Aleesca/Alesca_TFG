@@ -724,7 +724,7 @@ def main() -> None:
         ensayos=tuple(args.ensayo),
     )
     if not args.ensayo:
-        datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+        datos.save(ROOT / DESTINO, resultado)
 
 
 if __name__ == "__main__":

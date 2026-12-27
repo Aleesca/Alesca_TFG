@@ -371,7 +371,7 @@ if __name__ == "__main__":
         "atencion": atencion_y_coordinacion(),
         "organigrama": calcular(),
     }
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     print(
         json.dumps({k: resultado[k] for k in ("bajas", "atencion")}, ensure_ascii=False, indent=2)
     )

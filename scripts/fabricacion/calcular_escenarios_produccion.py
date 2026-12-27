@@ -121,14 +121,7 @@ def main():
     """Guarda escenarios comparables y huellas de las entradas consumidas."""
     config = datos.load(ROOT / CONFIG)
     result = calcular(config)
-    datos.save(
-        ROOT / "data/emplazamiento/resultados/escenarios-produccion.json",
-        result,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / "data/emplazamiento/resultados/escenarios-produccion.json", result)
 
 
 if __name__ == "__main__":

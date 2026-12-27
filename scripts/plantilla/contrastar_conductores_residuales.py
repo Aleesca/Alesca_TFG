@@ -225,7 +225,7 @@ def calcular(
 def main() -> None:
     """Publica la comparación en SQLite y resume el escenario combinado."""
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     for variante, por_n in res["escenarios"][ESTRES].items():
         for n, m in por_n.items():
             print(

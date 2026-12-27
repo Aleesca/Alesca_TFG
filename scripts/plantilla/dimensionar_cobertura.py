@@ -221,7 +221,7 @@ def calcular_cobertura():
 def main():
     """Publica la cobertura simultánea H-RES-01 y resume el contraste de flujo."""
     resultado = calcular_cobertura()
-    datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(ROOT / DESTINO, resultado)
     print(
         f"Cobertura H-RES-01: {resultado['plantilla_entrada']['personas_simultaneas_reservadas']} puestos simultaneos; escenario, no nomina"
     )

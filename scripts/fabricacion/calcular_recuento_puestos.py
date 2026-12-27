@@ -223,7 +223,7 @@ def main():
     entradas = {clave: datos.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**entradas)
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
-    datos.save(destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    datos.save(destino, resultado)
 
 
 if __name__ == "__main__":

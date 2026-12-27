@@ -178,7 +178,7 @@ def calcular():
 def main():
     """Publica la comparativa de refuerzo de mantenimiento en SQLite."""
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     print(f"Guardado {DESTINO}")
 
 

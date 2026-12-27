@@ -122,4 +122,4 @@ if __name__ == "__main__":
     for variante, fila in registro["resumen"].items():
         print(variante, fila)
     if args.anos is None:
-        datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
+        datos.save(DESTINO, registro)
