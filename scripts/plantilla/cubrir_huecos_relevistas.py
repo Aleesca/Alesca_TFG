@@ -7,6 +7,7 @@ segundo bloque, bajas largas o de causa común.
 
 import copy
 import random
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 
 import almacen_datos as datos
@@ -98,11 +99,11 @@ def _cumple(r, objetivo):
     return all(p <= objetivo for p in r["grupos"].values())
 
 
-def _completar(m, extra, escenario, objetivo):
+def _completar(pool, m, extra, escenario, objetivo):
     """Sube de uno en uno la reserva de los grupos que fallan hasta que todos cumplen."""
     extra = dict(extra)
     while True:
-        r = _ejecutar(_tarea(m, extra, escenario))
+        r = pool.submit(_ejecutar, _tarea(m, extra, escenario)).result()
         fallan = [n for n, p in r["grupos"].items() if p > objetivo]
         if not fallan or max(extra[n] for n in fallan) > 2 * K_MAX:
             return extra, r
@@ -122,7 +123,7 @@ def ajustar(pool, m, tabla, objetivo, escenario, referencia=None):
         for n in tabla[0]["grupos"]
     }
     candidatas = [
-        _completar(m, e, escenario, objetivo)
+        _completar(pool, m, e, escenario, objetivo)
         for e in ([inicial] + ([referencia] if referencia else []))
     ]
     cumplen = [c for c in candidatas if _cumple(c[1], objetivo)] or candidatas
@@ -203,13 +204,20 @@ def titulares_necesarios(pool, escenario, objetivo):
 
 def calcular():
     caso = _caso()
-    with paralelo.abrir() as pool:
-        tablas = {m: barrido(pool, m, {}) for m in (0, *HABILITADOS)}
+    # Cada hilo sigue un ajuste, que va paso a paso, y todos reparten sus simulaciones en ``pool``.
+    with paralelo.abrir() as pool, ThreadPoolExecutor() as hilos:
+        casos_m = (0, *HABILITADOS)
+        tablas = dict(zip(casos_m, hilos.map(lambda m: barrido(pool, m, {}), casos_m), strict=True))
+        ajustes = {
+            (objetivo, m): hilos.submit(ajustar, pool, m, tablas[m], objetivo, {})
+            for objetivo in SENSIBILIDAD_PCT
+            for m in casos_m
+        }
         objetivos = {}
         for objetivo in SENSIBILIDAD_PCT:
             opciones = {}
-            for m in (0, *HABILITADOS):
-                extra, r = ajustar(pool, m, tablas[m], objetivo, {})
+            for m in casos_m:
+                extra, r = ajustes[objetivo, m].result()
                 opciones["reserva_propia" if m == 0 else f"mixta_{m}_por_sentido"] = opcion(
                     m, extra, r, objetivo
                 )
@@ -233,12 +241,14 @@ def calcular():
                 "riesgo_directo_objetivo_pct": objetivo_titulares,
             }
         }
-        for nombre, escenario in ESCENARIOS.items():
+
+        def fuera_del_modelo(escenario):
+            """Bajas de un escenario con la reserva adoptada y la reserva que haría falta."""
             escenario = {k: parte_it() if v is None else v for k, v in escenario.items()}
-            r = _ejecutar(_tarea(m, extra, escenario))
+            r = pool.submit(_ejecutar, _tarea(m, extra, escenario)).result()
             tabla = barrido(pool, m, escenario)
             necesaria, ra = ajustar(pool, m, tabla, OBJETIVO_PCT, escenario, extra)
-            fuera[nombre] = {
+            return {
                 "escenario": {
                     k: list(v) if isinstance(v, tuple) else v for k, v in escenario.items()
                 },
@@ -262,6 +272,8 @@ def calcular():
                 "cumple_con_extra_necesaria": _cumple(ra, OBJETIVO_PCT),
                 "titulares_necesarios": titulares_necesarios(pool, escenario, objetivo_titulares),
             }
+
+        fuera |= zip(ESCENARIOS, hilos.map(fuera_del_modelo, ESCENARIOS.values()), strict=True)
     return {
         "hipotesis": {
             "objetivo_turnos_con_hueco_pct": OBJETIVO_PCT,
