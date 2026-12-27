@@ -646,6 +646,7 @@ def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
     familias = [llegada.familia for llegada in llegadas]
     _exigir(len(set(familias)) == len(familias), "familia con dos series de llegadas")
     _exigir(rutas.keys() >= set(familias), "llegadas sin ruta")
+    _exigir(all(serie.piezas >= 0 for serie in llegadas), "piezas de la serie")
     pasos = [paso for ruta in rutas.values() for paso in ruta]
     for sub in (s for paso in pasos for s in paso.suboperaciones):
         _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
@@ -738,6 +739,7 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
     )
     _exigir(o.turno_s > 0 and o.ventana[1] < math.inf, "turno o fin de ventana")
     _exigir(0 <= o.solape_relevo_s <= o.turno_s, "solape fuera del turno")
+    _exigir((o.calibracion_cmm_cada_s or 0) >= 0, "calibración")
     _exigir(
         all(f in rutas and 0 <= p <= len(rutas[f]) for f, p in o.auditorias),
         "auditoría fuera de la ruta",
