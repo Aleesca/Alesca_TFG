@@ -22,14 +22,14 @@ desaparece. Mover código de sitio o cambiar unas pruebas por otras no cuenta.
 
 | Medida | Antes | Después |
 | --- | ---: | ---: |
-| Líneas del motor y su puente (`src/simulador/`) | 7.100 | |
-| Líneas de `scripts/simulacion/` | 19.973 | |
-| Funciones de más de 100 líneas (`src/simulador`, `scripts/simulacion`, `scripts/plantilla`) | 59 | |
-| Líneas de pruebas, todo el proyecto | 8.995 | |
-| Líneas de pruebas de `simulador` y `simulacion` | 5.222 | |
-| Funciones de prueba, todo el proyecto | 449 | |
-| Casos de prueba, todo el proyecto | 577 | |
-| Duración de la suite en local, en serie | 70 s | |
+| Líneas del motor y su puente (`src/simulador/`) | 7.100 | 6.757 |
+| Líneas de `scripts/simulacion/` | 19.973 | 17.152 |
+| Funciones de más de 100 líneas (`src/simulador`, `scripts/simulacion`, `scripts/plantilla`) | 59 | 49 |
+| Líneas de pruebas, todo el proyecto | 8.995 | 7.454 |
+| Líneas de pruebas de `simulador` y `simulacion` | 5.222 | 3.932 |
+| Funciones de prueba, todo el proyecto | 449 | 360 |
+| Casos de prueba, todo el proyecto | 577 | 459 |
+| Duración de la suite en local, en serie | 70 s | 24 s |
 | Trabajo de pruebas en GitHub | 2 min 56 s | |
 | Trabajo de resultados guardados en GitHub | 5 min 8 s | |
 
@@ -180,3 +180,18 @@ Cada paso va en commits pequeños, con sus líneas de menos.
 - La tabla muestra una reducción neta. Lo que no se haya podido reducir se explica en una frase.
 
 Al terminar, este archivo se retira y la tabla pasa a la descripción de la PR.
+
+## Pendiente
+
+- Las dos medidas de GitHub, que se toman al publicar la rama.
+- La decisión sobre los estudios que se pueden retirar. Cada uno con su parte de los documentos:
+  - enlaces de `CUL-01` y tráfico en ocho cruces de `dimensionar_intralogistica.py`;
+  - `contrastar_personal_estocastico.py`, con `campana.correr()` e `informar()`; antes hay que mover
+    la entrada `perfiles` que lee `simular_cobertura_turno.py`;
+  - circuito abierto de `contrastar_flujo_culata.py`;
+  - `registrar_fuentes_metricas.py`, conservando el catálogo que escribió;
+  - ensayo de directos con ocho oleadas de pausa y simulaciones propias de mantenimiento de
+    `simular_cobertura_turno.py`, conservando el plan preventivo y las conciliaciones;
+  - batería de riesgos de ventana corta de `piloto_integrado.py`;
+  - selección del refuerzo de `dimensionar_ajuste_minimo.py`;
+  - variantes descartadas de `ensayar_intralogistica_agv_anual.py`.
