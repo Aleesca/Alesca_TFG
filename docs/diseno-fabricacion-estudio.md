@@ -214,10 +214,13 @@ bajas. El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_
 - los largueros del marco (`S355`) y los montantes abatibles, con el límite elástico dividido por dos;
 - las piezas auxiliares del útil (`#/util_culata/piezas_util`): bisagras y bulones (`Ø12` en bridas
   bajas y `Ø16` en montantes abatibles con tope mecánico a `35 mm` del eje, requiriendo bulón de acero
-  aleado templado `Rp0,2 ≥ 650 MPa`), tornillos imperdibles del marco (`4 × M10` clase `10.9`,
-  penetración `28 mm`), placas de extremo fijadas al puente (`4 × M10` clase `10.9` en `Y = ±65 mm` +
-  dos pasadores `Ø8`), bases de los apoyos `A` (`4 × M6` clase `10.9`, zapata `Ø12 × 20` a compresión
-  y pandeo), palancas laterales y ejes `Ø10`, y las presiones de trabajo de los cilindros seleccionados.
+  aleado templado `Rp0,2 ≥ 650 MPa`), fijación de las cuatro esquinas del marco (comprobación de tracción
+  y precarga de referencia con `4 × M10` clase `10.9`, penetración `28 mm`; operativamente se especifican
+  amarres rápidos de cuarto de vuelta, pernos de apriete rápido o amarres hidráulicos de tracción de
+  capacidad axial equivalente para cumplir la descarga inversa en [rutas](rutas-fabricacion.md#culata)),
+  placas de extremo fijadas al puente (`4 × M10` clase `10.9` en `Y = ±65 mm` + dos pasadores `Ø8`),
+  bases de los apoyos `A` (`4 × M6` clase `10.9`, zapata `Ø12 × 20` a compresión y pandeo), palancas
+  laterales y ejes `Ø10`, y las presiones de trabajo de los cilindros seleccionados.
 
 Como selección de catálogo verificada en envolvente y presión (pendiente de oferta constructiva y plano
 hidráulico de detalle), se adoptan cilindros roscados [Roemheld B1.4301 `1431001`](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE)

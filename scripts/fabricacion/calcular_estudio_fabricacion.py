@@ -246,7 +246,8 @@ def calculate(confirmed_hash=None):
     """Reúne reservas, aceptación, cargas de amarre y huellas del estudio."""
     data = read_source(DATA)
     fusion = read_source(data["fuentes"]["fusion"])
-    head = head_fixture(data, fusion)
+    tiempos_ruta = read_source("data/fabricacion/tiempos-ruta-estudio.json")
+    head = head_fixture(data, fusion, tiempos_ruta)
     result = {
         "version": 1,
         "alcance": data["alcance"],

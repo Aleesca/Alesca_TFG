@@ -162,19 +162,22 @@ por debajo del barrido antes de girar a los laterales. Al terminar la pieza se h
 paso contrario, dentro de la descarga ya prevista.
 
 El relevo ocupa el centro y a una persona `90 s` por pieza. El desglose elemental por
-pasos (puertas y soplado `6 s`, aproximación del marco con pluma sobre pasadores `18 s`,
-fijación rápida de los cuatro puntos `3 s`, acoplamiento hidráulico cara plana `5 s`,
-presurización y confirmación `5 s` según [Roemheld](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE),
-despresurización y abatimiento de los siete elementos con bulón rápido `24 s` y despeje/cierre
-`8 s`, con el giro ya imputado en `indexado_A = 40 s`) suma `~69–72 s`, lo que deja holgura
-dentro de los `90 s` adoptados. Al finalizar `CUL-01.4`, el desmontaje inverso **no cabe** en
-los `45 s` simétricos de descarga si los cuatro puntos del marco usan tornillos roscados `M10`
-(`~60 s` según base DFMA, es decir `+15 s`, que aunque caben en los `19` centros `CUL-A`
-—límite estático de `152,25 s` de relevo a `A_T = 99,6 %` y `131,91 s` a `98,0 %`— agotan la
-holgura de bajas de los `41` operarios de culata). Por ello se especifica fijación rápida en
-los cuatro apoyos del marco (bulones de bola [Halder](https://www.halder.com/content-download/4887/file/Catalogue_N6_withCover.pdf)
-o amarres rápidos de cuarto de vuelta/hidráulicos), reduciendo la descarga inversa a `~43 s`
-y manteniendo los `90 s` de manipulación (`45 + 45 s`) sin ampliar plantilla ni centros.
+pasos (`estudio-fabricacion.json#/culata_util/relevo_bridas`: puertas y soplado `6 s`,
+aproximación del marco con pluma sobre pasadores `18 s`, fijación rápida de las cuatro
+esquinas `3 s`, acoplamiento hidráulico cara plana `5 s`, presurización y confirmación
+`5 s` según [Roemheld](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE),
+despresurización y abatimiento de los siete elementos con bulón rápido `24 s` y
+despeje/cierre `8 s`, con el giro ya imputado en `indexado_A = 40 s`) deja holgura dentro
+de los `90 s` presupuestados (`estudio-fabricacion-calculos.json#/util_culata/relevo_bridas`).
+El conjunto de carga inicial más desmontaje inverso y descarga al final de `CUL-01.4`
+**no cabe** en los `90 s` de manipulación de `CUL-01.2` si las cuatro esquinas del marco
+usan tornillos roscados `M10` (base DFMA, donde el límite efectivo no está en los `19`
+centros `CUL-A` —evaluados en `#/util_culata/relevo_bridas/cul_a_estatico`— sino en la
+holgura de bajas de los `41` operarios de culata). Por ello se especifican amarres rápidos
+en las cuatro esquinas del marco (amarres de cuarto de vuelta, pernos de apriete rápido o
+amarres hidráulicos de tracción de capacidad axial equivalente a la comprobación `4 × M10`
+clase `10.9`, p. ej. [catálogo Halder](https://www.halder.com/content-download/4887/file/Catalogue_N6_withCover.pdf)),
+manteniendo los `90 s` de manipulación y los `90 s` de relevo sin ampliar plantilla ni centros.
 
 El marco pesa `19,79 kg` en el modelo de Fusion. Conforme al [RD 487/1997, art. 3.1](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3),
 la [Guía Técnica del INSST](https://www.insst.es/documents/94886/203536/Gu%C3%ADa%2Bt%C3%A9cnica%2Bpara%2Bla%2Bevaluaci%C3%B3n%2By%2Bprevenci%C3%B3n%2Bde%2Blos%2Briesgos%2Brelativos%2Ba%2Bla%2BManipulaci%C3%B3n%2Bmanual%2Bde%2Bcargas/ea346e94-dcda-4523-8b24-dbb474f9c0eb)

@@ -382,7 +382,60 @@ def comprobar_piezas_util(d, fases):
     }
 
 
-def head_fixture(data, fusion):
+def comprobar_relevo_bridas(d, tiempos_ruta):
+    """Suma el desglose elemental del relevo y el límite estático de CUL-A."""
+    r = d["relevo_bridas"]
+    relevo_rapido = sum(r["pasos_relevo_s"].values())
+    relevo_m10 = relevo_rapido - r["pasos_relevo_s"]["fijar_4_puntos_marco"] + r["alternativa_4xM10_s"]["apretar_4_tornillos"]
+    cd_rapido = sum(r["pasos_carga_y_descarga_inversa_s"].values())
+    cd_m10 = cd_rapido - r["pasos_carga_y_descarga_inversa_s"]["soltar_4_puntos_marco"] + r["alternativa_4xM10_s"]["aflojar_4_tornillos"]
+    assert relevo_rapido <= r["presupuesto_relevo_s"]
+    assert cd_rapido <= r["presupuesto_manipulacion_s"]
+
+    ops_a = [op for op in tiempos_ruta["operaciones"] if op["caso"] == "CUL-A"]
+    residencia_a = sum(op["residencia_s_pieza"] for op in ops_a)
+    prep_amort = ops_a[0]["preparacion_amortizada_s_pieza"]
+    relevo_base = next(
+        op["auxiliares_s"]["relevo_bridas"]
+        for op in ops_a
+        if "relevo_bridas" in op["auxiliares_s"]
+    )
+    takt = r["horas_anuales"] * 3600.0 / r["entradas_brutas_anuales"]
+    limites_estaticos = {}
+    for at in r["disponibilidades_estaticas"]:
+        cap = r["centros_cul_a"] * takt * at
+        margen = cap - (residencia_a + prep_amort)
+        limites_estaticos[f"A_T_{at:.3f}"] = {
+            "capacidad_s_pieza": round(cap, 2),
+            "margen_extra_s_pieza": round(margen, 2),
+            "relevo_maximo_s": round(relevo_base + margen, 2),
+        }
+    return {
+        "relevo_intermedio_s": {
+            "fijacion_rapida": round(relevo_rapido, 1),
+            "tornillos_4xM10": round(relevo_m10, 1),
+            "presupuesto_s": r["presupuesto_relevo_s"],
+            "cumple_fijacion_rapida": True,
+        },
+        "carga_y_descarga_inversa_s": {
+            "fijacion_rapida": round(cd_rapido, 1),
+            "tornillos_4xM10": round(cd_m10, 1),
+            "presupuesto_s": r["presupuesto_manipulacion_s"],
+            "cumple_fijacion_rapida": True,
+            "cumple_4xM10": cd_m10 <= r["presupuesto_manipulacion_s"],
+        },
+        "cul_a_estatico": {
+            "centros": r["centros_cul_a"],
+            "takt_s_pieza": round(takt, 4),
+            "residencia_base_s": round(residencia_a, 3),
+            "preparacion_amortizada_s": prep_amort,
+            "por_disponibilidad": limites_estaticos,
+        },
+        "limite": "Desglose elemental de estudio sin cronometraje de taller; el tope real del tiempo manual adicional está en la holgura de bajas de los 41 operarios de culata antes que en los 19 centros CUL-A.",
+    }
+
+
+def head_fixture(data, fusion, tiempos_ruta=None):
     """Evalúa el equilibrio rígido y los límites de los amarres de culata."""
     d = data["culata_util"]
     results = []
@@ -495,11 +548,17 @@ def head_fixture(data, fusion):
         )
         assert max(r.get("tension_raiz_bridas_MPa", [0])) <= d["Rp02_objetivo_MPa"]
     piezas = comprobar_piezas_util(d, results) if "piezas_util" in d else None
+    relevo = (
+        comprobar_relevo_bridas(d, tiempos_ruta)
+        if "relevo_bridas" in d and tiempos_ruta is not None
+        else None
+    )
     return {
         "modelo": "A=[n;r×n], seis reacciones normales unilaterales. A*R+W_apriete+W_corte=0. Extremos analíticos por contacto sobre disco Fxy, intervalo Fz y bola M; máximo en vértices de la caja de aplicación. Sin peso favorable ni fricción resistente.",
         "fases": results,
         "marco_superior": marco,
         **({"piezas_util": piezas} if piezas is not None else {}),
+        **({"relevo_bridas": relevo} if relevo is not None else {}),
         "presion_media_max_apoyo_MPa": pmax,
         "compresion_bajo_limite_elegido": True,
         "resolucion_topes": {
