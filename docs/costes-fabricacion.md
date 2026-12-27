@@ -549,12 +549,11 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   (`contraste-disponibilidad-estocastica-largo.json`) las averías ZF absorbían
   holgura `C4` sin añadir máquinas. La flota `AGV/AMR` y sus reservas `N+1`
   figuran en `/subactividad/maquinaria_productiva/flota_agv_amr_4_3`.
-  Las unidades de `C3` no sobran. Al
+  La inversión mantiene las unidades de `C3`. Al
   [retirar una máquina de cada etapa](criterio-modelado-evaluacion.md#una-máquina-menos-por-etapa)
-  con el personal entonces evaluado no se cumplía el plazo, así que la inversión
-  no cambia. Solo prescindir de la cuarta `OP-90` podía ahorrar, con un puesto
-  más por turno. Se conserva porque sin ella no se cubre en todos los casos un
-  corte de suministro de `36 h`.
+  el plazo se cumple sin un centro de `CUL-BRUTO` o de `CUL-CIERRES`, y sin la cuarta
+  `OP-90` si se añade un puesto por turno. Se conservan como reserva `N−1`, porque ese
+  ensayo no incluye averías de varios días, y su ahorro no está valorado.
 - **Laboral directo.** El redondeo a nómina entera, los relevos presenciales
   directos y la imputación por rechazos y muestras destructivas, proporcional a
   las entradas, se consultan en `/subactividad/laboral_directo`. Las horas de

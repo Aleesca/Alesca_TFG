@@ -834,16 +834,19 @@ de cada etapa. Primero descarta con la cota estática las etapas que no llegan a
 cadencia de los cupos (`ensayo-parque-minimo.json#/criba`) y después simula las
 restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
 
-- **`CUL-01` y `OP-130` no compensan.** Para sostener la admisión necesitarían más
-  personas, y un puesto en los tres turnos cuesta más que la máquina que se ahorra.
-- **La cuarta `OP-90` se mantiene por el suministro.** Es la única con interés
-  económico, pero con tres rectificadoras el plazo dejaba de cumplirse en parte de
-  los casos con bajas y un corte de preformas que el parque completo sí superaba
-  (`#/robustez_op90`). Prescindir de ella solo tendría sentido si se acepta no
-  cubrir ese corte.
+- **`CUL-A` y `OP-130` hacen falta.** Con una menos no se sostiene la admisión con ninguna
+  de las formas de atenderlas que se ensayan.
+- **`CUL-BRUTO` y `CUL-CIERRES` tienen una máquina de reserva.** Con una menos en cualquiera de
+  los dos amarres, y el personal actual, se sostiene la admisión y se cumple el plazo en los dos
+  años simulados, que son de una sola semilla. No se ha ensayado quitar las dos a la vez ni
+  añadir un corte de suministro.
+- **La cuarta `OP-90` se puede cambiar por un puesto.** Con tres rectificadoras y la plantilla
+  actual no se cumple el plazo con bajas. Con una persona más por turno se cumple en los doce
+  años del contraste y también con el corte de preformas de `36 h` (`#/robustez_op90`).
 
-El ensayo retira una sola máquina cada vez y no incluye averías de varios días. No
-demuestra que el parque sea el más barato posible con otra organización del trabajo.
+El parque se mantiene porque el ensayo retira una sola máquina cada vez y no incluye averías de
+varios días, que son las que cubre esa reserva `N−1`. No demuestra que el parque sea el más
+barato posible.
 
 #### Corte anual con cupos exactos
 
