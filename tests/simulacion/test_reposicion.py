@@ -3,6 +3,7 @@ import pytest
 
 import comprobar_reposicion as reposicion
 from simulador import planta
+from simulador.puertas import CANTIDAD, OCUPA
 
 DIAS = 20
 PAUSA = (1e9, 1e9 + 10.0)
@@ -76,8 +77,8 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
     entregas = {f: _entregas(f) for f in reposicion.COLAS}
     niveles = dict.fromkeys(reposicion.COLAS, 216)
     bases = {f: reposicion.balance(e, cola, 216, aviso_h=8) for f, e in entregas.items()}
-    rapido = reposicion.cancelar(
-        reposicion.preparar_puertas(bases, niveles), [(5 * 1440, 6 * 1440)]
+    rapido, _ = reposicion.preparar_puertas(bases, niveles).evaluar(
+        [[(5 * 1440, 6 * 1440)]], cancelados=True
     )
     lento = [
         int(
@@ -87,7 +88,7 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
         )
         for e in entregas.values()
     ]
-    assert rapido["liberados_min"] == lento
+    assert rapido.tolist() == [lento]
 
 
 def test_la_cola_de_alm_ent_crece_con_las_piezas_que_recepcion_no_ha_llamado():
@@ -114,10 +115,8 @@ def _puertas():
 def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
     """Regresión: un camión retenido cada 3 h por familia no cabía en dos puertas."""
     visitas = [
-        (llega, entra, entra + camion[5])
-        for llega, entra, camion, *_ in reposicion.visitas_retenidos(
-            _puertas(), [(2 * 1440, 4 * 1440)]
-        )
+        (llega, entra, entra + camion[OCUPA])
+        for llega, entra, camion, *_ in _puertas().visitas_retenidos([(2 * 1440, 4 * 1440)])
     ]
     assert len(visitas) > 40
     assert all(entra >= llega for llega, entra, _ in visitas)
@@ -127,9 +126,7 @@ def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
 
 def test_tras_un_corte_los_llenos_caben_en_op_in_al_ritmo_de_la_retractil():
     """Regresión: la cola se descargaba al ritmo de las puertas y saturaba la retráctil de ALM-ENT."""
-    visitas = [
-        (t, c[2]) for _, t, c, *_ in reposicion.visitas_retenidos(_puertas(), [(2880, 4320)])
-    ]
+    visitas = [(t, c[CANTIDAD]) for _, t, c, *_ in _puertas().visitas_retenidos([(2880, 4320)])]
     suelo, previo = 0.0, visitas[0][0]
     for t, cantidad in visitas:
         suelo = max(0.0, suelo - (t - previo) * reposicion.RITMO_TRAS_CORTE_DIA / 1440) + cantidad
@@ -156,7 +153,7 @@ def test_llevarse_todos_los_vacios_listos_descarga_el_suelo_sin_tocar_los_llenos
 def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura_y_la_espera():
     puertas = _puertas()
     minimos = [min(reposicion.barrer_cortes(puertas, h)["liberados_min"]) for h in (0, 24, 48)]
-    assert minimos[0] == min(puertas["minimo"])
+    assert minimos[0] == min(puertas.minimo)
     assert minimos[0] > minimos[1] > minimos[2]
     # Además del corte, como mucho 8 h hasta que las puertas reciben a la última familia.
     assert minimos[0] - minimos[2] <= (48 + 8) * reposicion.diseno.CADENCIA / reposicion.PIEZAS

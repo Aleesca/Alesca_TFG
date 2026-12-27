@@ -20,6 +20,7 @@ import ensayar_prueba_conjunta as conjunta
 import paralelo
 import servicio_manutencion as servicio
 from simulador import planta
+from simulador.puertas import CITA, FAMILIA, HASTA_FIN
 
 DESTINO = "data/fabricacion/resultados/traslado-vacios-alm-pt.json"
 COSTES = "results/costes/costes-preformas-v300000.json"
@@ -49,10 +50,11 @@ CORTE_H = 48
 # Mismas jornadas de inicio que los dos cortes de la prueba conjunta.
 JORNADAS = tuple(j for j, _ in conjunta.CORTES_PREFORMAS)
 FIRME_H = 48
+# Argumentos de ``Puertas.evaluar`` en cada supuesto.
 MODOS = {
-    "retenidos": repo.retener,
-    "cancelados": repo.cancelar,
-    "cancelados_con_envios_firmes": partial(repo.cancelar, firme_h=FIRME_H),
+    "retenidos": {},
+    "cancelados": {"cancelados": True},
+    "cancelados_con_envios_firmes": {"cancelados": True, "firme_h": FIRME_H},
 }
 NOMINAL = repo.muelles.ESCENARIOS[0]
 ESCENARIOS = {e.id: e for e in (NOMINAL, repo.ESTRES)}
@@ -94,6 +96,11 @@ def corte(inicio_min):
     return (inicio_min, inicio_min + CORTE_H * 60)
 
 
+def saldos_minimos(puertas, modo, cortes):
+    """Menor saldo liberado de cada familia con un plan de cortes."""
+    return puertas.evaluar([cortes], **MODOS[modo])[0][0].tolist()
+
+
 def inicios_corte(minutos):
     """Horas enteras en que puede empezar un corte sin salirse del año ni cruzar el cierre de agosto.
 
@@ -108,13 +115,13 @@ def barrer(tarea, modos=tuple(MODOS)):
     """Menor saldo liberado de cada familia y minuto de inicio del corte que lo causa, por modo."""
     entregas, cola, niveles, escenario = tarea
     puertas = repo.preparar_puertas(repo.balances(entregas, cola, niveles), niveles, escenario)
-    inicios = inicios_corte(puertas["n"])
+    inicios = inicios_corte(puertas.minutos)
     salida = {}
     for modo in modos:
-        saldos = [MODOS[modo](puertas, [corte(i)])["liberados_min"] for i in inicios]
+        saldos, _ = puertas.evaluar([[corte(i)] for i in inicios], **MODOS[modo])
         salida[modo] = {
-            f: min((s[k], i) for s, i in zip(saldos, inicios, strict=True))
-            for k, f in enumerate(repo.COLAS)
+            f: (int(s.min()), inicios[s.argmin()])
+            for f, s in zip(repo.COLAS, saldos.T, strict=True)
         }
     return salida
 
@@ -123,8 +130,8 @@ def entregas_retenidas(entregas, bases, puertas, cortes):
     """Entregas con el fin de descarga que les deja la cola de las puertas tras los ``cortes``."""
     familias = list(repo.COLAS)
     fines = {
-        (familias[camion[3]], camion[6]): entrada + camion[4]
-        for _, entrada, camion, *_ in repo.visitas_retenidos(puertas, cortes)
+        (familias[int(camion[FAMILIA])], camion[CITA]): entrada + camion[HASTA_FIN]
+        for _, entrada, camion, *_ in puertas.visitas_retenidos(cortes)
     }
     salida = {}
     for f, tabla in entregas.items():
@@ -146,17 +153,17 @@ def ensayar(tarea, criticos):
         bases = repo.balances(entregas, cola, niveles, contar_cola=contar)
         puertas = repo.preparar_puertas(bases, niveles, escenario)
         if contar:
-            for modo, operacion in MODOS.items():
+            for modo in MODOS:
                 saldos[modo] = {
                     "peor_instante": [
-                        operacion(puertas, [corte(criticos[modo][f][1])])["liberados_min"][k]
+                        saldos_minimos(puertas, modo, [corte(criticos[modo][f][1])])[k]
                         for k, f in enumerate(repo.COLAS)
                     ],
                     **{
-                        f"j{j}": operacion(puertas, [c])["liberados_min"]
+                        f"j{j}": saldos_minimos(puertas, modo, [c])
                         for j, c in zip(JORNADAS, pareja, strict=True)
                     },
-                    "ambos": operacion(puertas, pareja)["liberados_min"],
+                    "ambos": saldos_minimos(puertas, modo, pareja),
                 }
         maximos = [repo.ocupados_max(bases)]
         for cortes in (pareja, peor):

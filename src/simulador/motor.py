@@ -1603,7 +1603,7 @@ _PEDIR = ctypes.CFUNCTYPE(
 _EXP = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_double)
 
 
-def _compilar() -> Path:
+def compilar() -> Path:
     """Compila el núcleo en ``build/`` si no está ya para estas fuentes."""
     fuentes = sorted(_NUCLEO.glob("*.cpp"))
     huella = hashlib.sha256(" ".join(_OPCIONES_CPP).encode())
@@ -1639,7 +1639,7 @@ def _compilar() -> Path:
 @cache
 def _biblioteca():
     """Carga el núcleo y la exponencial con la que NumPy sortea la lognormal."""
-    nucleo = ctypes.CDLL(str(_compilar()))
+    nucleo = ctypes.CDLL(str(compilar()))
     nucleo.simular.restype = ctypes.c_int
     nucleo.simular.argtypes = [
         ctypes.c_void_p,

@@ -48,8 +48,7 @@ def _puertas(entregas, cola, adicional=0):
 def test_un_adicional_comun_sube_el_saldo_en_lo_mismo(entregas, cola, modo):
     """La búsqueda del mínimo barre una vez y supone este desplazamiento."""
     base, subido = (
-        traslado.MODOS[modo](_puertas(entregas, cola, k)[1], [CORTE])["liberados_min"]
-        for k in (0, 40)
+        traslado.saldos_minimos(_puertas(entregas, cola, k)[1], modo, [CORTE]) for k in (0, 40)
     )
     assert min(base) < 0
     assert [b + 40 for b in base] == subido
@@ -59,9 +58,8 @@ def test_la_ocupacion_del_corte_retenido_usa_las_mismas_descargas_que_el_barrido
     bases, puertas = _puertas(entregas, cola)
     retenidas = traslado.entregas_retenidas(entregas, bases, puertas, [CORTE])
     balances = repo.balances(retenidas, cola, NIVELES)
-    assert [int(b["liberados"].min()) for b in balances.values()] == repo.retener(puertas, [CORTE])[
-        "liberados_min"
-    ]
+    esperado = traslado.saldos_minimos(puertas, "retenidos", [CORTE])
+    assert [int(b["liberados"].min()) for b in balances.values()] == esperado
 
 
 def test_ningun_corte_cruza_el_cierre_de_agosto():
