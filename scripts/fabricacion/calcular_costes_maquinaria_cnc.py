@@ -184,6 +184,9 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "puente_cul_a": intervalo(r["cul_01_a"], {
             "puente_neto": usd(neto_puente, neto_puente),
         }, "19 puentes Stallion 12-48 incluidos en base para CUL-01-A (diferencia neta 14.800 − 1.895 USD al sustituir el contrapunto por el apoyo exterior del puente)."),
+        "pluma_carga_cul_a": intervalo(r["cul_01_a"], {
+            "pluma_columna_125kg_3m": {"eur_unidad_min": 6728.0, "eur_unidad_max": 7800.0},
+        }, "19 plumas de columna 270° con polipasto eléctrico de cadena 125 kg y alcance 2,9–3,0 m (Vetter/Jungheinrich 233134 a KaiserKraft/Vetter 543943 49, base Ø530 mm dentro de las plazas de 64 m² de CUL-01-A). Exigida por RD 487/1997 e INSST GINSHT para el marco de 19,8 kg; anclaje a solera e instalación aparte, y opción ergonómica de brazo neumático (3ARM/Dalmec/Schmalz) pendiente de oferta."),
         "configuracion_vmc": intervalo(n_husillo_12000, {
             "husillo_12000": usd(12000 * 0.85, 12000),
         }, "La opción se aplica solo a CUL-01-BRUTO y TAP-01. Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),

@@ -161,13 +161,32 @@ los cierres, se coloca y se cierra el marco, se sueltan las sujeciones bajas y s
 por debajo del barrido antes de girar a los laterales. Al terminar la pieza se hace el
 paso contrario, dentro de la descarga ya prevista.
 
-El relevo ocupa el centro y a una persona `90 s` por pieza, una hipótesis sin medir. Un
-fabricante de utillaje da para un amarre manual de seis bridas
-[un minuto o más](https://www.carrlane.com/engineering-resources/technical-information/power-workholding/advantages-of-hydraulic-power-workholding);
-aquí hay cuatro tornillos, una toma hidráulica y siete elementos que abatir. El marco
-pesa unos 20 kg en el modelo, así que necesita un brazo de carga para ponerlo sobre la
-mesa, que no está presupuestado. El acceso de `CUL-01.4` a `A = 0°` queda comprobado en
-el [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
+El relevo ocupa el centro y a una persona `90 s` por pieza. El desglose elemental por
+pasos (puertas y soplado `6 s`, aproximación del marco con pluma sobre pasadores `18 s`,
+fijación rápida de los cuatro puntos `3 s`, acoplamiento hidráulico cara plana `5 s`,
+presurización y confirmación `5 s` según [Roemheld](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE),
+despresurización y abatimiento de los siete elementos con bulón rápido `24 s` y despeje/cierre
+`8 s`, con el giro ya imputado en `indexado_A = 40 s`) suma `~69–72 s`, lo que deja holgura
+dentro de los `90 s` adoptados. Al finalizar `CUL-01.4`, el desmontaje inverso **no cabe** en
+los `45 s` simétricos de descarga si los cuatro puntos del marco usan tornillos roscados `M10`
+(`~60 s` según base DFMA, es decir `+15 s`, que aunque caben en los `19` centros `CUL-A`
+—límite estático de `152,25 s` de relevo a `A_T = 99,6 %` y `131,91 s` a `98,0 %`— agotan la
+holgura de bajas de los `41` operarios de culata). Por ello se especifica fijación rápida en
+los cuatro apoyos del marco (bulones de bola [Halder](https://www.halder.com/content-download/4887/file/Catalogue_N6_withCover.pdf)
+o amarres rápidos de cuarto de vuelta/hidráulicos), reduciendo la descarga inversa a `~43 s`
+y manteniendo los `90 s` de manipulación (`45 + 45 s`) sin ampliar plantilla ni centros.
+
+El marco pesa `19,79 kg` en el modelo de Fusion. Conforme al [RD 487/1997, art. 3.1](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3),
+la [Guía Técnica del INSST](https://www.insst.es/documents/94886/203536/Gu%C3%ADa%2Bt%C3%A9cnica%2Bpara%2Bla%2Bevaluaci%C3%B3n%2By%2Bprevenci%C3%B3n%2Bde%2Blos%2Briesgos%2Brelativos%2Ba%2Bla%2BManipulaci%C3%B3n%2Bmanual%2Bde%2Bcargas/ea346e94-dcda-4523-8b24-dbb474f9c0eb)
+(método GINSHT, revisado en la [Guía 2024](https://www.insst.es/documentos/94886/203536/Guia+tecnica+para+la+evaluacion+y+prevencion+de+los+riesgos+relativos+a+la+manipulacion+manual+de+cargas+2024.pdf/1a9e4b63-97d2-ef40-6345-38828e39f249?t=1730187488261))
+y las normas `UNE-EN 1005-2` e `ISO 11228-1`, una carga de ~`20 kg` manipulada de forma
+repetida dentro de la cabina CNC (alcance alejado, desplazamiento vertical y giro) supera el
+peso aceptable en todos los escenarios realistas (también aligerando el marco en aluminio). Se
+adopta **una pluma giratoria ligera de columna dedicada (`125 kg`, `3 m`, `270°`) por cada uno
+de los `19` centros `CUL-01-A`** (base `Ø530 mm` alojada en la plaza existente de `64 m²`,
+sin esperas entre máquinas e incluida en la inversión base en [costes](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3);
+en oferta industrial se valorará brazo articulado neumático de gravedad cero). El acceso de
+`CUL-01.4` a `A = 0°` queda comprobado en el [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
 
 **Extremos del puente.** En Fusion se midieron las proyecciones en X respecto de
 los planos extremos del puente, X = −650 y +50 mm. Bridas, bases límite y

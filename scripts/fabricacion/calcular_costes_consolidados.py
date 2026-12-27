@@ -293,6 +293,7 @@ def _consolidar_bloque_4_2a(e: dict, modo: str, claves: dict, buenas: int) -> di
     cap_inst = float(comp["instalacion"]["capex_eur"][modo])
     cap_cul = (bf["culata"]["capex_eur"] + comp["cuarto_eje"]["capex_eur"][modo]
                + comp["puente_cul_a"]["capex_eur"][modo]
+               + comp["pluma_carga_cul_a"]["capex_eur"][modo]
                + _r2(cap_12k * cl["husillo_12000_cul"] / cl["husillo_12000_total"])
                + _r2(cap_inst * cl["montaje_cul"] / cl["montaje_total"]))
     cap_tap = (bf["tapa"]["capex_eur"]
