@@ -126,6 +126,11 @@ def test_incertidumbres_y_subactividad_laboral_coherentes(entradas, modelo):
     rugo = sup03["auxiliares_iniciales_orientativos_eur_ano"]["rugosimetro_por_horas"]
     assert rugo["tapa"] == 0.0
 
+    opc = modelo["incertidumbres_criticas"]["opciones_condicionadas_y_fiscales"]
+    assert "puente_4_2a_37_uds" not in opc
+    assert opc["puente_opcional_cierres_18_uds"]["unidades"] == 18
+    assert opc["placas_base_cul_a_19_uds"]["unidades"] == 19
+
 
 def test_certificados_lote_y_muestras_destructivas_desacoplados(entradas, modelo):
     base_inc = modelo["incertidumbres_criticas"]["solapamientos_preformas_y_hito_1"]

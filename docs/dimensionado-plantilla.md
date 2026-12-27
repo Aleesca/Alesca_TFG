@@ -322,9 +322,14 @@ este.
 El [ensayo saturado de ausencias](../scripts/simulacion/ensayar_ausencias.py)
 mide la capacidad con averías, buffers finitos y relevo de lavado activado
 (`data/fabricacion/resultados/ensayo-ausencias.json`, claves
-`/tolerancia_individual_bajas` y `/casos`). Retira personal de cada grupo y
-combina pérdidas en aluminio y en las zonas de cigüeñal. Una dotación efectiva
-sostiene la admisión si todas las semillas y familias alcanzan `54,5 pz/h`.
+`/tolerancia_individual_bajas` y `/casos`) sobre `20` semillas comunes (igual que
+[`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py)).
+Retira personal de cada grupo y combina pérdidas en aluminio y en las zonas de cigüeñal.
+Una dotación efectiva sostiene la admisión si el **límite inferior del intervalo de
+confianza al `95 %` de la media** (`t` de Student, `IC95_inf`) alcanza `54,5 pz/h` en las
+tres familias. Se sustituye así el criterio anterior de la peor semilla (con `3` semillas),
+que resultaba inestable al crecer el tamaño muestral y hacía saltar falsamente el riesgo de
+turnos por ruido de cola en `OP-20/60/110` sin cambios en la ruta de cigüeñal.
 La reserva del `1 %` sobre la media se registra aparte.
 
 Sin sustitución entre grupos, cada uno tolera un número distinto de bajas, que
@@ -855,10 +860,9 @@ mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
 
 El riesgo directo cambia a saltos, porque cada dotación cuenta como suficiente o
-insuficiente según si su peor semilla alcanza `54,5 pz/h`. Con una persona menos,
-`OP-20/60/110` queda a décimas de ese umbral
-(`personal-ciguenal.json#/caudales/bajas`), así que el porcentaje no mide cuánta
-producción se pierde. Eso lo da el contraste anual.
+insuficiente según si el límite inferior del intervalo de confianza al `95 %` de la
+media (`IC95_inf` sobre `20` semillas) alcanza `54,5 pz/h`. El porcentaje de riesgo
+directo no mide cuánta producción se pierde; eso lo da el contraste anual.
 
 ### Mando durante el turno
 

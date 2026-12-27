@@ -246,7 +246,16 @@ def calculate(confirmed_hash=None):
     """Reúne reservas, aceptación, cargas de amarre y huellas del estudio."""
     data = read_source(DATA)
     fusion = read_source(data["fuentes"]["fusion"])
-    head = head_fixture(data, fusion)
+    tiempos_ruta = read_source("data/fabricacion/tiempos-ruta-estudio.json")
+    cnc = read_source("results/costes/costes-maquinaria-cnc-v300000.json")
+    rend = read_source("data/fabricacion/fuentes/rendimiento-produccion.json")["modelo_estadistico"]
+    param = cnc["parametros_internos_nivel_1"]
+    flota_cul_a = {
+        "centros_cul_a": param["recuento_puestos"]["cul_01_a"],
+        "horas_anuales": param["programa"]["apertura_h_anuales"],
+        "entradas_brutas_anuales": float(rend["entradas_planificadas_por_familia"]),
+    }
+    head = head_fixture(data, fusion, tiempos_ruta, flota_cul_a)
     result = {
         "version": 1,
         "alcance": data["alcance"],

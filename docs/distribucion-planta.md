@@ -1254,7 +1254,13 @@ constructivo del acceso peatonal y de los equipos de muelle.
 ### Reserva espacial de CUL-01
 
 Módulo de estudio **`8×8 m = 64 m²`** (cuerpo `5×4 m`, bandas `1,5/2,0 m`, sin
-marca).
+marca). En los `19` centros `CUL-01-A`, la banda frontal-lateral prevé alojar una
+pluma giratoria ligera de columna dedicada (`base Ø530 mm`, alcance `2,9–3,0 m`,
+`270°`) para asistir el marco superior (`estudio-fabricacion.json#/culata_util/propiedades_cad_fusion`),
+sin ampliar la superficie de planta ([rutas](rutas-fabricacion.md#culata) y
+[costes](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3)); la
+implantación geométrica frente a puertas de cabina y soportes queda pendiente de
+ingeniería de proveedor.
 
 ### Traspasos entre amarres de CUL-01
 

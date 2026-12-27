@@ -11,6 +11,10 @@ def test_la_reserva_no_decide_si_se_sostiene_la_admision():
     assert caso["sostiene_admision"] and not caso["alcanza_reserva"]
     assert ensayo.diagnostico(resumen, 54.1, reserva=0)["alcanza_reserva"]
     assert not ensayo.diagnostico(resumen, 54.5)["sostiene_admision"]
+    con_ic = {"CIG": {"media_semillas_pz_h": 54.77, "minimo_semilla_pz_h": 54.36, "ic95_inf_pz_h": 54.65}}
+    assert ensayo.diagnostico(con_ic, 54.5)["sostiene_admision"]
+    bajo_ic = {"CUL": {"media_semillas_pz_h": 53.86, "minimo_semilla_pz_h": 53.68, "ic95_inf_pz_h": 53.83}}
+    assert not ensayo.diagnostico(bajo_ic, 54.5)["sostiene_admision"]
 
 
 def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():

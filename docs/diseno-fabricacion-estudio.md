@@ -183,34 +183,74 @@ opuesto:
 
 - **Plano inferior:** las bridas aprietan en resaltes del flanco de cierres, uno
   junto a cada apoyo, porque enfrente de los apoyos ocuparían la cara que se mecaniza.
-- **Cierres:** tres bridas sobre el ala inferior, por debajo del corte. Los topes y
-  empujes laterales se llevan casi a los extremos de la culata para aguantar el giro
-  que provoca el desbaste. Este montaje no usa la carga común del estudio, sino la
-  fuerza y el par del [desbaste elegido](rutas-fabricacion.md#culata).
+- **Cierres:** tres bridas bajas de `3.500 N` sobre el ala inferior, por debajo del corte. Los topes y
+  empujes laterales (`3.000 N`) se llevan casi a los extremos de la culata sobre montantes abatibles
+  (`eje Ø16 en Z = −19 mm`) para aguantar el giro que provoca el desbaste. Este montaje toma la carga
+  tangencial y el par del [desbaste elegido](rutas-fabricacion.md#culata) junto con una **hipótesis
+  conservadora de diseño** de `600 N` para la fuerza axial de la `CoroMill 245` (`κ_r = 45°`, plaquita
+  `R245-12 T3 E-AL H10` con desprendimiento `+15°` en [Sandvik Coromant](https://www.sandvik.coromant.com/es-es/knowledge/materials/specific-cutting-force),
+  `estudio-fabricacion.json#/culata_util/bridas_reales/CUL cierres/carga`): en `κ_r = 45°` se igualan
+  las proyecciones radial y axial y las componentes axiales de los filos en corte se suman, pero Sandvik
+  no publica una relación `Fa/Fc` medida para `AlSi7MgCu0.5 T5`, por lo que `600 N` queda pendiente de
+  confirmación con dinamómetro o prueba de corte. Los demás montajes conservan la hipótesis común de
+  `300 N` (pendiente también de validación para `Ø25` y `Ø63`); el límite axial de despegue con factor `2`
+  de cada montaje se publica en `estudio-fabricacion-calculos.json#/util_culata/fases`. Elevar el
+  apriete bajo a `3.500 N` mantiene el equilibrio unilateral sin modificar el avance de `CUL-01.2`.
 - **Laterales y distribución:** un marco superior de una pieza lleva las tres bridas
-  verticales, dos topes en el costado −Y y dos palancas de empuje en el +Y. Topes y
-  palancas tocan la franja alta del costado, por encima del barrido del plato Ø63. Así
-  una sola sujeción sirve para los dos laterales y las catorce caras de distribución,
-  sin retirar topes ni cambiar de referencia entre un lado y otro.
+  verticales (`2.500 N`), dos topes en el costado `−Y` y dos palancas de empuje en el `+Y`
+  (`2.500 N` en `Z = 76,75 mm`, eje en `Z = 94,5 mm` y cilindro lateral en `Z = 110 mm`). Topes,
+  palancas y montantes abatidos (`Z ≤ 1 mm`) se ajustan en Fusion para cumplir el **criterio de holgura
+  mínima de `4,0 mm`** respecto al plato `Ø63` (supuestos de estudio de `±0,50 mm` para perfil colado,
+  `±0,50 mm` para útil/bisagras y `±0,50 mm` para herramienta/reglaje, más `2,50 mm` de margen de viruta
+  y aproximación), con medición por maniobra en pasada, entrada, retirada y giro `±90°` registrada en
+  `estudio-fabricacion.json#/culata_util/marco_superior/holguras_fusion_por_maniobra_mm`. Así una sola
+  sujeción sirve para los dos laterales y las catorce caras de distribución, sin retirar topes ni cambiar
+  de referencia.
 
 El marco cierra sobre los cierres terminados y solo entonces se sueltan las bridas
 bajas. El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_estudio.py)
-comprueba:
+(`estudio-fabricacion-calculos.json#/util_culata`) comprueba:
 
 - las seis reacciones con factor 2, sin que se despegue ningún contacto;
 - el momento del relevo, con ambos juegos de bridas cerrados;
 - la raíz de cada saliente de la pieza, como voladizo nominal frente al `Rp0,2`
-  objetivo de compra;
-- los largueros del marco, como vigas biapoyadas en acero S355, y los montantes
-  abatibles, con el límite elástico dividido por dos.
+  objetivo de compra (en `CUL inferior`, la tercera brida apoya sobre la zona de `7 mm`, quedando
+  el espesor de `4 mm` solo en el borde exterior);
+- los largueros del marco (`S355`) y los montantes abatibles, con el límite elástico dividido por dos;
+- las piezas auxiliares del útil (`#/util_culata/piezas_util`): bisagras y bulones en acero aleado
+  `42CrMo4 +QT` (`EN ISO 683-2`, `Rp0,2 ≥ 900 MPa` para `d ≤ 16 mm`): `Ø16` en montantes abatibles con
+  tope mecánico a `35 mm` del eje (comprobado tanto a doble cortadura `EC3` como bajo la cota puntual
+  `L/4`) y `Ø12` en bridas bajas bajo carga de fulcro (comprobado bajo reparto `EC3` en la horquilla; la
+  cota puntual `L/4` se registra aparte y exigiría cubo repartido en toda la luz, bulón `Ø14` o la brida
+  compacta autocontenida `Roemheld B1.827`), fijación de las cuatro esquinas del marco (modelo 3D y cálculo
+  resistente `VDI 2230` sobre referencia `4 × M10` clase `10.9`, penetración `28 mm`; para cumplir el
+  tiempo de descarga inversa en [rutas](rutas-fabricacion.md#culata) se requieren amarres rápidos de
+  alta capacidad —punto cero o tracción hidráulica `≥ 10 kN` por esquina en alcance `4.2b`, pendientes de
+  oferta y actualización CAD—, descartando cierres ligeros de cuarto de vuelta), placas de extremo fijadas
+  al puente (`4 × M10` clase `10.9` en `Y = ±65 mm` + dos pasadores `Ø8`), bases de los apoyos `A`
+  (`4 × M6` clase `10.9`, zapata `Ø12 × 20` a compresión y pandeo), palancas laterales y ejes `Ø10`, y las
+  presiones nominales de los cilindros seleccionados.
 
-Ninguna de estas tensiones incluye concentraciones. La flecha del marco al apretar es
-la de un cierre estático y se absorbe al palpar después del amarre; no se ha calculado
-la vibración bajo corte.
-
-Quedan fuera del cálculo las bisagras, los bulones, la tornillería, los cilindros y
-las mangueras. La fuerza axial del desbaste de cierres sigue siendo la hipótesis común
-del estudio, y con una bastante mayor el tercer apoyo se quedaría sin reserva.
+Como selección de catálogo verificada en presión nominal (pendiente de oferta constructiva, pérdidas de
+carga, regulación independiente y plano hidráulico de detalle), se adoptan cilindros roscados
+[Roemheld B1.4301 `1431001`](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE)
+(`M24×1,5`, `L = 37 mm`, `10 kN` a `500 bar`) en las cinco posiciones del marco, cilindros compactos
+[Roemheld `B1.827` tamaño 2](https://roemheld.pl/wp-content/uploads/2019/11/B1827_en_0823.pdf#page=3)
+(palanca corta, `4,5 kN` a `250 bar`, alcance de palanca pendiente de confirmación) en las tres bridas
+bajas y [Roemheld `1430101`](https://ws.roemheld.de/en/download/l07Gd8mKym?filename=B14301_EN_1106.PDF)
+(`M20×1,5`, collarín `Ø29 mm`, `L = 27 mm`, `5,6 kN` a `500 bar`, requiriendo ampliar el alojamiento
+conceptual `Ø26 mm` del empujador longitudinal o sustituirlo por cartucho empotrado en oferta) en los
+empujadores de cierres y axial. La toma rápida del marco usa cara plana `ISO 16028`
+([Roemheld `F9.430`](https://ws.roemheld.de/en/download/AaO2PgGKmJ?filename=F9430_EN_0318.PDF) o
+[CEJN serie 265](https://www.cejn.com/globalassets/documents/brochures/hydraulic-products/hyd_prd-en.pdf), `500 bar`),
+y el giro `±90°` se resuelve con bucle guiado de manguera `DN 6` de radio mínimo `50 mm`
+([Parker `462TC-4`](https://www.parker.com/content/dam/Parker-com/Literature/Polymer-Hose-Division-Europe/Catalogs/4400_Rubber-Hydraulic/Parker-Hydraulic-Hoses--Fittings-and-Equipment-Catalogue-CAT_4400_UK.pdf) o
+[Manuli `H01126006`](https://www.manuli-hydraulics.com/wp-content/uploads/2024/09/Hydraulic-Hoses-V2-1.pdf)),
+con alternativa de junta rotativa [Roemheld `F9.280`](https://ws.roemheld.de/fr/download/loKQQ22K5d?filename=F9280_EN_0625.PDF)
+por el paso central `Ø190,5 mm` del `HRT450`. Ninguna de estas comprobaciones incluye concentraciones de
+tensión ni fatiga; los pasadores `Ø8`, el brazo real de la brida baja, la soldadura del tope del montante,
+los cierres rápidos de alta capacidad del marco, los racores y el recorrido físico de mangueras quedan
+pendientes de oferta.
 
 Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
 contenida en su cara y su zapata exterior de 20 mm
@@ -523,8 +563,24 @@ Usan módulo hipotético de 70 GPa para aluminio,
 sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
-Los modelos de rigidez conservan los apoyos y aprietes ideales. No incluyen la flexión
-de los resaltes, del ala ni del marco superior, ni las nuevas posiciones laterales.
+Los modelos de rigidez (`rigidez-amarres.json`, calculado por
+[`calcular_rigidez_amarres.py`](../scripts/fabricacion/amarres/calcular_rigidez_amarres.py)) conservan
+los apoyos y aprietes ideales como base comparativa e incorporan la evaluación con **posiciones reales**
+(`#/culata_posiciones_reales`: matriz de flexibilidad `2×2` acoplada en los largueros del marco para
+topes laterales, rigidez en voladizo de montantes abatibles y suma conservadora de flecha local de
+resaltes y ala; la flexibilidad vertical del marco y la compresibilidad del circuito hidráulico no están
+acopladas en este modelo 1D) y la estimación analítica de **frecuencias propias frente a armónicos
+`1×–3×` del paso de filos** (`#/vibracion_marco_y_montantes`):
+
+- **Limitación abierta de rigidez en acabado (`#/culata_posiciones_reales/resumen`):** en los montajes
+  con bridas desplazadas sobre resaltes y ala (`CUL inferior` y `CUL cierres`), la distorsión por
+  precarga deja abierta la exigencia de planitud en acabado, por lo que será necesario valorar un escalón
+  de menor presión hidráulica en acabado y/o apoyos hidráulicos auxiliares bajo las bridas mediante FEM 3D
+  y prueba de corte (medida aún no incorporada a los tiempos ni a la secuencia de [rutas](rutas-fabricacion.md#culata)).
+- **Vibración (`#/vibracion_marco_y_montantes`):** tanto el marco superior como el montante abatible
+  (por proximidad de armónicos) requieren ensayo modal (*tap test*) y prueba de corte en puesta en marcha,
+  con ajuste de velocidad de giro si apareciese resonancia. Esta estimación analítica no sustituye a una
+  prueba de corte.
 
 Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) cubren la planitud del inferior, de los cierres y de los laterales. No se adoptó `UTIL-CUL-02` porque el incremento de corte superaba las cuotas de forma y abría contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`. Esto no declara capacidad ni prueba imposibilidad de fabricación.
 
@@ -569,7 +625,14 @@ El tope longitudinal `C` y su apriete `OC` actúan enfrentados en el canto exter
 
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 
-**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. El puente con divisor `HRT450` queda como cribado excluido de la inversión base (`4.2a`). Para oferta e implantación quedan el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
+**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. Los **19 puentes giratorios de `CUL-01-A`** con divisor `HRT450` pasan a la **inversión base** (`4.2a`,
+sustituyendo al contrapunto de esas 19 unidades; los `18` de `CUL-01-CIERRES` conservan mesa basculante
+`±8°` y quedan como sensibilidad opcional). La comprobación reproducible de masa, par de indexado y par de
+freno a partir de las propiedades CAD y la envolvente `FS = 2` se publica en
+`#/complementos_4_2a/cribado_geometrico_cul_01_3/montaje_indexado/verificacion_divisor_hrt450`. Quedan
+pendientes de oferta e implantación el límite de inercia admisible (no publicado por Haas), la capacidad
+estructural certificada del puente `Stallion 12-48` (no publicada por Martin/Hennig), el perfil del apoyo
+izquierdo y la elección final de máquina.
 
 **D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. El desequilibrio inicial de la forja no está medido.
 

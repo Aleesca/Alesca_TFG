@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import statistics
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -18,6 +20,7 @@ import piloto_integrado as piloto
 import reparto as diseno
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos
+from simulacion_estocastica.resultados import estimar as estimar_ic95
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto.json"
@@ -143,6 +146,15 @@ def correr_casos(
     }
 
 
+SEMILLAS_BAJAS = tuple(20261130 + i for i in range(20))
+
+
+def ic95_inf(valores):
+    """Límite inferior del IC95 bilateral de la media (t de Student); valor único si n=1."""
+    est = estimar_ic95(list(valores))
+    return float(est.media if est.ic95_inf is None else est.ic95_inf)
+
+
 def _resumir_caso(
     reparto, zonas, piezas, semillas, ventana_h, resultados, cadencia_evaluacion
 ):
@@ -150,18 +162,14 @@ def _resumir_caso(
         {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
     ]
     familias = sorted({f for replica in replicas for f in replica["por_familia"]})
-    resumen_familia = {
-        familia: {
-            "media_semillas_pz_h": sum(
-                replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas
-            )
-            / len(replicas),
-            "minimo_semilla_pz_h": min(
-                replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas
-            ),
+    resumen_familia = {}
+    for familia in familias:
+        valores = [replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas]
+        resumen_familia[familia] = {
+            "media_semillas_pz_h": statistics.mean(valores),
+            "minimo_semilla_pz_h": min(valores),
+            "ic95_inf_pz_h": ic95_inf(valores),
         }
-        for familia in familias
-    }
     return {
         "dotacion_efectiva_motor": dict(reparto),
         "zonas": {**diseno.ZONA_POR_RECURSO, **(zonas or {})},
@@ -177,14 +185,17 @@ def _resumir_caso(
     }
 
 
-def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION):
-    """La reserva compara alternativas. El plazo depende del calendario y de los cupos."""
+def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION, criterio="ic95_inf"):
+    """Sostiene admisión según el criterio elegido (``ic95_inf`` o ``minimo``)."""
     cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
-    margen = min(v["minimo_semilla_pz_h"] for v in resumen.values()) - cadencia
+    usa_ic95 = criterio == "ic95_inf" and all("ic95_inf_pz_h" in v for v in resumen.values())
+    clave = "ic95_inf_pz_h" if usa_ic95 else "minimo_semilla_pz_h"
+    margen = min(v[clave] for v in resumen.values()) - cadencia
     return {
         "minimo_teorico_pz_h": {f: n / ajuste.HORAS for f, n in cupos.items()},
         "margen_minimo_sobre_admision_pz_h": margen,
         "sostiene_admision": margen >= 0,
+        "criterio_admision": "ic95_inf_media >= cadencia" if usa_ic95 else "minimo_semilla >= cadencia",
         "reserva_comparacion": reserva,
         "alcanza_reserva": margen >= 0
         and all(

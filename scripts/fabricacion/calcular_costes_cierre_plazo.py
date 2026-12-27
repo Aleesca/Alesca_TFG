@@ -353,7 +353,8 @@ def _modificaciones_y_partidas_condicionadas(e: dict, casos_sin_bajas: list[dict
             },
         },
         "partidas_condicionadas_aparte_no_sumadas": {
-            "puente_4_2a_37_uds": inc["puente_4_2a_37_uds"],
+            "puente_opcional_cierres_18_uds": inc["puente_opcional_cierres_18_uds"],
+            "placas_base_cul_a_19_uds": inc["placas_base_cul_a_19_uds"],
             "op95_superacabado_condicional": inc["op95_superacabado_condicional"],
             "software_y_curso_modus_sup03": {
                 "desembolso_inicial_eur": [_r2(modus_of["licencias_eur"] + modus_of["formacion_eur"]),

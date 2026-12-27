@@ -15,7 +15,7 @@ DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-ausencias-nivel0.json"
 
 def ejecutar(*, nivel0, procesos):
     piezas = 1800 if nivel0 else 36_000
-    semillas = ensayo.SEMILLAS[:1] if nivel0 else ensayo.SEMILLAS
+    semillas = ensayo.SEMILLAS[:1] if nivel0 else ensayo.SEMILLAS_BAJAS
     casos = {}
     tolerancias = {g: 0 for g in diseno.DOTACION}
 

@@ -143,15 +143,18 @@ estudio.
 **Marco superior durante las pasadas laterales.** Sobre los cierres acabados en
 Z = 80,559 mm se coloca un marco desmontable de una pieza. Lleva las tres bridas
 verticales sobre los apoyos A, los topes del costado −Y y las palancas que empujan
-desde +Y. Se atornilla a dos placas fijas en los extremos del puente, que quedan por
-debajo del corte de cierres y no hay que quitar. Sus medidas están en
+desde +Y. Se fija a dos placas en los extremos del puente, que quedan por debajo del
+corte de cierres y no hay que quitar (el modelo 3D y el cálculo resistente usan
+`4 × M10` clase `10.9` como referencia; sostener la descarga inversa en `45 s` exige
+amarres rápidos de alta capacidad detallados más abajo). Sus medidas están en
 `estudio-fabricacion.json#/culata_util/marco_superior` y su cálculo en
 [amarres de estudio](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
 
 En el [modelo de Fusion](../data/maquinaria-3d/lagun-l2000/README.md#amarres), los
-barridos del plato, el cuello, el porta y el husillo libran todo el amarre a +90° y
-−90°. El paso más justo es el del plato bajo los topes y las palancas, de menos de
-3 mm.
+barridos del plato, el cuello, el porta y el husillo libran todo el amarre a `+90°` y
+`−90°` en pasada recta, entrada, retirada y giro completo `0° → +90° → −90° → 0°`, con
+holgura mínima aceptada de `4,0 mm` tras elevar los topes y palancas superiores a
+`Z = 73 mm` y rebajar `2 mm` los montantes abatidos (`estudio-fabricacion.json#/culata_util/marco_superior`).
 
 Durante el planeado de cierres no puede estar el marco: queda por encima del corte. La
 culata se sujeta entonces con [bridas bajas sobre el ala inferior y topes y empujes en
@@ -160,13 +163,39 @@ los cierres, se coloca y se cierra el marco, se sueltan las sujeciones bajas y s
 por debajo del barrido antes de girar a los laterales. Al terminar la pieza se hace el
 paso contrario, dentro de la descarga ya prevista.
 
-El relevo ocupa el centro y a una persona `90 s` por pieza, una hipótesis sin medir. Un
-fabricante de utillaje da para un amarre manual de seis bridas
-[un minuto o más](https://www.carrlane.com/engineering-resources/technical-information/power-workholding/advantages-of-hydraulic-power-workholding);
-aquí hay cuatro tornillos, una toma hidráulica y siete elementos que abatir. El marco
-pesa unos 20 kg en el modelo, así que necesita un brazo de carga para ponerlo sobre la
-mesa, que no está presupuestado. El acceso de `CUL-01.4` a `A = 0°` queda comprobado en
-el [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
+El relevo ocupa el centro y a una persona `90 s` por pieza. El desglose elemental por
+pasos (`estudio-fabricacion.json#/culata_util/relevo_bridas`, sin cronometraje de taller:
+puertas y soplado `6 s`, aproximación del marco con pluma sobre pasadores `18 s`,
+fijación de las cuatro esquinas `3 s` por hipótesis rápida o `20 s` con `4 × M10` según
+base DFMA, acoplamiento hidráulico cara plana `5 s`, presurización y confirmación `5 s`
+según [Roemheld](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE),
+despresurización y abatimiento de los siete elementos con bulón rápido `24 s` y
+despeje/cierre `8 s`, con el giro ya imputado en `indexado_A = 40 s`) y el límite estático
+de los `19` centros `CUL-A` se calculan en
+`estudio-fabricacion-calculos.json#/util_culata/relevo_bridas`. La descomposición separada
+en carga (`45 s`, al límite sin cronometraje de taller) y descarga inversa (`45 s`) muestra que los `4 × M10` del modelo actual
+caben en el relevo intermedio de `90 s`, pero superan el presupuesto de descarga inversa;
+sostener `45 + 45 s` sin ampliar recursos exige amarres rápidos de alta capacidad
+(`≥ 10 kN/esquina`, p. ej. punto cero o tracción hidráulica en el alcance de utillaje `4.2b`,
+descartando cierres ligeros de cuarto de vuelta), pendientes de oferta, cronometraje de
+taller y actualización del modelo 3D. La limitación abierta de distorsión de precarga en
+acabado de `CUL-01.1` y `CUL-01.2` ([rigidez en posiciones reales](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio))
+no añade por ahora ningún escalón de presión a los tiempos de ruta y queda sujeta a FEM 3D y
+prueba de corte.
+
+La masa del marco superior en Fusion (`estudio-fabricacion.json#/culata_util/propiedades_cad_fusion`)
+supera las condiciones habituales de manipulación repetida dentro de una cabina CNC. Como
+decisión preventiva y presupuestaria conforme al principio de evitar la manipulación manual
+mediante medios mecánicos ([RD 487/1997, art. 3.1](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3);
+nota: la [Guía Técnica del INSST de 2024](https://www.insst.es/noticias-insst/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas-2024)
+retiró el método cuantitativo simplificado de la edición de 2003 y remite a `UNE-EN 1005-2` e
+`ISO 11228-1`), se presupuesta **una pluma giratoria ligera de columna dedicada (`125 kg`,
+`2,9–3,0 m`, `270°`) por cada uno de los `19` centros `CUL-01-A`** (base `Ø530 mm` prevista
+en la plaza existente de `64 m²`, incluida en la inversión base en
+[costes](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3)). La evaluación
+ergonómica detallada, la comprobación geométrica de alcance en cabina y la alternativa de brazo
+articulado neumático de gravedad cero quedan pendientes de oferta industrial. El acceso de
+`CUL-01.4` a `A = 0°` queda comprobado en el [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
 
 **Extremos del puente.** En Fusion se midieron las proyecciones en X respecto de
 los planos extremos del puente, X = −650 y +50 mm. Bridas, bases límite y

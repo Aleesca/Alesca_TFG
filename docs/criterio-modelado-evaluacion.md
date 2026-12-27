@@ -1199,9 +1199,9 @@ sale mal:
 | | `OP-20` | `TAP-03` |
 | --- | --- | --- |
 | En 1 h | Diagnosticar y tener `OP-20-RES` dando piezas buenas | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03`, que empieza a lavar su parte |
-| A las 4 h | Si la reserva no ha dado una pieza buena, avisar al servicio técnico y ponerla en marcha con piezas del otro torno, que es igual | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
-| Límite, 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
-| Si falla el respaldo | Una `OP-100` tornea pistas en 4 h más | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
+| A las 4 h | Si `OP-20-RES` no ha dado una pieza buena, avisar al servicio técnico e **iniciar en paralelo la preparación de la `OP-100` designada** (`4 h` de cambio) mientras se intenta arrancar la reserva | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
+| Límite, 8 h | `OP-20-RES` produciendo o `OP-100` ya preparada entrando a tornear pistas (`contingencias-98-y-op20.json#/punto_10_doble_averia_op20`, frente a `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/perdida_admisible_h`) | `CUL-03` lavando su parte |
+| Si falla el respaldo | Si `OP-20-RES` falla tras arrancar, la `OP-100` entra de inmediato si ya estaba preparada o en `4 h` si requiere cambio; como criterio operativo en las `24 h` previas a agosto o cierre, `OP-100` vuelve a extremos al finalizar las entradas admitidas (modelado por horario de corte de admisión en [ensayo de contingencias](../scripts/simulacion/comprobar_contingencias_98_y_op20.py)) | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
 
 - **El lavado externo se pide en el primer turno.** Con el plazo de entrega de 24 h que se exige
   en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. La hora
@@ -1382,7 +1382,7 @@ operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
-| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | `OP-20-RES` produciendo piezas buenas en **`1 h`** (límite, `8 h`); escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `24 h`, o en `48 h` si falla el husillo. |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | `OP-20-RES` produciendo piezas buenas en **`1 h`**; a las **`4 h`** si no arranca, aviso al servicio técnico y **preparación en paralelo de la `OP-100`** (`4 h` de cambio) para entrar a más tardar a las **`8 h`** (`contingencias-98-y-op20.json#/punto_10_doble_averia_op20`, `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno vuelve en `24 h` (`48 h` si falla el husillo) y, antes de agosto o cierre, la `OP-100` retorna a extremos en cuanto acaban las entradas para no retrasar el vaciado. |
 | Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; `CUL-03` lavando su parte en **`1 h`** (límite, `8 h`); lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). La planta base absorbe un corte de `1 h`, sin contar la retención de piezas térmicas. |
@@ -1443,18 +1443,33 @@ tiempo de reparación:
   y a un fabricante de automoción le costaba más de `31 h` hasta que lo bajó a
   [menos de `10 h`](https://gearsolutions.com/features/five-ways-to-extend-cnc-spindle-life-for-gear-manufacturing).
   Esas se cubren con los respaldos y con los [límites de avería larga](#averías-largas-en-op-20-y-tap-03).
-- **Revisión mensual.** Se mira la media de los tres últimos meses, como hace
+- **Revisión mensual y plan escalonado hasta el `98 %` contractual.** Se mira la media de los tres
+  últimos meses, como hace
   [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203) (§1.5.3.2) con la
   disponibilidad de sus máquinas. Se analiza si la reparación media pasa de `1 h` y se actúa con un plan
-  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Si falla la disponibilidad manteniendo
-  reparaciones cortas con los conjuntos críticos en planta, la primera palanca es
-  [sacar el preventivo del turno](#averías-por-tipo)
-  (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, y
-  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`). Con las máquinas al
-  `98 %` esa palanca mejora mucho el plazo, pero no lo asegura todos los años, y dos cortes de
-  preformas en el peor momento tampoco caben. Hay que recuperar además la disponibilidad. Se mira también
-  la avería más larga, que la media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide
-  objetivos de mantenimiento y un plan si no se cumplen, pero no da valores.
+  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Se fija el siguiente plan escalonado para
+  asegurar el plazo y la reserva semanal en todos los años hasta el mínimo contractual del `98,0 %`
+  manteniendo reparaciones cortas con los conjuntos críticos en planta:
+  1. *Régimen normal (`A_T ≥ 99,0 %`):* operación estándar (`A996_medidas` y `A990_medidas` en
+     `averias-por-tipo.json#/escenarios`), sin sacar el preventivo del turno ni abrir fines de semana.
+  2. *Escalón 1 (aviso trimestral `A_T < 99,0 %`):* [sacar el preventivo de máquinas fuera de turno](#averías-por-tipo)
+     (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, y
+     `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`), manteniendo `cov4`
+     y los conjuntos críticos en planta. La comprobación dirigida sobre las semillas críticas con el
+     cuadrante revisado sobre `20` semillas se guarda en
+     [`comprobar_contingencias_98_y_op20.py`](../scripts/simulacion/comprobar_contingencias_98_y_op20.py)
+     (`contingencias-98-y-op20.json#/punto_9_disponibilidad_98`).
+  3. *Escalón 2 (disponibilidad próxima al suelo del `98,0 %` o atraso acumulado tras agosto que
+     amenace la reserva semanal):* activar turnos de recuperación en sábado (dimensionados por
+     **estimación de balance estático** en
+     `contingencias-98-y-op20.json#/punto_9_disponibilidad_98/balance_estatico_registro_59_anos`, sin
+     simular el calendario de sábados), en paralelo con el plan de acciones correctoras para recuperar
+     disponibilidad por encima del `99 %`. Dos cortes de preformas en el peor momento al `98 %` siguen
+     fuera de cobertura.
+  Todas las campañas anuales y de respuesta almacenadas comparten la `huella_config` vigente tras la
+  revisión del cuadrante sobre `20` semillas. Se mira también la avería más larga, que la media esconde.
+  Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y un plan si no se
+  cumplen, pero no da valores.
 
 El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
 (`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media y

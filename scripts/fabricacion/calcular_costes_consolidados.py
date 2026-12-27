@@ -292,6 +292,8 @@ def _consolidar_bloque_4_2a(e: dict, modo: str, claves: dict, buenas: int) -> di
     cap_12k = float(comp["configuracion_vmc"]["capex_eur"][modo])
     cap_inst = float(comp["instalacion"]["capex_eur"][modo])
     cap_cul = (bf["culata"]["capex_eur"] + comp["cuarto_eje"]["capex_eur"][modo]
+               + comp["puente_cul_a"]["capex_eur"][modo]
+               + comp["pluma_carga_cul_a"]["capex_eur"][modo]
                + _r2(cap_12k * cl["husillo_12000_cul"] / cl["husillo_12000_total"])
                + _r2(cap_inst * cl["montaje_cul"] / cl["montaje_total"]))
     cap_tap = (bf["tapa"]["capex_eur"]
@@ -1022,13 +1024,15 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
             "efecto_cierre_capacidad_hito_1_307_preformas": efecto_307,
         },
         "opciones_condicionadas_y_fiscales": {
-            "puente_4_2a_37_uds": {
-                "sin_placa_capex_eur": puente["capex_eur"]["min"],
-                "sin_placa_amort_eur_ano": puente["amortizacion_anual_eur"]["min"],
-                "con_placa_capex_eur": [_r2(puente["capex_eur"]["min"] + placa["capex_eur"]["min"]),
-                                      _r2(puente["capex_eur"]["max"] + placa["capex_eur"]["max"])],
-                "con_placa_amort_eur_ano": [_r2(puente["amortizacion_anual_eur"]["min"] + placa["amortizacion_anual_eur"]["min"]),
-                                            _r2(puente["amortizacion_anual_eur"]["max"] + placa["amortizacion_anual_eur"]["max"])],
+            "puente_opcional_cierres_18_uds": {
+                "unidades": puente["unidades"],
+                "capex_eur": puente["capex_eur"]["min"],
+                "amort_eur_ano": puente["amortizacion_anual_eur"]["min"],
+            },
+            "placas_base_cul_a_19_uds": {
+                "unidades": placa["unidades"],
+                "capex_eur": [placa["capex_eur"]["min"], placa["capex_eur"]["max"]],
+                "amort_eur_ano": [placa["amortizacion_anual_eur"]["min"], placa["amortizacion_anual_eur"]["max"]],
             },
             "op95_superacabado_condicional": {
                 "estado": "condicional_no_activada_en_base",
@@ -1089,7 +1093,7 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
             "2_laboral": ["Antigüedad y complementos variables", "SUP-08 P2/P3 (dirección/administración)", "Absentismo sobre a = 0 % (ver sensibilidad en incertidumbres_criticas)"],
             "3_energia": [f"Acometida VMC ({acometida_kw:.0f} kW) y husillos de 4.2a/4.2b", "Baños CUL-03, TAP-03, OP-70, OP-30-50, OP-90, OP-120, OP-130, SUP-03", f"Recarga de {n_veh} AGV/AMR ({recarga_kw:.0f} kW hipótesis)", "Alumbrado, climatización, compresores y fuerza general de la nave y SUP-08"],
             "4_1_emplazamiento_nave": [f"AJD CLM ({ajd_eur:.2f} €)", "Acometidas exteriores, PCI/RSCIEI (RD 164/2025), geotécnico/cimentaciones, tasas OF-02/OF-27, honorarios (Ley 25/2009), notaría/registro del suelo y suelo remanente"],
-            "4_2a_cnc": [f"Puente con apoyo exterior ({n_puentes} uds) y placas base", "Sondas WIPS y TSC", "4.º eje CUL-01-BRUTO si se requiere", "Descarga y portes"],
+            "4_2a_cnc": [f"Puente opcional CUL-01-CIERRES ({n_puentes} uds) y placas base opcionales CUL-01-A", "Sondas WIPS y TSC", "4.º eje CUL-01-BRUTO si se requiere", "Descarga y portes"],
             "4_2b_especial": ["OP-95 condicional", "SUP-05-06", f"Software MODUS y curso CMM ({modus_of:.2f}–{modus_li:.2f} €) y renovación anual", "Prensa/pulidora/reactivos metalografía y SEM-EDX", "Lunetas OP-90 (si ausentes), filtrado CBN, pinzas/cunas/inductores/cestas y descarga"],
             "4_3_manutencion": e["costes"]["manutencion"]["excluido_sin_valorar"],
             "4_4_mantenimiento": [
