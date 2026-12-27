@@ -50,37 +50,30 @@ BLOQUE_CRN = "contraste_crn"
 EMERGENCIAS = ("TAP03_48h_con_CUL03", "OP20_cambio_8h", "preformas_2x48h", "corte_electrico_1h")
 
 
-def casos_base() -> list[dict]:
-    """Los 18 años: reparto, disponibilidad y semilla."""
+def _casos(ensayo, repartos, disponibilidades, semillas, **extra) -> list[dict]:
     return [
         {
-            "ensayo": "conjunta",
+            "ensayo": ensayo,
             "clave": f"{personal.nombre(z)}_a{round(1000 * a)}_s{s}",
             "zonas": list(z),
             "a_t": a,
             "semilla": s,
+            **extra,
         }
-        for z in REPARTOS
-        for a in DISPONIBILIDADES
-        for s in SEMILLAS
+        for z in repartos
+        for a in disponibilidades
+        for s in semillas
     ]
+
+
+def casos_base() -> list[dict]:
+    """Los 18 años: reparto, disponibilidad y semilla."""
+    return _casos("conjunta", REPARTOS, DISPONIBILIDADES, SEMILLAS)
 
 
 def casos_crn(semillas=SEMILLAS, disponibilidades=DISPONIBILIDADES) -> list[dict]:
     """Años del contraste emparejado 4+2 frente a 4+3 con un generador de bajas por rol."""
-    return [
-        {
-            "ensayo": BLOQUE_CRN,
-            "clave": f"{personal.nombre(z)}_a{round(1000 * a)}_s{s}",
-            "zonas": list(z),
-            "a_t": a,
-            "semilla": s,
-            "crn_por_rol": True,
-        }
-        for z in REPARTOS_CRN
-        for a in disponibilidades
-        for s in semillas
-    ]
+    return _casos(BLOQUE_CRN, REPARTOS_CRN, disponibilidades, semillas, crn_por_rol=True)
 
 
 def semillas_crn(parejas: int) -> tuple[int, ...]:
@@ -315,54 +308,34 @@ def evaluar() -> dict:
     return registro
 
 
-def comparar_crn(casos, semillas=None, disponibilidades=None) -> dict:
+def comparar_crn(casos) -> dict:
     """Diferencia de margen de ``4+3`` menos ``4+2`` por semilla y su intervalo t al 95 % por disponibilidad."""
     filas = {
         (tuple(f["caso"]["zonas"]), f["caso"]["a_t"], f["caso"]["semilla"]): f
         for f in casos.values()
     }
-    base, ampliado = REPARTOS_CRN
-    disps = DISPONIBILIDADES if disponibilidades is None else tuple(disponibilidades)
     resultado = {}
-    for a in disps:
-        sems = (
-            tuple(semillas)
-            if semillas is not None
-            else tuple(
-                sorted(
-                    {
-                        s
-                        for (z, at, s) in filas
-                        if at == a and (base, a, s) in filas and (ampliado, a, s) in filas
-                    }
-                )
-            )
+    for a in sorted({a for _, a, _ in filas}, reverse=True):
+        base, ampliado = (
+            {s: f for (z, at, s), f in filas.items() if (z, at) == (reparto, a)}
+            for reparto in REPARTOS_CRN
         )
-        if not sems:
-            continue
-        deltas = {
-            str(s): filas[ampliado, a, s]["margen_h"] - filas[base, a, s]["margen_h"]
-            for s in sems
-            if filas[ampliado, a, s]["margen_h"] is not None
-            and filas[base, a, s]["margen_h"] is not None
-        }
-        colapsos = {
-            personal.nombre(z): sum(filas[z, a, s]["margen_h"] is None for s in sems)
-            for z in REPARTOS_CRN
-        }
+        margenes = {s: (base[s]["margen_h"], ampliado[s]["margen_h"]) for s in base}
+        deltas = {str(s): m1 - m0 for s, (m0, m1) in margenes.items() if None not in (m0, m1)}
         ic = estimar(list(deltas.values())) if len(deltas) >= 2 else None
+        parejas = {
+            personal.nombre(z): f.values()
+            for z, f in zip(REPARTOS_CRN, (base, ampliado), strict=True)
+        }
         resultado[f"a{round(1000 * a)}"] = {
-            "n_parejas": len(sems),
+            "n_parejas": len(base),
             "n_parejas_validas": len(deltas),
             "delta_margen_h_por_semilla": deltas,
-            "media_h": None if ic is None else ic.media,
-            "desviacion_h": None if ic is None else ic.desviacion,
-            "ic95_h": None if ic is None else [ic.ic95_inf, ic.ic95_sup],
-            "colapsos": colapsos,
-            "aceptados": {
-                personal.nombre(z): sum(filas[z, a, s]["acepta_conjunta"] for s in sems)
-                for z in REPARTOS_CRN
-            },
+            "media_h": ic and ic.media,
+            "desviacion_h": ic and ic.desviacion,
+            "ic95_h": ic and [ic.ic95_inf, ic.ic95_sup],
+            "colapsos": {n: sum(f["margen_h"] is None for f in fs) for n, fs in parejas.items()},
+            "aceptados": {n: sum(f["acepta_conjunta"] for f in fs) for n, fs in parejas.items()},
         }
     return resultado
 
@@ -383,16 +356,14 @@ def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
     registro = datos.load(DESTINO)
     bloque = registro[BLOQUE_CRN]
     for clave, fila in bloque["casos"].items():
-        s = str(fila["caso"]["semilla"])
-        if s not in emparejamiento:
-            continue
-        esperado = emparejamiento[s]["turnos_con_bajas_mantenimiento"]
-        if fila["turnos_con_bajas_mantenimiento"] != esperado:
+        esperado = emparejamiento.get(str(fila["caso"]["semilla"]))
+        clave_bajas = "turnos_con_bajas_mantenimiento"
+        if esperado and fila[clave_bajas] != esperado[clave_bajas]:
             raise RuntimeError(f"{clave}: el año no usó las bajas emparejadas")
     evaluar_casos(bloque["casos"])
     bloque["semillas"] = list(sems)
     bloque["emparejamiento"] = emparejamiento
-    bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"], sems, disps)
+    bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"])
     datos.save(DESTINO, registro)
     mostrar_casos(bloque["casos"])
     print(

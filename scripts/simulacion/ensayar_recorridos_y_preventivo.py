@@ -170,12 +170,13 @@ def cambios_caso(caso: dict) -> dict:
 def tiempo_parado_s(hechas) -> float:
     """De cada petición al fin de la parada (o inicio real si es preventiva), sin solapes."""
     tramos, fin_unidad = [], {}
-    clave_inicio = lambda p: p[3] - p[4] if len(p) > 5 and p[5] else p[2]
-    for p in sorted(hechas, key=clave_inicio):
-        recurso, unidad, pedida, fin, dur = p[:5]
-        inicio = fin - dur if len(p) > 5 and p[5] else pedida
-        tramos.append(fin - max(inicio, fin_unidad.get((recurso, unidad), inicio)))
-        fin_unidad[recurso, unidad] = fin
+    paradas = (
+        (fin - dur if preventiva else pedida, fin, (recurso, unidad))
+        for recurso, unidad, pedida, fin, dur, preventiva in hechas
+    )
+    for inicio, fin, maquina in sorted(paradas, key=lambda p: p[0]):
+        tramos.append(fin - max(inicio, fin_unidad.get(maquina, inicio)))
+        fin_unidad[maquina] = fin
     return math.fsum(tramos)
 
 

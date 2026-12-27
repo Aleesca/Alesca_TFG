@@ -88,7 +88,7 @@ def test_el_tiempo_parado_no_cuenta_dos_veces_las_paradas_encadenadas():
     from ensayar_recorridos_y_preventivo import tiempo_parado_s
 
     # Pedidas en 20 y 25 s; la segunda espera a que la primera acabe en 80 s.
-    assert tiempo_parado_s([("a", 0, 20, 80, 30), ("a", 0, 25, 110, 30)]) == 90
+    assert tiempo_parado_s([("a", 0, 20, 80, 30, False), ("a", 0, 25, 110, 30, False)]) == 90
 
 
 def test_la_linea_llega_vacia_al_cierre_de_agosto_y_admite_todo_despues():
