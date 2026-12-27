@@ -154,6 +154,7 @@ bool Motor::cabe_retencion(int familia, const vector<EnLote>& piezas) const {
 
 // Desbloquea puestos finales detenidos si se liberó espacio en retención.
 void Motor::soltar_bloqueos_retencion(int familia) {
+    if (bloqueos_retencion.empty()) return;
     const vector<int> bloqueadas = bloqueos_retencion;
     for (int id : bloqueadas) {
         Unidad& u = unidades[id];

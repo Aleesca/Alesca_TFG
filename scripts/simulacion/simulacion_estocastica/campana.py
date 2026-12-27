@@ -3,9 +3,8 @@
 540 entradas por familia, planta vacía y vaciado completo, con las rutas y
 el parque de ``construir_referencia``. Cierra los lotes de 20, 4 y 36. La
 campaña de tapa de 1000 y los lotes de cigüeñal de 200 y 1000 quedan
-abiertos: el tope de esta capa es 2000 piezas en total, y 9000 por familia
-no cabe. El año de 303461 entradas tampoco cabe. La demanda de referencia
-sigue siendo 300000 piezas buenas; esta ventana no la estima.
+abiertos en esta ventana corta (1.620 entradas en total). La demanda de
+referencia sigue siendo 300000 piezas buenas; esta ventana no la estima.
 
 El caso R0 repite el determinista. S1 y S2 aplican los coeficientes de
 ciclo ya definidos como hipótesis. S3 para una unidad del centro de culata

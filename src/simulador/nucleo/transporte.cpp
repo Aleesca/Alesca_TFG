@@ -1,7 +1,7 @@
-// Manutención por cargas completas, con reservas de capacidad y retorno vacío.
+// Manutención por cargas completas, con reservas de capacidad, retorno vacío y flotas posicionadas.
 //
-// El retorno representa un circuito hasta el origen; no se modela el traslado de un medio
-// entre orígenes distintos. Las esperas de las colas se devengan de forma perezosa: lo que
+// Sin matriz de vacío, el retorno cierra un circuito al origen; con posición, cada vehículo se
+// aproxima desde su último nodo. Las esperas de las colas se devengan de forma perezosa: lo que
 // altera a qué esperan activa ``por_clasificar`` y se revisa al acabar el evento.
 #include <algorithm>
 #include <tuple>
@@ -98,17 +98,17 @@ void Motor::clasificar() {
 void Motor::fijar_esperas() {
     contar_esperas();
     esperas_en_curso.clear();
-    vector<char> sin_medio(recursos.size(), false);
+    std::fill(sin_medio_buf.begin(), sin_medio_buf.end(), false);
     for (const Situacion& s : situaciones) {
         if (s.falta != NINGUNA) esperas_en_curso.emplace_back(s.cola, s.falta);
         const int recurso = colas[s.cola].recurso;  // La cadena final no alimenta ninguna máquina.
-        if (s.falta == SIN_MEDIO && recurso >= 0) sin_medio[recurso] = true;
+        if (s.falta == SIN_MEDIO && recurso >= 0) sin_medio_buf[recurso] = true;
     }
     for (size_t i = 0; i < recursos.size(); ++i) {
         Recurso& r = recursos[i];
-        if (r.esperando_medio == static_cast<bool>(sin_medio[i])) continue;
+        if (r.esperando_medio == static_cast<bool>(sin_medio_buf[i])) continue;
         actualizar_inactividad(r, r.inact_libres);
-        r.esperando_medio = sin_medio[i];
+        r.esperando_medio = sin_medio_buf[i];
     }
 }
 
@@ -333,6 +333,7 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     }
     Vehiculo& veh = f.vehiculos[vehiculo];
     veh.ocupado = true;
+    --f.libres_pos;
     ++f.en_mision;
     const double t_aprox = f.t_vacio[veh.nodo][q.nodo_origen_fis];
     if (ventana_inicio <= ahora && ahora < ventana_fin && t_aprox > 0.0)
@@ -429,6 +430,7 @@ void Motor::retornar(int viaje) {
     Vehiculo& veh = f.vehiculos[vid];
     veh.nodo = v.nodo_final_fis;
     veh.ocupado = false;
+    if (veh.disponible()) ++f.libres_pos;
     --f.en_mision;
     veh.trabajo_recarga += v.trabajo_vehiculo;
     soltar_viaje(viaje);
@@ -446,6 +448,7 @@ void Motor::retornar(int viaje) {
     }
     if (hay(f.umbral_recarga) && veh.trabajo_recarga >= f.umbral_recarga) {
         veh.trabajo_recarga -= f.umbral_recarga;
+        if (veh.disponible()) --f.libres_pos;
         veh.en_recarga = true;
         veh.espera_cargador_desde = ahora;
         if (f.cargadores >= 0 && f.en_recarga_actual >= f.cargadores)
@@ -473,6 +476,7 @@ void Motor::terminar_recarga_vehiculo(int flota_id, int vid) {
     Flota& f = flotas[flota_id];
     Vehiculo& veh = f.vehiculos[vid];
     veh.en_recarga = false;
+    if (veh.disponible()) ++f.libres_pos;
     --f.en_recarga_actual;
     if (!f.cola_cargador.empty()) {
         const int siguiente = f.cola_cargador.front();
@@ -514,14 +518,21 @@ void Motor::iniciar_averia_vehiculo(int flota_id, int vid, double duracion) {
 // Sin posición los vehículos no se distinguen: solo cuenta cuántos faltan.
 void Motor::apartar_vehiculo(int flota_id, int vid) {
     Flota& f = flotas[flota_id];
-    if (vid >= 0) f.vehiculos[vid].averiado = true;
+    if (vid >= 0) {
+        if (f.vehiculos[vid].disponible()) --f.libres_pos;
+        f.vehiculos[vid].averiado = true;
+    }
     cambiar_averiados(f, 1);
     por_clasificar = true;
 }
 
 void Motor::reponer_vehiculo(int flota_id, int vid) {
     Flota& f = flotas[flota_id];
-    if (vid >= 0) f.vehiculos[vid].averiado = false;
+    if (vid >= 0) {
+        const bool antes = f.vehiculos[vid].disponible();
+        f.vehiculos[vid].averiado = false;
+        if (!antes && f.vehiculos[vid].disponible()) ++f.libres_pos;
+    }
     cambiar_averiados(f, -1);
     por_clasificar = true;
 }
@@ -650,6 +661,7 @@ void Motor::despachar_cargas() {
 }
 
 void Motor::descargar_bloqueadas() {
+    if (bloqueos_salida.empty()) return;
     const vector<int> bloqueadas = bloqueos_salida;
     for (int id : bloqueadas) {
         Unidad& u = unidades[id];

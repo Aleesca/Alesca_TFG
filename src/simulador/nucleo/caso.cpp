@@ -121,6 +121,7 @@ void Motor::leer_plantilla(Lector& c) {
     grupos.resize(c.cantidad());
     for (Grupo& g : grupos) g.dotacion = g.presentes = g.libres = c.entero(1);
     recursos.resize(c.cantidad());
+    sin_medio_buf.assign(recursos.size(), false);
     for (Recurso& r : recursos) {
         r.unidades = r.libres = c.entero(1);
         r.grupo = c.indice(grupos.size(), con_personal ? 0 : -1);
@@ -279,6 +280,7 @@ void Motor::leer_manutencion(Lector& c) {
             if (f.medios < 1 || n_nodos_fisicos < 1)
                 throw std::invalid_argument("Flota con posición sin medios o nodos físicos");
             f.vehiculos.resize(static_cast<size_t>(f.medios));
+            f.libres_pos = f.medios;
             for (int i = 0; i < f.medios; ++i) {
                 f.vehiculos[i].nodo = c.indice(static_cast<size_t>(n_nodos_fisicos));
                 if (hay(f.umbral_recarga))

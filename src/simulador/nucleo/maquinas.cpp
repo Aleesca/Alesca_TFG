@@ -298,7 +298,10 @@ void Motor::encolar_lote(int familia, int paso, vector<EnLote> piezas) {
 void Motor::arrancar(int recurso) {
     Recurso& r = recursos[recurso];
     vector<int> antes;
-    for (int i : r.registros) antes.push_back(en_espera(i));
+    if (!r.registros.empty()) {
+        antes.reserve(r.registros.size());
+        for (int i : r.registros) antes.push_back(en_espera(i));
+    }
     while (r.lotes_en_cola && r.libres > 0) {
         Unidad* elegida = elegir_unidad(r);
         if (!elegida) break;
