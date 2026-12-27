@@ -895,11 +895,12 @@ adoptada (`averias-por-tipo.json#/planta_adoptada/decision` y
 (`fiabilidad-plazo-cobertura-continua.json` frente a `fiabilidad-plazo-cov3.json`) se justifica
 por la reducción de la espera de mantenimiento y la contención de daños ante degradación, no por
 incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
-averías largas (`A996_largas`) todas las semillas liberan los cupos y cubren la reserva semanal y
-`ALM-PT`, pero no todas acreditan el colchón operativo de un turno (`8 h` netas), y por eso queda
-declarado como sensibilidad. El balance dinámico de `ALM-ENT` con esas averías
-(`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro
-y, con las existencias adicionales, aguanta los de `48 h`. En planta peor (`A980_ZF`) la planta no
+averías largas (`A996_largas`) todas las semillas liberan los cupos y cubren la reserva semanal,
+`ALM-PT` y el colchón operativo de un turno (`8 h` netas). Es una sensibilidad: no entra en las
+cotas de la base. El balance dinámico de `ALM-ENT` con esas averías
+(`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro.
+Con las existencias adicionales y dos cortes de `48 h`, solo pierde admisión en el peor instante con
+envíos firmes cancelados, y esa pérdida cabe en su margen. En planta peor (`A980_ZF`) la planta no
 sostiene el plazo con ninguna de las dos dotaciones, tampoco con los
 [respaldos](#averías-largas-en-op-20-y-tap-03) de `OP-20` y `TAP-03`, que todos estos casos activan; los colapsos adicionales observados en `cov3` están condicionados por la
 congelación de la plantilla del último turno fuera del horizonte nominal en
@@ -1167,7 +1168,7 @@ Con la base se aceptan los tres repartos, así que se elige el primero, `4+2`
 (`#/eleccion`); el contraste emparejado CRN da a `4+3` una ganancia de margen pequeña
 que no justifica contratar un puesto más por turno, porque `4+2` ya cumple en todas las semillas.
 En planta peor (`A980_ZF`, `98 %`, `4 h`), ningún reparto (`4+2`, `3+3` ni `4+3`) cumple el
-plazo.
+plazo en las tres semillas.
 
 #### Averías largas en `OP-20` y `TAP-03`
 
@@ -1180,7 +1181,8 @@ estimación del peor momento, no una búsqueda. El margen se compara con la cota
 las paradas semanales (`parada-semanal.json#/familias` y `/revenido`), que
 supone la pérdida máxima en todas ellas.
 
-La planta base absorbe una parada de 8 h en cualquiera de las dos. Con 48 h sin respaldo al cierre
+La planta base absorbe una parada de 8 h en cualquiera de las dos. Con 24 h al cierre del año,
+`OP-20` cumple el plazo, pero no cubre la reserva semanal. Con 48 h sin respaldo al cierre
 del año, `OP-20` incumple el plazo y `TAP-03` no cubre la reserva semanal
 (`fase2-huecos.json#/casos`, `respuesta-averias.json#/respuesta`), así que una avería larga
 no se espera: se activa el respaldo (`OP-20-RES` o el lavado alternativo/externo).
@@ -1409,9 +1411,9 @@ producción son las mismas en las dos y las de los técnicos salen de cada cuadr
 
 - *Con la base, con averías largas y con [averías por tipo](#averías-por-tipo) en la planta
   adoptada* (`averias-por-tipo.json#/planta_adoptada/cov3`), `cov4` se justifica por la reducción
-  sustancial de la espera acumulada de mantenimiento y no por incumplimiento de plazo; tampoco
-  empeoran los [límites ante una avería larga](#averías-largas-en-op-20-y-tap-03)
-  (`respuesta-averias.json#/cov3`).
+  sustancial de la espera acumulada de mantenimiento y no por incumplimiento de plazo; con tres
+  técnicos los [límites ante una avería larga](#averías-largas-en-op-20-y-tap-03) son iguales en
+  `OP-20` y algo menores en `TAP-03`, sin salir de las consignas (`respuesta-averias.json#/cov3`).
 - *En planta peor (`A980_ZF`, `98 %`, `4 h`)* ninguna de las dos dotaciones garantiza el plazo:
   las reparaciones largas repetidas saturan los cuellos y la cola de mantenimiento
   (`#/bloque_d_caso_exigente`). Sin embargo, `cov4` reduce de forma sustancial el atraso respecto
@@ -1448,15 +1450,17 @@ tiempo de reparación:
   reparaciones cortas con los conjuntos críticos en planta, la primera palanca es
   [sacar el preventivo del turno](#averías-por-tipo)
   (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, y
-  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`). Se mira también
+  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`). Con las máquinas al
+  `98 %` esa palanca mejora mucho el plazo, pero no lo asegura todos los años, y dos cortes de
+  preformas en el peor momento tampoco caben. Hay que recuperar además la disponibilidad. Se mira también
   la avería más larga, que la media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide
   objetivos de mantenimiento y un plan si no se cumplen, pero no da valores.
 
 El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
 (`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media y
 los respaldos. Los respaldos ayudan, pero no bastan con averías de `4 h`: lo que recupera el plazo es
-acortar la reparación. Con el máximo de `2 h` aún puede fallar algún año, y por eso el objetivo es
-`1 h`. Al acortarla sube la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
+acortar la reparación. Con el máximo de `2 h` algún año no cubre la reserva de las paradas semanales, y por eso el
+objetivo es `1 h`. Al acortarla sube la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
 
 El cuarto técnico se mantiene como seguro operativo de arranque (reducción de daño ante
 degradación, sin asegurar el plazo al `98 %` con averías de `4 h`): el `99,6 %` es una hipótesis y

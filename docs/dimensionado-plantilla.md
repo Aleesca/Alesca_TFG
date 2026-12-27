@@ -564,7 +564,7 @@ turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventiv
 Sigue siendo la primera palanca si la disponibilidad medida baja del `99 %`
 ([revisión mensual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado) y
 [caso medio al `99 %`](criterio-modelado-evaluacion.md#averías-por-tipo)), y su respuesta en el
-suelo contractual del `98 %` se evalúa en
+suelo contractual del `98 %`, donde no asegura el plazo todos los años, se evalúa en
 `averias-por-tipo.json#/escenarios/A980_medidas_preventivo` (`cov4_vent`, separando las paradas
 preventivas y la espera organizativa de la disponibilidad técnica `VDI 3423`) y en
 `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`.
@@ -853,6 +853,12 @@ cigüeñal está incluida en esa cobertura
 `.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
+
+El riesgo directo cambia a saltos, porque cada dotación cuenta como suficiente o
+insuficiente según si su peor semilla alcanza `54,5 pz/h`. Con una persona menos,
+`OP-20/60/110` queda a décimas de ese umbral
+(`personal-ciguenal.json#/caudales/bajas`), así que el porcentaje no mide cuánta
+producción se pierde. Eso lo da el contraste anual.
 
 ### Mando durante el turno
 

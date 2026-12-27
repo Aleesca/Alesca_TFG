@@ -38,7 +38,7 @@ def _fila(**cambios):
 
 
 def test_la_cota_semanal_sale_del_registro_de_paradas():
-    assert conjunta.COTA_SEMANAL_H == 16.1
+    assert conjunta.COTA_SEMANAL_H == 17.1
 
 
 @pytest.mark.parametrize(

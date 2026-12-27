@@ -128,7 +128,7 @@ def test_regla_decision_predeclarada():
     b_ok = {"contraste_reparto_peores_a": {"x": {"cumple": True}}}
     b_fallo = {"contraste_reparto_peores_a": {"x": {"cumple": False}}}
 
-    dec_ok = campana.evaluar_regla_decision(a_ok, b_ok)
+    dec_ok = campana.evaluar_regla_decision(a_ok, b_ok, cota_semanal_h=16.1)
     assert dec_ok["regla_predeclarada"] == "cierre_plazo_y_alm_pt_pendiente_alm_ent"
     assert dec_ok["cota_semanal_h"] == 16.1
     assert dec_ok["margen_neto_critico_h"] == pytest.approx(25.0 - 16.1)
@@ -136,12 +136,12 @@ def test_regla_decision_predeclarada():
     assert dec_ok["alm_pt_325_ok"] is True
     assert dec_ok["alm_ent_verificacion"] == "pendiente_balance_dinamico"
 
-    dec_justo = campana.evaluar_regla_decision(a_justo, b_ok)
+    dec_justo = campana.evaluar_regla_decision(a_justo, b_ok, cota_semanal_h=16.1)
     assert dec_justo["regla_predeclarada"] == "revision_cola_extrema"
     assert dec_justo["cumple_margen_8h_sobre_semanal"] is False
 
     assert campana.evaluar_regla_decision(a_alm_pt, b_ok)["regla_predeclarada"] == "incumplimiento"
-    assert campana.evaluar_regla_decision(a_ok, b_fallo)["regla_predeclarada"] == "revision_cola_extrema"
+    assert campana.evaluar_regla_decision(a_ok, b_fallo, cota_semanal_h=16.1)["regla_predeclarada"] == "revision_cola_extrema"
     assert campana.evaluar_regla_decision(a_fallo, b_ok)["regla_predeclarada"] == "incumplimiento"
 
 
