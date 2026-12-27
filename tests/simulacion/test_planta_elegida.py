@@ -6,7 +6,6 @@ import pytest
 
 import cerrar_capacidad
 import dimensionar_ajuste_minimo as ajuste
-import ensayar_capacidad_cobertura_bajas as cobertura_bajas
 import ensayar_capacidad_reparto as capacidad
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_parque_minimo as parque_minimo
@@ -57,20 +56,15 @@ def _planas(entradas):
     }
 
 
-def _replica_capacidad():
-    capacidad._correr_replica(SEMILLA, 1800, (16, 24))
-
-
-def _cierre():
-    cerrar_capacidad.calcular()
-
-
 SATURACION_DECLARADOS = {"cadencia", "cadenas", "colas_horarias"}
 
 ENSAYOS = {
-    "capacidad": (_replica_capacidad, SATURACION_DECLARADOS),
-    "capacidad_con_bajas": (cobertura_bajas.main, SATURACION_DECLARADOS | {"bajas_turnos"}),
-    "cierre": (_cierre, set()),
+    "capacidad": (lambda: capacidad.correr_replica(SEMILLA), SATURACION_DECLARADOS),
+    "capacidad_con_bajas": (
+        lambda: capacidad.correr_replica(SEMILLA, con_bajas=True),
+        SATURACION_DECLARADOS | {"bajas_turnos"},
+    ),
+    "cierre": (cerrar_capacidad.calcular, set()),
     "plazo": (lambda: plazo.simular((0.70, SEMILLA, False, False)), set()),
     "fiabilidad": (
         lambda: fiab.simular_ano({"reparto": 0.70, "semilla": SEMILLA}),
@@ -115,7 +109,6 @@ def test_cada_ensayo_parte_de_la_planta_elegida(monkeypatch, nombre):
     monkeypatch.setattr(piloto, "_correr", capturar)
     # Los ensayos con procesos propios deben llegar al motor sustituido.
     monkeypatch.setattr(paralelo, "abrir", ThreadPoolExecutor)
-    monkeypatch.setattr(cobertura_bajas, "SEMILLAS", (SEMILLA,))
     with pytest.raises(_Capturado) as capturado:
         ejecutar()
 

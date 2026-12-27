@@ -16,7 +16,6 @@ from unittest.mock import patch
 import almacen_datos as datos
 import ensayar_capacidad_reparto as capacidad
 import ensayar_intralogistica_agv_anual as agv
-import ensayar_personal_ciguenal as personal
 import paralelo
 import piloto_integrado as piloto
 import reparto as diseno
@@ -59,10 +58,7 @@ def _caudal(tarea):
     variante, baja, semilla = tarea
     dotacion = {g: n - BAJAS[baja].get(g, 0) for g, n in diseno.DOTACION.items()}
     with patch.object(planta, "entradas", partial(planta.entradas, **VARIANTES[variante])):
-        _, familias = capacidad._correr_replica(
-            semilla, personal.PIEZAS, personal.VENTANA_H, dotacion=dotacion
-        )
-    return familias["CIG"]["caudal_pz_h"]
+        return capacidad.correr_replica(semilla, dotacion=dotacion)["CIG"]["caudal_pz_h"]
 
 
 def _resumir(filas, referencia):

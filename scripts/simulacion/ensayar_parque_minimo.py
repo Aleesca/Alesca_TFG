@@ -30,7 +30,6 @@ DESTINO = "data/fabricacion/resultados/ensayo-parque-minimo.json"
 MARGEN_CRIBA = 0.01
 # Reparto de averías y semilla con menor margen en el contraste de plazo.
 PEOR_CASO = (1.0, 20261131)
-PIEZAS, VENTANA_H = 36_000, (ensayo.VENTANA_INICIO_H, 576)
 
 OP90, OP130 = "rectificadora_cbn_OP90", "equilibradora_OP130"
 ZONA_OP90, ZONA_OP130, ZONA_OP20 = (
@@ -115,7 +114,7 @@ def _cambios(retirada, atencion):
 def _saturar(tarea):
     """Caudal de una semilla con llegadas por encima de la capacidad."""
     retirada, atencion, semilla = tarea
-    _, familias = ensayo._correr_replica(semilla, PIEZAS, VENTANA_H, **_cambios(retirada, atencion))
+    familias = ensayo.correr_replica(semilla, **_cambios(retirada, atencion))
     return {f: x["caudal_pz_h"] for f, x in familias.items()}
 
 

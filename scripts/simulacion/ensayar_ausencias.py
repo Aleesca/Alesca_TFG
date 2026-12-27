@@ -13,27 +13,22 @@ DESTINO = "data/fabricacion/resultados/ensayo-ausencias.json"
 
 
 def ejecutar(nivel0):
-    piezas = 1800 if nivel0 else 36_000
+    piezas = 1800 if nivel0 else ensayo.PIEZAS
     semillas = ensayo.SEMILLAS[:1] if nivel0 else ensayo.SEMILLAS_BAJAS
     casos = {}
     tolerancias = {g: 0 for g in diseno.DOTACION}
 
     def medir(bajas):
         pendientes = {
-            diseno.clave_bajas(caso): {g: n - caso.get(g, 0) for g, n in diseno.DOTACION.items()}
+            diseno.clave_bajas(caso): {
+                "dotacion": {g: n - caso.get(g, 0) for g, n in diseno.DOTACION.items()}
+            }
             for caso in bajas
             if diseno.clave_bajas(caso) not in casos
         }
         if pendientes:
             print(f"{len(pendientes)} dotaciones × {len(semillas)} semillas", flush=True)
-            casos.update(
-                ensayo.correr_casos(
-                    pendientes,
-                    piezas,
-                    semillas,
-                    cadencia_evaluacion=diseno.CADENCIA,
-                )
-            )
+            casos.update(ensayo.correr_casos(pendientes, piezas, semillas, diseno.CADENCIA))
 
     paso = 1 if nivel0 else 4
     pendientes = list(diseno.DOTACION)

@@ -29,8 +29,6 @@ import validar_plazo_reparto as plazo
 from simulador import planta
 
 DESTINO = prog.PERSONAL_CIGUENAL
-PIEZAS = 36_000
-VENTANA_H = (ensayo.VENTANA_INICIO_H, 576)
 ZONAS = prog.CEDENTES_CIG
 ELEGIDO = tuple(diseno.DOTACION[g] for g in ZONAS)
 MATRIZ = (ELEGIDO, (3, 3), (4, 3))
@@ -98,10 +96,8 @@ def casos():
 
 
 def _replica(caso, semilla):
-    _, familias = ensayo._correr_replica(
+    familias = ensayo.correr_replica(
         semilla,
-        PIEZAS,
-        VENTANA_H,
         dotacion=caso["dotacion"],
         parque_extra={ensayo_anual.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
         desplazamientos=recorridos(caso["distancia"]),
@@ -270,9 +266,9 @@ def main():
             informe = {
                 "hipotesis": {
                     "necesario_pz_h": diseno.CADENCIA,
-                    "piezas_por_familia": PIEZAS,
+                    "piezas_por_familia": ensayo.PIEZAS,
                     "cadencia_entrada_saturada_pz_h": ensayo.CADENCIA_ENTRADA,
-                    "ventana_evaluacion_h": list(VENTANA_H),
+                    "ventana_evaluacion_h": ensayo.ventana_h(),
                     "semillas": list(ensayo.SEMILLAS_BAJAS),
                     "criterio_admision": "ic95_inf_media >= cadencia",
                     "disponibilidad_maquinas": fiab.A_T_NOMINAL,
