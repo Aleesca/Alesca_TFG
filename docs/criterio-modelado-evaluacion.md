@@ -114,7 +114,7 @@ están en `data/fabricacion/resultados/`, dentro del
 | Continuidad de las tres familias | [`contrastar_continuidad_fabricacion.py`](../scripts/simulacion/contrastar_continuidad_fabricacion.py) | `contraste-continuidad-fabricacion.json` |
 | Manutención comercial | [`contrastar_manutencion_comercial_iu.py`](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) | `contraste-manutencion-comercial-iu.json` |
 | Piloto por ventanas | [`piloto_integrado.py`](../scripts/simulacion/piloto_integrado.py) | `piloto-integrado.json` |
-| Capacidad en saturación | [`ensayar_capacidad_reparto.py`](../scripts/simulacion/ensayar_capacidad_reparto.py) | `ensayo-capacidad-reparto-continua.json` y `capacidad-cobertura-continua-p08.json` |
+| Capacidad en saturación | [`ensayar_capacidad_reparto.py`](../scripts/simulacion/ensayar_capacidad_reparto.py) | `capacidad-cobertura-continua-p08.json` |
 | Capacidad en saturación con bajas | El mismo ensayo con `--con-bajas` | `capacidad-cobertura-continua-bajas.json` |
 | Corte anual | [`validar_plazo_cobertura_continua.py`](../scripts/simulacion/validar_plazo_cobertura_continua.py) | `plazo-cobertura-continua.json` |
 | Fiabilidad del plazo | [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | `fiabilidad-plazo-cobertura-continua.json` |

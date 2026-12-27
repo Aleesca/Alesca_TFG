@@ -230,7 +230,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`comprobar_salvaguardas_retractiles.py`](simulacion/comprobar_salvaguardas_retractiles.py) | Salvaguardas del reparto `1+3` de retráctiles: respaldo cruzado de ALM-ENT y cortes sin camiones. |
 | [`ensayar_ausencias.py`](simulacion/ensayar_ausencias.py) | Mide la tolerancia a bajas simultáneas por grupo y zona. |
 | [`ensayar_averias_por_tipo.py`](simulacion/ensayar_averias_por_tipo.py) | Años con averías rutinarias y mayores, y averías de los vehículos, en la escala homogénea y estrés. |
-| [`ensayar_capacidad_reparto.py`](simulacion/ensayar_capacidad_reparto.py) | Capacidad del taller saturado con el reparto adoptado, con y sin bajas, y con el antecedente. |
+| [`ensayar_capacidad_reparto.py`](simulacion/ensayar_capacidad_reparto.py) | Capacidad del taller saturado con el reparto adoptado, con y sin bajas. |
 | [`ensayar_cargadores_puestos_fijos.py`](simulacion/ensayar_cargadores_puestos_fijos.py) | Cargadores por subflota y una persona fija en `OP-90` y en `OP-100`, por separado y juntos. |
 | [`ensayar_intralogistica_agv_anual.py`](simulacion/ensayar_intralogistica_agv_anual.py) | Cribado emparejado y sensibilidades de intralogística AGV/AMR en el motor anual. |
 | [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: recorridos enteros, repartos 4+2, 3+3 y 4+3, bajas y relevos. |

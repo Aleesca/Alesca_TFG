@@ -301,10 +301,9 @@ El cigüeñal limita el plazo por personal, porque sus
 [máquinas admiten más](criterio-modelado-evaluacion.md#margen-anual-por-familia).
 Con dos personas en cada puesto, la segunda de `OP-20` (un solo torno) no añade
 capacidad y `OP-60/110` va justa. Por eso se unen las dos zonas: con los mismos
-puestos y la misma nómina sube la capacidad de cigüeñal
-(`ensayo-capacidad-reparto-continua.json#/casos/{actual,propuesto}`). Las
-otras uniones ensayadas dieron menos y traer un puesto fijo de culata subía el
-riesgo con bajas.
+puestos y la misma nómina sube la capacidad de cigüeñal. La del reparto adoptado está en
+`capacidad-cobertura-continua-p08.json`. Las otras uniones ensayadas dieron menos y traer un
+puesto fijo de culata subía el riesgo con bajas.
 
 El criterio es aprovechar lo que limita antes de ampliar (Goldratt,
 [*The 5 Focusing Steps of the Theory of Constraints*](https://northriverpress.com/wp-content/uploads/2018/01/Free-download-5FS.pdf),

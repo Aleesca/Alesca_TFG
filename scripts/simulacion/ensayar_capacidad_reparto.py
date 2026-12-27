@@ -1,11 +1,10 @@
-"""Capacidad del taller saturado con el reparto adoptado y con el antecedente.
+"""Capacidad del taller saturado con el reparto adoptado.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_capacidad_reparto.py --nivel0
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_capacidad_reparto.py
 
-``--adoptado`` y ``--con-bajas`` corren solo el reparto adoptado, el segundo descontando las bajas
-netas del escenario de plazo.
+``--con-bajas`` descuenta las bajas netas del escenario de plazo.
 """
 
 import argparse
@@ -23,32 +22,13 @@ from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simulador import planta
 
-DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto-continua.json"
-DESTINO_ADOPTADO = "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
+DESTINO = "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
 DESTINO_CON_BAJAS = "data/fabricacion/resultados/capacidad-cobertura-continua-bajas.json"
 CADENCIA_ENTRADA = 62.0
 SEMILLAS = corte_anual.SEMILLAS
 SEMILLAS_BAJAS = tuple(20261130 + i for i in range(20))
 PIEZAS = 36_000
 RESERVA_COMPARACION = 0.01
-# Reparto y admisión de cada caso. ``actual`` es el antecedente: otro reparto y el cigüeñal en una
-# sola zona.
-CASOS = {
-    "actual": (
-        {
-            "dotacion": {
-                "recepcion_comun": 8,
-                "CUL": 39,
-                "lavado_culata": 2,
-                "TAP": 13,
-                "CIG": 17,
-            },
-            "zonas": dict.fromkeys(diseno.ZONA_POR_RECURSO, "CIG"),
-        },
-        54.1,
-    ),
-    "propuesto": ({"dotacion": diseno.DOTACION}, diseno.CADENCIA),
-}
 
 
 def ventana_h(piezas=PIEZAS):
@@ -139,25 +119,15 @@ def _resumir_caso(cambios, piezas, semillas, replicas, cadencia):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--nivel0", action="store_true", help="caso corto, sin guardar")
-    modo = p.add_mutually_exclusive_group()
-    modo.add_argument("--adoptado", action="store_true")
-    modo.add_argument("--con-bajas", action="store_true")
+    p.add_argument("--con-bajas", action="store_true")
     a = p.parse_args()
     piezas, semillas = (1800, SEMILLAS[:1]) if a.nivel0 else (PIEZAS, SEMILLAS)
-    casos = CASOS
-    if a.adoptado or a.con_bajas:
-        cambios, cadencia = CASOS["propuesto"]
-        casos = {"propuesto": (cambios | {"con_bajas": a.con_bajas}, cadencia)}
-    filas = {}
-    for nombre, (cambios, cadencia) in casos.items():
-        filas |= correr_casos({nombre: cambios}, piezas, semillas, cadencia)
+    cambios = {"dotacion": diseno.DOTACION, "con_bajas": a.con_bajas}
+    informe = correr_casos({"adoptado": cambios}, piezas, semillas, diseno.CADENCIA)["adoptado"]
+    destino = DESTINO
     if a.con_bajas:
-        bajas = {"con_bajas": True, "escenario_bajas": plazo.ESCENARIO}
-        destino, informe = DESTINO_CON_BAJAS, filas["propuesto"] | bajas
-    elif a.adoptado:
-        destino, informe = DESTINO_ADOPTADO, filas["propuesto"]
-    else:
-        destino, informe = DESTINO, {"semillas_comunes": semillas, "casos": filas}
+        destino = DESTINO_CON_BAJAS
+        informe |= {"con_bajas": True, "escenario_bajas": plazo.ESCENARIO}
     if not a.nivel0:
         datos.save(destino, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
