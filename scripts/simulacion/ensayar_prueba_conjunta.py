@@ -32,7 +32,6 @@ import paralelo
 import piloto_integrado as piloto
 import programacion_turnos as prog
 import reparto as diseno
-import validar_plazo_cobertura_continua as continua
 from simulacion_estocastica.resultados import estimar
 from simulador import planta
 
@@ -286,7 +285,7 @@ def huella() -> str:
 
 def evaluar_casos(casos) -> None:
     """Añade a cada año guardado ALM-ENT, el margen restante y la aceptación."""
-    niveles, huecos, _ = reposicion.niveles_y_huecos(continua.DESTINO)
+    niveles, huecos, _ = reposicion.niveles_y_huecos()
     pendientes = [
         f for f in casos.values() if f["margen_h"] is not None and "cabe_almacen" not in f
     ]
@@ -297,7 +296,7 @@ def evaluar_casos(casos) -> None:
                 reposicion.extremos_conjuntos, reposicion.repartir_descargas(pool), niveles
             )
             colas = [reposicion.leer_colas(f) for f in pendientes]
-            calculados = list(pool.map(conjunto, colas, [reposicion.AVISO_H] * len(colas)))
+            calculados = list(pool.map(conjunto, colas))
     for fila, extremos in zip(pendientes, calculados, strict=True):
         fila["alm_ent"] = {"huecos_para_preformas": huecos, **extremos}
         fila["cabe_almacen"] = extremos["ocupados_max_conjunto"] <= huecos

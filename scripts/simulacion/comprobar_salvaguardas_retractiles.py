@@ -38,46 +38,30 @@ def ensayar_replica(entregas, cola, niveles):
         ("sin_pasar_de_los_entregados", False),
     ):
         # Los primeros días son el arranque, con todos los bastidores llenos.
-        v = np.array(
-            [
-                repo.balance(
-                    entregas[f],
-                    cola[f],
-                    niveles[f],
-                    repo.AVISO_H,
-                    adelantar_vacios=adelantar,
-                    cupo=repo.cupos_preformas()[f],
-                )["vacios"]
-                for f in repo.COLAS
-            ]
-        )[:, 5 * repo.MIN_DIA :]
+        filas = repo.balances(entregas, cola, niveles, adelantar_vacios=adelantar)
+        v = np.array([b["vacios"] for b in filas.values()])[:, 5 * repo.MIN_DIA :]
         total = v.sum(0)
         suelo[regla] = (
             int(total.max()),
             int(v.max()),
             float((total > op_in.replanteo()["posiciones_vacios"]).sum()) / 60,
         )
-    cupos = repo.cupos_preformas()
-    bases = {
-        f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, cupo=cupos[f])
-        for f in repo.COLAS
-    }
+    bases = repo.balances(entregas, cola, niveles)
     return suelo, repo.barrer_cortes(repo.preparar_puertas(bases, niveles), max(CORTES_H))
 
 
 def ensayar_reserva(pool):
     """Peor caso de S4 con las semillas críticas (incluida la de cola máxima) y niveles adoptados."""
-    base, *_ = repo.niveles_y_huecos(repo.continua.DESTINO)
+    base, *_ = repo.niveles_y_huecos()
     adicional = datos.load(
         traslado.DESTINO, pointer="/reposicion/reserva_adoptada_S4/adicional_por_familia"
     )
     niveles = traslado.con_adicional(base, adicional)
     descargas = repo.retrasos_descarga(ids=(repo.ESTRES.id,))
-    entregas = [
-        {f: descargas[repo.ESTRES.id, r, f] for f in repo.COLAS} for r in range(repo.REPLICAS)
-    ]
     colas_ent = [repo.leer_colas(c) for c in traslado.trayectorias().values()]
-    tareas = [pool.submit(ensayar_replica, e, c, niveles) for c in colas_ent for e in entregas]
+    tareas = [
+        pool.submit(ensayar_replica, e, c, niveles) for c in colas_ent for e in descargas.values()
+    ]
     suelos, cortes = zip(*(t.result() for t in tareas), strict=True)
     corte = repo._peor(cortes)
     return {

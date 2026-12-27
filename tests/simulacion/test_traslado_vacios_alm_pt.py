@@ -40,7 +40,7 @@ def almacenes():
 
 def _puertas(entregas, cola, adicional=0):
     niveles = traslado.con_adicional(NIVELES, adicional)
-    bases = traslado._balances(entregas, cola, niveles)
+    bases = repo.balances(entregas, cola, niveles)
     return bases, repo.preparar_puertas(bases, niveles)
 
 
@@ -58,7 +58,7 @@ def test_un_adicional_comun_sube_el_saldo_en_lo_mismo(entregas, cola, modo):
 def test_la_ocupacion_del_corte_retenido_usa_las_mismas_descargas_que_el_barrido(entregas, cola):
     bases, puertas = _puertas(entregas, cola)
     retenidas = traslado.entregas_retenidas(entregas, bases, puertas, [CORTE])
-    balances = traslado._balances(retenidas, cola, NIVELES)
+    balances = repo.balances(retenidas, cola, NIVELES)
     assert [int(b["liberados"].min()) for b in balances.values()] == repo.retener(puertas, [CORTE])[
         "liberados_min"
     ]

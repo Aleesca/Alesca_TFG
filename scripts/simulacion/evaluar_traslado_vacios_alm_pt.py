@@ -1,8 +1,9 @@
 """Traslado de los vacíos de terminado de ALM-ENT a ALM-PT: preformas, inmovilizado y retráctiles.
 
 Repite el balance de reposición con más bastidores de preforma por familia y dos cortes de 48 h sin
-camiones, con las colas anuales ya guardadas del reparto elegido con la disponibilidad base (no simula años de producción), y
-el DES de colas de almacén con los ciclos de vacíos en su nueva zona.
+camiones, con las colas anuales ya guardadas del reparto elegido con la disponibilidad base, y el
+DES de colas de almacén con los ciclos de vacíos en su nueva zona. Solo simula un año de producción
+por cada escenario de averías de la sensibilidad.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/evaluar_traslado_vacios_alm_pt.py
@@ -24,7 +25,25 @@ DESTINO = "data/fabricacion/resultados/traslado-vacios-alm-pt.json"
 COSTES = "results/costes/costes-preformas-v300000.json"
 CLAVE_COSTE = {"culata": "culata", "tapa": "tapa_culata", "cigüeñal": "ciguenal"}
 ENTREGAS = "data/fabricacion/resultados/entregas-cliente.json"
-# Reserva de terminado adoptada para el cliente, en bastidores por familia.
+AVERIAS_POR_TIPO = "data/fabricacion/resultados/averias-por-tipo.json"
+# Escenarios de averías cuya peor cola de preformas se lleva al balance: registro y casos de donde
+# sale la semilla, escenario y mantenimiento.
+SENSIBILIDADES = {
+    "a996_largas": (
+        repo.PLAZO_59,
+        "/bloque_averias_largas_59/casos",
+        repo.ajuste.piloto.CASO_AVERIAS_LARGAS["id"],
+        "cov4",
+    ),
+    "a996_medidas": (AVERIAS_POR_TIPO, "/escenarios/A996_medidas/casos", "A996_medidas", "cov4"),
+    "a990_medidas": (AVERIAS_POR_TIPO, "/escenarios/A990_medidas/casos", "A990_medidas", "cov4"),
+    "a980_medidas_preventivo": (
+        AVERIAS_POR_TIPO,
+        "/escenarios/A980_medidas_preventivo/casos",
+        "A980_medidas",
+        "cov4_vent",
+    ),
+}
 
 CORTE_H = 48
 # Mismas jornadas de inicio que los dos cortes de la prueba conjunta.
@@ -65,6 +84,12 @@ def con_adicional(niveles, adicional):
     return {f: n + adicional[f] for f, n in niveles.items()}
 
 
+def vacios_terminado():
+    """Bastidores vacíos de producto terminado en circulación."""
+    corrientes = repo.bastidores_por_corriente()
+    return sum(n for c, n in corrientes.items() if c.startswith("vacios_terminado"))
+
+
 def corte(inicio_min):
     return (inicio_min, inicio_min + CORTE_H * 60)
 
@@ -79,28 +104,10 @@ def inicios_corte(minutos):
     ]
 
 
-def _balances(entregas, cola, niveles, contar_cola=True):
-    return {
-        f: repo.balance(
-            entregas[f],
-            cola[f],
-            niveles[f],
-            repo.AVISO_H,
-            contar_cola=contar_cola,
-            cupo=repo.cupos_preformas()[f],
-        )
-        for f in repo.COLAS
-    }
-
-
-def _ocupados_max(balances):
-    return int(sum(b["ocupados"] for b in balances.values()).max())
-
-
 def barrer(tarea, modos=tuple(MODOS)):
     """Menor saldo liberado de cada familia y minuto de inicio del corte que lo causa, por modo."""
     entregas, cola, niveles, escenario = tarea
-    puertas = repo.preparar_puertas(_balances(entregas, cola, niveles), niveles, escenario)
+    puertas = repo.preparar_puertas(repo.balances(entregas, cola, niveles), niveles, escenario)
     inicios = inicios_corte(puertas["n"])
     salida = {}
     for modo in modos:
@@ -136,7 +143,7 @@ def ensayar(tarea, criticos):
     peor = [corte(min(criticos["cancelados"].values())[1])]
     ocupacion, recuperacion, saldos = {}, {}, {}
     for nombre, contar in (("consumo_real", True), ("envios_firmes", False)):
-        bases = _balances(entregas, cola, niveles, contar)
+        bases = repo.balances(entregas, cola, niveles, contar_cola=contar)
         puertas = repo.preparar_puertas(bases, niveles, escenario)
         if contar:
             for modo, operacion in MODOS.items():
@@ -151,7 +158,7 @@ def ensayar(tarea, criticos):
                     },
                     "ambos": operacion(puertas, pareja)["liberados_min"],
                 }
-        maximos = [_ocupados_max(bases)]
+        maximos = [repo.ocupados_max(bases)]
         for cortes in (pareja, peor):
             jornadas = [(a / repo.MIN_DIA, CORTE_H) for a, _ in cortes]
             tablas = {
@@ -159,8 +166,8 @@ def ensayar(tarea, criticos):
                 "cancelados": {f: repo.cancelar_entregas(e, jornadas) for f, e in entregas.items()},
             }
             for modo, tabla in tablas.items():
-                balances = _balances(tabla, cola, niveles, contar)
-                maximos.append(_ocupados_max(balances))
+                balances = repo.balances(tabla, cola, niveles, contar_cola=contar)
+                maximos.append(repo.ocupados_max(balances))
                 if contar:
                     dias = max(
                         repo._dias_hasta_recuperar(bases[f], b, cortes[-1][1])
@@ -304,36 +311,15 @@ def trayectorias():
         if c["caso"].get("ensayo") == "referencia" and c.get("cola_horaria_piezas")
     ]
     if refs:
-        peor_cola = max(
-            refs,
-            key=lambda c: c.get(
-                "espera_alm_ent_simultanea_max",
-                max(
-                    (sum(x) for x in zip(*repo.leer_colas(c).values(), strict=True)),
-                    default=0,
-                ),
-            ),
-        )
+        peor_cola = max(refs, key=lambda c: c["espera_alm_ent_simultanea_max"])
         casos.setdefault(str(peor_cola["caso"]["semilla"]), peor_cola)
     return casos
 
 
-def _sensibilidad_escenario(
-    pool,
-    descargas_estres,
-    niveles_base,
-    adoptada,
-    precios,
-    huecos,
-    *,
-    registro_origen,
-    pointer_casos,
-    escenario_id,
-    prefijo_clave,
-    mantenimiento="cov4",
-):
-    """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de un escenario."""
-    casos = datos.load(registro_origen, pointer=pointer_casos)
+def sensibilidad(pool, descargas, niveles, adoptada, precios, huecos, origen):
+    """Balance de ALM-ENT con la reserva adoptada y la peor cola simultánea de un escenario."""
+    registro, puntero, escenario_id, mantenimiento = origen
+    casos = datos.load(registro, pointer=puntero)
     peor_clave, peor_fila = max(
         casos.items(),
         key=lambda kv: kv[1].get("espera_alm_ent_simultanea_max") or 0,
@@ -349,30 +335,22 @@ def _sensibilidad_escenario(
             }
         )
     cola = repo.leer_colas({"cola_horaria_piezas": repo.cola_horaria(captura["resultado"])})
-    niveles_adoptados = con_adicional(niveles_base, adoptada)
+    niveles = con_adicional(niveles, adoptada)
     estres = repo.ESTRES.id
-    tareas = [
-        (
-            {f: descargas_estres[estres, r, f] for f in repo.COLAS},
-            cola,
-            niveles_adoptados,
-            ESCENARIOS[estres],
-        )
-        for r in range(repo.REPLICAS)
-    ]
+    tareas = [(descargas[estres, r], cola, niveles, repo.ESTRES) for r in range(repo.REPLICAS)]
     criticos = list(pool.map(barrer, tareas))
     ensayos_replicas = list(pool.map(ensayar, tareas, criticos))
     resumen = resumir_nivel(adoptada, {str(semilla): ensayos_replicas}, precios, huecos)
-    # También evalúa el balance normal sin cortes de 48 h (solo retrasos S4 de muelles).
-    sin_corte_lib = {f: [] for f in repo.COLAS}
-    sin_corte_ocup = {"consumo_real": [], "envios_firmes": []}
-    for entregas, c_s, niv, _ in tareas:
-        b_real = _balances(entregas, c_s, niv, contar_cola=True)
-        b_firme = _balances(entregas, c_s, niv, contar_cola=False)
-        sin_corte_ocup["consumo_real"].append(_ocupados_max(b_real))
-        sin_corte_ocup["envios_firmes"].append(_ocupados_max(b_firme))
-        for f in repo.COLAS:
-            sin_corte_lib[f].append(int(b_real[f]["liberados"].min()))
+    # Los mismos retrasos de muelle, sin los cortes de 48 h.
+    con_cola, sin_cola = (
+        [repo.balances(entregas, cola, niveles, contar_cola=contar) for entregas, *_ in tareas]
+        for contar in (True, False)
+    )
+    liberados = {f: min(int(b[f]["liberados"].min()) for b in con_cola) for f in repo.COLAS}
+    ocupados = {
+        "consumo_real": max(map(repo.ocupados_max, con_cola)),
+        "envios_firmes": max(map(repo.ocupados_max, sin_cola)),
+    }
     return {
         "clave_origen": peor_clave,
         "semilla": semilla,
@@ -384,40 +362,17 @@ def _sensibilidad_escenario(
             f: -(-max(serie) // repo.PIEZAS) for f, serie in cola.items()
         },
         "sin_cortes_s4": {
-            "liberados_min": {f: min(v) for f, v in sin_corte_lib.items()},
-            "sin_rotura": all(min(v) >= 0 for v in sin_corte_lib.values()),
-            "ocupados_max_conjunto": {k: max(v) for k, v in sin_corte_ocup.items()},
-            "cabe_alm_ent": max(max(v) for v in sin_corte_ocup.values()) <= huecos,
+            "liberados_min": liberados,
+            "sin_rotura": min(liberados.values()) >= 0,
+            "ocupados_max_conjunto": ocupados,
+            "cabe_alm_ent": max(ocupados.values()) <= huecos,
         },
         "con_cortes_48h_s4": resumen,
     }
 
 
-def sensibilidad_a996_largas(pool, descargas_estres, niveles_base, adoptada, precios, huecos):
-    """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de A996_largas."""
-    return _sensibilidad_escenario(
-        pool,
-        descargas_estres,
-        niveles_base,
-        adoptada,
-        precios,
-        huecos,
-        registro_origen=repo.PLAZO_59,
-        pointer_casos="/bloque_averias_largas_59/casos",
-        escenario_id=repo.ajuste.piloto.CASO_AVERIAS_LARGAS["id"],
-        prefijo_clave="a996_largas",
-    )
-
-
 def analizar_reposicion(pool, futuros_descargas):
-    niveles, huecos, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
-    corrientes = datos.load(
-        "data/fabricacion/resultados/validacion-tapa.json",
-        pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
-    )
-    huecos_actuales = huecos - sum(
-        c["bastidores"] for c in corrientes if c["id"].startswith("vacios_terminado")
-    )
+    niveles, huecos, _ = repo.niveles_y_huecos()
     precios = {
         f: datos.load(COSTES, pointer=f"/familias/{c}/preforma_conformada/base/eur_preforma")
         for f, c in CLAVE_COSTE.items()
@@ -437,10 +392,7 @@ def analizar_reposicion(pool, futuros_descargas):
 
     def tareas(adicional, esc=estres):
         n = con_adicional(niveles, adicional)
-        return [
-            ({f: descargas[esc, r, f] for f in repo.COLAS}, series[s], n, ESCENARIOS[esc])
-            for s, r in claves
-        ]
+        return [(descargas[esc, r], series[s], n, ESCENARIOS[esc]) for s, r in claves]
 
     def ensayar_nivel(adicional, criticos, esc=estres):
         por_semilla = {s: [] for s in series}
@@ -482,47 +434,6 @@ def analizar_reposicion(pool, futuros_descargas):
         )
     }
     nominal = ensayar_nivel(0, barridos[NOMINAL.id], NOMINAL.id)
-    sens_largas = sensibilidad_a996_largas(
-        pool, descargas_estres, niveles, adoptada, precios, huecos
-    )
-    averias_tipo = "data/fabricacion/resultados/averias-por-tipo.json"
-    sens_a996_medidas = _sensibilidad_escenario(
-        pool,
-        descargas_estres,
-        niveles,
-        adoptada,
-        precios,
-        huecos,
-        registro_origen=averias_tipo,
-        pointer_casos="/escenarios/A996_medidas/casos",
-        escenario_id="A996_medidas",
-        prefijo_clave="a996_medidas",
-    )
-    sens_a990_medidas = _sensibilidad_escenario(
-        pool,
-        descargas_estres,
-        niveles,
-        adoptada,
-        precios,
-        huecos,
-        registro_origen=averias_tipo,
-        pointer_casos="/escenarios/A990_medidas/casos",
-        escenario_id="A990_medidas",
-        prefijo_clave="a990_medidas",
-    )
-    sens_a980_medidas_prev = _sensibilidad_escenario(
-        pool,
-        descargas_estres,
-        niveles,
-        adoptada,
-        precios,
-        huecos,
-        registro_origen=averias_tipo,
-        pointer_casos="/escenarios/A980_medidas_preventivo/casos",
-        escenario_id="A980_medidas",
-        prefijo_clave="a980_medidas_preventivo",
-        mantenimiento="cov4_vent",
-    )
     return {
         "hipotesis": {
             "corte_h": CORTE_H,
@@ -531,7 +442,7 @@ def analizar_reposicion(pool, futuros_descargas):
             "envios_firmes_h": FIRME_H,
             "replicas_muelles": repo.REPLICAS,
             "niveles_actuales": niveles,
-            "huecos_preformas_actuales": huecos_actuales,
+            "huecos_preformas_actuales": huecos - vacios_terminado(),
             "huecos_preformas_tras_traslado": huecos,
             "resto_sobre_cota_semanal_h": restos,
             "precio_base_eur_preforma": precios,
@@ -547,10 +458,12 @@ def analizar_reposicion(pool, futuros_descargas):
         "ajuste_por_familia_S4": ajustado,
         "reserva_adoptada_S4": ensayar_nivel(adoptada, criticos),
         "averias_con_reserva_adoptada": {k: v.result() for k, v in averias.items()},
-        "sensibilidad_a996_largas": sens_largas,
-        "sensibilidad_a996_medidas": sens_a996_medidas,
-        "sensibilidad_a990_medidas": sens_a990_medidas,
-        "sensibilidad_a980_medidas_preventivo": sens_a980_medidas_prev,
+        **{
+            f"sensibilidad_{nombre}": sensibilidad(
+                pool, descargas_estres, niveles, adoptada, precios, huecos, origen
+            )
+            for nombre, origen in SENSIBILIDADES.items()
+        },
     }
 
 
@@ -562,11 +475,7 @@ def espacio_alm_pt(alm):
     simulado = datos.load(
         ENTREGAS, pointer="/reserva_con_series_simuladas/cliente_valladolid_235/simulados"
     )
-    corrientes = datos.load(
-        "data/fabricacion/resultados/validacion-tapa.json",
-        pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
-    )
-    vacios = sum(c["bastidores"] for c in corrientes if c["id"].startswith("vacios_terminado"))
+    vacios = vacios_terminado()
     familias = len(repo.COLAS)
     pt = alm["alm_pt"]
     total, netos = pt["capacidad_bastidores"], pt["huecos_netos_tras_pd_nivel1"]
