@@ -38,6 +38,8 @@ SEMILLAS = (20261209, 20261210, 20261211)
 BANDA_PEATONAL_M = 1.2
 ANCHO_DOS_VEHICULOS_M = 3.8
 PASO_NODO_S = 3.0
+# Cada cuántos sucesos se olvidan las reservas vencidas; solo afecta al tiempo de cálculo.
+EVENTOS_ENTRE_PURGAS = 50
 VELOCIDAD = des.VELOCIDAD_NAVE_M_S
 # Velocidad máxima del AGILOX OCF, el vehículo que admite el bloque de OP-IN.
 VELOCIDAD_AGILOX_M_S = 1.4
@@ -328,7 +330,7 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
     retencion = defaultdict(list)
     trabajo = defaultdict(float)
     ocupacion = defaultdict(float)
-    reservado = 0
+    atendidos = 0
     while ev:
         t, tipo, v = heapq.heappop(ev)
         if tipo == 1:
@@ -359,10 +361,11 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
             retencion[fid].append(salida - t - recogida_s)
             trabajo[sub] += salida - t + ciclo - recogida_s
             heapq.heappush(ev, (salida + ciclo - recogida_s, 0, sub))
-        reservado += 1
-        if reservado % 2000 == 0:
+        atendidos += 1
+        if atendidos % EVENTOS_ENTRE_PURGAS == 0:
+            # Ninguna misión posterior reserva antes de t - PASO_NODO_S / 2.
             for lista in reservas.values():
-                lista[:] = [x for x in lista if x[1] > t - 600]
+                lista[:] = [x for x in lista if x[1] > t - 2 * PASO_NODO_S]
     return espera, retencion, trabajo, ocupacion
 
 
