@@ -1285,26 +1285,44 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
             for pt, fn_b in zip(reales["puntos_mm"], bridas_n, strict=True)
         ]
 
+        def flexibilidad_viga_2x2(a1, a2, luz, ei):
+            def c_ij(u, v):
+                p, q = (u, v) if u <= v else (v, u)
+                b = luz - q
+                return p * b * (luz**2 - p**2 - b**2) / (6.0 * ei * luz)
+            return np.array(
+                [[c_ij(a1, a1), c_ij(a1, a2)], [c_ij(a2, a1), c_ij(a2, a2)]],
+                dtype=float,
+            )
+
         stiffness = coupled_beam(stations, torsions[state], part["E_MPa"], part["nu"], 1.0)
-        maps, rigid_maps, ks = [], [], []
+        maps, rigid_maps = [], []
+        k_loc = np.zeros((len(locators), len(locators)), dtype=float)
+        sps = []
         for idx, loc in enumerate(locators):
             nvec = np.asarray(loc["normal_exterior"], dtype=float)
             pt = loc["punto_mm"]
             sp = fixture_compliance("culata", False, steel, part, 6.0, nvec, definition)
+            sps.append(sp)
             k_eff = sp["k_N_mm"]
-            if idx in (3, 4) and reales.get("laterales"):
-                if name == "CUL cierres":
-                    k_eff = series(k_mont, sp["k_indentacion_lisa_N_mm"], sp["k_boton_N_mm"])
-                else:
-                    k_mh = k_viga(pt[0] - x0, luz_marco, i_h, empotrada=False)
-                    k_eff = series(k_mh, sp["k_indentacion_lisa_N_mm"], sp["k_boton_N_mm"])
+            if idx in (3, 4) and reales.get("laterales") and name == "CUL cierres":
+                k_eff = series(k_mont, sp["k_indentacion_lisa_N_mm"], sp["k_boton_N_mm"])
+            k_loc[idx, idx] = k_eff
             row = nvec @ point_matrix(stations, pt)
-            stiffness += k_eff * np.outer(row, row)
             maps.append(row)
             rigid_maps.append(nvec @ rigid_point(pt))
-            ks.append(k_eff)
+
+        if reales.get("laterales") and name != "CUL cierres":
+            # Matriz de flexibilidad 2x2 acoplada del larguero del marco superior + contacto local.
+            a1 = locators[3]["punto_mm"][0] - x0
+            a2 = locators[4]["punto_mm"][0] - x0
+            c_marco = flexibilidad_viga_2x2(a1, a2, luz_marco, e_s * i_h)
+            for j, idx in enumerate((3, 4)):
+                c_marco[j, j] += 1.0 / sps[idx]["k_indentacion_lisa_N_mm"] + 1.0 / sps[idx]["k_boton_N_mm"]
+            k_loc[3:5, 3:5] = np.linalg.inv(c_marco)
 
         contact_map = np.asarray(maps)
+        stiffness += contact_map.T @ k_loc @ contact_map
         reference = np.linalg.pinv(np.asarray(rigid_maps)) @ contact_map
         f_pre = np.zeros(len(stations) * 6)
         ft_map = {
@@ -1316,7 +1334,7 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
             vec = -np.asarray(c["normal_exterior"], dtype=float) * f_val
             f_pre += point_matrix(stations, c["punto_mm"]).T @ vec
         u_pre = np.linalg.solve(stiffness, f_pre)
-        r_pre = np.asarray(ks) * (contact_map @ u_pre)
+        r_pre = k_loc @ (contact_map @ u_pre)
 
         carga = {**util, **(reales.get("carga") or {})}
         fn = util["FS_cargas"] * carga["corte_normal_N"]
@@ -1334,16 +1352,20 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
             load = np.column_stack((phys.T, rotation_matrix(stations, pt[0]).T))
             resp = np.linalg.solve(stiffness, load)
             transfer.append(face_normal @ phys @ resp)
-            nt = np.asarray(ks)[:, None] * (contact_map @ resp)
+            nt = k_loc @ (contact_map @ resp)
             _, chg = scalar_envelope(r_pre, nt, fn, ft, mom, face_normal)
             min_r = min(min_r, float(np.min(r_pre - chg)))
         transfer = np.asarray(transfer)
         plane = np.column_stack((np.ones(len(planar)), planar))
         pre_flat = preload_vals - plane @ np.linalg.lstsq(plane, preload_vals, rcond=None)[0]
         cut_flat = transfer - plane @ np.linalg.lstsq(plane, transfer, rcond=None)[0]
-        form_tot, form_pre, form_cut = field_variation(
-            pre_flat, cut_flat, fn, ft, mom, face_normal
-        )
+        diff_pre = pre_flat[:, None] - pre_flat[None, :]
+        diff_cut = cut_flat[:, None, :] - cut_flat[None, :, :]
+        tot_mat, inc_mat = scalar_envelope(diff_pre, diff_cut, fn, ft, mom, face_normal)
+        idx_max = np.unravel_index(int(np.argmax(tot_mat)), tot_mat.shape)
+        form_tot = float(tot_mat[idx_max])
+        form_pre = float(np.ptp(pre_flat))
+        form_cut_indep = float(np.max(inc_mat))
 
         flecha_local_saliente_mm = 0.0
         if "raiz_mm" in reales:
@@ -1351,28 +1373,35 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
                 flecha_voladizo_al(f_b, s["brazo_mm"], s["ancho_mm"], s["espesor_mm"])
                 for f_b, s in zip(bridas_n, reales["raiz_mm"], strict=True)
             )
+        # Cota superior sumando la flecha local en voladizo de resaltes/ala a la deformación de viga.
+        form_pre_con_local = form_pre + flecha_local_saliente_mm
+        form_tot_con_local = form_tot + flecha_local_saliente_mm
         factor_acabado_max = (
-            max((cuota_mm - form_pre) / form_cut, 0.0) if form_cut > 1e-12 else None
+            max((cuota_mm - form_pre_con_local) / form_cut_indep, 0.0)
+            if form_cut_indep > 1e-12
+            else None
         )
         casos.append(
             {
                 "montaje": name,
                 "criterio": criterion,
                 "cuota_mm": cuota_mm,
-                "forma_total_mm": round(form_tot, 6),
-                "forma_precarga_mm": round(form_pre, 6),
-                "forma_corte_FS2_mm": round(form_cut, 6),
+                "forma_total_viga_mm": round(form_tot, 6),
+                "forma_precarga_viga_mm": round(form_pre, 6),
+                "forma_corte_FS2_max_mm": round(form_cut_indep, 6),
                 "flecha_local_saliente_mm": round(flecha_local_saliente_mm, 6),
+                "forma_precarga_con_local_mm": round(form_pre_con_local, 6),
+                "forma_total_con_local_mm": round(form_tot_con_local, 6),
                 "reaccion_min_N": round(min_r, 1),
-                "cumple_cuota_desbaste_FS2": bool(form_tot <= cuota_mm),
-                "cumple_cuota_solo_precarga": bool(form_pre <= cuota_mm),
+                "cumple_cuota_desbaste_FS2": bool(form_tot_con_local <= cuota_mm),
+                "cumple_cuota_solo_precarga": bool(form_pre_con_local <= cuota_mm),
                 "factor_corte_max_para_cuota": round(factor_acabado_max, 3)
                 if factor_acabado_max is not None
                 else None,
             }
         )
 
-    # Frecuencias propias estimadas del marco superior y montante abatible vs paso de filos.
+    # Frecuencias propias estimadas del marco superior y montante abatible vs paso de filos y armónicos (1x-3x).
     m_larg = m.get("masa_fusion_kg", 19.786) / 2.0
     mu_n = (m_larg / luz_marco) * 1e-3  # N·s^2/mm^2
     f1_marco_v_pin = (math.pi / (2 * luz_marco**2)) * math.sqrt(e_s * i_v / mu_n)
@@ -1390,6 +1419,30 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
         "CUL_01_4_distribucion_D5_z2": round((1000 * 100 / (math.pi * 5)) * 2 / 60.0, 1),
     }
 
+    def solapa_banda(f_lo, f_hi, freqs, ordenes=(1,), margen_rel=0.10):
+        return any(
+            (1.0 - margen_rel) * f_lo <= k * f <= (1.0 + margen_rel) * f_hi
+            for f in freqs
+            for k in ordenes
+        )
+
+    freqs_marco = (
+        paso_filos_hz["CUL_01_3_laterales_D63_z5"],
+        paso_filos_hz["CUL_01_4_distribucion_D5_z2"],
+    )
+    freqs_cierres = (
+        paso_filos_hz["CUL_01_2_cierres_D125_z12"],
+        paso_filos_hz["CUL_01_2_cierres_D76_z8"],
+    )
+    marco_solapa_1x = solapa_banda(f1_marco_v_pin, f1_marco_v_fix, freqs_marco, (1,)) or solapa_banda(
+        f1_marco_h_pin, f1_marco_h_fix, freqs_marco, (1,)
+    )
+    marco_solapa_3x = solapa_banda(f1_marco_v_pin, f1_marco_v_fix, freqs_marco, (1, 2, 3)) or solapa_banda(
+        f1_marco_h_pin, f1_marco_h_fix, freqs_marco, (1, 2, 3)
+    )
+    mont_solapa_1x = solapa_banda(f1_mont, f1_mont, freqs_cierres, (1,))
+    mont_solapa_3x = solapa_banda(f1_mont, f1_mont, freqs_cierres, (1, 2, 3))
+
     vibracion = {
         "marco_superior": {
             "luz_mm": luz_marco,
@@ -1398,30 +1451,29 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
             "f1_vertical_biempotrado_Hz": round(f1_marco_v_fix, 1),
             "f1_horizontal_biapoyado_Hz": round(f1_marco_h_pin, 1),
             "f1_horizontal_biempotrado_Hz": round(f1_marco_h_fix, 1),
-            "solapa_paso_filos_laterales_o_distribucion": True,
-            "diagnostico": "La banda fundamental del marco libre (165–374 Hz vertical, 264–597 Hz horizontal) solapa el paso de filos de CUL-01.3 (250 Hz) y CUL-01.4 (212 Hz); requiere ensayo modal (tap test) y prueba de corte en puesta en marcha, con ajuste de velocidad de giro si aparece resonancia.",
+            "solapa_fundamental_laterales_o_distribucion": bool(marco_solapa_1x),
+            "solapa_armonicos_1x_3x": bool(marco_solapa_3x),
         },
         "montante_abatible": {
             "voladizo_mm": l_mont,
             "rigidez_N_mm": round(k_mont, 1),
             "f1_Hz": round(f1_mont, 1),
-            "margen_sobre_paso_filos_cierres": round(
-                f1_mont / max(paso_filos_hz["CUL_01_2_cierres_D125_z12"], paso_filos_hz["CUL_01_2_cierres_D76_z8"]),
-                2,
-            ),
-            "solapa_paso_filos_cierres": False,
+            "margen_sobre_fundamental_cierres": round(f1_mont / max(freqs_cierres), 2),
+            "solapa_fundamental_cierres": bool(mont_solapa_1x),
+            "solapa_armonicos_1x_3x_cierres": bool(mont_solapa_3x),
         },
         "paso_filos_Hz": paso_filos_hz,
-        "limite": "Estimación analítica de viga homogénea sin acoplamiento elástico de la culata ni rigidez medida de uniones atornilladas; no sustituye a una prueba de corte.",
+        "limite": "Estimación analítica de viga homogénea con tolerancia ±10 % frente a armónicos 1x–3x, sin acoplamiento elástico de la culata ni rigidez medida de bisagras/uniones atornilladas; no sustituye a una prueba de corte ni a ensayo modal.",
     }
     return {
-        "modelo": "Viga acoplada con posiciones reales de bridas y topes, rigidez real de montantes abatibles (cierres) y largueros del marco (laterales/distribución), más flecha local en voladizo de resaltes y ala.",
+        "modelo": "Viga acoplada con posiciones reales de bridas y topes, matriz de flexibilidad 2x2 acoplada en los largueros del marco superior (laterales/distribución), rigidez de montantes abatibles (cierres) y suma conservadora de flecha local en voladizo de resaltes y ala. La flexibilidad vertical del marco y la compresibilidad del circuito hidráulico no están acopladas en este modelo 1D.",
         "casos": casos,
-        "dictamen": (
-            "Ninguno de los cinco montajes con bridas reales cumple las cuotas de planitud (20 % de T−U) bajo la carga completa de desbaste (FS=2). "
-            "En laterales y distribución (marco coaxial sobre apoyos A), la deformación por precarga es nula y una pasada de acabado ligera entra en cuota de viga. "
-            "En inferior y cierres (bridas desplazadas), la sola precarga estática supera la cuota (y en cierres los 30 µm nominales), por lo que el acabado requiere reducir presión de apriete y/o añadir apoyos hidráulicos auxiliares bajo las bridas, validando por FEM 3D y prueba de corte."
-        ),
+        "resumen": {
+            "todos_cumplen_cuota_desbaste_FS2": all(c["cumple_cuota_desbaste_FS2"] for c in casos),
+            "montajes_que_cumplen_desbaste_FS2": [c["montaje"] for c in casos if c["cumple_cuota_desbaste_FS2"]],
+            "montajes_que_cumplen_solo_precarga": [c["montaje"] for c in casos if c["cumple_cuota_solo_precarga"]],
+            "montajes_incumplen_solo_precarga": [c["montaje"] for c in casos if not c["cumple_cuota_solo_precarga"]],
+        },
     }, vibracion
 
 

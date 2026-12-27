@@ -1024,13 +1024,15 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
             "efecto_cierre_capacidad_hito_1_307_preformas": efecto_307,
         },
         "opciones_condicionadas_y_fiscales": {
-            "puente_4_2a_37_uds": {
-                "sin_placa_capex_eur": puente["capex_eur"]["min"],
-                "sin_placa_amort_eur_ano": puente["amortizacion_anual_eur"]["min"],
-                "con_placa_capex_eur": [_r2(puente["capex_eur"]["min"] + placa["capex_eur"]["min"]),
-                                      _r2(puente["capex_eur"]["max"] + placa["capex_eur"]["max"])],
-                "con_placa_amort_eur_ano": [_r2(puente["amortizacion_anual_eur"]["min"] + placa["amortizacion_anual_eur"]["min"]),
-                                            _r2(puente["amortizacion_anual_eur"]["max"] + placa["amortizacion_anual_eur"]["max"])],
+            "puente_opcional_cierres_18_uds": {
+                "unidades": puente["unidades"],
+                "capex_eur": puente["capex_eur"]["min"],
+                "amort_eur_ano": puente["amortizacion_anual_eur"]["min"],
+            },
+            "placas_base_cul_a_19_uds": {
+                "unidades": placa["unidades"],
+                "capex_eur": [placa["capex_eur"]["min"], placa["capex_eur"]["max"]],
+                "amort_eur_ano": [placa["amortizacion_anual_eur"]["min"], placa["amortizacion_anual_eur"]["max"]],
             },
             "op95_superacabado_condicional": {
                 "estado": "condicional_no_activada_en_base",

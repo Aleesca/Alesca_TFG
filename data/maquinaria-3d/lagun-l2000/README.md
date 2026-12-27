@@ -62,8 +62,11 @@ Límites de los amarres:
   elevan hasta `Z = 73 mm` (centro de palanca en `Z = 76,75 mm`, cilindro lateral en
   `Z = 110 mm`) y los montantes abatidos bajan `2 mm` hasta `Z = 1 mm`, cumpliendo la
   holgura mínima de `4,0 mm` frente al plato `Ø63` en pasada, entrada, retirada y
-  giro `±90°`. Las mangueras flexibles (`DN 6`, radio mínimo `50 mm`) y el brazo de
-  carga del marco no están modelados en 3D.
+  giro `±90°`. Las mangueras flexibles (`DN 6`, radio mínimo `50 mm`), el brazo de
+  carga del marco, la adaptación del alojamiento del empujador longitudinal al
+  collarín `Ø29 mm` del `1430101` y los amarres rápidos de alta capacidad del marco
+  (el 3D conserva la referencia `4 × M10`) no están modelados en 3D y quedan
+  pendientes de oferta constructiva.
 - **Guías y cajas.** La ruta pide reorientar la pieza a 8° sin fijar el medio. La
   mesa basculante es una propuesta.
 - **Tapa.** La fresa pasa sobre el tope longitudinal y su empujador con poca

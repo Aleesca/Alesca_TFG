@@ -143,8 +143,10 @@ estudio.
 **Marco superior durante las pasadas laterales.** Sobre los cierres acabados en
 Z = 80,559 mm se coloca un marco desmontable de una pieza. Lleva las tres bridas
 verticales sobre los apoyos A, los topes del costado −Y y las palancas que empujan
-desde +Y. Se atornilla a dos placas fijas en los extremos del puente, que quedan por
-debajo del corte de cierres y no hay que quitar. Sus medidas están en
+desde +Y. Se fija a dos placas en los extremos del puente, que quedan por debajo del
+corte de cierres y no hay que quitar (el modelo 3D y el cálculo resistente usan
+`4 × M10` clase `10.9` como referencia; sostener la descarga inversa en `45 s` exige
+amarres rápidos de alta capacidad detallados más abajo). Sus medidas están en
 `estudio-fabricacion.json#/culata_util/marco_superior` y su cálculo en
 [amarres de estudio](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
 
@@ -162,33 +164,37 @@ por debajo del barrido antes de girar a los laterales. Al terminar la pieza se h
 paso contrario, dentro de la descarga ya prevista.
 
 El relevo ocupa el centro y a una persona `90 s` por pieza. El desglose elemental por
-pasos (`estudio-fabricacion.json#/culata_util/relevo_bridas`: puertas y soplado `6 s`,
-aproximación del marco con pluma sobre pasadores `18 s`, fijación rápida de las cuatro
-esquinas `3 s`, acoplamiento hidráulico cara plana `5 s`, presurización y confirmación
-`5 s` según [Roemheld](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE),
+pasos (`estudio-fabricacion.json#/culata_util/relevo_bridas`, sin cronometraje de taller:
+puertas y soplado `6 s`, aproximación del marco con pluma sobre pasadores `18 s`,
+fijación de las cuatro esquinas `3 s` por hipótesis rápida o `20 s` con `4 × M10` según
+base DFMA, acoplamiento hidráulico cara plana `5 s`, presurización y confirmación `5 s`
+según [Roemheld](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE),
 despresurización y abatimiento de los siete elementos con bulón rápido `24 s` y
-despeje/cierre `8 s`, con el giro ya imputado en `indexado_A = 40 s`) deja holgura dentro
-de los `90 s` presupuestados (`estudio-fabricacion-calculos.json#/util_culata/relevo_bridas`).
-El conjunto de carga inicial más desmontaje inverso y descarga al final de `CUL-01.4`
-**no cabe** en los `90 s` de manipulación de `CUL-01.2` si las cuatro esquinas del marco
-usan tornillos roscados `M10` (base DFMA, donde el límite efectivo no está en los `19`
-centros `CUL-A` —evaluados en `#/util_culata/relevo_bridas/cul_a_estatico`— sino en la
-holgura de bajas de los `41` operarios de culata). Por ello se especifican amarres rápidos
-en las cuatro esquinas del marco (amarres de cuarto de vuelta, pernos de apriete rápido o
-amarres hidráulicos de tracción de capacidad axial equivalente a la comprobación `4 × M10`
-clase `10.9`, p. ej. [catálogo Halder](https://www.halder.com/content-download/4887/file/Catalogue_N6_withCover.pdf)),
-manteniendo los `90 s` de manipulación y los `90 s` de relevo sin ampliar plantilla ni centros.
+despeje/cierre `8 s`, con el giro ya imputado en `indexado_A = 40 s`) y el límite estático
+de los `19` centros `CUL-A` se calculan en
+`estudio-fabricacion-calculos.json#/util_culata/relevo_bridas`. La descomposición separada
+en carga (`45 s`) y descarga inversa (`45 s`) muestra que los `4 × M10` del modelo actual
+caben en el relevo intermedio de `90 s`, pero superan el presupuesto de descarga inversa;
+sostener `45 + 45 s` sin ampliar recursos exige amarres rápidos de alta capacidad
+(`≥ 10 kN/esquina`, p. ej. punto cero o tracción hidráulica en el alcance de utillaje `4.2b`,
+descartando cierres ligeros de cuarto de vuelta), pendientes de oferta, cronometraje de
+taller y actualización del modelo 3D. La limitación abierta de distorsión de precarga en
+acabado de `CUL-01.1` y `CUL-01.2` ([rigidez en posiciones reales](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio))
+no añade por ahora ningún escalón de presión a los tiempos de ruta y queda sujeta a FEM 3D y
+prueba de corte.
 
-El marco pesa `19,79 kg` en el modelo de Fusion. Conforme al [RD 487/1997, art. 3.1](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3),
-la [Guía Técnica del INSST](https://www.insst.es/documents/94886/203536/Gu%C3%ADa%2Bt%C3%A9cnica%2Bpara%2Bla%2Bevaluaci%C3%B3n%2By%2Bprevenci%C3%B3n%2Bde%2Blos%2Briesgos%2Brelativos%2Ba%2Bla%2BManipulaci%C3%B3n%2Bmanual%2Bde%2Bcargas/ea346e94-dcda-4523-8b24-dbb474f9c0eb)
-(método GINSHT, revisado en la [Guía 2024](https://www.insst.es/documentos/94886/203536/Guia+tecnica+para+la+evaluacion+y+prevencion+de+los+riesgos+relativos+a+la+manipulacion+manual+de+cargas+2024.pdf/1a9e4b63-97d2-ef40-6345-38828e39f249?t=1730187488261))
-y las normas `UNE-EN 1005-2` e `ISO 11228-1`, una carga de ~`20 kg` manipulada de forma
-repetida dentro de la cabina CNC (alcance alejado, desplazamiento vertical y giro) supera el
-peso aceptable en todos los escenarios realistas (también aligerando el marco en aluminio). Se
-adopta **una pluma giratoria ligera de columna dedicada (`125 kg`, `3 m`, `270°`) por cada uno
-de los `19` centros `CUL-01-A`** (base `Ø530 mm` alojada en la plaza existente de `64 m²`,
-sin esperas entre máquinas e incluida en la inversión base en [costes](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3);
-en oferta industrial se valorará brazo articulado neumático de gravedad cero). El acceso de
+La masa del marco superior en Fusion (`estudio-fabricacion.json#/culata_util/propiedades_cad_fusion`)
+supera las condiciones habituales de manipulación repetida dentro de una cabina CNC. Como
+decisión preventiva y presupuestaria conforme al principio de evitar la manipulación manual
+mediante medios mecánicos ([RD 487/1997, art. 3.1](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3);
+nota: la [Guía Técnica del INSST de 2024](https://www.insst.es/noticias-insst/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas-2024)
+retiró el método cuantitativo simplificado de la edición de 2003 y remite a `UNE-EN 1005-2` e
+`ISO 11228-1`), se presupuesta **una pluma giratoria ligera de columna dedicada (`125 kg`,
+`2,9–3,0 m`, `270°`) por cada uno de los `19` centros `CUL-01-A`** (base `Ø530 mm` prevista
+en la plaza existente de `64 m²`, incluida en la inversión base en
+[costes](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3)). La evaluación
+ergonómica detallada, la comprobación geométrica de alcance en cabina y la alternativa de brazo
+articulado neumático de gravedad cero quedan pendientes de oferta industrial. El acceso de
 `CUL-01.4` a `A = 0°` queda comprobado en el [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
 
 **Extremos del puente.** En Fusion se midieron las proyecciones en X respecto de

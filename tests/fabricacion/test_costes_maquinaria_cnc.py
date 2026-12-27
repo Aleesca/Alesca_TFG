@@ -55,3 +55,19 @@ def test_fresa_de_tapa_cabe_en_el_atc_de_serie():
         assert atc[margen] > 0
     assert atc["rpm_planeado"] < atc["rpm_maxima_fresa"]
     assert min(atc["holgura_xy_d1_zapata_mm"].values()) > 0
+
+
+def test_puente_pluma_y_verificacion_hrt450_reproducibles():
+    comp = mod.calcular_modelo(mod._leer_entradas())["complementos_4_2a"]
+    partidas = comp["partidas"]
+    assert partidas["puente_cul_a"]["unidades"] == 19
+    assert partidas["pluma_carga_cul_a"]["unidades"] == 19
+    assert partidas["pluma_carga_cul_a"]["fecha_consulta"] == "2026-12-27"
+    assert comp["sensibilidad_puente_no_incluido"]["unidades"] == 18
+
+    hrt = comp["cribado_geometrico_cul_01_3"]["montaje_indexado"]["verificacion_divisor_hrt450"]
+    assert hrt["masa_externa_stallion_48in_completo_kg"] <= hrt["carga_max_con_apoyo_hrt450_kg"]
+    assert hrt["par_indexado_stallion_48in_Nm"] <= hrt["par_max_husillo_hrt450_Nm"]
+    assert hrt["par_corte_max_FS2_eje_A_Nm"] == max(hrt["pares_corte_FS2_eje_A_por_fase_Nm"].values())
+    assert hrt["par_corte_max_FS2_eje_A_Nm"] <= hrt["par_freno_conservador_hrt450_Nm"]
+    assert hrt["cumple_masa_par_y_freno"] is True

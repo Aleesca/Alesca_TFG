@@ -860,10 +860,9 @@ mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
 
 El riesgo directo cambia a saltos, porque cada dotación cuenta como suficiente o
-insuficiente según si su peor semilla alcanza `54,5 pz/h`. Con una persona menos,
-`OP-20/60/110` queda a décimas de ese umbral
-(`personal-ciguenal.json#/caudales/bajas`), así que el porcentaje no mide cuánta
-producción se pierde. Eso lo da el contraste anual.
+insuficiente según si el límite inferior del intervalo de confianza al `95 %` de la
+media (`IC95_inf` sobre `20` semillas) alcanza `54,5 pz/h`. El porcentaje de riesgo
+directo no mide cuánta producción se pierde; eso lo da el contraste anual.
 
 ### Mando durante el turno
 

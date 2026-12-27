@@ -20,6 +20,7 @@ import piloto_integrado as piloto
 import reparto as diseno
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos
+from simulacion_estocastica.resultados import estimar as estimar_ic95
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto.json"
@@ -145,27 +146,13 @@ def correr_casos(
     }
 
 
-# Cuantil bilateral t_{0.975, gl} para gl = n - 1 (n = 2..30); normal 1,96 para n > 30.
-_T_975 = {
-    1: 12.7062, 2: 4.3027, 3: 3.1824, 4: 2.7764, 5: 2.5706,
-    6: 2.4469, 7: 2.3646, 8: 2.3060, 9: 2.2622, 10: 2.2281,
-    11: 2.2010, 12: 2.1788, 13: 2.1604, 14: 2.1448, 15: 2.1314,
-    16: 2.1199, 17: 2.1098, 18: 2.1009, 19: 2.0930, 20: 2.0860,
-    21: 2.0796, 22: 2.0739, 23: 2.0687, 24: 2.0639, 25: 2.0595,
-    26: 2.0555, 27: 2.0518, 28: 2.0484, 29: 2.0452,
-}
 SEMILLAS_BAJAS = tuple(20261130 + i for i in range(20))
 
 
 def ic95_inf(valores):
     """Límite inferior del IC95 bilateral de la media (t de Student); valor único si n=1."""
-    n = len(valores)
-    if n <= 1:
-        return float(valores[0])
-    media = statistics.mean(valores)
-    sd = statistics.stdev(valores)
-    t = _T_975.get(n - 1, 1.96)
-    return media - t * sd / math.sqrt(n)
+    est = estimar_ic95(list(valores))
+    return float(est.media if est.ic95_inf is None else est.ic95_inf)
 
 
 def _resumir_caso(
@@ -198,17 +185,17 @@ def _resumir_caso(
     }
 
 
-def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION):
-    """Sostiene admisión si el límite inferior del IC95 de la media supera la cadencia."""
+def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION, criterio="ic95_inf"):
+    """Sostiene admisión según el criterio elegido (``ic95_inf`` o ``minimo``)."""
     cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
-    margen = min(
-        v.get("ic95_inf_pz_h", v["minimo_semilla_pz_h"]) for v in resumen.values()
-    ) - cadencia
+    usa_ic95 = criterio == "ic95_inf" and all("ic95_inf_pz_h" in v for v in resumen.values())
+    clave = "ic95_inf_pz_h" if usa_ic95 else "minimo_semilla_pz_h"
+    margen = min(v[clave] for v in resumen.values()) - cadencia
     return {
         "minimo_teorico_pz_h": {f: n / ajuste.HORAS for f, n in cupos.items()},
         "margen_minimo_sobre_admision_pz_h": margen,
         "sostiene_admision": margen >= 0,
-        "criterio_admision": "ic95_inf_media >= cadencia",
+        "criterio_admision": "ic95_inf_media >= cadencia" if usa_ic95 else "minimo_semilla >= cadencia",
         "reserva_comparacion": reserva,
         "alcanza_reserva": margen >= 0
         and all(
