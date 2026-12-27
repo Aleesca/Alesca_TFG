@@ -56,7 +56,7 @@ def test_amarre_culata_carga_axial_relevo_y_piezas():
     import almacen_datos as datos
     import calcular_estudio_fabricacion as est
 
-    fusion_sha = est.digest(est.ROOT / datos.load(est.ROOT / est.DATA)["fuentes"]["fusion"])
+    fusion_sha = datos.digest(est.ROOT / datos.load(est.ROOT / est.DATA)["fuentes"]["fusion"])
     res = est.calculate(fusion_sha)
     util = res["util_culata"]
     cierres = next(f for f in util["fases"] if f["montaje"] == "CUL cierres")

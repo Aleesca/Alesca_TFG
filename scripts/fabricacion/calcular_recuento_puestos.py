@@ -231,7 +231,6 @@ def main():
     entradas = {clave: datos.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**entradas)
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
-    destino.parent.mkdir(parents=True, exist_ok=True)
     datos.save(
         destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )

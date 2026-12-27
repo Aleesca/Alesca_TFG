@@ -14,11 +14,8 @@ CONFIG = "data/emplazamiento/escenarios-produccion.json"
 def calcular(config):
     """Recalcula capacidad inversa y disposicion de almacen para cada volumen."""
 
-    def read(path):
-        return datos.load(ROOT / path)
-
     inputs = config["entradas"]
-    data = {key: read(path) for key, path in inputs.items()}
+    data = {key: datos.load(path) for key, path in inputs.items()}
     ids = [p["espacio_id"] for p in data["encajes"]["casos"]]
     reference = data["cadencia"]["cadencias"][0][
         "piezas_buenas_objetivo_anuales_por_familia"

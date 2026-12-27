@@ -1,7 +1,6 @@
 """Suma reservas conceptuales por función sin convertirlas en aptitud acreditada."""
 
 import argparse
-import hashlib
 import math
 from pathlib import Path
 
@@ -440,14 +439,10 @@ def main():
     paths = [args.entrada, almacen_path]
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.resolve().relative_to(ROOT).as_posix(): hashlib.sha256(
-                datos.read_bytes(p)
-            ).hexdigest()
+            p.resolve().relative_to(ROOT).as_posix(): datos.digest(p)
             for p in paths
         },
-        "sha256_codigo": hashlib.sha256(
-            datos.read_bytes(Path(__file__))
-        ).hexdigest(),
+        "sha256_codigo": datos.digest(Path(__file__)),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     datos.save(

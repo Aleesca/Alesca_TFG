@@ -1,7 +1,6 @@
 """Compare finished-product storage under explicit delivery-calendar assumptions."""
 
 import argparse
-import hashlib
 from datetime import date, timedelta
 from fractions import Fraction
 from math import ceil
@@ -114,14 +113,10 @@ def main():
     resultado = calcular(config, calendario)
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.relative_to(ROOT).as_posix(): hashlib.sha256(
-                datos.read_bytes(p)
-            ).hexdigest()
+            p.relative_to(ROOT).as_posix(): datos.digest(p)
             for p in (args.entrada.resolve(), calendario_path)
         },
-        "sha256_codigo": hashlib.sha256(
-            datos.read_bytes(Path(__file__))
-        ).hexdigest(),
+        "sha256_codigo": datos.digest(Path(__file__)),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     datos.save(

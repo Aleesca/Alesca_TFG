@@ -7,7 +7,6 @@ legally complete, and it does not infer staffing or shift feasibility.
 """
 
 import argparse
-import hashlib
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -132,8 +131,8 @@ def main():
     resultado = calcular(datos.load(argumentos.entrada))
     resultado['trazabilidad'] = {
         'entrada': argumentos.entrada.as_posix(),
-        'sha256_entrada': hashlib.sha256(datos.read_bytes(argumentos.entrada)).hexdigest(),
-        'sha256_codigo': hashlib.sha256(datos.read_bytes(Path(__file__))).hexdigest(),
+        'sha256_entrada': datos.digest(argumentos.entrada),
+        'sha256_codigo': datos.digest(Path(__file__)),
     }
     argumentos.salida.parent.mkdir(parents=True, exist_ok=True)
     datos.save(argumentos.salida, resultado, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')

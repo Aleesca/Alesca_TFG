@@ -277,16 +277,10 @@ RECURSO_DE_PUESTO = {
 ID_CELULA_CIG = {("OP-30", "OP-40", "OP-50"): "OP-30-50", ("OP-60", "OP-110"): "OP-60-110"}
 
 
-def _sha256_input(rel_path: str) -> str:
-    """Calcula la huella SHA-256 física o reconstruida del documento SQLite."""
-    p = ROOT / rel_path
-    return hashlib.sha256(datos.read_bytes(p)).hexdigest()
-
-
 def load_canonical_inputs() -> dict:
     """Carga desde SQLite todos los registros canónicos requeridos."""
     entradas = {p: datos.load(p) for p in INPUT_PATHS}
-    huellas = {p: _sha256_input(p) for p in INPUT_PATHS}
+    huellas = {p: datos.digest(p) for p in INPUT_PATHS}
     huellas["scripts/distribucion_planta/calcular_encaje_espacial_iu.py"] = hashlib.sha256(
         Path(__file__).read_bytes()
     ).hexdigest()

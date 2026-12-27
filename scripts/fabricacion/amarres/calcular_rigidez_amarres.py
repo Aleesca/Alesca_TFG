@@ -5,7 +5,6 @@ polar moment as torsion. Roundness is the radial residual after a circle fit.
 """
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -14,16 +13,6 @@ import almacen_datos as datos
 
 ROOT = datos.ROOT
 THICKNESS_FACTOR = 1e5
-
-
-def file_hash(path):
-    """Return the SHA-256 hex digest of a file."""
-    return hashlib.sha256(datos.read_bytes(path)).hexdigest()
-
-
-def load_json(path):
-    """Read a JSON object."""
-    return datos.load(path)
 
 
 def cuota(criterio, fraccion):
@@ -183,13 +172,13 @@ def main():
         parser.add_argument("--" + key, type=Path, default=ROOT / path)
     args = parser.parse_args()
     definition, study, sampling = [
-        load_json(getattr(args, key))
+        datos.load(getattr(args, key))
         for key in ["definicion", "estudio", "muestreo"]
     ]
     if sampling["estado"] != "completed":
         raise ValueError("Incomplete CAD sampling")
     expected = definition["geometria_torsion"]["muestreo_sha256"]
-    if expected != file_hash(args.muestreo):
+    if expected != datos.digest(args.muestreo):
         raise ValueError("Contours and sampled CAD no longer have the same provenance")
     audits = []
     for setup in sampling["contactos"]:

@@ -57,12 +57,12 @@ def sensibilidad_probeta_op10(
     }
 
 
-def _probeta_op10(read):
+def _probeta_op10():
     """Filas por número de coladas con los lotes, precio y capacidad registrados."""
-    costes = read(COSTES)["familias"]["ciguenal"]["preforma_conformada"]
-    cierre = read(CIERRE)["balance_anual"]["por_familia"]["CIG"]
-    calidad = read(RENDIMIENTO)["modelo_estadistico"]
-    op10 = next(o for o in read(RUTA_CIGUENAL)["operaciones"] if o["op"] == "OP-10")
+    costes = datos.load(COSTES)["familias"]["ciguenal"]["preforma_conformada"]
+    cierre = datos.load(CIERRE)["balance_anual"]["por_familia"]["CIG"]
+    calidad = datos.load(RENDIMIENTO)["modelo_estadistico"]
+    op10 = next(o for o in datos.load(RUTA_CIGUENAL)["operaciones"] if o["op"] == "OP-10")
     lotes = costes["servicios_origen_frecuencias"]["lotes_anuales_referencia"]
     return {
         "supuesto_adoptado": "Probeta o cupón testigo aportado por el forjador; sin precio valorado, pendiente de oferta.",
@@ -87,14 +87,11 @@ def _probeta_op10(read):
 def main():
     """Contrasta la especificación nominal con sus registros y publica los límites."""
 
-    def read(path):
-        return datos.load(ROOT / path)
-
-    spec = read(SPEC)
-    study = read(spec["datos_geometria"])
-    read(spec["fuentes"])
-    geometry = read("data/definicion-piezas/resultados/radios-culata-fusion.json")
-    read("data/definicion-piezas/resultados/estudio-fabricacion-calculos.json")
+    spec = datos.load(SPEC)
+    study = datos.load(spec["datos_geometria"])
+    datos.load(spec["fuentes"])
+    geometry = datos.load("data/definicion-piezas/resultados/radios-culata-fusion.json")
+    datos.load("data/definicion-piezas/resultados/estudio-fabricacion-calculos.json")
     assert geometry["preforma_contiene_revision"]
     assert all(r["criterio_nominal_035_satisfecho"] for r in geometry["interfaces"])
     controls = []
@@ -139,7 +136,7 @@ def main():
         "criba_Rp02_culata_MPa": 2
         * study["culata_util"]["limite_compresion_elegido_MPa"],
         "limite_cribas": "Objetivos de suministro, no resistencia demostrada de piezas, contacto, fatiga o servicio.",
-        "probeta_OP10_ciguenal": _probeta_op10(read),
+        "probeta_OP10_ciguenal": _probeta_op10(),
         "sin_medidas_fisicas": True,
         "suministro_cualificado": False,
     }

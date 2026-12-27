@@ -14,15 +14,10 @@ DATA = ROOT / "data/fabricacion"
 DESCARGA_CULATA_S_HIPOTESIS = 30.0
 
 
-def read(path):
-    """Abre una entrada de la ruta relativa a la raíz del proyecto."""
-    return datos.load(ROOT / path)
-
-
 def main():
     """Calcula y publica los tiempos de operación, residencia y ocupación."""
-    inputs = read("data/fabricacion/operaciones-estudio.json")
-    guide = read(inputs["fuentes"]["toolguide"])["consultas"]
+    inputs = datos.load("data/fabricacion/operaciones-estudio.json")
+    guide = datos.load(inputs["fuentes"]["toolguide"])["consultas"]
 
     def guide_time(prefix):
         matches = [x for x in guide if x["operacion"].startswith(prefix)]
@@ -63,11 +58,11 @@ def main():
                 for x in cierres
             )
         elif model == "fresado_laterales":
-            lateral_toolguide = read(inputs["fuentes"]["toolguide_lateral_ra"])
+            lateral_toolguide = datos.load(inputs["fuentes"]["toolguide_lateral_ra"])
             # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)
             t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"] + 12.0
         elif model == "fresado_juntas_nominal":
-            geometry = read("data/fabricacion/interfaces-laterales-culata.json")
+            geometry = datos.load("data/fabricacion/interfaces-laterales-culata.json")
             length = abs(
                 geometry["fresado"]["centros_x_mm"][1]
                 - geometry["fresado"]["centros_x_mm"][0]
@@ -83,7 +78,7 @@ def main():
                 / (base["rpm"] * base["filos"] * base["fz_mm"])
             )
         elif model == "laterales":
-            lateral = read("data/fabricacion/cierre-geometria-proceso.json")[
+            lateral = datos.load("data/fabricacion/cierre-geometria-proceso.json")[
                 "intencion_1"
             ]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
@@ -103,7 +98,7 @@ def main():
         elif model == "guias":
             t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
         elif model == "cajas":
-            t = read("data/fabricacion/tiempos-cajas-preliminares.json")[
+            t = datos.load("data/fabricacion/tiempos-cajas-preliminares.json")[
                 "tiempo_corte_ocho_cajas_s"
             ]
         elif model == "lavado_culata":
@@ -145,7 +140,7 @@ def main():
             }
         )
     assert len({x["id"] for x in results}) == len(results)
-    cases = read("data/fabricacion/casos-comprobacion-amarres.json")[
+    cases = datos.load("data/fabricacion/casos-comprobacion-amarres.json")[
         "definicion_operativa"
     ]
     assert all(x["caso"] in cases for x in results)

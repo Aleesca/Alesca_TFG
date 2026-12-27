@@ -1,7 +1,6 @@
 """Deriva la cadencia de referencia desde volumen y calendario declarados."""
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import almacen_datos as datos
@@ -51,18 +50,10 @@ def main():
     resultado = derivar(datos.load(args.entrada))
     resultado["trazabilidad"] = {
         "entrada": args.entrada.as_posix(),
-        "sha256_entrada": hashlib.sha256(
-            datos.read_bytes(args.entrada)
-        ).hexdigest(),
-        "sha256_codigo": hashlib.sha256(
-            datos.read_bytes(Path(__file__))
-        ).hexdigest(),
-        "sha256_calendario": hashlib.sha256(
-            datos.read_bytes(
-                datos.ROOT
-                / "scripts/emplazamiento/calcular_calendario_emplazamiento.py"
-            )
-        ).hexdigest(),
+        "sha256_entrada": datos.digest(args.entrada),
+        "sha256_codigo": datos.digest(Path(__file__)),
+        "sha256_calendario": datos.digest(datos.ROOT
+                / "scripts/emplazamiento/calcular_calendario_emplazamiento.py"),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     datos.save(

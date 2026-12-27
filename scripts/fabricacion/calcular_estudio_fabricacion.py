@@ -7,7 +7,6 @@ El comando publica los resultados derivados en SQLite y conserva los archivos CA
 """
 
 import argparse
-import hashlib
 import json
 import math
 
@@ -18,11 +17,6 @@ ROOT = datos.ROOT
 DATA = "data/fabricacion/estudio-fabricacion.json"
 SCRIPT = "scripts/fabricacion/calcular_estudio_fabricacion.py"
 OUT = "data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
-
-
-def digest(path):
-    """Calcula el SHA-256 de la representación física o lógica de una fuente."""
-    return hashlib.sha256(datos.read_bytes(path)).hexdigest()
 
 
 def read_source(name):
@@ -160,7 +154,7 @@ def fusion_calculations(data, confirmed_hash):
     path = data["fuentes"]["fusion"]
     require(len(confirmed_hash) == 64, "SHA256 debe tener 64 caracteres")
     require(
-        digest(ROOT / path) == confirmed_hash.lower(),
+        datos.digest(ROOT / path) == confirmed_hash.lower(),
         "Fusion cambió respecto de la huella confirmada",
     )
     fusion = read_source(path)
@@ -178,7 +172,7 @@ def fusion_calculations(data, confirmed_hash):
                 }
             )
             continue
-        actual = digest(ROOT / name)
+        actual = datos.digest(ROOT / name)
         if actual != expected:
             require(
                 name.endswith(".py"),
@@ -304,10 +298,9 @@ def main():
     args = parser.parse_args()
     result = calculate(
         args.fusion_sha256
-        or digest(ROOT / datos.load(ROOT / DATA)["fuentes"]["fusion"])
+        or datos.digest(ROOT / datos.load(ROOT / DATA)["fuentes"]["fusion"])
     )
     target = ROOT / OUT
-    target.parent.mkdir(parents=True, exist_ok=True)
     datos.save(
         target,
         result,

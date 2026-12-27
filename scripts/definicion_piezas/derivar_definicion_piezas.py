@@ -3,18 +3,12 @@
 Uso: scripts/uv.ps1 run --locked python scripts/definicion_piezas/derivar_definicion_piezas.py
 """
 
-import hashlib
 import json
 import math
 
 import almacen_datos as datos
 
 ROOT = datos.ROOT
-
-
-def read(path):
-    """Lee un registro de definición por su identificador relativo al proyecto."""
-    return datos.load(ROOT / path)
 
 
 def main():
@@ -26,11 +20,11 @@ def main():
         "data/emplazamiento/resultados/componentes/masa-culata-nominal.json",
         "data/emplazamiento/resultados/componentes/masa-ciguenal-nominal-revisada.json",
     ]
-    cul, cig, cm, gm = [read(p) for p in paths]
+    cul, cig, cm, gm = [datos.load(p) for p in paths]
     for data in (cul, cig):
         source = data["step_reference"]
         assert (
-            hashlib.sha256(datos.read_bytes(ROOT / source["path"])).hexdigest()
+            datos.digest(ROOT / source["path"])
             == source["sha256"]
         )
     assert cul["script_sha256"] == cig["script_sha256"]

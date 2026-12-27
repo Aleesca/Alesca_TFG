@@ -118,12 +118,9 @@ def humedades_activas(identities):
 def main():
     """Recalcula las notas nuevas y enlaza evidencia resoluble de cada parcela."""
 
-    def read(path):
-        return datos.load(ROOT / path)
-
-    security, government, waste = read(SECURITY), read(GOVERNMENT), read(WASTE)
-    matrix = read("data/emplazamiento/comparacion-criterios.json")
-    identities = read("data/emplazamiento/preseleccion.json")["finalistas"]
+    security, government, waste = datos.load(SECURITY), datos.load(GOVERNMENT), datos.load(WASTE)
+    matrix = datos.load("data/emplazamiento/comparacion-criterios.json")
+    identities = datos.load("data/emplazamiento/preseleccion.json")["finalistas"]
     if len(matrix["parcelas"]) != len(identities) or {
         p["espacio_id"] for p in matrix["parcelas"]
     } != set(identities):

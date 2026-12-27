@@ -8,7 +8,6 @@ fitness.
 """
 
 import argparse
-import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
@@ -162,14 +161,14 @@ def main():
     argumentos = parser.parse_args()
     if datos.exists(argumentos.salida):
         raise FileExistsError('La salida existente se conserva; elija otra ruta')
-    huella = hashlib.sha256(datos.read_bytes(argumentos.entrada)).hexdigest()
+    huella = datos.digest(argumentos.entrada)
     resultado = medir(argumentos.entrada, argumentos.producto)
-    if hashlib.sha256(datos.read_bytes(argumentos.entrada)).hexdigest() != huella:
+    if datos.digest(argumentos.entrada) != huella:
         raise RuntimeError('STEP alterado durante la lectura')
     resultado['trazabilidad'] = {
         'entrada': argumentos.entrada.as_posix(), 'sha256_entrada': huella,
-        'sha256_codigo': hashlib.sha256(datos.read_bytes(Path(__file__))).hexdigest(),
-        'sha256_uv_lock': hashlib.sha256(datos.read_bytes(Path('uv.lock'))).hexdigest(),
+        'sha256_codigo': datos.digest(Path(__file__)),
+        'sha256_uv_lock': datos.digest(Path('uv.lock')),
         'lector': importlib.metadata.version('cadquery-ocp-novtk'),
     }
     argumentos.salida.parent.mkdir(parents=True, exist_ok=True)

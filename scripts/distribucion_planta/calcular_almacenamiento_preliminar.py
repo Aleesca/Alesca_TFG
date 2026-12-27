@@ -1,7 +1,6 @@
 """Construye disposiciones selectivas de la reserva, sin certificar el encaje."""
 
 import argparse
-import hashlib
 from math import ceil
 from pathlib import Path
 
@@ -276,9 +275,7 @@ def main():
     )
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.as_posix().removeprefix(f"{ROOT.as_posix()}/"): hashlib.sha256(
-                datos.read_bytes(ruta_fuente(p))
-            ).hexdigest()
+            p.as_posix().removeprefix(f"{ROOT.as_posix()}/"): datos.digest(ruta_fuente(p))
             for p in (
                 args.entrada,
                 reserva_path,
@@ -287,9 +284,7 @@ def main():
                 Path(config["evidencia_operacion"]["fuente"]["archivo_local"]),
             )
         },
-        "sha256_codigo": hashlib.sha256(
-            datos.read_bytes(Path(__file__))
-        ).hexdigest(),
+        "sha256_codigo": datos.digest(Path(__file__)),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     datos.save(
