@@ -291,6 +291,18 @@ def load_canonical_inputs() -> dict:
     return {"datos": entradas, "huellas": huellas}
 
 
+def _espera_intermedia(identificador, familia, ancho, alto, ubicacion):
+    """Calcula la superficie de espera entre operaciones a partir de sus dimensiones."""
+    return {
+        "id": identificador,
+        "familia": familia,
+        "dimensiones_m": [ancho, alto],
+        "superficie_m2": ancho * alto,
+        "ubicacion_funcional": ubicacion,
+        "estado_evidencia": "hipotesis_de_diseno",
+    }
+
+
 def build_spatial_program(canonical: dict) -> dict:
     """Construye el programa espacial completo de tres familias sin duplicar áreas."""
     entradas = canonical["datos"]
@@ -410,113 +422,62 @@ def build_spatial_program(canonical: dict) -> dict:
     ]
 
     buffers_wip = [
-        {
-            "id": "WIP-CUL-1",
-            "familia": "culata",
-            "dimensiones_m": [4.0, 12.0],
-            "superficie_m2": 48.0,
-            "ubicacion_funcional": "Entre CUL-01 y CUL-02/03",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "WIP-TAP-1",
-            "familia": "tapa",
-            "dimensiones_m": [4.0, 8.0],
-            "superficie_m2": 32.0,
-            "ubicacion_funcional": "Entre TAP-01/02 y TAP-03 (absorbe los 6 bastidores de tapa registrados en SUP-02)",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "WIP-CIG-1",
-            "familia": "ciguenal",
-            "dimensiones_m": [9.0, 4.0],
-            "superficie_m2": 36.0,
-            "ubicacion_funcional": "Entre ALM-ENT (forja validada en OP-10) y OP-20/30-50 (capacidad ampliada a 48 piezas = 4 bastidores de 12 según DES Fase 1)",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "WIP-CIG-2A",
-            "familia": "ciguenal",
-            "dimensiones_m": [5.0, 8.0],
-            "superficie_m2": 40.0,
-            "ubicacion_funcional": "Formación de cestas térmicas de 36 piezas (de bandejas de 4) entre OP-70 y OP-80",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "WIP-CIG-2B",
-            "familia": "ciguenal",
-            "dimensiones_m": [5.0, 8.0],
-            "superficie_m2": 40.0,
-            "ubicacion_funcional": "Playa interior ventilada de enfriamiento en aire ambiente tras revenido OP-80 antes de rectificado CBN OP-90 (dentro de nave; no es patio exterior)",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "WIP-CIG-3",
-            "familia": "ciguenal",
-            "dimensiones_m": [4.5, 8.0],
-            "superficie_m2": 36.0,
-            "ubicacion_funcional": "Tras rectificado CBN OP-90/100/110 sobre cunas no abrasivas antes de OP-120",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
+        _espera_intermedia("WIP-CUL-1", "culata", 4.0, 12.0, "Entre CUL-01 y CUL-02/03"),
+        _espera_intermedia(
+            "WIP-TAP-1",
+            "tapa",
+            4.0,
+            8.0,
+            "Entre TAP-01/02 y TAP-03 (absorbe los 6 bastidores de tapa registrados en SUP-02)",
+        ),
+        _espera_intermedia(
+            "WIP-CIG-1",
+            "ciguenal",
+            9.0,
+            4.0,
+            "Entre ALM-ENT (forja validada en OP-10) y OP-20/30-50 (capacidad ampliada a 48 piezas = 4 bastidores de 12 según DES Fase 1)",
+        ),
+        _espera_intermedia(
+            "WIP-CIG-2A",
+            "ciguenal",
+            5.0,
+            8.0,
+            "Formación de cestas térmicas de 36 piezas (de bandejas de 4) entre OP-70 y OP-80",
+        ),
+        _espera_intermedia(
+            "WIP-CIG-2B",
+            "ciguenal",
+            5.0,
+            8.0,
+            "Playa interior ventilada de enfriamiento en aire ambiente tras revenido OP-80 antes de rectificado CBN OP-90 (dentro de nave; no es patio exterior)",
+        ),
+        _espera_intermedia(
+            "WIP-CIG-3",
+            "ciguenal",
+            4.5,
+            8.0,
+            "Tras rectificado CBN OP-90/100/110 sobre cunas no abrasivas antes de OP-120",
+        ),
     ]
 
     cuarentenas = [
         {
-            "id": "Q-REC-AL",
-            "corriente": "aluminio",
-            "dimensiones_m": [4.0, 6.0],
-            "superficie_m2": 24.0,
-            "punto_deteccion": "REC-AL",
+            "id": identificador,
+            "corriente": corriente,
+            "dimensiones_m": [ancho, alto],
+            "superficie_m2": ancho * alto,
+            "punto_deteccion": punto,
             "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "Q-REC-FE",
-            "corriente": "acero",
-            "dimensiones_m": [6.0, 4.0],
-            "superficie_m2": 24.0,
-            "punto_deteccion": "OP-10",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "Q-CUL",
-            "corriente": "aluminio",
-            "dimensiones_m": [4.0, 7.5],
-            "superficie_m2": 30.0,
-            "punto_deteccion": "CUL-04",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "Q-TAP",
-            "corriente": "aluminio",
-            "dimensiones_m": [4.0, 5.0],
-            "superficie_m2": 20.0,
-            "punto_deteccion": "TAP-04",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "Q-CIG-90",
-            "corriente": "acero",
-            "dimensiones_m": [4.0, 2.0],
-            "superficie_m2": 8.0,
-            "punto_deteccion": "OP-90 (PC-CIG-6)",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "Q-CIG-120",
-            "corriente": "acero",
-            "dimensiones_m": [2.0, 4.0],
-            "superficie_m2": 8.0,
-            "punto_deteccion": "OP-120",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
-        {
-            "id": "Q-CIG-FIN",
-            "corriente": "acero",
-            "dimensiones_m": [4.0, 4.0],
-            "superficie_m2": 16.0,
-            "punto_deteccion": "OP-140",
-            "estado_evidencia": "hipotesis_de_diseno",
-        },
+        }
+        for identificador, corriente, ancho, alto, punto in (
+            ("Q-REC-AL", "aluminio", 4.0, 6.0, "REC-AL"),
+            ("Q-REC-FE", "acero", 6.0, 4.0, "OP-10"),
+            ("Q-CUL", "aluminio", 4.0, 7.5, "CUL-04"),
+            ("Q-TAP", "aluminio", 4.0, 5.0, "TAP-04"),
+            ("Q-CIG-90", "acero", 4.0, 2.0, "OP-90 (PC-CIG-6)"),
+            ("Q-CIG-120", "acero", 2.0, 4.0, "OP-120"),
+            ("Q-CIG-FIN", "acero", 4.0, 4.0, "OP-140"),
+        )
     ]
 
     apoyos = [
@@ -1021,16 +982,7 @@ def _build_program_dedicado_45(base_program: dict) -> dict:
             "Espera entrada CUL-CIERRES (3+1 plazas = 4,80 m² netos en reserva 6×4 m)",
         ),
     ):
-        program["buffers_wip"].append(
-            {
-                "id": bid,
-                "familia": "culata",
-                "dimensiones_m": [6.0, 4.0],
-                "superficie_m2": 24.0,
-                "ubicacion_funcional": desc,
-                "estado_evidencia": "hipotesis_de_diseno",
-            }
-        )
+        program["buffers_wip"].append(_espera_intermedia(bid, "culata", 6.0, 4.0, desc))
 
     program["apoyos"].append(
         {
