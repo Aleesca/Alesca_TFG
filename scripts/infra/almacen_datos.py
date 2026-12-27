@@ -40,9 +40,17 @@ def logical_identifier(name):
     return name
 
 
+def _desde_raiz(path):
+    """Ancla en la raíz del proyecto las rutas relativas del repositorio, sin depender del directorio actual."""
+    path = Path(path)
+    if path.parts and path.parts[0] in ("data", "Data", "results", "scripts"):
+        return ROOT / path
+    return path
+
+
 def physical_path(path):
     """Resuelve archivos físicos citados con su ruta histórica."""
-    path = Path(path)
+    path = _desde_raiz(path)
     absolute = path.resolve()
     try:
         name = absolute.relative_to(ROOT.resolve()).as_posix()
@@ -77,7 +85,7 @@ def database_path():
 
 def logical_name(path):
     """Resuelve el identificador SQLite de un JSON interno o devuelve None."""
-    path = Path(path).resolve()
+    path = _desde_raiz(path).resolve()
     try:
         name = path.relative_to(ROOT.resolve()).as_posix()
     except ValueError:

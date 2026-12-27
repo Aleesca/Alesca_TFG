@@ -7,6 +7,7 @@
 /scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py text eol=crlf
 /scripts/fabricacion/amarres/util_tap01.py text eol=crlf
 *.step text eol=crlf
+/data/cad/estudio/preforma-ciguenal-estudio.step text eol=lf
 # Site comparison records hash the source bytes and the original GML downloads.
 /data/emplazamiento/geometria/*.gml -text
 /data/emplazamiento/mis_valoraciones.md text eol=lf
