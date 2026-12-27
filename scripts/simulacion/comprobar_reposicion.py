@@ -243,23 +243,19 @@ def retrasos_descarga(ids=None):
         if ids is not None and esc.id not in ids:
             continue
         for replica, semilla in enumerate(hijo.spawn(REPLICAS)):
-            lleg, serv, man, averia = semilla.spawn(4)
+            *s_camiones, s_averias = semilla.spawn(4)
             camiones = muelles.generar_camiones_campana(
-                esc, dias, *(np.random.default_rng(s) for s in (lleg, serv, man))
+                esc, dias, *(np.random.default_rng(s) for s in s_camiones)
             )
             muelles.simular_muelles(
                 camiones,
                 n_in=2,
                 n_out=2,
                 n_operarios=esc.n_operarios,
-                carga_out_por_camion_min=carga["s01_s02_min_por_lote_camion_out"],
-                carga_aux_planta_dia_min=carga["carga_auxiliar_planta_min_por_jornada"],
                 dias_warmup=muelles.DIAS_WARMUP,
                 dias_medicion=muelles.DIAS_MEDICION,
-                mttf_muelle_min=esc.mttf_muelle_min,
-                mttr_muelle_min=esc.mttr_muelle_min,
-                cv_mttr=esc.cv_mttr,
-                rng_averia=np.random.default_rng(averia),
+                averias=(esc, np.random.default_rng(s_averias)),
+                **muelles.cargas_auxiliares(carga),
             )
             for familia in COLAS:
                 entregas = sorted(

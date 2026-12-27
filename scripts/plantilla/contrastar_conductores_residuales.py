@@ -8,6 +8,7 @@ Publica `data/fabricacion/resultados/conductores-residuales.json`.
 from __future__ import annotations
 
 from collections import deque
+from dataclasses import replace
 
 import numpy as np
 
@@ -97,35 +98,18 @@ def variantes(carga: dict) -> dict[str, tuple[dict[str, float], float]]:
 
 
 def simular(
-    camiones: list,
-    conductores: int,
-    carga: dict,
-    aux_min_dia: float,
-    *,
-    dias_warmup: int,
-    dias_medicion: int,
-    averia: dict | None = None,
+    camiones: list, conductores: int, carga_out_min: float, aux_min_dia: float, **opciones
 ) -> dict:
     """Una réplica: métricas de camión y esperas de los servicios auxiliares."""
     sim = muelles._SimuladorMuelles(
-        [muelles.Camion(**c.__dict__) for c in camiones],
+        [replace(c) for c in camiones],
         n_in=MUELLES_POR_FLUJO,
         n_out=MUELLES_POR_FLUJO,
         n_operarios=conductores,
-        carga_out_por_camion_min=carga["s01_s02_min_por_lote_camion_out"],
+        carga_out_por_camion_min=carga_out_min,
         carga_aux_planta_dia_min=aux_min_dia,
-        lotes_aux_dia=carga["lotes_auxiliares_planta_por_jornada"],
-        carga_almacen_min=0.0,
         plazas_espera=muelles.PLAZAS_ESPERA_SENS,
-        reintento_externo_min=muelles.REINTENTO_EXTERNO_MIN,
-        dias_warmup=dias_warmup,
-        dias_medicion=dias_medicion,
-        averia_puntual=None,
-        incluir_pausas=True,
-        **(
-            averia
-            or {"mttf_muelle_min": None, "mttr_muelle_min": 0.0, "cv_mttr": 0.0, "rng_averia": None}
-        ),
+        **opciones,
     )
     cola = _ColaMedida(sim)
     sim.cola_almacen = cola
@@ -142,31 +126,24 @@ def simular(
 def _replica(tarea: tuple) -> tuple[str, dict]:
     """Ejecuta todas las variantes con los mismos camiones y averías."""
     esc, semilla, carga, dias_warmup, dias_medicion = tarea
-    s_lleg, s_serv, s_man, s_av = semilla.spawn(4)
+    *s_camiones, s_averias = semilla.spawn(4)
     salida = {}
     for variante, (cita, aux_min) in variantes(carga).items():
         camiones = muelles.generar_camiones_campana(
             esc,
             dias_warmup + dias_medicion,
-            np.random.default_rng(s_lleg),
-            np.random.default_rng(s_serv),
-            np.random.default_rng(s_man),
+            *(np.random.default_rng(s) for s in s_camiones),
             cita,
         )
         for n in CONDUCTORES:
             salida[variante, n] = simular(
                 camiones,
                 n,
-                carga,
+                carga["s01_s02_min_por_lote_camion_out"],
                 aux_min,
                 dias_warmup=dias_warmup,
                 dias_medicion=dias_medicion,
-                averia={
-                    "mttf_muelle_min": esc.mttf_muelle_min,
-                    "mttr_muelle_min": esc.mttr_muelle_min,
-                    "cv_mttr": esc.cv_mttr,
-                    "rng_averia": np.random.default_rng(s_av),
-                },
+                averias=(esc, np.random.default_rng(s_averias)),
             )
     return esc.id, salida
 
