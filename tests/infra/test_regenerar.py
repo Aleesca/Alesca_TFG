@@ -1,5 +1,7 @@
 """Qué hace que un cálculo se repita y qué no."""
 
+import pytest
+
 import almacen_datos as datos
 import comprobar_resultados
 import regenerar
@@ -46,3 +48,15 @@ def test_regenera_todo_lo_que_comprueba_la_ci():
     assert set(comprobar_resultados.PRODUCTORES) <= ordenes
     assert set(regenerar.REANUDAN) <= ordenes
     assert all((datos.ROOT / "scripts" / orden.split()[0]).is_file() for orden in ordenes)
+
+
+def test_se_detiene_si_dos_calculos_no_dejan_de_cambiarse(store, monkeypatch):
+    """Cada uno lee lo que escribe el otro y ninguno se estabiliza."""
+    ejecutados = []
+    monkeypatch.setattr(regenerar, "TAREAS", (("a.py", "b.py"), ("c.py",)))
+    monkeypatch.setattr(regenerar, "motivo", lambda orden, estado: orden != "c.py" and "cambia")
+    monkeypatch.setattr(regenerar, "ejecutar", lambda o: ejecutados.append(o) or {"segundos": 0})
+    monkeypatch.setattr("sys.argv", ["regenerar.py"])
+    with pytest.raises(SystemExit, match="a.py, b.py"):
+        regenerar.main()
+    assert sorted(ejecutados) == sorted(["a.py", "b.py"] * regenerar.VECES_MAX)

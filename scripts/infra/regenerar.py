@@ -276,7 +276,7 @@ def main():
             print(f"{time.strftime('%H:%M')} {orden}: {por}", flush=True)
         with ThreadPoolExecutor(SIMULTANEAS) as hilos:
             futuros = {orden: hilos.submit(ejecutar, orden) for orden in lote}
-        veces.update(lote)
+        veces.update(list(lote))
         for orden, futuro in futuros.items():
             if error := futuro.exception():
                 fallidos[orden] = str(error)
