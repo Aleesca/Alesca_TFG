@@ -25,6 +25,7 @@ from typing import NamedTuple
 
 import almacen_datos as ad
 import contrastar_flujo_culata as cfc
+import paralelo
 from _encaje_iu_grafo import (
     _aisle_centerline,
     _build_aisle_crossings,
@@ -1494,17 +1495,33 @@ def calcular() -> dict:
     casos = tuple(geometrias)
     geometrias["U-45_44_oeste"] = extraer_geometria_local("U-45", ("CUL-A-S_0_0",), encaje)
 
-    def simular(claves=casos, *, comprobar: bool = False, **opciones) -> dict:
-        """Simula cada geometría indicada con las mismas opciones."""
-        return {
-            clave: simular_reparto_local(
-                geometrias[clave],
-                referencia,
-                fases_cul01,
-                comprobar=comprobar,
-                **opciones,
-            )
-            for clave in claves
+    with paralelo.abrir() as pool:
+
+        def simular(claves=casos, *, comprobar: bool = False, **opciones) -> dict:
+            """Lanza cada geometría indicada con las mismas opciones."""
+            return {
+                clave: pool.submit(
+                    simular_reparto_local,
+                    geometrias[clave],
+                    referencia,
+                    fases_cul01,
+                    comprobar=comprobar,
+                    **opciones,
+                )
+                for clave in claves
+            }
+
+        principales = simular(comprobar=True)
+        sensibilidades = {
+            "personal_ilimitado": simular(n_operarios=None),
+            "soporte_local_1_pieza": simular(cap_soporte_local=1),
+            "dotacion_local_cul_a_2_pares": simular(n_medios_local=(1, 2, 2, 1)),
+            "dotacion_local_cul_cierres_2_pares": simular(n_medios_local=(1, 1, 1, 2)),
+            "poda_u45_44_extremo_oeste": simular(("U-45_44_oeste",)),
+            "estabilidad_36000_entradas": simular(**SERIE_LARGA),
+            "estabilidad_36000_u45_cul_cierres_2_pares": simular(
+                ("U-45_45", "U-45_44"), n_medios_local=(1, 1, 1, 2), **SERIE_LARGA
+            ),
         }
 
     return {
@@ -1519,17 +1536,10 @@ def calcular() -> dict:
             }
             for clave, geom in geometrias.items()
         },
-        "casos_reparto_local": simular(comprobar=True),
+        "casos_reparto_local": {clave: caso.result() for clave, caso in principales.items()},
         "sensibilidades_diagnosticas": {
-            "personal_ilimitado": simular(n_operarios=None),
-            "soporte_local_1_pieza": simular(cap_soporte_local=1),
-            "dotacion_local_cul_a_2_pares": simular(n_medios_local=(1, 2, 2, 1)),
-            "dotacion_local_cul_cierres_2_pares": simular(n_medios_local=(1, 1, 1, 2)),
-            "poda_u45_44_extremo_oeste": simular(("U-45_44_oeste",)),
-            "estabilidad_36000_entradas": simular(**SERIE_LARGA),
-            "estabilidad_36000_u45_cul_cierres_2_pares": simular(
-                ("U-45_45", "U-45_44"), n_medios_local=(1, 1, 1, 2), **SERIE_LARGA
-            ),
+            nombre: {clave: caso.result() for clave, caso in casos_sens.items()}
+            for nombre, casos_sens in sensibilidades.items()
         },
     }
 

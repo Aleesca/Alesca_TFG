@@ -8,6 +8,7 @@ import random
 import almacen_datos as datos
 import dimensionar_intralogistica as des
 import dimensionar_relevistas as rel
+import paralelo
 import servicio_manutencion as servicio
 from _comun import p95
 
@@ -427,17 +428,19 @@ def ejecutar(e, tablas, factor, ent, pt, **opciones):
     return resumir(e, replicas, ent, pt, opciones.get("pool", False))
 
 
-def _busqueda(e, tablas):
+def _busqueda(procesos, e, tablas):
+    dotaciones = {f"{ent}+{pt}": (ent, pt, False) for ent in (1, 2, 3) for pt in (1, 2, 3)}
+    dotaciones |= {f"pool_{n}": (n - n // 2, n // 2, True) for n in (3, 4)}
+    futuros = {
+        f: {
+            k: procesos.submit(ejecutar, e, tablas, f, ent, pt, pool=pool)
+            for k, (ent, pt, pool) in dotaciones.items()
+        }
+        for f in FACTORES
+    }
     busqueda = {}
     for f in FACTORES:
-        filas = {}
-        for ent in (1, 2, 3):
-            for pt in (1, 2, 3):
-                filas[f"{ent}+{pt}"] = ejecutar(e, tablas, f, ent, pt)
-        for total in (3, 4):
-            filas[f"pool_{total}"] = ejecutar(
-                e, tablas, f, total - total // 2, total // 2, pool=True
-            )
+        filas = {k: futuro.result() for k, futuro in futuros[f].items()}
         minima = min(
             (k for k, r in filas.items() if r["cumple_umbral"]),
             key=lambda k: (sum(filas[k]["puestos"].values()), k),
@@ -451,8 +454,9 @@ def calcular():
     e = entradas()
     tablas = [misiones(e, s, "gauss") for s in SEMILLAS]
     tablas_poisson = [misiones(e, s, "poisson") for s in SEMILLAS]
-    busqueda = _busqueda(e, tablas)
-    sensibilidad_poisson = _busqueda(e, tablas_poisson)
+    with paralelo.abrir() as procesos:
+        busqueda = _busqueda(procesos, e, tablas)
+        sensibilidad_poisson = _busqueda(procesos, e, tablas_poisson)
     ablacion = {
         nombre: ejecutar(e, tablas, 1.0, 2, 2, **o)
         for nombre, o in {
