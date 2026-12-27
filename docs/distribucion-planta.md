@@ -1279,9 +1279,8 @@ pz)** + `1` de vacías, despacho FIFO y retirada al arrancar destino
 
 ### Capacidad de CUL-01 con 44 y 45 centros
 
-El [contraste determinista](../scripts/simulacion/contrastar_flujo_culata.py) y
-VDI 3423 / DES adoptan **`45` centros dedicados (`8 + 19 + 18`)** al takt
-`66,908104 s/entrada`, que absorben las paradas `S3` en `CUL-A`.
+Se adoptan **`45` centros dedicados (`8 + 19 + 18`)** al takt
+`66,908104 s/entrada`, que absorben la [parada en `CUL-A`](#parada-puntual-en-cul-a).
 
 ### Reparto local de culata y contraste sin averías (44 y 45 centros en I-45 y U-45)
 

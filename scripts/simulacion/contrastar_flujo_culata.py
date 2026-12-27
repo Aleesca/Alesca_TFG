@@ -1,4 +1,4 @@
-"""Contraste determinista de cunas finitas entre los tres amarres de CUL-01."""
+"""Circuito cerrado de cunas entre los tres amarres de CUL-01, sin azar."""
 
 from collections import Counter, deque
 from dataclasses import dataclass, field
@@ -6,42 +6,7 @@ from heapq import heappop, heappush
 from itertools import count
 from math import inf
 
-from simulacion_determinista import simulacion_determinista as det
-
 PIEZAS_CUNA = 4
-MISION_CORTA = (15, 45, 60)
-MISIONES_LARGAS = ((20, 80, 130), (25, 95, 150))
-
-
-@dataclass
-class ColaCunas:
-    """Guarda piezas en origen, ocupaciones de cuna y reservas de destino."""
-
-    origen: deque = field(default_factory=deque)
-    destino: deque = field(default_factory=deque)
-    en_servicio: bool = False
-    reserva_destino: int = 0
-    en_viaje: int = 0
-    viajes: int = 0
-    pico_origen: int = 0
-    pico_destino: int = 0
-    pico_wip: int = 0
-
-    def siguiente(self, fin_serie):
-        """Ofrece una cuna completa o las piezas restantes al cierre de la serie."""
-        cantidad = min(PIEZAS_CUNA, len(self.origen))
-        if cantidad and (cantidad == PIEZAS_CUNA or fin_serie):
-            return self.origen[cantidad - 1], cantidad
-        return inf, 0
-
-    def registrar(self):
-        """Registra picos y devuelve las piezas físicamente presentes o en viaje."""
-        ocupacion = len(self.destino) + self.reserva_destino
-        piezas = len(self.origen) + sum(self.destino) + self.en_viaje
-        self.pico_origen = max(self.pico_origen, len(self.origen))
-        self.pico_destino = max(self.pico_destino, ocupacion)
-        self.pico_wip = max(self.pico_wip, piezas)
-        return piezas
 
 
 @dataclass
@@ -192,7 +157,7 @@ class _EstadoFlujo:
             "hambre_s": tuple(grupo.hambre_s for grupo in self.grupos),
         }
 
-    def arrancar_cnc(self, consumir_enlace, extra_cul_a_s=0):
+    def arrancar_cnc(self, consumir_enlace):
         """Asigna piezas disponibles a los centros libres de cada amarre."""
         for i, grupo in enumerate(self.grupos):
             enlace_prev = self.enlaces[i - 1] if i else None
@@ -207,7 +172,7 @@ class _EstadoFlujo:
                 reglaje = (
                     ciclo.preparacion_s if grupo.iniciadas % ciclo.lote_preparacion == 0 else 0
                 )
-                duracion = ciclo.proceso_s + reglaje + (extra_cul_a_s if i == 1 else 0)
+                duracion = ciclo.proceso_s + reglaje
                 grupo.iniciadas += 1
                 grupo.libres -= 1
                 self.programar(self.ahora + duracion, self.fin_ciclo, i)
@@ -230,115 +195,9 @@ def _crear_estado_base(referencia, centros, piezas, plazas, enlaces, ventana):
     )
 
 
-def _recoger_abierto(enlace, cantidad):
-    """Retira del origen las piezas embarcadas en una cuna."""
-    for _ in range(cantidad):
-        enlace.origen.popleft()
-    enlace.en_viaje = cantidad
-
-
-def _entregar_abierto(enlace, cantidad):
-    """Deposita en el destino la cuna recibida y libera su reserva."""
-    enlace.reserva_destino -= 1
-    enlace.en_viaje = 0
-    enlace.destino.append(cantidad)
-
-
 def _retornar_enlace(enlace):
     """Marca el enlace como libre tras completar el retorno."""
     enlace.en_servicio = False
-
-
-def _descargar_abierto(st, capacidad):
-    """Transfiere piezas bloqueadas a la cola de origen cuando hay capacidad."""
-    for grupo, enlace in zip(st.grupos[:2], st.enlaces, strict=True):
-        huecos = min(grupo.bloqueadas, capacidad - len(enlace.origen))
-        enlace.origen.extend([st.ahora] * huecos)
-        grupo.bloqueadas -= huecos
-        grupo.libres += huecos
-
-
-def _consumir_abierto(enlace_prev):
-    """Consume una pieza del destino del enlace previo en el circuito abierto."""
-    cola = enlace_prev.destino
-    if not cola:
-        return False
-    if cola[0] == 1:
-        cola.popleft()
-    else:
-        cola[0] -= 1
-    return True
-
-
-def _despachar_abierto(st, tiempos, recorrido_largo):
-    """Programa traslados de cunas listas respetando capacidad y exclusividad."""
-    if not recorrido_largo and any(enlace.en_servicio for enlace in st.enlaces):
-        return
-    candidatos = []
-    for i, enlace in enumerate(st.enlaces):
-        if enlace.en_servicio or len(enlace.destino) + enlace.reserva_destino >= st.plazas:
-            continue
-        listo, cantidad = enlace.siguiente(st.grupos[i].procesadas == st.piezas)
-        if cantidad:
-            candidatos.append((listo, i, cantidad))
-    for _, i, cantidad in sorted(candidatos):
-        enlace = st.enlaces[i]
-        enlace.en_servicio = True
-        enlace.reserva_destino += 1
-        enlace.viajes += 1
-        toma, entrega, vuelta = tiempos[i]
-        st.programar(st.ahora + toma, _recoger_abierto, enlace, cantidad)
-        st.programar(st.ahora + entrega, _entregar_abierto, enlace, cantidad)
-        st.programar(st.ahora + vuelta, _retornar_enlace, enlace)
-        if not recorrido_largo:
-            break
-
-
-def _comprobar_abierto(st, capacidad):
-    """Verifica las cotas físicas de cuna en circuito abierto."""
-    if any(
-        enlace.pico_destino > st.plazas or enlace.pico_wip > 2 * capacidad for enlace in st.enlaces
-    ):
-        raise RuntimeError("Se ha rebasado el límite físico de cuna")
-
-
-def simular(
-    referencia,
-    centros,
-    piezas,
-    plazas,
-    *,
-    ventana=(0, inf),
-    recorrido_largo=False,
-    extra_cul_a_s=0,
-    comprobar=False,
-):
-    """Acopla CNC y traslados con reserva de cuna y retirada instantánea de vacías."""
-    if piezas < 1 or plazas < 1 or len(centros) != 3 or min(centros) < 1:
-        raise ValueError("Se requieren piezas, plazas y centros en los tres amarres")
-    tiempos = MISIONES_LARGAS if recorrido_largo else (MISION_CORTA, MISION_CORTA)
-    capacidad = plazas * PIEZAS_CUNA
-    st = _crear_estado_base(
-        referencia, centros, piezas, plazas, [ColaCunas(), ColaCunas()], ventana
-    )
-
-    st.programar(0, st.entrada)
-    while st.eventos:
-        st.avanzar_y_ejecutar_lote()
-        _descargar_abierto(st, capacidad)
-        for enlace in st.enlaces:
-            enlace.registrar()
-        st.arrancar_cnc(_consumir_abierto, extra_cul_a_s=extra_cul_a_s)
-        _despachar_abierto(st, tiempos, recorrido_largo)
-        estacionadas = sum(enlace.registrar() for enlace in st.enlaces)
-        if comprobar:
-            st.comprobar_piezas(estacionadas)
-            _comprobar_abierto(st, capacidad)
-
-    return st.resumir() | {
-        clave: tuple(getattr(enlace, clave) for enlace in st.enlaces)
-        for clave in ("pico_origen", "pico_destino", "pico_wip", "viajes")
-    }
 
 
 def _depositar_vacia(enlace):
@@ -533,42 +392,3 @@ def simular_cunas_cerradas(
     ):
         resultado[f"pico_{clave}"] = tuple(e.picos[clave] for e in enlaces)
     return resultado
-
-
-def main():
-    """Publica caudal, cambio de inventario y pérdidas por grupo en la ventana fija."""
-    referencia = det.construir_referencia()
-    intervalo = referencia["intervalo_s"]
-    ventana = (1_000, 8_000)
-    objetivo = ventana[1] - ventana[0]
-    print(f"Objetivo: {objetivo} salidas a {3600 / intervalo:.3f} entradas/h efectiva")
-    print("Los tiempos de CNC se dividen por las entradas de la ventana.")
-    print("Caso | CNC | Salidas | Δ WIP | Bloqueo (s/ent) | Sin piezas (s/ent)")
-    for nombre, plazas, largo, extra in (
-        ("Corto, 1 plaza", 1, False, 0),
-        ("Corto, 2 plazas", 2, False, 0),
-        ("Corto, 3 plazas", 3, False, 0),
-        ("Largo, 3 plazas", 3, True, 0),
-        ("Corto, 3 plazas, +10 s en CUL-A", 3, False, 10),
-    ):
-        for centros in ((9, 20, 20), (9, 21, 20)):
-            resultado = simular(
-                referencia,
-                centros,
-                9_000,
-                plazas,
-                ventana=ventana,
-                recorrido_largo=largo,
-                extra_cul_a_s=extra,
-                comprobar=True,
-            )
-            bloqueo = "/".join(f"{s / objetivo:.3f}" for s in resultado["bloqueo_s"])
-            hambre = "/".join(f"{s / objetivo:.3f}" for s in resultado["hambre_s"])
-            print(
-                f"{nombre} | {sum(centros)} | {resultado['salidas']} | "
-                f"{resultado['variacion_wip']:+d} | {bloqueo} | {hambre}"
-            )
-
-
-if __name__ == "__main__":
-    main()
