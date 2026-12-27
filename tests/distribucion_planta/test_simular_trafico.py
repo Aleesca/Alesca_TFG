@@ -61,3 +61,29 @@ def test_con_las_maniobras_de_ficha_la_flota_basta_tras_un_corte_y_a_1_4_m_s(red
         for caso in ("sin_encadenar", "sin_encadenar_1_4_m_s"):
             for sub in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ"):
                 assert carga[caso][sub]["activos_necesarios"] <= f["activos"][sub]
+
+
+def test_una_espera_menor_que_el_redondeo_del_reloj_no_cuelga_la_simulacion(red, monkeypatch):
+    r, f = red
+    rutas = trafico.rutas_de(r, f["base"], vacios=True)
+    grupos = {fid: grupo for fid, grupo, *_ in f["base"]}
+    turnos = iter(range(10_000))
+    conflicto = trafico.conflicto
+
+    def con_limite(*datos):
+        assert next(turnos, None) is not None, "la espera no termina"
+        return conflicto(*datos)
+
+    monkeypatch.setattr(trafico, "conflicto", con_limite)
+    # La segunda salida alcanza a la primera a falta de un retraso que el reloj no puede sumar.
+    tabla = [(131018.14343904293, "C-03"), (131031.39923139625, "C-04")]
+    _, retencion, _, _ = trafico.simular(
+        r,
+        {fid: rutas[fid] for _, fid in tabla},
+        grupos,
+        tabla,
+        f["activos"],
+        modo="alterno",
+        peatones=[],
+    )
+    assert len(retencion["C-04"]) == 1

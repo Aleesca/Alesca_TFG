@@ -37,6 +37,8 @@ HORIZONTE_H = 72.0
 SEMILLAS = (20261209, 20261210, 20261211)
 ANCHO_DOS_VEHICULOS_M = 3.8
 PASO_NODO_S = 3.0
+# Un retraso menor no mueve el reloj por redondeo y la espera no acabaría nunca.
+TOLERANCIA_S = 1e-9
 # Cada cuántos sucesos se olvidan las reservas vencidas; solo afecta al tiempo de cálculo.
 EVENTOS_ENTRE_PURGAS = 50
 VELOCIDAD = des.VELOCIDAD_NAVE_M_S
@@ -371,7 +373,7 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
                     ),
                     default=0.0,
                 )
-                if retraso <= 0:
+                if retraso <= TOLERANCIA_S:
                     break
                 salida += retraso
             for c, _, d, a, b in items:
