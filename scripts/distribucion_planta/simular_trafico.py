@@ -24,11 +24,11 @@ from _encaje_iu_grafo import construir_red
 from replantear_op_in import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
+import cobertura_turno as sim
 import contrastar_manutencion_comercial_iu as man
 import dimensionar_intralogistica as des
 import dimensionar_relevistas as rel
 import replantear_op_in as op_in
-import simular_cobertura_turno as sim
 
 DESTINO = "data/distribucion-planta/resultados/trafico-dinamico.json"
 INTRA = "data/fabricacion/resultados/intralogistica-automatizada.json"

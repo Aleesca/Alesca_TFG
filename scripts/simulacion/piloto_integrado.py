@@ -20,6 +20,11 @@ import modelo_rechazo_produccion as rechazo
 import paralelo
 import reparto as diseno
 from _comun import media
+from cobertura_turno import (
+    SOLAPE_RELEVO_S,
+    TURNO_S,
+    VELOCIDAD_PEATON_M_S,
+)
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
     _politica_disponibilidad,
@@ -41,11 +46,6 @@ from simulador.motor import (
     aplicar_pausa,
     pausa_admision,
     simular,
-)
-from simular_cobertura_turno import (
-    SOLAPE_RELEVO_S,
-    TURNO_S,
-    VELOCIDAD_PEATON_M_S,
 )
 
 SEMILLA = planta.SEMILLA

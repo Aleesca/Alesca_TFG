@@ -182,10 +182,9 @@ Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertur
 | [`analizar_metodo_humano_sup03.py`](plantilla/analizar_metodo_humano_sup03.py) | Desglosa el método humano (controles, reglajes, OP-20) y la carga de SUP-03. |
 | [`catalogar_fases_atencion.py`](plantilla/catalogar_fases_atencion.py) | Publica las fases de atención del estudio en el almacén canónico. |
 | [`contrastar_fases_atencion.py`](plantilla/contrastar_fases_atencion.py) | Contraste determinista de la atención del catálogo frente a H-RES-01. |
-| [`contrastar_personal_estocastico.py`](plantilla/contrastar_personal_estocastico.py) | Contraste estocástico de perfiles candidatos de personal (540 y 18.000 entradas). |
 | [`dimensionar_cobertura.py`](plantilla/dimensionar_cobertura.py) | Publica una cobertura conservadora ejecutable, separada de carga humana. |
 | [`dimensionar_plantilla.py`](plantilla/dimensionar_plantilla.py) | Calcula cotas de carga humana y una entrada incompleta, nunca una dotación. |
-| [`simular_cobertura_turno.py`](plantilla/simular_cobertura_turno.py) | Cobertura por turno con desplazamientos, habilitaciones, pausas, relevos y servicios indirectos. |
+| [`cobertura_turno.py`](plantilla/cobertura_turno.py) | Dotación por turno del reparto e indirectos, recorridos medios y plan de preventivo. |
 | [`colas_almacen.py`](plantilla/colas_almacen.py) | DES de las retráctiles tripuladas de ENT y PT con pausas, relevos, averías, prioridades y buffer P&D. |
 | [`comprobar_mandos.py`](plantilla/comprobar_mandos.py) | Contraste anual orientativo de mandos sobre el calendario de referencia. |
 | [`conciliar_estructura.py`](plantilla/conciliar_estructura.py) | Concilia relevistas, mandos y estructura; emite JSON sin guardar resultados. |

@@ -102,9 +102,6 @@ def _resumir_estaciones_ventana(
                 proceso / (proceso + averia) if proceso + averia > 0 else 1.0
             ),
             "fallos": dif("fallos_por_recurso", recurso),
-            "espera_personal_s": dif("espera_personal_s", recurso),
-            "reserva_personal_h_persona": dif("reserva_personal_s", recurso) / 3600.0,
-            "peticiones_demoradas": dif("peticiones_demoradas", recurso, 0),
         }
         if calidad_eta is not None:
             estaciones[recurso]["oee_diagnostico_calidad_diseno"] = disponibilidad * calidad_eta
@@ -122,7 +119,6 @@ def _cortes_verificados(resultado, intervalo_s: float, piezas: int) -> dict:
             fallos=0,
             reparacion_s=0.0,
             espera_mantenimiento_s=0.0,
-            espera_personal_s={},
         )
     }
     for snap in resultado.instantaneas_cortes:
@@ -211,10 +207,6 @@ def resumir_replica_ventanas(
         raise ValueError("El makespan no puede ser menor que el fin de llegadas")
     salidas, caudal = flujo(0, piezas_por_familia)
     duracion_c2_s = (piezas_por_familia - corte_ciclo2) * intervalo_s
-    espera_c2 = math.fsum(snap_c2.espera_personal_s.values())
-    espera_fin = math.fsum(snap_fin.espera_personal_s.values())
-    reserva_c2 = math.fsum(snap_c2.reserva_personal_s.values())
-    reserva_fin = math.fsum(snap_fin.reserva_personal_s.values())
     return {
         "ventana_completa_0_18000": {
             "duracion_s": fin_llegadas_s,
@@ -231,8 +223,6 @@ def resumir_replica_ventanas(
             **_averias(por_corte[0], snap_fin),
             "en_reparacion_al_corte": snap_fin.en_reparacion,
             "en_espera_mantenimiento_al_corte": snap_fin.en_espera_mantenimiento,
-            "espera_personal_total_s": espera_fin,
-            "reserva_personal_total_h_persona": reserva_fin / 3600.0,
         },
         "segundo_ciclo_9000_18000": {
             "corte_inicio": corte_ciclo2,
@@ -245,10 +235,6 @@ def resumir_replica_ventanas(
             "en_reparacion_fin": snap_fin.en_reparacion,
             "en_espera_mantenimiento_inicio": snap_c2.en_espera_mantenimiento,
             "en_espera_mantenimiento_fin": snap_fin.en_espera_mantenimiento,
-            "espera_personal_total_s": espera_fin - espera_c2,
-            "reserva_personal_total_h_persona": (reserva_fin - reserva_c2) / 3600.0,
-            "peticiones_demoradas_total": sum(snap_fin.peticiones_demoradas.values())
-            - sum(snap_c2.peticiones_demoradas.values()),
             "estaciones": _resumir_estaciones_ventana(
                 snap_c2,
                 snap_fin,
@@ -340,9 +326,6 @@ def agregar_replicas_ventanas(
         "disponibilidad_realizada_vdi3423",
         "eficiencia_tecnica_iso22400",
         "fallos",
-        "espera_personal_s",
-        "reserva_personal_h_persona",
-        "peticiones_demoradas",
     )
     estaciones = ciclos[0]["estaciones"]
     if "oee_diagnostico_calidad_diseno" in next(iter(estaciones.values())):
@@ -435,7 +418,6 @@ def agregar_replicas_ventanas(
     precision_piloto = _evaluar_precision(piloto_n) if n >= piloto_n else None
 
     averias = ("fallos", "reparacion_h", "espera_mantenimiento_h")
-    personal = ("espera_personal_total_s", "reserva_personal_total_h_persona")
     return {
         "replicas": n,
         "ventana_completa_0_18000": {
@@ -447,7 +429,6 @@ def agregar_replicas_ventanas(
                     *averias,
                     "en_reparacion_al_corte",
                     "en_espera_mantenimiento_al_corte",
-                    *personal,
                 ),
             ),
         },
@@ -464,8 +445,6 @@ def agregar_replicas_ventanas(
                     "en_reparacion_fin",
                     "en_espera_mantenimiento_inicio",
                     "en_espera_mantenimiento_fin",
-                    *personal,
-                    "peticiones_demoradas_total",
                 ),
             ),
             "cuello_botella_reloj": {

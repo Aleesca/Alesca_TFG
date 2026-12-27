@@ -160,8 +160,6 @@ es una semiamplitud del IC95 del 5 % en los indicadores principales.
 La campaña describe un horizonte finito: no acredita el año ni otra dotación de
 mantenimiento. La precisión alcanzada y el vaciado están en
 `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json`.
-Para la contención de personal, consulta
-[la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia).
 
 Para estudiar la repetibilidad de tiempos, el
 [dataset de Martinez y colaboradores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
@@ -181,12 +179,7 @@ azar. La cobertura continua `H-RES-01`
 reserva personal durante todo el ciclo. El personal directo de producción (fases
 del catálogo, grupos dedicados o polivalentes, interrupción y reanudación
 `preempt-resume` ante averías y esperas separadas de `sobre_recurso`) está en el
-motor y lo usan
-[experimentos.py](../scripts/simulacion/simulacion_estocastica/experimentos.py) y en
-[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py). Sus resultados
-se guardan en `data/fabricacion/resultados/contraste-personal-estocastico.json`
-y su lectura está en
-[dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
+motor.
 El [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 incorpora la cobertura operativa por turno al flujo de las tres familias.
 

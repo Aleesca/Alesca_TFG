@@ -42,11 +42,11 @@ from calcular_encaje_espacial_iu import (
     SERVICIOS_PERSONAL,
     bloque,
 )
+from cobertura_turno import VELOCIDAD_PEATON_M_S
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from programa_anual import PIEZAS_BASTIDOR
 from simulacion_determinista import simulacion_determinista as det
-from simular_cobertura_turno import VELOCIDAD_PEATON_M_S
 from simular_reparto_local_culata import (
     DESTINO as REPARTO_CULATA,
 )

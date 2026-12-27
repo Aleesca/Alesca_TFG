@@ -10,8 +10,3 @@ MAX_REPLICAS = 128
 # Por réplica. Las campañas largas con fases de personal superan el límite por defecto del motor.
 MAX_EVENTOS = 5_000_000
 MAX_FALLOS_CAMPANA_LARGA = 100
-
-# Coeficientes de variación de ciclo propuestos solo como sensibilidad.
-# No son desviaciones medidas de culata, tapa o cigüeñal.
-HIPOTESIS_CV_CICLO_BAJA = 0.10
-HIPOTESIS_CV_CICLO_ALTA = 0.30

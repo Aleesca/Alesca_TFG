@@ -482,7 +482,7 @@ hay que medirla y asignarla antes de aceptar la dotación.
   `verificador_calidad_planta` / `SUP-03`, y las cuarentenas `QT-*` (`ND`) al
   apoyo residual sujeto a aviso, **sin afirmar cobertura extra sin verificar**.
 - **Mantenimiento e indisponibilidad:** el preventivo aplica la hipótesis de
-  `simular_cobertura_turno.py` (`15 h` L-V + `20 h` fuera de turno por medio)
+  `cobertura_turno.py` (`15 h` L-V + `20 h` fuera de turno por medio)
   sobre los AGV/AMR y los tripulados
   (`cobertura-turno.json#/mantenimiento/plan_preventivo_estimado`). El
   correctivo AGV queda fuera del alcance digital al no disponerse de tasas

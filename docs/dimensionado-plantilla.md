@@ -74,7 +74,7 @@ resultados están en `data/fabricacion/resultados/`, dentro del
 | Cálculo | Script | Registro |
 | --- | --- | --- |
 | Cargas y plantilla de entrada | [`dimensionar_plantilla.py`](../scripts/plantilla/dimensionar_plantilla.py) | `dimensionado-plantilla.json` |
-| Cobertura y mantenimiento por turno | [`simular_cobertura_turno.py`](../scripts/plantilla/simular_cobertura_turno.py) | `cobertura-turno.json` |
+| Dotación por turno y plan de preventivo | [`cobertura_turno.py`](../scripts/plantilla/cobertura_turno.py) | `cobertura-turno.json` |
 | Ausencias por competencia | [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) | `ensayo-ausencias.json` |
 | Personal y recorridos de cigüeñal | [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py) | `personal-ciguenal.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
@@ -84,7 +84,7 @@ resultados están en `data/fabricacion/resultados/`, dentro del
 | Relevistas de pausa | [`dimensionar_relevistas.py`](../scripts/plantilla/dimensionar_relevistas.py) | `relevistas-pausa.json` |
 | Huecos de relevista | [`cubrir_huecos_relevistas.py`](../scripts/plantilla/cubrir_huecos_relevistas.py) | `huecos-relevistas.json` |
 | Plazo con ausencias | [`ensayar_plazo_ausencias.py`](../scripts/simulacion/ensayar_plazo_ausencias.py) | `plazo-ausencias.json` |
-| Cobertura sobre las rutas y contrastes | [`dimensionar_cobertura.py`](../scripts/plantilla/dimensionar_cobertura.py), [`contrastar_fases_atencion.py`](../scripts/plantilla/contrastar_fases_atencion.py) y [`contrastar_personal_estocastico.py`](../scripts/plantilla/contrastar_personal_estocastico.py) | `cobertura-plantilla.json`, `contraste-fases-atencion.json`, `contraste-personal-estocastico.json` y `contraste-personal-estocastico-largo.json` |
+| Cobertura sobre las rutas y contrastes | [`dimensionar_cobertura.py`](../scripts/plantilla/dimensionar_cobertura.py) y [`contrastar_fases_atencion.py`](../scripts/plantilla/contrastar_fases_atencion.py) | `cobertura-plantilla.json` y `contraste-fases-atencion.json` |
 
 ## Dependencia del emplazamiento
 
@@ -415,7 +415,7 @@ La planta simulada hace recorrer a cada persona la distancia entera entre centro
 recursos. Para la salida al aseo se supone un trayecto por
 persona y turno según las
 [rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller), sin tiempo
-de uso (`cobertura-turno.json#/recorridos`).
+de uso (`validacion-sup08.json#/cobertura_salidas_aseo`).
 
 La zona unida obliga a recorrer unos `62 m` entre el torno y los centros. El supuesto anterior
 era la mitad de la distancia, y el efecto del cambio se mide con
@@ -666,37 +666,23 @@ manos del operario, según el mantenimiento autónomo del
 
 El reparto asigna mecánico/hidráulico, eléctrico/CNC-PLC y polivalente (con
 escalado OEM para inducción, PLC de seguridad e intervenciones de dos personas).
-El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno.py)
-(`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno.json --pointer /mantenimiento`)
-modela las máquinas desde `SUP-01` y estima el preventivo sobre máquinas y
+El [cálculo de cobertura](../scripts/plantilla/cobertura_turno.py)
+(`cobertura-turno.json#/mantenimiento`) estima el preventivo sobre máquinas y
 vehículos, excluyendo el preventivo autónomo de nivel 1 y TUS/CFD. Los tiempos
-por vehículo son una hipótesis de cobertura. El correctivo de este ensayo y de la
-base se limita a las máquinas; el de los vehículos entra en los escenarios de
+por vehículo son una hipótesis de cobertura. El correctivo de la planta
+simulada se limita en la base a las máquinas; el de los vehículos entra en los escenarios de
 [averías por tipo](criterio-modelado-evaluacion.md#averías-por-tipo). Las tareas reales de reparación de los vehículos y el
 alcance de apoyo del proveedor no se han consultado a fabricantes y quedan fuera
 del alcance digital del TFG.
 
-El ensayo compara, con tres técnicos, los escenarios `A996_base` y `A980_ZF`
-leídos directamente de `ESCENARIOS_DISPONIBILIDAD` (reparación lognormal con el
-desplazamiento integrado como suelo mínimo dentro de la duración sorteada, en
-coherencia con el motor anual), con cola común, especialidades, preventivo
-compartido, apoyo externo a `1 h` o `4 h` y el régimen de pausas
-(`#/mantenimiento/contraste_misma_cola_especialidades_preventivo`,
-`#/mantenimiento/apoyo_externo_correctivo` y
-`#/mantenimiento/comparativa_regimen_pausas_a980`). La disponibilidad resultante
-es `MTTF / (MTTF + espera + reparación)`. La reparación activa (con el viaje como
-suelo) ya está en la disponibilidad de entrada y esta fórmula no suma el
-preventivo en turno. El año simulado sí lo cuenta como parada de máquina.
-El trabajo fuera de turno no entra en esta cola y se ejecuta en fines de semana,
+El año simulado resuelve la cola de averías por especialidad, con el
+desplazamiento integrado en la reparación, y cuenta como parada de máquina el
+preventivo en turno. El trabajo fuera de turno se ejecuta en fines de semana,
 festivos y cierre de agosto vía Bloque 4.4 para no rebasar las `80 h/año` de
-horas extra por trabajador (`ET art. 35.2`).
-
-**Sensibilidad bajo `A980_ZF` (`98 %`, `4 h` lognormal).** Con el desplazamiento
-integrado en la reparación, el techo teórico sin espera coincide con la
-disponibilidad de entrada del escenario (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).
-Las tasas empíricas de fallos por especialidad y los plazos contractuales de apoyo
-OEM no se han consultado a proveedores y quedan fuera del alcance digital del TFG.
-La dotación que rige es la de `cov4`, que sigue.
+horas extra por trabajador (`ET art. 35.2`). Las tasas empíricas de fallos por
+especialidad y los plazos contractuales de apoyo OEM no se han consultado a
+proveedores y quedan fuera del alcance digital del TFG. La dotación que rige es
+la de `cov4`, que sigue.
 
 #### Refuerzo adoptado para el plazo (`cov4`)
 
@@ -1075,14 +1061,10 @@ y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunt
 Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
 cuatro titulares por relevista, pero pasa más tiempo entre pausas.
 
-La [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno.py)
-usa el régimen `10+20+10` (`40 min/turno`) y cobertura continua en
-`/mantenimiento` (con los `2` relevistas de P02), y propaga las reglas de
-`/reglas_turno` a `validacion-sup08.json`, `dimensionado-plantilla.json` y al
-reparto informativo de `costes-consolidados-v300000.json`. `/simulaciones_directos`,
-`/ausencias_y_sustituciones` y `/recorridos` del mismo JSON usan ocho oleadas de
-pausa de `20 min`, que no rigen. El motor productivo ejecuta cobertura continua, y el campo
-`/reglas_turno/regimen_pausas` distingue ambos alcances por sección.
+La [dotación por turno](../scripts/plantilla/cobertura_turno.py)
+fija el régimen `10+20+10` (`40 min/turno`) en `/reglas_turno` y lo propaga a
+`validacion-sup08.json`, `dimensionado-plantilla.json` y al reparto informativo de
+`costes-consolidados-v300000.json`. El motor productivo ejecuta cobertura continua.
 
 #### Ausencias fuera del sorteo independiente
 
@@ -1140,9 +1122,8 @@ de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
 ## Integración especificada y ensayo controlado
 
 `/integracion_motor_productivo` está integrado en el [motor](../src/simulador/motor.py).
-[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) lo usa sin relevos
-individuales, desplazamientos físicos generales ni cola de `SUP-03`. Se aplican cuatro
-reglas contractuales:
+La planta simulada lo usa con los recorridos entre centroides y los relevistas de
+pausa. Se aplican cuatro reglas contractuales:
 
 1. Descomponer cada suboperación en fases ordenadas y conciliarlas con ciclo y
    preparaciones sin duplicar `proceso_s`.
@@ -1172,22 +1153,6 @@ Con tiempo desatendido explícito (`contraste-fases-atencion.json#/escenarios`)
 se comparan `dedicado` y `polivalente_74` con el nominal de `540` entradas y se
 ensaya retirar una persona en `CUL-01`.
 
-### Contraste estocástico de perfiles candidatos
-
-En `540` entradas (`contraste-personal-estocastico.json#/diseno_s2` y
-`#/perfiles`), `ilimitado`, `H-RES-01`, `dedicado` y `polivalente_74` se
-comparan en nominal, `S2` (variabilidad de ciclo; semiamplitud objetivo `5 %`) y
-`S3` (parada de culata, liberando al operario al fallar).
-
-#### Contraste continuo de 18.000 entradas por familia
-
-Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia)
-con fases de atención y cobertura continua (`contraste-personal-estocastico-largo.json#/escenarios`;
-`--modo largo` en [contrastar_personal_estocastico.py](../scripts/plantilla/contrastar_personal_estocastico.py)),
-se miden el caudal del segundo ciclo y la estancia añadida en culata de
-`dedicado` y `polivalente_74`. El [ensayo por turno](#cobertura-real-por-turno)
-evalúa aparte los directos con pausas y desplazamientos.
-
 ### Ensayos de servicios y límites del cierre
 
 En la [cobertura conservadora](../scripts/plantilla/dimensionar_cobertura.py),
@@ -1202,23 +1167,19 @@ y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 
 El cuadrante necesita el coste laboral, la validación de `SUP-08` y las
 dotaciones del [ensayo de bajas](../scripts/simulacion/ensayar_ausencias.py).
-Este último se repite al cambiar la capacidad o el reparto. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
-ejecutar el contraste determinista antes del estocástico (`python -m
-simulacion_estocastica.campana` para la campaña base):
+Este último se repite al cambiar la capacidad o el reparto. Desde la raíz, regenerar el catálogo antes de los contrastes de fases:
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
-.\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/cobertura_turno.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_relevistas.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_fases_atencion.py
-.\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_personal_estocastico.py
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
-.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
 .\scripts\uv.ps1 run --locked pytest tests/plantilla -q
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 ```

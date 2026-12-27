@@ -61,7 +61,7 @@ PRODUCTORES = (
     "plantilla/contrastar_fases_atencion.py",
     "plantilla/dimensionar_cobertura.py",
     "plantilla/dimensionar_relevistas.py",
-    "plantilla/simular_cobertura_turno.py",
+    "plantilla/cobertura_turno.py",
     "simulacion/calcular_leyes_averia.py",
     "simulacion/comprobar_entregas_cliente.py",
     "simulacion/contrastar_continuidad_fabricacion.py",

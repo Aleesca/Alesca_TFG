@@ -20,20 +20,20 @@ import almacen_datos as datos
 import distribucion_elegida
 import reparto as diseno
 from catalogar_fases_atencion import leer_catalogo
-from contrastar_fases_atencion import adaptar_fases
-from programa_anual import HORAS_ANUALES
-from programacion_turnos import calendario_con_agosto, construir_calendario_anual_2025
-from simulacion_determinista import simulacion_determinista as det
-from simulador.motor import Auditoria, RetornoCalidad, Tramo, aplicar_pausa
-from simular_cobertura_turno import (
+from cobertura_turno import (
     CONTRASTE_MANUT,
     ENCAJE_COMERCIAL,
     METODO_SUP03,
     _extraer_centroides,
 )
-from simular_cobertura_turno import (
+from cobertura_turno import (
     DESTINO as COBERTURA_TURNO,
 )
+from contrastar_fases_atencion import adaptar_fases
+from programa_anual import HORAS_ANUALES
+from programacion_turnos import calendario_con_agosto, construir_calendario_anual_2025
+from simulacion_determinista import simulacion_determinista as det
+from simulador.motor import Auditoria, RetornoCalidad, Tramo, aplicar_pausa
 from simular_reparto_local_culata import (
     PIEZAS_CUNA,
     PLAZAS_EXTREMO,

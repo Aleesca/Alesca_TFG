@@ -9,11 +9,11 @@ from itertools import accumulate, pairwise
 
 import almacen_datos as datos
 import calcular_costes_laboral as costes
+import cobertura_turno as sim
 import cuadrante_anual as cuad
 import distribucion_elegida
 import programacion_turnos as prog
 import reparto as diseno
-import simular_cobertura_turno as sim
 import validar_sup08 as sup
 
 DESTINO = "data/fabricacion/resultados/relevistas-pausa.json"

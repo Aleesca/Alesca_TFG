@@ -12,6 +12,7 @@ from heapq import heapify, heappop, heappush
 import almacen_datos as datos
 from catalogar_fases_atencion import DESTINO as CATALOGO
 from catalogar_fases_atencion import leer_catalogo
+from reparto import PUESTOS_DIRECTOS
 
 ROOT = datos.ROOT
 TAPA = "data/fabricacion/resultados/balance-tapa.json"
@@ -241,15 +242,11 @@ def calcular():
         }
     )
     cobertura_turno = datos.load(ROOT / COBERTURA_TURNO)
-    dot_pol = cobertura_turno["simulaciones_directos"][
-        cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"]["id"]
-    ]["dotacion_por_grupo"]
     reglas_turno = cobertura_turno["reglas_turno"]
     pausas_txt = "+".join(str(p) for p in reglas_turno["pausas_turno_min"])
     calendario_operativo = (
         f"3 turnos x {reglas_turno['duracion_turno_h']:g} h/día (5.640 h/año nominales); "
-        f"pausa {reglas_turno['pausa_reglamentaria_min']} min ({pausas_txt}) con cobertura continua "
-        f"(antecedente: {reglas_turno['oleadas_pausa_antecedente']} oleadas de {reglas_turno['pausa_oleada_antecedente_min']} min); "
+        f"pausa {reglas_turno['pausa_reglamentaria_min']} min ({pausas_txt}) con cobertura continua; "
         f"relevo de {reglas_turno['solape_relevo_min']} min solo en los puestos con entrega presencial de "
         "validacion-sup08.json; parte escrito en el resto."
     )
@@ -259,8 +256,7 @@ def calcular():
             "id": "produccion_culata",
             "familias": ["culata"],
             "estado": "operativo_cerrado",
-            "personas_simultaneas_por_turno": int(dot_pol["CUL"])
-            + 4,  # 40 CUL + 4 de recepcion_comun imputados a culata
+            "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["culata"],
             "medios_fisicos": "45 centros CUL-01, 6 bancos CUL-02, 4 lavadoras CUL-03, 12 puestos CUL-04 y parte proporcional de REC-AL",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia CUL + recepción común REC-AL (desplazamientos a 1,2 m/s).",
@@ -272,8 +268,7 @@ def calcular():
             "id": "produccion_tapa",
             "familias": ["tapa"],
             "estado": "operativo_cerrado",
-            "personas_simultaneas_por_turno": int(dot_pol["TAP"])
-            + 4,  # 13 TAP + 4 de recepcion_comun imputados a tapa
+            "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["tapa"],
             "medios_fisicos": "5 centros TAP-01 E1 (ATC), 4 bancos TAP-02, 1 lavadora TAP-03, 3 puestos TAP-04 y parte proporcional de REC-AL",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia TAP + recepción común REC-AL (desplazamientos a 1,2 m/s).",
@@ -285,7 +280,7 @@ def calcular():
             "id": "produccion_ciguenal",
             "familias": ["ciguenal"],
             "estado": "operativo_cerrado",
-            "personas_simultaneas_por_turno": int(dot_pol["CIG"]),
+            "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["ciguenal"],
             "medios_fisicos": "29 puestos Fe (1 torno OP-20 con pórtico, 4 OP-30/40/50, 3 OP-60/110, 2 OP-70, 2 OP-80, 6 OP-90, 2 OP-100, 2 OP-120, 2 OP-130, 3 OP-10, 2 OP-140); OP-95 y OP-20-RES condicionales",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia CIG en célula Fe (desplazamientos a 1,2 m/s).",
@@ -340,7 +335,7 @@ def calcular():
             "calendario": calendario_operativo,
             "habilitaciones": "1 mecánico/hidráulico + 1 eléctrico/CNC-PLC + 1 polivalente preventivo/correctivo.",
             "asignacion_operaciones": ["MANT-CORRECTIVO-VDI3423", "MANT-PREVENTIVO-SISTEMATICO"],
-            "fases_ordenadas": f"{COBERTURA_TURNO}#/mantenimiento/escenarios",
+            "fases_ordenadas": f"{COBERTURA_TURNO}#/mantenimiento/plan_preventivo_estimado",
             "requisito_pendiente": None,
         },
         {
@@ -425,7 +420,6 @@ def calcular():
         "integracion_motor_productivo": {
             "estado": "implementado_determinista_y_estocastico_sin_relevos_ni_desplazamientos",
             "escenario_ejecutable": "data/fabricacion/resultados/cobertura-plantilla.json",
-            "contraste_estocastico": "data/fabricacion/resultados/contraste-personal-estocastico.json",
             "motor": "src/simulador/motor.py",
             "motor_determinista": "src/simulador/motor.py",
             "limite_implementacion": "Fases ordenadas, grupos dedicados o polivalentes por recurso e interrupcion preempt-resume ante averias integrados en modo determinista y estocastico; no integra relevos individuales, desplazamientos fisicos ni laboratorio compartido. La plantilla industrial incompleta sigue rechazada.",

@@ -859,9 +859,8 @@ def _subactividad_maquinaria(
             "total_planta": total,
         }
 
-    # Contraste estocástico largo (A996_base vs A980_ZF) y cola de mantenimiento.
+    # Contraste estocástico largo (A996_base vs A980_ZF).
     largo = e["op"]["disponibilidad_larga"]["escenarios"]
-    cob_mant = e["op"]["cobertura"]["mantenimiento"]["escenarios"]
     contraste_des = {}
     for esc in ("A996_base", "A980_ZF"):
         seg = largo[esc]["segundo_ciclo_9000_18000"]
@@ -883,7 +882,6 @@ def _subactividad_maquinaria(
             ),
             "disponibilidad_realizada_por_estacion": disps,
             "utilizacion_reloj_por_estacion": utils,
-            "cola_mantenimiento_anual": cob_mant[esc],
         }
 
     # Utilización flota AGV/AMR (4.3).
