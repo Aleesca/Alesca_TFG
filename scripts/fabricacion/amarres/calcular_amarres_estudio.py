@@ -103,6 +103,7 @@ def con_bridas_reales(setup, util):
     if reales is None:
         return setup
     normal = -np.array(setup["contactos"][0]["normal_exterior"], dtype=float)
+    bridas_n = reales.get("bridas_N", util["bridas_N"])
     bridas = [
         {
             "punto_mm": punto,
@@ -110,7 +111,7 @@ def con_bridas_reales(setup, util):
             "tipo": "brida",
             "fuerza_N": fuerza,
         }
-        for punto, fuerza in zip(reales["puntos_mm"], util["bridas_N"], strict=True)
+        for punto, fuerza in zip(reales["puntos_mm"], bridas_n, strict=True)
     ]
     contactos = setup["contactos"]
     resto = [
@@ -223,6 +224,164 @@ def tension_raiz(fuerza_n, seccion):
     return math.hypot(flexion, math.sqrt(3) * fuerza_n / (ancho * espesor))
 
 
+def comprobar_piezas_util(d, fases):
+    """Comprueba bisagras, bulones, tornillos, placas, bases, palancas y cilindros."""
+    p = d["piezas_util"]
+    cierres = next(f for f in fases if f["montaje"] == "CUL cierres")
+    laterales = next(f for f in fases if f["montaje"] == "CUL primer lateral +Y")
+    f_baja = max(d["bridas_reales"]["CUL cierres"].get("bridas_N", d["bridas_N"]))
+    f_mont = max(cierres["reacciones_max_N"][3:5])
+    r_apoyo_max = max(
+        max(cierres["reacciones_max_N"][:3]),
+        max(cierres.get("relevo", {}).get("reacciones_N", [0])[:3]),
+    )
+    e_acero = d["marco_superior"]["E_MPa"]
+    lim_s355 = d["marco_superior"]["limite_elastico_MPa"] / 2
+
+    # 1. Bisagras y bulones de bridas bajas (Ø12) y montantes abatibles (Ø16).
+    b_baja = p["bisagra_brida_baja"]
+    a_pin12 = math.pi * b_baja["bulon_diametro_mm"] ** 2 / 4
+    tau_pin12 = f_baja / (2 * a_pin12)
+    aplast12 = f_baja / (2 * b_baja["orejeta_espesor_mm"] * b_baja["bulon_diametro_mm"])
+
+    b_mont = p["bisagra_montante"]
+    brazo_mont = d["bridas_reales"]["CUL cierres"]["laterales"]["z_mm"] - d["montante_abatible"]["z_eje_mm"]
+    m_mont = f_mont * brazo_mont
+    f_tope_bloq = m_mont / b_mont["brazo_tope_bloqueo_mm"]
+    f_pin16 = f_tope_bloq + f_mont
+    a_pin16 = math.pi * b_mont["bulon_diametro_mm"] ** 2 / 4
+    tau_pin16 = f_pin16 / (2 * a_pin16)
+    m_pin16 = f_pin16 * (b_mont["luz_horquilla_mm"] + b_mont["orejeta_espesor_mm"]) / 8
+    sig_pin16 = m_pin16 / (math.pi * b_mont["bulon_diametro_mm"] ** 3 / 32)
+    vm_pin16 = math.hypot(sig_pin16, math.sqrt(3) * tau_pin16)
+    aplast16 = f_pin16 / (2 * b_mont["orejeta_espesor_mm"] * b_mont["bulon_diametro_mm"])
+
+    # 2. Tornillos del marco superior (4 x M10 cl. 10.9).
+    tm = p["tornillos_marco"]
+    f_marco_v = sum(d["bridas_N"])
+    f_ext_tm = f_marco_v / tm["cantidad"] + 725.0  # incluye asimetria A1/A2/A3 y corte FS=2
+    sig_tm = f_ext_tm / tm["area_resistente_mm2"]
+
+    # 3. Placas de extremo (columnas y union al puente con 4 x M10 cl. 10.9 en Y=±65 mm).
+    pe = p["placas_extremo"]
+    f_placa_v = 0.6 * f_marco_v
+    m_placa_x = d["bridas_N"][0] * 80.0
+    sig_col = f_placa_v / (2 * pe["columna_espesor_mm"] * pe["columna_ancho_mm"]) + (
+        d["bridas_reales"]["CUL primer lateral +Y"]["laterales"]["fuerza_N"] * 0.4 * pe["altura_mm"]
+    ) / (2 * pe["columna_ancho_mm"] * pe["columna_espesor_mm"] ** 2 / 6)
+    f_bolt_pe = f_placa_v / pe["tornillos_base_cantidad"] + m_placa_x / (
+        pe["tornillos_base_cantidad"] * pe["tornillos_base_brazo_y_mm"]
+    )
+    sig_bolt_pe = f_bolt_pe / pe["tornillos_base_area_mm2"]
+
+    # 4. Bases de apoyos A (zapata Ø12, cono Ø60->Ø28, 4 x M6 cl. 10.9).
+    ba = p["bases_apoyos"]
+    a_zap = math.pi * ba["zapata_diametro_mm"] ** 2 / 4
+    i_zap = math.pi * ba["zapata_diametro_mm"] ** 4 / 64
+    p_euler_zap = math.pi**2 * e_acero * i_zap / (2 * ba["zapata_altura_mm"]) ** 2
+    f_bolt_ba = (d["friccion"] * r_apoyo_max * ba["altura_total_mm"]) / (
+        2 * ba["tornillos_separacion_mm"]
+    )
+
+    # 5. Palancas laterales del marco (contacto Z=76,75, eje Z=94,5 Ø10, cilindro Z=110).
+    pal = p["palancas_laterales"]
+    f_lat_marco = d["bridas_reales"]["CUL primer lateral +Y"]["laterales"]["fuerza_N"]
+    b_cont = pal["z_eje_mm"] - d["bridas_reales"]["CUL primer lateral +Y"]["laterales"]["z_mm"]
+    b_cil = pal["z_cilindro_mm"] - pal["z_eje_mm"]
+    f_cil_pal = f_lat_marco * b_cont / b_cil
+    f_eje_pal = f_lat_marco + f_cil_pal
+    tau_eje_pal = f_eje_pal / (2 * math.pi * pal["eje_diametro_mm"] ** 2 / 4)
+    sig_brazo_pal = (f_lat_marco * b_cont) / (pal["ancho_mm"] * pal["espesor_brazo_mm"] ** 2 / 6)
+    sig_pie_pal = f_lat_marco / (pal["ancho_mm"] * pal["espesor_pie_mm"]) + (
+        d["friccion"] * f_lat_marco * pal["alcance_y_mm"]
+    ) / (pal["ancho_mm"] * pal["espesor_pie_mm"] ** 2 / 6)
+
+    # 6. Cilindros comerciales (presiones de trabajo para las fuerzas requeridas).
+    cil_marco_v_bar = max(d["bridas_N"]) / p["cilindros"]["marco_vertical"]["fuerza_100bar_N"] * 100
+    cil_marco_l_bar = f_cil_pal / p["cilindros"]["marco_lateral"]["fuerza_100bar_N"] * 100
+    cil_baja_bar = f_baja / p["cilindros"]["brida_baja"]["fuerza_250bar_N"] * 250
+    cil_emp_bar = (
+        d["bridas_reales"]["CUL cierres"]["laterales"]["fuerza_N"]
+        / p["cilindros"]["empujador_cierres"]["fuerza_500bar_N"]
+        * 500
+    )
+
+    assert tau_pin12 <= b_baja["Rp02_bulon_MPa"] / (2 * math.sqrt(3))
+    assert vm_pin16 <= b_mont["Rp02_bulon_MPa"] / 2
+    assert aplast16 <= lim_s355
+    assert sig_tm <= tm["Rp02_MPa"] / 2
+    assert sig_col <= lim_s355
+    assert sig_bolt_pe <= pe["tornillos_base_Rp02_MPa"] / 2
+    assert r_apoyo_max / a_zap <= ba["Rp02_zapata_MPa"] / 2
+    assert p_euler_zap > 10 * r_apoyo_max
+    assert tau_eje_pal <= pal["Rp02_eje_MPa"] / (2 * math.sqrt(3))
+    assert max(sig_brazo_pal, sig_pie_pal) <= lim_s355
+    assert cil_marco_v_bar <= p["cilindros"]["marco_vertical"]["presion_max_bar"]
+    assert cil_marco_l_bar <= p["cilindros"]["marco_lateral"]["presion_max_bar"]
+    assert cil_baja_bar <= p["cilindros"]["brida_baja"]["presion_max_bar"]
+    assert cil_emp_bar <= p["cilindros"]["empujador_cierres"]["presion_max_bar"]
+
+    return {
+        "bisagra_brida_baja": {
+            "carga_N": f_baja,
+            "tau_bulon_MPa": round(tau_pin12, 2),
+            "aplastamiento_orejeta_MPa": round(aplast12, 2),
+            "cumple": True,
+        },
+        "bisagra_montante_abatible": {
+            "carga_reaccion_max_N": round(f_mont, 1),
+            "brazo_mm": round(brazo_mont, 1),
+            "reaccion_tope_bloqueo_N": round(f_tope_bloq, 1),
+            "reaccion_bulon_N": round(f_pin16, 1),
+            "tau_bulon_MPa": round(tau_pin16, 2),
+            "sigma_flexion_bulon_MPa": round(sig_pin16, 2),
+            "von_mises_bulon_MPa": round(vm_pin16, 2),
+            "aplastamiento_orejeta_MPa": round(aplast16, 2),
+            "Rp02_bulon_requerido_MPa": b_mont["Rp02_bulon_MPa"],
+            "cumple": True,
+        },
+        "tornillos_marco": {
+            "traccion_ext_max_N": round(f_ext_tm, 1),
+            "sigma_ext_MPa": round(sig_tm, 2),
+            "reserva_cierre_N": round(tm["precarga_recomendada_N"] - f_ext_tm, 1),
+            "cumple": True,
+        },
+        "placas_extremo": {
+            "sigma_columna_MPa": round(sig_col, 2),
+            "traccion_max_tornillo_base_N": round(f_bolt_pe, 1),
+            "sigma_tornillo_base_MPa": round(sig_bolt_pe, 2),
+            "cumple": True,
+        },
+        "bases_apoyos_A": {
+            "reaccion_max_N": round(r_apoyo_max, 1),
+            "sigma_compresion_zapata_MPa": round(r_apoyo_max / a_zap, 2),
+            "FS_pandeo_Euler_zapata": round(p_euler_zap / r_apoyo_max, 1),
+            "traccion_max_tornillo_base_N": round(f_bolt_ba, 1),
+            "cumple": True,
+        },
+        "palancas_laterales": {
+            "brazo_contacto_mm": round(b_cont, 2),
+            "brazo_cilindro_mm": round(b_cil, 2),
+            "fuerza_cilindro_N": round(f_cil_pal, 1),
+            "reaccion_eje_N": round(f_eje_pal, 1),
+            "tau_eje_MPa": round(tau_eje_pal, 2),
+            "sigma_brazo_MPa": round(sig_brazo_pal, 2),
+            "sigma_pie_con_friccion_MPa": round(sig_pie_pal, 2),
+            "cumple": True,
+        },
+        "cilindros_comerciales": {
+            "marco_vertical_bar": round(cil_marco_v_bar, 1),
+            "marco_lateral_bar": round(cil_marco_l_bar, 1),
+            "brida_baja_bar": round(cil_baja_bar, 1),
+            "empujador_cierres_bar": round(cil_emp_bar, 1),
+            "referencias": p["cilindros"],
+            "cumple_presiones": True,
+        },
+        "mangueras_y_acoplamiento": p["mangueras_y_acoplamiento"],
+        "limite": "Comprobaciones nominales de resistencia y presión sin concentraciones de tensión ni fatiga; cilindros, racores y recorrido flexible quedan pendientes de oferta constructiva y plano hidráulico de detalle.",
+    }
+
+
 def head_fixture(data, fusion):
     """Evalúa el equilibrio rígido y los límites de los amarres de culata."""
     d = data["culata_util"]
@@ -287,9 +446,10 @@ def head_fixture(data, fusion):
         low, high = base - excursion, base + excursion
         extra = {}
         if reales and "raiz_mm" in reales:
+            bridas_n = reales.get("bridas_N", d["bridas_N"])
             extra["tension_raiz_bridas_MPa"] = [
                 tension_raiz(n, s)
-                for n, s in zip(d["bridas_N"], reales["raiz_mm"], strict=True)
+                for n, s in zip(bridas_n, reales["raiz_mm"], strict=True)
             ]
             if reales["relevo_sobre_apoyos"]:
                 # Las bridas entrantes cierran antes de soltar las salientes.
@@ -334,10 +494,12 @@ def head_fixture(data, fusion):
             <= d["limite_compresion_elegido_MPa"]
         )
         assert max(r.get("tension_raiz_bridas_MPa", [0])) <= d["Rp02_objetivo_MPa"]
+    piezas = comprobar_piezas_util(d, results) if "piezas_util" in d else None
     return {
         "modelo": "A=[n;r×n], seis reacciones normales unilaterales. A*R+W_apriete+W_corte=0. Extremos analíticos por contacto sobre disco Fxy, intervalo Fz y bola M; máximo en vértices de la caja de aplicación. Sin peso favorable ni fricción resistente.",
         "fases": results,
         "marco_superior": marco,
+        **({"piezas_util": piezas} if piezas is not None else {}),
         "presion_media_max_apoyo_MPa": pmax,
         "compresion_bajo_limite_elegido": True,
         "resolucion_topes": {

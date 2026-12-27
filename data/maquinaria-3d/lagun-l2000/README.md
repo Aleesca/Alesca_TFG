@@ -44,22 +44,26 @@ propios, con la pieza ni con la máquina en la posición guardada.
 | Puente de 700 × 304,8 mm, eje a 292,1 mm, y placas de unión | [Montaje indexado](../../../docs/rutas-fabricacion.md) de la ruta de culata. |
 | Divisor Haas HRT450: plato de 450 mm y envolvente de 286 × 725 × 568 mm | Plano de Haas citado en la ruta. La forma de la carcasa y su posición transversal son propias. |
 | Brazos, guías, contrapuntos y carreras del amarre de tapa | [Cierre de compatibilidad](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación). |
-| Marco superior y montantes abatibles | Diseño propio, con [cálculo nominal](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio) de largueros y montantes. |
-| Placas, columnas, soportes, cilindros, bisagras, mesa basculante y apoyo exterior | Diseño propio, sin cálculo de resistencia. |
+| Marco superior, montantes abatibles, bisagras, tornillería y placas de extremo | Diseño propio, con [cálculo nominal](../../../docs/diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio) de largueros, montantes, bulones, placas y bases; cilindros seleccionados de catálogo Roemheld (`1431001`, `1430101`, `B1.827`). |
+| Mesa basculante, apoyo exterior y recorrido hidráulico de detalle | Diseño propio, pendiente de oferta constructiva. |
 
 Límites de los amarres:
 
 - **Planeado de la base.** Las bridas aprietan en los resaltes más próximos a los
   apoyos, no enfrente de ellos. La raíz de los resaltes se ha comprobado como
-  voladizo nominal, sin concentración de tensión.
+  voladizo nominal, sin concentración de tensión; el espesor local de 4 mm en la
+  tercera brida se limita al borde exterior y las huellas apoyan sobre la zona de 7 mm.
 - **Planeado de los cierres.** El marco superior se monta después de planear, porque
   sobresale del corte. El plato y la carcasa del divisor quedan más altos que el
-  corte y limitan la salida de la fresa por ese extremo.
-- **Laterales y distribución.** El divisor con puente sigue
-  [fuera de la inversión base](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
-  El plato pasa a menos de 3 mm de los topes, las palancas y los montantes abatidos.
-  El marco pesa unos 20 kg y necesita un brazo de carga, que no se ha modelado. Las
-  mangueras tampoco.
+  corte y limitan la salida de la fresa por ese extremo. Los ejes `Ø16` de los
+  montantes abatibles quedan en `Z = −19 mm` y cada placa de extremo lleva cuatro
+  tornillos `M10` en `Y = ±65 mm`.
+- **Laterales y distribución.** Los topes superiores y los pies de palanca se
+  elevan hasta `Z = 73 mm` (centro de palanca en `Z = 76,75 mm`, cilindro lateral en
+  `Z = 110 mm`) y los montantes abatidos bajan `2 mm` hasta `Z = 1 mm`, cumpliendo la
+  holgura mínima de `4,0 mm` frente al plato `Ø63` en pasada, entrada, retirada y
+  giro `±90°`. Las mangueras flexibles (`DN 6`, radio mínimo `50 mm`) y el brazo de
+  carga del marco no están modelados en 3D.
 - **Guías y cajas.** La ruta pide reorientar la pieza a 8° sin fijar el medio. La
   mesa basculante es una propuesta.
 - **Tapa.** La fresa pasa sobre el tope longitudinal y su empujador con poca

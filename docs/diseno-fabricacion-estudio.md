@@ -183,34 +183,56 @@ opuesto:
 
 - **Plano inferior:** las bridas aprietan en resaltes del flanco de cierres, uno
   junto a cada apoyo, porque enfrente de los apoyos ocuparían la cara que se mecaniza.
-- **Cierres:** tres bridas sobre el ala inferior, por debajo del corte. Los topes y
-  empujes laterales se llevan casi a los extremos de la culata para aguantar el giro
-  que provoca el desbaste. Este montaje no usa la carga común del estudio, sino la
-  fuerza y el par del [desbaste elegido](rutas-fabricacion.md#culata).
+- **Cierres:** tres bridas bajas de `3.500 N` sobre el ala inferior, por debajo del corte. Los topes y
+  empujes laterales (`3.000 N`) se llevan casi a los extremos de la culata sobre montantes abatibles
+  (`eje Ø16 en Z = −19 mm`) para aguantar el giro que provoca el desbaste. Este montaje usa la fuerza
+  tangencial (`976 N`) y el par continuo (`61 N·m`) del [desbaste elegido](rutas-fabricacion.md#culata)
+  junto con una envolvente axial de diseño de `600 N` para la `CoroMill 245` (`κ_r = 45°`, plaquita
+  `R245-12 T3 E-AL H10` con ángulo de desprendimiento `+15°` en [Sandvik Coromant](https://www.sandvik.coromant.com/es-es/knowledge/materials/specific-cutting-force); en `κ_r = 45°` se igualan las
+  componentes radial y axial y las axiales de los filos en corte se suman; Sandvik no publica una razón
+  `Fa/Fc` medida para `AlSi7MgCu0.5 T5`, por lo que `600 N` cubre filo agudo y desgaste de flanco como
+  hipótesis de cálculo). Elevar el apriete bajo a `3.500 N` mantiene los seis contactos cerrados con
+  factor `2` sin reducir el avance de `CUL-01.2`.
 - **Laterales y distribución:** un marco superior de una pieza lleva las tres bridas
-  verticales, dos topes en el costado −Y y dos palancas de empuje en el +Y. Topes y
-  palancas tocan la franja alta del costado, por encima del barrido del plato Ø63. Así
-  una sola sujeción sirve para los dos laterales y las catorce caras de distribución,
-  sin retirar topes ni cambiar de referencia entre un lado y otro.
+  verticales (`2.500 N`), dos topes en el costado `−Y` y dos palancas de empuje en el `+Y`
+  (`2.500 N` en `Z = 76,75 mm`, eje en `Z = 94,5 mm` y cilindro lateral en `Z = 110 mm`). Topes,
+  palancas y montantes abatidos (`Z ≤ 1 mm`) se ajustan en Fusion para garantizar una **holgura mínima
+  de `4,0 mm`** respecto al plato `Ø63` (cadena de tolerancias de `1,5 mm` por perfil colado `±0,5`,
+  útil/bisagras `±0,5` y herramienta/reglaje `±0,5`, más `2,5 mm` de margen de viruta y aproximación),
+  comprobada en pasada, entrada, retirada y giro a `+90°` y `−90°`. Así una sola sujeción sirve para
+  los dos laterales y las catorce caras de distribución, sin retirar topes ni cambiar de referencia.
 
 El marco cierra sobre los cierres terminados y solo entonces se sueltan las bridas
 bajas. El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_estudio.py)
-comprueba:
+(`estudio-fabricacion-calculos.json#/util_culata`) comprueba:
 
 - las seis reacciones con factor 2, sin que se despegue ningún contacto;
 - el momento del relevo, con ambos juegos de bridas cerrados;
 - la raíz de cada saliente de la pieza, como voladizo nominal frente al `Rp0,2`
-  objetivo de compra;
-- los largueros del marco, como vigas biapoyadas en acero S355, y los montantes
-  abatibles, con el límite elástico dividido por dos.
+  objetivo de compra (en `CUL inferior`, la tercera brida apoya sobre la zona de `7 mm`, quedando
+  el espesor de `4 mm` solo en el borde exterior);
+- los largueros del marco (`S355`) y los montantes abatibles, con el límite elástico dividido por dos;
+- las piezas auxiliares del útil (`#/util_culata/piezas_util`): bisagras y bulones (`Ø12` en bridas
+  bajas y `Ø16` en montantes abatibles con tope mecánico a `35 mm` del eje, requiriendo bulón de acero
+  aleado templado `Rp0,2 ≥ 650 MPa`), tornillos imperdibles del marco (`4 × M10` clase `10.9`,
+  penetración `28 mm`), placas de extremo fijadas al puente (`4 × M10` clase `10.9` en `Y = ±65 mm` +
+  dos pasadores `Ø8`), bases de los apoyos `A` (`4 × M6` clase `10.9`, zapata `Ø12 × 20` a compresión
+  y pandeo), palancas laterales y ejes `Ø10`, y las presiones de trabajo de los cilindros seleccionados.
 
-Ninguna de estas tensiones incluye concentraciones. La flecha del marco al apretar es
-la de un cierre estático y se absorbe al palpar después del amarre; no se ha calculado
-la vibración bajo corte.
-
-Quedan fuera del cálculo las bisagras, los bulones, la tornillería, los cilindros y
-las mangueras. La fuerza axial del desbaste de cierres sigue siendo la hipótesis común
-del estudio, y con una bastante mayor el tercer apoyo se quedaría sin reserva.
+Como selección de catálogo verificada en envolvente y presión (pendiente de oferta constructiva y plano
+hidráulico de detalle), se adoptan cilindros roscados [Roemheld B1.4301 `1431001`](https://ws.roemheld.de/en/products/threaded-body-cylinders~psZoNbLE37wE)
+(`M24×1,5`, `L = 37 mm`, `10 kN` a `500 bar`) en las cinco posiciones del marco, cilindros compactos
+[Roemheld `B1.827` tamaño 2](https://roemheld.pl/wp-content/uploads/2019/11/B1827_en_0823.pdf#page=3)
+(`4,5 kN` a `250 bar`) en las tres bridas bajas y [Roemheld `1430101`](https://ws.roemheld.de/en/download/l07Gd8mKym?filename=B14301_EN_1106.PDF)
+(`M20×1,5`, `L = 27 mm`, `5,6 kN` a `500 bar`) en los empujadores de cierres y axial. La toma rápida
+del marco usa cara plana `ISO 16028` ([Roemheld `F9.430`](https://ws.roemheld.de/en/download/AaO2PgGKmJ?filename=F9430_EN_0318.PDF) o
+[CEJN serie 265](https://www.cejn.com/globalassets/documents/brochures/hydraulic-products/hyd_prd-en.pdf), `500 bar`),
+y el giro `±90°` se resuelve con bucle guiado de manguera `DN 6` de radio mínimo `50 mm`
+([Parker `462TC-4`](https://www.parker.com/content/dam/Parker-com/Literature/Polymer-Hose-Division-Europe/Catalogs/4400_Rubber-Hydraulic/Parker-Hydraulic-Hoses--Fittings-and-Equipment-Catalogue-CAT_4400_UK.pdf) o
+[Manuli `H01126006`](https://www.manuli-hydraulics.com/wp-content/uploads/2024/09/Hydraulic-Hoses-V2-1.pdf)),
+con alternativa de junta rotativa [Roemheld `F9.280`](https://ws.roemheld.de/fr/download/loKQQ22K5d?filename=F9280_EN_0625.PDF)
+por el paso central `Ø190,5 mm` del `HRT450`. Ninguna de estas comprobaciones incluye concentraciones de
+tensión ni fatiga; los racores y el recorrido físico de mangueras quedan pendientes de oferta.
 
 Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
 contenida en su cara y su zapata exterior de 20 mm

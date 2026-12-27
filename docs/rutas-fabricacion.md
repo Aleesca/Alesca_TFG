@@ -149,9 +149,10 @@ debajo del corte de cierres y no hay que quitar. Sus medidas están en
 [amarres de estudio](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
 
 En el [modelo de Fusion](../data/maquinaria-3d/lagun-l2000/README.md#amarres), los
-barridos del plato, el cuello, el porta y el husillo libran todo el amarre a +90° y
-−90°. El paso más justo es el del plato bajo los topes y las palancas, de menos de
-3 mm.
+barridos del plato, el cuello, el porta y el husillo libran todo el amarre a `+90°` y
+`−90°` en pasada recta, entrada, retirada y giro completo `0° → +90° → −90° → 0°`, con
+holgura mínima aceptada de `4,0 mm` tras elevar los topes y palancas superiores a
+`Z = 73 mm` y rebajar `2 mm` los montantes abatidos (`estudio-fabricacion.json#/culata_util/marco_superior`).
 
 Durante el planeado de cierres no puede estar el marco: queda por encima del corte. La
 culata se sujeta entonces con [bridas bajas sobre el ala inferior y topes y empujes en
