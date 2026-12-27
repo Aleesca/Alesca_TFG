@@ -1,4 +1,4 @@
-﻿"""Comprueba redondeos y capacidad de la política de almacenamiento."""
+"""Comprueba redondeos y capacidad de la política de almacenamiento."""
 
 
 import almacen_datos as datos

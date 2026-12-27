@@ -1,4 +1,4 @@
-﻿"""El catalogo debe detectar ciclos alterados y doble imputacion."""
+"""El catalogo debe detectar ciclos alterados y doble imputacion."""
 
 import pytest
 

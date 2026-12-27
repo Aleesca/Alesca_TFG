@@ -1,4 +1,4 @@
-﻿# Consultar datos mediante SQLite
+# Consultar datos mediante SQLite
 
 Busca un dato de `data/` por nombre o código y lee el fragmento que contiene
 sus unidades, condiciones y fuente. Las rutas `.json` son identificadores del
