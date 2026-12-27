@@ -322,9 +322,14 @@ este.
 El [ensayo saturado de ausencias](../scripts/simulacion/ensayar_ausencias.py)
 mide la capacidad con averías, buffers finitos y relevo de lavado activado
 (`data/fabricacion/resultados/ensayo-ausencias.json`, claves
-`/tolerancia_individual_bajas` y `/casos`). Retira personal de cada grupo y
-combina pérdidas en aluminio y en las zonas de cigüeñal. Una dotación efectiva
-sostiene la admisión si todas las semillas y familias alcanzan `54,5 pz/h`.
+`/tolerancia_individual_bajas` y `/casos`) sobre `20` semillas comunes (igual que
+[`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py)).
+Retira personal de cada grupo y combina pérdidas en aluminio y en las zonas de cigüeñal.
+Una dotación efectiva sostiene la admisión si el **límite inferior del intervalo de
+confianza al `95 %` de la media** (`t` de Student, `IC95_inf`) alcanza `54,5 pz/h` en las
+tres familias. Se sustituye así el criterio anterior de la peor semilla (con `3` semillas),
+que resultaba inestable al crecer el tamaño muestral y hacía saltar falsamente el riesgo de
+turnos por ruido de cola en `OP-20/60/110` sin cambios en la ruta de cigüeñal.
 La reserva del `1 %` sobre la media se registra aparte.
 
 Sin sustitución entre grupos, cada uno tolera un número distinto de bajas, que

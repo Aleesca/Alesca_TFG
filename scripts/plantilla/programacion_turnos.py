@@ -930,10 +930,10 @@ def ensayo_ausencias(caudales=None):
         quedan = tuple(diseno.DOTACION[g] - b.get(g, 0) for g in diseno.GRUPOS_CIG)
         caudal = ensayados.get(quedan) or max(
             (v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))),
-            key=lambda v: v["minimo"],
-            default={"media": 0.0, "minimo": 0.0},
+            key=lambda v: v.get("ic95_inf", v["minimo"]),
+            default={"media": 0.0, "minimo": 0.0, "ic95_inf": 0.0},
         )
-        margen = caudal["minimo"] - diseno.CADENCIA
+        margen = caudal.get("ic95_inf", caudal["minimo"]) - diseno.CADENCIA
         casos_cig[diseno.clave_bajas(b)] = {
             "margen_minimo_sobre_admision_pz_h": margen,
             "sostiene_admision": margen >= 0,

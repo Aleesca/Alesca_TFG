@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import statistics
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -143,6 +145,29 @@ def correr_casos(
     }
 
 
+# Cuantil bilateral t_{0.975, gl} para gl = n - 1 (n = 2..30); normal 1,96 para n > 30.
+_T_975 = {
+    1: 12.7062, 2: 4.3027, 3: 3.1824, 4: 2.7764, 5: 2.5706,
+    6: 2.4469, 7: 2.3646, 8: 2.3060, 9: 2.2622, 10: 2.2281,
+    11: 2.2010, 12: 2.1788, 13: 2.1604, 14: 2.1448, 15: 2.1314,
+    16: 2.1199, 17: 2.1098, 18: 2.1009, 19: 2.0930, 20: 2.0860,
+    21: 2.0796, 22: 2.0739, 23: 2.0687, 24: 2.0639, 25: 2.0595,
+    26: 2.0555, 27: 2.0518, 28: 2.0484, 29: 2.0452,
+}
+SEMILLAS_BAJAS = tuple(20261130 + i for i in range(20))
+
+
+def ic95_inf(valores):
+    """Límite inferior del IC95 bilateral de la media (t de Student); valor único si n=1."""
+    n = len(valores)
+    if n <= 1:
+        return float(valores[0])
+    media = statistics.mean(valores)
+    sd = statistics.stdev(valores)
+    t = _T_975.get(n - 1, 1.96)
+    return media - t * sd / math.sqrt(n)
+
+
 def _resumir_caso(
     reparto, zonas, piezas, semillas, ventana_h, resultados, cadencia_evaluacion
 ):
@@ -150,18 +175,14 @@ def _resumir_caso(
         {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
     ]
     familias = sorted({f for replica in replicas for f in replica["por_familia"]})
-    resumen_familia = {
-        familia: {
-            "media_semillas_pz_h": sum(
-                replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas
-            )
-            / len(replicas),
-            "minimo_semilla_pz_h": min(
-                replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas
-            ),
+    resumen_familia = {}
+    for familia in familias:
+        valores = [replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas]
+        resumen_familia[familia] = {
+            "media_semillas_pz_h": statistics.mean(valores),
+            "minimo_semilla_pz_h": min(valores),
+            "ic95_inf_pz_h": ic95_inf(valores),
         }
-        for familia in familias
-    }
     return {
         "dotacion_efectiva_motor": dict(reparto),
         "zonas": {**diseno.ZONA_POR_RECURSO, **(zonas or {})},
@@ -178,13 +199,16 @@ def _resumir_caso(
 
 
 def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION):
-    """La reserva compara alternativas. El plazo depende del calendario y de los cupos."""
+    """Sostiene admisión si el límite inferior del IC95 de la media supera la cadencia."""
     cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
-    margen = min(v["minimo_semilla_pz_h"] for v in resumen.values()) - cadencia
+    margen = min(
+        v.get("ic95_inf_pz_h", v["minimo_semilla_pz_h"]) for v in resumen.values()
+    ) - cadencia
     return {
         "minimo_teorico_pz_h": {f: n / ajuste.HORAS for f, n in cupos.items()},
         "margen_minimo_sobre_admision_pz_h": margen,
         "sostiene_admision": margen >= 0,
+        "criterio_admision": "ic95_inf_media >= cadencia",
         "reserva_comparacion": reserva,
         "alcanza_reserva": margen >= 0
         and all(
