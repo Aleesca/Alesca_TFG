@@ -1296,6 +1296,12 @@ registros SQLite:
   repite el ensayo con las distancias del redibujo, `comprobar=True` y `6` pares
   `(1,1,1,1)`. No hubo bloqueos y el vaciado fue completo.
 
+Son hipótesis de estudio, pendientes del útil y de la oferta del fabricante: un soporte
+de `2` piezas a cada lado del módulo, `15 s` por pieza entre la cuna y el soporte, un
+acceso único por módulo desde el pasillo más próximo a su espera y, por cuna, `15 s` en
+cada extremo llena y `10 s` vacía. El ensayo local no incluye averías ni los `+10 s` de
+sensibilidad en `CUL-A`.
+
 #### Circuito de portapiezas de CUL-01
 
 Cada enlace usa `8` cunas identificadas (`4` vacías en origen y `4` en

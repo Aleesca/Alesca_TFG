@@ -64,8 +64,8 @@ def calcular():
     resultados = {}
     for layout, medios in CASOS.items():
         geoms = {
-            parque: local.extraer_geometria_local(layout, parque_49=parque == 44, encaje=encaje)
-            for parque in (44, 45)
+            44: local.extraer_geometria_local(layout, (local.PUESTO_RETIRADO_44[layout],), encaje),
+            45: local.extraer_geometria_local(layout, encaje=encaje),
         }
 
         def simular(parque, parada, geoms=geoms, medios=medios):
