@@ -203,10 +203,10 @@ y [RD 486/1997, anexo I, vías de circulación](https://www.boe.es/buscar/act.ph
 
 ### Encaje de la manutención en planta
 
-El [contraste de recorridos](../scripts/distribucion_planta/comprobar_trafico_p07.py)
+El [contraste de recorridos](../scripts/distribucion_planta/cribar_rutas_compartidas.py)
 reconstruye los caminos de la matriz origen-destino y los compara con los
 [pasos del plano](distribucion-planta.md#esquema-de-bloques-y-recorridos).
-Puede reproducirse con `scripts/uv.ps1 run --locked python scripts/distribucion_planta/comprobar_trafico_p07.py`.
+Puede reproducirse con `scripts/uv.ps1 run --locked python scripts/distribucion_planta/cribar_rutas_compartidas.py`.
 Las claves `tramos` y `cruces_y_flujos` expresan coincidencia espacial. La
 [simulación de tráfico](../scripts/distribucion_planta/simular_trafico.py)
 (`data/distribucion-planta/resultados/trafico-dinamico.json`) añade tiempos,

@@ -8,7 +8,6 @@ las plazas de espera y los márgenes operativos.
 import json
 import math
 from itertools import combinations
-from pathlib import Path
 
 from shapely.geometry import box
 
@@ -19,7 +18,7 @@ from _encaje_iu_grafo import build_aisle_graph_and_distances
 from calcular_encaje_comercial import _distancia_od_layout
 from diagnosticar_maniobras_implantaciones import simulate_route
 
-RESULTADOS = Path(__file__).resolve().parents[2] / "data/distribucion-planta/resultados"
+RESULTADOS = datos.ROOT / "data/distribucion-planta/resultados"
 VEHICULO = {"geometria": "convencional"}
 FRENTES = {"OUT": (59.4, 71.4), "IN": (76.4, 88.4)}
 PLAYA = box(-32, 0, 0, 125.2)

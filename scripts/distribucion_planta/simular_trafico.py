@@ -13,22 +13,19 @@ import heapq
 import json
 import math
 import random
-import sys
 from collections import defaultdict
 from functools import cache
 from itertools import pairwise
-from pathlib import Path
 
 import almacen_datos as datos
 import distribucion_elegida
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts/simulacion"))
-import contrastar_manutencion_comercial_iu as man  # noqa: E402
-import dimensionar_intralogistica as des  # noqa: E402
-import dimensionar_relevistas as rel  # noqa: E402
-import replantear_op_in as op_in  # noqa: E402
-import simular_cobertura_turno as sim  # noqa: E402
+ROOT = datos.ROOT
+import contrastar_manutencion_comercial_iu as man
+import dimensionar_intralogistica as des
+import dimensionar_relevistas as rel
+import replantear_op_in as op_in
+import simular_cobertura_turno as sim
 
 DESTINO = "data/distribucion-planta/resultados/trafico-dinamico.json"
 INTRA = "data/fabricacion/resultados/intralogistica-automatizada.json"
@@ -352,7 +349,7 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
                 if retraso <= 0:
                     break
                 salida += retraso
-            for c, k, d, a, b in items:
+            for c, _, d, a, b in items:
                 reservas[c].append((salida + a, salida + b, d))
                 if c[0] == "e":
                     ocupacion[red.pasillo(*c[1]) or "enlaces_y_puertas"] += b - a

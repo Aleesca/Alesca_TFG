@@ -18,9 +18,9 @@ from concurrent.futures import ProcessPoolExecutor
 import almacen_datos as datos
 import dimensionar_ajuste_minimo as ajuste
 import ensayar_averias_por_tipo as tipo
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_prueba_conjunta as conjunta
+import ensayar_recorridos_y_preventivo as ensayo_anual
 import planificar_respuesta_averias as resp
 from contrastar_disponibilidad_estocastica import escenario_disponibilidad
 
@@ -48,10 +48,10 @@ def _casos_punto_10() -> list[dict]:
     # - preagosto_24h_antes y cierre_24h_antes: 16 h efectivas de OP-100 en pistas hasta el corte horario;
     # - preagosto_cierre y cierre (a 8 h del corte): OP-20 pierde 8 h hasta el corte horario.
     escenarios = (
-        ("mitad", 24, fase2.INSTANTES_H["mitad"], None),
-        ("mitad", 48, fase2.INSTANTES_H["mitad"], None),
+        ("mitad", 24, ensayo_anual.INSTANTES_H["mitad"], None),
+        ("mitad", 48, ensayo_anual.INSTANTES_H["mitad"], None),
         ("preagosto_24h_antes", 24, resp.FIN_ADMISION_AGOSTO_H - 24.0, resp.FIN_ADMISION_AGOSTO_H),
-        ("cierre_24h_antes", 24, fase2.FIN_LLEGADAS_MIN_H - 24.0, fase2.FIN_LLEGADAS_MIN_H),
+        ("cierre_24h_antes", 24, ensayo_anual.FIN_LLEGADAS_MIN_H - 24.0, ensayo_anual.FIN_LLEGADAS_MIN_H),
         ("preagosto_cierre", 24, resp.FIN_ADMISION_AGOSTO_H - PERDIDA_OP20_PARALELO_H, resp.FIN_ADMISION_AGOSTO_H),
     )
     lista = []
@@ -63,10 +63,10 @@ def _casos_punto_10() -> list[dict]:
         )
         dur_op100 = CAMBIO_OP100_H + d_pistas + CAMBIO_OP100_H
         paradas = [
-            [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
+            [ensayo_anual.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
             [resp.OP100, 1, t0 + CAMBIO_PARALELO_INICIO_H, dur_op100],
         ]
-        for semilla in fase2.SEMILLAS:
+        for semilla in ensayo_anual.SEMILLAS:
             lista.append(
                 {
                     "ensayo": "doble_averia_paralela_4h",
@@ -82,10 +82,10 @@ def _casos_punto_10() -> list[dict]:
     # Contraste sin devolución anticipada en preagosto_24h_antes (OP-100 retenida 48 h completas).
     t0 = resp.FIN_ADMISION_AGOSTO_H - 24.0
     paradas_sin = [
-        [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
+        [ensayo_anual.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
         [resp.OP100, 1, t0 + CAMBIO_PARALELO_INICIO_H, CAMBIO_OP100_H + 48.0 + CAMBIO_OP100_H],
     ]
-    for semilla in fase2.SEMILLAS:
+    for semilla in ensayo_anual.SEMILLAS:
         lista.append(
             {
                 "ensayo": "doble_averia_sin_vuelta_anticipada",

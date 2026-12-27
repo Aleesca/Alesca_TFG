@@ -8,11 +8,11 @@ import cerrar_capacidad
 import dimensionar_ajuste_minimo as ajuste
 import ensayar_capacidad_cobertura_bajas as cobertura_bajas
 import ensayar_capacidad_reparto as capacidad
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_parque_minimo as parque_minimo
 import ensayar_personal_ciguenal as personal
 import ensayar_prueba_conjunta as conjunta
+import ensayar_recorridos_y_preventivo as ensayo_anual
 import evaluar_parada_semanal as parada_semanal
 import piloto_integrado as piloto
 import reparto
@@ -78,7 +78,7 @@ ENSAYOS = {
         {"bajas_turnos"},
     ),
     "fase2": (
-        lambda: fase2.simular_caso({"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}),
+        lambda: ensayo_anual.simular_caso({"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}),
         {"bajas_turnos"},
     ),
     "conjunta": (

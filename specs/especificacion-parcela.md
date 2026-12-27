@@ -55,7 +55,7 @@ espera en calle París. Dar prioridad a bomberos en los cruces del vial y
 mantener la ventana exclusiva para conjuntos largos.
 
 Aplicar el máximo entre exigencia urbanística y demanda operativa. Para la
-plantilla ampliada consultar el [contraste de presencia](../scripts/distribucion_planta/contrastar_presencia_p07.py)
+plantilla ampliada consultar el [contraste de presencia](../scripts/distribucion_planta/contrastar_presencia.py)
 y el [dictamen por escenario](../docs/distribucion-planta.md#encaje-de-la-plantilla-ampliada).
 El [cálculo inicial](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py)
 aporta la geometría y los factores de 0,85 y 1 coche por persona.

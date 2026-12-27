@@ -38,6 +38,7 @@ AREA_VESTUARIOS_M2 = 230.0
 AREA_DUCHAS_M2 = 80.0
 AREA_ASEOS_M2 = 80.0
 M2_VESTUARIO_PERSONA = 2.0
+M2_TAQUILLA = 0.40 * 0.50
 M2_DUCHA = 4.5
 M2_INODORO = 2.5
 M2_ACCESIBLE = 4.5
@@ -198,9 +199,10 @@ def simular_relevo(
     n_presencial: int,
     solape_min: int,
     desfases: tuple[int, ...] = DESFASES_RELEVO_MIN,
+    horizonte_min: int = 90,
 ) -> dict:
     """Ocupación por recinto, minuto a minuto, de un cambio de turno (minuto 0)."""
-    desde, hasta = -90, 90
+    desde, hasta = -horizonte_min, horizonte_min
     ocupacion = {r: dict.fromkeys(range(desde, hasta), 0) for r in RECINTOS}
     entradas = dict.fromkeys(range(desde, hasta), 0)
     salidas = dict.fromkeys(range(desde, hasta), 0)

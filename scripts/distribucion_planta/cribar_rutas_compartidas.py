@@ -1,15 +1,12 @@
 """Cribado espacial y de coincidencia de rutas, no simulación dinámica."""
 
 import json
-import sys
-from pathlib import Path
 
 import almacen_datos as datos
 import distribucion_elegida
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts/simulacion"))
-import dimensionar_intralogistica as motor  # noqa: E402
+ROOT = datos.ROOT
+import dimensionar_intralogistica as motor
 
 RESULTADOS = ROOT / "data/distribucion-planta/resultados"
 INTRALOGISTICA = (

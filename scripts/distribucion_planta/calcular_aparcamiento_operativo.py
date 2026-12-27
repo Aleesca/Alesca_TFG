@@ -18,6 +18,11 @@ ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
 ALPHA_OPERATIVO = 0.85  # Polígono industrial periurbano España (DGT/IDAE): ~90 % coche, ocup. ~1,06
 ALPHA_CONSERVADOR = 1.00
+ALPHAS = (ALPHA_OPERATIVO, ALPHA_CONSERVADOR)
+# Plazas de la banda sur: trazado inicial, con la acera de SUP-08 y con la banda ampliada.
+PLAZAS_BANDA_SUR = 274
+PLAZAS_CON_ACERA = 273
+PLAZAS_BANDA_AMPLIADA = 334
 VISITAS_SERVICIOS = 20
 PLAZAS_POR_PMR_PROYECTO = 33  # Criterio conservador de diseño, DB-SUA 9 §1.2.3.2.b
 

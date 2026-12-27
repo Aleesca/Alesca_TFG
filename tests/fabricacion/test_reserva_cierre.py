@@ -2,13 +2,13 @@
 
 import pytest
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 import calcular_reserva_cierre as MODULE
 
 
 def entradas():
-    config = _datos_sqlite.load(MODULE.ROOT / "data/emplazamiento/entregas-cliente-2025.json")
-    calendario = _datos_sqlite.load(MODULE.ROOT / config["calendario_productivo"])
+    config = datos.load(MODULE.ROOT / "data/emplazamiento/entregas-cliente-2025.json")
+    calendario = datos.load(MODULE.ROOT / config["calendario_productivo"])
     return config, calendario
 
 

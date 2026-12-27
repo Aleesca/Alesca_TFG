@@ -1,8 +1,8 @@
 """Regresiones de capacidad y convivencia en la ampliación de plantilla."""
 
-import comprobar_trafico_p07 as trafico
-import contrastar_presencia_p07 as presencia
-import redistribuir_sup08_p07 as superficies
+import balancear_superficies_sup08 as superficies
+import contrastar_presencia as presencia
+import cribar_rutas_compartidas as trafico
 
 
 def test_una_ducha_ocupada_retrasa_la_salida_y_retiene_en_vestuario():

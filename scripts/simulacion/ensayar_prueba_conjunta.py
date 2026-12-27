@@ -26,9 +26,9 @@ import almacen_datos as datos
 import comprobar_reposicion as reposicion
 import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as relevistas
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_personal_ciguenal as personal
+import ensayar_recorridos_y_preventivo as ensayo_anual
 import evaluar_parada_semanal as parada
 import piloto_integrado as piloto
 import programacion_turnos as prog
@@ -38,7 +38,7 @@ from simulacion_estocastica.resultados import estimar
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
-SEMILLAS = tuple(sorted(fase2.SEMILLAS))
+SEMILLAS = tuple(sorted(ensayo_anual.SEMILLAS))
 BASE, EXIGENTE = DISPONIBILIDADES = tuple(c["disponibilidad_objetivo"] for c in piloto.CASOS_ALEATORIOS)
 REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.
 CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]  # Dos de 48 h sin camiones: 25 h de admisión cada uno.
@@ -183,10 +183,10 @@ def paradas_emergencia(emergencia, parque) -> dict:
         perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, planta.lavado_tapa_en_cul03())
         averia = {"maquina": "TAP03", "instante": "mitad", "duracion_h": perdidas}
     elif emergencia == "OP20_cambio_8h":
-        averia = {"maquina": "OP20", **fase2.CAMBIO_OP20_RES}
+        averia = {"maquina": "OP20", **ensayo_anual.CAMBIO_OP20_RES}
     elif emergencia == "corte_electrico_1h":
         pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
-        inicio = piloto.aplicar_pausa(fase2.INSTANTES_H["mitad"] * 3600.0, pausa)
+        inicio = piloto.aplicar_pausa(ensayo_anual.INSTANTES_H["mitad"] * 3600.0, pausa)
         duracion = CORTE_ELECTRICO_H * 3600.0
         return {
             "corte_electrico": (inicio, duracion),
@@ -194,7 +194,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
         }
     else:
         return {}
-    return fase2.cambios_caso({"ensayo": "averia", **averia})
+    return ensayo_anual.cambios_caso({"ensayo": "averia", **averia})
 
 
 def simular(caso: dict, **tarea) -> dict:
@@ -212,7 +212,7 @@ def simular(caso: dict, **tarea) -> dict:
         else piloto.CASO_BASE["id"]
     )
     with personal.reparto(zonas), piloto.capturar(interrupcion_suministro=suministro) as captura:
-        fila = fase2.simular_caso(
+        fila = ensayo_anual.simular_caso(
             caso, cambios, opciones, a_t=caso["a_t"], escenario=escenario, **tarea
         )
     if fila.get("colapso_agosto"):
@@ -273,7 +273,7 @@ def huella() -> str:
 
     """
     configuracion = {
-        "fase2": fase2.huella_fase2(),
+        "fase2": ensayo_anual.huella_ensayo(),
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),
         "cedentes": prog.CEDENTES_CIG,
         "emergencias": [EMERGENCIAS, CORTES_PREFORMAS, AVERIA_TAP03_H, CORTE_ELECTRICO_H],
@@ -370,7 +370,7 @@ def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
         if prev and any(f.get("huella_config") != firma for f in prev.values()):
             doc[BLOQUE_CRN] = {"casos": {}}
             datos.save(DESTINO, doc, ensure_ascii=False, indent=2)
-    fase2.ejecutar(casos_crn(sems, disps), DESTINO, simular, firma, BLOQUE_CRN)
+    ensayo_anual.ejecutar(casos_crn(sems, disps), DESTINO, simular, firma, BLOQUE_CRN)
     registro = datos.load(DESTINO)
     bloque = registro[BLOQUE_CRN]
     for clave, fila in bloque["casos"].items():
@@ -410,10 +410,10 @@ def mostrar(registro) -> None:
 def lanzar() -> None:
     """Simula lo que falte de los 18 años, elige el reparto y simula sus cuatro emergencias."""
     firma = huella()
-    fase2.ejecutar(casos_base(), DESTINO, simular, firma)
+    ensayo_anual.ejecutar(casos_base(), DESTINO, simular, firma)
     eleccion = evaluar()["eleccion"]
     emergencias = casos_emergencia(tuple(eleccion["para_emergencias"]), eleccion["semilla_critica"])
-    fase2.ejecutar(emergencias, DESTINO, simular, firma)
+    ensayo_anual.ejecutar(emergencias, DESTINO, simular, firma)
     mostrar(evaluar())
 
 

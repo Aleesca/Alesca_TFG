@@ -12,8 +12,8 @@ Ejecutar con:
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
-import ensayar_fase2_huecos as fase2
 import ensayar_prueba_conjunta as conjunta
+import ensayar_recorridos_y_preventivo as ensayo_anual
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/respuesta-averias.json"
@@ -35,8 +35,8 @@ def inicio_h(maquina, instante, horas):
     if instante == "preagosto":
         return FIN_ADMISION_AGOSTO_H - (horas if maquina == "OP20" else 1)
     if instante == "mitad":
-        return fase2.INSTANTES_H["mitad"]
-    return fase2.FIN_LLEGADAS_MIN_H - horas
+        return ensayo_anual.INSTANTES_H["mitad"]
+    return ensayo_anual.FIN_LLEGADAS_MIN_H - horas
 
 
 def casos():
@@ -50,10 +50,10 @@ def casos():
             "instante": instante,
             "inicio_h": inicio_h(maquina, instante, horas),
         }
-        for maquina in fase2.MAQUINAS_AVERIA
+        for maquina in ensayo_anual.MAQUINAS_AVERIA
         for horas in PERDIDAS_H
         for instante in ("mitad", "preagosto", "cierre")
-        for semilla in fase2.SEMILLAS
+        for semilla in ensayo_anual.SEMILLAS
     ]
 
 
@@ -61,7 +61,7 @@ def paradas_doble(inicio, horas):
     """``OP-20`` pierde los dos cambios seguidos; la planta tiene una ``OP-100`` menos hasta reponerla."""
     cambio = reposicion.CAMBIO_RESPALDO_H
     return [
-        [fase2.OP20, 0, inicio - cambio, cambio + CAMBIO_OP100_H],
+        [ensayo_anual.OP20, 0, inicio - cambio, cambio + CAMBIO_OP100_H],
         [OP100, 1, inicio, horas + CAMBIO_OP100_H],
     ]
 
@@ -79,17 +79,17 @@ def casos_doble():
         }
         for horas in VUELTA_TORNO_H
         for instante in ("mitad", "preagosto", "cierre")
-        for semilla in fase2.SEMILLAS
+        for semilla in ensayo_anual.SEMILLAS
     ]
 
 
 def simular_doble(caso):
-    pausa = fase2.ajuste.cierre._calendario_anual()["pausa_calendario_s"]
-    return fase2.simular_caso(
+    pausa = ensayo_anual.ajuste.cierre._calendario_anual()["pausa_calendario_s"]
+    return ensayo_anual.simular_caso(
         caso,
         cambios={
             "paradas_extra": tuple(
-                (recurso, unidad, fase2.piloto.aplicar_pausa(h * 3600.0, pausa), duracion * 3600.0)
+                (recurso, unidad, ensayo_anual.piloto.aplicar_pausa(h * 3600.0, pausa), duracion * 3600.0)
                 for recurso, unidad, h, duracion in caso["paradas_h"]
             )
         },
@@ -133,9 +133,9 @@ def resumir(filas):
 
 
 if __name__ == "__main__":
-    fase2.ejecutar(casos(), DESTINO)
-    fase2.ejecutar(casos(), DESTINO, bloque="cov3", mantenimiento="cov3")
-    fase2.ejecutar(casos_doble(), DESTINO, simular_doble, bloque="doble_op20")
+    ensayo_anual.ejecutar(casos(), DESTINO)
+    ensayo_anual.ejecutar(casos(), DESTINO, bloque="cov3", mantenimiento="cov3")
+    ensayo_anual.ejecutar(casos_doble(), DESTINO, simular_doble, bloque="doble_op20")
     documento = datos.load(DESTINO)
     for registro in (documento, documento["cov3"]):
         registro["respuesta"] = resumir(registro["casos"].values())

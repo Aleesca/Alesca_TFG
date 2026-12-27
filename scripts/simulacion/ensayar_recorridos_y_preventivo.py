@@ -1,12 +1,12 @@
-"""Fase 2 de los huecos de la simulación: lista cerrada de 27 años simulados.
+"""Recorridos, averías largas, preventivo y retrabajo: lista cerrada de 27 años simulados.
 
 Parte de la planta elegida, con bajas, y usa el margen de la campaña de fiabilidad. ``referencia`` es la base emparejada de las 3 semillas (para contrastar el
 resto de ensayos y guardar series horarias y colas por familia); los demás casos cambian una
 cosa: recorridos, una avería larga, el preventivo o la tasa de retrabajo. Sin opciones solo
 lista los casos.
 
-    ... ensayar_fase2_huecos.py            # lista los casos, no simula
-    ... ensayar_fase2_huecos.py --lanzar   # años completos; reanuda los que falten
+    ... ensayar_recorridos_y_preventivo.py            # lista los casos, no simula
+    ... ensayar_recorridos_y_preventivo.py --lanzar   # años completos; reanuda los que falten
 
 Con ``--preagosto`` lista (o lanza) aparte los dos años de avería de 24 h junto al cierre de agosto.
 Con ``--cierre``, los cinco que confirman ``OP-20-RES`` y la cola real en ALM-ENT.
@@ -92,7 +92,7 @@ def casos() -> list[dict]:
 
 
 def casos_preagosto() -> list[dict]:
-    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 27 de la Fase 2."""
+    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 27 de ``casos``."""
     return [
         {
             "ensayo": "averia",
@@ -172,8 +172,8 @@ def tiempo_parado_s(hechas) -> float:
     return math.fsum(tramos)
 
 
-def huella_fase2(mantenimiento: str | None = None) -> str:
-    """SHA-256 de la campaña y de los parámetros propios de la Fase 2."""
+def huella_ensayo(mantenimiento: str | None = None) -> str:
+    """SHA-256 de la campaña y de los parámetros propios de estos ensayos."""
     configuracion = {
         "campana": fiab.huella_configuracion(mantenimiento),
         "desplazamientos": datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos"),
@@ -251,7 +251,7 @@ def ejecutar(
 
     Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
     """
-    huella = huella or huella_fase2(mantenimiento)
+    huella = huella or huella_ensayo(mantenimiento)
     documento = datos.load(destino) if datos.exists(destino) else {}
     registro = documento.setdefault(bloque, {}) if bloque else documento
     registro.setdefault("casos", {})

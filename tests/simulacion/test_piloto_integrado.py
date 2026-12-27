@@ -1,4 +1,5 @@
 from dataclasses import replace
+from itertools import pairwise
 
 import pytest
 
@@ -69,26 +70,26 @@ def test_paradas_preventivas_caben_en_el_ano_y_no_solapan_induccion():
         for recurso, _, inicio, duracion, _ in paradas
         if recurso == "celda_induccion_OP70"
     )
-    assert all(fin <= siguiente for (_, fin), (siguiente, _) in zip(induccion, induccion[1:]))
+    assert all(fin <= siguiente for (_, fin), (siguiente, _) in pairwise(induccion))
 
 
 def test_las_averias_preagosto_empiezan_antes_del_cierre_y_van_aparte():
-    import ensayar_fase2_huecos as fase2
+    import ensayar_recorridos_y_preventivo as ensayo_anual
 
-    cierre_s = fase2.ajuste.cierre._calendario_anual()["pausa_calendario_s"][0]
-    extra = fase2.casos_preagosto()
-    assert not {c["clave"] for c in extra} & {c["clave"] for c in fase2.casos()}
+    cierre_s = ensayo_anual.ajuste.cierre._calendario_anual()["pausa_calendario_s"][0]
+    extra = ensayo_anual.casos_preagosto()
+    assert not {c["clave"] for c in extra} & {c["clave"] for c in ensayo_anual.casos()}
     for caso in extra:
-        ((_, _, inicio_s, duracion_s),) = fase2.cambios_caso(caso)["paradas_extra"]
+        ((_, _, inicio_s, duracion_s),) = ensayo_anual.cambios_caso(caso)["paradas_extra"]
         assert inicio_s < cierre_s < inicio_s + 2 * duracion_s
 
 
-def test_huella_fase2_cambia_con_la_planta(monkeypatch):
-    import ensayar_fase2_huecos as fase2
+def test_huella_del_ensayo_anual_cambia_con_la_planta(monkeypatch):
+    import ensayar_recorridos_y_preventivo as ensayo_anual
 
     def huella():
-        fase2.fiab.huella_configuracion.cache_clear()
-        return fase2.huella_fase2()
+        ensayo_anual.fiab.huella_configuracion.cache_clear()
+        return ensayo_anual.huella_ensayo()
 
     original = huella()
     with monkeypatch.context() as m:
@@ -103,24 +104,24 @@ def test_huella_fase2_cambia_con_la_planta(monkeypatch):
 
 
 def test_colapso_en_agosto_es_un_resultado_del_caso(monkeypatch):
-    import ensayar_fase2_huecos as fase2
+    import ensayar_recorridos_y_preventivo as ensayo_anual
 
     def colapsar(tarea):
-        raise fase2.ajuste.ColapsoCierreAgostoError("sin vaciar")
+        raise ensayo_anual.ajuste.ColapsoCierreAgostoError("sin vaciar")
 
-    monkeypatch.setattr(fase2.fiab, "_simular_tarea_worker", colapsar)
-    fila = fase2.simular_caso(fase2.casos()[0])
+    monkeypatch.setattr(ensayo_anual.fiab, "_simular_tarea_worker", colapsar)
+    fila = ensayo_anual.simular_caso(ensayo_anual.casos()[0])
     assert fila["colapso_agosto"] and fila["margen_h"] is None
 
 
 def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
     import almacen_datos as datos
-    import ensayar_fase2_huecos as fase2
+    import ensayar_recorridos_y_preventivo as ensayo_anual
     import piloto_integrado as piloto
 
     base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos")
     entera = planta.recorridos_enteros()
-    par = fase2.recorridos_op20_op60(base)
+    par = ensayo_anual.recorridos_op20_op60(base)
     dists_planta = entera["distancias_entre_recursos_m"]
 
     assert "centro_culata" not in dists_planta
@@ -131,8 +132,8 @@ def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
     assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] == dists_planta["CUL-01-A"]["CUL-01-BRUTO"]
     assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] > 40.0
     assert dists_planta["CUL-01-A"]["CUL-01-CIERRES"] > 30.0
-    assert dists_planta[fase2.OP20][fase2.OP60_110] == pytest.approx(
-        2 * base["distancias_entre_recursos_m"][fase2.OP20][fase2.OP60_110]
+    assert dists_planta[ensayo_anual.OP20][ensayo_anual.OP60_110] == pytest.approx(
+        2 * base["distancias_entre_recursos_m"][ensayo_anual.OP20][ensayo_anual.OP60_110]
     )
 
     parque = dict.fromkeys(planta.ESTACIONES_CUL01, 1)
@@ -169,23 +170,23 @@ def test_retirar_las_paradas_de_preventivo_deja_sus_horas_a_los_tecnicos():
 
 
 def test_el_tiempo_parado_no_cuenta_dos_veces_las_paradas_encadenadas():
-    from ensayar_fase2_huecos import tiempo_parado_s
+    from ensayar_recorridos_y_preventivo import tiempo_parado_s
 
     # Pedidas en 20 y 25 s; la segunda espera a que la primera acabe en 80 s.
     assert tiempo_parado_s([("a", 0, 20, 80, 30), ("a", 0, 25, 110, 30)]) == 90
 
 
 def test_el_instante_de_cierre_precede_al_fin_de_las_llegadas():
-    import ensayar_fase2_huecos as fase2
+    import ensayar_recorridos_y_preventivo as ensayo_anual
 
-    assert len(fase2.casos()) == 27
-    cupos = fase2.ajuste.criterio_riesgo()["cupos_liberadas"]
+    assert len(ensayo_anual.casos()) == 27
+    cupos = ensayo_anual.ajuste.criterio_riesgo()["cupos_liberadas"]
     sin_admision_h = planta.ANTELACION_CIERRE_S / 3600
-    fin_min_h = min(cupos.values()) / fase2.fiab.diseno.CADENCIA + sin_admision_h
-    fin_max_h = max(cupos.values()) / fase2.fiab.diseno.CADENCIA + sin_admision_h
-    cierre = fase2.INSTANTES_H["cierre"]
+    fin_min_h = min(cupos.values()) / ensayo_anual.fiab.diseno.CADENCIA + sin_admision_h
+    fin_max_h = max(cupos.values()) / ensayo_anual.fiab.diseno.CADENCIA + sin_admision_h
+    cierre = ensayo_anual.INSTANTES_H["cierre"]
     assert 5550.0 < cierre < fin_min_h < fin_max_h
-    assert cierre == pytest.approx(fin_min_h - fase2.DURACIONES_H[0], abs=0.01)
+    assert cierre == pytest.approx(fin_min_h - ensayo_anual.DURACIONES_H[0], abs=0.01)
 
 
 def test_la_linea_llega_vacia_al_cierre_de_agosto_y_admite_todo_despues():

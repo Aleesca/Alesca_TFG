@@ -972,7 +972,7 @@ dos preventivos al año, pero tampoco publica precios
 
 ### Equipamiento adicional de SUP-08
 
-El [cálculo de dotación](../scripts/distribucion_planta/valorar_dotacion_p07.py)
+El [cálculo de dotación](../scripts/distribucion_planta/valorar_equipamiento_sup08.py)
 aplica `TARIFAS` al exceso de cada elemento sobre la dotación de diseño de
 [P07](distribucion-planta.md#encaje-de-la-plantilla-ampliada). Se supone que
 la partida original de nave cubre esa dotación. Una oferta que ya incluyera
@@ -1003,7 +1003,7 @@ maniobras de almacén.
 
 ### Cierre conjunto para V300000
 
-El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
+El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_conjunto.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
 alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
 y diez mandos por turno. Cada clave de `/casos` combina el almacén automático
@@ -1192,6 +1192,6 @@ abierto. El saldo parcial no acredita la rentabilidad de la automatización.
 | Consolidación y subactividad | `calcular_costes_consolidados.py` | `costes-consolidados-v300000.json` |
 | Entrega en plazo (`54,5 pz/h`, `cov4`) | `calcular_costes_cierre_plazo.py` | `costes-cierre-plazo-v300000.json` |
 | Costes complementarios | `calcular_costes_complementarios.py` | `costes-complementarios-v300000.json` |
-| Cierre conjunto P08 | `calcular_costes_cierre_p08.py` | `costes-cierre-p08-v300000.json` |
+| Cierre conjunto P08 | `calcular_costes_cierre_conjunto.py` | `costes-cierre-p08-v300000.json` |
 
 Los scripts están en [`scripts/fabricacion`](../scripts/fabricacion/).

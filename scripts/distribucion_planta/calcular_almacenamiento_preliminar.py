@@ -5,10 +5,10 @@ import hashlib
 from math import ceil
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from fuentes_externas import ruta_fuente
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 
 def disponer(bastidores_por_familia, familias, niveles, pasillo, config):
@@ -187,7 +187,7 @@ def calcular_evidencia_operacion(evidencia, pasillos):
 def calcular(config, reserva, inmuebles, cadencia=None):
     """Compara disposiciones por escenario y su area con las parcelas conocidas."""
     if cadencia is None:
-        cadencia = _datos_sqlite.load(ROOT / config["cadencia"])
+        cadencia = datos.load(ROOT / config["cadencia"])
     disposicion = config["disposicion"]
     filas = []
     for escenario in reserva["escenarios"]:
@@ -263,21 +263,21 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    config = _datos_sqlite.load(args.entrada)
+    config = datos.load(args.entrada)
     reserva_path, inmuebles_path = ROOT / config["reserva"], ROOT / config["inmuebles"]
     cadencia_path = ROOT / config["cadencia"]
-    reserva = _datos_sqlite.load(reserva_path)
-    inmuebles = _datos_sqlite.load(inmuebles_path)
+    reserva = datos.load(reserva_path)
+    inmuebles = datos.load(inmuebles_path)
     resultado = calcular(
         config,
         reserva,
         inmuebles,
-        _datos_sqlite.load(cadencia_path),
+        datos.load(cadencia_path),
     )
     resultado["trazabilidad"] = {
         "sha256_entradas": {
             p.as_posix().removeprefix(f"{ROOT.as_posix()}/"): hashlib.sha256(
-                _datos_sqlite.read_bytes(ruta_fuente(p))
+                datos.read_bytes(ruta_fuente(p))
             ).hexdigest()
             for p in (
                 args.entrada,
@@ -288,11 +288,11 @@ def main():
             )
         },
         "sha256_codigo": hashlib.sha256(
-            _datos_sqlite.read_bytes(Path(__file__))
+            datos.read_bytes(Path(__file__))
         ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
+    datos.save(
         args.salida,
         resultado,
         ensure_ascii=False,

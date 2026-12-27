@@ -2,18 +2,18 @@
 
 import pytest
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 import calcular_produccion_preliminar as M
 
 
 def config():
     """Carga las entradas funcionales sin modificarlas."""
-    return _datos_sqlite.load(M.ROOT / M.CONFIG)
+    return datos.load(M.ROOT / M.CONFIG)
 
 
 def test_cadencia_no_puede_perder_un_inmueble():
     cfg = config()
-    cadence = _datos_sqlite.load(M.ROOT / cfg["fuentes_entrada"]["cadencia"])
+    cadence = datos.load(M.ROOT / cfg["fuentes_entrada"]["cadencia"])
     ids = [r["espacio_id"] for r in cadence["cadencias"]]
     cadence["cadencias"].pop()
     with pytest.raises(ValueError, match="inmuebles vigentes"):

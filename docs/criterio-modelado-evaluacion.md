@@ -124,7 +124,7 @@ están en `data/fabricacion/resultados/`, dentro del
 | Una máquina menos por etapa | [`ensayar_parque_minimo.py`](../scripts/simulacion/ensayar_parque_minimo.py) | `ensayo-parque-minimo.json` |
 | Entregas al cliente | [`comprobar_entregas_cliente.py`](../scripts/simulacion/comprobar_entregas_cliente.py) | `entregas-cliente.json` |
 | Fines de semana y festivos | [`evaluar_parada_semanal.py`](../scripts/simulacion/evaluar_parada_semanal.py) | `parada-semanal.json` |
-| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
+| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
 | Tiempos límite ante una avería larga | [`planificar_respuesta_averias.py`](../scripts/simulacion/planificar_respuesta_averias.py) | `respuesta-averias.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
 
@@ -1102,7 +1102,7 @@ Quedan como requisitos de compra y condiciones de operación sin personal:
 
 #### Recorridos, averías largas, preventivo y retrabajos
 
-[`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py)
+[`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py)
 simula años que cambian un supuesto cada vez (`fase2-huecos.json#/casos`) y,
 con `--preagosto`, otros con una avería de 24 h junto al cierre de agosto
 (`averias-preagosto.json#/casos`). Usa las tres semillas con menos margen de la

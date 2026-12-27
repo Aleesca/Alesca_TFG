@@ -17,7 +17,7 @@ Para estudiar el encaje de la plantilla ampliada, el
 combina los [mandos](mandos-turno.md), la [ingeniería](ingenieria-planta.md)
 y los [servicios generales](servicios-planta.md). En su salida, cada clave de
 `/casos` indica la carga de ingeniería, los mandos por turno y la modalidad
-de limpieza. El [contraste de presencia](../scripts/distribucion_planta/conciliar_dotacion_p07.py)
+de limpieza. El [contraste de presencia](../scripts/distribucion_planta/conciliar_presencia_nomina.py)
 parte de `base_10_externa` y
 `base_10_propia` con los mismos espacios de trabajo y descanso.
 Los escenarios de seis mandos permiten comprobar cuánto depende la
@@ -78,7 +78,7 @@ resultados están en `data/fabricacion/resultados/`, dentro del
 | Ausencias por competencia | [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) | `ensayo-ausencias.json` |
 | Personal y recorridos de cigüeñal | [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py) | `personal-ciguenal.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
-| Años con recorridos y preventivo | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
+| Años con recorridos y preventivo | [`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
 | Conductores residuales | [`contrastar_conductores_residuales.py`](../scripts/plantilla/contrastar_conductores_residuales.py) | `conductores-residuales.json` |
 | Cuadrante y polivalencia | [`cuadrante_anual.py`](../scripts/plantilla/cuadrante_anual.py) | `cuadrante-anual.json` |
 | Relevistas de pausa | [`dimensionar_relevistas.py`](../scripts/plantilla/dimensionar_relevistas.py) | `relevistas-pausa.json` |

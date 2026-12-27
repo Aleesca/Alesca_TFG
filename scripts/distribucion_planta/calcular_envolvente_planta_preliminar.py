@@ -5,9 +5,9 @@ import hashlib
 import math
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 
 def buscar_fila_almacen(almacenamiento, entregas, bloque, niveles, pasillo):
@@ -434,23 +434,23 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    config = _datos_sqlite.load(args.entrada)
+    config = datos.load(args.entrada)
     almacen_path = ROOT / config["entradas_vinculadas"]["almacenamiento_preliminar"]
-    resultado = calcular(config, _datos_sqlite.load(almacen_path))
+    resultado = calcular(config, datos.load(almacen_path))
     paths = [args.entrada, almacen_path]
     resultado["trazabilidad"] = {
         "sha256_entradas": {
             p.resolve().relative_to(ROOT).as_posix(): hashlib.sha256(
-                _datos_sqlite.read_bytes(p)
+                datos.read_bytes(p)
             ).hexdigest()
             for p in paths
         },
         "sha256_codigo": hashlib.sha256(
-            _datos_sqlite.read_bytes(Path(__file__))
+            datos.read_bytes(Path(__file__))
         ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
+    datos.save(
         args.salida,
         resultado,
         ensure_ascii=False,

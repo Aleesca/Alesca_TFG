@@ -7,14 +7,13 @@ especificación: 95,46 m sobre 636,4 m. No define un vehículo de bomberos.
 
 import json
 import math
-from pathlib import Path
 
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CONFIG = ROOT / "data/emplazamiento/encajes-finalistas.json"
 OUTPUT = ROOT / "data/emplazamiento/resultados/giros-pci-esperas.json"
 INNER_RADIUS_M = 5.3

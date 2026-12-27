@@ -1,15 +1,13 @@
-"""Balance preliminar de superficies SUP-08 PB para P07; salida JSON."""
+"""Balance preliminar de superficies de SUP-08 PB con la plantilla ampliada; salida JSON."""
 
 import json
-import math
 
-import contrastar_presencia_p07 as presencia
+import contrastar_presencia as presencia
 import validar_sup08 as sup
 
 
 def calcular():
     casos = {}
-    huella_taquilla = 0.40 * 0.50
     areas = {
         "vestuario": sup.AREA_VESTUARIOS_M2,
         "duchas": sup.AREA_DUCHAS_M2,
@@ -37,26 +35,14 @@ def calcular():
                 )
                 repartos = {}
                 for reparto, fraccion in sup.FRACCIONES_HOMBRES.items():
-                    hombres = math.ceil(n * fraccion)
-                    mujeres = n - hombres
-                    entrega_h = round(entrega * hombres / n)
-                    relevistas = resultado["desfases_relevistas_min"]
-                    relevistas_h = round(len(relevistas) * hombres / n)
-                    h = presencia.cola_duchas(
-                        hombres,
-                        sup.desfases_personas(
-                            hombres, resultado["desfases_min"], relevistas[:relevistas_h]
-                        ),
-                        entrega_h,
-                        dotacion["duchas_h"] + 1,
+                    grupos = presencia.repartir_por_sexo(
+                        n, resultado["desfases_min"], resultado["desfases_relevistas_min"], entrega, fraccion
                     )
-                    m = presencia.cola_duchas(
-                        mujeres,
-                        sup.desfases_personas(
-                            mujeres, resultado["desfases_min"], relevistas[relevistas_h:]
-                        ),
-                        entrega - entrega_h,
-                        dotacion["duchas_m"] + 1,
+                    h, m = (
+                        presencia.cola_duchas(len(personas), personas, entregas, duchas_sexo)
+                        for (personas, entregas), duchas_sexo in zip(
+                            grupos, presencia.duchas_por_sexo(dotacion), strict=True
+                        )
                     )
                     recinto = (
                         h["punta_recinto_con_aparcamiento"]
@@ -74,12 +60,14 @@ def calcular():
                         "mujeres_punta": m["punta_vestuario_total"],
                         "espera_max_h_min": h["espera_max_min"],
                         "espera_max_m_min": m["espera_max_min"],
-                        "entregas_h": entrega_h,
-                        "entregas_m": entrega - entrega_h,
+                        "entregas_h": grupos[0][1],
+                        "entregas_m": grupos[1][1],
                         "parking_cota_superior": {
                             "recinto_suma_puntas": recinto,
                             "demanda": parking,
-                            "margen_273": {k: 273 - v for k, v in parking.items()},
+                            "margen_273": {
+                                k: presencia.parking.PLAZAS_CON_ACERA - v for k, v in parking.items()
+                            },
                         },
                     }
                 plazas_h = max(r["hombres_punta"] for r in repartos.values())
@@ -87,8 +75,8 @@ def calcular():
                 vestuario = (plazas_h + plazas_m) * sup.M2_VESTUARIO_PERSONA
                 variantes = {}
                 for variante, huella in [
-                    ("incremental", adicionales * huella_taquilla),
-                    ("completa", taquillas["demanda"] * huella_taquilla),
+                    ("incremental", adicionales * sup.M2_TAQUILLA),
+                    ("completa", taquillas["demanda"] * sup.M2_TAQUILLA),
                 ]:
                     requeridas = {
                         "vestuario": round(vestuario + huella, 1),
@@ -119,8 +107,8 @@ def calcular():
             casos[mandos][nombre] = {
                 "turno": n,
                 "taquillas": taquillas,
-                "huella_adicional_m2": round(adicionales * huella_taquilla, 1),
-                "huella_completa_m2": round(taquillas["demanda"] * huella_taquilla, 1),
+                "huella_adicional_m2": round(adicionales * sup.M2_TAQUILLA, 1),
+                "huella_completa_m2": round(taquillas["demanda"] * sup.M2_TAQUILLA, 1),
                 "duchas_cabinas_dotacion": dotacion["duchas_total"],
                 "relevo": escenarios,
             }

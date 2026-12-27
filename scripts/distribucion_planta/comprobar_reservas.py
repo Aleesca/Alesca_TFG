@@ -1,6 +1,6 @@
 """Polígonos libres para apartaderos, cargadores y rescate de P06.
 
-Un módulo es el área frontal de referencia de un cargador MiR (``comprobar_trafico_p07``) con su
+Un módulo es el área frontal de referencia de un cargador MiR (``cribar_rutas_compartidas``) con su
 frente sobre un pasillo vehicular. Se colocan en el suelo que no ocupa ningún bloque ni pasillo,
 a distancia de los corredores y cruces peatonales. No hay envolvente ni radio de giro de los
 vehículos: los barridos se contrastan solo con las anchuras de giro ya adoptadas en el cribado.
@@ -8,9 +8,8 @@ vehículos: los barridos se contrastan solo con las anchuras de giro ya adoptada
 
 import json
 import math
-import sys
 from collections import defaultdict
-from pathlib import Path
+from itertools import pairwise
 
 from shapely.geometry import LineString, box
 from shapely.ops import unary_union
@@ -19,10 +18,9 @@ import almacen_datos as datos
 import distribucion_elegida
 from simulador import planta
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts/simulacion"))
-import comprobar_trafico_p07 as trafico  # noqa: E402
-import simular_trafico as dinamico  # noqa: E402
+ROOT = datos.ROOT
+import cribar_rutas_compartidas as trafico
+import simular_trafico as dinamico
 
 DESTINO = "data/distribucion-planta/resultados/reservas.json"
 PASO_M = 0.5
@@ -111,7 +109,7 @@ def grupos_por_pasillo():
     por_pasillo = defaultdict(set)
     for fid, grupo, origen, destino, _ in f["base"]:
         nodos = red.ruta(origen, destino, fid)
-        for a, b in zip(nodos, nodos[1:], strict=False):
+        for a, b in pairwise(nodos):
             if p := red.pasillo(*((a, b) if a <= b else (b, a))):
                 por_pasillo[p].add(grupo)
     return por_pasillo

@@ -22,8 +22,8 @@ import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
 import ensayar_capacidad_reparto as ensayo
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import ensayar_recorridos_y_preventivo as ensayo_anual
 import programacion_turnos as prog
 import reparto as diseno
 import validar_plazo_reparto as plazo
@@ -106,7 +106,7 @@ def _replica(caso, semilla):
         PIEZAS,
         VENTANA_H,
         dotacion=caso["dotacion"],
-        parque_extra={fase2.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
+        parque_extra={ensayo_anual.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
         desplazamientos=recorridos(caso["distancia"]),
     )
     return {f: v["caudal_pz_h"] for f, v in familias.items()}

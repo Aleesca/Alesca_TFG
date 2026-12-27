@@ -1,17 +1,5 @@
-"""Puente parcial P08 desde el cierre cov4 y sus complementos."""
+"""Coste anual conjunto: suma al cierre cov4 los complementos, la estructura y la manutención."""
 
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-for carpeta in (
-    "infra",
-    "fabricacion",
-    "plantilla",
-    "distribucion_planta",
-    "simulacion",
-):
-    sys.path.insert(0, str(ROOT / "scripts" / carpeta))
 
 import almacen_datos as datos
 import calcular_costes_cierre_plazo as cierre
@@ -19,15 +7,17 @@ import calcular_costes_complementarios as complementos
 import calcular_costes_estanterias_manutencion as equipos
 import calcular_costes_laboral as laboral
 import comprobar_mandos as mandos
-import conciliar_dotacion_p07 as dotacion_nomina
 import conciliar_estructura as estructura
+import conciliar_presencia_nomina as dotacion_nomina
 import costes_manutencion as manutencion
 import cuadrante_anual as cuadrante
 import dimensionar_relevistas as relevos
 import estructura_ingenieria as ingenieria
 import estructura_servicios as servicios
-import valorar_dotacion_p07 as dotacion
+import valorar_equipamiento_sup08 as dotacion
+from programa_anual import BUENAS_ANUALES
 
+ROOT = datos.ROOT
 DESTINO = ROOT / "data/costes/resultados/costes-cierre-p08-v300000.json"
 
 
@@ -132,10 +122,10 @@ def calcular():
                 "familias_eur_ano_referencia": propias,
                 "comun_y_diferenciales_no_asignados_eur_ano": comun,
                 "familias_eur_pieza_buena_sin_comunes": {
-                    f: round(v / 300000, 2) for f, v in propias.items()
+                    f: round(v / BUENAS_ANUALES, 2) for f, v in propias.items()
                 },
-                "comun_eur_pieza_buena_sin_asignar": round(comun / 900000, 2),
-                "total_eur_pieza_buena_media": round(total / 900000, 2),
+                "comun_eur_pieza_buena_sin_asignar": round(comun / (3 * BUENAS_ANUALES), 2),
+                "total_eur_pieza_buena_media": round(total / (3 * BUENAS_ANUALES), 2),
                 "capex_flota_referencia_eur": e["capex_comun_eur"]
                 + (0 if automatico else 5 * equipos.RETRACTIL),
                 "capex_cinco_autonomas_pendiente": automatico,
