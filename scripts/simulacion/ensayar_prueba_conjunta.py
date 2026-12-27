@@ -41,7 +41,8 @@ DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
 SEMILLAS = tuple(sorted(ensayo_anual.SEMILLAS))
 BASE, EXIGENTE = DISPONIBILIDADES = tuple(c["disponibilidad_objetivo"] for c in piloto.CASOS_ALEATORIOS)
 REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.
-CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]  # Dos de 48 h sin camiones: 25 h de admisión cada uno.
+# Dos de 48 h sin camiones: 25 h de admisión cada uno.
+CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]
 AVERIA_TAP03_H = 48
 CORTE_ELECTRICO_H = 1
 REPARTOS_CRN = (personal.ELEGIDO, (4, 3))
@@ -269,9 +270,7 @@ def elegir(filas) -> dict:
 
 
 def huella() -> str:
-    """SHA-256 de la campaña y de los parámetros propios de la prueba conjunta.
-
-    """
+    """SHA-256 de la campaña y de los parámetros propios de la prueba conjunta."""
     configuracion = {
         "fase2": ensayo_anual.huella_ensayo(),
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),

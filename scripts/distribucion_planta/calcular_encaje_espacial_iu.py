@@ -757,7 +757,7 @@ def bloque(
     }
 
 
-# Reparto anterior de 50 centros dedicados, que no cabía. Con los 45 vigentes no hay déficit.
+# Con 50 centros dedicados el reparto no cabe; con los 45 del parque no hay déficit.
 _SIN_DEFICIT = {
     "cabe_limpio": True,
     "modulos_publicados": 45,
@@ -776,6 +776,7 @@ BLOQUEO_CUL01_50_CENTROS = {
 
 def build_layout_geometries() -> dict:
     """Devuelve las dos implantaciones paramétricas en igualdad de área bruta (29.250 m2 PB / 30.690 m2 construidos)."""
+    # fmt: off
     I_items = [
         bloque(ALMACEN, "ALM-ENT", 0.0, 0.0, 51.8, 57.9, "ALM-ENT 2N (2.999,2 m²)"),
         bloque(MUELLES_ENTRADA, "SUP-01-07-OP-IN", 0.0, 57.9, 12.0, 42.0, "Muelles IN (504 m²)"),
@@ -786,14 +787,14 @@ def build_layout_geometries() -> dict:
         bloque(PASILLO, "TRUNK-W-INT", 51.8, 0.0, 5.0, 78.0, "Troncal Interior O (5,0 m)"),
         bloque(PASILLO, "TRUNK-S-AL", 56.8, 0.0, 60.6, 5.0, "Troncal S-Al (5,0 m)"),
         bloque(PASILLO, "TRUNK-AL-C", 56.8, 37.5, 106.8, 5.0, "Troncal Al-Centro (5,0 m)"),
-        bloque(PUESTO_AL_EO, "CUL-01A", 56.8, 5.0, 16.0, 32.0, "CUL-01A (8 uds)", canonico="CUL-01", uds=8),
+        bloque(PUESTO_AL_EO, "CUL-01A", 56.8, 5.0, 16.0, 32.0, "CUL-01A (8 uds)", "CUL-01", 8),
         bloque(PASILLO, "BR-AL1S", 72.8, 5.0, 4.2, 32.5, "Ramal Al 1S (4,2 m)"),
         bloque(PASILLO, "BR-AL1N", 72.8, 42.5, 4.2, 35.5, "Ramal Al 1N (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-01B", 77.0, 5.0, 16.0, 24.0, "CUL-01B (6 uds)", canonico="CUL-01", uds=6),
+        bloque(PUESTO_AL_EO, "CUL-01B", 77.0, 5.0, 16.0, 24.0, "CUL-01B (6 uds)", "CUL-01", 6),
         bloque(PASILLO, "BR-AL2S", 93.0, 5.0, 4.2, 32.5, "Ramal Al 2S (4,2 m)"),
         bloque(PASILLO, "BR-AL2N", 93.0, 42.5, 4.2, 35.5, "Ramal Al 2N (4,2 m)"),
-        bloque(PUESTO_AL_EO, "TAP-01-1", 97.2, 5.0, 16.0, 16.0, "TAP-01-1 (4 uds)", canonico="TAP-01", uds=4),
-        bloque(PUESTO_AL, "TAP-01-2", 97.2, 21.0, 8.0, 8.0, "TAP-01-2 (1 ud)", canonico="TAP-01", uds=1),
+        bloque(PUESTO_AL_EO, "TAP-01-1", 97.2, 5.0, 16.0, 16.0, "TAP-01-1 (4 uds)", "TAP-01", 4),
+        bloque(PUESTO_AL, "TAP-01-2", 97.2, 21.0, 8.0, 8.0, "TAP-01-2 (1 ud)", "TAP-01", 1),
         bloque(PASILLO, "BR-AL3S", 113.2, 5.0, 4.2, 32.5, "Ramal Al 3S (4,2 m)"),
         bloque(PASILLO, "BR-AL3N", 113.2, 42.5, 4.2, 35.5, "Ramal Al 3N (4,2 m)"),
         bloque(CUARENTENA_AL, "Q-TAP", 117.4, 0.0, 5.0, 4.0),
@@ -801,11 +802,11 @@ def build_layout_geometries() -> dict:
         bloque(PUESTO_AL, "TAP-03", 117.4, 14.2, 7.0, 7.0, "TAP-03 (1 ud)"),
         bloque(ESPERA_AL, "WIP-TAP-1", 117.4, 21.4, 4.0, 8.0, "WIP-TAP-1 (6 bast.)"),
         bloque(PUESTO_AL, "TAP-02", 117.4, 29.6, 6.0, 6.0, "TAP-02 (4 uds)"),
-        bloque(PUESTO_AL_EO, "CUL-01C", 56.8, 42.5, 16.0, 32.0, "CUL-01C (8 uds)", canonico="CUL-01", uds=8),
-        bloque(PUESTO_AL_EO, "CUL-01D", 77.0, 42.5, 16.0, 32.0, "CUL-01D (8 uds)", canonico="CUL-01", uds=8),
-        bloque(PUESTO_AL_EO, "CUL-01E", 97.2, 42.5, 16.0, 32.0, "CUL-01E (8 uds)", canonico="CUL-01", uds=8),
-        bloque(PUESTO_AL_EO, "CUL-01F1", 117.4, 42.5, 16.0, 24.0, "CUL-01F1 (6 uds)", canonico="CUL-01", uds=6),
-        bloque(PUESTO_AL, "CUL-01F2", 117.4, 66.5, 8.0, 8.0, "CUL-01F2 (1 ud)", canonico="CUL-01", uds=1),
+        bloque(PUESTO_AL_EO, "CUL-01C", 56.8, 42.5, 16.0, 32.0, "CUL-01C (8 uds)", "CUL-01", 8),
+        bloque(PUESTO_AL_EO, "CUL-01D", 77.0, 42.5, 16.0, 32.0, "CUL-01D (8 uds)", "CUL-01", 8),
+        bloque(PUESTO_AL_EO, "CUL-01E", 97.2, 42.5, 16.0, 32.0, "CUL-01E (8 uds)", "CUL-01", 8),
+        bloque(PUESTO_AL_EO, "CUL-01F1", 117.4, 42.5, 16.0, 24.0, "CUL-01F1 (6 uds)", "CUL-01", 6),
+        bloque(PUESTO_AL, "CUL-01F2", 117.4, 66.5, 8.0, 8.0, "CUL-01F2 (1 ud)", "CUL-01", 1),
         bloque(PASILLO, "BR-AL4", 133.4, 42.5, 4.2, 35.5, "Ramal Al 4 (4,2 m)"),
         bloque(ESPERA_AL, "WIP-CUL-1", 137.6, 66.0, 4.0, 12.0),
         bloque(PUESTO_AL, "CUL-02", 137.6, 47.0, 4.0, 18.0, "CUL-02 (6 uds)"),
@@ -814,9 +815,9 @@ def build_layout_geometries() -> dict:
         bloque(CUARENTENA_AL, "Q-CUL", 156.1, 52.5, 7.5, 4.0),
         bloque(PASO_PEATONAL, "PED-PROD-W", 124.6, 16.0, 1.5, 20.0, "Paso Acceso Producción"),
         bloque(PASO_PEATONAL, "PED-SUP-N", 124.6, 36.0, 39.0, 1.5, "Paso Peatonal Social N"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 126.1, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3 (720 m²/pl)", canonico="SUP-08"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 126.1, 6.0, 18.0, 10.0, "SUP-08 Comedor (180 m²)", canonico="SUP-08"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 126.1, 0.0, 10.0, 6.0, "SUP-08 Office (60 m²)", canonico="SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 126.1, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3 (720 m²/pl)", "SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 126.1, 6.0, 18.0, 10.0, "SUP-08 Comedor (180 m²)", "SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 126.1, 0.0, 10.0, 6.0, "SUP-08 Office (60 m²)", "SUP-08"),
         bloque(PASO_PEATONAL, "PED-SUP-E", 162.1, 16.0, 1.5, 20.0, "Paso Peatonal Social E"),
         bloque(PASILLO, "TRUNK-E-INT", 163.6, 0.0, 5.0, 125.0, "Troncal Interior E (5,0 m)"),
         bloque(ALMACEN, "ALM-PT", 168.6, 0.0, 65.4, 107.4, "ALM-PT 3N (7.024,0 m²)"),
@@ -852,7 +853,9 @@ def build_layout_geometries() -> dict:
         bloque(PASO_PEATONAL, "PED-N-CIG2", 162.1, 95.2, 1.5, 8.0, "Paso Peatonal Fe-2"),
         bloque(PASO_PEATONAL, "PED-N-CIG3", 162.1, 108.6, 1.5, 16.4, "Paso Peatonal Fe-N"),
     ]
+    # fmt: on
 
+    # fmt: off
     U_items = [
         bloque(ALMACEN, "ALM-PT", 0.0, 0.0, 107.4, 65.4, "ALM-PT 3N (7.024,0 m²)"),
         bloque(MUELLES_SALIDA, "SUP-01-07-OP-OUT", 0.0, 65.4, 50.0, 12.0, "Muelles OUT (600 m²)"),
@@ -864,16 +867,16 @@ def build_layout_geometries() -> dict:
         bloque(PUESTO_AL, "REC-AL", 62.9, 82.4, 21.0, 3.5, "REC-AL (7 uds)"),
         bloque(CUARENTENA_AL, "Q-REC-AL", 85.0, 82.4, 6.0, 4.0),
         bloque(PASILLO, "BR-CORE", 62.9, 87.8, 44.5, 4.2, "Ramal Central U (4,2 m)"),
-        bloque(PUESTO_AL_NS, "TAP-01-1", 62.9, 92.0, 16.0, 16.0, "TAP-01-1 (4 uds)", canonico="TAP-01", uds=4),
-        bloque(PUESTO_AL, "TAP-01-2", 78.9, 92.0, 8.0, 8.0, "TAP-01-2 (1 ud)", canonico="TAP-01", uds=1),
+        bloque(PUESTO_AL_NS, "TAP-01-1", 62.9, 92.0, 16.0, 16.0, "TAP-01-1 (4 uds)", "TAP-01", 4),
+        bloque(PUESTO_AL, "TAP-01-2", 78.9, 92.0, 8.0, 8.0, "TAP-01-2 (1 ud)", "TAP-01", 1),
         bloque(PUESTO_AL, "TAP-02", 96.0, 92.0, 6.0, 6.0, "TAP-02 (4 uds)"),
         bloque(ESPERA_AL, "WIP-TAP-1", 103.4, 92.0, 4.0, 8.0),
         bloque(PASILLO, "TRUNK-S-AL", 112.4, 0.0, 40.4, 5.0, "Troncal Sur Al (5,0 m)"),
         bloque(PASILLO, "TRUNK-S-E", 112.4, 37.5, 81.1, 5.0, "Troncal Sur-E (5,0 m)"),
-        bloque(PUESTO_AL_EO, "CUL-01A", 112.4, 5.0, 16.0, 32.0, "CUL-01A (8 uds)", canonico="CUL-01", uds=8),
+        bloque(PUESTO_AL_EO, "CUL-01A", 112.4, 5.0, 16.0, 32.0, "CUL-01A (8 uds)", "CUL-01", 8),
         bloque(PASILLO, "BR-U1S", 128.4, 5.0, 4.2, 32.5, "Ramal U1S (4,2 m)"),
         bloque(PASILLO, "BR-U1N", 128.4, 42.5, 4.2, 65.5, "Ramal U1N (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-01B", 132.6, 5.0, 16.0, 32.0, "CUL-01B (8 uds)", canonico="CUL-01", uds=8),
+        bloque(PUESTO_AL_EO, "CUL-01B", 132.6, 5.0, 16.0, 32.0, "CUL-01B (8 uds)", "CUL-01", 8),
         bloque(PASILLO, "BR-U2S", 148.6, 5.0, 4.2, 32.5, "Ramal U2S (4,2 m)"),
         bloque(PASILLO, "BR-U2N", 148.6, 42.5, 4.2, 65.5, "Ramal U2N (4,2 m)"),
         bloque(PUESTO_AL, "CUL-04", 112.4, 42.5, 4.0, 42.0, "CUL-04 (12 uds)"),
@@ -884,18 +887,18 @@ def build_layout_geometries() -> dict:
         bloque(PUESTO_AL, "CUL-03", 121.4, 42.5, 7.0, 28.0, "CUL-03 (4 uds)"),
         bloque(PUESTO_AL, "CUL-02", 124.4, 78.0, 4.0, 18.0, "CUL-02 (6 uds)"),
         bloque(ESPERA_AL, "WIP-CUL-1", 124.4, 96.0, 4.0, 12.0),
-        bloque(PUESTO_AL_EO, "CUL-01C", 132.6, 42.5, 16.0, 48.0, "CUL-01C (12 uds)", canonico="CUL-01", uds=12),
-        bloque(PUESTO_AL_EO, "CUL-01D", 152.8, 42.5, 16.0, 48.0, "CUL-01D (12 uds)", canonico="CUL-01", uds=12),
+        bloque(PUESTO_AL_EO, "CUL-01C", 132.6, 42.5, 16.0, 48.0, "CUL-01C (12 uds)", "CUL-01", 12),
+        bloque(PUESTO_AL_EO, "CUL-01D", 152.8, 42.5, 16.0, 48.0, "CUL-01D (12 uds)", "CUL-01", 12),
         bloque(PASILLO, "BR-U3", 168.8, 42.5, 4.2, 65.5, "Ramal U3 (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-01E1", 173.0, 42.5, 16.0, 16.0, "CUL-01E1 (4 uds)", canonico="CUL-01", uds=4),
-        bloque(PUESTO_AL, "CUL-01E2", 173.0, 58.5, 8.0, 8.0, "CUL-01E2 (1 ud)", canonico="CUL-01", uds=1),
+        bloque(PUESTO_AL_EO, "CUL-01E1", 173.0, 42.5, 16.0, 16.0, "CUL-01E1 (4 uds)", "CUL-01", 4),
+        bloque(PUESTO_AL, "CUL-01E2", 173.0, 58.5, 8.0, 8.0, "CUL-01E2 (1 ud)", "CUL-01", 1),
         bloque(PASILLO, "BR-U4", 189.0, 42.5, 4.5, 65.5, "Ramal U4 (4,5 m)"),
         bloque(PASO_PEATONAL, "PED-PROD-W", 156.0, 16.0, 1.5, 20.0, "Paso Acceso Producción"),
         bloque(PASO_PEATONAL, "PED-SUP-N", 156.0, 36.0, 39.0, 1.5, "Paso Peatonal Social N"),
         bloque(PASO_PEATONAL, "PED-SUP-W", 152.8, 36.0, 3.2, 1.5, "Enlace Peatonal O"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 157.5, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3 (720 m²/pl)", canonico="SUP-08"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 157.5, 6.0, 18.0, 10.0, "SUP-08 Comedor (180 m²)", canonico="SUP-08"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 157.5, 0.0, 10.0, 6.0, "SUP-08 Office (60 m²)", canonico="SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 157.5, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3 (720 m²/pl)", "SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 157.5, 6.0, 18.0, 10.0, "SUP-08 Comedor (180 m²)", "SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 157.5, 0.0, 10.0, 6.0, "SUP-08 Office (60 m²)", "SUP-08"),
         bloque(PASO_PEATONAL, "PED-E", 193.5, 37.5, 1.5, 112.5, "Paso Peatonal Este"),
         bloque(PASILLO, "TRUNK-SEP-FE", 62.9, 108.0, 130.6, 5.0, "Barrera Al/Fe (5,0 m)"),
         bloque(PUESTO_FE, "OP-140", 62.9, 113.0, 5.0, 8.0, "OP-140 (2 uds)"),
@@ -926,6 +929,7 @@ def build_layout_geometries() -> dict:
         bloque(RESIDUOS, "SUP-05-06", 90.0, 140.0, 54.0, 10.0, "SUP-05-06 Residuos/Salas"),
         bloque(APOYO, "SUP-04", 148.0, 140.0, 36.0, 10.0, "SUP-04 Utillajes/Mant."),
     ]
+    # fmt: on
 
     return {
         "I": {
@@ -1098,6 +1102,7 @@ def _build_layout_I_45(base_layout_I: dict) -> dict:
     items = [
         deepcopy(e) for e in base_layout_I["elementos"] if e["id"] in keep_unchanged
     ]
+    # fmt: off
     items += [
         bloque(PASILLO, "TRUNK-W-REC", 12.0, 57.9, 5.0, 55.1, "Troncal Recepción O (5,0 m)"),
         bloque(PASILLO, "TRUNK-W-INT", 51.8, 0.0, 5.0, 82.5, "Troncal Interior O (5,0 m)"),
@@ -1105,18 +1110,18 @@ def _build_layout_I_45(base_layout_I: dict) -> dict:
         bloque(PASILLO, "BR-AL2N", 93.0, 42.5, 4.2, 40.0, "Ramal Al 2N (4,2 m)"),
         bloque(PASILLO, "BR-AL3N", 113.2, 42.5, 4.2, 40.0, "Ramal Al 3N (4,2 m)"),
         bloque(PASILLO, "BR-AL4", 133.4, 42.5, 4.2, 40.0, "Ramal Al 4 (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-BRUTO-C1", 56.8, 50.5, 16.0, 32.0, "CUL-BRUTO C1 (8 uds)", canonico="CUL-01-BRUTO", uds=8),
+        bloque(PUESTO_AL_EO, "CUL-BRUTO-C1", 56.8, 50.5, 16.0, 32.0, "CUL-BRUTO C1 (8 uds)", "CUL-01-BRUTO", 8),
         bloque(ESPERA_AL, "ESP-CUL-B-OUT", 65.8, 42.5, 6.0, 4.0, "ESP-CUL-B-OUT (3+1)"),
-        bloque(PUESTO_AL_EO, "CUL-A-A", 56.8, 5.0, 16.0, 32.0, "CUL-A A (8 uds)", canonico="CUL-01-A", uds=8),
-        bloque(PUESTO_AL_EO, "CUL-A-B", 77.0, 5.0, 16.0, 24.0, "CUL-A B (6 uds)", canonico="CUL-01-A", uds=6),
+        bloque(PUESTO_AL_EO, "CUL-A-A", 56.8, 5.0, 16.0, 32.0, "CUL-A A (8 uds)", "CUL-01-A", 8),
+        bloque(PUESTO_AL_EO, "CUL-A-B", 77.0, 5.0, 16.0, 24.0, "CUL-A B (6 uds)", "CUL-01-A", 6),
         bloque(BASE_MANUTENCION, "BASE-MAN-CUL", 89.0, 29.5, 4.0, 6.0),
-        bloque(PUESTO_AL_EO, "CUL-A-D1", 77.0, 66.5, 16.0, 16.0, "CUL-A D1 (4 uds)", canonico="CUL-01-A", uds=4),
-        bloque(PUESTO_AL, "CUL-A-D2", 77.0, 58.5, 8.0, 8.0, "CUL-A D2 (1 ud)", canonico="CUL-01-A", uds=1),
+        bloque(PUESTO_AL_EO, "CUL-A-D1", 77.0, 66.5, 16.0, 16.0, "CUL-A D1 (4 uds)", "CUL-01-A", 4),
+        bloque(PUESTO_AL, "CUL-A-D2", 77.0, 58.5, 8.0, 8.0, "CUL-A D2 (1 ud)", "CUL-01-A", 1),
         bloque(ESPERA_AL, "ESP-CUL-A-IN", 78.0, 42.5, 6.0, 4.0, "ESP-CUL-A-IN (3+1)"),
         bloque(ESPERA_AL, "ESP-CUL-A-OUT", 86.0, 42.5, 6.0, 4.0, "ESP-CUL-A-OUT (3+1)"),
-        bloque(PUESTO_AL_EO, "CUL-CIERRES-E1", 97.2, 50.5, 16.0, 32.0, "CUL-CIERRES E1 (8 uds)", canonico="CUL-01-CIERRES", uds=8),
+        bloque(PUESTO_AL_EO, "CUL-CIERRES-E1", 97.2, 50.5, 16.0, 32.0, "CUL-CIERRES E1 (8 uds)", "CUL-01-CIERRES", 8),
         bloque(ESPERA_AL, "ESP-CUL-C-IN", 98.2, 42.5, 6.0, 4.0, "ESP-CUL-C-IN (3+1)"),
-        bloque(PUESTO_AL_EO, "CUL-CIERRES-F", 117.4, 42.5, 16.0, 40.0, "CUL-CIERRES F (10 uds)", canonico="CUL-01-CIERRES", uds=10),
+        bloque(PUESTO_AL_EO, "CUL-CIERRES-F", 117.4, 42.5, 16.0, 40.0, "CUL-CIERRES F (10 uds)", "CUL-01-CIERRES", 10),
         bloque(ESPERA_AL, "WIP-CUL-1", 137.6, 70.5, 4.0, 12.0),
         bloque(PUESTO_AL, "CUL-02", 137.6, 51.5, 4.0, 18.0, "CUL-02 (6 uds)"),
         bloque(CUARENTENA_AL, "Q-CUL", 142.0, 75.0, 4.0, 7.5),
@@ -1124,6 +1129,7 @@ def _build_layout_I_45(base_layout_I: dict) -> dict:
         bloque(PUESTO_AL, "CUL-04", 154.1, 61.5, 8.0, 21.0, "CUL-04 (12 uds)"),
         bloque(PASO_PEATONAL, "PED-N-AL", 162.1, 42.5, 1.5, 40.0, "Paso Peatonal Al-N"),
     ]
+    # fmt: on
     shifted_ids = {
         "TRUNK-SEP-FE",
         "Q-REC-FE",
@@ -1183,22 +1189,24 @@ def _build_layout_U_45(base_layout_U: dict) -> dict:
         "BR-U3",
     }
     items = [deepcopy(e) for e in base_layout_U["elementos"] if e["id"] not in drop_ids]
+    # fmt: off
     items += [
         bloque(PASILLO, "BR-U-H0", 132.6, 55.4, 56.4, 4.2, "Ramal U-H0 (4,2 m)"),
         bloque(PASILLO, "BR-U-H1", 132.6, 75.6, 56.4, 4.2, "Ramal U-H1 (4,2 m)"),
         bloque(PASILLO, "BR-U-H2", 132.6, 87.8, 56.4, 4.2, "Ramal U-H2 (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-BRUTO-A", 112.4, 5.0, 16.0, 16.0, "CUL-BRUTO A (4 uds)", canonico="CUL-01-BRUTO", uds=4),
-        bloque(PUESTO_AL_EO, "CUL-BRUTO-B1", 132.6, 5.0, 16.0, 16.0, "CUL-BRUTO B1 (4 uds)", canonico="CUL-01-BRUTO", uds=4),
+        bloque(PUESTO_AL_EO, "CUL-BRUTO-A", 112.4, 5.0, 16.0, 16.0, "CUL-BRUTO A (4 uds)", "CUL-01-BRUTO", 4),
+        bloque(PUESTO_AL_EO, "CUL-BRUTO-B1", 132.6, 5.0, 16.0, 16.0, "CUL-BRUTO B1 (4 uds)", "CUL-01-BRUTO", 4),
         bloque(ESPERA_AL, "ESP-CUL-B-OUT", 134.6, 33.5, 6.0, 4.0, "ESP-CUL-B-OUT (3+1)"),
-        bloque(PUESTO_AL, "CUL-A-S", 132.6, 42.5, 40.0, 8.0, "CUL-A Sur (5 uds)", canonico="CUL-01-A", uds=5),
+        bloque(PUESTO_AL, "CUL-A-S", 132.6, 42.5, 40.0, 8.0, "CUL-A Sur (5 uds)", "CUL-01-A", 5),
         bloque(ESPERA_AL, "ESP-CUL-A-IN", 134.6, 51.4, 6.0, 4.0, "ESP-CUL-A-IN (3+1)"),
         bloque(BASE_MANUTENCION, "BASE-MAN-CUL", 146.6, 51.4, 6.0, 4.0),
         bloque(ESPERA_AL, "ESP-CUL-A-OUT", 178.6, 51.4, 6.0, 4.0, "ESP-CUL-A-OUT (3+1)"),
-        bloque(PUESTO_AL_NS, "CUL-A-N", 132.6, 59.6, 56.0, 16.0, "CUL-A Norte (14 uds)", canonico="CUL-01-A", uds=14),
-        bloque(PUESTO_AL, "CUL-CIERRES-S", 132.6, 79.8, 32.0, 8.0, "CUL-CIERRES Sur (4 uds)", canonico="CUL-01-CIERRES", uds=4),
+        bloque(PUESTO_AL_NS, "CUL-A-N", 132.6, 59.6, 56.0, 16.0, "CUL-A Norte (14 uds)", "CUL-01-A", 14),
+        bloque(PUESTO_AL, "CUL-CIERRES-S", 132.6, 79.8, 32.0, 8.0, "CUL-CIERRES Sur (4 uds)", "CUL-01-CIERRES", 4),
         bloque(ESPERA_AL, "ESP-CUL-C-IN", 181.6, 79.8, 6.0, 4.0, "ESP-CUL-C-IN (3+1)"),
-        bloque(PUESTO_AL_NS, "CUL-CIERRES-N", 132.6, 92.0, 56.0, 16.0, "CUL-CIERRES Norte (14 uds)", canonico="CUL-01-CIERRES", uds=14),
+        bloque(PUESTO_AL_NS, "CUL-CIERRES-N", 132.6, 92.0, 56.0, 16.0, "CUL-CIERRES Norte (14 uds)", "CUL-01-CIERRES", 14),
     ]
+    # fmt: on
     return {
         **deepcopy(base_layout_U),
         "id": "U-45",

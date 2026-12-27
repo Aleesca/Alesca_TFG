@@ -204,7 +204,7 @@ def parejas_con_baja(caidos, huecos):
 
 
 @cache
-def _caso_p02():
+def _caso_relevistas():
     return rel.calcular()
 
 
@@ -224,9 +224,9 @@ def _grupo_mandos(puestos, extra):
 
 
 def bajas_mandos(tarea):
-    """Mandos con bajas, junto con los relevistas de P02 y las cesiones entre grupos de titulares."""
+    """Mandos con bajas, junto con los relevistas y las cesiones entre grupos de titulares."""
     puestos, extra = tarea
-    caso = _caso_p02()
+    caso = _caso_relevistas()
     relevistas = {n: g["relevistas_por_turno"] for n, g in caso["grupos"].items()}
     cont = Counter()
 

@@ -289,9 +289,10 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         movido["x_m"] = round(movido["x_m"] + dx, 3)
         items.append(movido)
 
+    # fmt: off
     items += [
-        bloque(PUESTO_AL_EO, "TAP-01-1", round(97.2 + dx, 3), 5.0, 16.0, 16.0, "TAP-01 E1 (4 uds)", canonico="TAP-01", uds=4),
-        bloque(PUESTO_AL, "TAP-01-2", round(97.2 + dx, 3), 21.0, 8.0, 8.0, "TAP-01 E1 (1 ud)", canonico="TAP-01", uds=1),
+        bloque(PUESTO_AL_EO, "TAP-01-1", round(97.2 + dx, 3), 5.0, 16.0, 16.0, "TAP-01 E1 (4 uds)", "TAP-01", 4),
+        bloque(PUESTO_AL, "TAP-01-2", round(97.2 + dx, 3), 21.0, 8.0, 8.0, "TAP-01 E1 (1 ud)", "TAP-01", 1),
         bloque(RESERVA, "RES-TAP-01", round(105.2 + dx, 3), 21.0, 8.0, 8.0),
         bloque(RESERVA, "RES-CUL-BRUTO", round(56.8 + dx, 3), 42.5, 8.0, 8.0),
         bloque(RESERVA_EO, "RES-CUL-A", round(77.0 + dx, 3), 50.5, 16.0, 8.0),
@@ -311,7 +312,7 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         bloque(PUESTO_FE, "OP-10", 17.0, 87.5, 15.0, 4.0, "OP-10 (3 uds)"),
         bloque(CUARENTENA_FE, "Q-REC-FE", 17.0, 92.2, 6.0, 4.0),
         bloque(ESPERA_FE, "WIP-CIG-1", 23.0, 92.2, 9.0, 4.0, "WIP-CIG-1 (48 pz · 4 bast.)"),
-        bloque(PUESTO_FE, "OP-20-1", 32.3, 89.7, 8.389, 6.5, "OP-20-1 (1 ud)", canonico="OP-20", uds=1),
+        bloque(PUESTO_FE, "OP-20-1", 32.3, 89.7, 8.389, 6.5, "OP-20-1 (1 ud)", "OP-20", 1),
         bloque(RESERVA, "OP-20-RES", 40.7, 89.7, 8.389, 6.5),
         bloque(PUESTO_FE, "OP-30-50", 49.5, 87.5, 39.2, 8.68, "OP-30/50 GPM320 (4 uds)", uds=4),
         bloque(PUESTO_FE, "OP-70", 89.2, 88.7, 15.0, 7.5, "OP-70 (2 uds)"),
@@ -337,6 +338,7 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         bloque(RESIDUOS, "SUP-05-06", 141.0, 101.2, 36.0, 15.0, "SUP-05-06 Residuos/Salas"),
         bloque(APOYO, "SUP-04", 179.0, 101.2, 24.0, 15.0, "SUP-04 Utillajes/Mant."),
     ]
+    # fmt: on
     bruta = round(largo * ancho, 2)
     return {
         "id": "I-45-COM",
@@ -364,13 +366,13 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         bloque(ALMACEN, "ALM-ENT", 0.0, 88.4, 42.4, 28.4, "ALM-ENT 5N (1.204,2 m²)"),
         bloque(PASILLO, "TRUNK-MID1", 42.4, 76.4, 5.0, 40.4, "Troncal Servicio C1 (5,0 m)"),
         bloque(PASILLO, "TRUNK-MID2", 66.6, 0.0, 5.0, 82.5, "Troncal Retorno Al/Fe (5,0 m)"),
-        bloque(PUESTO_AL, "REC-AL-1", 47.4, 76.4, 14.0, 3.0, "REC-AL 1 (4 uds)", canonico="REC-AL", uds=4),
-        bloque(PUESTO_AL, "REC-AL-2", 47.4, 79.5, 10.5, 3.0, "REC-AL 2 (3 uds)", canonico="REC-AL", uds=3),
+        bloque(PUESTO_AL, "REC-AL-1", 47.4, 76.4, 14.0, 3.0, "REC-AL 1 (4 uds)", "REC-AL", 4),
+        bloque(PUESTO_AL, "REC-AL-2", 47.4, 79.5, 10.5, 3.0, "REC-AL 2 (3 uds)", "REC-AL", 3),
         bloque(CUARENTENA_AL, "Q-REC-AL", 62.0, 76.4, 4.0, 6.0),
         bloque(PASILLO, "TRUNK-S-AL", 71.6, 0.0, 73.0, 5.0, "Troncal Sur Al (5,0 m)"),
         bloque(PASILLO, "TRUNK-AL-C", 71.6, 37.5, 115.4, 5.0, "Troncal Al-Centro (5,0 m)"),
-        bloque(PUESTO_AL_EO, "TAP-01-1", 71.6, 5.0, 16.0, 16.0, "TAP-01 E1 (4 uds)", canonico="TAP-01", uds=4),
-        bloque(PUESTO_AL, "TAP-01-2", 71.6, 21.0, 8.0, 8.0, "TAP-01 E1 (1 ud)", canonico="TAP-01", uds=1),
+        bloque(PUESTO_AL_EO, "TAP-01-1", 71.6, 5.0, 16.0, 16.0, "TAP-01 E1 (4 uds)", "TAP-01", 4),
+        bloque(PUESTO_AL, "TAP-01-2", 71.6, 21.0, 8.0, 8.0, "TAP-01 E1 (1 ud)", "TAP-01", 1),
         bloque(RESERVA, "RES-TAP-01", 79.6, 21.0, 8.0, 8.0),
         bloque(PASILLO, "BR-AL1S", 87.6, 5.0, 4.2, 32.5, "Ramal Al 1S (4,2 m)"),
         bloque(PUESTO_AL, "TAP-04", 91.8, 5.0, 3.5, 9.0, "TAP-04 (3 uds)"),
@@ -379,10 +381,10 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         bloque(PUESTO_AL, "TAP-02", 91.8, 29.6, 6.0, 6.0, "TAP-02 (4 uds)"),
         bloque(CUARENTENA_AL, "Q-TAP", 95.8, 5.0, 4.0, 5.0),
         bloque(PASILLO, "BR-AL2S", 100.0, 5.0, 4.2, 32.5, "Ramal Al 2S (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-A-B", 104.2, 5.0, 16.0, 24.0, "CUL-A B (6 uds)", canonico="CUL-01-A", uds=6),
+        bloque(PUESTO_AL_EO, "CUL-A-B", 104.2, 5.0, 16.0, 24.0, "CUL-A B (6 uds)", "CUL-01-A", 6),
         bloque(BASE_MANUTENCION, "BASE-MAN-CUL", 104.2, 29.5, 4.0, 6.0),
         bloque(PASILLO, "BR-AL3S", 120.2, 5.0, 4.2, 32.5, "Ramal Al 3S (4,2 m)"),
-        bloque(PUESTO_AL_EO, "CUL-A-A", 124.4, 5.0, 16.0, 32.0, "CUL-A A (8 uds)", canonico="CUL-01-A", uds=8),
+        bloque(PUESTO_AL_EO, "CUL-A-A", 124.4, 5.0, 16.0, 32.0, "CUL-A A (8 uds)", "CUL-01-A", 8),
         bloque(PASILLO, "BR-AL4S", 140.4, 5.0, 4.2, 32.5, "Ramal Al 4S (4,2 m)"),
     ]
     for bid in (
@@ -404,6 +406,7 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         movido["x_m"] = round(movido["x_m"] + dx_n, 3)
         items.append(movido)
 
+    # fmt: off
     items += [
         bloque(RESERVA, "RES-CUL-BRUTO", round(56.8 + dx_n, 3), 42.5, 8.0, 8.0),
         bloque(RESERVA_EO, "RES-CUL-A", round(77.0 + dx_n, 3), 50.5, 16.0, 8.0),
@@ -416,9 +419,9 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         bloque(PUESTO_AL, "CUL-03", round(130.4 + 38.2, 3), 53.484, 6.78, 29.016, "CUL-03 (4 MWX600)", uds=4),
         bloque(PASO_PEATONAL, "PED-PROD-W", 149.0, 16.0, 1.5, 20.0, "Paso Acceso Producción"),
         bloque(PASO_PEATONAL, "PED-SUP-N", 149.0, 36.0, 44.0, 1.5, "Paso Peatonal Social N"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 150.5, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3", canonico="SUP-08"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 150.5, 6.0, 18.0, 10.0, "SUP-08 Comedor", canonico="SUP-08"),
-        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 150.5, 0.0, 10.0, 6.0, "SUP-08 Office", canonico="SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-PB", 150.5, 16.0, 36.0, 20.0, "SUP-08 PB+P2+P3", "SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-COM", 150.5, 6.0, 18.0, 10.0, "SUP-08 Comedor", "SUP-08"),
+        bloque(SERVICIOS_PERSONAL, "SUP-08-OFF", 150.5, 0.0, 10.0, 6.0, "SUP-08 Office", "SUP-08"),
         bloque(PASO_PEATONAL, "PED-E", 191.5, 37.5, 1.5, 87.7, "Paso Peatonal Este"),
         bloque(PASILLO, "BR-U-E", 187.0, 37.5, 4.5, 45.0, "Ramal U-E (4,5 m)"),
         bloque(PASILLO, "TRUNK-SEP-FE", 47.4, 82.5, 144.1, 5.0, "Barrera Al/Fe (5,0 m)"),
@@ -438,7 +441,7 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         bloque(CUARENTENA_FE, "Q-REC-FE", 47.4, 101.5, 6.0, 4.0),
         bloque(ESPERA_FE, "WIP-CIG-1", 53.4, 101.5, 9.0, 4.0, "WIP-CIG-1 (48 pz · 4 bast.)"),
         bloque(PUESTO_FE, "OP-10", 47.4, 106.2, 15.0, 4.0, "OP-10 (3 uds)"),
-        bloque(PUESTO_FE, "OP-20-1", 62.6, 101.5, 8.389, 6.5, "OP-20-1 (1 ud)", canonico="OP-20", uds=1),
+        bloque(PUESTO_FE, "OP-20-1", 62.6, 101.5, 8.389, 6.5, "OP-20-1 (1 ud)", "OP-20", 1),
         bloque(RESERVA, "OP-20-RES", 71.0, 101.5, 8.389, 6.5),
         bloque(PUESTO_FE, "OP-30-50", 79.6, 101.5, 39.2, 8.68, "OP-30/50 GPM320 (4 uds)", uds=4),
         bloque(PUESTO_FE, "OP-60-110", 119.0, 101.5, 18.0, 8.0, "OP-60/110 (3 uds)"),
@@ -452,6 +455,7 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         bloque(RESIDUOS, "SUP-05-06", 75.0, 115.2, 54.0, 10.0, "SUP-05-06 Residuos/Salas"),
         bloque(APOYO, "SUP-04", 133.0, 115.2, 36.0, 10.0, "SUP-04 Utillajes/Mant."),
     ]
+    # fmt: on
     bruta = round(largo * ancho, 2)
     return {
         "id": "U-45-COM",

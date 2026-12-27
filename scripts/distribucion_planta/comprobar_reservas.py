@@ -1,4 +1,4 @@
-"""Polígonos libres para apartaderos, cargadores y rescate de P06.
+"""Polígonos libres para apartaderos, cargadores y rescate.
 
 Un módulo es el área frontal de referencia de un cargador MiR (``cribar_rutas_compartidas``) con su
 frente sobre un pasillo vehicular. Se colocan en el suelo que no ocupa ningún bloque ni pasillo,

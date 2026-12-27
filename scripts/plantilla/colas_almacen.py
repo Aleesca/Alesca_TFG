@@ -18,7 +18,7 @@ FACTORES = (1.0, 1.25, 1.5)
 CV_CICLO = 0.18
 CV_LLEGADA = 0.15
 MTTR_S = 1500.0
-# Primer relevista del grupo de almacén en el cuadrante de P05: el de muelles ocupa el índice 0.
+# Primer relevista del grupo de almacén en el cuadrante de relevistas: el de muelles ocupa el índice 0.
 PRIMER_RELEVISTA = 1
 ZONAS = ("ent", "pt")
 

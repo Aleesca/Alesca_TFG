@@ -1179,7 +1179,6 @@ def plot(result, geometries):
     """Una alternativa activa por hoja."""
     rows = result["casos"]
     if not rows:
-        datos.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
         return
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with (
@@ -1198,8 +1197,6 @@ def plot(result, geometries):
             fig = figure(row, shapes, vehicles, compact=True)
             cropped.savefig(fig)
             plt.close(fig)
-    # Las antiguas imágenes de mosaico ya no representan las colecciones por hojas.
-    datos.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
 
 
 def published_summary(result):

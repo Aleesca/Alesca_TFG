@@ -8,21 +8,21 @@ import contrastar_presencia as presencia
 
 
 def calcular():
-    p02 = datos.load(presencia.rel.DESTINO)["zonas_separadas"]
+    caso_relevistas = datos.load(presencia.rel.DESTINO)["zonas_separadas"]
     referencia = estructura.calcular()["casos"]
     manutencion = presencia.manutencion.calcular()["casos"]
     servicios = presencia.servicios.calcular()
     mandos = presencia.MANDOS_POR_TURNO
     aforos = presencia.calcular()["casos"][str(mandos)]["alternativas"]
-    nomina_conductores = presencia.nomina_conductores(p02)
-    grupos_p02 = {k: g for k, g in p02["grupos"].items() if k != "conductores"}
-    competencias_p02 = {
+    nomina_conductores = presencia.nomina_conductores(caso_relevistas)
+    grupos_relevo = {k: g for k, g in caso_relevistas["grupos"].items() if k != "conductores"}
+    competencias_relevo = {
         k: {
             "titulares_turno": g["titulares_por_turno"],
             "relevistas_turno": g["relevistas_por_turno"],
             "nomina_relevistas": g["nomina_reserva_ausencias"]["personas_nomina"],
         }
-        for k, g in grupos_p02.items()
+        for k, g in grupos_relevo.items()
     }
     resultados = {}
     for nombre, caso in aforos.items():
@@ -39,10 +39,10 @@ def calcular():
         nuevos = sum(g["nomina_titulares"] + g["nomina_relevistas"] for g in competencias.values())
         delta_nomina = nuevos - nomina_conductores
         delta_turno = presencia.personas_turno(grupos.values()) - presencia.personas_turno(
-            [p02["grupos"]["conductores"]]
+            [caso_relevistas["grupos"]["conductores"]]
         )
         titulares, relevistas = (
-            sum(g[k] for g in (*competencias_p02.values(), *competencias.values()))
+            sum(g[k] for g in (*competencias_relevo.values(), *competencias.values()))
             for k in ("titulares_turno", "relevistas_turno")
         )
         taquillas = caso["taquillas"]
@@ -56,7 +56,7 @@ def calcular():
             assert aforo == caso["presencia_por_turno"]
             assert propios == taquillas["demanda"] + caso["oficina"] - limpieza_externa
             resultados[nombre][limpieza] = {
-                "competencias_p02_sin_conductores": competencias_p02,
+                "competencias_p02_sin_conductores": competencias_relevo,
                 "competencias_manutencion": competencias,
                 "titulares_taller_por_turno": titulares,
                 "relevistas_taller_por_turno": relevistas,

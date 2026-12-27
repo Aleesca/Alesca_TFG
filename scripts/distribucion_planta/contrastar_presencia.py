@@ -26,9 +26,9 @@ OFICINAS = {
 }
 
 
-def nomina_base(p02):
+def nomina_base(caso_relevistas):
     """Cuadro de personal del que parte el dimensionado de relevistas."""
-    documento, puntero = p02["base_nomina"]["clave"].split("#")
+    documento, puntero = caso_relevistas["base_nomina"]["clave"].split("#")
     return datos.load(documento, pointer=puntero)
 
 
@@ -36,29 +36,29 @@ def personas_turno(grupos):
     return sum(g["titulares_por_turno"] + g["relevistas_por_turno"] for g in grupos)
 
 
-def nomina_conductores(p02):
+def nomina_conductores(caso_relevistas):
     """Personas de manutención del cuadro base, a las que sustituye el grupo de manutención dimensionado."""
     return (
-        nomina_base(p02)["roles"]["manutencion"]["personas_nomina"]
-        + p02["grupos"]["conductores"]["nomina_reserva_ausencias"]["personas_nomina"]
+        nomina_base(caso_relevistas)["roles"]["manutencion"]["personas_nomina"]
+        + caso_relevistas["grupos"]["conductores"]["nomina_reserva_ausencias"]["personas_nomina"]
     )
 
 
-def desfases_relevistas(p02, grupos_manutencion):
+def desfases_relevistas(caso_relevistas, grupos_manutencion):
     """Desfases de los relevistas de taller y de manutención, sin el grupo de conductores sustituido."""
     return rel.desfases_turno(
-        [g["relevistas_por_turno"] for k, g in p02["grupos"].items() if k != "conductores"]
+        [g["relevistas_por_turno"] for k, g in caso_relevistas["grupos"].items() if k != "conductores"]
         + [g["relevistas_por_turno"] for g in grupos_manutencion.values()]
     )
 
 
-def turno_taller(p02, grupos_manutencion, mandos):
+def turno_taller(caso_relevistas, grupos_manutencion, mandos):
     """Personas por turno sin limpieza: base, manutención dimensionada en vez de conductores y mandos."""
     return (
-        p02["hipotesis"]["puestos_directos"]
-        + p02["hipotesis"]["puestos_indirectos_cov4"]
-        + p02["totales"]["relevistas_por_turno"]
-        - personas_turno([p02["grupos"]["conductores"]])
+        caso_relevistas["hipotesis"]["puestos_directos"]
+        + caso_relevistas["hipotesis"]["puestos_indirectos_cov4"]
+        + caso_relevistas["totales"]["relevistas_por_turno"]
+        - personas_turno([caso_relevistas["grupos"]["conductores"]])
         + personas_turno(grupos_manutencion.values())
         + mandos
     )
@@ -208,7 +208,7 @@ def contrastar_oficinas(ingenieros, refuerzo, servicio):
 
 
 def calcular():
-    p02 = datos.load(rel.DESTINO)["zonas_separadas"]
+    caso_relevistas = datos.load(rel.DESTINO)["zonas_separadas"]
     ing = ingenieria.calcular()
     ingenieros = ing["recomendacion"]["personas"]
     refuerzo = ing["arranque_unico"]["refuerzo_temporal_personas_si_un_ano"]
@@ -219,13 +219,13 @@ def calcular():
     visitas = s["visitantes_simultaneos_hipotesis"]
     opciones = manutencion.calcular()["casos"]
     nominas_mando = mandos_mod.calcular()["opciones"]
-    taller_sin_manutencion = p02["totales"]["personas_nomina_total_reserva"] - nomina_conductores(p02)
+    taller_sin_manutencion = caso_relevistas["totales"]["personas_nomina_total_reserva"] - nomina_conductores(caso_relevistas)
     casos = {}
     for mandos in MANDOS_CONTRASTADOS:
         alternativas = {}
         for alternativa, dato in opciones.items():
             grupos = dato["grupos"]
-            turno_sin_limpieza = turno_taller(p02, grupos, mandos)
+            turno_sin_limpieza = turno_taller(caso_relevistas, grupos, mandos)
             n = turno_sin_limpieza + limpieza["presencia_por_turno"][0]
             aparcamiento, arranque = {}, {}
             # Se supone el turno de limpieza completo por cada turno y una plaza por visita.
@@ -287,7 +287,7 @@ def calcular():
                     "existente": sup.dotacion_fija(sup.SUP08_ENVOLVENTE_TURNO),
                 },
                 "presencia_turno_con_visitas_y_garita": n + diurnos + visitas,
-                "relevo": contrastar_relevo(n, desfases_relevistas(p02, grupos), diurnos, refuerzo),
+                "relevo": contrastar_relevo(n, desfases_relevistas(caso_relevistas, grupos), diurnos, refuerzo),
                 "parking": aparcamiento,
             }
         casos[str(mandos)] = {"alternativas": alternativas}

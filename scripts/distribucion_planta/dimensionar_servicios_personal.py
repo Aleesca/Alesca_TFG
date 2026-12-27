@@ -86,7 +86,7 @@ def _apoyo_sup08_programa() -> dict:
 
 def _comedor() -> dict:
     """Construye la línea temporal continua minuto a minuto (06:00-18:00) del comedor SUP-08."""
-    p02 = datos.load(rel.DESTINO)["zonas_separadas"]
+    caso_relevistas = datos.load(rel.DESTINO)["zonas_separadas"]
     man_casos = man.calcular()["casos"]
     mandos_org = mandos_mod.calcular()["opciones"][str(presencia.MANDOS_POR_TURNO)]["organigrama"]
     ing, serv = ing_mod.calcular(), serv_mod.calcular()
@@ -99,7 +99,7 @@ def _comedor() -> dict:
     capacidad_3 = 3 * aforo
 
     primero_man_base = sum(
-        g["relevistas_por_turno"] for k, g in p02["grupos"].items() if k != "conductores"
+        g["relevistas_por_turno"] for k, g in caso_relevistas["grupos"].items() if k != "conductores"
     )
     entrega_n = sum(sup.ENTREGA_PRESENCIAL.values())
     duchas = presencia.duchas_por_sexo(sup.dotacion_fija(sup.SUP08_ENVOLVENTE_TURNO))
@@ -118,7 +118,7 @@ def _comedor() -> dict:
         # Pausas del turno, con el índice de relevistas de manutención a continuación de los de taller.
         pausas = [
             p
-            for k, g in p02["grupos"].items()
+            for k, g in caso_relevistas["grupos"].items()
             if k != "conductores"
             for p in _intervalos_pausa(g["secuencia_min_desde_inicio"], g["pausas_relevista"])
         ]
@@ -137,8 +137,8 @@ def _comedor() -> dict:
                     en_pausa[t] += 1
                     en_larga[t] += b - a == max(rel.PAUSAS)
 
-        n_turno = presencia.turno_taller(p02, grupos_man, presencia.MANDOS_POR_TURNO) + limpieza_m
-        rel_desf = presencia.desfases_relevistas(p02, grupos_man)
+        n_turno = presencia.turno_taller(caso_relevistas, grupos_man, presencia.MANDOS_POR_TURNO) + limpieza_m
+        rel_desf = presencia.desfases_relevistas(caso_relevistas, grupos_man)
 
         # Llegadas individuales al comedor tras fin de puesto + marcha + vestuario + ducha (cola 70/30)
         _, salidas_vest, _ = _entradas_salidas_con_cola_duchas(
@@ -280,7 +280,7 @@ def _comedor() -> dict:
         "capacidad_2_sentadas": capacidad_2,
         "capacidad_3_sentadas": capacidad_3,
         "duracion_comida_min": COMEDOR_MENU_MIN,
-        "punta_p02_referencia": p02["punta_sup08"]["personas"],
+        "punta_p02_referencia": caso_relevistas["punta_sup08"]["personas"],
         "ida_max_puesto_a_sup08_s": ida_max_sup08_s,
         "viaje_titular_reservado_s": rel.VIAJE_TITULAR * 60,
         "alternativas": alternativas,
@@ -305,7 +305,7 @@ def _punta_duchas_directa(desfases: list[int]) -> int:
 def _asignacion_ocho_grupos(
     desfases_8: tuple[int, ...],
     relevistas_desf: list[int],
-    p02: dict,
+    caso_relevistas: dict,
     man_caso: dict,
     limpieza_m: int,
     titulares_esperados: int,
@@ -315,7 +315,7 @@ def _asignacion_ocho_grupos(
         {"grupo": f"G{i + 1}", "desfase_min": d, "personas": []}
         for i, d in enumerate(desfases_8)
     ]
-    d_p02 = {k: g["titulares_por_turno"] for k, g in p02["grupos"].items()}
+    titulares_turno = {k: g["titulares_por_turno"] for k, g in caso_relevistas["grupos"].items()}
     turnos_man = sum(g["titulares_por_turno"] for g in man_caso["grupos"].values())
 
     entrega = [
@@ -332,15 +332,15 @@ def _asignacion_ocho_grupos(
         ("Limpieza PB/P2/P3/aseos", "limpieza", limpieza_m),
         ("Muelle/auxiliares P05", "muelles_auxiliares_p05", man_caso["grupos"]["muelles_auxiliares"]["titulares_por_turno"]),
         ("Almacén ENT/PT P05", "almacen_ent_pt_p05", turnos_man - man_caso["grupos"]["muelles_auxiliares"]["titulares_por_turno"]),
-        ("Mantenimiento mecánico/polivalente", "mantenimiento_resto", d_p02["mantenimiento_multiespecialidad"] - 1),
-        ("Utillaje SUP-04", "utillaje_sup04", d_p02["utillaje_coordinacion"] - 1),
-        ("Recepción Al (REC-AL)", "recepcion_al", d_p02["recepcion_al"]),
-        ("Culata y lavado (sin CUL-03)", "culata_lavado_resto", d_p02["culata_lavado"] - 2),
-        ("Tapa (TAP-01..04)", "tapa", d_p02["tapa"]),
-        ("Cigüeñal OP-20/60/110", "cig_op20_60_110", d_p02["cig_op20_60_110"]),
-        ("Cigüeñal OP-10/120/130/140", "cig_op10_120_130_140", d_p02["cig_op10_120_130_140"]),
-        ("Cigüeñal OP-30/50 y OP-90/100", "cig_op30_50_90_100", d_p02["cig_op30_50_90_100"]),
-        ("Cigüeñal OP-70/80", "cig_op70_80_resto", d_p02["cig_op70_80"] - 1),
+        ("Mantenimiento mecánico/polivalente", "mantenimiento_resto", titulares_turno["mantenimiento_multiespecialidad"] - 1),
+        ("Utillaje SUP-04", "utillaje_sup04", titulares_turno["utillaje_coordinacion"] - 1),
+        ("Recepción Al (REC-AL)", "recepcion_al", titulares_turno["recepcion_al"]),
+        ("Culata y lavado (sin CUL-03)", "culata_lavado_resto", titulares_turno["culata_lavado"] - 2),
+        ("Tapa (TAP-01..04)", "tapa", titulares_turno["tapa"]),
+        ("Cigüeñal OP-20/60/110", "cig_op20_60_110", titulares_turno["cig_op20_60_110"]),
+        ("Cigüeñal OP-10/120/130/140", "cig_op10_120_130_140", titulares_turno["cig_op10_120_130_140"]),
+        ("Cigüeñal OP-30/50 y OP-90/100", "cig_op30_50_90_100", titulares_turno["cig_op30_50_90_100"]),
+        ("Cigüeñal OP-70/80", "cig_op70_80_resto", titulares_turno["cig_op70_80"] - 1),
     ]
 
     idx = 0
@@ -397,7 +397,7 @@ def _asignacion_ocho_grupos(
 
 def _duchas_y_taquillas() -> dict:
     """Analiza duchas por reparto/competencias y envolvente de vestuarios max(H)+max(M)."""
-    p02 = datos.load(rel.DESTINO)["zonas_separadas"]
+    caso_relevistas = datos.load(rel.DESTINO)["zonas_separadas"]
     man_casos = man.calcular()["casos"]
     casos = presencia.calcular()["casos"][str(presencia.MANDOS_POR_TURNO)]["alternativas"]
     dot_existente = sup.dotacion_fija(sup.SUP08_ENVOLVENTE_TURNO)
@@ -409,7 +409,7 @@ def _duchas_y_taquillas() -> dict:
 
     resultados_alt = {}
     for alt in ALT_LISTA:
-        rel_desf = presencia.desfases_relevistas(p02, man_casos[alt]["grupos"])
+        rel_desf = presencia.desfases_relevistas(caso_relevistas, man_casos[alt]["grupos"])
         n = casos[alt]["turno_taquilla_asumido"]
         dot_req = sup.dotacion_fija(n)
         huella_comp = round(casos[alt]["taquillas"]["demanda"] * sup.M2_TAQUILLA, 1)
@@ -482,24 +482,24 @@ def _duchas_y_taquillas() -> dict:
             "escenarios_grupos": comparativa_grupos,
         }
 
-    rel_desf_ref = presencia.desfases_relevistas(p02, man_casos[ALT_REF]["grupos"])
+    rel_desf_ref = presencia.desfases_relevistas(caso_relevistas, man_casos[ALT_REF]["grupos"])
     n_ref = casos[ALT_REF]["turno_taquilla_asumido"]
     asignacion_ref = _asignacion_ocho_grupos(
         CONFIGS_GRUPOS["ocho_sin_solape_paso8"],
         rel_desf_ref,
-        p02,
+        caso_relevistas,
         man_casos[ALT_REF],
         limpieza_m,
         n_ref - len(rel_desf_ref),
     )
 
     taq_ref = casos[ALT_REF]["taquillas"]
-    cuadro = presencia.nomina_base(p02)
+    cuadro = presencia.nomina_base(caso_relevistas)
     directos_tit = sum(
         cuadro["roles"][r]["personas_nomina"] for r in ("culata", "tapa", "ciguenal")
     )
     directos_rel = sum(
-        p02["grupos"][k]["nomina_reserva_ausencias"]["personas_nomina"]
+        caso_relevistas["grupos"][k]["nomina_reserva_ausencias"]["personas_nomina"]
         for k in (
             "recepcion_al",
             "culata_lavado",
@@ -514,19 +514,19 @@ def _duchas_y_taquillas() -> dict:
         cuadro["roles"][r]["personas_nomina"]
         for r in ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
     )
-    mant_rel = p02["grupos"]["mantenimiento_multiespecialidad"][
+    mant_rel = caso_relevistas["grupos"]["mantenimiento_multiespecialidad"][
         "nomina_reserva_ausencias"
     ]["personas_nomina"]
     calidad_tit = (
         cuadro["roles"]["calidad_lab_sup03"]["personas_nomina"]
         + cuadro["roles"]["calidad_verificador"]["personas_nomina"]
     )
-    calidad_rel = p02["grupos"]["calidad_laboratorio_verificador"][
+    calidad_rel = caso_relevistas["grupos"]["calidad_laboratorio_verificador"][
         "nomina_reserva_ausencias"
     ]["personas_nomina"]
     uti_tit = cuadro["roles"]["utillaje_sup04"]["personas_nomina"]
     coord_tit = cuadro["roles"]["coordinador_turno"]["personas_nomina"]
-    uti_coord_rel = p02["grupos"]["utillaje_coordinacion"][
+    uti_coord_rel = caso_relevistas["grupos"]["utillaje_coordinacion"][
         "nomina_reserva_ausencias"
     ]["personas_nomina"]
 
@@ -621,7 +621,7 @@ def _duchas_y_taquillas() -> dict:
 
 def _aparcamiento() -> dict:
     """Contrasta la regla estática frente al análisis minuto a minuto con cola de duchas."""
-    p02 = datos.load(rel.DESTINO)["zonas_separadas"]
+    caso_relevistas = datos.load(rel.DESTINO)["zonas_separadas"]
     man_casos = man.calcular()["casos"]
     casos = presencia.calcular()["casos"][str(presencia.MANDOS_POR_TURNO)]["alternativas"]
     oficina_op = casos[ALT_REF]["oficina"]
@@ -630,7 +630,7 @@ def _aparcamiento() -> dict:
     vigilancia = servicios["vigilancia_simultanea"]
     visitas = servicios["visitantes_simultaneos_hipotesis"]
 
-    rel_desf = presencia.desfases_relevistas(p02, man_casos[ALT_REF]["grupos"])
+    rel_desf = presencia.desfases_relevistas(caso_relevistas, man_casos[ALT_REF]["grupos"])
     n_ref = casos[ALT_REF]["turno_taquilla_asumido"]
     entrega_n = sum(sup.ENTREGA_PRESENCIAL.values())
     duchas = presencia.duchas_por_sexo(sup.dotacion_fija(sup.SUP08_ENVOLVENTE_TURNO))

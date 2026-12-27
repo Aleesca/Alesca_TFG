@@ -560,7 +560,7 @@ def _simular_misma_cola_especialidades(
 
     `preventivo_compartido` reparte el preventivo entre todos cuando no tienen
     correctivo de su especialidad y aplica `modo_pausas` (`continua`: cobertura
-    de los 2 relevistas de P02 sin descontar pausas; `10_20_10`: 40 min/turno
+    de los 2 relevistas de mantenimiento sin descontar pausas; `10_20_10`: 40 min/turno
     en tres pausas escalonadas sin relevistas; `20min`: antecedente de una
     pausa de 20 min). Con apoyo externo, el correctivo que sigue en cola tras
     `respuesta_externa_s` pasa al proveedor.
