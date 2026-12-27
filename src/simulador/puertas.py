@@ -99,6 +99,12 @@ class Puertas:
             matriz = getattr(self, nombre)
             if matriz.dtype != tipo or not matriz.flags.c_contiguous:
                 raise TypeError(f"{nombre} debe ser una matriz contigua de {tipo.__name__}")
+        # El núcleo busca los consumos de esos minutos sin comprobar los límites.
+        if (
+            self.camiones[:, CITA].max() - self.aviso_min >= self.minutos
+            or self.camiones[:, FIN].min() + self.liberacion_min <= 0
+        ):
+            raise ValueError("Hay camiones fuera del periodo con consumos")
         return _Puertas(
             **{nombre: getattr(self, nombre).ctypes.data for nombre in matrices},
             n_camiones=len(self.camiones),
@@ -112,6 +118,13 @@ class Puertas:
             margen_suelo=(self.posiciones - self.carga_max) * self.por_bastidor_min,
         )
 
+    @staticmethod
+    def _cortes(planes):
+        planes = np.ascontiguousarray(planes, dtype=np.float64)
+        if planes.ndim != 3 or not planes.shape[1] or planes.shape[2] != 2 or (planes < 0).any():
+            raise ValueError("Cada plan necesita algún corte (desde, hasta) dentro del año")
+        return planes
+
     def evaluar(self, planes, *, cancelados=False, firme_h=0):
         """Menor liberado por plan y familia, y horas de cada plan hasta absorber la cola.
 
@@ -119,7 +132,7 @@ class Puertas:
         cortes, los pedidos siguientes reponen lo que falta y no hay cola; los citados en las
         ``firme_h`` horas posteriores a un corte ya eran firmes y traen lo previsto.
         """
-        planes = np.ascontiguousarray(planes, dtype=np.float64)
+        planes = self._cortes(planes)
         n, cortes, _ = planes.shape
         saldos = np.empty((n, len(self.nivel)), dtype=np.int64)
         retrasos = np.empty(n)
@@ -140,10 +153,10 @@ class Puertas:
 
         Da ``(llegada, entrada, camion, descargado_antes, quedan_esperando)``.
         """
-        cortes = np.ascontiguousarray(cortes, dtype=np.float64)
+        cortes = self._cortes([cortes])
         visitas = np.empty((len(self.camiones), 5))
         n = _nucleo().visitas_retenidos(
-            self._entrada, cortes.ctypes.data, len(cortes), visitas.ctypes.data
+            self._entrada, cortes.ctypes.data, cortes.shape[1], visitas.ctypes.data
         )
         return [
             (llegada, entrada, self.camiones[int(k)], int(antes), bool(quedan))
