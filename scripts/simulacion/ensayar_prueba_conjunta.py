@@ -193,6 +193,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
 
 def simular(caso: dict, **tarea) -> dict:
     """Un año con todas las condiciones a la vez y, si la hay, su emergencia."""
+    fiab.huella_configuracion()  # La de la planta elegida: se guarda antes de cambiar el reparto.
     zonas, emergencia = tuple(caso["zonas"]), caso.get("emergencia")
     cambios = paradas_emergencia(emergencia, planta.entradas()[1]) if emergencia else {}
     bajas = bajas_turnos(zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False))
