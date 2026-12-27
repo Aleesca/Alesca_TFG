@@ -40,7 +40,7 @@ def calcular() -> dict:
             "ocupacion_pool_3_pct": 100 * sum(cargas.values()) / 3,
         }
     residual = datos.load(RESIDUAL)
-    referencia = des._simular_5n_dos_zonas_des(alm, horas)["nominal_con_carga_y_disponibilidad"]
+    referencia = des._simular_almacen_dos_zonas(alm, horas)["nominal_con_carga_y_disponibilidad"]
     return {
         "apertura_h_ano": horas,
         "umbral_planificacion": umbral,

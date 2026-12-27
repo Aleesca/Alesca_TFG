@@ -78,7 +78,7 @@ def casos_crn(semillas=SEMILLAS, disponibilidades=DISPONIBILIDADES) -> list[dict
 
 def semillas_crn(parejas: int) -> tuple[int, ...]:
     """Selecciona ``parejas`` semillas distintas empezando por las críticas de la prueba conjunta."""
-    todas = tuple(dict.fromkeys((*SEMILLAS, *fiab.SEMILLAS_BLOQUE_A)))
+    todas = tuple(dict.fromkeys((*SEMILLAS, *fiab.SEMILLAS)))
     if not 1 <= parejas <= len(todas):
         raise ValueError(f"parejas debe estar entre 1 y {len(todas)}")
     return todas[:parejas]

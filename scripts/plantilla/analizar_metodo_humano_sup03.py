@@ -371,7 +371,7 @@ def _desglosar_op20(ruta_cig: dict, encaje_comercial: dict) -> dict:
     }
 
 
-def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
+def _cargas_laboratorio(catalogo_fases: dict, recuento: dict) -> dict:
     """Completa la carga de equipo y atención humana de SUP-03 para CUL, TAP y CIG."""
     lab = catalogo_fases["laboratorio_compartido"]
     entradas = int(lab["entradas_anuales_por_familia"])
@@ -595,7 +595,7 @@ def calcular() -> dict:
         "controles_culata": _desglosar_controles_culata(tiempos_cul),
         "reglajes_familias": _desglosar_reglajes(catalogo_fases),
         "torno_op20": _desglosar_op20(ruta_cig, encaje_comercial),
-        "laboratorio_sup03": _calcular_sup03(catalogo_fases, recuento),
+        "laboratorio_sup03": _cargas_laboratorio(catalogo_fases, recuento),
     }
 
 

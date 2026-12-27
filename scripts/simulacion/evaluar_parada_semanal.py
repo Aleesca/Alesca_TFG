@@ -141,7 +141,7 @@ def _trayectoria(tarea):
     return fines["CIG"]
 
 
-def contraste_des(antelacion_s):
+def contraste_simulado(antelacion_s):
     """Horas que tarda en recuperarse cada una de dos paradas seguidas de OP-70."""
     # La liberación por lotes y el reorden de colas oscilan por debajo de un lote.
     umbral = piloto.LOTE_LIBERACION["CIG"] * (3600 / diseno.CADENCIA)
@@ -195,7 +195,7 @@ def calcular():
         },
         "revenido": op70,
         "familias": perdidas({f: entradas[0][f] for f in det.FAMILIAS}, adoptada_min),
-        "des": contraste_des(adoptada_min * 60),
+        "des": contraste_simulado(adoptada_min * 60),
     }
 
 

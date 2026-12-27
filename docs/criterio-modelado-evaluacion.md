@@ -715,8 +715,9 @@ alimenta `36.000` piezas por familia a `62 pz/h` desde `ALM-ENT` (omitiendo la
 frontera `OP-IN -> ALM-ENT` para no inyectar descargas sintéticas de camiones a
 `62 pz/h` sobre la flota, mientras los ensayos anuales a cadencia nominal sí
 incluyen `L-01` y `L-03A`), con los buffers finitos y el mantenimiento `cov4`.
-Mide las salidas entre las horas 16 y 576 con tres semillas comunes. El mínimo
-por familia muestra si se sostiene la admisión. El 1 % adicional sobre la
+Mide las salidas entre las horas 16 y 576 con tres semillas comunes. La
+admisión se sostiene si el límite inferior del intervalo de confianza del 95 %
+de la media llega a la cadencia en las tres familias. El 1 % adicional sobre la
 cadencia se contrasta con la media y sirve para comparar la reserva, sin
 determinar por sí solo la entrega.
 

@@ -95,7 +95,7 @@ def _referencia(semillas):
 
 
 def calcular(anos):
-    semillas = fiab.SEMILLAS_BLOQUE_A[:anos]
+    semillas = fiab.SEMILLAS[:anos]
     por_variante = {REFERENCIA: _referencia(semillas)}
     nuevas = [v for v in VARIANTES if v != REFERENCIA]
     tareas = [(v, s) for v in nuevas for s in semillas]

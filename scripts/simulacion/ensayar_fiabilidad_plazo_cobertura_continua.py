@@ -52,13 +52,13 @@ DESTINO_COV3 = "data/fabricacion/resultados/fiabilidad-plazo-cov3.json"
 DESTINO_PARADA_SEMANAL = "data/fabricacion/resultados/parada-semanal.json"
 
 SEMILLA_INICIAL = 20263001
-N_SEMILLAS_BLOQUE_A = 59
-SEMILLAS_BLOQUE_A = tuple(range(SEMILLA_INICIAL, SEMILLA_INICIAL + N_SEMILLAS_BLOQUE_A))
-TOP_PEORES_BLOQUE_A = 5
+N_SEMILLAS = 59
+SEMILLAS = tuple(range(SEMILLA_INICIAL, SEMILLA_INICIAL + N_SEMILLAS))
+N_PEORES = 5
 
 REPARTO_BASE = 0.70
 REPARTO_CONTRASTE = 1.00
-VERSION_METRICAS = 2  # v2: preventivo aplazado separado, huella_planta y ALM-ENT en bastidores.
+VERSION_METRICAS = 2
 
 ALPHA_CONFIANZA = 0.05
 FIABILIDAD_OBJETIVO = 0.95
@@ -270,9 +270,9 @@ def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
     }
 
 
-def construir_resumen_bloque_a(
+def construir_resumen_nominal(
     casos_a: dict[str, dict],
-    semillas: Sequence[int] = SEMILLAS_BLOQUE_A,
+    semillas: Sequence[int] = SEMILLAS,
     reparto: float = REPARTO_BASE,
     mantenimiento: str = "cov4",
 ) -> dict:
@@ -676,22 +676,22 @@ def ejecutar_campana(mantenimiento: str) -> dict:
         }
 
     with paralelo.abrir() as pool:
-        casos_a = _simular_lote(pool, "A", tareas(SEMILLAS_BLOQUE_A))
-        bloque_a = construir_resumen_bloque_a(casos_a, mantenimiento=mantenimiento)
+        casos_a = _simular_lote(pool, "A", tareas(SEMILLAS))
+        bloque_a = construir_resumen_nominal(casos_a, mantenimiento=mantenimiento)
         # Todas las averías mecánicas en las peores semillas del Bloque A.
         margen_a = {
             s: -math.inf if fila["margen_h"] is None else fila["margen_h"]
-            for s, fila in zip(SEMILLAS_BLOQUE_A, casos_a.values(), strict=True)
+            for s, fila in zip(SEMILLAS, casos_a.values(), strict=True)
         }
-        semillas_b = sorted(margen_a, key=margen_a.get)[:TOP_PEORES_BLOQUE_A]
+        semillas_b = sorted(margen_a, key=margen_a.get)[:N_PEORES]
         casos_b = _simular_lote(pool, "B", tareas(semillas_b, REPARTO_CONTRASTE))
         critica = bloque_a["semilla_critica"]
         equilibrios = barrido = None
         if math.isfinite(margen_a[critica]):
             equilibrios = buscar_equilibrios(pool, critica, margen_a[critica], mantenimiento)
             barrido = barrer_disponibilidad_reparaciones_largas(pool, critica, mantenimiento)
-        casos_e = _simular_lote(pool, "E", tareas(SEMILLAS_BLOQUE_A, escenario=escenario_e))
-        casos_d = _simular_lote(pool, "D", tareas(SEMILLAS_BLOQUE_A, escenario=escenario_d))
+        casos_e = _simular_lote(pool, "E", tareas(SEMILLAS, escenario=escenario_e))
+        casos_d = _simular_lote(pool, "D", tareas(SEMILLAS, escenario=escenario_d))
 
     campos = (
         "margen_h",

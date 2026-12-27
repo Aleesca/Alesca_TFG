@@ -278,7 +278,7 @@ CUNA_CARGADA = {"B1_BRUTO_OUT": "L1", "B3_A_OUT": "L2"}
 CUNA_DEVUELTA = {"L1_BRUTO_A": "L1", "L2_A_CIERRES": "L2"}
 
 
-def _simular_cul01_6_enlaces_des(
+def _simular_enlaces_cul01(
     reval_cul01: dict,
     *,
     horizonte_h: float = 720.0,
@@ -655,7 +655,7 @@ def _capacidad_buffer_destino_s(fila: dict, dt_lote_s: float) -> float | None:
     return 3.0 * dt_lote_s
 
 
-def _simular_trafico_y_averias_des(
+def _simular_trafico_y_averias(
     encaje_com: dict,
     flujos_medidos: list[dict],
     specs: list[SubflotaSpec],
@@ -1250,7 +1250,7 @@ def _calcular_almacen_5n(
     }
 
 
-def _simular_replica_des(
+def _simular_replica(
     spec: SubflotaSpec,
     n_fisico: int,
     apertura_h: float,
@@ -1358,7 +1358,7 @@ def _simular_replica_des(
     }
 
 
-def _simular_subflota_des(
+def _simular_subflota(
     spec: SubflotaSpec,
     apertura_h: float,
     *,
@@ -1369,7 +1369,7 @@ def _simular_subflota_des(
     """Simula una subflota en DES continuo a 3 turnos con carga Li-ion por umbral y baja opcional."""
     n_fisico = spec.activos + con_standby * spec.standby
     reps = [
-        _simular_replica_des(spec, n_fisico, apertura_h, baja_h, retardo_reserva_s, seed)
+        _simular_replica(spec, n_fisico, apertura_h, baja_h, retardo_reserva_s, seed)
         for seed in SEMILLAS
     ]
 
@@ -1405,7 +1405,7 @@ def _simular_subflota_des(
     return salida
 
 
-def _correr_casos_des(
+def _simular_casos(
     spec: SubflotaSpec, apertura_h: float, *, retardo_reserva_s: float = 0.0
 ) -> dict:
     """Ejecuta los 3 casos DES estándar (nominal, baja sin standby y baja con standby N+1)."""
@@ -1414,13 +1414,13 @@ def _correr_casos_des(
         "baja_24h_sin_standby": {"con_standby": False, "baja_h": 24.0},
         "baja_24h_con_standby_n_mas_1": {"baja_h": 24.0, "retardo_reserva_s": retardo_reserva_s},
     }
-    return {clave: _simular_subflota_des(spec, apertura_h, **caso) for clave, caso in casos.items()}
+    return {clave: _simular_subflota(spec, apertura_h, **caso) for clave, caso in casos.items()}
 
 
-def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
+def _simular_almacen_dos_zonas(alm_5n: dict, apertura_h: float) -> dict:
     """Simula ALM-ENT (2 activos) y ALM-PT (2 activos) con standby físico común (+120 s)."""
     res_ent, res_pt = (
-        _correr_casos_des(
+        _simular_casos(
             SubflotaSpec(
                 f"ALM_5N_{zona.upper()}",
                 2,
@@ -1580,7 +1580,7 @@ def _construir_especificaciones(
     return specs, desglose_cargas
 
 
-def _reconciliar_calidad_sup03(encaje_com: dict, sup03: dict, apertura_h: float) -> dict:
+def _reconciliar_laboratorio(encaje_com: dict, sup03: dict, apertura_h: float) -> dict:
     """Reconcilia Q-S-* con auditorías de metodo-humano-sup03.json."""
     dist_fn = build_aisle_graph_and_distances(distribucion_elegida.cargar(encaje_com)["layout"])[
         "distancia_fn"
@@ -1755,7 +1755,7 @@ def _construir_sensibilidades(
         )
     )
     act_5n_pool = _activos_por_formula(spec_5n.carga_ciclo_eq)
-    des_5n_pool_120 = _simular_subflota_des(
+    des_5n_pool_120 = _simular_subflota(
         replace(spec_5n, id="ALM_5N_POOL_SENS", activos=act_5n_pool),
         apertura_h,
         baja_h=24.0,
@@ -1792,7 +1792,7 @@ def _construir_sensibilidades(
     for mult, etq in ((1.15, "mas_15pct"), (1.30, "mas_30pct")):
         eq_m = round(cul_spec.carga_ciclo_eq * mult, 4)
         tc_m = round(cul_spec.ciclo_medio_s * mult, 2)
-        des_m = _simular_subflota_des(replace(cul_spec, ciclo_medio_s=tc_m), apertura_h)
+        des_m = _simular_subflota(replace(cul_spec, ciclo_medio_s=tc_m), apertura_h)
         cul_sens_tiempos[etq] = {
             "carga_eq": eq_m,
             "ciclo_medio_s": tc_m,
@@ -1926,18 +1926,18 @@ def calcular() -> dict:
     )
     verificacion_des_subflotas = {
         s.id: (
-            _simular_5n_dos_zonas_des(alm_5n, apertura_h)
+            _simular_almacen_dos_zonas(alm_5n, apertura_h)
             if s.id == "ALM_5N_RETRACTIL"
-            else _correr_casos_des(s, apertura_h)
+            else _simular_casos(s, apertura_h)
         )
         for s in specs
     }
-    verificacion_cul01_6_enlaces = _simular_cul01_6_enlaces_des(reval_cul01)
-    verificacion_trafico_y_averias = _simular_trafico_y_averias_des(
+    verificacion_cul01_6_enlaces = _simular_enlaces_cul01(reval_cul01)
+    verificacion_trafico_y_averias = _simular_trafico_y_averias(
         encaje_com, flujos_medidos, specs, apertura_h
     )
     contraste_nucleo = _verificar_motor_manutencion(encaje_com, matriz_od, specs)
-    reconciliacion_calidad = _reconciliar_calidad_sup03(encaje_com, sup03, apertura_h)
+    reconciliacion_calidad = _reconciliar_laboratorio(encaje_com, sup03, apertura_h)
     residual = _evaluar_residual_tripulado(
         flujos_medidos, reconciliacion_calidad, apertura_h, dias_laborables
     )

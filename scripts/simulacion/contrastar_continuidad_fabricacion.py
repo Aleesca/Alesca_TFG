@@ -193,7 +193,7 @@ def calcular(*, comprobar=False):
     piezas = det.ENTRADAS_CONTRASTE
     cortes = CORTES
     llegadas = [det.Llegadas(familia, piezas, intervalo) for familia in det.FAMILIAS]
-    # Reutiliza la magnitud S3 como estímulo común, con otro instante de inicio.
+    # La misma parada para las tres familias: la carga de modelo del centro de culata.
     duracion = fallo_centro_culata(caso).reparacion_s
 
     def correr(demoras, fallo=None):

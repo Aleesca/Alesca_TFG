@@ -61,7 +61,7 @@ CIERRE_MIN = int(repo.ajuste.cierre._calendario_anual()["pausa_calendario_s"][0]
 HORAS_BASTIDOR = repo.PIEZAS / repo.diseno.CADENCIA
 # La reserva adoptada añade al mínimo sin pérdida una hora de consumo de cada familia.
 MARGEN_BASTIDORES = math.ceil(1.0 / HORAS_BASTIDOR)
-# Bastidores adicionales por familia que ya figuraban como estimación.
+# Bastidores adicionales por familia que se ensayan siempre, además de los mínimos hallados.
 ESTIMACIONES = (30, 40, 114, 123)
 
 FACTORES = colas.FACTORES[:2]

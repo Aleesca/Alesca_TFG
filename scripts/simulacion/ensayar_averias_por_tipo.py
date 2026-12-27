@@ -110,11 +110,11 @@ def _decidir(pool, filas, semillas):
     def por_clave(filas, reparto):
         return {plazo.clave_caso(reparto, f["semilla"], True, "cov4"): f for f in filas}
 
-    adoptada = fiab.construir_resumen_bloque_a(por_clave(filas, fiab.REPARTO_BASE), semillas)
+    adoptada = fiab.construir_resumen_nominal(por_clave(filas, fiab.REPARTO_BASE), semillas)
     peores = [
         f["semilla"]
         for f in sorted(filas, key=lambda f: -math.inf if f["margen_h"] is None else f["margen_h"])[
-            : fiab.TOP_PEORES_BLOQUE_A
+            : fiab.N_PEORES
         ]
     ]
     todas_mecanicas = lanzar(pool, PLANTA_ADOPTADA, peores, fiab.REPARTO_CONTRASTE)
@@ -127,7 +127,7 @@ def _decidir(pool, filas, semillas):
 
 
 def calcular(anos=None):
-    semillas = fiab.SEMILLAS_BLOQUE_A[:anos]
+    semillas = fiab.SEMILLAS[:anos]
     with paralelo.abrir() as pool:
         filas = {e["id"]: lanzar(pool, e, semillas) for e in ESCENARIOS_CAMPANA}
         decision = _decidir(pool, filas[PLANTA_ADOPTADA["id"]], semillas)

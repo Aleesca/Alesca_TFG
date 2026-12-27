@@ -30,7 +30,7 @@ from contrastar_manutencion_comercial_iu import (
 )
 from programa_anual import HORAS_ANUALES, PIEZAS_BASTIDOR
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import MAX_EVENTOS, MAX_PIEZAS, MAX_REPLICAS
+from simulacion_estocastica.escenarios import MAX_EVENTOS, MAX_REPLICAS
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simulador import planta
@@ -753,7 +753,7 @@ def calcular(
     # Sin paradas de preventivo: la recuperación se mide con las paradas que se provocan.
     entradas = planta.entradas(paradas_preventivo=False)
     rutas, parque, takt, opciones = entradas
-    if not 1800 <= piezas <= MAX_PIEZAS // len(det.FAMILIAS) or any(
+    if piezas < 1800 or any(
         piezas % n
         for n in (
             BLOQUE,
@@ -852,7 +852,7 @@ def _caudal_regimen(resumen, familia):
     return round(sum(t["caudal_pz_h"] for t in tramos) / 2, 3)
 
 
-def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4):
+def ensayar_riesgos_ventana_corta(*, piezas=3600, replicas_q_tap=4):
     """Ejecuta los ensayos integrados de los riesgos P2 (06, 09, 10, 11, 12, 16, 17, 18)."""
     if piezas < 1800 or piezas % BLOQUE:
         raise ValueError("piezas debe ser >= 1800 y múltiplo de 180")
@@ -1124,7 +1124,7 @@ def main():
     if not 0 <= a.replicas <= MAX_REPLICAS:
         p.error(f"se requieren de 0 a {MAX_REPLICAS} réplicas")
     if a.riesgos_p2:
-        informe = ensayar_riesgos_p2(piezas=a.piezas)
+        informe = ensayar_riesgos_ventana_corta(piezas=a.piezas)
     else:
         informe = calcular(
             piezas=a.piezas,
@@ -1134,7 +1134,7 @@ def main():
             solo_paradas_lavado=a.solo_paradas_lavado,
         )
         if a.incluir_p2 and not a.nominal and not a.solo_paradas_lavado:
-            informe["riesgos_p2"] = ensayar_riesgos_p2(piezas=min(3600, a.piezas))
+            informe["riesgos_p2"] = ensayar_riesgos_ventana_corta(piezas=min(3600, a.piezas))
     if a.publicar or a.incluir_p2:
         datos.save(DESTINO_PILOTO, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))

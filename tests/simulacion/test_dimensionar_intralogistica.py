@@ -6,7 +6,7 @@ from dimensionar_intralogistica import (
     ENCAJE_COMERCIAL,
     ENCAJE_ESPACIAL,
     _medir_flujos,
-    _simular_cul01_6_enlaces_des,
+    _simular_enlaces_cul01,
 )
 
 
@@ -22,7 +22,7 @@ def _datos_base_intralogistica():
 
 def test_cul01_6_enlaces_limita_soportes_y_con_crn_bloquea_solo_dedicado():
     _, reval_cul01, _, _ = _datos_base_intralogistica()
-    res = _simular_cul01_6_enlaces_des(reval_cul01, horizonte_h=72.0, semillas=(42,))
+    res = _simular_enlaces_cul01(reval_cul01, horizonte_h=72.0, semillas=(42,))
     esc = res["escenarios"]
     ded = esc["dedicado_6_enlaces_sin_baja"]
     pool = esc["pool_6_activos_nominal"]

@@ -181,7 +181,6 @@ def _extraer_flujos_aproximacion(
             origen, destino = par.split("->")
             if origen == destino or viajes <= 0:
                 continue
-            # El grafo de tráfico agrupa CUL-01-BRUTO y CUL-01-CIERRES bajo CUL-01 salvo por _mapear_nodo.
             fid = f"APROX-{grupo}-{origen}-{destino}"
             flujos_extra.append((fid, grupo, origen, destino, int(viajes)))
     return flujos_extra
@@ -233,7 +232,7 @@ def calcular() -> dict:
             if not k.startswith("APROX-") and v["media_s"] > 0.0
         }
 
-    # Sensibilidad anual inyectando exclusivamente retencion_en_origen media por flujo + averías AGV 24h / flota-1.
+    # Un año con la retención media de cada flujo, y otros con un vehículo averiado 24 h o de menos.
     tareas_sens = []
     for caso_ref in ("pos_cercana_al7", "pos_cercana_al7_frontera"):
         base_c = dict(variantes[caso_ref])
@@ -271,7 +270,6 @@ def calcular() -> dict:
         res.pop("aproximacion_vacia_od", None)
         sensibilidades[nombre] = res
 
-    # Quitar el diccionario grande de OD de cada trayectoria del resumen general; dejar solo resumen compacto.
     for nombre in cribado:
         cribado[nombre][str(SEMILLA_CRITICA)].pop("aproximacion_vacia_od", None)
 

@@ -39,11 +39,12 @@ def _huella_cuadrante() -> str:
     return h.hexdigest()[:16]
 
 
-def _casos_punto_10() -> list[dict]:
-    # Casos distintos (sin duplicar paradas idénticas cuando el corte de admisión trunca antes de 24 h):
-    # - mitad: 24 h y 48 h completos de OP-100 torneando pistas;
-    # - preagosto_24h_antes y cierre_24h_antes: 16 h efectivas de OP-100 en pistas hasta el corte horario;
-    # - preagosto_cierre y cierre (a 8 h del corte): OP-20 pierde 8 h hasta el corte horario.
+def _casos_doble_averia() -> list[dict]:
+    """Años con OP-20 y su reserva averiadas, según el instante y lo que tarda en volver un torno.
+
+    En ``mitad`` una OP-100 tornea pistas las 24 o 48 h enteras. En los demás casos la parada acaba
+    con la admisión: 16 h de OP-100 en pistas en los de 24 h antes y ninguna en ``preagosto_cierre``.
+    """
     escenarios = (
         ("mitad", 24, ensayo_anual.INSTANTES_H["mitad"], None),
         ("mitad", 48, ensayo_anual.INSTANTES_H["mitad"], None),
@@ -142,7 +143,7 @@ def main() -> None:
         "Simulando punto 10 (doble avería OP-20 con preparación paralela a 4 h y retorno fin admisión)...",
         flush=True,
     )
-    casos = _casos_punto_10()
+    casos = _casos_doble_averia()
     campos = (
         "semilla",
         "instante",
