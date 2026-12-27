@@ -17,6 +17,7 @@ import argparse
 import math
 import statistics
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import almacen_datos as datos
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
@@ -128,11 +129,14 @@ def _decidir(pool, filas, semillas):
 
 def calcular(anos=None):
     semillas = fiab.SEMILLAS[:anos]
-    with paralelo.abrir() as pool:
-        filas = {e["id"]: lanzar(pool, e, semillas) for e in ESCENARIOS_CAMPANA}
-        decision = _decidir(pool, filas[PLANTA_ADOPTADA["id"]], semillas)
-        bajo_preventivo = lanzar(pool, BAJO_HOMOGENEO, semillas, mantenimiento="cov4_vent")
-        cov3 = lanzar(pool, PLANTA_ADOPTADA, semillas, mantenimiento="cov3")
+    # Un hilo por escenario: así ningún proceso espera a que acabe el escenario anterior.
+    with paralelo.abrir() as pool, ThreadPoolExecutor() as hilos:
+        lotes = {e["id"]: hilos.submit(lanzar, pool, e, semillas) for e in ESCENARIOS_CAMPANA}
+        lote_bajo = hilos.submit(lanzar, pool, BAJO_HOMOGENEO, semillas, mantenimiento="cov4_vent")
+        lote_cov3 = hilos.submit(lanzar, pool, PLANTA_ADOPTADA, semillas, mantenimiento="cov3")
+        decision = _decidir(pool, lotes[PLANTA_ADOPTADA["id"]].result(), semillas)
+        filas = {clave: lote.result() for clave, lote in lotes.items()}
+        bajo_preventivo, cov3 = lote_bajo.result(), lote_cov3.result()
     escenarios = {e["id"]: _resumir(filas[e["id"]], e) for e in ESCENARIOS_CAMPANA}
     escenarios["A980_medidas_preventivo"] = _resumir(
         bajo_preventivo,

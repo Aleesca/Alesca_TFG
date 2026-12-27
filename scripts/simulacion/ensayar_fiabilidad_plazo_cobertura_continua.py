@@ -27,7 +27,7 @@ import hashlib
 import json
 import math
 from collections.abc import Sequence
-from concurrent.futures import as_completed
+from concurrent.futures import ThreadPoolExecutor
 from itertools import pairwise
 
 import numpy as np
@@ -490,16 +490,15 @@ def huella_configuracion(mantenimiento: str = "cov4") -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
-def _simular_lote(pool, nombre: str, tareas: dict[str, dict]) -> dict[str, dict]:
-    """Simula en paralelo las tareas, cada una con su clave, y avisa según acaban."""
-    futuros = {pool.submit(simular_ano, tarea): clave for clave, tarea in tareas.items()}
+def _simular_lote(pool, nombre: str, tareas: dict[str, dict], a_la_vez=None) -> dict[str, dict]:
+    """Simula en paralelo las tareas, cada una con su clave, con un máximo opcional a la vez."""
     filas = {}
-    for hechos, futuro in enumerate(as_completed(futuros), start=1):
-        clave = futuros[futuro]
-        filas[clave] = fila = futuro.result()
+    resultados = pool.map(simular_ano, tareas.values(), buffersize=a_la_vez)
+    for hechos, (clave, fila) in enumerate(zip(tareas, resultados, strict=True), start=1):
+        filas[clave] = fila
         margen = "colapso" if fila["margen_h"] is None else f"{fila['margen_h']:.2f} h"
         print(f"[{nombre} {hechos}/{len(tareas)}] {clave} margen={margen}", flush=True)
-    return {clave: filas[clave] for clave in tareas}
+    return filas
 
 
 BARRIDO_MTTR_4H_AT = (0.996, 0.990, 0.985, 0.980)
@@ -677,7 +676,7 @@ def ejecutar_campana(mantenimiento: str) -> dict:
             for s in semillas
         }
 
-    with paralelo.abrir() as pool:
+    with paralelo.abrir() as pool, ThreadPoolExecutor() as hilos:
         casos_a = _simular_lote(pool, "A", tareas(SEMILLAS))
         bloque_a = construir_resumen_nominal(casos_a, mantenimiento=mantenimiento)
         # Todas las averías mecánicas en las peores semillas del Bloque A.
@@ -687,13 +686,22 @@ def ejecutar_campana(mantenimiento: str) -> dict:
         }
         semillas_b = sorted(margen_a, key=margen_a.get)[:N_PEORES]
         casos_b = _simular_lote(pool, "B", tareas(semillas_b, REPARTO_CONTRASTE))
+        # La búsqueda de equilibrios casi nunca pide más de tres años a la vez: el resto adelanta E.
+        lote_e = hilos.submit(
+            _simular_lote,
+            pool,
+            "E",
+            tareas(SEMILLAS, escenario=escenario_e),
+            paralelo.PROCESOS_MAX - 3,
+        )
         critica = bloque_a["semilla_critica"]
         equilibrios = barrido = None
-        if math.isfinite(margen_a[critica]):
+        # Con cov3 no se busca: ninguna decisión lo usa.
+        if mantenimiento == "cov4" and math.isfinite(margen_a[critica]):
             equilibrios = buscar_equilibrios(pool, critica, margen_a[critica], mantenimiento)
             barrido = barrer_disponibilidad_reparaciones_largas(pool, critica, mantenimiento)
-        casos_e = _simular_lote(pool, "E", tareas(SEMILLAS, escenario=escenario_e))
         casos_d = _simular_lote(pool, "D", tareas(SEMILLAS, escenario=escenario_d))
+        casos_e = lote_e.result()
 
     campos = (
         "margen_h",
@@ -751,28 +759,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nivel0", action="store_true", help="un año corto, sin guardar")
     parser.add_argument("--mantenimiento", choices=sorted(plazo.ESCENARIOS), default="cov4")
-    parser.add_argument(
-        "--sensibilidad-mttr-4h",
-        action="store_true",
-        help="repite solo el barrido de reparaciones largas sobre la semilla crítica guardada",
-    )
     args = parser.parse_args()
     destino = DESTINO if args.mantenimiento == "cov4" else DESTINO_COV3
     if args.nivel0:
         tarea = {"reparto": REPARTO_BASE, "semilla": SEMILLA_INICIAL, "nivel0": True}
         print(simular_ano({**tarea, "mantenimiento": args.mantenimiento}))
         return
-    if args.sensibilidad_mttr_4h:
-        registro = datos.load(destino)
-        with paralelo.abrir() as pool:
-            registro["bloque_c_robustez_y_equilibrio"]["barrido_mttr_4h"] = (
-                barrer_disponibilidad_reparaciones_largas(
-                    pool, registro["bloque_a_nominal_59"]["semilla_critica"], args.mantenimiento
-                )
-            )
-    else:
-        registro = ejecutar_campana(args.mantenimiento)
-        print(registro["decision_predeclarada"])
+    registro = ejecutar_campana(args.mantenimiento)
+    print(registro["decision_predeclarada"])
     datos.save(destino, registro)
 
 

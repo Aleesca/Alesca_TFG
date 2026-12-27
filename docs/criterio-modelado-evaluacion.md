@@ -918,7 +918,8 @@ antemano y el caso base (`fiabilidad-plazo-cobertura-continua.json`). Separa:
   peores semillas de A con el otro reparto de averías. No entra en las cotas.
 - **Bloque C robustez (`/bloque_c_robustez_y_equilibrio`):** busca en qué banda de
   `A_T`, `CV` y rendimiento cambia de signo el margen de la semilla crítica (sin interpolar raíz
-  puntual cuando la curva no es monótona; no es una cota al 95 %). Remite por enlace a los
+  puntual cuando la curva no es monótona; no es una cota al 95 %). Solo se busca con el refuerzo de
+  mantenimiento adoptado (`cov4`). Remite por enlace a los
   ensayos independientes de ausencias y cortes de suministro sin incrustar copias previas.
 - **Bloque de averías largas (`/bloque_averias_largas_59`):** repite las 59 semillas con
   `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No entra en las cotas de A.
