@@ -36,44 +36,21 @@ BAJA_24H_S = 24.0 * 3600.0
 def _variantes() -> dict[str, dict]:
     """Construye las variantes del cribado con valores explícitos respecto a la flota adoptada."""
     al_base = planta.flota_adoptada()["Al"]
-    d6 = {"Al": 6 - al_base} if al_base != 6 else {}
-    d7 = {"Al": 7 - al_base} if al_base != 7 else {}
+    al6, al7 = ({"flota_extra": {"Al": n - al_base}} if n != al_base else {} for n in (6, 7))
+    sin_frontera = {"incluir_frontera_op_in": False}
+    sin_posicion = {
+        "matriz_vacio_flota_s": None,
+        "espera_max_despacho_s": None,
+        "recarga_flota_pct": None,
+        "cargadores_flota": {},
+    }
     return {
-        "legacy_sin_matriz": {
-            "modelo_agv_posiciones": False,
-            "incluir_frontera_op_in": False,
-            **({"flota_extra": d6} if d6 else {}),
-        },
-        "pos_cercana_al6": {
-            "modelo_agv_posiciones": True,
-            "despacho_agv": "cercana",
-            "incluir_frontera_op_in": False,
-            **({"flota_extra": d6} if d6 else {}),
-        },
-        "pos_cercana_al6_frontera": {
-            "modelo_agv_posiciones": True,
-            "despacho_agv": "cercana",
-            "incluir_frontera_op_in": True,
-            **({"flota_extra": d6} if d6 else {}),
-        },
-        "pos_zonif_3_3_al6": {
-            "modelo_agv_posiciones": True,
-            "despacho_agv": "zonificada_al",
-            "incluir_frontera_op_in": False,
-            **({"flota_extra": d6} if d6 else {}),
-        },
-        "pos_cercana_al7": {
-            "modelo_agv_posiciones": True,
-            "despacho_agv": "cercana",
-            "incluir_frontera_op_in": False,
-            **({"flota_extra": d7} if d7 else {}),
-        },
-        "pos_cercana_al7_frontera": {
-            "modelo_agv_posiciones": True,
-            "despacho_agv": "cercana",
-            "incluir_frontera_op_in": True,
-            **({"flota_extra": d7} if d7 else {}),
-        },
+        "legacy_sin_matriz": {**sin_posicion, **sin_frontera, **al6},
+        "pos_cercana_al6": {**sin_frontera, **al6},
+        "pos_cercana_al6_frontera": al6,
+        "pos_zonif_3_3_al6": {"despacho_agv": "zonificada_al", **sin_frontera, **al6},
+        "pos_cercana_al7": {**sin_frontera, **al7},
+        "pos_cercana_al7_frontera": al7,
     }
 
 
@@ -207,19 +184,15 @@ def _extraer_flujos_aproximacion(
     aprox_od: dict[str, dict[str, int]],
 ) -> list[tuple[str, str, str, str, int]]:
     """Convierte conteos OD de aproximación vacía de Al/Fe al formato ``flujos_extra`` de simular_trafico."""
-    mapa_grupo = {"Al": "Al", "Fe": "Fe"}
     flujos_extra = []
     for grupo, pares in aprox_od.items():
-        g_traf = mapa_grupo.get(grupo)
-        if not g_traf:
-            continue
         for par, viajes in sorted(pares.items()):
             origen, destino = par.split("->")
             if origen == destino or viajes <= 0:
                 continue
             # El grafo de tráfico agrupa CUL-01-BRUTO y CUL-01-CIERRES bajo CUL-01 salvo por _mapear_nodo.
-            fid = f"APROX-{g_traf}-{origen}-{destino}"
-            flujos_extra.append((fid, g_traf, origen, destino, int(viajes)))
+            fid = f"APROX-{grupo}-{origen}-{destino}"
+            flujos_extra.append((fid, grupo, origen, destino, int(viajes)))
     return flujos_extra
 
 

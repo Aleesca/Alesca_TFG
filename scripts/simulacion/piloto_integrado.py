@@ -27,7 +27,7 @@ from contrastar_disponibilidad_estocastica import (
 from contrastar_manutencion_comercial_iu import (
     TOLERANCIA_BANDA_PIEZAS,
 )
-from programa_anual import HORAS_ANUALES
+from programa_anual import HORAS_ANUALES, PIEZAS_BASTIDOR
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import MAX_EVENTOS, MAX_PIEZAS, MAX_REPLICAS
 from simulacion_estocastica.muestreo import flujos
@@ -521,7 +521,7 @@ def _correr(
             "cola_laboratorio_por_equipo": res.pico_lab_por_equipo,
             "retencion_auditoria_piezas": res.pico_retencion,
             "retencion_auditoria_bastidores": {
-                f: math.ceil(n / 12) for f, n in res.pico_retencion.items()
+                f: math.ceil(n / PIEZAS_BASTIDOR) for f, n in res.pico_retencion.items()
             },
             "bloqueo_retencion_eventos": res.bloqueos_retencion,
             "bloqueo_retencion_h": _horas(res.bloqueo_retencion_s, 4),
@@ -888,13 +888,15 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
 
     # 1. Riesgo 06: Q-TAP a 6 bastidores (72 pz) vs 5 bastidores (60 pz) en A996 y A980
     for bast in (6, 5):
-        entradas = planta.entradas(retencion_q_tap_bastidores=bast)
+        entradas = planta.entradas(
+            retencion_max={**opciones_base["retencion_max"], "TAP": bast * PIEZAS_BASTIDOR}
+        )
         for esc, politica in (("A996_base", pol_996), ("A980_ZF", pol_980)):
             for i, rng in enumerate(flujos(SEMILLA, replicas_q_tap)):
                 ensayar("qtap", (bast, esc, i), entradas, politica, rng)
 
     # 2. Riesgo 09: CUL-02 a +4% variando cota de cola, dotación, desplazamientos y puestos
-    cota = {"cola_max_extra": {"banco_culata": 32}}
+    cota = {"cola_max": {**planta.COLA_MAX, "banco_culata": 32}}
     marchas = opciones_base["desplazamientos"]
     sin_marchas = {
         **marchas,
@@ -905,7 +907,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
     }
     mas_culata = {**diseno.DOTACION, "CUL": diseno.DOTACION["CUL"] + 2}
     for caso, cambios in (
-        ("abierta_mas4", {"cola_max_extra": {"banco_culata": None}}),
+        ("abierta_mas4", {"cola_max": {**planta.COLA_MAX, "banco_culata": None}}),
         ("acotada_32_mas4", cota),
         ("acotada_32_mas2_op_cul", {**cota, "dotacion": mas_culata}),
         ("acotada_32_sin_desplaz", {**cota, "desplazamientos": sin_marchas}),
@@ -951,7 +953,8 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
         "averia_cmm_duracion_s": 2700.0,
         "tasa_repeticion_lab": 0.02,
     }
-    ensayar("lab", "base_inmediato", planta.entradas(agrupacion_traslado_lab=1))
+    uno_a_uno = {"agrupacion_traslado_lab": 1, "tiempo_traslado_grupo_lab_s": 0.0}
+    ensayar("lab", "base_inmediato", planta.entradas(**uno_a_uno))
     ensayar("lab", "agrupado_4", planta.entradas(**agrupado))
     ensayar("lab", "agrupado_4_incidencias", planta.entradas(**agrupado, **incidencias))
 
@@ -961,9 +964,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
         ("6_enlaces_dedicados_recarga", False),
         ("6_enlaces_pool6_recarga", True),
     ):
-        entradas = planta.entradas(flota_cul01_pool=pool)
-        entradas[3]["recarga_flota_pct"] = dict.fromkeys(entradas[3]["flota"], 0.10)
-        ensayar("cul01_6", caso, entradas)
+        ensayar("cul01_6", caso, planta.entradas(flota_cul01_pool=pool))
 
     # 7. Riesgo 10: Paradas múltiples/próximas, cambio de turno y lotes pendientes
     paradas = {
@@ -1031,7 +1032,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
     return {
         "piezas_ensayo": piezas,
         "riesgo_06_qtap_retencion": {
-            f"{bast}_bastidores_{bast * 12}_pz": {
+            f"{bast}_bastidores_{bast * PIEZAS_BASTIDOR}_pz": {
                 esc: resumir_qtap(bast, esc) for esc in ("A996_base", "A980_ZF")
             }
             for bast in (6, 5)
