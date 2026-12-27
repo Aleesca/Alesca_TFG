@@ -221,7 +221,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |
 | [`dimensionar_intralogistica.py`](simulacion/dimensionar_intralogistica.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual. |
 | [`paralelo.py`](simulacion/paralelo.py) | Procesos en paralelo para los cálculos largos, solo en los núcleos de rendimiento. |
-| [`piloto_integrado.py`](simulacion/piloto_integrado.py) | Piloto DES con turnos, manutención y liberación de auditorías. |
+| [`piloto_integrado.py`](simulacion/piloto_integrado.py) | Piloto DES con turnos, manutención, retención de tapa y liberación de auditorías. |
 | [`simular_reparto_local_culata.py`](simulacion/simular_reparto_local_culata.py) | Simulación determinista del reparto local de culata en CUL-01 (I-45 y U-45). |
 | [`calcular_leyes_averia.py`](simulacion/calcular_leyes_averia.py) | Leyes de avería por tipo, rutinaria o mayor, de cada máquina y de los vehículos. |
 | [`comprobar_contingencias_98_y_op20.py`](simulacion/comprobar_contingencias_98_y_op20.py) | Comprobación reproducible de las contingencias al 98 % (punto 9) y doble avería OP-20 (punto 10). |

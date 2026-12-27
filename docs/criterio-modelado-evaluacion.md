@@ -346,12 +346,12 @@ caudal sostenido y de la recuperación tras avería.
   último. La hipótesis no fija el tamaño del lote industrial ni modela
   no conformidades, retornos o consumo de muestras destructivas.
 
-La batería `--incluir-p2` añade ensayos exploratorios de cola de `CUL-02`,
-suministro, laboratorio y averías próximas, guardados en
-`piloto-integrado.json#/riesgos_p2`. Son ventanas cortas, no un año. De ahí
-sale el sexto bastidor de `Q-TAP`: con cinco, la descarga se bloqueaba. El
-traslado de muestras sale al reunir cuatro, o antes si se bloquea una descarga
-por retención o se alcanza el corte.
+El piloto ensaya también, en ventanas cortas y no en un año, la retención de tapa con un
+bastidor menos y el laboratorio (`piloto-integrado.json#/retencion_y_laboratorio`). De ahí
+sale el sexto bastidor de `Q-TAP`, porque con cinco la descarga pasa más horas bloqueada. El
+traslado de muestras sale al reunir cuatro, o antes si se bloquea una descarga por retención o
+se alcanza el corte; se compara con llevarlas de una en una y con calibraciones, una avería y
+repeticiones en la CMM.
 
 ### Reglas de operación de la planta simulada
 

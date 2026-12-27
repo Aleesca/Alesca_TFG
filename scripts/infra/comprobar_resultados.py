@@ -63,6 +63,7 @@ PRODUCTORES = (
     "plantilla/dimensionar_relevistas.py",
     "plantilla/cobertura_turno.py",
     "simulacion/calcular_leyes_averia.py",
+    "simulacion/cerrar_capacidad.py",
     "simulacion/comprobar_entregas_cliente.py",
     "simulacion/contrastar_continuidad_fabricacion.py",
     "simulacion/contrastar_disponibilidad_estocastica.py",
@@ -77,8 +78,6 @@ TOLERANCIA = 1e-9
 # Cuenta las esperas mayores que cero exacto: ese mismo redondeo mueve alguna misión.
 TOLERANCIA_CAMPO = {"misiones_retenidas_pct": 0.1}
 DIFERENCIAS_MOSTRADAS = 5
-# Ensayos que solo añade ``piloto_integrado.py --incluir-p2``; el almacén guarda una versión anterior.
-NO_RECALCULADO = ("results/fabricacion/piloto-integrado.json/riesgos_p2: falta",)
 
 
 def diferencias(guardado, nuevo, ruta=""):
@@ -113,11 +112,8 @@ def comprobar(orden):
             valor,
             **{k: v for k, v in opciones.items() if k not in ("encoding", "newline")},
         )
-        cambios = (
-            f"{nombre}{cambio}" for cambio in diferencias(datos.load(ruta), datos.json.loads(texto))
-        )
-        nuevos = (c for c in cambios if c not in NO_RECALCULADO)
-        fallos.extend(islice(nuevos, DIFERENCIAS_MOSTRADAS))
+        cambios = diferencias(datos.load(ruta), datos.json.loads(texto))
+        fallos.extend(f"{nombre}{c}" for c in islice(cambios, DIFERENCIAS_MOSTRADAS))
         vistos.add(nombre)
         return len(texto + suffix)
 

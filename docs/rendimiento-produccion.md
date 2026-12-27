@@ -252,12 +252,3 @@ en régimen estable**, separado del **año de arranque**.
   coste diferencial quedan declarados como limitación, porque no existe una curva
   publicada transferible a una planta de estas características.
 
-## Sensibilidad exploratoria a retornos y cuarentena
-
-El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal, cuarentena
-de 30 minutos y una segunda pasada por las operaciones indicadas en el modelo,
-con 3.600 entradas por familia. Las frecuencias son hipótesis, no tasas medidas
-de planta. Los retornos, la cuarentena y las piezas conformes al corte están en
-`piloto-integrado.json#/riesgos_p2/riesgo_12_calidad_retornos`. Este ensayo
-no descuenta muestras destructivas ni se acumula al rechazo de la reserva
-estadística de `p_U`.
