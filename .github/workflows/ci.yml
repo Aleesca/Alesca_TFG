@@ -40,6 +40,9 @@ jobs:
       - name: Integridad del almacén de datos
         if: ${{ !cancelled() }}
         run: bash scripts/uv.sh run --locked python scripts/infra/gestionar_datos.py verificar
+      - name: Catálogo de fuentes
+        if: ${{ !cancelled() }}
+        run: bash scripts/uv.sh run --locked python scripts/infra/gestionar_fuentes.py validar
 
   comprobar:
     name: ${{ matrix.nombre }}

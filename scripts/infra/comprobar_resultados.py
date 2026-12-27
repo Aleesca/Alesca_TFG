@@ -1,8 +1,9 @@
 """Recalcula resultados guardados y falla si el código ya no los reproduce.
 
-Ejecuta cada productor completo, pero compara con el almacén lo que iba a guardar y no
-escribe nada. Un cambio intencionado de resultados se resuelve ejecutando el productor y
-guardando el almacén en el mismo cambio. Con argumentos comprueba solo esos productores:
+Ejecuta cada productor completo, pero compara lo que iba a guardar y no escribe nada. De las
+campañas anuales, que no repite, comprueba que se corrieron con la planta y los parámetros
+actuales. Un cambio intencionado se resuelve ejecutando el productor o la campaña y guardando
+el almacén en el mismo cambio. Con argumentos comprueba solo esos productores:
 
     bash scripts/uv.sh run --locked python scripts/infra/comprobar_resultados.py
 """
@@ -16,14 +17,16 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from itertools import islice
+from pathlib import Path
 
 import almacen_datos as datos
 
-# Productores rápidos que solo escriben en el almacén; los del motor ejecutan sus propios casos.
+# Productores rápidos; los del motor ejecutan sus propios casos.
 PRODUCTORES = (
     "definicion_piezas/derivar_definicion_piezas.py",
     "definicion_piezas/registrar_cobertura_requisitos_tapa.py",
     "distribucion_planta/calcular_aparcamiento_operativo.py",
+    "distribucion_planta/calcular_encaje_comercial.py",
     "distribucion_planta/comprobar_reservas.py",
     "distribucion_planta/dimensionar_servicios_personal.py",
     "distribucion_planta/medir_giros_pci.py",
@@ -118,7 +121,17 @@ def comprobar(orden):
         vistos.add(nombre)
         return len(texto + suffix)
 
+    def comparar_texto(ruta, texto, **opciones):
+        # El almacén anota fuera del repositorio que ha restaurado su base.
+        if not ruta.resolve().is_relative_to(datos.ROOT):
+            return escribir(ruta, texto, **opciones)
+        if ruta.read_text(encoding="utf-8") != texto:
+            fallos.append(f"{ruta.name}: cambia el archivo generado")
+        return len(texto)
+
+    escribir = Path.write_text
     datos.save = comparar
+    Path.write_text = comparar_texto
     sys.argv = [guion, *argumentos]
     inicio = time.perf_counter()
     try:
@@ -132,6 +145,30 @@ def comprobar(orden):
     if not vistos:
         fallos.append("no guardó ningún documento")
     return time.perf_counter() - inicio, len(vistos), fallos
+
+
+def campanas_desfasadas():
+    """Campañas guardadas con una planta o unos parámetros distintos de los actuales."""
+    import ensayar_fiabilidad_plazo_cobertura_continua as fiabilidad
+    import ensayar_prueba_conjunta as conjunta
+    import ensayar_recorridos_y_preventivo as recorridos
+    from simulador import planta
+
+    resultados = "data/fabricacion/resultados"
+    comprobaciones = [
+        ("averias-por-tipo", "/escenarios/A980_ZF/casos", "huella_planta", planta.huella()),
+        ("respuesta-averias", "/doble_op20/casos", "huella_config", recorridos.huella_ensayo()),
+        ("prueba-conjunta", "/casos", "huella_config", conjunta.huella()),
+    ]
+    for nombre, puntero, campo, actual in comprobaciones:
+        casos = datos.load(f"{resultados}/{nombre}.json", pointer=puntero)
+        if any(caso[campo] != actual for caso in casos.values()):
+            yield f"{nombre}: {campo}"
+    for nombre, mantenimiento in (("cobertura-continua", "cov4"), ("cov3", "cov3")):
+        documento = f"{resultados}/fiabilidad-plazo-{nombre}.json"
+        guardada = datos.load(documento, pointer="/meta/huella_config")
+        if guardada != fiabilidad.huella_configuracion(mantenimiento):
+            yield f"fiabilidad-plazo-{nombre}: huella_config"
 
 
 def main():
@@ -148,7 +185,10 @@ def main():
             for fallo in fallos:
                 print(f"         {fallo}")
     print(f"{len(ordenes) - malos} de {len(ordenes)} productores reproducen lo guardado")
-    return bool(malos)
+    desfasadas = [] if sys.argv[1:] else list(campanas_desfasadas())
+    for campana in desfasadas:
+        print(f"DISTINTO campaña guardada con otra configuración: {campana}")
+    return bool(malos or desfasadas)
 
 
 if __name__ == "__main__":
