@@ -1,4 +1,4 @@
-"""Estima el coste laboral anual de fabricación en planta (Bloque 2, V300000)."""
+"""Estima el coste laboral anual de fabricación en planta (V300000)."""
 
 import math
 

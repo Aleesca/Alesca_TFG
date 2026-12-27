@@ -1,4 +1,4 @@
-"""Estima el CAPEX y amortización lineal (LIS) de maquinaria CNC general (Bloque 4.2a) y el censo eléctrico inicial (Bloque 3) para V300000."""
+"""Estima el CAPEX y amortización lineal (LIS) de maquinaria CNC general y su censo eléctrico para V300000."""
 
 from fractions import Fraction
 from itertools import combinations

@@ -215,8 +215,8 @@ def _claves_reparto_uso(e: dict) -> dict:
     }
 
 
-def _consolidar_bloque_1(e: dict, escenario: str, buenas: int) -> dict:
-    """Extrae Bloque 1 (Preformas) por familia para min/base/max."""
+def _consolidar_preformas(e: dict, escenario: str, buenas: int) -> dict:
+    """Coste de preformas por familia para min/base/max."""
     fams = e["costes"]["preformas"]["familias"]
     imp = {
         "culata": fams["culata"]["preforma_conformada"][escenario]["eur_ano"],
@@ -228,7 +228,7 @@ def _consolidar_bloque_1(e: dict, escenario: str, buenas: int) -> dict:
     return _construir_fila("bloque_1_preformas", "1. Preformas / pieza bruta", imp, buenas)
 
 
-def _consolidar_bloque_2(e: dict, escenario: str, claves: dict, buenas: int) -> dict:
+def _consolidar_laboral(e: dict, escenario: str, claves: dict, buenas: int) -> dict:
     """Fila de mano de obra, con REC-AL repartido por su tiempo de uso (255,0 / 90,6 s)."""
     lab = e["costes"]["laboral"]
     datos_esc = lab["totales_base_a0"][escenario]
@@ -287,7 +287,7 @@ def _repartir_laboral_por_uso(lab: dict, datos_esc: dict, rec_al: dict) -> tuple
     }
 
 
-def _consolidar_bloque_3(e: dict, buenas: int) -> dict:
+def _consolidar_energia(e: dict, buenas: int) -> dict:
     """Asigna el consumo eléctrico cuantificado por máquina/proceso de origen."""
     ene = e["costes"]["energia"]
     tarifa = float(ene["total_alcance_cuantificado"]["tarifa_eur_kwh"])
@@ -317,7 +317,7 @@ def _consolidar_bloque_3(e: dict, buenas: int) -> dict:
     )
 
 
-def _consolidar_bloque_4_1(e: dict, escenario: str, buenas: int) -> dict:
+def _consolidar_nave(e: dict, escenario: str, buenas: int) -> dict:
     """Mantiene suelo y nave completos en común de planta."""
     tot = float(
         e["costes"]["emplazamiento"]["totales_planta_base"][escenario]["amortizacion_anual_eur"][
@@ -332,8 +332,8 @@ def _consolidar_bloque_4_1(e: dict, escenario: str, buenas: int) -> dict:
     )
 
 
-def _consolidar_bloque_4_2a(e: dict, modo: str, claves: dict, buenas: int) -> dict:
-    """Asigna Bloque 4.2a en modo estricto (solo base) o con complementos (min/max)."""
+def _consolidar_cnc(e: dict, modo: str, claves: dict, buenas: int) -> dict:
+    """Asigna la maquinaria CNC en modo estricto (solo base) o con complementos (min/max)."""
     cnc = e["costes"]["cnc"]
     bf = cnc["totales_base"]["familias"]
     if modo == "estricto":
@@ -395,8 +395,8 @@ def _consolidar_bloque_4_2a(e: dict, modo: str, claves: dict, buenas: int) -> di
     )
 
 
-def _consolidar_bloque_4_2b(e: dict, modo: str, buenas: int) -> dict:
-    """Asigna Bloque 4.2b con integración por puesto, manteniendo 4 auxiliares y SUP-03 en común."""
+def _consolidar_maquinaria_especial(e: dict, modo: str, buenas: int) -> dict:
+    """Asigna la maquinaria especial con integración por puesto, manteniendo 4 auxiliares y SUP-03 en común."""
     esp = e["costes"]["especial"]
     bf = esp["base"]["familias"]
     if modo == "estricto":
@@ -434,7 +434,7 @@ def _consolidar_bloque_4_2b(e: dict, modo: str, buenas: int) -> dict:
     )
 
 
-def _consolidar_bloque_4_3(e: dict, modo: str, buenas: int) -> dict:
+def _consolidar_manutencion(e: dict, modo: str, buenas: int) -> dict:
     """Asigna manutención dedicada (CUL01_CELDA → CUL; TALLER_FE_HORIZ + TERMICO_OP80 → CIG) con su licencia."""
     man = e["costes"]["manutencion"]
     part = {p["id"]: p for p in man["partidas"]}
@@ -481,8 +481,8 @@ def _consolidar_bloque_4_3(e: dict, modo: str, buenas: int) -> dict:
     )
 
 
-def _consolidar_bloque_4_4(e: dict, modo: str, claves: dict, buenas: int) -> dict:
-    """Reparte Bloque 4.4 por máquina/hora censada y ajusta residuo al céntimo."""
+def _consolidar_mantenimiento(e: dict, modo: str, claves: dict, buenas: int) -> dict:
+    """Reparte el mantenimiento por máquina/hora censada y ajusta residuo al céntimo."""
     esc = e["costes"]["mantenimiento"]["escenarios"][modo]
     p = esc["partidas"]
     total = float(esc["eur_ano"])
@@ -551,15 +551,15 @@ def _construir_escenario_consolidado(
     b44: str,
 ) -> dict:
     """Construye la tabla de dos capas (Preformas + Transformación = Fabricación) para un escenario."""
-    preforma = _consolidar_bloque_1(e, b1, buenas)
+    preforma = _consolidar_preformas(e, b1, buenas)
     bloques_trans = [
-        _consolidar_bloque_2(e, b2, claves, buenas),
-        _consolidar_bloque_3(e, buenas),
-        _consolidar_bloque_4_1(e, b41, buenas),
-        _consolidar_bloque_4_2a(e, b42a, claves, buenas),
-        _consolidar_bloque_4_2b(e, b42b, buenas),
-        _consolidar_bloque_4_3(e, b43, buenas),
-        _consolidar_bloque_4_4(e, b44, claves, buenas),
+        _consolidar_laboral(e, b2, claves, buenas),
+        _consolidar_energia(e, buenas),
+        _consolidar_nave(e, b41, buenas),
+        _consolidar_cnc(e, b42a, claves, buenas),
+        _consolidar_maquinaria_especial(e, b42b, buenas),
+        _consolidar_manutencion(e, b43, buenas),
+        _consolidar_mantenimiento(e, b44, claves, buenas),
     ]
     transformacion = _sumar_filas(
         "transformacion_planta", "Transformación en planta", bloques_trans, buenas
@@ -665,7 +665,7 @@ def _subactividad_maquinaria(
         for lin in e["costes"]["especial"]["base"]["lineas"]
     }
 
-    def costo_42b_puesto(puesto_id: str, amort_bloque: dict) -> float:
+    def coste_especial_puesto(puesto_id: str, amort_bloque: dict) -> float:
         # Escala cada puesto de 4.2b con su integración específica desde el JSON de 4.2b.
         if amort_bloque is base_42b:
             return esp_base[puesto_id]
@@ -680,7 +680,7 @@ def _subactividad_maquinaria(
         ]
         return _amort(cap_base + cap_int, LIS_COEF_MAX)
 
-    def costo_42a_puesto(puesto_id: str, amort_bloque: dict) -> float:
+    def coste_cnc_puesto(puesto_id: str, amort_bloque: dict) -> float:
         fam = {"CUL-01": "culata", "TAP-01": "tapa", "OP-20": "ciguenal"}[puesto_id]
         return float(amort_bloque["eur_ano"][fam])
 
@@ -693,7 +693,7 @@ def _subactividad_maquinaria(
             rec["centro_culata"]["unidades_validadas_des"],
             rec["centro_culata"]["unidades_techo_vdi3423_996"],
             rec["centro_culata"]["residencia_equivalente_s_pieza"],
-            lambda blk: costo_42a_puesto("CUL-01", blk),
+            lambda blk: coste_cnc_puesto("CUL-01", blk),
         ),
         (
             "CUL-03",
@@ -702,7 +702,7 @@ def _subactividad_maquinaria(
             rec["lavadora_culata"]["unidades_validadas_des"],
             rec["lavadora_culata"]["unidades_techo_vdi3423_996"],
             rec["lavadora_culata"]["residencia_equivalente_s_pieza"],
-            lambda blk: costo_42b_puesto("CUL-03", blk),
+            lambda blk: coste_especial_puesto("CUL-03", blk),
         ),
         (
             "TAP-01",
@@ -711,7 +711,7 @@ def _subactividad_maquinaria(
             rec["centro_tapa"]["unidades_validadas_des"],
             rec["centro_tapa"]["unidades_techo_vdi3423_996"],
             rec["centro_tapa"]["residencia_equivalente_s_pieza"],
-            lambda blk: costo_42a_puesto("TAP-01", blk),
+            lambda blk: coste_cnc_puesto("TAP-01", blk),
         ),
         (
             "TAP-03",
@@ -720,7 +720,7 @@ def _subactividad_maquinaria(
             rec["lavadora_tapa"]["unidades_validadas_des"],
             rec["lavadora_tapa"]["unidades_techo_vdi3423_996"],
             rec["lavadora_tapa"]["residencia_equivalente_s_pieza"],
-            lambda blk: costo_42b_puesto("TAP-03", blk),
+            lambda blk: coste_especial_puesto("TAP-03", blk),
         ),
         *[
             (
@@ -730,9 +730,9 @@ def _subactividad_maquinaria(
                 ruta_p[rec_id]["unidades_validadas_des"],
                 ruta_p[rec_id]["unidades_techo_vdi3423_996"],
                 cierre_r[rec_id]["carga_s_por_entrada"]["CIG"],
-                (lambda blk, p=pid: costo_42a_puesto(p, blk))
+                (lambda blk, p=pid: coste_cnc_puesto(p, blk))
                 if pid == "OP-20"
-                else (lambda blk, p=pid: costo_42b_puesto(p, blk)),
+                else (lambda blk, p=pid: coste_especial_puesto(p, blk)),
             )
             for pid, rec_id in (
                 ("OP-20", "torno_pistas_OP20"),

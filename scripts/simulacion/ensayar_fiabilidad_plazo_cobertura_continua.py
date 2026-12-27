@@ -1,6 +1,6 @@
 """Campaña de fiabilidad del plazo anual con cobertura continua.
 
-Ejecuta los tres bloques declarados en la validación nominal 95 % / 95 %:
+Ejecuta los bloques de la validación nominal 95 % / 95 % y sus sensibilidades:
 - Bloque A: 59 semillas consecutivas predeclaradas (20263001–20263059),
   54,5 pz/h, cov4, disponibilidad base, averías 70/30 y bajas independientes.
 - Bloque B: diagnóstico dirigido de cola (las 5 peores del Bloque A con
@@ -10,6 +10,7 @@ Ejecuta los tres bloques declarados en la validación nominal 95 % / 95 %:
   numérica de valores de equilibrio (A_T, CV y eta) sobre la semilla crítica
   del Bloque A.
 - Bloque D: las 59 semillas del Bloque A en el caso exigente, solo como sensibilidad.
+- Bloque E: averías largas (``A996_largas``), solo como sensibilidad.
 
 Con ``--mantenimiento cov3`` repite la campaña con un técnico menos por turno, en un registro
 aparte y con las mismas bajas de producción.

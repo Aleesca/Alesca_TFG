@@ -1,4 +1,4 @@
-"""Comprobación reproducible de las contingencias al 98 % (punto 9) y doble avería OP-20 (punto 10).
+"""Comprobación reproducible de las contingencias al 98 % y de la doble avería de OP-20.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_contingencias_98_y_op20.py

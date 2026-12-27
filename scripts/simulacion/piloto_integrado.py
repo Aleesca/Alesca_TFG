@@ -120,7 +120,7 @@ def _media(valores):
 
 
 def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, horas_caminata):
-    """Resume horas y utilización reales en la ventana de régimen para alimentar costes (Bloque 7)."""
+    """Resume horas y utilización reales en la ventana de régimen para alimentar los costes."""
     cortes_turno = [
         s
         for s in instantaneas

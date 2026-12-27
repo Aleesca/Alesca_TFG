@@ -174,7 +174,7 @@ def _calcular_preformas_cierre(e: dict, cupos_cierre: dict[str, int]) -> dict:
 
 
 def _calcular_energia_cierre(e: dict, cupos_cierre: dict[str, int]) -> dict:
-    """Recalcula el Bloque 3 a los cupos de cierre reutilizando constantes de calcular_costes_energia."""
+    """Recalcula la energía a los cupos de cierre reutilizando constantes de calcular_costes_energia."""
     ene = e["costes"]["energia"]
     esp = {eq["id"]: eq for eq in e["costes"]["censo_esp"]["equipos"]}
     ops = {op["op"]: op for op in e["op"]["ruta_ciguenal"]["operaciones"]}
@@ -280,7 +280,7 @@ def _comprobar_membranas_sup03(e: dict, cupos_cierre: dict[str, int]) -> dict:
 
 
 def _calcular_sustituciones_cov4(e: dict, claves: dict) -> dict:
-    """Valora la nómina de los cuadrantes cov4 con los grupos salariales del Bloque 2."""
+    """Valora la nómina de los cuadrantes cov4 con los grupos de ``calcular_costes_laboral``."""
     lab = e["costes"]["laboral"]
     comp = e["costes"]["comparativa_mant"]["plantilla_y_coste_incremental_cov4"]
     escenarios_cuad = e["op"]["cuadrante"]["escenarios"]

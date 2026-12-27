@@ -48,7 +48,7 @@ MATERIALES_SOBRE_MANO_OBRA_MANTENIMIENTO = 30 / 70
 RECAMBIOS_MAX_SOBRE_COMPRA = 0.025
 HERRAMIENTA_SOBRE_TRANSFORMACION = (3 / 80, 5 / 78)
 RETIRADA_BANOS_EUR_T = 113.34
-# Una calibración anual de cada equipo por hipótesis, como el rugosímetro del bloque 4.4.
+# Una calibración anual de cada equipo por hipótesis, como el rugosímetro del mantenimiento.
 CALIBRACION_EUR = {"balanza": 71.45, "estufa": 113.60}
 
 # Energía: CNC medido en producción y reposo, consumo medio anual alternativo y servicios.
@@ -167,7 +167,7 @@ def _calcular_recambios(roles, coste_grupo, mant, compra_max):
         * MATERIALES_SOBRE_MANO_OBRA_MANTENIMIENTO,
         compra_max * RECAMBIOS_MAX_SOBRE_COMPRA,
     )
-    # La base del cierre usa el extremo mínimo del bloque 4.4.
+    # La base del cierre usa el extremo mínimo del mantenimiento.
     en_44 = {
         k: partidas["max" if k == "max" else "min"]["repuestos"]["eur_ano"] for k in ESCENARIOS
     }

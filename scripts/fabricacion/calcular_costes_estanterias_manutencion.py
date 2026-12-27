@@ -1,4 +1,4 @@
-"""Bloque 4.3: estimación de Nivel 3 de estanterías y manutención (V300000)."""
+"""Estimación de Nivel 3 de estanterías y manutención (V300000)."""
 
 import almacen_datos as datos
 

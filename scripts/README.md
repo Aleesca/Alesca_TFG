@@ -75,7 +75,7 @@ Derivación de fichas técnicas, cobertura de caras y requisitos de culata, tapa
 | --- | --- |
 | [`derivar_definicion_piezas.py`](definicion_piezas/derivar_definicion_piezas.py) | Deriva las magnitudes de las fichas a partir de la inspección MCP de Fusion. |
 | [`registrar_cobertura_requisitos_ciguenal.py`](definicion_piezas/registrar_cobertura_requisitos_ciguenal.py) | Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal. |
-| [`registrar_cobertura_requisitos_cylinder_head.py`](definicion_piezas/registrar_cobertura_requisitos_cylinder_head.py) | Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata. |
+| [`registrar_cobertura_requisitos_culata.py`](definicion_piezas/registrar_cobertura_requisitos_culata.py) | Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata. |
 | [`registrar_cobertura_requisitos_tapa.py`](definicion_piezas/registrar_cobertura_requisitos_tapa.py) | Verifica cobertura 143/143 de caras, ligamentos, barrido 2D de junta y requisitos completos de la tapa. |
 | [`registrar_util_tap01.py`](definicion_piezas/registrar_util_tap01.py) | Comprueba y registra la captura de evaluar_util_tap01_fusion. |
 

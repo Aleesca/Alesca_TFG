@@ -1,6 +1,6 @@
 """Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata.
 
-Ejecutar con: scripts/uv.ps1 run --locked python scripts/definicion_piezas/registrar_cobertura_requisitos_cylinder_head.py
+Ejecutar con: scripts/uv.ps1 run --locked python scripts/definicion_piezas/registrar_cobertura_requisitos_culata.py
 """
 
 import math

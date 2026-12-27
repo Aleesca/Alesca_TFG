@@ -1,4 +1,4 @@
-"""Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas."""
+"""Inversión, amortización y censo de potencias de la maquinaria especial y auxiliar."""
 
 from math import asin, ceil, cos, degrees, pi, sin, sqrt
 
