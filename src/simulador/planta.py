@@ -227,9 +227,6 @@ def entradas(
     paradas_preventivo=True,
     paradas_extra=(),
     retrabajo=0.02,
-    enlaces_cul01_completos=True,
-    flota_cul01_pool=True,
-    despacho_agv="cercana",
     incluir_frontera_op_in=True,
     flota_extra=None,
     retencion_trafico_por_flujo_s=None,
@@ -305,22 +302,7 @@ def entradas(
     flota = flota_adoptada()
     for grupo, delta in (flota_extra or {}).items():
         flota[grupo] = flota.get(grupo, 0) + int(delta)
-    _enlazar_cul01(
-        cadenas,
-        plazas,
-        flota,
-        parque,
-        caso["intervalo_s"],
-        completos=enlaces_cul01_completos,
-        pool=enlaces_cul01_completos and flota_cul01_pool,
-    )
-    if despacho_agv == "zonificada_al":
-        al_total = flota.pop("Al")
-        flota |= {"Al_CUL": al_total // 2, "Al_TAP": al_total - al_total // 2}
-        for (familia, paso), cadena in list(cadenas.items()):
-            cadenas[familia, paso] = tuple(
-                replace(t, grupo=f"Al_{familia}") if t.grupo == "Al" else t for t in cadena
-            )
+    _enlazar_cul01(cadenas, plazas, parque, caso["intervalo_s"])
     # Buffers finitos de la línea de culata. Los soportes van por máquina.
     plazas.update(
         {
@@ -422,9 +404,7 @@ def entradas(
                 for f, d, r, extra, lote in PUERTAS
                 if retrabajo
             ),
-            "matriz_vacio_flota_s": _matrices_vacio_agv(
-                tuple(sorted(g for g in flota if g.startswith(("Al", "Fe"))))
-            ),
+            "matriz_vacio_flota_s": _matrices_vacio_agv(),
             "espera_max_despacho_s": 1800.0,
             "recarga_flota_pct": dict.fromkeys(flota, 0.10),
             "cargadores_flota": {g: n for g, n in CARGADORES.items() if g in flota},
@@ -486,7 +466,7 @@ def _distancia_grafo_comercial():
 
 
 @cache
-def _matrices_vacio_agv(grupos: tuple[str, ...]) -> dict[str, dict[tuple[str, str], float]]:
+def _matrices_vacio_agv() -> dict[str, dict[tuple[str, str], float]]:
     """Matrices OD de aproximación vacía ``t_vacio(a, b)`` para las subflotas de nave Al y Fe."""
     import replantear_op_in as op_in
     from contrastar_manutencion_comercial_iu import marcha_agv_s
@@ -529,11 +509,12 @@ def _matrices_vacio_agv(grupos: tuple[str, ...]) -> dict[str, dict[tuple[str, st
         "ALM-PT",
     )
 
-    al, fe = (
-        {(a, b): marcha_agv_s(dist_fn(a, b)) if a != b else 0.0 for a in nodos for b in nodos}
-        for nodos in (nodos_al, nodos_fe)
-    )
-    return {g: fe if g == "Fe" else al for g in grupos}
+    return {
+        grupo: {
+            (a, b): marcha_agv_s(dist_fn(a, b)) if a != b else 0.0 for a in nodos for b in nodos
+        }
+        for grupo, nodos in (("Al", nodos_al), ("Fe", nodos_fe))
+    }
 
 
 def _tramos_frontera_op_in(ret_flujo: dict[str, float]) -> dict[str, Tramo]:
@@ -663,39 +644,30 @@ def _paradas_preventivo(parque, instalado, plan):
     return tuple(paradas)
 
 
-def _enlazar_cul01(cadenas, plazas, flota, parque, takt, *, completos, pool):
-    """Añade los dos enlaces internos de CUL-01, solos o con sus traspasos a máquina.
+def _enlazar_cul01(cadenas, plazas, parque, takt):
+    """Añade los dos enlaces internos de CUL-01 con sus traspasos a máquina.
 
-    Con ``pool`` una flota común de la celda hace todos los tramos; sin ella, cada tramo
-    tiene su propio medio.
+    La flota común de la celda hace todos los tramos.
     """
     encaje = distribucion_elegida.cargar()
     distancias = encaje["geometria_local_cul01"]["distancias_traspaso"]
     utilizacion = encaje["revalidacion_local_cul01"]["utilizacion_reparto_local_pct"]
     enlaces = distancias["L1_BRUTO_A"], distancias["L2_A_CIERRES"]
-    if not pool:
-        del flota["CUL01_CELDA"]
-        flota.update((enlace["origen"], 1) for enlace in enlaces)
 
-    def tramo_local(origen, destino, medio, recogida, deposito):
-        ciclo = utilizacion[medio] / 100.0 * PIEZAS_CUNA * takt
+    def tramo_local(origen, destino, enlace, recogida, deposito):
+        ciclo = utilizacion[enlace] / 100.0 * PIEZAS_CUNA * takt
         ida = max(2.0, ciclo - recogida - deposito) / 2.0
-        if pool:
-            medio = "CUL01_CELDA"
-        else:
-            flota[medio] = 1
-        return Tramo(origen, destino, medio, PIEZAS_CUNA, ida, ida, recogida, deposito)
+        return Tramo(origen, destino, "CUL01_CELDA", PIEZAS_CUNA, ida, ida, recogida, deposito)
 
-    if completos:
-        plazas.update(
-            (f"{maquina}:{lado}", SOPORTES_LOCALES_CUL01 * parque[maquina])
-            for maquina, lado in (
-                ("CUL-01-BRUTO", "salida"),
-                ("CUL-01-A", "entrada"),
-                ("CUL-01-A", "salida"),
-                ("CUL-01-CIERRES", "entrada"),
-            )
+    plazas.update(
+        (f"{maquina}:{lado}", SOPORTES_LOCALES_CUL01 * parque[maquina])
+        for maquina, lado in (
+            ("CUL-01-BRUTO", "salida"),
+            ("CUL-01-A", "entrada"),
+            ("CUL-01-A", "salida"),
+            ("CUL-01-CIERRES", "entrada"),
         )
+    )
     for paso, previa, siguiente, enlace, (recogida, entrega), retorno in zip(
         (2, 3),
         ("BRUTO", "A"),
@@ -706,27 +678,22 @@ def _enlazar_cul01(cadenas, plazas, flota, parque, takt, *, completos, pool):
     ):
         origen, destino = enlace["origen"], enlace["destino"]
         plazas.update(dict.fromkeys((origen, destino), PLAZAS_EXTREMO * PIEZAS_CUNA))
-        cadena = (
+        cadenas["CUL", paso] = (
+            tramo_local(f"CUL-01-{previa}:salida", origen, f"CUL-{previa}_a_{origen}", 60.0, 15.0),
             Tramo(
                 origen,
                 destino,
-                "CUL01_CELDA" if pool else origen,
+                "CUL01_CELDA",
                 PIEZAS_CUNA,
                 entrega - recogida,
                 math.fsum(retorno),
                 recogida,
                 0.0,
             ),
+            tramo_local(
+                destino, f"CUL-01-{siguiente}:entrada", f"{destino}_a_CUL-{siguiente}", 15.0, 60.0
+            ),
         )
-        if completos:
-            acopio = f"CUL-{previa}_a_{origen}"
-            reparto = f"{destino}_a_CUL-{siguiente}"
-            cadena = (
-                tramo_local(f"CUL-01-{previa}:salida", origen, acopio, 60.0, 15.0),
-                *cadena,
-                tramo_local(destino, f"CUL-01-{siguiente}:entrada", reparto, 15.0, 60.0),
-            )
-        cadenas["CUL", paso] = cadena
 
 
 def _auditorias(rutas):

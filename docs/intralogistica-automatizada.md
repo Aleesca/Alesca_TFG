@@ -31,8 +31,7 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > vehículo, aproximación vacía `O-D` antes de recoger (sin duplicar devoluciones
 > obligatorias), despacho por carga más cercana con tope anti-inanición de
 > `1.800 s` y recarga de oportunidad escalonada del `10 %` (`600 s` por cada
-> `5.400 s` de trabajo). El cribado emparejado que descartó `Al = 6` y la
-> zonificación `3+3`, así como las sensibilidades de tráfico desacoplado y
+> `5.400 s` de trabajo). El contraste emparejado que descartó `Al = 6`, así como las sensibilidades de tráfico desacoplado y
 > averías explícitas de AGV (`24 h` y `flota - 1`), se registran en
 > [`ensayar_intralogistica_agv_anual.py`](../scripts/simulacion/ensayar_intralogistica_agv_anual.py)
 > (`data/fabricacion/resultados/cribado-agv-anual.json`).
@@ -299,7 +298,7 @@ de turno. Los resultados están en
   saturación. Al inyectar únicamente la `retencion_en_origen` media por flujo
   (con los desplazamientos en vacío reales de Fase 2) en el motor anual no
   cambian las decisiones de flota ni de plazo
-  (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias_s20263054`), por lo
+  (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias`), por lo
   que no se incorporan cantones dinámicos de tráfico dentro del núcleo C++.
 
 Las dimensiones de contraste proceden de [Multitech para el MiR1200](https://www.multitech.ro/en/product/mir1200-pallet-jack/),
@@ -357,14 +356,13 @@ tripuladas con relevo compartido como referencia presupuestaria.
    partidas** (`2` en `ALM-ENT` y `2` en `ALM-PT`), `CUL01_CELDA` en **`6`
    activos** (`4+2`) y `TALLER_AL_HORIZ` en **`7` activos** porque el cribado
    anual DES con posiciones, aproximación vacía, frontera `L-01` y recarga
-   escalonada (`cribado-agv-anual.json`) descartó `6` activos y la zonificación
-   `3+3`.
+   escalonada (`cribado-agv-anual.json`) descartó `6` activos.
 4. **Reserva física `N+1` (supuesto operativo):** `+1` unidad física por
    subflota excluida de la operación normal. En `ALM_5N` la reserva común
    incorpora un retardo de activación de **`120 s`** por el traslado entre
    `ALM-ENT` y `ALM-PT` (`~110 m`), sin extrapolar ese retardo a las demás
    subflotas. La sensibilidad anual de baja explícita de `24 h` sin reserva y la
-   cota permanente `flota - 1` (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias_s20263054`)
+   cota permanente `flota - 1` (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias`)
    confirman que una baja puntual de `24 h` se absorbe pero operar sin reserva
    física permanente compromete el plazo en `Al` y en `Fe`.
 

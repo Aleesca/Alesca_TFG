@@ -1,10 +1,7 @@
-"""Cribado emparejado y sensibilidades de intralogística AGV/AMR en el motor anual.
+"""Flota de aluminio y sensibilidades de intralogística AGV/AMR en el motor anual.
 
 Compara sobre un lote de semillas emparejadas:
-- regla previa sin matriz de posiciones ni recarga;
-- posición individual + aproximación vacía + recarga escalonada del 10 % (con y sin L-01/L-03A);
-- despacho por carga más cercana con tope de espera frente a zonificación 3+3 en Aluminio;
-- Al = 6 activos frente a Al = 7 activos;
+- Al = 6 activos frente a los 7 adoptados;
 - sensibilidad de tráfico desacoplado inyectando únicamente ``retencion_en_origen`` media por flujo
   (obtenida de ``simular_trafico.py`` con los recorridos vacíos reales y tope 2 en ``TRUNK-CIG-M``);
 - sensibilidad declarada de averías de AGV de 24 h y cota ``flota - 1`` sin reserva.
@@ -33,24 +30,9 @@ BAJA_24H_S = 24.0 * 3600.0
 
 
 def _variantes() -> dict[str, dict]:
-    """Construye las variantes del cribado con valores explícitos respecto a la flota adoptada."""
-    al_base = planta.flota_adoptada()["Al"]
-    al6, al7 = ({"flota_extra": {"Al": n - al_base}} if n != al_base else {} for n in (6, 7))
-    sin_frontera = {"incluir_frontera_op_in": False}
-    sin_posicion = {
-        "matriz_vacio_flota_s": None,
-        "espera_max_despacho_s": None,
-        "recarga_flota_pct": None,
-        "cargadores_flota": {},
-    }
-    return {
-        "legacy_sin_matriz": {**sin_posicion, **sin_frontera, **al6},
-        "pos_cercana_al6": {**sin_frontera, **al6},
-        "pos_cercana_al6_frontera": al6,
-        "pos_zonif_3_3_al6": {"despacho_agv": "zonificada_al", **sin_frontera, **al6},
-        "pos_cercana_al7": {**sin_frontera, **al7},
-        "pos_cercana_al7_frontera": al7,
-    }
+    """Planta elegida y la misma con otro número de vehículos de aluminio."""
+    base = planta.flota_adoptada()["Al"]
+    return {f"al{n}": {"flota_extra": {"Al": n - base}} if n != base else {} for n in (6, 7)}
 
 
 def _correr_variante(tarea: tuple[str, int, dict, dict]) -> tuple[str, int, dict]:
@@ -193,77 +175,40 @@ def calcular() -> dict:
     for nombre, semilla, res in paralelo.mapear(_correr_variante, tareas):
         cribado[nombre][str(semilla)] = res
 
-    # Tráfico desacoplado con las aproximaciones vacías del cribado (Al=6 y Al=7 con frontera).
-    red = trafico.Red()
-    f_traf = trafico.flujos()
-    trafico_con_aprox = {}
-    retenciones_por_caso = {}
-    for caso_ref, activos_al in (("pos_cercana_al7", 7), ("pos_cercana_al7_frontera", 7)):
-        aprox_od = cribado[caso_ref][str(SEMILLA_CRITICA)].get("aproximacion_vacia_od") or {}
-        if not aprox_od:
-            continue
-        flujos_extra = _extraer_flujos_aproximacion(aprox_od)
-        f_mod = {**f_traf, "activos": {**f_traf["activos"], "TALLER_AL_HORIZ": activos_al}}
-        esc = trafico.escenario(
-            red,
-            f_mod,
-            modo="alterno",
-            vacios=True,
-            portapiezas=True,
-            relevos=True,
-            w03b=True,
-            flujos_extra=flujos_extra,
-        )
-        trafico_con_aprox[caso_ref] = {
-            "n_flujos_aproximacion": len(flujos_extra),
-            "viajes_aproximacion_totales": sum(x[4] for x in flujos_extra),
-            "subflotas": esc["subflotas"],
-            "ocupacion_pasillos_pct": esc["ocupacion_pasillos_pct"],
-            "flujos_mas_retenidos": esc["flujos_mas_retenidos"],
-            "retencion_en_origen_por_flujo": {
-                k: v
-                for k, v in esc["retencion_en_origen_por_flujo"].items()
-                if not k.startswith("APROX-")
-            },
-        }
-        retenciones_por_caso[caso_ref] = {
-            k: v["media_s"]
-            for k, v in esc["retencion_en_origen_por_flujo"].items()
-            if not k.startswith("APROX-") and v["media_s"] > 0.0
-        }
+    # Tráfico desacoplado con las aproximaciones vacías de la planta elegida.
+    aprox_od = cribado[f"al{planta.flota_adoptada()['Al']}"][str(SEMILLA_CRITICA)][
+        "aproximacion_vacia_od"
+    ]
+    flujos_extra = _extraer_flujos_aproximacion(aprox_od)
+    esc = trafico.escenario(
+        trafico.Red(),
+        trafico.flujos(),
+        modo="alterno",
+        vacios=True,
+        portapiezas=True,
+        relevos=True,
+        w03b=True,
+        flujos_extra=flujos_extra,
+    )
+    retencion = {
+        k: v for k, v in esc["retencion_en_origen_por_flujo"].items() if not k.startswith("APROX-")
+    }
+    trafico_con_aprox = {
+        "n_flujos_aproximacion": len(flujos_extra),
+        "viajes_aproximacion_totales": sum(x[4] for x in flujos_extra),
+        "subflotas": esc["subflotas"],
+        "ocupacion_pasillos_pct": esc["ocupacion_pasillos_pct"],
+        "flujos_mas_retenidos": esc["flujos_mas_retenidos"],
+        "retencion_en_origen_por_flujo": retencion,
+    }
 
     # Un año con la retención media de cada flujo, y otros con un vehículo averiado 24 h o de menos.
-    tareas_sens = []
-    for caso_ref in ("pos_cercana_al7", "pos_cercana_al7_frontera"):
-        base_c = dict(variantes[caso_ref])
-        if caso_ref in retenciones_por_caso:
-            tareas_sens.append(
-                (
-                    f"{caso_ref}_con_trafico",
-                    SEMILLA_CRITICA,
-                    {**base_c, "retencion_trafico_por_flujo_s": retenciones_por_caso[caso_ref]},
-                    {},
-                )
-            )
-        for sub in ("Al", "Fe"):
-            tareas_sens.append(
-                (
-                    f"{caso_ref}_baja_24h_{sub}",
-                    SEMILLA_CRITICA,
-                    base_c,
-                    {"averias_flota": ((sub, 0, MITAD_ANO_S, BAJA_24H_S),)},
-                )
-            )
-            flota_m1 = dict(base_c.get("flota_extra") or {})
-            flota_m1[sub] = flota_m1.get(sub, 0) - 1
-            tareas_sens.append(
-                (
-                    f"{caso_ref}_cota_flota_menos_1_{sub}",
-                    SEMILLA_CRITICA,
-                    {**base_c, "flota_extra": flota_m1},
-                    {},
-                )
-            )
+    ret_s = {k: v["media_s"] for k, v in retencion.items() if v["media_s"] > 0.0}
+    casos = {"con_trafico": ({"retencion_trafico_por_flujo_s": ret_s}, {})}
+    for sub in ("Al", "Fe"):
+        casos[f"baja_24h_{sub}"] = {}, {"averias_flota": ((sub, 0, MITAD_ANO_S, BAJA_24H_S),)}
+        casos[f"flota_menos_1_{sub}"] = {"flota_extra": {sub: -1}}, {}
+    tareas_sens = [(n, SEMILLA_CRITICA, cambios, extra) for n, (cambios, extra) in casos.items()]
 
     sensibilidades: dict[str, dict] = {}
     for nombre, _semilla, res in paralelo.mapear(_correr_variante, tareas_sens):
@@ -289,7 +234,7 @@ def calcular() -> dict:
         "resumen_cribado": {n: _resumir_lote(v) for n, v in cribado.items()},
         "detalle_cribado": cribado,
         "trafico_desacoplado_con_aproximacion": trafico_con_aprox,
-        "sensibilidades_trafico_y_averias_s20263054": sensibilidades,
+        "sensibilidades_trafico_y_averias": sensibilidades,
     }
 
 
@@ -297,9 +242,9 @@ if __name__ == "__main__":
     resultado = calcular()
     datos.save(DESTINO, resultado)
     print(json.dumps(resultado["resumen_cribado"], ensure_ascii=False, indent=2))
-    print("\n=== SENSIBILIDADES TRAFICO Y AVERIAS (s20263054) ===")
-    for k, v in resultado["sensibilidades_trafico_y_averias_s20263054"].items():
+    print("\nTráfico y averías")
+    for k, v in resultado["sensibilidades_trafico_y_averias"].items():
         print(
-            f"  {k:44s} | cumple={v['cumple']} | margen={v['margen_h']} h (neto {v['margen_neto_semanal_h']} h) "
+            f"  {k:18s} | cumple={v['cumple']} | margen={v['margen_h']} h (neto {v['margen_neto_semanal_h']} h) "
             f"| alm_ent={v['espera_alm_ent_simultanea_max_bastidores']} bast | util={v['flota_utilizacion_pct']}"
         )
