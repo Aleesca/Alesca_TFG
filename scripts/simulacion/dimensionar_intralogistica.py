@@ -300,6 +300,21 @@ def _trazar_ruta_corta(
     }
 
 
+ESPERAS_CUL01 = ("ESP-CUL-B-OUT", "ESP-CUL-A-IN", "ESP-CUL-A-OUT", "ESP-CUL-C-IN")
+# Origen y destino de cada enlace. Una bahía se libera al salir la cuna; una espera, al entregarla.
+TRAMOS_CUL01 = {
+    "B1_BRUTO_OUT": ("CUL-01-BRUTO", "ESP-CUL-B-OUT"),
+    "L1_BRUTO_A": ("ESP-CUL-B-OUT", "ESP-CUL-A-IN"),
+    "B2_A_IN": ("ESP-CUL-A-IN", "CUL-01-A"),
+    "B3_A_OUT": ("CUL-01-A", "ESP-CUL-A-OUT"),
+    "L2_A_CIERRES": ("ESP-CUL-A-OUT", "ESP-CUL-C-IN"),
+    "B4_CIERRES_IN": ("ESP-CUL-C-IN", "CUL-01-CIERRES"),
+}
+# Circuito que gasta una cuna vacía al salir de la bahía y enlace que la devuelve.
+CUNA_CARGADA = {"B1_BRUTO_OUT": "L1", "B3_A_OUT": "L2"}
+CUNA_DEVUELTA = {"L1_BRUTO_A": "L1", "L2_A_CIERRES": "L2"}
+
+
 def _simular_cul01_6_enlaces_des(
     reval_cul01: dict,
     *,
@@ -329,10 +344,9 @@ def _simular_cul01_6_enlaces_des(
     ciclo_medio = sum(ciclos_6.values()) / len(ciclos_6)
     p_micro = (1.0 - DISPONIBILIDAD_TEC_BASE) * ciclo_medio / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
 
-    sop_por_bahia = planta.ESTACIONES_CUL01
-    sop_lote = 2  # Cada cuna de 4 pz ocupa 2 soportes de 2 piezas.
-    esp_cap_cunas = PLAZAS_EXTREMO
-    proc_c_4 = dt_lote
+    # Cada cuna de 4 piezas ocupa una plaza de espera o dos soportes de 2 piezas en la bahía.
+    limite = {**planta.ESTACIONES_CUL01, **dict.fromkeys(ESPERAS_CUL01, PLAZAS_EXTREMO)}
+    tamano = {lugar: 1 if lugar in ESPERAS_CUL01 else 2 for lugar in limite}
 
     def _tabla_crn(seed: int) -> tuple[list[float], dict[tuple[int, str], tuple[float, float]]]:
         """Genera llegadas y perturbaciones CRN idénticas para todos los modos."""
@@ -366,15 +380,8 @@ def _simular_cul01_6_enlaces_des(
             reserva_activa = False
             cunas_orig = {"L1": 4, "L2": 4}
             cunas_base = {"L1": 4, "L2": 4}
-            sop_ocup = {"CUL-01-BRUTO": 0, "CUL-01-A": 0, "CUL-01-CIERRES": 0}
-            sop_max = {"CUL-01-BRUTO": 0, "CUL-01-A": 0, "CUL-01-CIERRES": 0}
-            esp_ocup = {
-                "ESP-CUL-B-OUT": 0,
-                "ESP-CUL-A-IN": 0,
-                "ESP-CUL-A-OUT": 0,
-                "ESP-CUL-C-IN": 0,
-            }
-            esp_max = dict(esp_ocup)
+            ocupado = dict.fromkeys(limite, 0)
+            maximo = dict(ocupado)
             bloq_bruto_sop = deque()
             bloq_bruto_ev = 0
             bloq_bruto_ini_s = None
@@ -406,28 +413,21 @@ def _simular_cul01_6_enlaces_des(
                 ]
                 return min(cands, key=trabajo_rec.__getitem__) if cands else None
 
-            def _espacio_destino(ek: str) -> tuple[bool, str | None]:
-                if ek == "B1_BRUTO_OUT":
-                    return esp_ocup["ESP-CUL-B-OUT"] < esp_cap_cunas, "ESP-CUL-B-OUT"
-                if ek == "L1_BRUTO_A":
-                    return esp_ocup["ESP-CUL-A-IN"] < esp_cap_cunas, "ESP-CUL-A-IN"
-                if ek == "B2_A_IN":
-                    return sop_ocup["CUL-01-A"] + sop_lote <= sop_por_bahia["CUL-01-A"], "CUL-01-A"
-                if ek == "B3_A_OUT":
-                    return esp_ocup["ESP-CUL-A-OUT"] < esp_cap_cunas, "ESP-CUL-A-OUT"
-                if ek == "L2_A_CIERRES":
-                    return esp_ocup["ESP-CUL-C-IN"] < esp_cap_cunas, "ESP-CUL-C-IN"
-                return sop_ocup["CUL-01-CIERRES"] + sop_lote <= sop_por_bahia["CUL-01-CIERRES"], "CUL-01-CIERRES"
+            def _cabe(lugar: str) -> bool:
+                return ocupado[lugar] + tamano[lugar] <= limite[lugar]
+
+            def _ocupar(lugar: str) -> None:
+                ocupado[lugar] += tamano[lugar]
+                maximo[lugar] = max(maximo[lugar], ocupado[lugar])
 
             def _despachar(t_now: float) -> None:
                 nonlocal misiones, retornos_base, trabajo_tot, carga_tot, bloq_bruto_ini_s, bloq_bruto_reloj_s
                 progreso = True
                 while progreso:
                     progreso = False
-                    while bloq_bruto_sop and sop_ocup["CUL-01-BRUTO"] + sop_lote <= sop_por_bahia["CUL-01-BRUTO"]:
+                    while bloq_bruto_sop and _cabe("CUL-01-BRUTO"):
                         idx_b, t_b = bloq_bruto_sop.popleft()
-                        sop_ocup["CUL-01-BRUTO"] += sop_lote
-                        sop_max["CUL-01-BRUTO"] = max(sop_max["CUL-01-BRUTO"], sop_ocup["CUL-01-BRUTO"])
+                        _ocupar("CUL-01-BRUTO")
                         colas["B1_BRUTO_OUT"].append((t_b, idx_b))
                     if not bloq_bruto_sop and bloq_bruto_ini_s is not None:
                         bloq_bruto_reloj_s += max(0.0, t_now - bloq_bruto_ini_s)
@@ -436,16 +436,15 @@ def _simular_cul01_6_enlaces_des(
                         if not colas[ek]:
                             esperando_rec[ek] = False
                             continue
-                        cabe_dest, _ = _espacio_destino(ek)
-                        if not cabe_dest:
+                        origen, destino = TRAMOS_CUL01[ek]
+                        if not _cabe(destino):
                             if not esperando_rec[ek]:
                                 desp_ret_sop_esp[ek] += 1
                                 esperando_rec[ek] = True
                             continue
-                        if ek in ("B1_BRUTO_OUT", "B3_A_OUT"):
-                            lk = "L1" if ek == "B1_BRUTO_OUT" else "L2"
-                            if cunas_orig[lk] <= 0 and cunas_base[lk] <= 0:
-                                continue
+                        lk = CUNA_CARGADA.get(ek)
+                        if lk and cunas_orig[lk] <= 0 and cunas_base[lk] <= 0:
+                            continue
                         idx_v = _libre_para(ei)
                         if idx_v is None:
                             continue
@@ -455,28 +454,9 @@ def _simular_cul01_6_enlaces_des(
                         esperas_tot.append(esp)
                         esperas_por_enlace[ek].append(esp)
                         dur, t_mic = perturb[idx_l, ek]
-                        if ek == "B1_BRUTO_OUT":
-                            sop_ocup["CUL-01-BRUTO"] -= sop_lote
-                            esp_ocup["ESP-CUL-B-OUT"] += 1
-                            esp_max["ESP-CUL-B-OUT"] = max(esp_max["ESP-CUL-B-OUT"], esp_ocup["ESP-CUL-B-OUT"])
-                        elif ek == "L1_BRUTO_A":
-                            esp_ocup["ESP-CUL-A-IN"] += 1
-                            esp_max["ESP-CUL-A-IN"] = max(esp_max["ESP-CUL-A-IN"], esp_ocup["ESP-CUL-A-IN"])
-                        elif ek == "B2_A_IN":
-                            sop_ocup["CUL-01-A"] += sop_lote
-                            sop_max["CUL-01-A"] = max(sop_max["CUL-01-A"], sop_ocup["CUL-01-A"])
-                        elif ek == "B3_A_OUT":
-                            sop_ocup["CUL-01-A"] -= sop_lote
-                            esp_ocup["ESP-CUL-A-OUT"] += 1
-                            esp_max["ESP-CUL-A-OUT"] = max(esp_max["ESP-CUL-A-OUT"], esp_ocup["ESP-CUL-A-OUT"])
-                        elif ek == "L2_A_CIERRES":
-                            esp_ocup["ESP-CUL-C-IN"] += 1
-                            esp_max["ESP-CUL-C-IN"] = max(esp_max["ESP-CUL-C-IN"], esp_ocup["ESP-CUL-C-IN"])
-                        elif ek == "B4_CIERRES_IN":
-                            sop_ocup["CUL-01-CIERRES"] += sop_lote
-                            sop_max["CUL-01-CIERRES"] = max(sop_max["CUL-01-CIERRES"], sop_ocup["CUL-01-CIERRES"])
-                        if ek in ("B1_BRUTO_OUT", "B3_A_OUT"):
-                            lk = "L1" if ek == "B1_BRUTO_OUT" else "L2"
+                        _ocupar(destino)
+                        if lk:
+                            ocupado[origen] -= tamano[origen]
                             if cunas_orig[lk] > 0:
                                 cunas_orig[lk] -= 1
                             else:
@@ -502,9 +482,8 @@ def _simular_cul01_6_enlaces_des(
                 if tipo == 1:
                     ek, t_req, idx_l = val
                     if ek == "B1_BRUTO_OUT":
-                        if sop_ocup["CUL-01-BRUTO"] + sop_lote <= sop_por_bahia["CUL-01-BRUTO"]:
-                            sop_ocup["CUL-01-BRUTO"] += sop_lote
-                            sop_max["CUL-01-BRUTO"] = max(sop_max["CUL-01-BRUTO"], sop_ocup["CUL-01-BRUTO"])
+                        if _cabe("CUL-01-BRUTO"):
+                            _ocupar("CUL-01-BRUTO")
                             colas[ek].append((t_req, idx_l))
                         else:
                             bloq_bruto_sop.append((idx_l, t_req))
@@ -518,23 +497,19 @@ def _simular_cul01_6_enlaces_des(
                 elif tipo == 4:
                     ek, _, idx_l = val
                     idx_e = orden_enlaces.index(ek)
-                    if ek == "L1_BRUTO_A":
-                        cunas_orig["L1"] += 1
-                        esp_ocup["ESP-CUL-B-OUT"] -= 1
-                    elif ek == "B2_A_IN":
-                        esp_ocup["ESP-CUL-A-IN"] -= 1
-                    elif ek == "L2_A_CIERRES":
-                        cunas_orig["L2"] += 1
-                        esp_ocup["ESP-CUL-A-OUT"] -= 1
+                    if ek not in CUNA_CARGADA:
+                        origen = TRAMOS_CUL01[ek][0]
+                        ocupado[origen] -= tamano[origen]
+                    if ek in CUNA_DEVUELTA:
+                        cunas_orig[CUNA_DEVUELTA[ek]] += 1
                     elif ek == "B4_CIERRES_IN":
-                        esp_ocup["ESP-CUL-C-IN"] -= 1
-                        heapq.heappush(ev, (t_now + 0.5 * proc_c_4, 5, None))
+                        heapq.heappush(ev, (t_now + 0.5 * dt_lote, 5, None))
                     if ek == "B2_A_IN":
                         heapq.heappush(ev, (t_now + 0.5 * dt_lote, 6, idx_l))
                     elif idx_e + 1 < len(orden_enlaces):
                         colas[orden_enlaces[idx_e + 1]].append((t_now, idx_l))
                 elif tipo == 5:
-                    sop_ocup["CUL-01-CIERRES"] -= sop_lote
+                    ocupado["CUL-01-CIERRES"] -= tamano["CUL-01-CIERRES"]
                 elif tipo == 6:
                     colas["B3_A_OUT"].append((t_now, val))
                 elif tipo == 3:
@@ -565,8 +540,7 @@ def _simular_cul01_6_enlaces_des(
                     "bloqueo_bruto_soporte_s": bloq_bruto_reloj_s,
                     "bloqueo_bruto_lotes_pendientes_cierre": len(bloq_bruto_sop),
                     "despachos_retenidos_soporte_esp": dict(desp_ret_sop_esp),
-                    "ocupacion_max_soportes_2pz": dict(sop_max),
-                    "ocupacion_max_esp_cunas": dict(esp_max),
+                    "ocupacion_max": maximo,
                 }
             )
 
@@ -601,12 +575,10 @@ def _simular_cul01_6_enlaces_des(
                 for k in orden_enlaces
             },
             "ocupacion_max_soportes_2pz": {
-                k: max(r["ocupacion_max_soportes_2pz"][k] for r in reps)
-                for k in sop_por_bahia
+                k: max(r["ocupacion_max"][k] for r in reps) for k in planta.ESTACIONES_CUL01
             },
             "ocupacion_max_esp_cunas": {
-                k: max(r["ocupacion_max_esp_cunas"][k] for r in reps)
-                for k in ("ESP-CUL-B-OUT", "ESP-CUL-A-IN", "ESP-CUL-A-OUT", "ESP-CUL-C-IN")
+                k: max(r["ocupacion_max"][k] for r in reps) for k in ESPERAS_CUL01
             },
         }
 
