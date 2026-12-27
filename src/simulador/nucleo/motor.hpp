@@ -547,7 +547,6 @@ private:
     void leer_averias(Lector& caso);
     void leer_ley(Lector& caso, Ley& ley);
     void leer_flujos_averia(Lector& caso, SorteoAverias& s);
-    void comprobar_flujos(const Ley& ley, const SorteoAverias& s) const;
     void leer_manutencion(Lector& caso);
     void leer_cadenas(Lector& caso);
     void leer_laboratorio(Lector& caso);

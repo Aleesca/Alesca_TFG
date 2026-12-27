@@ -18,7 +18,7 @@ import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
-from itertools import batched
+from itertools import batched, pairwise, product
 from pathlib import Path
 
 import numpy as np
@@ -30,8 +30,6 @@ LIMITE_EVENTOS_DEFECTO = 2_000_000
 MAX_HORIZONTE_S = 400 * 24 * 3600
 MAX_CV = 2.0
 MAX_FALLOS_POR_UNIDAD = 2_000
-MAX_MANTENEDORES = 32
-_MAX_ENTERO_CPP = np.iinfo(np.intc).max
 
 TECNICOS = ("mec", "elec", "poli")
 # Orden en que cada petición de mantenimiento prueba los técnicos libres, con las claves en el
@@ -269,8 +267,6 @@ class Opciones:
     cargadores_flota: Mapping[str, int] = field(default_factory=dict)
     # Matriz de aproximación vacía ``t_vacio(nodo_a, nodo_b)`` en segundos por subflota con posición.
     matriz_vacio_flota_s: Mapping[str, Mapping[tuple[str, str], float]] | None = None
-    # Mapa opcional de nodo lógico (p. ej. ``OP-60:entrada``) a nodo físico del grafo.
-    nodo_fisico_por_nodo: Mapping[str, str] | None = None
     # Antigüedad máxima (s) tras la cual una carga lista tiene prioridad frente a aproximación corta.
     espera_max_despacho_s: float | None = None
     # Averías explícitas de vehículos ``(grupo, vehiculo_idx, inicio_s, duracion_s)``.
@@ -367,7 +363,6 @@ _DE_MANUTENCION = (
     "recarga_flota_pct",
     "cargadores_flota",
     "matriz_vacio_flota_s",
-    "nodo_fisico_por_nodo",
     "espera_max_despacho_s",
     "averias_flota",
     "leyes_flota",
@@ -570,7 +565,8 @@ def _instantes(llegada, o: Opciones):
     ]
 
 
-# Validación.
+# Validación. Solo lo que daría un resultado falso sin avisar o dejaría la planta parada: un
+# nombre desconocido falla al codificar el caso y ``caso.cpp`` comprueba enteros e índices.
 
 
 def _exigir(condicion, mensaje: str) -> None:
@@ -578,60 +574,8 @@ def _exigir(condicion, mensaje: str) -> None:
         raise ValueError(mensaje)
 
 
-def _finito_no_negativo(valor: float, nombre: str) -> None:
-    """Exige un número finito y no negativo y rechaza booleanos."""
-    if isinstance(valor, bool) or not isinstance(valor, int | float):
-        raise TypeError(nombre)
-    _exigir(math.isfinite(valor) and valor >= 0, nombre)
-
-
-def _entero_no_negativo(n) -> bool:
-    # El núcleo identifica piezas, personas y unidades con enteros de C.
-    return isinstance(n, int) and not isinstance(n, bool) and 0 <= n <= _MAX_ENTERO_CPP
-
-
-def _entero_positivo(n) -> bool:
-    return _entero_no_negativo(n) and n > 0
-
-
-def _validar_ley(ley: LeyFallo) -> None:
-    """Valida medias, tope de fallos, reloj, dispersión de reparación y tipos de una ``LeyFallo``."""
-    tipos = _tipos(ley)
-    for media in (ley.media_ttf_s, ley.media_reparacion_s, *(t.media_reparacion_s for t in tipos)):
-        _exigir(math.isfinite(media) and media > 0, "media de fallo")
-    tope = ley.max_fallos_por_unidad
-    _exigir(_entero_positivo(tope) and tope <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
-    _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
-    _exigir(not ley.tipos or ley.sigma_reparacion is None, "la dispersión va en cada tipo")
-    for tipo in tipos:
-        if tipo.sigma_reparacion is not None:
-            _finito_no_negativo(tipo.sigma_reparacion, "sigma de reparacion")
-            _exigir(tipo.sigma_reparacion > 0, "sigma de reparacion")
-        variable_s = tipo.media_reparacion_s - tipo.fija_s
-        _exigir(
-            tipo.fija_s >= 0
-            and (variable_s > 0 or variable_s == 0 and tipo.sigma_reparacion is None),
-            "parte fija de la reparación",
-        )
-        _exigir(tipo.mecanica is None or 0 <= tipo.mecanica <= 1, "reparto mecánico de un tipo")
-        for tiempo in (
-            tipo.trabajo_inicial_s or 0.0,
-            tipo.trabajo_final_s,
-            tipo.rearranque_s,
-            tipo.apartado_s or 0.0,
-        ):
-            _finito_no_negativo(tiempo, "trabajo de un tipo de avería")
-        _exigir(
-            tipo.trabajo_inicial_s is not None
-            or not (tipo.trabajo_final_s or tipo.rearranque_s or tipo.apartado_s is not None),
-            "montaje, rearranque o pieza apartada sin trabajo inicial",
-        )
-    _exigir(all(t.peso > 0 for t in tipos), "peso de un tipo de avería")
-    _exigir(math.isclose(sum(t.peso for t in tipos), 1.0), "los pesos de los tipos no suman 1")
-    _exigir(
-        math.isclose(sum(t.peso * t.media_reparacion_s for t in tipos), ley.media_reparacion_s),
-        "la reparación media no es la de sus tipos",
-    )
+def _exigir_tiempos(nombre: str, *tiempos: float | None) -> None:
+    _exigir(all(t is None or 0 <= t < math.inf for t in tiempos), nombre)
 
 
 def _tipos(ley: LeyFallo) -> tuple[TipoAveria, ...]:
@@ -639,76 +583,90 @@ def _tipos(ley: LeyFallo) -> tuple[TipoAveria, ...]:
     return ley.tipos or (TipoAveria("avería", 1.0, ley.media_reparacion_s, ley.sigma_reparacion),)
 
 
-def _validar_politica(politica: Politica) -> None:
-    """Comprueba los límites de variabilidad y averías del escenario."""
-    _finito_no_negativo(politica.cv_proceso, "cv de proceso")
-    _finito_no_negativo(politica.cv_preparacion, "cv de preparacion")
+def _validar_ley(ley: LeyFallo) -> None:
+    """Exige medias positivas y que los tipos de avería concilien con su ley."""
+    tipos = _tipos(ley)
+    _exigir(0 < ley.media_ttf_s < math.inf and ley.media_reparacion_s > 0, "media de fallo")
+    _exigir(ley.max_fallos_por_unidad <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
+    _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
+    _exigir(not ley.tipos or ley.sigma_reparacion is None, "la dispersión va en cada tipo")
+    for t in tipos:
+        _exigir(t.sigma_reparacion is None or t.sigma_reparacion > 0, "sigma de reparacion")
+        _exigir_tiempos(
+            "trabajo de un tipo de avería",
+            *(t.fija_s, t.trabajo_inicial_s, t.trabajo_final_s, t.rearranque_s, t.apartado_s),
+        )
+        variable_s = t.media_reparacion_s - t.fija_s
+        _exigir(
+            variable_s > 0 or variable_s == 0 and t.sigma_reparacion is None,
+            "parte fija de la reparación",
+        )
+        _exigir(
+            t.trabajo_inicial_s is not None
+            or not (t.trabajo_final_s or t.rearranque_s or t.apartado_s is not None),
+            "montaje, rearranque o pieza apartada sin trabajo inicial",
+        )
+    _exigir(math.isclose(sum(t.peso for t in tipos), 1.0), "los pesos de los tipos no suman 1")
     _exigir(
-        max(politica.cv_proceso, politica.cv_preparacion) <= MAX_CV,
-        "cv fuera de la sensibilidad admitida",
+        math.isclose(sum(t.peso * t.media_reparacion_s for t in tipos), ley.media_reparacion_s),
+        "la reparación media no es la de sus tipos",
     )
-    _exigir(
-        _entero_positivo(politica.mantenedores) and politica.mantenedores <= MAX_MANTENEDORES,
-        "mantenedores",
-    )
+
+
+def _validar_politica(parque, o: Opciones) -> None:
+    """Comprueba la variabilidad y las averías, y que haya generadores para sortearlas."""
+    politica = o.politica
+    cvs = politica.cv_proceso, politica.cv_preparacion
+    _exigir(all(0 <= cv <= MAX_CV for cv in cvs), "cv fuera de la sensibilidad admitida")
+    _exigir(not any(cvs) or o.rng_ciclos or o.rng_ciclos_por_clave, "falta el generador de ciclo")
     leyes = politica.leyes_por_recurso or {}
     _exigir(
-        not (politica.fallos and (politica.ley is not None or leyes)),
-        "la ley de fallo y los fallos explicitos no se mezclan",
+        bool(politica.fallos) + (politica.ley is not None) + bool(leyes) <= 1,
+        "fallos explícitos, ley común y leyes por recurso no se mezclan",
     )
-    _exigir(politica.ley is None or not leyes, "no mezclar ley global y leyes_por_recurso")
-    for fallo in politica.fallos:
-        _finito_no_negativo(fallo.inicio_s, "inicio de fallo")
-        _exigir(0 < fallo.reparacion_s <= MAX_HORIZONTE_S, "reparacion")
-        _exigir(_entero_no_negativo(fallo.unidad), "unidad")
+    _exigir(parque.keys() >= leyes.keys(), "ley de fallo fuera de parque")
     for ley in (politica.ley, *leyes.values()):
         if ley is not None:
             _validar_ley(ley)
+            _exigir(o.rng_fallos or o.rng_fallos_por_unidad, "falta el generador de fallo")
             _exigir(
-                all(t.trabajo_inicial_s is None or t.trabajo_inicial_s > 0 for t in ley.tipos),
+                all(t.trabajo_inicial_s != 0 for t in ley.tipos),
                 "una máquina averiada empieza siempre por el técnico",
             )
+    _exigir(all(f.reparacion_s > 0 for f in politica.fallos), "reparacion")
+    paradas = [(f.recurso, f.unidad) for f in politica.fallos]
+    paradas += [parada[:2] for parada in o.paradas_fijadas]
+    _exigir(all(0 <= i < parque.get(r, 0) for r, i in paradas), "fallo fuera de parque")
+    for recurso, (_, parte, *_) in o.respaldos.items():
+        _exigir(parque.get(recurso) == 1 and 0 < parte <= 1, "respaldo de una sola máquina")
 
 
-def _validar_rutas(rutas, parque, llegadas):
-    """Exige familias conocidas y pasos con recurso, lote y duraciones válidos."""
+def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
+    """Exige familias conocidas, duraciones válidas y unidades para cada campaña."""
     _exigir(rutas.keys() <= set(FAMILIAS), "familia desconocida")
     familias = [llegada.familia for llegada in llegadas]
     _exigir(len(set(familias)) == len(familias), "familia con dos series de llegadas")
     _exigir(rutas.keys() >= set(familias), "llegadas sin ruta")
-    for llegada in llegadas:
-        _exigir(_entero_no_negativo(llegada.piezas), "piezas de la serie")
-        _finito_no_negativo(llegada.inicio_s, "inicio de llegadas")
-        _finito_no_negativo(llegada.intervalo_s, "intervalo de llegadas")
-    _exigir(all(map(_entero_positivo, parque.values())), "parque")
-    for paso in (p for ruta in rutas.values() for p in ruta):
-        if paso.recurso not in parque:
-            raise KeyError(paso.recurso)
-        _exigir(_entero_positivo(paso.piezas_ciclo), paso.recurso)
-        for sub in paso.suboperaciones:
-            _exigir(_entero_no_negativo(sub.lote_preparacion), "lote de preparación")
-            _finito_no_negativo(sub.proceso_s, "duracion")
-            _finito_no_negativo(sub.preparacion_s, "duracion")
+    pasos = [paso for ruta in rutas.values() for paso in ruta]
+    for sub in (s for paso in pasos for s in paso.suboperaciones):
+        _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
+    recursos = [paso.recurso for paso in pasos]
+    _exigir(
+        all(parque.get(r, 0) >= recursos.count(r) for r in o.campanas),
+        "un recurso con campañas necesita una unidad por paso",
+    )
+    _exigir(o.cuna_cambio.keys() <= o.campanas.keys(), "cuna de cambio sin campañas")
 
 
 def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
     """Valida dotación y fases, y devuelve el grupo que atiende cada recurso."""
     if o.dotacion is None:
-        _exigir(
-            o.fases is None and o.grupo_por_recurso is None,
-            "fases y grupo_por_recurso requieren dotacion",
-        )
+        _exigir(o.fases is None and o.grupo_por_recurso is None, "faltan las personas por grupo")
         return {}
-    grupos = o.grupo_por_recurso
-    grupos = {r: r for r in parque} if grupos is None else dict(grupos)
-    _exigir(o.fases is not None, "faltan fases")
+    grupos = dict(o.grupo_por_recurso or {r: r for r in parque})
     _exigir(
         set(grupos) == set(parque) and set(o.dotacion) == set(grupos.values()),
         "dotacion incompleta",
-    )
-    _exigir(
-        all(map(_entero_positivo, o.dotacion.values())),
-        "dotacion entera positiva obligatoria",
     )
     for grupo, puestos in o.puestos_fijos.items():
         _exigir(
@@ -716,20 +674,8 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
             and set(puestos) == {r for r, g in grupos.items() if g == grupo},
             "puestos fijos que no cubren los recursos del grupo",
         )
-    for tiempo in o.tiempos_a_pie_s.values():
-        _finito_no_negativo(tiempo, "tiempo a pie")
     for sub in (s for r in rutas.values() for p in r for s in p.suboperaciones):
-        fases = o.fases.get(sub.id)
-        _exigir(fases, f"faltan fases: {sub.id}")
-        for fase in fases:
-            _finito_no_negativo(fase.duracion_s, "duración de fase")
-            _exigir(
-                isinstance(fase.manual, bool)
-                and isinstance(fase.fundamento, str)
-                and fase.fundamento.strip(),
-                "fase incompleta",
-            )
-        total = sum(f.duracion_s for f in fases)
+        total = sum(f.duracion_s for f in o.fases[sub.id])
         _exigir(
             math.isclose(total, sub.proceso_s, rel_tol=1e-9, abs_tol=1e-6),
             f"fases no concilian ciclo: {sub.id}",
@@ -738,122 +684,63 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
 
 
 def _validar_cadena(ruta, paso, cadena, o: Opciones) -> None:
-    """Exige tramos seguidos hacia un paso de la ruta y nodos en los que quepan sus cargas."""
+    """Exige tramos seguidos y nodos en los que quepan sus cargas."""
     plazas = o.plazas
-    _exigir(
-        _entero_no_negativo(paso) and paso <= len(ruta) and cadena,
-        "cadena sin transición válida",
-    )
     _exigir(
         paso or cadena[0].origen not in plazas,
         "la admisión no espera a que haya plaza en el origen de una cadena de entrada",
     )
-    anterior = cadena[0].origen
-    for t in cadena:
-        _exigir(t.grupo in o.flota and _entero_positivo(t.carga), "grupo o carga inválidos")
-        for duracion_s in (
-            t.ida_s,
-            t.retorno_s,
-            t.recogida_s,
-            t.deposito_s,
-            t.espera_destino_s,
-            t.devolucion_vacio_s,
-        ):
-            _finito_no_negativo(duracion_s, "duración de un tramo")
-        _exigir(_entero_no_negativo(t.pila_vacios), "pila_vacios de un tramo")
-        _exigir(anterior == t.origen, "cadena discontinua")
-        anterior = t.destino
-        _exigir(
-            all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
-            "capacidad inferior a carga",
-        )
-    lotes = []
+    _exigir(all(a.destino == b.origen for a, b in pairwise(cadena)), "cadena discontinua")
+    cargas = [(nodo, t.carga) for t in cadena for nodo in (t.origen, t.destino)]
     if paso:
-        lotes.append((cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"))
+        cargas.append((cadena[0].origen, ruta[paso - 1].piezas_ciclo))
     if paso < len(ruta):  # La cadena final no acaba en una máquina.
-        lotes.append((cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"))
-    for nodo, lote, nombre in lotes:
-        _exigir(plazas.get(nodo, lote) >= lote, f"capacidad inferior al lote de {nombre}")
+        cargas.append((cadena[-1].destino, ruta[paso].piezas_ciclo))
+    for nodo, piezas in cargas:
+        _exigir(plazas.get(nodo, piezas) >= piezas, f"en {nodo} no caben {piezas} piezas")
+    for t in cadena:
+        _exigir_tiempos(
+            "duración de un tramo",
+            *(t.ida_s, t.retorno_s, t.recogida_s, t.deposito_s),
+            *(t.espera_destino_s, t.devolucion_vacio_s),
+        )
 
 
-def _validar_manutencion(rutas, parque, o: Opciones) -> None:
-    """Rechaza ventanas, capacidades y cadenas incoherentes con las rutas."""
-    ventana = o.ventana
-    _exigir(
-        ventana is not None and len(ventana) == 2 and 0 <= ventana[0] < ventana[1],
-        "ventana inválida",
-    )
-    _exigir(
-        all(map(_entero_positivo, o.plazas.values())),
-        "plazas debe contener capacidades enteras positivas",
-    )
-    _exigir(
-        all(n is None or _entero_positivo(n) for n in o.flota.values()),
-        "flota debe contener enteros positivos o None",
-    )
+def _validar_manutencion(rutas, o: Opciones) -> None:
+    """Rechaza ventanas, flotas y cadenas incoherentes con las rutas."""
+    _exigir(0 <= o.ventana[0] < o.ventana[1], "ventana inválida")
+    _exigir(all(n is None or n > 0 for n in o.flota.values()), "flota sin vehículos")
     for (familia, paso), cadena in o.cadenas.items():
-        _exigir(familia in rutas, "cadena sin transición válida")
         _validar_cadena(rutas[familia], paso, cadena, o)
     _exigir(o.espera_carga_max_s.keys() <= o.cadenas.keys(), "espera sin cadena")
     _exigir(
-        all(
-            len(o.cadenas.get((f, p), ())) >= 1
-            and p + 1 < len(rutas[f])
-            and tope >= o.cadenas[f, p][-1].carga
-            for (f, p), tope in o.tope_en_paso.items()
-        ),
-        "tope de un paso sin cadena o menor que su carga",
+        all(tope >= o.cadenas[paso][-1].carga for paso, tope in o.tope_en_paso.items()),
+        "tope de un paso menor que su carga",
     )
-    if o.espera_max_despacho_s is not None:
-        _finito_no_negativo(o.espera_max_despacho_s, "espera_max_despacho_s")
-    matrices = o.matriz_vacio_flota_s or {}
-    for grupo, matriz in matrices.items():
-        _exigir(
-            grupo in o.flota and _entero_positivo(o.flota[grupo]),
-            "matriz de vacío para flota inválida",
-        )
-        for par, tiempo_s in matriz.items():
-            _exigir(isinstance(par, tuple) and len(par) == 2, "clave de matriz de vacío inválida")
-            _finito_no_negativo(tiempo_s, "tiempo de aproximación vacía")
-    for grupo, cargadores in o.cargadores_flota.items():
-        _exigir(grupo in matrices and _entero_positivo(cargadores), "cargadores de flota inválidos")
-    for grupo, vehiculo, inicio_s, duracion_s in o.averias_flota:
-        _exigir(
-            grupo in matrices
-            and _entero_no_negativo(vehiculo)
-            and vehiculo < (o.flota.get(grupo) or 0),
-            "avería de flota fuera de rango o sin posición",
-        )
-        _finito_no_negativo(inicio_s, "inicio de avería de flota")
-        _exigir(math.isfinite(duracion_s) and duracion_s > 0.0, "duración de avería de flota")
+    con_posicion = (o.matriz_vacio_flota_s or {}).keys()
+    _exigir(
+        o.flota.keys() >= con_posicion >= o.cargadores_flota.keys(),
+        "matriz de vacío o cargadores de una flota sin posición",
+    )
+    _exigir(all(duracion_s > 0 for *_, duracion_s in o.averias_flota), "avería de flota")
     for grupo, ley in o.leyes_flota.items():
         _validar_ley(ley)
         _exigir(
             o.flota.get(grupo) and ley.reloj == RELOJ_OPERATIVO and grupo in o.rng_flota,
             "ley de una subflota sin vehículos contados, sin horas de misión o sin generador",
         )
-    for grupo, (vehiculos, cambio_s) in o.reservas_flota.items():
-        _exigir(grupo in o.leyes_flota and _entero_no_negativo(vehiculos), "reserva sin averías")
-        _finito_no_negativo(cambio_s, "cambio al vehículo de reserva")
-    for (familia, paso, tramo), maquina in o.colas_horarias.items():
-        _exigir(
-            tramo in range(len(o.cadenas.get((familia, paso), ())))
-            and (maquina is None or maquina in parque),
-            "cola horaria sin tramo o sin máquina",
-        )
 
 
 def _validar_turnos(rutas, parque, o: Opciones) -> None:
-    """Rechaza turnos y frecuencias de calidad que el motor no puede aplicar."""
+    """Rechaza turnos y reglas de calidad que el motor no puede aplicar."""
     _exigir(
         o.cadenas is not None and o.dotacion is not None,
         "los turnos exigen personal y manutención",
     )
-    _exigir(math.isfinite(o.turno_s) and o.turno_s > 0, "turno")
+    _exigir(o.turno_s > 0 and o.ventana[1] < math.inf, "turno o fin de ventana")
     _exigir(0 <= o.solape_relevo_s <= o.turno_s, "solape fuera del turno")
-    _exigir(math.isfinite(o.ventana[1]), "fin de ventana de turnos")
     _exigir(
-        all(f in rutas and _entero_no_negativo(p) and p <= len(rutas[f]) for f, p in o.auditorias),
+        all(f in rutas and 0 <= p <= len(rutas[f]) for f, p in o.auditorias),
         "auditoría fuera de la ruta",
     )
     _exigir(
@@ -865,93 +752,26 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         (pausas + 0.5) * o.pausa_sin_relevo_s <= o.turno_s,
         "las pausas sin relevo no caben en el turno",
     )
-    frecuencias = [a.cada for lista in o.auditorias.values() for a in lista]
-    frecuencias += [r.cada for r in o.retornos_calidad]
-    _exigir(
-        all(map(_entero_positivo, (*frecuencias, o.agrupacion_traslado_lab))),
-        "las frecuencias y agrupaciones de calidad deben ser enteras positivas",
-    )
-    _exigir((o.calibracion_cmm_cada_s or 0) >= 0, "calibración")
-    _exigir(
-        all(
-            r.familia in rutas
-            and _entero_no_negativo(r.paso_destino)
-            and _entero_no_negativo(r.paso_deteccion)
-            and r.paso_destino <= r.paso_deteccion < len(rutas[r.familia])
-            for r in o.retornos_calidad
-        ),
-        "retorno de calidad fuera de la ruta",
-    )
     # Tras la cadena de entrada está la recepción del bruto. Calidad devuelve la pieza a una
     # operación que pueda recuperarla, no a recepción.
     _exigir(
         all(r.paso_destino or (r.familia, 0) not in o.cadenas for r in o.retornos_calidad),
         "un retorno al primer paso no puede volver a pasar por el almacén",
     )
-    for nombre in ("verificacion_s", "calentamiento_s", "cuarentena_interrumpidos_s"):
-        por_recurso = getattr(o, nombre)
-        _exigir(por_recurso.keys() <= parque.keys(), f"{nombre} fuera de parque")
-        for segundos in por_recurso.values():
-            _finito_no_negativo(segundos, nombre)
+    for por_recurso in (o.verificacion_s, o.calentamiento_s, o.cuarentena_interrumpidos_s):
+        _exigir(por_recurso.keys() <= parque.keys(), "vuelta a producción fuera de parque")
 
 
 def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     """Valida el caso completo y devuelve el grupo de personal de cada recurso."""
-    _validar_rutas(rutas, parque, llegadas)
-    if o.horizonte_s is not None:
-        _finito_no_negativo(o.horizonte_s, "horizonte")
-    _exigir(_entero_positivo(o.limite_eventos), "límite de eventos")
-    politica = o.politica
-    _validar_politica(politica)
-    _exigir(
-        not (politica.cv_proceso or politica.cv_preparacion)
-        or o.rng_ciclos
-        or o.rng_ciclos_por_clave,
-        "falta el generador de ciclo",
-    )
-    leyes = politica.leyes_por_recurso or {}
-    _exigir(
-        not (politica.ley or leyes) or o.rng_fallos or o.rng_fallos_por_unidad,
-        "falta el generador de fallo",
-    )
-    _exigir(parque.keys() >= leyes.keys(), "ley de fallo fuera de parque")
-    _exigir(
-        all(0 <= f.unidad < parque.get(f.recurso, 0) for f in politica.fallos)
-        and all(
-            _entero_no_negativo(p[1]) and p[1] < parque.get(p[0], 0) for p in o.paradas_fijadas
-        ),
-        "fallo fuera de parque",
-    )
-    for recurso, respaldo in o.respaldos.items():
-        _exigir(len(respaldo) in (2, 3), "respaldo de una sola máquina")
-        cambio_s, parte, *resto = respaldo
-        _finito_no_negativo(cambio_s, "cambio al respaldo")
-        _exigir(parque.get(recurso) == 1 and 0 < parte <= 1, "respaldo de una sola máquina")
-        if resto:
-            _exigir(
-                o.cadenas is not None and resto[0] in o.flota,
-                "flota de reserva del respaldo desconocida",
-            )
-    _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
-    pasos = [paso.recurso for ruta in rutas.values() for paso in ruta]
-    _exigir(
-        all(
-            _entero_positivo(piezas) and parque.get(recurso, 0) >= pasos.count(recurso)
-            for recurso, piezas in o.campanas.items()
-        ),
-        "un recurso con campañas necesita una unidad por paso",
-    )
-    _exigir(
-        o.cuna_cambio.keys() <= o.campanas.keys()
-        and all(_entero_positivo(n) for n in o.cuna_cambio.values()),
-        "cuna de cambio en un recurso sin campañas",
-    )
+    _validar_rutas(rutas, parque, llegadas, o)
+    _validar_politica(parque, o)
     grupos = _validar_personal(rutas, parque, o)
     for base, nombres in (("cadenas", _DE_MANUTENCION), ("turno_s", _DE_TURNOS)):
         sobran = [n for n in nombres if getattr(o, base) is None and getattr(o, n)]
         _exigir(not sobran, f"opciones sin efecto si falta {base}: {sobran}")
     if o.cadenas is not None:
-        _validar_manutencion(rutas, parque, o)
+        _validar_manutencion(rutas, o)
     if o.turno_s is not None:
         _validar_turnos(rutas, parque, o)
     return grupos
@@ -963,14 +783,16 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 _VERSION_FORMATO = 14
 
 
-def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
-    """Normaliza un nodo lógico a su nodo físico del grafo."""
-    if mapa and nodo in mapa:
-        return mapa[nodo]
+def _nodo_fisico(nodo: str) -> str:
+    """Punto del plano donde para el vehículo. OP-60 y OP-110 comparten máquinas."""
     base = nodo.split(":", 1)[0]
-    if base in ("OP-60", "OP-110"):
-        return "OP-60-110"
-    return base
+    return "OP-60-110" if base in ("OP-60", "OP-110") else base
+
+
+def _nodos_fisicos(t: Tramo) -> list[str]:
+    """Recogida, entrega y, si devuelve vacíos, dónde los deja."""
+    vacios = [t.nodo_fin_vacio or t.origen] if t.pila_vacios > 0 else []
+    return [_nodo_fisico(nodo) for nodo in (t.origen, t.destino, *vacios)]
 
 
 class _Caso:
@@ -996,20 +818,10 @@ class _Caso:
         extremos = [n for c in self.cadenas.values() for t in c for n in (t.origen, t.destino)]
         self.nodos = list(dict.fromkeys((*o.plazas, *extremos, *o.nodos_medidos)))
         matrices = o.matriz_vacio_flota_s or {}
-        nodos_fis: list[str] = []
-        if matrices:
-            for m in matrices.values():
-                for a, b in m:
-                    nodos_fis.extend((a, b))
-            for cadena in self.cadenas.values():
-                for t in cadena:
-                    if t.grupo in matrices:
-                        nodos_fis.append(_normalizar_nodo_fisico(t.origen, o.nodo_fisico_por_nodo))
-                        nodos_fis.append(_normalizar_nodo_fisico(t.destino, o.nodo_fisico_por_nodo))
-                        if t.pila_vacios > 0:
-                            fin_v = t.nodo_fin_vacio or t.origen
-                            nodos_fis.append(_normalizar_nodo_fisico(fin_v, o.nodo_fisico_por_nodo))
-        self.nodos_fisicos = list(dict.fromkeys(nodos_fis))
+        nodos_fisicos = [nodo for matriz in matrices.values() for par in matriz for nodo in par]
+        for t in (t for c in self.cadenas.values() for t in c if t.grupo in matrices):
+            nodos_fisicos += _nodos_fisicos(t)
+        self.nodos_fisicos = list(dict.fromkeys(nodos_fisicos))
         self.auditorias, self.equipos, self.por_etapa = self._numerar_auditorias()
 
         cuerpo = self._plantilla() + self._rutas() + self._averias()
@@ -1166,77 +978,45 @@ class _Caso:
         datos.append(len(self.nodos))
         for nodo in self.nodos:
             datos += [_entero(o.plazas.get(nodo)), nodo in medidos]
-        idx_fis = {nodo: i for i, nodo in enumerate(self.nodos_fisicos)}
-        origenes_por_flota: dict[str, list[int]] = {g: [] for g in o.flota}
-        for familia, paso, i in self.colas:
-            t = self.cadenas[familia, paso][i]
-            if t.grupo in matrices:
-                nf = idx_fis[_normalizar_nodo_fisico(t.origen, o.nodo_fisico_por_nodo)]
-                if nf not in origenes_por_flota[t.grupo]:
-                    origenes_por_flota[t.grupo].append(nf)
+        tramos = [self.cadenas[familia, paso][i] for familia, paso, i in self.colas]
+        # Los vehículos con posición empiezan repartidos entre los puntos de recogida.
+        recogidas = {
+            grupo: list(dict.fromkeys(_nodo_fisico(t.origen) for t in tramos if t.grupo == grupo))
+            for grupo in matrices
+        }
         datos.append(len(o.flota))
         for grupo, medios in o.flota.items():
+            # Trabajo tras el que toca recargar para pasar esa parte del tiempo recargando.
             pct = (o.recarga_flota_pct or {}).get(grupo, 0.0)
-            umbral = math.nan
-            if pct > 0.0:
-                # El núcleo acumula trabajo de toda la flota (sin posición) o por vehículo (con
-                # posición); en ambos casos el umbral es duracion * (1 - p) / p.
-                umbral = o.duracion_recarga_s * (1.0 - pct) / pct
+            umbral = o.duracion_recarga_s * (1.0 - pct) / pct if pct > 0.0 else math.nan
             con_posicion = grupo in matrices
-            datos += [_entero(medios), umbral, con_posicion]
-            datos.append(_entero(o.cargadores_flota.get(grupo)))
+            datos += [_entero(medios), umbral, con_posicion, _entero(o.cargadores_flota.get(grupo))]
             if con_posicion:
-                origenes = origenes_por_flota[grupo] or [0]
-                for vid in range(medios):
-                    datos.append(origenes[vid % len(origenes)])
-                matriz = matrices[grupo]
-                for a in self.nodos_fisicos:
-                    for b in self.nodos_fisicos:
-                        if a == b:
-                            datos.append(matriz.get((a, b), 0.0))
-                        else:
-                            if (a, b) in matriz:
-                                datos.append(matriz[a, b])
-                            else:
-                                datos.append(0.0)
+                origenes = [self.nodos_fisicos.index(nodo) for nodo in recogidas[grupo]] or [0]
+                datos += [origenes[i % len(origenes)] for i in range(medios)]
+                datos += [
+                    matrices[grupo].get((a, b), 0.0)
+                    for a in self.nodos_fisicos
+                    for b in self.nodos_fisicos
+                ]
         numero = {nodo: i for i, nodo in enumerate(self.nodos)}
-        flota = {grupo: i for i, grupo in enumerate(self.o.flota)}
+        flota = {grupo: i for i, grupo in enumerate(o.flota)}
         datos.append(len(self.colas))
-        for familia, paso, i in self.colas:
-            cadena = self.cadenas[familia, paso]
-            t = cadena[i]
-            con_pos = t.grupo in matrices
-            if con_pos:
-                orig_fis = idx_fis[_normalizar_nodo_fisico(t.origen, o.nodo_fisico_por_nodo)]
-                dest_fis = idx_fis[_normalizar_nodo_fisico(t.destino, o.nodo_fisico_por_nodo)]
-                fin_v = (
-                    idx_fis[
-                        _normalizar_nodo_fisico(
-                            t.nodo_fin_vacio or t.origen, o.nodo_fisico_por_nodo
-                        )
-                    ]
-                    if t.pila_vacios > 0
-                    else -1
-                )
-                # Verificar que todos los pares necesarios existen si la flota tiene matriz.
-                matriz = matrices[t.grupo]
-                for nodo_a in (
-                    self.nodos_fisicos[dest_fis],
-                    *([self.nodos_fisicos[fin_v]] if fin_v >= 0 else []),
-                ):
-                    for orig_b in origenes_por_flota[t.grupo]:
-                        nodo_b = self.nodos_fisicos[orig_b]
-                        if nodo_a != nodo_b and (nodo_a, nodo_b) not in matriz:
-                            raise ValueError(
-                                f"Falta tiempo de aproximación vacía ({nodo_a}, {nodo_b}) en flota {t.grupo}"
-                            )
-            else:
-                orig_fis = dest_fis = fin_v = -1
+        for (familia, paso, i), t in zip(self.colas, tramos, strict=True):
+            fisicos = [-1, -1, -1]
+            if t.grupo in matrices:
+                nodos = _nodos_fisicos(t)
+                for desde, hasta in product(nodos[1:], recogidas[t.grupo]):
+                    _exigir(
+                        desde == hasta or (desde, hasta) in matrices[t.grupo],
+                        f"falta el tiempo en vacío de {desde} a {hasta} en {t.grupo}",
+                    )
+                fisicos[: len(nodos)] = map(self.nodos_fisicos.index, nodos)
             datos += [
                 self.familias.index(familia),
                 paso,
                 i,
-                i + 1 == len(cadena),
+                i + 1 == len(self.cadenas[familia, paso]),
                 numero[t.origen],
                 numero[t.destino],
                 flota[t.grupo],
@@ -1248,9 +1028,7 @@ class _Caso:
                 t.espera_destino_s,
                 _real(o.espera_carga_max_s.get((familia, paso))),
                 _entero(o.tope_en_paso.get((familia, paso))),
-                orig_fis,
-                dest_fis,
-                fin_v,
+                *fisicos,
                 t.devolucion_vacio_s,
                 t.pila_vacios,
             ]
@@ -1264,7 +1042,7 @@ class _Caso:
             datos += o.reservas_flota.get(grupo, (0, 0.0))
         datos.append(len(o.colas_horarias))
         for cola, maquina in o.colas_horarias.items():
-            datos += [self.colas.index(cola), _entero(self.recurso.get(maquina))]
+            datos += [self.colas.index(cola), -1 if maquina is None else self.recurso[maquina]]
         return datos
 
     def _numerar_auditorias(self):
