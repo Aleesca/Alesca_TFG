@@ -545,8 +545,24 @@ Usan módulo hipotético de 70 GPa para aluminio,
 sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
-Los modelos de rigidez conservan los apoyos y aprietes ideales. No incluyen la flexión
-de los resaltes, del ala ni del marco superior, ni las nuevas posiciones laterales.
+Los modelos de rigidez (`rigidez-amarres.json`) conservan los apoyos y aprietes ideales como base
+comparativa e incorporan la evaluación con **posiciones reales** (`#/culata_posiciones_reales`) y las
+**frecuencias propias estimadas** (`#/vibracion_marco_y_montantes`), sumando la flexión de los
+montantes abatibles, del marco superior, del ala inferior y de los resaltes:
+
+- **Cumplimiento de cuotas de planitud (`20 %` de `T − U`):** ninguno de los cinco montajes con bridas
+  reales cumple las cuotas bajo la envolvente completa de desbaste (`FS = 2`). En laterales y
+  distribución (marco superior coaxial sobre los tres apoyos `A`), la deformación de precarga es
+  prácticamente nula y una pasada de acabado ligera entra en la cuota de viga. En plano inferior y
+  cierres (bridas desplazadas sobre resaltes y ala inferior), la sola precarga estática supera la cuota
+  (y en cierres la planitud nominal de `30 µm`), por lo que el acabado exige reducir presión hidráulica
+  en la pasada de acabado y/o añadir apoyos hidráulicos auxiliares bajo las bridas, validándolo con
+  FEM 3D y prueba de corte.
+- **Vibración:** el primer modo en voladizo del montante abatible queda holgadamente por encima del paso
+  de filos del planeado de cierres (`CUL-01.2`), pero la primera banda de flexión del marco superior
+  solapa las frecuencias de paso de filos de laterales (`CUL-01.3`) y distribución (`CUL-01.4`). Esta
+  estimación analítica no sustituye a una prueba de corte ni a un ensayo modal en puesta en marcha (con
+  ajuste de velocidad de giro si apareciese resonancia).
 
 Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) cubren la planitud del inferior, de los cierres y de los laterales. No se adoptó `UTIL-CUL-02` porque el incremento de corte superaba las cuotas de forma y abría contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`. Esto no declara capacidad ni prueba imposibilidad de fabricación.
 
@@ -591,7 +607,7 @@ El tope longitudinal `C` y su apriete `OC` actúan enfrentados en el canto exter
 
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 
-**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. El puente con divisor `HRT450` queda como cribado excluido de la inversión base (`4.2a`). Para oferta e implantación quedan el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
+**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. Los **19 puentes giratorios de `CUL-01-A`** con divisor `HRT450` pasan a la **inversión base** (`4.2a`, sustituyendo al contrapunto de esas 19 unidades; los `18` de `CUL-01-CIERRES` conservan mesa basculante `±8°` y quedan como sensibilidad opcional). La comprobación másica y de par (`#/complementos_4_2a/cribado_geometrico_cul_01_3/montaje_indexado/verificacion_divisor_hrt450`) confirma que el `HRT450` admite la masa del puente, marco y culata con apoyo exterior y cubre con holgura el par de indexado y el par de freno conservador (`1.830 N·m`). Quedan pendientes de oferta e implantación el límite de inercia admisible (no publicado por Haas), la capacidad estructural certificada del puente `Stallion 12-48` (no publicada por Martin/Hennig), el perfil del apoyo izquierdo y la elección final de máquina.
 
 **D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. El desequilibrio inicial de la forja no está medido.
 

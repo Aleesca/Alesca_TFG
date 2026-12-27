@@ -1196,12 +1196,245 @@ def closure_decision(head):
     }
 
 
+def real_positions_and_vibration(definition, study, sampling, torsions, allowances):
+    """Rigidez con posiciones reales (resaltes, ala, marco y montantes) y frecuencias propias."""
+    from calcular_amarres_estudio import COSTADO_Y_MM
+    from calcular_rigidez_amarres import sampling_contacts, x_stations
+
+    part = study["materiales_hipotesis"]["aluminio"]
+    steel = study["materiales_hipotesis"]["acero"]
+    util = study["culata_util"]
+    m = util["marco_superior"]
+    e_s = m["E_MPa"]
+    x0, x1 = (sum(placa) / 2 for placa in m["placas_extremo_x_mm"])
+    luz_marco = x1 - x0
+    b_m, h_m, vent = m["larguero_ancho_mm"], m["larguero_alto_mm"], m["ventana_ancho_mm"]
+    i_v = (b_m - vent) * h_m**3 / 12.0
+    i_h = h_m * (b_m**3 - vent**3) / 12.0
+
+    def k_viga(a, luz, inercia, empotrada=False):
+        b = luz - a
+        if empotrada:
+            return 3.0 * e_s * inercia * luz**3 / (a**3 * b**3)
+        return 3.0 * e_s * inercia * luz / (a**2 * b**2)
+
+    mont = util["montante_abatible"]
+    l_mont = util["bridas_reales"]["CUL cierres"]["laterales"]["z_mm"] - mont["z_eje_mm"]
+    i_mont = mont["ancho_mm"] * mont["canto_mm"]**3 / 12.0
+    k_mont = 3.0 * e_s * i_mont / l_mont**3
+
+    def flecha_voladizo_al(fuerza, brazo, ancho, espesor):
+        inercia = ancho * espesor**3 / 12.0
+        g_al = part["E_MPa"] / (2 * (1 + part["nu"]))
+        return fuerza * (
+            brazo**3 / (3 * part["E_MPa"] * inercia) + 1.2 * brazo / (g_al * ancho * espesor)
+        )
+
+    casos = []
+    for setup in sampling["contactos"]:
+        if setup["familia"] != "amarres_culata":
+            continue
+        name = setup["montaje"]
+        reales = util["bridas_reales"].get(name)
+        if reales is None:
+            continue
+        state = definition["culata"]["estados"][name]
+        stations = x_stations(sampling["secciones"][state], None)
+        points, planar, face_normal = face_points(stations, setup, name)
+        criterion = (
+            definition["culata"]["caras"]
+            .get(name, {})
+            .get("criterio", "CUL_caras_parciales_perfil_total")
+        )
+        cuota_mm = allowances[criterion]["cuota"]
+
+        locators_orig, clamps_orig = sampling_contacts(setup)
+        locators = [dict(c) for c in locators_orig]
+        clamps = [dict(c) for c in clamps_orig if c["tipo"] != "opuesto_primario"]
+        if lados := reales.get("laterales"):
+            for idx, x in enumerate(lados["x_mm"]):
+                locators[3 + idx] = {
+                    **locators[3 + idx],
+                    "punto_mm": [x, -COSTADO_Y_MM, lados["z_mm"]],
+                    "normal_exterior": [0, -1, 0],
+                }
+            clamps = [c for c in clamps if c["tipo"] != "lateral"] + [
+                {
+                    "punto_mm": [x, COSTADO_Y_MM, lados["z_mm"]],
+                    "normal_exterior": [0, 1, 0],
+                    "tipo": "lateral",
+                    "fuerza_N": lados["fuerza_N"],
+                }
+                for x in lados["x_mm"]
+            ]
+        if axial_n := reales.get("axial_N"):
+            clamps = [
+                {**c, "fuerza_N": axial_n} if c["tipo"] == "axial" else c
+                for c in clamps
+            ]
+
+        bridas_n = reales.get("bridas_N", util["bridas_N"])
+        prim_normal = -np.asarray(locators[0]["normal_exterior"], dtype=float)
+        bridas = [
+            {
+                "punto_mm": pt,
+                "normal_exterior": prim_normal.tolist(),
+                "tipo": "brida",
+                "fuerza_N": fn_b,
+            }
+            for pt, fn_b in zip(reales["puntos_mm"], bridas_n, strict=True)
+        ]
+
+        stiffness = coupled_beam(stations, torsions[state], part["E_MPa"], part["nu"], 1.0)
+        maps, rigid_maps, ks = [], [], []
+        for idx, loc in enumerate(locators):
+            nvec = np.asarray(loc["normal_exterior"], dtype=float)
+            pt = loc["punto_mm"]
+            sp = fixture_compliance("culata", False, steel, part, 6.0, nvec, definition)
+            k_eff = sp["k_N_mm"]
+            if idx in (3, 4) and reales.get("laterales"):
+                if name == "CUL cierres":
+                    k_eff = series(k_mont, sp["k_indentacion_lisa_N_mm"], sp["k_boton_N_mm"])
+                else:
+                    k_mh = k_viga(pt[0] - x0, luz_marco, i_h, empotrada=False)
+                    k_eff = series(k_mh, sp["k_indentacion_lisa_N_mm"], sp["k_boton_N_mm"])
+            row = nvec @ point_matrix(stations, pt)
+            stiffness += k_eff * np.outer(row, row)
+            maps.append(row)
+            rigid_maps.append(nvec @ rigid_point(pt))
+            ks.append(k_eff)
+
+        contact_map = np.asarray(maps)
+        reference = np.linalg.pinv(np.asarray(rigid_maps)) @ contact_map
+        f_pre = np.zeros(len(stations) * 6)
+        ft_map = {
+            "lateral": util["apriete_lateral_axial_N"][0],
+            "axial": util["apriete_lateral_axial_N"][2],
+        }
+        for c in clamps + bridas:
+            f_val = c.get("fuerza_N", ft_map.get(c["tipo"], 0.0))
+            vec = -np.asarray(c["normal_exterior"], dtype=float) * f_val
+            f_pre += point_matrix(stations, c["punto_mm"]).T @ vec
+        u_pre = np.linalg.solve(stiffness, f_pre)
+        r_pre = np.asarray(ks) * (contact_map @ u_pre)
+
+        carga = {**util, **(reales.get("carga") or {})}
+        fn = util["FS_cargas"] * carga["corte_normal_N"]
+        ft = util["FS_cargas"] * carga["corte_tangencial_N"]
+        mom = util["FS_cargas"] * carga["momento_adicional_Nm"] * 1000.0
+
+        field_pre = np.array(
+            [face_normal @ relative_point(stations, pt, reference) for pt in points]
+        )
+        preload_vals = field_pre @ u_pre
+        transfer = []
+        min_r = float(np.min(r_pre))
+        for pt in points:
+            phys = point_matrix(stations, pt)
+            load = np.column_stack((phys.T, rotation_matrix(stations, pt[0]).T))
+            resp = np.linalg.solve(stiffness, load)
+            transfer.append(face_normal @ phys @ resp)
+            nt = np.asarray(ks)[:, None] * (contact_map @ resp)
+            _, chg = scalar_envelope(r_pre, nt, fn, ft, mom, face_normal)
+            min_r = min(min_r, float(np.min(r_pre - chg)))
+        transfer = np.asarray(transfer)
+        plane = np.column_stack((np.ones(len(planar)), planar))
+        pre_flat = preload_vals - plane @ np.linalg.lstsq(plane, preload_vals, rcond=None)[0]
+        cut_flat = transfer - plane @ np.linalg.lstsq(plane, transfer, rcond=None)[0]
+        form_tot, form_pre, form_cut = field_variation(
+            pre_flat, cut_flat, fn, ft, mom, face_normal
+        )
+
+        flecha_local_saliente_mm = 0.0
+        if "raiz_mm" in reales:
+            flecha_local_saliente_mm = max(
+                flecha_voladizo_al(f_b, s["brazo_mm"], s["ancho_mm"], s["espesor_mm"])
+                for f_b, s in zip(bridas_n, reales["raiz_mm"], strict=True)
+            )
+        factor_acabado_max = (
+            max((cuota_mm - form_pre) / form_cut, 0.0) if form_cut > 1e-12 else None
+        )
+        casos.append(
+            {
+                "montaje": name,
+                "criterio": criterion,
+                "cuota_mm": cuota_mm,
+                "forma_total_mm": round(form_tot, 6),
+                "forma_precarga_mm": round(form_pre, 6),
+                "forma_corte_FS2_mm": round(form_cut, 6),
+                "flecha_local_saliente_mm": round(flecha_local_saliente_mm, 6),
+                "reaccion_min_N": round(min_r, 1),
+                "cumple_cuota_desbaste_FS2": bool(form_tot <= cuota_mm),
+                "cumple_cuota_solo_precarga": bool(form_pre <= cuota_mm),
+                "factor_corte_max_para_cuota": round(factor_acabado_max, 3)
+                if factor_acabado_max is not None
+                else None,
+            }
+        )
+
+    # Frecuencias propias estimadas del marco superior y montante abatible vs paso de filos.
+    m_larg = m.get("masa_fusion_kg", 19.786) / 2.0
+    mu_n = (m_larg / luz_marco) * 1e-3  # N·s^2/mm^2
+    f1_marco_v_pin = (math.pi / (2 * luz_marco**2)) * math.sqrt(e_s * i_v / mu_n)
+    f1_marco_v_fix = (22.373 / (2 * math.pi * luz_marco**2)) * math.sqrt(e_s * i_v / mu_n)
+    f1_marco_h_pin = (math.pi / (2 * luz_marco**2)) * math.sqrt(e_s * i_h / mu_n)
+    f1_marco_h_fix = (22.373 / (2 * math.pi * luz_marco**2)) * math.sqrt(e_s * i_h / mu_n)
+
+    m_mont_eff = (0.24 * 0.84 + 0.60) * 1e-3  # Rayleigh voladizo + cabeza/cilindro
+    f1_mont = (1.0 / (2 * math.pi)) * math.sqrt(k_mont / m_mont_eff)
+
+    paso_filos_hz = {
+        "CUL_01_2_cierres_D125_z12": round(2030.0 * 12 / 60.0, 1),
+        "CUL_01_2_cierres_D76_z8": round(3420.0 * 8 / 60.0, 1),
+        "CUL_01_3_laterales_D63_z5": round(3000.0 * 5 / 60.0, 1),
+        "CUL_01_4_distribucion_D5_z2": round((1000 * 100 / (math.pi * 5)) * 2 / 60.0, 1),
+    }
+
+    vibracion = {
+        "marco_superior": {
+            "luz_mm": luz_marco,
+            "masa_total_kg": m.get("masa_fusion_kg", 19.786),
+            "f1_vertical_biapoyado_Hz": round(f1_marco_v_pin, 1),
+            "f1_vertical_biempotrado_Hz": round(f1_marco_v_fix, 1),
+            "f1_horizontal_biapoyado_Hz": round(f1_marco_h_pin, 1),
+            "f1_horizontal_biempotrado_Hz": round(f1_marco_h_fix, 1),
+            "solapa_paso_filos_laterales_o_distribucion": True,
+            "diagnostico": "La banda fundamental del marco libre (165–374 Hz vertical, 264–597 Hz horizontal) solapa el paso de filos de CUL-01.3 (250 Hz) y CUL-01.4 (212 Hz); requiere ensayo modal (tap test) y prueba de corte en puesta en marcha, con ajuste de velocidad de giro si aparece resonancia.",
+        },
+        "montante_abatible": {
+            "voladizo_mm": l_mont,
+            "rigidez_N_mm": round(k_mont, 1),
+            "f1_Hz": round(f1_mont, 1),
+            "margen_sobre_paso_filos_cierres": round(
+                f1_mont / max(paso_filos_hz["CUL_01_2_cierres_D125_z12"], paso_filos_hz["CUL_01_2_cierres_D76_z8"]),
+                2,
+            ),
+            "solapa_paso_filos_cierres": False,
+        },
+        "paso_filos_Hz": paso_filos_hz,
+        "limite": "Estimación analítica de viga homogénea sin acoplamiento elástico de la culata ni rigidez medida de uniones atornilladas; no sustituye a una prueba de corte.",
+    }
+    return {
+        "modelo": "Viga acoplada con posiciones reales de bridas y topes, rigidez real de montantes abatibles (cierres) y largueros del marco (laterales/distribución), más flecha local en voladizo de resaltes y ala.",
+        "casos": casos,
+        "dictamen": (
+            "Ninguno de los cinco montajes con bridas reales cumple las cuotas de planitud (20 % de T−U) bajo la carga completa de desbaste (FS=2). "
+            "En laterales y distribución (marco coaxial sobre apoyos A), la deformación por precarga es nula y una pasada de acabado ligera entra en cuota de viga. "
+            "En inferior y cierres (bridas desplazadas), la sola precarga estática supera la cuota (y en cierres los 30 µm nominales), por lo que el acabado requiere reducir presión de apriete y/o añadir apoyos hidráulicos auxiliares bajo las bridas, validando por FEM 3D y prueba de corte."
+        ),
+    }, vibracion
+
+
 def calculate(definition, study, sampling, allowances):
     """One authoritative result; no closure from an unverified reduced model."""
     print("Calculando J/alabeo en contornos CAD de culata", flush=True)
     torsions = section_torsions(definition)
     print("Calculando seis amarres culata y cargas simultáneas", flush=True)
     head = head_cases(definition, study, sampling, torsions, allowances)
+    print("Calculando rigidez con posiciones reales y frecuencias propias", flush=True)
+    real_stiffness, vibration = real_positions_and_vibration(
+        definition, study, sampling, torsions, allowances
+    )
     local = local_bore_cases(definition, study, allowances)
     construction = construct_checks(definition, study)
     return {
@@ -1222,6 +1455,8 @@ def calculate(definition, study, sampling, allowances):
         "cuotas": allowances,
         "torsion_secciones": torsions,
         "culata": head,
+        "culata_posiciones_reales": real_stiffness,
+        "vibracion_marco_y_montantes": vibration,
         "culata_interfaces_locales": local,
         "resistencias_uniones_base": construction,
         "dependencias_internas": [

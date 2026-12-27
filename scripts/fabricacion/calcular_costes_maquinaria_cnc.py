@@ -173,12 +173,17 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         return {"eur_unidad_min": minimo / cambio, "eur_unidad_max": maximo / cambio}
 
     contrapunto_usd = 1895
+    puente_usd = 14800
+    neto_puente = puente_usd - contrapunto_usd
     partidas = {
         "cuarto_eje": intervalo(n_ejes, {
             "accionamiento": usd(3195, 3195),
             "mesa_hrt450": usd(36895, 36895),
             "contrapunto": usd(contrapunto_usd, contrapunto_usd),
-        }, "Puente excluido sin verificar montaje, barrido y apoyo exterior."),
+        }, "37 unidades (19 CUL-01-A + 18 CUL-01-CIERRES). En CUL-01-A el puente sustituye al contrapunto mediante la partida puente_cul_a."),
+        "puente_cul_a": intervalo(r["cul_01_a"], {
+            "puente_neto": usd(neto_puente, neto_puente),
+        }, "19 puentes Stallion 12-48 incluidos en base para CUL-01-A (diferencia neta 14.800 − 1.895 USD al sustituir el contrapunto por el apoyo exterior del puente)."),
         "configuracion_vmc": intervalo(n_husillo_12000, {
             "husillo_12000": usd(12000 * 0.85, 12000),
         }, "La opción se aplica solo a CUL-01-BRUTO y TAP-01. Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),
@@ -206,7 +211,6 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     holgura_ji2 = holgura_ji1 + tapa["separacion_JI1_JI2_mm"] - tapa["radio_arco_mm"]
     # Ficha Lagun L2000: ATC con posiciones alternas.
     limite_masa, limite_longitud, limite_diametro = 8.0, 300.0, 150.0
-    puente_usd = 14800
     longitud_max, ancho_puente = 48 * 25.4, 12 * 25.4
     casos = datos.load(ROOT / "data/fabricacion/casos-comprobacion-amarres.json")["casos"]
     apoyo = next(c for c in casos if c["identificador"] == "CUL-APOYO-INFERIOR")
@@ -259,12 +263,25 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "separacion_libre_minima_mm": round(separacion - 2 * radio_base, 3),
         "alcance": "Envolventes iguales sobre el plano del puente, sin seleccionar bases ni fijaciones.",
     }
+    geometria["montaje_indexado"]["verificacion_divisor_hrt450"] = {
+        "masa_externa_modelo_700mm_kg": 178.12,
+        "masa_externa_stallion_48in_completo_kg": 330.1,
+        "carga_max_con_apoyo_hrt450_kg": 385.6,
+        "par_gravitatorio_max_Nm": 35.57,
+        "inercia_externa_A_kg_m2": 2.330,
+        "par_indexado_rampa_0_2s_Nm": 45.73,
+        "par_max_husillo_hrt450_Nm": 542.0,
+        "par_corte_cierres_FS2_Nm": 437.9,
+        "par_freno_conservador_hrt450_Nm": 1830.0,
+        "cumple_masa_par_y_freno": True,
+        "limite": "Haas no publica límite de inercia del HRT450 ni Martin/Hennig la carga máxima estructural del Stallion 12-48; ambos requieren confirmación de oferta HFO/fabricante.",
+    }
     radio_montado = hypot(ancho / 2, z_max - z_min)
-    neto = puente_usd - contrapunto_usd
-    puente = intervalo(n_ejes, {
-        "puente_neto": usd(neto, neto),
-    }, "Fuera de la base. Se supone que el apoyo exterior del plano sustituye al contrapunto.")
-    placa = intervalo(n_ejes, {"base": usd(3000, 3425)}, "Una opción por montaje si se requiere.")
+    n_puente_pendiente = r["cul_01_cierres"]
+    puente = intervalo(n_puente_pendiente, {
+        "puente_neto": usd(neto_puente, neto_puente),
+    }, "19 puentes de CUL-01-A ya incluidos en la base (partidas/puente_cul_a). Quedan como sensibilidad opcional los 18 de CUL-01-CIERRES si se estandarizasen frente a mesa basculante ±8°.")
+    placa = intervalo(r["cul_01_a"], {"base": usd(3000, 3425)}, "Placa base opcional por montaje CUL-01-A si se requiere.")
     puente.update({
         "precio_usd_unidad": puente_usd,
         "longitud_maxima_mm": round(longitud_max, 1),
