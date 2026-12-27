@@ -388,9 +388,9 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 
 Sin reserva, la baja hacía crecer la cola y la espera en `ALM-ENT`, en los AGV de
 taller, en el térmico y en la célula. La reserva `N+1` las reducía en todas las
-subflotas; en la de almacén la gobierna `ALM-ENT`. La cola de `TALLER_AL_HORIZ`
-no incluye la devolución de vacíos a `OP-IN`, que justifica su vehículo
-adicional. La cola térmica superaba las `3` plazas de `WIP-CIG-2B`, lo que
+subflotas; en la de almacén la gobierna `ALM-ENT`. En los AGV de taller de aluminio la espera solo
+crece durante las horas de la baja; su séptimo vehículo sale del cribado anual
+(`cribado-agv-anual.json`). La cola térmica superaba las `3` plazas de `WIP-CIG-2B`, lo que
 confirma que **los buffers físicos no están validados** en este DES de cola
 abierta (`intralogistica-automatizada.json#/verificacion_des/subflotas_3_turnos_720h`).
 
@@ -398,8 +398,8 @@ El **contraste exclusivo del núcleo en el motor de planta (`3.000` entradas)**
 registrado es anterior a los tramos hasta `ALM-PT` y al intercambio de vacíos:
 **omite `L-01`, `L-03A`, `C-05`, `T-05` y `G-15`**, recarga y tráfico de
 pasillos. No daba bloqueo de máquina, lo que no significa ausencia de tráfico.
-Quitar un vehículo de `Al` o de `Fe` cargaba más el núcleo sin bloquearlo, antes
-de sumar las entradas y salidas a `ALM`
+Quitar un vehículo de `Al` cargaba más el núcleo sin bloquear máquinas; quitar uno de `Fe` ya
+bloqueaba alguna, antes de sumar las entradas y salidas a `ALM`
 (`intralogistica-automatizada.json#/verificacion_des/contraste_nucleo_motor_manutencion`).
 
 ## Sensibilidades del parque AGV/AMR (sin suelos ocultos)

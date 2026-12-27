@@ -821,8 +821,8 @@ misma cadencia en las tres familias, sin colas, lotes ni caminatas del personal
 máquinas y `f = 0,85` a los puestos manuales. Se consulta en
 `cierre-capacidad.json#/capacidad_estatica`.
 
-El recurso más estrecho es la metrología `CUL-04`, por la reserva del 15 % del
-tiempo manual. Esa reserva es una sensibilidad de diseño. El DES ya cobra los
+El recurso más estrecho es el centro de tapa. Le siguen `CUL-A` y la metrología `CUL-04`, esta
+por la reserva del 15 % del tiempo manual. Esa reserva es una sensibilidad de diseño. El DES ya cobra los
 tiempos de operación y preparación y simula pausas, desplazamientos y espera de
 personal, así que no descuenta además un 15 % fijo.
 
@@ -840,9 +840,12 @@ restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
   los dos amarres, y el personal actual, se sostiene la admisión y se cumple el plazo en los dos
   años simulados, que son de una sola semilla. No se ha ensayado quitar las dos a la vez ni
   añadir un corte de suministro.
-- **La cuarta `OP-90` se puede cambiar por un puesto.** Con tres rectificadoras y la plantilla
-  actual no se cumple el plazo con bajas. Con una persona más por turno se cumple en los doce
-  años del contraste y también con el corte de preformas de `36 h` (`#/robustez_op90`).
+- **La cuarta `OP-90` se puede cambiar por un puesto si se reorganiza la zona.** Con tres
+  rectificadoras y la plantilla actual no se cumple el plazo, y añadir una persona a la zona tal
+  como está no basta. Sí se cumple, en los doce años del contraste y con el corte de preformas de
+  `36 h` (`#/robustez_op90`), si esa persona se dedica solo a `OP-100` y el operario de `OP-90`
+  sale hacia la máquina antes de que termine el ciclo. Con ese corte, el margen que queda no
+  cubre además la reserva para las paradas semanales.
 
 El parque se mantiene porque el ensayo retira una sola máquina cada vez y no incluye averías de
 varios días, que son las que cubre esa reserva `N−1`. No demuestra que el parque sea el más
