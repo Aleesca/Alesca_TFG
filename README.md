@@ -144,6 +144,15 @@ Las exclusiones de Ruff están en `pyproject.toml`. `comprobar_resultados.py` re
 el código ya no los reproduce. [GitHub Actions](.github/workflows/ci.yml) ejecuta estas
 mismas comprobaciones en Linux en cada pull request.
 
+Tras cambiar el proceso o una entrada, actualiza todos los registros, también los de las
+simulaciones largas, con [`regenerar.py`](scripts/infra/regenerar.py). Solo repite los cálculos
+afectados y, si se interrumpe, sigue donde estaba; `--listar` dice cuáles faltan y por qué. La
+primera vez en un equipo los ejecuta todos.
+
+```powershell
+.\scripts\uv.ps1 run --locked --extra cad --group geometria python scripts/infra/regenerar.py
+```
+
 Para inventariar las docstrings de `src/` y `scripts/`, ejecuta
 `.\scripts\uv.ps1 run --locked python scripts/infra/auditar_documentacion.py`.
 El auditor indica las definiciones sin docstring, salvo las anidadas dentro de

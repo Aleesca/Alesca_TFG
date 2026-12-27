@@ -14,13 +14,15 @@ import sqlite3
 import tempfile
 import time
 from contextlib import contextmanager
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
 VERSION = 3
 ESPERA_BLOQUEO_S = 120
+# Carpeta donde ``regenerar.py`` pide anotar qué registros lee y escribe cada cálculo.
+REGISTRO = "TFG_REGISTRO_ACCESOS"
 _validated = {}
 
 
@@ -399,7 +401,17 @@ def load(path, *, pointer="", **options):
     if physical_path(ROOT / name).is_file():
         with connection() as db:
             check_conflict(db, name)
-    return pickle.loads(_leer(_snapshot_signature(), name, pointer))
+    serializado = _leer(_snapshot_signature(), name, pointer)
+    if REGISTRO in os.environ:
+        _anotar("lee", name, pointer, hashlib.sha256(serializado).hexdigest())
+    return pickle.loads(serializado)
+
+
+@cache
+def _anotar(accion, name, pointer, contenido):
+    """Deja constancia de un acceso en la carpeta de ``REGISTRO``, un archivo por proceso."""
+    with (Path(os.environ[REGISTRO]) / f"{os.getpid()}.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps([accion, name, pointer, contenido]) + "\n")
 
 
 @lru_cache(maxsize=128)
@@ -420,6 +432,8 @@ def save(
 ):
     """Publica valores distintos de los ya guardados en SQLite."""
     name = logical_name(path)
+    if name and REGISTRO in os.environ:
+        _anotar("escribe", name, "", "")
     options = {"ensure_ascii": False, "indent": 2, **options}
     text = json.dumps(value, **options) + suffix
     if name is None:
@@ -530,6 +544,8 @@ def digest(path):
         ).fetchone()
         if row is None:
             raise FileNotFoundError(str(path))
+        if REGISTRO in os.environ:
+            _anotar("lee", logical_name(path), None, row[0])
         return row[0]
 
 

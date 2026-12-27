@@ -48,6 +48,7 @@ Persistencia canónica, utilidades compartidas, consultas, gestión de fuentes P
 | [`gestionar_datos.py`](infra/gestionar_datos.py) | Administra el almacén canónico sin volcar sus documentos al contexto. |
 | [`gestionar_fuentes.py`](infra/gestionar_fuentes.py) | Recepción de PDF externos y sincronización explícita con NotebookLM. |
 | [`comprobar_resultados.py`](infra/comprobar_resultados.py) | Recalcula resultados guardados y falla si el código ya no los reproduce. |
+| [`regenerar.py`](infra/regenerar.py) | Repite en orden los cálculos cuyo código o datos de entrada han cambiado y se salta el resto. |
 
 ## Emplazamiento
 
