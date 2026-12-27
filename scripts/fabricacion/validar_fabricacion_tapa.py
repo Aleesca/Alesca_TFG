@@ -1,12 +1,12 @@
 """Comprobaciones digitales y límites pendientes de la ruta de tapa."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 from calcular_almacenamiento_preliminar import disponer
+from programa_anual import BUENAS_ANUALES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 
 def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposicion):
@@ -15,13 +15,13 @@ def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposi
     for familia, rendimiento in rendimientos.items():
         if not 0 < rendimiento <= 1:
             raise ValueError("El rendimiento debe estar entre cero y uno")
-        preformas = math.ceil(300000 / dias_productivos * 2 / rendimiento)
+        preformas = math.ceil(BUENAS_ANUALES / dias_productivos * 2 / rendimiento)
         corrientes.extend(
             [
                 {"id": f"preformas_{familia}", "bastidores": math.ceil(preformas / 12)},
                 {
                     "id": f"vacios_terminado_{familia}",
-                    "bastidores": math.ceil(300000 / dias_entrega * 2 / 12),
+                    "bastidores": math.ceil(BUENAS_ANUALES / dias_entrega * 2 / 12),
                 },
             ]
         )
@@ -63,7 +63,7 @@ def calcular():
         ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
     )
     eta_plan = (
-        300000
+        BUENAS_ANUALES
         / investigacion["modelo_estadistico"]["entradas_planificadas_por_familia"]
     )
     rendimientos = dict.fromkeys(investigacion["rendimiento_adoptado"], eta_plan)
@@ -161,7 +161,7 @@ def calcular():
             ],
         },
         "entrada_y_vacios_con_rechazo_hipotetico": {
-            "volumen_bueno": 300000,
+            "volumen_bueno": BUENAS_ANUALES,
             "dias_apertura": dias,
             "dias_entrega": dias_entrega,
             "cobertura_jornadas": 2,

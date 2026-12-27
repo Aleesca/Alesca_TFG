@@ -23,9 +23,15 @@ from concurrent.futures import ProcessPoolExecutor
 from decimal import ROUND_CEILING, Decimal
 from functools import partial
 from itertools import accumulate
-from pathlib import Path
 
 import almacen_datos as datos
+from programa_anual import (
+    BUENAS_ANUALES,
+    CALIDAD_ESTIMADA,
+    ENTRADAS_ANUALES,
+    HORAS_ANUALES,
+    RECURSOS_MANUALES,
+)
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA
 from simulacion_estocastica.escenarios import MAX_FALLOS_CAMPANA_LARGA
@@ -52,7 +58,7 @@ from simulador.motor import (
     TipoAveria,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json"
 DESTINO_LARGO = (
     "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
@@ -61,28 +67,13 @@ LEYES_AVERIA = "data/fabricacion/resultados/leyes-averia.json"
 PILOTO_LARGO = 8
 MAX_REPLICAS_AMPLIACION = 24
 
-HORAS_ANUALES = 5640
-ENTRADAS_ANUALES = 303461
-CALIDAD_ETA = 1.0 - 164.0 / 17441.0
 TAKT_NOMINAL_ENTRADAS_S = HORAS_ANUALES * 3600.0 / ENTRADAS_ANUALES
-TAKT_NOMINAL_BUENAS_S = HORAS_ANUALES * 3600.0 / 300000.0
+TAKT_NOMINAL_BUENAS_S = HORAS_ANUALES * 3600.0 / BUENAS_ANUALES
 
 REPLICAS = 12
 MANTENEDORES = 3
 CV_PROCESO_BASE = 0.05
 
-# 7 puestos manuales/recepción/control sin avería mecánica CNC (conservan f = 0,85).
-RECURSOS_MANUALES = frozenset(
-    {
-        "recepcion",
-        "banco_culata",
-        "metrologia_culata",
-        "banco_tapa",
-        "control_tapa",
-        "recepcion_ciguenal",
-        "control_final_OP140",
-    }
-)
 
 # Escenarios de disponibilidad técnica en reloj operativo (fuente única).
 ESCENARIOS_DISPONIBILIDAD = (
@@ -363,7 +354,7 @@ def _correr_replica_larga(
         piezas_por_familia=llegadas[0].piezas,
         corte_ciclo2=CICLO_PREPARACION,
         recursos_manuales=RECURSOS_MANUALES,
-        calidad_eta=CALIDAD_ETA,
+        calidad_eta=CALIDAD_ESTIMADA,
     )
     resumen["coste_computo"] = {
         "tiempo_wall_s": duracion_wall_s,
@@ -466,7 +457,7 @@ def _resumir_corrida(
             "utilizacion_reloj_media": _media(utilizacion, 4),
             "disponibilidad_tecnica_vdi3423": _media(vdi, 5),
             "eficiencia_tecnica_iso22400": _media(iso, 5),
-            "oee_diagnostico_estacion": _media([v * CALIDAD_ETA for v in vdi], 5),
+            "oee_diagnostico_estacion": _media([v * CALIDAD_ESTIMADA for v in vdi], 5),
             "fallos_medios": _media([r.fallos_por_recurso[recurso] for r in salidas], 3),
         }
     cuello = max(estaciones, key=lambda r: estaciones[r]["utilizacion_reloj_media"])
@@ -656,9 +647,9 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         ),
         "parametros_comunes": {
             "horas_anuales": HORAS_ANUALES,
-            "demanda_buenas_por_familia": 300000,
+            "demanda_buenas_por_familia": BUENAS_ANUALES,
             "entradas_anuales_por_familia": ENTRADAS_ANUALES,
-            "calidad_eta_diseno": round(CALIDAD_ETA, 6),
+            "calidad_eta_diseno": round(CALIDAD_ESTIMADA, 6),
             "takt_nominal_buenas_s": round(TAKT_NOMINAL_BUENAS_S, 6),
             "takt_nominal_entradas_s": round(TAKT_NOMINAL_ENTRADAS_S, 6),
             "piezas_por_familia_ventana": PIEZAS_POR_FAMILIA,
@@ -819,7 +810,7 @@ def ejecutar_contraste_largo(
             "max_fallos_por_unidad": MAX_FALLOS_CAMPANA_LARGA,
             "reloj_fallo": RELOJ_OPERATIVO,
             "politica_interrupcion": "preempt-resume",
-            "calidad_eta_diseno": round(CALIDAD_ETA, 6),
+            "calidad_eta_diseno": round(CALIDAD_ESTIMADA, 6),
             "recursos_manuales_sin_averia_cnc": sorted(RECURSOS_MANUALES),
             "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
         },

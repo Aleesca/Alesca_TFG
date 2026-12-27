@@ -21,14 +21,13 @@ import modelo_rechazo_produccion as rechazo
 import reparto as diseno
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
-    ESCENARIOS_DISPONIBILIDAD,
-    HORAS_ANUALES,
     _politica_disponibilidad,
     escenario_disponibilidad,
 )
 from contrastar_manutencion_comercial_iu import (
     TOLERANCIA_BANDA_PIEZAS,
 )
+from programa_anual import HORAS_ANUALES
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import MAX_EVENTOS, MAX_PIEZAS, MAX_REPLICAS
 from simulacion_estocastica.muestreo import flujos

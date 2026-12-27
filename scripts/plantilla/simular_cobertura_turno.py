@@ -19,6 +19,7 @@ from contrastar_fases_atencion import (
     clave_polivalente,
     nombre_polivalente_con_relevo,
 )
+from programa_anual import ENTRADAS_ANUALES, HORAS_ANUALES, RECURSOS_MANUALES
 from simulacion_determinista import simulacion_determinista as det
 
 DESTINO = "data/fabricacion/resultados/cobertura-turno.json"
@@ -42,8 +43,6 @@ PAUSA_TOTAL_S = sum(PAUSAS_TURNO_MIN) * 60.0
 INICIOS_PAUSAS_10_20_10_S = (2.0 * 3600.0, 3.5 * 3600.0, 6.0 * 3600.0)
 REGIMEN_PAUSAS_MANT_VIGENTE = "continua"
 ENTRADAS_TURNO_VENTANA = 540  # ~10,03 h (> 1 turno completo con todas las oleadas)
-HORAS_ANUALES = 5640.0
-ENTRADAS_ANUALES = 303461
 CAUDAL_OBJETIVO_PZ_H = ENTRADAS_ANUALES / HORAS_ANUALES
 TURNOS_ANUALES = HORAS_ANUALES / 8.0
 
@@ -88,18 +87,6 @@ MAPEO_BLOQUE = {
     "equilibradora_OP130": ("OP-130",),
     "control_final_OP140": ("OP-140",),
 }
-
-RECURSOS_MANUALES = frozenset(
-    {
-        "recepcion",
-        "banco_culata",
-        "metrologia_culata",
-        "banco_tapa",
-        "control_tapa",
-        "recepcion_ciguenal",
-        "control_final_OP140",
-    }
-)
 
 
 def _extraer_centroides(encaje_comercial: dict) -> dict[str, tuple[float, float]]:
@@ -829,7 +816,7 @@ def _conciliacion_y_refuerzo_mantenimiento(
         "regimen_pausas_mantenimiento": modo_pausas,
         "dias_productivos_anuales": dias_ano,
         "turnos_anuales": turnos_ano,
-        "horas_productivas_lv_h": HORAS_ANUALES,
+        "horas_productivas_lv_h": float(HORAS_ANUALES),
         "horas_calendario_no_productivas_h": round(8760.0 - HORAS_ANUALES, 1),
         "capacidad_interna_3_tecnicos_bruta_h": cap_bruta_h,
         "pausas_internas_h": pausas_h,

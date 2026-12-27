@@ -1,7 +1,6 @@
 """Límites de capacidad de la tapa; no sustituye el ciclo pendiente de CAM."""
 
 import math
-from pathlib import Path
 
 import numpy as np
 
@@ -10,16 +9,19 @@ from calcular_almacenamiento_preliminar import disponer
 from calcular_ciclo_tapa import calcular as calcular_ciclo
 from calcular_ciclo_tapa import calcular_arco_abierto
 from calcular_envolvente_planta_preliminar import buscar_fila_almacen
+from programa_anual import (
+    BUENAS_ANUALES,
+    DISPONIBILIDAD_MAQUINA_VDI3423,
+    DISPONIBILIDAD_MAQUINA_ZF,
+    FRACCION_MANUAL_UTILIZABLE,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 # Presupuesto de proyecto para dimensionar; no tiempos medidos o de proveedor.
 CONTORNO_JUNTA_MM = 4399.730077620077
 VELOCIDAD_RASCADO_MM_S = 50.0
 LOTE_PREPARACION = 1000
-DISPONIBILIDAD_MAQUINA_VDI3423 = 0.996
-DISPONIBILIDAD_MAQUINA_ZF = 0.980
-FRACCION_MANUAL_UTILIZABLE = 0.85
 RECURSOS_MANUALES_TAPA = frozenset({"TAP-R", "TAP-02", "TAP-04"})
 
 
@@ -287,7 +289,7 @@ def main():
     for volumen in datos.load(ROOT / "data/emplazamiento/calendario-2025.json")[
         "volumenes_por_familia"
     ]:
-        if volumen != 300000:
+        if volumen != BUENAS_ANUALES:
             raise ValueError("Solo se admite la demanda vigente de 300000 por familia")
         takt = horas * 3600 / volumen
         cap_maquina = horas * 3600 * DISPONIBILIDAD_MAQUINA_VDI3423 / entradas
@@ -330,10 +332,8 @@ def main():
                     3,
                 ),
                 "trabajo_manual_minimo_equivalentes_por_turno": math.ceil(
-                    entradas * manual / cap_manual / entradas
-                )
-                if False
-                else math.ceil(entradas * manual / (horas * 3600 * FRACCION_MANUAL_UTILIZABLE)),
+                    entradas * manual / (horas * 3600 * FRACCION_MANUAL_UTILIZABLE)
+                ),
                 "operaciones_finales": op_finales_list,
                 "recepcion_comun": {
                     "carga_anterior_s_pieza_familia": cul_r_carga_s,
@@ -370,7 +370,7 @@ def main():
             }
         )
 
-    takt_base = horas * 3600 / 300000
+    takt_base = horas * 3600 / BUENAS_ANUALES
     cap_maq_base = horas * 3600 * DISPONIBILIDAD_MAQUINA_VDI3423 / entradas
     cap_man_base = horas * 3600 * FRACCION_MANUAL_UTILIZABLE / entradas
     espera_formacion_tap03_s = 3.0 * (

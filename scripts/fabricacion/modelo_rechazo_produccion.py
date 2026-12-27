@@ -2,6 +2,8 @@
 
 import math
 
+from programa_anual import BUENAS_ANUALES
+
 
 def binomial_cdf(k, n, p):
     """P(X <= k), sumando hacia abajo desde k; uso con colas moderadas."""
@@ -52,7 +54,7 @@ def limite_superior(rechazos, muestra, alpha):
     return high
 
 
-def calcular(rechazos=164, muestra=17441, buenas=300000, familias=3):
+def calcular(rechazos=164, muestra=17441, buenas=BUENAS_ANUALES, familias=3):
     """Dimensiona las entradas mínimas según el riesgo binomial repartido por familia."""
     # Riesgo total 5%: 2.5% para estimar p y 2.5% conjunto de producción.
     alpha_estimacion = 0.025

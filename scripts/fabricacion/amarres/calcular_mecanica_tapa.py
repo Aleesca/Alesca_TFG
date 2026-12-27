@@ -4,7 +4,6 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/fabricacion/amarres/cal
 """
 
 import math
-from pathlib import Path
 
 import numpy as np
 from OCP.BRepAdaptor import BRepAdaptor_Surface
@@ -24,9 +23,10 @@ from OCP.TopoDS import TopoDS
 
 import almacen_datos as datos
 from calcular_amarres_estudio import wrench
+from util_tap01 import ANGULO_CUNA_DEG
 from util_tap01 import brazos as brazos_util
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 AMARRE_PATH = ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json"
@@ -37,7 +37,6 @@ TOOLGUIDE_PATH = (
 )
 DEST = ROOT / "data/fabricacion/resultados/mecanica-tapa.json"
 
-ANGULO_CUNA_DEG = 8.0
 CS = math.cos(math.radians(ANGULO_CUNA_DEG))
 SN = math.sin(math.radians(ANGULO_CUNA_DEG))
 AREA_D12_MM2 = math.pi * 6.0**2

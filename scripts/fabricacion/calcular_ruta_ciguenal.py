@@ -6,11 +6,18 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/fabricacion/calcular_ru
 
 import math
 from decimal import ROUND_CEILING, Decimal
-from pathlib import Path
 
 import almacen_datos as datos
+from programa_anual import (
+    BUENAS_ANUALES,
+    CALIDAD_ESTIMADA,
+    DISPONIBILIDAD_MAQUINA_VDI3423,
+    DISPONIBILIDAD_MAQUINA_ZF,
+    FRACCION_MANUAL_UTILIZABLE,
+    MANUALES_CIGUENAL,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CALENDARIO = ROOT / "data/emplazamiento/resultados/cadencia-objetivo.json"
 BALANCE_TAPA = ROOT / "data/fabricacion/resultados/balance-tapa.json"
 CONCESION = (
@@ -19,16 +26,10 @@ CONCESION = (
 BRIDA = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 DEST = ROOT / "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 
-VOLUMEN_BUENAS = 300_000
-DISPONIBILIDAD_MAQUINA_VDI3423 = 0.996
-DISPONIBILIDAD_MAQUINA_ZF = 0.980
-FRACCION_MANUAL_UTILIZABLE = 0.85
-CALIDAD_HIPOTESIS = 0.9905968694455594
 BROCA_OP60_DIAMETRO_MM = 5.0
 BROCA_OP60_UTIL_MM = 140.0  # >= 138 mm útiles (28xD) para superar el umbral 137,628 mm de CIG-5-1
 BROCA_OP60_SALIDA_MM = 3.0
 BROCA_OP60_ENTRADA_MM = 3.5
-RECURSOS_MANUALES_CIG = frozenset({"recepcion_ciguenal", "control_final_OP140"})
 # Reserva N-1 validada en DES (Fase 1) frente al techo estático 99,6 %.
 RESERVA_DES_N_MENOS_1 = {
     "rectificadora_cbn_OP90": 4,
@@ -47,7 +48,7 @@ def main():
     """Genera y guarda el balance reproducible de tiempos y recursos del cigüeñal."""
     cal = datos.load(CALENDARIO)
     horas = min(c["horas_nominales"] for c in cal["cadencias"])
-    takt_nominal_s = horas * 3600 / VOLUMEN_BUENAS
+    takt_nominal_s = horas * 3600 / BUENAS_ANUALES
     entradas_anuales = datos.load(
         BALANCE_TAPA, pointer="/escenarios/0/entradas_anuales"
     )
@@ -354,9 +355,9 @@ def main():
     for rec in orden_recursos:
         g = grupos[rec]
         carga = round(g["carga_equivalente_s_pieza"], 3)
-        es_manual = rec in RECURSOS_MANUALES_CIG
+        es_manual = rec in MANUALES_CIGUENAL
         factor = FRACCION_MANUAL_UTILIZABLE if es_manual else DISPONIBILIDAD_MAQUINA_VDI3423
-        u_nom = ceil_units(VOLUMEN_BUENAS, carga, horas, 1.0)
+        u_nom = ceil_units(BUENAS_ANUALES, carga, horas, 1.0)
         u_techo = ceil_units(entradas_anuales, carga, horas, factor)
         u_val = max(u_techo, RESERVA_DES_N_MENOS_1.get(rec, u_techo))
         u_hist_085 = ceil_units(entradas_anuales, carga, horas, 0.85)
@@ -434,11 +435,11 @@ def main():
     payload = {
         "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal bajo disponibilidad técnica VDI 3423 (A_T=0,996 en máquinas, + reserva N-1 validada en DES para OP-90 y OP-130) y fracción manual utilizable f=0,85 en OP-10 y OP-140; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
         "programa": {
-            "piezas_buenas_anuales": VOLUMEN_BUENAS,
+            "piezas_buenas_anuales": BUENAS_ANUALES,
             "horas_nominales_anuales": horas,
             "takt_nominal_s": round(takt_nominal_s, 3),
             "takt_nominal_entradas_s": round(takt_entradas_s, 6),
-            "calidad_hipotesis_eta": CALIDAD_HIPOTESIS,
+            "calidad_hipotesis_eta": CALIDAD_ESTIMADA,
             "disponibilidad_tecnica_maquina_vdi3423": DISPONIBILIDAD_MAQUINA_VDI3423,
             "disponibilidad_tecnica_maquina_zf": DISPONIBILIDAD_MAQUINA_ZF,
             "fraccion_tiempo_manual_utilizable": FRACCION_MANUAL_UTILIZABLE,

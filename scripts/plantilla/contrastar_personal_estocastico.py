@@ -7,12 +7,10 @@ import math
 import statistics
 import time
 from dataclasses import asdict
-from pathlib import Path
 
 import almacen_datos as datos
 from catalogar_fases_atencion import ABS_TOL_S, leer_catalogo
 from contrastar_disponibilidad_estocastica import (
-    CALIDAD_ETA,
     CV_PROCESO_BASE,
     ESCENARIOS_DISPONIBILIDAD,
     MANTENEDORES,
@@ -27,6 +25,7 @@ from contrastar_fases_atencion import (
     nombre_polivalente,
 )
 from dimensionar_cobertura import comprobar_traza
+from programa_anual import CALIDAD_ESTIMADA
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import (
     FRACCION_PRECISION,
@@ -63,7 +62,7 @@ from simulacion_estocastica.ventanas import (
 from simulador import planta
 from simulador.motor import LIMITE_EVENTOS_DEFECTO
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-personal-estocastico.json"
 DESTINO_LARGO = "data/fabricacion/resultados/contraste-personal-estocastico-largo.json"
 
@@ -326,7 +325,7 @@ def calcular_largo(
             "max_fallos_por_unidad": MAX_FALLOS_CAMPANA_LARGA,
             "limite_eventos_defecto_previo": LIMITE_EVENTOS_DEFECTO,
             "limite_eventos_campana_larga_personal": MAX_EVENTOS,
-            "calidad_eta_diseno": round(CALIDAD_ETA, 6),
+            "calidad_eta_diseno": round(CALIDAD_ESTIMADA, 6),
         },
         "perfiles_definicion": {p.nombre: _definicion(p) for p in perfiles},
         "verificacion_h_res_01_vs_ilimitado": verif_hres,

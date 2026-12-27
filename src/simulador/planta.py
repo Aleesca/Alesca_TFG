@@ -21,13 +21,13 @@ import distribucion_elegida
 import reparto as diseno
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_fases_atencion import adaptar_fases
+from programa_anual import HORAS_ANUALES
 from programacion_turnos import calendario_con_agosto, construir_calendario_anual_2025
 from simulacion_determinista import simulacion_determinista as det
 from simulador.motor import Auditoria, RetornoCalidad, Tramo, aplicar_pausa
 from simular_cobertura_turno import (
     CONTRASTE_MANUT,
     ENCAJE_COMERCIAL,
-    HORAS_ANUALES,
     METODO_SUP03,
     _extraer_centroides,
 )
@@ -453,7 +453,7 @@ def entradas(
                 "reparto_mec": reparto_mec,
                 "bloques_turno": BLOQUES_PREVENTIVO_TURNO,
                 "preventivo_lv_h": preventivo_tecnico_h,
-                "preventivo_hasta_h": HORAS_ANUALES,
+                "preventivo_hasta_h": float(HORAS_ANUALES),
                 "semilla_mant": semilla + 91,
             },
             "paradas_fijadas": (*paradas, *paradas_extra),
@@ -521,8 +521,8 @@ def _distancia_grafo_comercial():
 @cache
 def _matrices_vacio_agv(grupos: tuple[str, ...]) -> dict[str, dict[tuple[str, str], float]]:
     """Matrices OD de aproximación vacía ``t_vacio(a, b)`` para las subflotas de nave Al y Fe."""
-    from contrastar_manutencion_comercial_iu import marcha_agv_s
     import replantear_op_in as op_in
+    from contrastar_manutencion_comercial_iu import marcha_agv_s
 
     dist_fn = _distancia_grafo_comercial()
     nodos_al = (
@@ -554,12 +554,12 @@ def _matrices_vacio_agv(grupos: tuple[str, ...]) -> dict[str, dict[tuple[str, st
 
 def _tramos_frontera_op_in(ret_flujo: dict[str, float]) -> dict[str, Tramo]:
     """Misiones de frontera L-01 (Al) y L-03A (Fe) desde OP-IN hasta ALM-ENT."""
+    import replantear_op_in as op_in
     from contrastar_manutencion_comercial_iu import (
         DEPOSITO_AGV_S,
         RECOGIDA_AGV_S,
         marcha_agv_s,
     )
-    import replantear_op_in as op_in
 
     dist_fn = _distancia_grafo_comercial()
     entrada_llenos_s = 2.0 * marcha_agv_s(op_in.entrada_media_llenos_m())

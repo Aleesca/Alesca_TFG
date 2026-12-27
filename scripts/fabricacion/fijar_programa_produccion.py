@@ -1,11 +1,11 @@
 """Programa de 300000 buenas y rendimiento de diseño extrapolado de Toyota."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 from modelo_rechazo_produccion import calcular as modelo_rechazo
+from programa_anual import BUENAS_ANUALES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 MODELO = modelo_rechazo()
 RENDIMIENTO = MODELO["calidad_estimada"]
 
@@ -14,8 +14,8 @@ def main():
     """Aplica la demanda V300000 y publica la hipótesis de rendimiento en SQLite."""
     calendario = ROOT / "data/emplazamiento/calendario-2025.json"
     valor = datos.load(calendario)
-    valor["volumenes_por_familia"] = [300000]
-    valor["volumen_referencia_por_familia"] = 300000
+    valor["volumenes_por_familia"] = [BUENAS_ANUALES]
+    valor["volumen_referencia_por_familia"] = BUENAS_ANUALES
     valor["decision_demanda"] = (
         "Usuario: única demanda vigente de 300000 piezas buenas/año de culata, tapa de culata y cigüeñal. Se retiran los escenarios 240000 y 360000; eran demandas de salida, no entradas por rechazo."
     )
@@ -23,7 +23,7 @@ def main():
     escenarios = ROOT / "data/emplazamiento/escenarios-produccion.json"
     valor = datos.load(escenarios)
     valor["escenarios"] = [
-        e for e in valor["escenarios"] if e["piezas_anuales_por_familia"] == 300000
+        e for e in valor["escenarios"] if e["piezas_anuales_por_familia"] == BUENAS_ANUALES
     ]
     assert len(valor["escenarios"]) == 1
     valor["escenarios"][0]["estado"] = "demanda_unica_requerida"
@@ -41,7 +41,7 @@ def main():
         {
             "estado": "hipotesis_diseno_adoptada_por_el_alumno",
             "definicion_requerida": "Piezas buenas liberadas / preformas admitidas a la ruta interna; separar rechazo de proveedor, retrabajo, FPY, disponibilidad y OEE.",
-            "demanda_buena_anual_por_familia": 300000,
+            "demanda_buena_anual_por_familia": BUENAS_ANUALES,
             "rendimiento_adoptado": dict.fromkeys(
                 ("culata", "tapa", "ciguenal"), RENDIMIENTO
             ),

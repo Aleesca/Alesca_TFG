@@ -4,7 +4,6 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/fabricacion/calcular_re
 """
 
 import math
-from pathlib import Path
 
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
@@ -12,15 +11,15 @@ from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_Reader
 
 import almacen_datos as datos
+from util_tap01 import ANGULO_CUNA_DEG
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 
 DENSIDAD_KG_DM3 = 2.75
 GRAVEDAD_M_S2 = 9.80665
-ANGULO_CUNA_DEG = 8.0
 
 
 def _propiedades_step(ruta):

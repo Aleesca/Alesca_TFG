@@ -11,6 +11,7 @@ import math
 
 import almacen_datos as datos
 import distribucion_elegida
+from programa_anual import FRACCION_MANUAL_UTILIZABLE, HORAS_ANUALES
 
 DESTINO = "data/fabricacion/resultados/metodo-humano-sup03.json"
 FASES = "data/fabricacion/resultados/fases-atencion.json"
@@ -20,9 +21,7 @@ RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
 ABS_TOL = 1e-6
-HORAS_NOMINALES_ANUALES = 5640.0
-DISPONIBILIDAD_REF = 0.85
-HORAS_EFECTIVAS_ANUALES = HORAS_NOMINALES_ANUALES * DISPONIBILIDAD_REF
+HORAS_EFECTIVAS_ANUALES = HORAS_ANUALES * FRACCION_MANUAL_UTILIZABLE
 MARGEN_EVENTOS_LAB = 0.15
 
 
@@ -517,8 +516,8 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
         "bloque": "SUP-03",
         "calendario": {
             "regimen": "3_turnos_alineado_con_produccion",
-            "horas_nominales_anuales": HORAS_NOMINALES_ANUALES,
-            "disponibilidad_referencia": DISPONIBILIDAD_REF,
+            "horas_nominales_anuales": float(HORAS_ANUALES),
+            "disponibilidad_referencia": FRACCION_MANUAL_UTILIZABLE,
             "horas_efectivas_anuales": HORAS_EFECTIVAS_ANUALES,
         },
         "lavadoras_cul03_vigentes": lavadoras_cul03,

@@ -1,24 +1,13 @@
 """Compara cargas existentes con el parque condicionado, sin crear otro registro."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
+from programa_anual import RECURSOS_MANUALES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
-RECURSOS_MANUALES = frozenset(
-    {
-        "recepcion",
-        "banco_culata",
-        "metrologia_culata",
-        "banco_tapa",
-        "control_tapa",
-        "recepcion_ciguenal",
-        "control_final_OP140",
-    }
-)
 
 
 def filas(recuento, ciguenal):

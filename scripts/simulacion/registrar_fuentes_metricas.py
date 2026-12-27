@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import almacen_datos as datos
+from programa_anual import CALIDAD_ESTIMADA
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/fuentes/metricas-disponibilidad-proceso.json"
 
 
@@ -24,7 +23,7 @@ def main() -> None:
             ),
             "disponibilidad_tecnica_base_vdi3423": 0.996,
             "escenarios_sensibilidad_vdi3423": [0.996, 0.990, 0.980],
-            "calidad_eta_vigente": 1.0 - 164.0 / 17441.0,
+            "calidad_eta_vigente": CALIDAD_ESTIMADA,
             "entradas_anuales_por_familia": 303461,
             "estrategia_parque": (
                 "Parque comercial validado por VDI 3423 (escala homogénea A_T = 99,6 %, "
