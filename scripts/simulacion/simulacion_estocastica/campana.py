@@ -55,9 +55,7 @@ def llegadas_de(caso):
 
 def residencia_serie_culata(caso) -> float:
     """Suma de los procesos de culata, sin colas y sin la preparación."""
-    return sum(
-        sub.proceso_s for paso in caso["rutas"]["CUL"] for sub in paso.suboperaciones
-    )
+    return sum(sub.proceso_s for paso in caso["rutas"]["CUL"] for sub in paso.suboperaciones)
 
 
 def fallo_centro_culata(caso) -> FalloExplicito:
@@ -129,9 +127,7 @@ def utilizacion(resultado, parque) -> dict[str, float]:
     if not reloj > 0:
         raise ValueError("utilizacion")
     return {
-        recurso: (
-            resultado.proceso_s[recurso] + resultado.preparacion_s[recurso]
-        )
+        recurso: (resultado.proceso_s[recurso] + resultado.preparacion_s[recurso])
         / (unidades * reloj)
         for recurso, unidades in parque.items()
     }
@@ -158,8 +154,7 @@ def _estimar_flujos(replicas, intervalo_s: float) -> dict:
     """Estima la estancia media por familia entre réplicas de la ventana."""
     flujos = [flujos_por_familia(replica, intervalo_s) for replica in replicas]
     return {
-        familia: estimar([flujo[familia] for flujo in flujos])
-        for familia in determinista.FAMILIAS
+        familia: estimar([flujo[familia] for flujo in flujos]) for familia in determinista.FAMILIAS
     }
 
 
@@ -207,8 +202,7 @@ def correr_perfiles(caso, perfiles: tuple[PerfilPersonal, ...]) -> dict:
         if precision or n >= MAX_REPLICAS:
             break
         necesarias = max(
-            replicas_necesarias(est.desviacion, est.media)
-            for _, _, est, _, _ in evaluaciones
+            replicas_necesarias(est.desviacion, est.media) for _, _, est, _, _ in evaluaciones
         )
         ampliada = min(MAX_REPLICAS, max(n + 1, necesarias))
         for perfil in perfiles:
@@ -294,19 +288,13 @@ def informar() -> None:
         "Ventana de referencia. No es el año ni el contraste de 9000. "
         f"{PIEZAS_POR_FAMILIA} entradas por familia, semilla {SEMILLA}."
     )
-    print(
-        f"R0 makespan {r0.makespan_s:.3f} s. "
-        f"Terminadas {r0.terminadas}. En curso {r0.en_curso}."
-    )
+    print(f"R0 makespan {r0.makespan_s:.3f} s. Terminadas {r0.terminadas}. En curso {r0.en_curso}.")
     print(f"Flujo medio R0, s: {tabla['flujo_r0']}")
     print(f"WIP medio R0: {tabla['wip_r0']}")
     print("Utilización de reloj R0, con llenado y vaciado:")
     for recurso, valor in tabla["utilizacion_r0"].items():
         print(f"  {recurso} {valor:.6f}")
-    print(
-        "Réplicas S1 y S2: "
-        f"{tabla['replicas']}, por la estancia de {tabla['familia_diseno']}."
-    )
+    print(f"Réplicas S1 y S2: {tabla['replicas']}, por la estancia de {tabla['familia_diseno']}.")
     if tabla["precision_alcanzada"]:
         print("La semiamplitud de diseño de S2 cabe en el 5 % de la media del piloto.")
     else:

@@ -65,7 +65,14 @@ def test_bloque_b_no_contamina_cotas_bloque_a():
     assert math.isclose(resumen_a["cota_inferior_clopper_pearson_95"], 0.05 ** (1.0 / 59.0))
 
     # Si se intenta colar una semilla del Bloque B en casos_a, falla explícitamente
-    casos_contaminados = {**casos_a, "c54.5_cov4_r100_s20263001_bajas": {**next(iter(casos_a.values())), "cumple": False, "margen_h": -5.0}}
+    casos_contaminados = {
+        **casos_a,
+        "c54.5_cov4_r100_s20263001_bajas": {
+            **next(iter(casos_a.values())),
+            "cumple": False,
+            "margen_h": -5.0,
+        },
+    }
     with pytest.raises(RuntimeError, match="Bloque A inconsistente"):
         campana.construir_resumen_bloque_a(casos_contaminados)
 
@@ -141,7 +148,10 @@ def test_regla_decision_predeclarada():
     assert dec_justo["cumple_margen_8h_sobre_semanal"] is False
 
     assert campana.evaluar_regla_decision(a_alm_pt, b_ok)["regla_predeclarada"] == "incumplimiento"
-    assert campana.evaluar_regla_decision(a_ok, b_fallo, cota_semanal_h=16.1)["regla_predeclarada"] == "revision_cola_extrema"
+    assert (
+        campana.evaluar_regla_decision(a_ok, b_fallo, cota_semanal_h=16.1)["regla_predeclarada"]
+        == "revision_cola_extrema"
+    )
     assert campana.evaluar_regla_decision(a_fallo, b_ok)["regla_predeclarada"] == "incumplimiento"
 
 
@@ -150,7 +160,9 @@ def test_cupos_para_eta_exacto():
     for f, n in cupos.items():
         destructivas = campana.piloto.muestras_destructivas(f, n)
         assert math.floor(n * 0.985) - destructivas >= 300_000
-        assert math.floor((n - 1) * 0.985) - campana.piloto.muestras_destructivas(f, n - 1) < 300_000
+        assert (
+            math.floor((n - 1) * 0.985) - campana.piloto.muestras_destructivas(f, n - 1) < 300_000
+        )
 
 
 def test_nivel0_extremo_a_extremo(monkeypatch):
@@ -249,7 +261,9 @@ def test_equivalencia_p_u_desde_cupo():
     criterio = campana.ajuste.criterio_riesgo()
     eq = campana.equivalencia_p_u_desde_cupo(criterio["cupos_liberadas"]["CIG"])
     assert math.isclose(eq["p_u_equivalente"], criterio["p_U"], abs_tol=1e-4)
-    assert math.isclose(eq["rendimiento_cota_equivalente"], 1.0 - eq["p_u_equivalente"], rel_tol=1e-12)
+    assert math.isclose(
+        eq["rendimiento_cota_equivalente"], 1.0 - eq["p_u_equivalente"], rel_tol=1e-12
+    )
 
 
 def test_checkpoint_huella_coincide_y_discrepa(tmp_path, monkeypatch):
@@ -258,7 +272,10 @@ def test_checkpoint_huella_coincide_y_discrepa(tmp_path, monkeypatch):
     campana._anexar_checkpoint(ruta, "B1", "k2", {"margen_h": 2.0})
     registro = json.loads(ruta.read_text(encoding="utf-8").splitlines()[0])
     assert registro["huella_config"] == campana.huella_configuracion()
-    assert campana._cargar_checkpoint(ruta) == {("A", "k1"): {"margen_h": 1.0}, ("B1", "k2"): {"margen_h": 2.0}}
+    assert campana._cargar_checkpoint(ruta) == {
+        ("A", "k1"): {"margen_h": 1.0},
+        ("B1", "k2"): {"margen_h": 2.0},
+    }
 
     sin_huella = {k: v for k, v in registro.items() if k != "huella_config"}
     ruta.write_text(json.dumps(sin_huella) + "\n", encoding="utf-8")
@@ -299,7 +316,12 @@ class _PoolSincrono:
 
 def _equilibrios_con_margen(monkeypatch, margen, m0=4.0):
     def worker(tarea):
-        fila = {"margen_h": margen(tarea), "cumple": True, "espera_alm_ent_max": 0, "duracion_s": 0.0}
+        fila = {
+            "margen_h": margen(tarea),
+            "cumple": True,
+            "espera_alm_ent_max": 0,
+            "duracion_s": 0.0,
+        }
         return {"bloque": tarea["bloque"], "clave": tarea["clave"], "fila": fila}
 
     monkeypatch.setattr(campana, "_simular_tarea_worker", worker)
@@ -359,10 +381,18 @@ def test_worker_colapso_de_agosto_solo_es_dato_en_bloque_c(monkeypatch):
     assert issubclass(campana.ajuste.ColapsoCierreAgostoError, RuntimeError)
 
     def colapsa(*args, **kwargs):
-        raise campana.ajuste.ColapsoCierreAgostoError("La línea no vació antes de terminar el cierre de agosto")
+        raise campana.ajuste.ColapsoCierreAgostoError(
+            "La línea no vació antes de terminar el cierre de agosto"
+        )
 
     monkeypatch.setattr(campana.ajuste, "correr_calendario", colapsa)
-    tarea = {"bloque": "C_AT", "clave": "x", "reparto": 1.0, "semilla": campana.SEMILLA_INICIAL, "a_t": 0.965}
+    tarea = {
+        "bloque": "C_AT",
+        "clave": "x",
+        "reparto": 1.0,
+        "semilla": campana.SEMILLA_INICIAL,
+        "a_t": 0.965,
+    }
     fila = campana._simular_tarea_worker(tarea)["fila"]
     assert fila["margen_h"] is None
     assert fila["cumple"] is False

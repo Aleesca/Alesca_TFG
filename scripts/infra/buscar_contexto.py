@@ -40,9 +40,7 @@ def search(db, query, limit=10):
         datos.check_conflict(db, name)
     return [
         {
-            "archivo": datos.physical_path(datos.ROOT / name)
-            .relative_to(datos.ROOT)
-            .as_posix(),
+            "archivo": datos.physical_path(datos.ROOT / name).relative_to(datos.ROOT).as_posix(),
             "pointer": pointer,
             "sha256": digest,
             "extracto": (content or "")[:600],
@@ -62,9 +60,7 @@ def read_fragment(db, name, pointer):
     if row is None:
         raise ValueError("Documento no disponible")
     return {
-        "archivo": datos.physical_path(datos.ROOT / name)
-        .relative_to(datos.ROOT)
-        .as_posix(),
+        "archivo": datos.physical_path(datos.ROOT / name).relative_to(datos.ROOT).as_posix(),
         "pointer": pointer,
         "sha256": row[0],
         "dato": datos._get(db, name, pointer),
@@ -75,9 +71,7 @@ def render_response(response):
     """Serializa la respuesta y rechaza las que exceden el límite UTF-8."""
     output = json.dumps(response, ensure_ascii=False, indent=2) + "\n"
     if len(output.encode("utf-8")) > BRIEF_LIMIT:
-        raise ValueError(
-            "Salida superior a 24576 bytes; concrete el puntero o reduzca --limite"
-        )
+        raise ValueError("Salida superior a 24576 bytes; concrete el puntero o reduzca --limite")
     return output
 
 
@@ -90,20 +84,14 @@ def main():
     parser.add_argument("--pointer", default="")
     parser.add_argument("--limite", type=int, default=10)
     parser.add_argument("--base", type=Path, help="Base independiente de solo lectura")
-    parser.add_argument(
-        "--actualizar", action="store_true", help="Comprobar el almacén canónico"
-    )
-    parser.add_argument(
-        "--verificar", action="store_true", help="Comprobar integridad SQLite"
-    )
+    parser.add_argument("--actualizar", action="store_true", help="Comprobar el almacén canónico")
+    parser.add_argument("--verificar", action="store_true", help="Comprobar integridad SQLite")
     args = parser.parse_args()
     if sum((bool(args.consulta), bool(args.leer), args.actualizar)) != 1:
         parser.error("Indique consulta, --leer o --actualizar")
     try:
         context = (
-            closing(
-                sqlite3.connect(args.base.resolve().as_uri() + "?mode=ro", uri=True)
-            )
+            closing(sqlite3.connect(args.base.resolve().as_uri() + "?mode=ro", uri=True))
             if args.base
             else datos.connection()
         )
@@ -117,9 +105,7 @@ def main():
             status = {
                 "comprobacion": "almacen_canonico",
                 "archivos_json_leidos": 0,
-                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[
-                    0
-                ],
+                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[0],
             }
             found = (
                 read_fragment(db, args.leer, args.pointer)

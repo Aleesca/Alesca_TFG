@@ -1,16 +1,11 @@
 """Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal."""
 
-
 import almacen_datos as datos
 
 ROOT = datos.ROOT
 SOURCE = ROOT / "data/definicion-piezas/resultados/ciguenal-fusion.json"
-DEST_COBERTURA = (
-    ROOT / "data/definicion-piezas/resultados/cobertura-caras-ciguenal.json"
-)
-DEST_REQUISITOS = (
-    ROOT / "data/definicion-piezas/resultados/requisitos-completos-ciguenal.json"
-)
+DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-ciguenal.json"
+DEST_REQUISITOS = ROOT / "data/definicion-piezas/resultados/requisitos-completos-ciguenal.json"
 
 SUBZONAS = [
     ("CIG-1", "5 apoyos principales", "Mecanizada", [95, 111, 139, 155, 174]),
@@ -120,9 +115,7 @@ def main():
         raise ValueError(f"Se esperaban 176 caras, leídas {len(faces)}")
     assigned = [idx for _, _, _, lst in SUBZONAS for idx in lst]
     if len(assigned) != 176 or set(assigned) != set(range(176)):
-        raise ValueError(
-            "La partición de caras no cubre exactamente F000..F175 sin duplicados"
-        )
+        raise ValueError("La partición de caras no cubre exactamente F000..F175 sin duplicados")
 
     for idx in [
         96,

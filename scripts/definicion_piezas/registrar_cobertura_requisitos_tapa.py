@@ -27,9 +27,7 @@ from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 from util_tap01 import ANGULO_CUNA_DEG
 
 DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
-DEST_REQUISITOS = (
-    ROOT / "data/definicion-piezas/resultados/requisitos-completos-tapa.json"
-)
+DEST_REQUISITOS = ROOT / "data/definicion-piezas/resultados/requisitos-completos-tapa.json"
 
 NORMAL_A = np.array(
     [
@@ -137,8 +135,7 @@ def _medir_ligamentos_y_cobertura(entrega):
         loc = cyl.Location()
         centros_2d.append((idx, float(loc.X()), float(loc.Y())))
         dmin = min(
-            float(BRepExtrema_DistShapeShape(f_cyl, f_ext).Value())
-            for f_ext in bordes_exteriores
+            float(BRepExtrema_DistShapeShape(f_cyl, f_ext).Value()) for f_ext in bordes_exteriores
         )
         ligamentos.append(
             {
@@ -262,16 +259,10 @@ def main():
                 n = -n
             loc = surf.Plane().Location()
             nd = float(np.dot(NORMAL_A, [loc.X(), loc.Y(), loc.Z()]))
-            if (
-                abs(float(np.dot(n, -NORMAL_A)) - 1.0) < 1e-4
-                and abs(nd - 82.141179) < 0.05
-            ):
+            if abs(float(np.dot(n, -NORMAL_A)) - 1.0) < 1e-4 and abs(nd - 82.141179) < 0.05:
                 junta_9.append(idx)
                 areas_junta += _area_mm2(f)
-            elif (
-                abs(float(np.dot(n, NORMAL_A)) - 1.0) < 1e-4
-                and abs(nd - 92.141179) < 0.05
-            ):
+            elif abs(float(np.dot(n, NORMAL_A)) - 1.0) < 1e-4 and abs(nd - 92.141179) < 0.05:
                 apoyo_a_2.append(idx)
                 areas_apoyo_a += _area_mm2(f)
             elif abs(abs(n[0]) - 1.0) < 1e-3:
@@ -469,11 +460,7 @@ def main():
                 "id": "TAP_conservadas_HPDC",
                 "caras": [
                     f"F{i:03d}"
-                    for i in apoyo_a_2
-                    + frentes_x
-                    + laterales_ym
-                    + bovedas_7
-                    + conductos_14
+                    for i in apoyo_a_2 + frentes_x + laterales_ym + bovedas_7 + conductos_14
                 ],
                 "unidad": "mm",
                 "tipo": "referencia_iso_8062_3",

@@ -24,15 +24,9 @@ from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-capacidad-reparto-nivel0.json"
-DESTINO_PERSONALIZADO = (
-    "data/fabricacion/resultados/ensayo-capacidad-reparto-personalizado.json"
-)
-DESTINO_CONTINUA = (
-    "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
-)
-DESTINO_REPARTO_CONTINUA = (
-    "data/fabricacion/resultados/ensayo-capacidad-reparto-continua.json"
-)
+DESTINO_PERSONALIZADO = "data/fabricacion/resultados/ensayo-capacidad-reparto-personalizado.json"
+DESTINO_CONTINUA = "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
+DESTINO_REPARTO_CONTINUA = "data/fabricacion/resultados/ensayo-capacidad-reparto-continua.json"
 CADENCIA_ENTRADA = 62.0
 SEMILLAS = ajuste.SEMILLAS
 RESERVA_COMPARACION = 0.01
@@ -76,11 +70,8 @@ def _correr_replica(semilla, piezas, ventana_h, **cambios):
         raise RuntimeError(f"No se obtuvieron cortes completos en {inicio} y {fin} h")
     por_familia = {
         familia: {
-            "salidas_ventana": cortes[fin]["salidas"][familia]
-            - cortes[inicio]["salidas"][familia],
-            "caudal_pz_h": (
-                cortes[fin]["salidas"][familia] - cortes[inicio]["salidas"][familia]
-            )
+            "salidas_ventana": cortes[fin]["salidas"][familia] - cortes[inicio]["salidas"][familia],
+            "caudal_pz_h": (cortes[fin]["salidas"][familia] - cortes[inicio]["salidas"][familia])
             / (fin - inicio),
         }
         for familia in det.FAMILIAS
@@ -138,8 +129,13 @@ def correr_casos(
             resultados[futuros[futuro]][semilla] = por_familia
     return {
         nombre: _resumir_caso(
-            reparto, zonas, piezas, semillas, ventana_h,
-            resultados[nombre], cadencia_evaluacion,
+            reparto,
+            zonas,
+            piezas,
+            semillas,
+            ventana_h,
+            resultados[nombre],
+            cadencia_evaluacion,
         )
         for nombre, reparto in casos.items()
     }
@@ -154,12 +150,8 @@ def ic95_inf(valores):
     return float(est.media if est.ic95_inf is None else est.ic95_inf)
 
 
-def _resumir_caso(
-    reparto, zonas, piezas, semillas, ventana_h, resultados, cadencia_evaluacion
-):
-    replicas = [
-        {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
-    ]
+def _resumir_caso(reparto, zonas, piezas, semillas, ventana_h, resultados, cadencia_evaluacion):
+    replicas = [{"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas]
     familias = sorted({f for replica in replicas for f in replica["por_familia"]})
     resumen_familia = {}
     for familia in familias:
@@ -194,13 +186,12 @@ def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION, criterio="ic95_i
         "minimo_teorico_pz_h": {f: n / ajuste.HORAS for f, n in cupos.items()},
         "margen_minimo_sobre_admision_pz_h": margen,
         "sostiene_admision": margen >= 0,
-        "criterio_admision": "ic95_inf_media >= cadencia" if usa_ic95 else "minimo_semilla >= cadencia",
+        "criterio_admision": "ic95_inf_media >= cadencia"
+        if usa_ic95
+        else "minimo_semilla >= cadencia",
         "reserva_comparacion": reserva,
         "alcanza_reserva": margen >= 0
-        and all(
-            v["media_semillas_pz_h"] >= cadencia * (1 + reserva)
-            for v in resumen.values()
-        ),
+        and all(v["media_semillas_pz_h"] >= cadencia * (1 + reserva) for v in resumen.values()),
     }
 
 
@@ -250,9 +241,7 @@ def main():
     )
     p.add_argument("--piezas", type=int, default=36_000, help="entradas por familia")
     p.add_argument("--semillas", type=int, nargs="+", default=SEMILLAS)
-    p.add_argument(
-        "--casos", choices=tuple(REPARTOS), nargs="+", default=tuple(REPARTOS)
-    )
+    p.add_argument("--casos", choices=tuple(REPARTOS), nargs="+", default=tuple(REPARTOS))
     p.add_argument(
         "--reparto-json",
         type=Path,
@@ -272,11 +261,7 @@ def main():
     a = p.parse_args()
     if a.reparto_json:
         reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
-        zonas = (
-            json.loads(a.zonas_json.read_text(encoding="utf-8"))
-            if a.zonas_json
-            else None
-        )
+        zonas = json.loads(a.zonas_json.read_text(encoding="utf-8")) if a.zonas_json else None
         semillas = (a.semillas[0],) if a.nivel0 else tuple(a.semillas)
         piezas = 1800 if a.nivel0 else a.piezas
         fila = correr_caso(

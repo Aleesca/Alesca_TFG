@@ -27,10 +27,15 @@ def ejecutar(*, nivel0, procesos):
         }
         if pendientes:
             print(f"{len(pendientes)} dotaciones × {len(semillas)} semillas", flush=True)
-            casos.update(ensayo.correr_casos(
-                pendientes, piezas, semillas, cadencia_evaluacion=diseno.CADENCIA,
-                procesos=procesos,
-            ))
+            casos.update(
+                ensayo.correr_casos(
+                    pendientes,
+                    piezas,
+                    semillas,
+                    cadencia_evaluacion=diseno.CADENCIA,
+                    procesos=procesos,
+                )
+            )
 
     paso = 1 if nivel0 else 4
     pendientes = list(diseno.DOTACION)
@@ -74,7 +79,8 @@ def ejecutar(*, nivel0, procesos):
         "semillas_comunes": list(semillas),
         "tolerancia_individual_bajas": tolerancias,
         "grupos_evaluacion_conjunta": {
-            "aluminio": list(diseno.GRUPOS_AL), "ciguenal": list(diseno.GRUPOS_CIG),
+            "aluminio": list(diseno.GRUPOS_AL),
+            "ciguenal": list(diseno.GRUPOS_CIG),
         },
         "casos": casos,
     }

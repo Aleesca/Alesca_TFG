@@ -49,7 +49,8 @@ def _correr(tarea):
     res = captura.get("resultado")
     if res is not None and not fila["colapso"]:
         fila["espera_cargador_h"] = {
-            g: res.manutencion["flota_desglose"][g]["espera_cargador_s"] / 3600 for g in ("Al", "Fe")
+            g: res.manutencion["flota_desglose"][g]["espera_cargador_s"] / 3600
+            for g in ("Al", "Fe")
         }
         fila["caminata_zona_h"] = res.caminata_por_grupo_s[ZONA] / 3600
         fila["espera_personal_h"] = {r: res.espera_personal_s[r] / 3600 for r in RECURSOS}

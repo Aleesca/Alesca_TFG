@@ -1,6 +1,5 @@
 """Estima las preformas conformadas a salida del proveedor (V300000)."""
 
-
 import almacen_datos as datos
 
 ROOT = datos.ROOT
@@ -11,7 +10,6 @@ CIGUENAL = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-f
 DESTINO = ROOT / "data/costes/resultados/costes-preformas-v300000.json"
 
 REFERENCIAS = ROOT / "data/costes/fuentes/referencias-preformas.json"
-
 
 
 def escalar(eur_preforma: float, entradas: int, buenas: int) -> dict[str, float]:
@@ -43,13 +41,19 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
         minutos = (1, 1.5, 2) if culata else (0, 0, 0)
 
     metal_base = masa * precios_exw[1] / rendimientos[1]
+
     def servicios_origen(i, numero_lotes):
         return {
             "tratamiento": masa * tratamientos[i] / cambio / (0.45359237 if acero else 1),
             "certificado": 60 * numero_lotes / entradas if acero or culata else 0,
             # La culata reparte el tiempo supuesto entre LP por pieza y examen interno por lote.
-            "end": (minutos[i] / 60 * 85 / cambio *
-                    ((0.5 + 0.5 * numero_lotes / entradas) if culata else 1)),
+            "end": (
+                minutos[i]
+                / 60
+                * 85
+                / cambio
+                * ((0.5 + 0.5 * numero_lotes / entradas) if culata else 1)
+            ),
         }
 
     def valorar(metal, proceso, servicios, rendimiento=None, numero_lotes=None, precio_kg=None):
@@ -64,8 +68,11 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             # Los valores unitarios de producción propia incluyen el metal y los servicios.
             motores = masa * 2592 / 264
             if culata:
-                total = (masa * 2689 / 300, motores, metal_base * (100 - 8) / 31
-                         + sum(servicios_origen(1, lotes).values()))[proceso]
+                total = (
+                    masa * 2689 / 300,
+                    motores,
+                    metal_base * (100 - 8) / 31 + sum(servicios_origen(1, lotes).values()),
+                )[proceso]
                 amort = 6 if proceso == 2 else 9
             else:
                 total = (masa * 823906 / 121440, metal_base * (100 - 3) / 32, motores)[proceso]
@@ -94,12 +101,10 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             for nombre, i in (("min", 0), ("max", 2))
         }
     resultado["sensibilidad"]["precio_metal"] = {
-        nombre: valorar(i, 1, 1, rendimiento=1)
-        for nombre, i in (("min", 0), ("max", 2))
+        nombre: valorar(i, 1, 1, rendimiento=1) for nombre, i in (("min", 0), ("max", 2))
     }
     resultado["sensibilidad"]["rendimiento"] = {
-        nombre: valorar(1, 1, 1, rendimiento=i)
-        for nombre, i in (("min", 0), ("max", 2))
+        nombre: valorar(1, 1, 1, rendimiento=i) for nombre, i in (("min", 0), ("max", 2))
     }
     if acero:
         recargo_alternativo_t = 182
@@ -109,9 +114,12 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             "toneladas_barra_ano": round(kg_barra * entradas / 1000, 3),
             "base_comercial_eur_t": base_comercial_t,
             "recargos_eur_t": [recargo_t, recargo_alternativo_t],
-            "alternativo": valorar(1, 1, 1, precio_kg=(base_comercial_t + recargo_alternativo_t) / 1000),
+            "alternativo": valorar(
+                1, 1, 1, precio_kg=(base_comercial_t + recargo_alternativo_t) / 1000
+            ),
             "delta_sobre_barra_comercial": escalar(
-                kg_barra * (recargo_alternativo_t - recargo_t) / 1000, entradas, buenas),
+                kg_barra * (recargo_alternativo_t - recargo_t) / 1000, entradas, buenas
+            ),
         }
     if acero or culata:
         resultado["sensibilidad"]["numero_lotes"] = {
@@ -198,9 +206,15 @@ def main() -> None:
     for nombre, ficha in payload["familias"].items():
         ficha["preforma_conformada"] = {
             "estado": "estimacion_nivel_3",
-            **estimar(nombre, ficha["masa_bruta_kg"], precios[nombre], cambio,
-                      payload["programa"]["muestras_destructivas_ciguenal_incluidas"],
-                      entradas, buenas),
+            **estimar(
+                nombre,
+                ficha["masa_bruta_kg"],
+                precios[nombre],
+                cambio,
+                payload["programa"]["muestras_destructivas_ciguenal_incluidas"],
+                entradas,
+                buenas,
+            ),
         }
     datos.save(DESTINO, payload, ensure_ascii=False, indent=2)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")

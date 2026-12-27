@@ -119,8 +119,7 @@ def make_vehicle(spec, link_axle_m=None, dolly_delta_m=None):
             common_semi,
         ]
         variants = {
-            "dolly_eye_a_centro_grupo_m": DOLLY_EYE_TO_FIFTH_WHEEL_M
-            + float(dolly_delta_m),
+            "dolly_eye_a_centro_grupo_m": DOLLY_EYE_TO_FIFTH_WHEEL_M + float(dolly_delta_m),
             "delta_dolly_m": float(dolly_delta_m),
             "ojo_a_quinta_rueda_dolly_m": DOLLY_EYE_TO_FIFTH_WHEEL_M,
         }
@@ -136,9 +135,7 @@ def derivatives(state, curvature, direction, chain, tractor_hitch_m):
     u0 = unit(theta_tractor)
     n0 = normal(theta_tractor)
     tractor_heading_rate = direction * curvature
-    hitch_velocity = add(
-        scale(u0, direction), scale(n0, tractor_hitch_m * tractor_heading_rate)
-    )
+    hitch_velocity = add(scale(u0, direction), scale(n0, tractor_hitch_m * tractor_heading_rate))
     rates = [direction * u0[0], direction * u0[1], tractor_heading_rate]
     for index, body in enumerate(chain):
         theta = headings[index + 1]
@@ -154,16 +151,12 @@ def derivatives(state, curvature, direction, chain, tractor_hitch_m):
 
 def add_scaled(state, derivative, factor):
     """Avanza un estado sumando una derivada escalada."""
-    return [
-        value + factor * change for value, change in zip(state, derivative, strict=True)
-    ]
+    return [value + factor * change for value, change in zip(state, derivative, strict=True)]
 
 
 def rk4_step(state, ds, curvature, direction, chain, tractor_hitch_m):
     """Avanza el estado articulado un paso RK4 de longitud ds."""
-    f = lambda current: derivatives(
-        current, curvature, direction, chain, tractor_hitch_m
-    )
+    f = lambda current: derivatives(current, curvature, direction, chain, tractor_hitch_m)
     k1 = f(state)
     k2 = f(add_scaled(state, k1, ds / 2))
     k3 = f(add_scaled(state, k2, ds / 2))
@@ -199,10 +192,7 @@ def pose_geometry(state, tractor, chain):
         u = unit(theta)
         center = add(current_hitch, scale(u, -body["axle_m"]))
         axles = (
-            [
-                add(current_hitch, scale(u, -distance))
-                for distance in body["axles_from_hitch_m"]
-            ]
+            [add(current_hitch, scale(u, -distance)) for distance in body["axles_from_hitch_m"]]
             if body["axles_from_hitch_m"]
             else [center]
         )

@@ -157,9 +157,7 @@ def test_cada_tipo_conserva_su_frecuencia_su_duracion_y_su_oficio():
         dotacion={"m": unidades},
         fases={"m": (motor.FaseAtencion(proceso_s, False, "ciclo"),)},
         politica=motor.Politica(
-            ley=motor.LeyFallo(
-                ttf_s, 590, 2000, motor.RELOJ_OPERATIVO, tipos=(corta, mayor)
-            )
+            ley=motor.LeyFallo(ttf_s, 590, 2000, motor.RELOJ_OPERATIVO, tipos=(corta, mayor))
         ),
         rng_fallos=np.random.default_rng(3),
         turno_s=1e9,
@@ -294,9 +292,7 @@ def test_el_respaldo_de_maquina_y_las_averias_de_flota_arbitran_la_misma_reserva
     [
         motor.LeyFallo(1, 100, tipos=(motor.TipoAveria("x", 0.5, 100),)),
         motor.LeyFallo(1, 50, tipos=(motor.TipoAveria("x", 1, 100),)),
-        motor.LeyFallo(
-            1, 100, tipos=(motor.TipoAveria("x", 1, 100, trabajo_final_s=5),)
-        ),
+        motor.LeyFallo(1, 100, tipos=(motor.TipoAveria("x", 1, 100, trabajo_final_s=5),)),
         motor.LeyFallo(1, 100, tipos=(REARME,)),
     ],
 )

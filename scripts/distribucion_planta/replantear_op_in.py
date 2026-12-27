@@ -139,7 +139,10 @@ def accesos_agv_m():
     este, sur = (_elementos()[p] for p in ("TRUNK-MID1", "TRUNK-DIV-W"))
     vacios, llenos = z["carril_vacios"], z["llenos"]
     return {
-        "vacios": (round(este["x_m"] + este["ancho_m"] / 2, 3), round((vacios.y0 + vacios.y1) / 2, 3)),
+        "vacios": (
+            round(este["x_m"] + este["ancho_m"] / 2, 3),
+            round((vacios.y0 + vacios.y1) / 2, 3),
+        ),
         "llenos": (round((llenos.x0 + llenos.x1) / 2, 3), round(sur["y_m"] + sur["alto_m"] / 2, 3)),
     }
 
@@ -166,7 +169,9 @@ def ocupacion_carril(retraso_min=0.0, jornadas=10):
 
     intra = datos.load(INTRA)
     viajes = next(
-        f["viajes_anuales"] for f in intra["desglose_cargas_y_flujos"]["flujos_od_medidos"] if f["id"] == "L-04"
+        f["viajes_anuales"]
+        for f in intra["desglose_cargas_y_flujos"]["flujos_od_medidos"]
+        if f["id"] == "L-04"
     )
     ritmo = viajes / (intra["parametros_base"]["apertura_h_anuales"] * 60)
     hasta_carga = muelles.MANIOBRA_PLAYA_MIN + muelles.SETUP_MUELLE_MIN + muelles.DESCARGA_IN_MIN
@@ -218,15 +223,23 @@ def calcular():
     if any(a.caja.intersection(b.caja).area > 1e-6 for a, b in combinations(zonas.values(), 2)):
         raise ValueError("dos zonas de OP-IN se solapan")
     capacidad = r["calles_vacios"] // len(FAMILIAS) * r["fondo_vacios"]
-    cabe = [m for m in range(0, 24 * 60, 5) if max(ocupacion_carril(m)["por_familia"].values()) <= capacidad]
+    cabe = [
+        m
+        for m in range(0, 24 * 60, 5)
+        if max(ocupacion_carril(m)["por_familia"].values()) <= capacidad
+    ]
     return {
         "zonas_m": {n: [round(v, 2) for v in (z.x0, z.y0, z.x1, z.y1)] for n, z in zonas.items()},
         "posiciones_llenos": r["posiciones_llenos"],
         "posiciones_vacios": r["posiciones_vacios"],
         "posiciones_vacios_por_familia": capacidad,
-        "posiciones_vacios_si_se_certifica_apilado": {n: n * r["posiciones_vacios"] for n in ALTURAS_SI_SE_CERTIFICA},
+        "posiciones_vacios_si_se_certifica_apilado": {
+            n: n * r["posiciones_vacios"] for n in ALTURAS_SI_SE_CERTIFICA
+        },
         "ancho_pasillo_central_m": r["ancho_pasillo_central_m"],
-        "con_separaciones_del_mir1200": {k: v for k, v in replanteo(SEPARACION_MIR1200_M).items() if k in COMPARADAS},
+        "con_separaciones_del_mir1200": {
+            k: v for k, v in replanteo(SEPARACION_MIR1200_M).items() if k in COMPARADAS
+        },
         "ocupacion_vacios": {f"retraso_{m}_min": ocupacion_carril(m) for m in (0, 90)},
         "retraso_maximo_sin_desbordar_min": max(cabe),
         "ocupacion_llenos": {

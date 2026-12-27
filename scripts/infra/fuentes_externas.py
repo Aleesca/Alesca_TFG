@@ -29,9 +29,7 @@ def ruta_almacen(root=None):
             raise ValueError("La configuración local no indica el almacén.")
         return Path(raw).expanduser().resolve()
     known = (
-        root.parent / "00_TFG_Fuentes"
-        if sys.platform == "win32"
-        else ALMACENES.get(sys.platform)
+        root.parent / "00_TFG_Fuentes" if sys.platform == "win32" else ALMACENES.get(sys.platform)
     )
     if known is not None and known.is_dir():
         return known.resolve()
@@ -52,9 +50,7 @@ def ruta_fuente(relative):
         storage = ruta_almacen(ROOT)
     except FileNotFoundError as exc:
         raise FileNotFoundError(f"No se localiza {relative}. {exc}") from exc
-    matches = [
-        p for p in (storage / "entrada").rglob(path.name) if datos.is_file(p)
-    ]
+    matches = [p for p in (storage / "entrada").rglob(path.name) if datos.is_file(p)]
     if len(matches) != 1:
         raise FileNotFoundError(
             f"Original no localizado o ambiguo en el almacén externo: {relative}"

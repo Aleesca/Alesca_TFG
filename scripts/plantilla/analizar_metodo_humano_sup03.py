@@ -28,8 +28,7 @@ MARGEN_EVENTOS_LAB = 0.15
 def _desglosar_controles_culata(tiempos_cul: dict) -> dict:
     """Desglosa los 1.500 s-persona/entrada de controles de culata."""
     aux_control = {
-        op["id"]: float(op["auxiliares_s"]["control"])
-        for op in tiempos_cul["operaciones"]
+        op["id"]: float(op["auxiliares_s"]["control"]) for op in tiempos_cul["operaciones"]
     }
     esperado_total = math.fsum(aux_control.values())
     if not math.isclose(esperado_total, 1500.0, abs_tol=ABS_TOL):
@@ -184,19 +183,58 @@ def _desglosar_controles_culata(tiempos_cul: dict) -> dict:
 def _desglosar_reglajes(catalogo_fases: dict) -> dict:
     """Separa intervención humana y verificación automática en los 24 grupos de reglaje."""
     fracciones_por_recurso = {
-        "centro_culata": (0.75, "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática."),
-        "centro_tapa": (0.75, "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática."),
-        "torno_pistas_OP20": (0.75, "SMED CNC: 75 % ajuste de garras/herramienta + 25 % ciclo de prueba."),
-        "turn_mill_OP30_40_50": (0.75, "SMED CNC: 75 % cambio de plaquitas/ceros + 25 % ciclo de prueba."),
-        "centro_taladrado_OP60_110": (0.75, "SMED CNC: 75 % ajuste de útiles/brocas + 25 % ciclo de prueba."),
-        "celda_induccion_OP70": (0.75, "Ajuste de inductor y parámetros (75 % humano) + prueba en vacío (25 %)."),
-        "rectificadora_cbn_OP90": (0.75, "Reavivado/ajuste de muela CBN (75 % humano) + ciclo automático (25 %)."),
-        "torno_extremos_OP100": (0.75, "SMED CNC: 75 % ajuste de herramientas/ceros + 25 % ciclo de prueba."),
-        "equilibradora_OP130": (0.75, "Calibración con pieza patrón (75 % humano) + giro de verificación (25 %)."),
-        "lavadora_culata": (0.50, "Cambio de boquillas/cestas (50 % humano) + purga/calentamiento automático (50 %)."),
-        "lavadora_tapa": (0.50, "Cambio de cestas/filtros (50 % humano) + purga/calentamiento automático (50 %)."),
-        "horno_revenido_OP80": (0.50, "Verificación de cestas/termopares (50 % humano) + estabilización térmica (50 %)."),
-        "desbarbado_lavado_OP120": (0.50, "Cambio de filtros/boquillas alta presión (50 % humano) + purga automática (50 %)."),
+        "centro_culata": (
+            0.75,
+            "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática.",
+        ),
+        "centro_tapa": (
+            0.75,
+            "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática.",
+        ),
+        "torno_pistas_OP20": (
+            0.75,
+            "SMED CNC: 75 % ajuste de garras/herramienta + 25 % ciclo de prueba.",
+        ),
+        "turn_mill_OP30_40_50": (
+            0.75,
+            "SMED CNC: 75 % cambio de plaquitas/ceros + 25 % ciclo de prueba.",
+        ),
+        "centro_taladrado_OP60_110": (
+            0.75,
+            "SMED CNC: 75 % ajuste de útiles/brocas + 25 % ciclo de prueba.",
+        ),
+        "celda_induccion_OP70": (
+            0.75,
+            "Ajuste de inductor y parámetros (75 % humano) + prueba en vacío (25 %).",
+        ),
+        "rectificadora_cbn_OP90": (
+            0.75,
+            "Reavivado/ajuste de muela CBN (75 % humano) + ciclo automático (25 %).",
+        ),
+        "torno_extremos_OP100": (
+            0.75,
+            "SMED CNC: 75 % ajuste de herramientas/ceros + 25 % ciclo de prueba.",
+        ),
+        "equilibradora_OP130": (
+            0.75,
+            "Calibración con pieza patrón (75 % humano) + giro de verificación (25 %).",
+        ),
+        "lavadora_culata": (
+            0.50,
+            "Cambio de boquillas/cestas (50 % humano) + purga/calentamiento automático (50 %).",
+        ),
+        "lavadora_tapa": (
+            0.50,
+            "Cambio de cestas/filtros (50 % humano) + purga/calentamiento automático (50 %).",
+        ),
+        "horno_revenido_OP80": (
+            0.50,
+            "Verificación de cestas/termopares (50 % humano) + estabilización térmica (50 %).",
+        ),
+        "desbarbado_lavado_OP120": (
+            0.50,
+            "Cambio de filtros/boquillas alta presión (50 % humano) + purga automática (50 %).",
+        ),
     }
 
     grupos_out = []
@@ -550,7 +588,9 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
             "total_h_anuales": round(humana_con_eventos_h, 3),
             "tecnicos_equivalentes_por_turno": round(tecnicos_equivalentes, 3),
             "dotacion_recomendada_sup03_por_turno": max(1, math.ceil(tecnicos_equivalentes)),
-            "utilizacion_tecnico_sup03_pct": round(100.0 * tecnicos_equivalentes / max(1, math.ceil(tecnicos_equivalentes)), 2),
+            "utilizacion_tecnico_sup03_pct": round(
+                100.0 * tecnicos_equivalentes / max(1, math.ceil(tecnicos_equivalentes)), 2
+            ),
         },
         "auditorias": filas,
     }

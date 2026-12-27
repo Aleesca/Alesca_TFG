@@ -10,7 +10,9 @@ def red():
 
 def test_solo_el_troncal_de_6_m_admite_paso_en_paralelo(red):
     r, _ = red
-    paralelos = [p for p, ancho in r.ancho.items() if trafico.modo_tramo(p, ancho, "alterno") == "paralelo_2"]
+    paralelos = [
+        p for p, ancho in r.ancho.items() if trafico.modo_tramo(p, ancho, "alterno") == "paralelo_2"
+    ]
     assert paralelos == ["TRUNK-CIG-M"]
     assert trafico.modo_tramo("TRUNK-AL-C", 5.0, "exclusivo") == "exclusivo"
 
@@ -21,11 +23,18 @@ def test_paralelo_2_admite_dos_vehiculos_y_retrasa_el_tercero(red):
     # Dos vehículos solapados en sentido contrario no entran en conflicto.
     assert trafico.conflicto([(10.0, 20.0, 1)], 15.0, 18.0, -1, "paralelo_2") == 0.0
     # En el mismo sentido se respeta la separación mínima PASO_NODO_S.
-    assert trafico.conflicto([(10.0, 20.0, 1)], 11.0, 18.0, 1, "paralelo_2") == 10.0 + trafico.PASO_NODO_S
+    assert (
+        trafico.conflicto([(10.0, 20.0, 1)], 11.0, 18.0, 1, "paralelo_2")
+        == 10.0 + trafico.PASO_NODO_S
+    )
     assert trafico.conflicto([(10.0, 20.0, 1)], 14.0, 18.0, 1, "paralelo_2") == 0.0
     # Un tercer vehículo solapado espera hasta que baje la concurrencia por debajo de 2.
-    assert trafico.conflicto([(10.0, 20.0, 1), (12.0, 25.0, -1)], 15.0, 18.0, 1, "paralelo_2") == 20.0
-    assert trafico.conflicto([(10.0, 20.0, 1), (12.0, 25.0, -1)], 5.0, 15.0, -1, "paralelo_2") == 20.0
+    assert (
+        trafico.conflicto([(10.0, 20.0, 1), (12.0, 25.0, -1)], 15.0, 18.0, 1, "paralelo_2") == 20.0
+    )
+    assert (
+        trafico.conflicto([(10.0, 20.0, 1), (12.0, 25.0, -1)], 5.0, 15.0, -1, "paralelo_2") == 20.0
+    )
     # Intervalos consecutivos que solo se tocan no superan capacidad 2.
     assert trafico.conflicto([(0.0, 10.0, 1), (10.0, 20.0, -1)], 5.0, 15.0, -1, "paralelo_2") == 0.0
     # Un bloqueo peatonal sigue impidiendo el paso.
@@ -35,7 +44,12 @@ def test_paralelo_2_admite_dos_vehiculos_y_retrasa_el_tercero(red):
 def test_resumir_exporta_retencion_en_origen_por_flujo(red):
     r, f = red
     res = trafico.escenario(r, f, modo="alterno")
-    assert set(res) >= {"subflotas", "ocupacion_pasillos_pct", "flujos_mas_retenidos", "retencion_en_origen_por_flujo"}
+    assert set(res) >= {
+        "subflotas",
+        "ocupacion_pasillos_pct",
+        "flujos_mas_retenidos",
+        "retencion_en_origen_por_flujo",
+    }
     por_flujo = res["retencion_en_origen_por_flujo"]
     esperados = {fid for fid, *_ in f["base"]}
     assert set(por_flujo) == esperados
@@ -74,15 +88,26 @@ def test_el_paso_alterno_no_empeora_al_exclusivo_en_la_retencion(red):
 def test_la_flota_adoptada_basta_tambien_con_portapiezas(red):
     r, f = red
     umbral = 85.0 * trafico.des.DISPONIBILIDAD_TEC_BASE
-    for opciones in ({"portapiezas": True}, {"vacios": True, "portapiezas": True, "relevos": True, "w03b": True}):
+    for opciones in (
+        {"portapiezas": True},
+        {"vacios": True, "portapiezas": True, "relevos": True, "w03b": True},
+    ):
         subflotas = trafico.escenario(r, f, modo="alterno", **opciones)["subflotas"]
-        assert max(subflotas[s]["ocupacion_vehiculos_pct"] for s in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")) < umbral
+        assert (
+            max(
+                subflotas[s]["ocupacion_vehiculos_pct"]
+                for s in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")
+            )
+            < umbral
+        )
 
 
 def test_el_vacio_vuelve_por_trunk_mid1_sin_usar_el_paso_de_carretilla(red):
     r, f = red
     # La puerta de 2 m entre OP-IN y ALM-ENT es el único punto de OP-IN fuera de TRUNK-DIV-W.
-    puerta = {p for puntos, _ in r.ports[trafico.op_in.OP_IN] for p in puntos} - r.points["TRUNK-DIV-W"]
+    puerta = {p for puntos, _ in r.ports[trafico.op_in.OP_IN] for p in puntos} - r.points[
+        "TRUNK-DIV-W"
+    ]
     rutas = trafico.rutas_de(r, f["base"], vacios=True)
     assert len(puerta) == 1
     for fid in trafico.CON_VACIO:

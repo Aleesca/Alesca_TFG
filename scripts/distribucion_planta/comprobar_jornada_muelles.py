@@ -80,9 +80,7 @@ def main():
     citas = citas_dia()
     en_hora = [(viaje.cita, viaje) for viaje in citas]
     solape = [(viaje.cita + (45 if viaje.cita == 360 else 0), viaje) for viaje in citas]
-    racimo = [
-        (450 if 360 <= viaje.cita <= 495 else viaje.cita, viaje) for viaje in citas
-    ]
+    racimo = [(450 if 360 <= viaje.cita <= 495 else viaje.cita, viaje) for viaje in citas]
     base = {"IN": 55, "OUT": 45}
     extendido = {"IN": 60, "OUT": 50}
     lento = {"IN": 70, "OUT": 60}
@@ -103,9 +101,7 @@ def main():
     )
     for nombre, (junta, entrada, salida, demora, fin) in casos:
         horas, minutos = divmod(fin, 60)
-        print(
-            f"{nombre} | {junta}/{entrada}/{salida} | {demora} | {horas:02}:{minutos:02}"
-        )
+        print(f"{nombre} | {junta}/{entrada}/{salida} | {demora} | {horas:02}:{minutos:02}")
     print(f"Jornada en minutos: {JORNADA_MIN}")
 
 

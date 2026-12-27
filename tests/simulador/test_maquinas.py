@@ -9,10 +9,7 @@ from simulador import motor
 
 def _fines_paso(resultado):
     """Fin de la última operación de cada pieza."""
-    return [
-        resultado.intervalos["CUL", i][-1][2]
-        for i in range(resultado.terminadas["CUL"])
-    ]
+    return [resultado.intervalos["CUL", i][-1][2] for i in range(resultado.terminadas["CUL"])]
 
 
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
@@ -66,7 +63,11 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
 
     def tramos(campanas):
         res = motor.simular(
-            {"CUL": ruta}, {"c": 3, "b": 1}, [motor.Llegadas("CUL", 12, 0)], campanas=campanas, comprobar=True
+            {"CUL": ruta},
+            {"c": 3, "b": 1},
+            [motor.Llegadas("CUL", 12, 0)],
+            campanas=campanas,
+            comprobar=True,
         )
         assert res.terminadas["CUL"] == 12
         por_unidad = {}
@@ -74,7 +75,9 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
             for nombre, inicio, _, unidad in operaciones:
                 if nombre != "b":
                     por_unidad.setdefault(unidad, []).append((inicio, nombre))
-        return [[nombre for _, nombre in sorted(por_unidad[u])] for u in range(3)], res.preparacion_s["c"]
+        return [
+            [nombre for _, nombre in sorted(por_unidad[u])] for u in range(3)
+        ], res.preparacion_s["c"]
 
     unidades, preparacion_s = tramos({"c": 4})
     assert set(unidades[0]) == {"bruto"} and set(unidades[1]) == {"fino"}
@@ -169,9 +172,7 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
             rutas,
             {"a": 1, "b": 1},
             [motor.Llegadas("CUL", 50, 100.0)],
-            politica=motor.Politica(
-                leyes_por_recurso={"a": motor.LeyFallo(10.0, 2.0, 50, reloj)}
-            ),
+            politica=motor.Politica(leyes_por_recurso={"a": motor.LeyFallo(10.0, 2.0, 50, reloj)}),
             rng_fallos=np.random.default_rng(20261116),
             comprobar=True,
         )
@@ -180,9 +181,7 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
     assert res_op.fallos_por_recurso["b"] == 0
     assert res_op.reparacion_por_recurso_s["b"] == 0.0
     assert sum(res_op.fallos_por_recurso.values()) == res_op.fallos
-    assert sum(res_op.reparacion_por_recurso_s.values()) == pytest.approx(
-        res_op.reparacion_s
-    )
+    assert sum(res_op.reparacion_por_recurso_s.values()) == pytest.approx(res_op.reparacion_s)
     assert sum(res_op.espera_mantenimiento_por_recurso_s.values()) == pytest.approx(
         res_op.espera_mantenimiento_s
     )
@@ -237,9 +236,7 @@ def test_opcion_desconocida():
 
 
 def test_las_llegadas_de_un_iterador_se_simulan_tras_validarlas():
-    res = motor.simular(
-        {"CUL": (paso("m", 1),)}, {"m": 1}, iter([motor.Llegadas("CUL", 2, 2)])
-    )
+    res = motor.simular({"CUL": (paso("m", 1),)}, {"m": 1}, iter([motor.Llegadas("CUL", 2, 2)]))
     assert fines(res) == [1, 3]
 
 
@@ -335,9 +332,7 @@ def test_un_fallo_del_generador_interrumpe_la_corrida():
 
     # Si el núcleo usara el bloque fallido, el segundo evento ocultaría la excepción.
     with pytest.raises(RuntimeError, match="generador roto"):
-        _caso_minimo(
-            politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto(), limite_eventos=1
-        )
+        _caso_minimo(politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto(), limite_eventos=1)
 
 
 def test_el_limite_de_eventos_sigue_siendo_un_fallo_de_ejecucion():

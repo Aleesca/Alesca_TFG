@@ -33,18 +33,14 @@ def _cross_edge_perpendicular(
     t2, c2, _, _ = l2
     hx, h_ais = (c2, c1) if t1 == "H" else (c1, c2)
     p1 = (
-        round(
-            min(max(hx, a1["x_m"]), a1["x_m"] + a1["ancho_m"]) if t1 == "H" else c1, 3
-        ),
+        round(min(max(hx, a1["x_m"]), a1["x_m"] + a1["ancho_m"]) if t1 == "H" else c1, 3),
         round(
             c1 if t1 == "H" else min(max(h_ais, a1["y_m"]), a1["y_m"] + a1["alto_m"]),
             3,
         ),
     )
     p2 = (
-        round(
-            min(max(hx, a2["x_m"]), a2["x_m"] + a2["ancho_m"]) if t2 == "H" else c2, 3
-        ),
+        round(min(max(hx, a2["x_m"]), a2["x_m"] + a2["ancho_m"]) if t2 == "H" else c2, 3),
         round(
             c2 if t2 == "H" else min(max(h_ais, a2["y_m"]), a2["y_m"] + a2["alto_m"]),
             3,
@@ -66,9 +62,7 @@ def _build_aisle_crossings(
             ox = min(a1["x_m"] + a1["ancho_m"], a2["x_m"] + a2["ancho_m"]) - max(
                 a1["x_m"], a2["x_m"]
             )
-            oy = min(a1["y_m"] + a1["alto_m"], a2["y_m"] + a2["alto_m"]) - max(
-                a1["y_m"], a2["y_m"]
-            )
+            oy = min(a1["y_m"] + a1["alto_m"], a2["y_m"] + a2["alto_m"]) - max(a1["y_m"], a2["y_m"])
             if ox < -0.05 or oy < -0.05 or (ox <= 0.05 and oy <= 0.05):
                 continue
             if t1 != t2:
@@ -95,12 +89,12 @@ def _port_on_adjacent_aisle(
     ax, ay, aw, ah = a["x_m"], a["y_m"], a["ancho_m"], a["alto_m"]
     tx_s, tx_e = max(b["x_m"], ax), min(b["x_m"] + b["ancho_m"], ax + aw)
     ty_s, ty_e = max(b["y_m"], ay), min(b["y_m"] + b["alto_m"], ay + ah)
-    touch_lr = (
-        abs(ax + aw - b["x_m"]) < 0.1 or abs(ax - (b["x_m"] + b["ancho_m"])) < 0.1
-    ) and (ty_e - ty_s) > 0.5
-    touch_tb = (
-        abs(ay + ah - b["y_m"]) < 0.1 or abs(ay - (b["y_m"] + b["alto_m"])) < 0.1
-    ) and (tx_e - tx_s) > 0.5
+    touch_lr = (abs(ax + aw - b["x_m"]) < 0.1 or abs(ax - (b["x_m"] + b["ancho_m"])) < 0.1) and (
+        ty_e - ty_s
+    ) > 0.5
+    touch_tb = (abs(ay + ah - b["y_m"]) < 0.1 or abs(ay - (b["y_m"] + b["alto_m"])) < 0.1) and (
+        tx_e - tx_s
+    ) > 0.5
     if touch_lr:
         py = round((ty_s + ty_e) / 2.0, 3)
         if typ == "V":
@@ -128,9 +122,7 @@ def _nearest_ped_port(
             abs(cx - (min(max(cx, s), e) if t == "H" else c))
             + abs(cy - (c if t == "H" else min(max(cy, s), e))),
             aid,
-            (round(min(max(cx, s), e), 3), c)
-            if t == "H"
-            else (c, round(min(max(cy, s), e), 3)),
+            (round(min(max(cx, s), e), 3), c) if t == "H" else (c, round(min(max(cy, s), e), 3)),
         )
         for aid, (t, c, s, e), _ in lines
     )
@@ -227,9 +219,7 @@ def _build_graph_and_check_leaves(
     points_per_aisle: dict[str, set[tuple[float, float]]],
     extra_edges: list[tuple[tuple[float, float], tuple[float, float], float]],
     layout_id: str,
-) -> tuple[
-    dict[tuple[float, float], list[tuple[tuple[float, float], float]]], list[dict]
-]:
+) -> tuple[dict[tuple[float, float], list[tuple[tuple[float, float], float]]], list[dict]]:
     """Construye la lista de adyacencia y verifica ausencia de hojas en ramales BR-*."""
     graph: dict[tuple[float, float], list[tuple[tuple[float, float], float]]] = {}
 
@@ -260,9 +250,7 @@ def _build_graph_and_check_leaves(
             aisle_ids = sorted(aid for aid, _, _ in lines if u in points_per_aisle[aid])
             nodos_hoja.append({"punto_m": [u[0], u[1]], "aisles": aisle_ids})
     bad_branch_leaves = [
-        leaf
-        for leaf in nodos_hoja
-        if any(aid.startswith("BR-") for aid in leaf["aisles"])
+        leaf for leaf in nodos_hoja if any(aid.startswith("BR-") for aid in leaf["aisles"])
     ]
     assert not bad_branch_leaves, (
         f"{layout_id} nodos hoja en ramal interno BR-*: {bad_branch_leaves}"
@@ -294,23 +282,15 @@ def build_aisle_graph_and_distances(layout: dict) -> dict:
     """Construye la red ortogonal multipuerto de pasillos (>=4,2 m) y distancias."""
     items = layout["elementos"]
     veh_aisles = [
-        a
-        for a in items
-        if a["categoria"] == "aisle" and min(a["ancho_m"], a["alto_m"]) >= 4.19
+        a for a in items if a["categoria"] == "aisle" and min(a["ancho_m"], a["alto_m"]) >= 4.19
     ]
     lines = [(a["id"], _aisle_centerline(a), a) for a in veh_aisles]
-    points_per_aisle: dict[str, set[tuple[float, float]]] = {
-        a["id"]: set() for a in veh_aisles
-    }
+    points_per_aisle: dict[str, set[tuple[float, float]]] = {a["id"]: set() for a in veh_aisles}
     cross_edges = _build_aisle_crossings(lines, points_per_aisle)
 
     blocks = [r for r in items if r["categoria"] != "aisle"]
-    block_ports_by_id = _attach_block_ports(
-        blocks, lines, points_per_aisle, layout["id"]
-    )
-    gate_edges, puertas_directas = _add_direct_warehouse_gates(
-        blocks, block_ports_by_id
-    )
+    block_ports_by_id = _attach_block_ports(blocks, lines, points_per_aisle, layout["id"])
+    gate_edges, puertas_directas = _add_direct_warehouse_gates(blocks, block_ports_by_id)
 
     bay_ports: dict[str, list[tuple[list[tuple[float, float]], int]]] = {}
     for b, b_ports in block_ports_by_id.values():

@@ -1,6 +1,5 @@
 """Comprobación del contraste con producción agrupada y horizonte finito."""
 
-
 from contrastar_continuidad_fabricacion import _flujo, _recuperacion
 
 

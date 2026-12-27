@@ -32,6 +32,7 @@ SEMILLA_CRITICA = 20263054
 MITAD_ANO_S = (ajuste.HORAS / 2.0) * 3600.0
 BAJA_24H_S = 24.0 * 3600.0
 
+
 def _variantes() -> dict[str, dict]:
     """Construye las variantes del cribado con valores explícitos respecto a la flota adoptada."""
     al_base = planta.flota_adoptada()["Al"]
@@ -96,29 +97,32 @@ def _correr_variante(tarea: tuple[str, int, dict, dict]) -> tuple[str, int, dict
     fila = res_w["fila"]
     m = fila.get("margen_h")
     if m is None or "resultado" not in captura:
-        return nombre, semilla, {
-            "cumple": False,
-            "colapso": True,
-            "colapso_antes_agosto": fila.get("colapso_antes_agosto", False),
-            "error": fila.get("error"),
-            "margen_h": None,
-            "margen_neto_semanal_h": None,
-            "deficit_liberadas": None,
-            "cabe_alm_pt_325": None,
-            "espera_alm_ent_simultanea_max_bastidores": None,
-            "disponibilidad_correctiva_pct": None,
-            "flota_utilizacion_pct": {},
-            "flota_desglose_h": {},
-            "recargas_flota": {},
-            "inactividad_maquinas_sin_medio_h": None,
-            "espera_tramos_sin_medio_h": None,
-            "duracion_s": round(time.perf_counter() - t0, 2),
-        }
+        return (
+            nombre,
+            semilla,
+            {
+                "cumple": False,
+                "colapso": True,
+                "colapso_antes_agosto": fila.get("colapso_antes_agosto", False),
+                "error": fila.get("error"),
+                "margen_h": None,
+                "margen_neto_semanal_h": None,
+                "deficit_liberadas": None,
+                "cabe_alm_pt_325": None,
+                "espera_alm_ent_simultanea_max_bastidores": None,
+                "disponibilidad_correctiva_pct": None,
+                "flota_utilizacion_pct": {},
+                "flota_desglose_h": {},
+                "recargas_flota": {},
+                "inactividad_maquinas_sin_medio_h": None,
+                "espera_tramos_sin_medio_h": None,
+                "duracion_s": round(time.perf_counter() - t0, 2),
+            },
+        )
     res_motor = captura["resultado"]
     manut = res_motor.manutencion
     util_pct = {
-        g: None if u is None else round(100.0 * u, 2)
-        for g, u in manut["flota_utilizacion"].items()
+        g: None if u is None else round(100.0 * u, 2) for g, u in manut["flota_utilizacion"].items()
     }
     desglose_h = {
         g: {
@@ -167,14 +171,10 @@ def _resumir_lote(por_semilla: dict[str, dict]) -> dict:
         "colapsos": len(por_semilla) - len(validas),
         "cumplen": sum(1 for v in validas if v["cumple"]),
         "cumplen_con_semanal": sum(
-            1
-            for v in validas
-            if v["cumple"] and v["margen_neto_semanal_h"] >= 0.0
+            1 for v in validas if v["cumple"] and v["margen_neto_semanal_h"] >= 0.0
         ),
         "cumplen_con_8h_netas": sum(
-            1
-            for v in validas
-            if v["cumple"] and v["margen_neto_semanal_h"] >= 8.0
+            1 for v in validas if v["cumple"] and v["margen_neto_semanal_h"] >= 8.0
         ),
         "todas_caben_alm_pt_325": len(validas) == len(por_semilla)
         and all(v["cabe_alm_pt_325"] for v in validas),
@@ -203,7 +203,9 @@ def _resumir_lote(por_semilla: dict[str, dict]) -> dict:
     }
 
 
-def _extraer_flujos_aproximacion(aprox_od: dict[str, dict[str, int]]) -> list[tuple[str, str, str, str, int]]:
+def _extraer_flujos_aproximacion(
+    aprox_od: dict[str, dict[str, int]],
+) -> list[tuple[str, str, str, str, int]]:
     """Convierte conteos OD de aproximación vacía de Al/Fe al formato ``flujos_extra`` de simular_trafico."""
     mapa_grupo = {"Al": "Al", "Fe": "Fe"}
     flujos_extra = []
@@ -223,11 +225,7 @@ def _extraer_flujos_aproximacion(aprox_od: dict[str, dict[str, int]]) -> list[tu
 
 def calcular(procesos: int = 8) -> dict:
     variantes = _variantes()
-    tareas = [
-        (nombre, s, cambios, {})
-        for nombre, cambios in variantes.items()
-        for s in SEMILLAS
-    ]
+    tareas = [(nombre, s, cambios, {}) for nombre, cambios in variantes.items() for s in SEMILLAS]
     cribado: dict[str, dict[str, dict]] = {n: {} for n in variantes}
     with ProcessPoolExecutor(max_workers=procesos, initializer=fiab._init_worker) as pool:
         for nombre, semilla, res in pool.map(_correr_variante, tareas):
@@ -261,7 +259,9 @@ def calcular(procesos: int = 8) -> dict:
             "ocupacion_pasillos_pct": esc["ocupacion_pasillos_pct"],
             "flujos_mas_retenidos": esc["flujos_mas_retenidos"],
             "retencion_en_origen_por_flujo": {
-                k: v for k, v in esc["retencion_en_origen_por_flujo"].items() if not k.startswith("APROX-")
+                k: v
+                for k, v in esc["retencion_en_origen_por_flujo"].items()
+                if not k.startswith("APROX-")
             },
         }
         retenciones_por_caso[caso_ref] = {

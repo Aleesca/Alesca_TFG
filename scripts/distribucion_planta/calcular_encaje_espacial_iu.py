@@ -312,9 +312,7 @@ def build_spatial_program(canonical: dict) -> dict:
         for puesto, recurso in RECURSO_DE_PUESTO.items()
     }
     unit_counts["TAP-01"] = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
+        item for item in tapa["comparativa_escenarios_TAP_01"] if item["escenario"] == 1
     )["centros_condicionados"]
     for operaciones, puesto in ciguenal.items():
         if operaciones[0].startswith("OP-"):
@@ -372,9 +370,9 @@ def build_spatial_program(canonical: dict) -> dict:
             "lados_m": list(alm_ent_reg["lados_m"]),
             "superficie_m2": round(alm_ent_reg["superficie_m2"], 2),
             "capacidad_bastidores": alm_ent_reg["capacidad_bastidores"],
-            "demanda_bastidores": val_tapa["entrada_y_vacios_con_rechazo_hipotetico"][
-                "escenarios"
-            ]["hipotesis_adoptada"]["demanda_posiciones"],
+            "demanda_bastidores": val_tapa["entrada_y_vacios_con_rechazo_hipotetico"]["escenarios"][
+                "hipotesis_adoptada"
+            ]["demanda_posiciones"],
             "pasillo_interno_incluido_m": 4.2,
             "estado_evidencia": "dato_registrado",
             "nota": "Cubre 1.251 posiciones (3×216 preformas + 3×201 vacíos) con 1.260 posiciones y pasillos de 4,2 m incluidos.",
@@ -654,9 +652,7 @@ def build_spatial_program(canonical: dict) -> dict:
     sum_wip = round(sum(w["superficie_m2"] for w in buffers_wip), 2)
     sum_q = round(sum(q["superficie_m2"] for q in cuarentenas), 2)
     sum_sup = round(sum(s["superficie_m2"] for s in apoyos), 2)
-    sum_elev_sup08 = round(
-        sum(s.get("superficie_plantas_elevadas_m2", 0.0) for s in apoyos), 2
-    )
+    sum_elev_sup08 = round(sum(s.get("superficie_plantas_elevadas_m2", 0.0) for s in apoyos), 2)
     neto_sin_pasillos = round(
         total_prod_con_op95_m2 + sum_alm + sum_ops + sum_wip + sum_q + sum_sup, 2
     )
@@ -1049,9 +1045,7 @@ def _build_program_dedicado_45(base_program: dict) -> dict:
     program["superficie_buffers_wip_m2"] = round(
         sum(w["superficie_m2"] for w in program["buffers_wip"]), 2
     )
-    program["superficie_apoyos_m2"] = round(
-        sum(a["superficie_m2"] for a in program["apoyos"]), 2
-    )
+    program["superficie_apoyos_m2"] = round(sum(a["superficie_m2"] for a in program["apoyos"]), 2)
     neto_pb = round(
         program["superficie_produccion_con_op95_m2"]
         + program["superficie_almacenes_m2"]
@@ -1099,9 +1093,7 @@ def _build_layout_I_45(base_layout_I: dict) -> dict:
         "SUP-01-07-OP-OUT",
         "TRUNK-E",
     }
-    items = [
-        deepcopy(e) for e in base_layout_I["elementos"] if e["id"] in keep_unchanged
-    ]
+    items = [deepcopy(e) for e in base_layout_I["elementos"] if e["id"] in keep_unchanged]
     # fmt: off
     items += [
         bloque(PASILLO, "TRUNK-W-REC", 12.0, 57.9, 5.0, 55.1, "Troncal Recepción O (5,0 m)"),
@@ -1236,9 +1228,7 @@ def _single_aisle_width(layout: dict, block_id: str) -> float:
         ) and tx > 0.5
         if touch_lr or touch_tb:
             widths.append(min(aw, ah))
-    assert len(widths) == 1, (
-        f"{layout['id']} {block_id} toca {len(widths)} pasillos: {widths}"
-    )
+    assert len(widths) == 1, f"{layout['id']} {block_id} toca {len(widths)} pasillos: {widths}"
     return widths[0]
 
 
@@ -1261,7 +1251,16 @@ def _evaluar_acopio_local_8x8(layout: dict) -> dict:
                 for iy in range(ny):
                     sid = f"{e['id']}_{ix}_{iy}"
                     grupo_slots.append(
-                        bloque(PUESTO_AL, sid, e["x_m"] + ix * 8.0, e["y_m"] + iy * 8.0, 8.0, 8.0, sid, uds=1)
+                        bloque(
+                            PUESTO_AL,
+                            sid,
+                            e["x_m"] + ix * 8.0,
+                            e["y_m"] + iy * 8.0,
+                            8.0,
+                            8.0,
+                            sid,
+                            uds=1,
+                        )
                     )
         slot_lay["elementos"].extend(grupo_slots)
         slot_ids[cid] = [s["id"] for s in grupo_slots]
@@ -1287,16 +1286,12 @@ def _evaluar_acopio_local_8x8(layout: dict) -> dict:
 
 def _validar_separacion_45(layout: dict) -> float:
     """Verifica no mezcla de amarres CUL-01 y separación de 5 m entre corrientes."""
-    cul_blocks = [
-        e for e in layout["elementos"] if e["canonical_id"].startswith("CUL-01-")
-    ]
+    cul_blocks = [e for e in layout["elementos"] if e["canonical_id"].startswith("CUL-01-")]
     assert sum(b["unidades_subbloque"] for b in cul_blocks) == 45
     for i, a in enumerate(cul_blocks):
         for b in cul_blocks[i + 1 :]:
             if a["canonical_id"] != b["canonical_id"]:
-                assert not _rects_share_edge(a, b), (
-                    f"{layout['id']} mezcla {a['id']} y {b['id']}"
-                )
+                assert not _rects_share_edge(a, b), f"{layout['id']} mezcla {a['id']} y {b['id']}"
     al = [e for e in layout["elementos"] if e["corriente"] == "aluminio"]
     fe = [e for e in layout["elementos"] if e["corriente"] == "acero"]
     sep_al_fe = _r2(min(e["y_m"] for e in fe) - max(e["y_m"] + e["alto_m"] for e in al))
@@ -1367,9 +1362,7 @@ def _calcular_sensibilidad_tiempos_45(
 ) -> tuple[dict, dict]:
     """Calcula tiempos de misión, velocidades mínimas y argumentos DES sobre el takt nominal."""
     viajes_anuales = ceil(ENTRADAS_ANUALES / cfc.PIEZAS_CUNA)  # Por enlace.
-    takt_nominal_4pz_s = round(
-        cfc.PIEZAS_CUNA * (HORAS_ANUALES * 3600 / ENTRADAS_ANUALES), 3
-    )
+    takt_nominal_4pz_s = round(cfc.PIEZAS_CUNA * (HORAS_ANUALES * 3600 / ENTRADAS_ANUALES), 3)
     man = {
         "recogida_llena": 15.0,
         "entrega_llena": 15.0,
@@ -1434,19 +1427,13 @@ def _calcular_sensibilidad_tiempos_45(
                     "pares_necesarios_nominal": 1 if sum_s <= takt_nominal_4pz_s else 2,
                 }
             )
-    sum_sim_m = sum(
-        distancias[k]["borde_a_borde_m"]["ciclo_simple"] for k, _, _ in enlaces_spec
-    )
+    sum_sim_m = sum(distancias[k]["borde_a_borde_m"]["ciclo_simple"] for k, _, _ in enlaces_spec)
     sum_aco_m = sum(
-        distancias[k]["borde_a_borde_m"]["ciclo_acoplado_vacia"]
-        for k, _, _ in enlaces_spec
+        distancias[k]["borde_a_borde_m"]["ciclo_acoplado_vacia"] for k, _, _ in enlaces_spec
     )
     man_simple_s = 2.0 * (man["recogida_llena"] + man["entrega_llena"])
     man_acopl_s = 2.0 * (
-        man["recogida_llena"]
-        + man["entrega_llena"]
-        + man["recogida_vacia"]
-        + man["deposito_vacia"]
+        man["recogida_llena"] + man["entrega_llena"] + man["recogida_vacia"] + man["deposito_vacia"]
     )
     v_min_simple_raw = sum_sim_m / (takt_nominal_4pz_s - man_simple_s)
     v_min_acopl_raw = sum_aco_m / (takt_nominal_4pz_s - man_acopl_s)
@@ -1504,9 +1491,7 @@ def _registro_des_cerrado(
         "bloqueo_s_por_entrada": [_r2(x / 7000.0) for x in r["bloqueo_s"]],
         "viajes_vacia_acoplado": list(r["viajes_vacia_acoplado"]),
         "viajes_vacia_independiente": list(r["viajes_vacia_independiente"]),
-        "viajes_vacia_independiente_ventana": list(
-            r["viajes_vacia_independiente_ventana"]
-        ),
+        "viajes_vacia_independiente_ventana": list(r["viajes_vacia_independiente_ventana"]),
         "viajes_reserva_base": list(r["viajes_reserva_base"]),
         "pico_orig_plazas": list(r["pico_orig_plazas"]),
         "pico_orig_total": list(r["pico_orig_total"]),
@@ -1517,9 +1502,7 @@ def _registro_des_cerrado(
     }
 
 
-def _ejecutar_des_cerrado_45(
-    layout_id: str, ref_det: dict, des_por_vel: dict
-) -> list[dict]:
+def _ejecutar_des_cerrado_45(layout_id: str, ref_det: dict, des_por_vel: dict) -> list[dict]:
     """Corre la batería DES de cunas cerradas para dos pares y para I-45 compartido."""
     verificacion = [
         _registro_des_cerrado(ref_det, centros, n_cunas, v, *des_por_vel[v], False)
@@ -1557,12 +1540,8 @@ def _analizar_variante_45(layout: dict, program45: dict, ref_det: dict) -> dict:
         ("L1_BRUTO_A", "ESP-CUL-B-OUT", "ESP-CUL-A-IN"),
         ("L2_A_CIERRES", "ESP-CUL-A-OUT", "ESP-CUL-C-IN"),
     )
-    distancias = _medir_distancias_traspaso_45(
-        layout, net["distancia_fn"], enlaces_spec
-    )
-    sensibilidad, des_por_vel = _calcular_sensibilidad_tiempos_45(
-        distancias, enlaces_spec
-    )
+    distancias = _medir_distancias_traspaso_45(layout, net["distancia_fn"], enlaces_spec)
+    sensibilidad, des_por_vel = _calcular_sensibilidad_tiempos_45(distancias, enlaces_spec)
     verificacion_des = _ejecutar_des_cerrado_45(layout["id"], ref_det, des_por_vel)
     acopio_local = _evaluar_acopio_local_8x8(layout)
     resumen_superficies = {
@@ -1644,15 +1623,11 @@ def resolver_encaje_cul01_dedicado_45(base_program: dict, base_layouts: dict) ->
                 "CUL-01-A": 19,
                 "CUL-01-CIERRES": 18,
             },
-            "superficie_produccion_con_op95_m2": program45[
-                "superficie_produccion_con_op95_m2"
-            ],
+            "superficie_produccion_con_op95_m2": program45["superficie_produccion_con_op95_m2"],
             "superficie_esperas_traspaso_m2": 96.0,
             "superficie_neta_plazas_cunas_m2": 19.2,
             "superficie_base_manutencion_m2": 24.0,
-            "superficie_funcional_neta_total_m2": program45[
-                "superficie_funcional_neta_total_m2"
-            ],
+            "superficie_funcional_neta_total_m2": program45["superficie_funcional_neta_total_m2"],
             "superficie_funcional_construida_total_m2": program45[
                 "superficie_funcional_construida_total_m2"
             ],
@@ -1720,9 +1695,7 @@ def _side_coverage(block: dict, veh_aisles: list[dict], side: str) -> float:
     cov = 0.0
     for a in veh_aisles:
         ax, ay, aw, ah = a["x_m"], a["y_m"], a["ancho_m"], a["alto_m"]
-        if (side == "W" and abs(ax + aw - x) < 0.05) or (
-            side == "E" and abs(ax - (x + w)) < 0.05
-        ):
+        if (side == "W" and abs(ax + aw - x) < 0.05) or (side == "E" and abs(ax - (x + w)) < 0.05):
             cov += max(0.0, min(y + h, ay + ah) - max(y, ay))
         elif (side == "S" and abs(ay + ah - y) < 0.05) or (
             side == "N" and abs(ay - (y + h)) < 0.05
@@ -1738,28 +1711,21 @@ def _check_envelope_and_overlaps(
     for r in items:
         assert r["ancho_m"] > 0 and r["alto_m"] > 0, f"{layout_id} {r['id']} dim <= 0"
         assert r["x_m"] >= -1e-6 and r["y_m"] >= -1e-6, f"{layout_id} {r['id']} x/y < 0"
-        assert (
-            r["x_m"] + r["ancho_m"] <= largo + 1e-6
-            and r["y_m"] + r["alto_m"] <= ancho + 1e-6
-        ), f"{layout_id} {r['id']} fuera de envolvente"
+        assert r["x_m"] + r["ancho_m"] <= largo + 1e-6 and r["y_m"] + r["alto_m"] <= ancho + 1e-6, (
+            f"{layout_id} {r['id']} fuera de envolvente"
+        )
 
     for i, a in enumerate(items):
         for b in items[i + 1 :]:
-            ox = min(a["x_m"] + a["ancho_m"], b["x_m"] + b["ancho_m"]) - max(
-                a["x_m"], b["x_m"]
-            )
-            oy = min(a["y_m"] + a["alto_m"], b["y_m"] + b["alto_m"]) - max(
-                a["y_m"], b["y_m"]
-            )
+            ox = min(a["x_m"] + a["ancho_m"], b["x_m"] + b["ancho_m"]) - max(a["x_m"], b["x_m"])
+            oy = min(a["y_m"] + a["alto_m"], b["y_m"] + b["alto_m"]) - max(a["y_m"], b["y_m"])
             if ox > 1e-6 and oy > 1e-6:
                 raise AssertionError(
                     f"{layout_id} solape {a['id']} y {b['id']} ({ox:.2f}x{oy:.2f})"
                 )
 
 
-def _check_vehicular_access(
-    blocks: list[dict], veh_aisles: list[dict], layout_id: str
-) -> None:
+def _check_vehicular_access(blocks: list[dict], veh_aisles: list[dict], layout_id: str) -> None:
     """Comprueba la cobertura de frentes requerida para cada bloque no peatonal."""
     for b in blocks:
         mode = b["acceso_requerido"]
@@ -1770,9 +1736,7 @@ def _check_vehicular_access(
         cS = _side_coverage(b, veh_aisles, "S")
         cN = _side_coverage(b, veh_aisles, "N")
         if mode == "both_EW":
-            assert cW >= b["alto_m"] - 0.5 and cE >= b["alto_m"] - 0.5, (
-                f"{layout_id} {b['id']} EW"
-            )
+            assert cW >= b["alto_m"] - 0.5 and cE >= b["alto_m"] - 0.5, f"{layout_id} {b['id']} EW"
         elif mode == "both_NS":
             assert cS >= b["ancho_m"] - 0.5 and cN >= b["ancho_m"] - 0.5, (
                 f"{layout_id} {b['id']} NS"
@@ -1789,12 +1753,8 @@ def _check_aisle_connectivity(veh_aisles: list[dict], layout_id: str) -> None:
     for i, a in enumerate(veh_aisles):
         for j in range(i + 1, len(veh_aisles)):
             b = veh_aisles[j]
-            ox = min(a["x_m"] + a["ancho_m"], b["x_m"] + b["ancho_m"]) - max(
-                a["x_m"], b["x_m"]
-            )
-            oy = min(a["y_m"] + a["alto_m"], b["y_m"] + b["alto_m"]) - max(
-                a["y_m"], b["y_m"]
-            )
+            ox = min(a["x_m"] + a["ancho_m"], b["x_m"] + b["ancho_m"]) - max(a["x_m"], b["x_m"])
+            oy = min(a["y_m"] + a["alto_m"], b["y_m"] + b["alto_m"]) - max(a["y_m"], b["y_m"])
             if (ox > 0.1 and oy >= -0.05) or (oy > 0.1 and ox >= -0.05):
                 adj[i].add(j)
                 adj[j].add(i)
@@ -1806,17 +1766,13 @@ def _check_aisle_connectivity(veh_aisles: list[dict], layout_id: str) -> None:
             if v not in seen:
                 seen.add(v)
                 queue.append(v)
-    assert len(seen) == len(veh_aisles), (
-        f"{layout_id} pasillos vehiculares desconectados"
-    )
+    assert len(seen) == len(veh_aisles), f"{layout_id} pasillos vehiculares desconectados"
     dead_ends = [
         veh_aisles[idx]["id"]
         for idx, nbrs in adj.items()
         if len(nbrs) < 2 and veh_aisles[idx]["id"] not in {"TRUNK-E"}
     ]
-    assert not dead_ends, (
-        f"{layout_id} fondos de saco en pasillos de máquina: {dead_ends}"
-    )
+    assert not dead_ends, f"{layout_id} fondos de saco en pasillos de máquina: {dead_ends}"
 
 
 def _shared_dock_contact(a: dict, b: dict) -> float:
@@ -1885,9 +1841,9 @@ def _check_docks_and_program(
         by_canonical[cid] = round(by_canonical.get(cid, 0.0) + b["superficie_m2"], 2)
 
     expected = {p["id"]: p["superficie_total_m2"] for p in program["puestos_base"]}
-    expected[program["reserva_condicional_OP95"]["id"]] = program[
-        "reserva_condicional_OP95"
-    ]["superficie_m2"]
+    expected[program["reserva_condicional_OP95"]["id"]] = program["reserva_condicional_OP95"][
+        "superficie_m2"
+    ]
     for grupo in (
         "almacenes",
         "operaciones_logisticas",
@@ -1930,9 +1886,7 @@ def validate_layout(layout: dict, program: dict) -> dict:
         op90["y_m"] - (op70["y_m"] + op70["alto_m"]),
     )
     sep_op70_op90 = _r2(hypot(dx7090, dy7090))
-    assert sep_op70_op90 >= 5.0, (
-        f"{layout_id} separación OP-70/OP-90={sep_op70_op90} m < 5,0 m"
-    )
+    assert sep_op70_op90 >= 5.0, f"{layout_id} separación OP-70/OP-90={sep_op70_op90} m < 5,0 m"
 
     _check_aisle_connectivity(veh_aisles, layout_id)
     contacto_ent_in, contacto_pt_out = _check_docks_and_program(
@@ -1944,9 +1898,7 @@ def validate_layout(layout: dict, program: dict) -> dict:
     area_veh = round(sum(a["superficie_m2"] for a in veh_aisles), 2)
     area_ped = round(sum(a["superficie_m2"] for a in ped_aisles), 2)
     area_aisles = round(area_veh + area_ped, 2)
-    area_residuo = round(
-        layout["superficie_bruta_m2"] - area_blks - area_reserves - area_aisles, 2
-    )
+    area_residuo = round(layout["superficie_bruta_m2"] - area_blks - area_reserves - area_aisles, 2)
     bloques_ped_only = [b["id"] for b in blocks if b["acceso_requerido"] == "ped_only"]
 
     return {
@@ -1956,12 +1908,9 @@ def validate_layout(layout: dict, program: dict) -> dict:
         "corredores_peatonales_m2": area_ped,
         "circulacion_total_nave_m2": area_aisles,
         "residuo_geometrico_empaquetado_y_holgura_m2": area_residuo,
-        "pct_residuo_geometrico": _r2(
-            100.0 * area_residuo / layout["superficie_bruta_m2"]
-        ),
+        "pct_residuo_geometrico": _r2(100.0 * area_residuo / layout["superficie_bruta_m2"]),
         "superficie_construida_total_m2": round(
-            layout["superficie_bruta_m2"]
-            + layout.get("superficie_plantas_elevadas_m2", 0.0),
+            layout["superficie_bruta_m2"] + layout.get("superficie_plantas_elevadas_m2", 0.0),
             2,
         ),
         "nota_residuo_geometrico": (
@@ -1994,21 +1943,13 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
     ]
     cierre = entradas["data/fabricacion/cierre-geometria-proceso.json"]
     cig_res = entradas["data/fabricacion/resultados/presupuesto-reservas-ciguenal.json"]
-    cig_masa = entradas[
-        "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json"
-    ]
-    cig_emb = entradas[
-        "results/emplazamiento/componentes/propuesta-embalaje-ciguenal.json"
-    ]
+    cig_masa = entradas["results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json"]
+    cig_emb = entradas["results/emplazamiento/componentes/propuesta-embalaje-ciguenal.json"]
 
     entradas_anuales = recuento["puestos"][0]["entradas_anuales_hipotesis"]
     buenas_anuales = recuento["piezas_buenas_anuales_por_familia"]
-    dias_prod = val_tapa["entrada_y_vacios_con_rechazo_hipotetico"][
-        "dias_apertura"
-    ]
-    dias_ent = val_tapa["entrada_y_vacios_con_rechazo_hipotetico"][
-        "dias_entrega"
-    ]
+    dias_prod = val_tapa["entrada_y_vacios_con_rechazo_hipotetico"]["dias_apertura"]
+    dias_ent = val_tapa["entrada_y_vacios_con_rechazo_hipotetico"]["dias_entrega"]
 
     # Masas por pieza trazables
     vol_cul_pf = cierre["procedencia"]["fuentes"][0]["volumen_mm3"]
@@ -2027,18 +1968,12 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
 
     viajes_in_anual = ceil(entradas_anuales / CARGAS_BASTIDOR_ALMACEN)
     viajes_pt_anual = ceil(buenas_anuales / CARGAS_BASTIDOR_ALMACEN)
-    viajes_bandeja4_anual = ceil(
-        entradas_anuales / CARGAS_BANDEJA_INTEROPERACION
-    )
+    viajes_bandeja4_anual = ceil(entradas_anuales / CARGAS_BANDEJA_INTEROPERACION)
     viajes_cesta36_anual = ceil(entradas_anuales / CARGAS_CESTA_CIG_TERMICO)
 
     aud_tapa = tapa_bal["auditoria_compartida_hipotesis"]
-    viajes_tapa_cmm = ceil(
-        entradas_anuales / aud_tapa["frecuencia_cmm_piezas"]
-    )
-    viajes_tapa_ext = ceil(
-        entradas_anuales / aud_tapa["frecuencia_extraccion_piezas"]
-    )
+    viajes_tapa_cmm = ceil(entradas_anuales / aud_tapa["frecuencia_cmm_piezas"])
+    viajes_tapa_ext = ceil(entradas_anuales / aud_tapa["frecuencia_extraccion_piezas"])
 
     ton_cul = round(entradas_anuales * viruta_cul_kg / 1000.0, 2)
     ton_tap = round(entradas_anuales * viruta_tap_kg / 1000.0, 2)
@@ -2226,16 +2161,13 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
                 "detalle_ciguenal_registrado": {
                     "patron_xyz": list(cig_emb["hipotesis_propuesta"]["patron_xyz"]),
                     "ocupacion_xyz_mm": [
-                        round(v, 2)
-                        for v in cig_emb["cribado_cajas_sin_utiles"]["ocupacion_xyz_mm"]
+                        round(v, 2) for v in cig_emb["cribado_cajas_sin_utiles"]["ocupacion_xyz_mm"]
                     ],
-                    "masa_neta_terminado_kg": round(
-                        cig_emb["masa_neta_piezas_por_bastidor_kg"], 2
-                    ),
+                    "masa_neta_terminado_kg": round(cig_emb["masa_neta_piezas_por_bastidor_kg"], 2),
                     "masa_neta_preforma_aprox_kg": round(12 * m_cig_pf, 1),
-                    "interior_bastidor_propio_validado": cig_emb[
-                        "cribado_cajas_sin_utiles"
-                    ]["interior_bastidor_propio_validado"],
+                    "interior_bastidor_propio_validado": cig_emb["cribado_cajas_sin_utiles"][
+                        "interior_bastidor_propio_validado"
+                    ],
                     "tara_bastidor_propio_kg": cig_emb["tara_bastidor_propio_kg"],
                 },
             },
@@ -2290,8 +2222,7 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
             "I_km_anuales_ida_y_vuelta_2x": float(2 * ida["I"]),
             "U_km_anuales_ida_y_vuelta_2x": float(2 * ida["U"]),
             "por_grupo_km_ida": {
-                g: {f"{k}_km_ida": float(v) for k, v in km.items()}
-                for g, km in por_grupo.items()
+                g: {f"{k}_km_ida": float(v) for k, v in km.items()} for g, km in por_grupo.items()
             },
             "nota_interpretacion": (
                 "Con almacenes adosados directamente a fachada de muelles y paso directo de 2,00 m en S-01/S-02 "
@@ -2320,14 +2251,11 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         for im in entradas["data/emplazamiento/identificacion-inmuebles.json"]["inmuebles"]
     }
     ef = {
-        c["espacio_id"]: c
-        for c in entradas["data/emplazamiento/encajes-finalistas.json"]["casos"]
+        c["espacio_id"]: c for c in entradas["data/emplazamiento/encajes-finalistas.json"]["casos"]
     }
 
-
     finalistas_ids = {
-        c["espacio_id"]
-        for c in entradas["data/emplazamiento/encajes-finalistas.json"]["casos"]
+        c["espacio_id"] for c in entradas["data/emplazamiento/encajes-finalistas.json"]["casos"]
     }
     contraste_parcelas = []
     for c in env["escenario_referencia_entregas_continuadas"]["contraste_parcelas"]:
@@ -2338,12 +2266,10 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         techo_edif = ef[eid].get("techo_maximo_m2")
         if techo_edif is None:
             pf = ii[eid].get("parametros_ficha", {})
-            techo_edif = round(
-                c["superficie_parcela_m2"] * pf["edificabilidad_m2_m2"], 2
-            )
-        h_max = ii[eid].get("parametros_ficha", {}).get("altura_maxima_m") or ii[
-            eid
-        ].get("parametros_ordenanza", {}).get("altura_cubierta_maxima_m")
+            techo_edif = round(c["superficie_parcela_m2"] * pf["edificabilidad_m2_m2"], 2)
+        h_max = ii[eid].get("parametros_ficha", {}).get("altura_maxima_m") or ii[eid].get(
+            "parametros_ordenanza", {}
+        ).get("altura_cubierta_maxima_m")
         holgura_edif = round(techo_edif - NAVE_CONSTRUIDA_M2, 2)
         consecuencia = (
             f"Supera su techo de ocupación en planta baja (29.250,00 m², déficit {round(NAVE_PB_M2 - techo_pb, 2):,.2f} m²), "
@@ -2362,11 +2288,8 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "edificabilidad_objetivo_total_m2": NAVE_CONSTRUIDA_M2,
                 "cumple_una_planta_pb_m2": techo_pb >= NAVE_PB_M2,
                 "deficit_ocupacion_pb_m2": round(NAVE_PB_M2 - techo_pb, 2),
-                "cumple_edificabilidad_total_con_sup08_m2": techo_edif
-                >= NAVE_CONSTRUIDA_M2,
-                "margen_o_deficit_edificabilidad_m2": round(
-                    techo_edif - NAVE_CONSTRUIDA_M2, 2
-                ),
+                "cumple_edificabilidad_total_con_sup08_m2": techo_edif >= NAVE_CONSTRUIDA_M2,
+                "margen_o_deficit_edificabilidad_m2": round(techo_edif - NAVE_CONSTRUIDA_M2, 2),
                 "consecuencia": consecuencia,
             }
         )
@@ -2396,9 +2319,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "suma_almacenes_m2": suma,
                 "ahorro_suelo_frente_base_m2": ahorro,
                 "nave_estimada_en_una_planta_m2": nave_est,
-                "edificabilidad_estimada_con_p2_p3_m2": round(
-                    nave_est + ELEVADAS_SUP08_M2, 2
-                ),
+                "edificabilidad_estimada_con_p2_p3_m2": round(nave_est + ELEVADAS_SUP08_M2, 2),
                 "verificaciones_pendientes": (
                     "Exige comprobar holgura vertical Y3 (UNE-EN 15620: 100 mm a 6 m, 125 mm a 9 m), "
                     "desplome global phi_uls >= 1/500, Qph, impacto accidental 2,5/1,25 kN y losa (UNE-EN 15512:2021+A1:2024), "
@@ -2673,9 +2594,7 @@ def main() -> None:
 
     I_s = resultado["layouts"]["I"]["resumen_superficies"]
     U_s = resultado["layouts"]["U"]["resumen_superficies"]
-    od_s = resultado["intralogistica_y_distancias"][
-        "resumen_recorridos_totales_cuantificados"
-    ]
+    od_s = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
     print(
         f"Programa neto PB: {resultado['programa_espacial']['superficie_funcional_neta_total_m2']:.2f} m2 | Construido: {resultado['programa_espacial']['superficie_funcional_construida_total_m2']:.2f} m2 ({resultado['programa_espacial']['total_unidades_base']} base + 1 OP-95)"
     )

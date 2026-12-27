@@ -114,9 +114,7 @@ class EnlaceCunasCerradas:
         ):
             self.picos[clave] = max(self.picos[clave], valor)
         return (
-            sum(piezas for piezas, _ in self.orig_cunas)
-            + self.viaje_piezas
-            + sum(self.dest_cunas)
+            sum(piezas for piezas, _ in self.orig_cunas) + self.viaje_piezas + sum(self.dest_cunas)
         )
 
 
@@ -177,10 +175,7 @@ class _EstadoFlujo:
     def comprobar_piezas(self, en_enlaces):
         """Verifica que las piezas admitidas están terminadas, en cola, CNC o enlace."""
         en_cnc = sum(g.centros - g.libres for g in self.grupos)
-        if (
-            self.grupos[2].procesadas + self.esperando + en_cnc + en_enlaces
-            != self.admitidas
-        ):
+        if self.grupos[2].procesadas + self.esperando + en_cnc + en_enlaces != self.admitidas:
             raise RuntimeError("No se conservan las piezas")
 
     def resumir(self):
@@ -210,9 +205,7 @@ class _EstadoFlujo:
                 elif not consumir_enlace(enlace_prev):
                     break
                 reglaje = (
-                    ciclo.preparacion_s
-                    if grupo.iniciadas % ciclo.lote_preparacion == 0
-                    else 0
+                    ciclo.preparacion_s if grupo.iniciadas % ciclo.lote_preparacion == 0 else 0
                 )
                 duracion = ciclo.proceso_s + reglaje + (extra_cul_a_s if i == 1 else 0)
                 grupo.iniciadas += 1
@@ -283,10 +276,7 @@ def _despachar_abierto(st, tiempos, recorrido_largo):
         return
     candidatos = []
     for i, enlace in enumerate(st.enlaces):
-        if (
-            enlace.en_servicio
-            or len(enlace.destino) + enlace.reserva_destino >= st.plazas
-        ):
+        if enlace.en_servicio or len(enlace.destino) + enlace.reserva_destino >= st.plazas:
             continue
         listo, cantidad = enlace.siguiente(st.grupos[i].procesadas == st.piezas)
         if cantidad:
@@ -307,8 +297,7 @@ def _despachar_abierto(st, tiempos, recorrido_largo):
 def _comprobar_abierto(st, capacidad):
     """Verifica las cotas físicas de cuna en circuito abierto."""
     if any(
-        enlace.pico_destino > st.plazas or enlace.pico_wip > 2 * capacidad
-        for enlace in st.enlaces
+        enlace.pico_destino > st.plazas or enlace.pico_wip > 2 * capacidad for enlace in st.enlaces
     ):
         raise RuntimeError("Se ha rebasado el límite físico de cuna")
 
@@ -500,8 +489,7 @@ def simular_cunas_cerradas(
         or not len(tiempos_full) == len(tiempos_vacia) == 2
     ):
         raise ValueError(
-            "Se requieren piezas, plazas, plazas vacías, cunas, "
-            "3 amarres y tiempos para 2 enlaces"
+            "Se requieren piezas, plazas, plazas vacías, cunas, 3 amarres y tiempos para 2 enlaces"
         )
     enlaces = [
         EnlaceCunasCerradas(

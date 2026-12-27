@@ -26,9 +26,7 @@ def _escenario(nombre):
 
 def simular(tarea):
     nombre, semilla = tarea
-    clave, fila = plazo.simular(
-        (REPARTO, semilla, True, False), bajas_escenario=_escenario(nombre)
-    )
+    clave, fila = plazo.simular((REPARTO, semilla, True, False), bajas_escenario=_escenario(nombre))
     referencia = datos.load(continua.DESTINO, pointer=f"/casos/{clave}")
     fila["margen_referencia_h"] = referencia["margen_h"]
     fila["turnos_con_bajas_mantenimiento_referencia"] = referencia["turnos_con_bajas_mantenimiento"]
@@ -47,9 +45,16 @@ def ejecutar():
             k: {
                 c: v[c]
                 for c in (
-                    "margen_h", "margen_referencia_h", "cumple", "deficit_liberadas", "cola_cul02_max",
-                    "espera_alm_ent_max", "espera_bastidores", "espera_mantenimiento_h",
-                    "turnos_con_bajas_mantenimiento", "turnos_con_bajas_mantenimiento_referencia",
+                    "margen_h",
+                    "margen_referencia_h",
+                    "cumple",
+                    "deficit_liberadas",
+                    "cola_cul02_max",
+                    "espera_alm_ent_max",
+                    "espera_bastidores",
+                    "espera_mantenimiento_h",
+                    "turnos_con_bajas_mantenimiento",
+                    "turnos_con_bajas_mantenimiento_referencia",
                 )
             }
             for k, v in casos.items()

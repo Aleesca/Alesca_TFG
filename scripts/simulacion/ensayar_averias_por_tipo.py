@@ -44,14 +44,14 @@ def _media_por_ano(filas, campo):
     for fila in filas:
         for nombre, tipos in fila[campo].items():
             total.setdefault(nombre, Counter()).update(tipos)
-    return {
-        n: {t: x / len(filas) for t, x in tipos.items()} for n, tipos in total.items()
-    }
+    return {n: {t: x / len(filas) for t, x in tipos.items()} for n, tipos in total.items()}
 
 
 def _resumir_trimestres(validas):
     """Resume las 10 ventanas móviles de 3 meses por año de las trayectorias válidas."""
-    con_datos = [f["trimestres_disponibilidad_pct"] for f in validas if "trimestres_disponibilidad_pct" in f]
+    con_datos = [
+        f["trimestres_disponibilidad_pct"] for f in validas if "trimestres_disponibilidad_pct" in f
+    ]
     if not con_datos:
         return {}
     salida = {}
@@ -76,9 +76,7 @@ def _resumir_trimestres(validas):
 def _resumir(filas, escenario):
     validas = [f for f in filas if f["margen_h"] is not None]
     return {
-        **fiab.resumir_bloque_escenario(
-            {f"s{f['semilla']}": f for f in filas}, escenario
-        ),
+        **fiab.resumir_bloque_escenario({f"s{f['semilla']}": f for f in filas}, escenario),
         "cumplen_con_paradas_semanales": sum(
             f["cumple"] and f["margen_h"] >= conjunta.COTA_SEMANAL_H for f in validas
         ),
@@ -119,26 +117,19 @@ def _decidir(pool, filas, semillas):
     """Aplica a la planta adoptada la regla de la campaña de fiabilidad."""
 
     def por_clave(filas, reparto):
-        return {
-            plazo.clave_caso(reparto, f["semilla"], True, fiab.MANTENIMIENTO): f
-            for f in filas
-        }
+        return {plazo.clave_caso(reparto, f["semilla"], True, fiab.MANTENIMIENTO): f for f in filas}
 
-    adoptada = fiab.construir_resumen_bloque_a(
-        por_clave(filas, fiab.REPARTO_BASE), semillas
-    )
+    adoptada = fiab.construir_resumen_bloque_a(por_clave(filas, fiab.REPARTO_BASE), semillas)
     peores = [
         f["semilla"]
-        for f in sorted(
-            filas, key=lambda f: -math.inf if f["margen_h"] is None else f["margen_h"]
-        )[: fiab.TOP_PEORES_BLOQUE_A]
+        for f in sorted(filas, key=lambda f: -math.inf if f["margen_h"] is None else f["margen_h"])[
+            : fiab.TOP_PEORES_BLOQUE_A
+        ]
     ]
     todas_mecanicas = _recoger(
         _lanzar(pool, PLANTA_ADOPTADA, peores, fiab.REPARTO_CONTRASTE), peores
     )
-    contraste = {
-        "contraste_reparto_peores_a": por_clave(todas_mecanicas, fiab.REPARTO_CONTRASTE)
-    }
+    contraste = {"contraste_reparto_peores_a": por_clave(todas_mecanicas, fiab.REPARTO_CONTRASTE)}
     return {
         "fiabilidad": {c: v for c, v in adoptada.items() if c != "casos"},
         **contraste,
@@ -148,9 +139,7 @@ def _decidir(pool, filas, semillas):
 
 def calcular(anos=None):
     semillas = fiab.SEMILLAS_BLOQUE_A[:anos]
-    with ProcessPoolExecutor(
-        ajuste.PROCESOS_MAX, initializer=fiab._init_worker
-    ) as pool:
+    with ProcessPoolExecutor(ajuste.PROCESOS_MAX, initializer=fiab._init_worker) as pool:
         pedidos = [(e, _lanzar(pool, e, semillas)) for e in ESCENARIOS_CAMPANA]
         filas = {e["id"]: _recoger(r, semillas) for e, r in pedidos}
         decision = _decidir(pool, filas[PLANTA_ADOPTADA["id"]], semillas)

@@ -24,9 +24,7 @@ GOV_NAME = "Facilidad gubernamental para la implantación industrial"
 def humedad_media(response):
     """Exige todos los dias y la misma unidad; nunca completa huecos con medias."""
     first, last = date(1991, 1, 1), date(2020, 12, 31)
-    expected = [
-        (first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)
-    ]
+    expected = [(first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)]
     daily = response["daily"]
     values = daily["relative_humidity_2m_mean"]
     if daily["time"] != expected or len(values) != len(expected):
@@ -61,8 +59,7 @@ def tasa_robos(casos, poblacion):
 def servicios_publicos(dimensiones):
     """Acreditado suma 25; desconocido conserva [0,25]; ausencia probada suma 0."""
     if len(dimensiones) != 4 or any(
-        d["estado"] not in {"confirmado", "desconocido", "ausencia_probada"}
-        for d in dimensiones
+        d["estado"] not in {"confirmado", "desconocido", "ausencia_probada"} for d in dimensiones
     ):
         raise ValueError("Se requieren cuatro dimensiones y estados validos")
     if any(d["estado"] == "confirmado" and not d.get("fuentes") for d in dimensiones):
@@ -87,9 +84,7 @@ def humedades_activas(identities):
             or len(metadata["requested_points"]) != len(weather["responses"])
         ):
             raise ValueError("Modelo o cobertura de humedad distintos")
-        for point, response in zip(
-            metadata["requested_points"], weather["responses"], strict=True
-        ):
+        for point, response in zip(metadata["requested_points"], weather["responses"], strict=True):
             if response["requested_point"] != point:
                 raise ValueError("Punto distinto de la consulta de humedad")
             identity = point.get("espacio_id") or POINT_IDENTITIES[point["name"]]
@@ -98,9 +93,7 @@ def humedades_activas(identities):
             records[identity] = (path, metadata, response)
     if set(identities) - records.keys():
         raise ValueError("Falta una serie propia de humedad para la candidatura")
-    register = datos.load(
-        ROOT / "data/emplazamiento/identificacion-inmuebles.json"
-    )
+    register = datos.load(ROOT / "data/emplazamiento/identificacion-inmuebles.json")
     parcels = {row["id"]: row for row in register["inmuebles"]}
     for identity in identities:
         point = records[identity][2]["requested_point"]
@@ -189,9 +182,7 @@ def main():
                 nota_o_intervalo=value,
                 estado="indicador_actualizado_rubrica_propuesta_revisable",
             )
-            evidence = next(
-                e for e in p["evidencia_criterios"] if e["criterio"] == name
-            )
+            evidence = next(e for e in p["evidencia_criterios"] if e["criterio"] == name)
             category = {
                 "Meteorología": "humedad",
                 "Seguridad": "seguridad",
@@ -210,18 +201,12 @@ def main():
                 pendiente=limit,
             )
         residual = next(
-            (
-                r
-                for r in waste["gestion_residuos_por_inmueble"]
-                if r["inmueble_id"] == site
-            ),
+            (r for r in waste["gestion_residuos_por_inmueble"] if r["inmueble_id"] == site),
             None,
         )
         if residual is not None:
             evidence = next(
-                e
-                for e in p["evidencia_criterios"]
-                if e["criterio"] == "Gestión de residuos"
+                e for e in p["evidencia_criterios"] if e["criterio"] == "Gestión de residuos"
             )
             evidence["medida"] = residual
     for path, value in (

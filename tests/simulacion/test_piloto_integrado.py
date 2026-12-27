@@ -98,7 +98,9 @@ def test_huella_del_ensayo_anual_cambia_con_la_planta(monkeypatch):
     with monkeypatch.context() as m:
         centroides = planta._centroides_recorridos()
         x, y = centroides["CUL-01-A"]
-        m.setattr(planta, "_centroides_recorridos", lambda: {**centroides, "CUL-01-A": (x + 5.0, y)})
+        m.setattr(
+            planta, "_centroides_recorridos", lambda: {**centroides, "CUL-01-A": (x + 5.0, y)}
+        )
         assert huella() != original
     assert huella() == original
 
@@ -128,7 +130,9 @@ def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
     assert "centro_culata" in par["distancias_entre_recursos_m"]
     for bahia in planta.ESTACIONES_CUL01:
         assert dists_planta[bahia][bahia] == pytest.approx(8.0)
-        assert entera["tiempos_intra_celda_s"][bahia] == base["tiempos_intra_celda_s"]["centro_culata"]
+        assert (
+            entera["tiempos_intra_celda_s"][bahia] == base["tiempos_intra_celda_s"]["centro_culata"]
+        )
     assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] == dists_planta["CUL-01-A"]["CUL-01-BRUTO"]
     assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] > 40.0
     assert dists_planta["CUL-01-A"]["CUL-01-CIERRES"] > 30.0
@@ -139,9 +143,7 @@ def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
     parque = dict.fromkeys(planta.ESTACIONES_CUL01, 1)
 
     def a_pie(desplazamientos):
-        opciones = piloto._opciones_motor(
-            parque, desplazamientos=desplazamientos, ventana=(0, 100)
-        )
+        opciones = piloto._opciones_motor(parque, desplazamientos=desplazamientos, ventana=(0, 100))
         return opciones["tiempos_a_pie_s"]
 
     # Con la matriz publicada, las tres bahías están en la misma zona.

@@ -34,33 +34,49 @@ APOYO_H = ((1.25, 2.25), (5.5, 6.5))
 def ensayar_replica(entregas, cola, niveles):
     """Vacíos en suelo según la regla de retirada y reserva tras un corte de 48 h, con una réplica de muelles."""
     suelo = {}
-    for regla, adelantar in (("hasta_llenar_el_camion", True), ("sin_pasar_de_los_entregados", False)):
+    for regla, adelantar in (
+        ("hasta_llenar_el_camion", True),
+        ("sin_pasar_de_los_entregados", False),
+    ):
         # Los primeros días son el arranque, con todos los bastidores llenos.
-        v = np.array([
-            repo.balance(
-                entregas[f],
-                cola[f],
-                niveles[f],
-                repo.AVISO_H,
-                adelantar_vacios=adelantar,
-                cupo=repo.cupos_preformas()[f],
-            )["vacios"]
-            for f in repo.COLAS
-        ])[:, 5 * repo.MIN_DIA :]
+        v = np.array(
+            [
+                repo.balance(
+                    entregas[f],
+                    cola[f],
+                    niveles[f],
+                    repo.AVISO_H,
+                    adelantar_vacios=adelantar,
+                    cupo=repo.cupos_preformas()[f],
+                )["vacios"]
+                for f in repo.COLAS
+            ]
+        )[:, 5 * repo.MIN_DIA :]
         total = v.sum(0)
-        suelo[regla] = (int(total.max()), int(v.max()), float((total > op_in.replanteo()["posiciones_vacios"]).sum()) / 60)
+        suelo[regla] = (
+            int(total.max()),
+            int(v.max()),
+            float((total > op_in.replanteo()["posiciones_vacios"]).sum()) / 60,
+        )
     cupos = repo.cupos_preformas()
-    bases = {f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, cupo=cupos[f]) for f in repo.COLAS}
+    bases = {
+        f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, cupo=cupos[f])
+        for f in repo.COLAS
+    }
     return suelo, repo.barrer_cortes(repo.preparar_puertas(bases, niveles), max(CORTES_H))
 
 
 def ensayar_reserva(pool):
     """Peor caso de S4 con las semillas críticas (incluida la de cola máxima) y niveles adoptados."""
     base, *_ = repo.niveles_y_huecos(repo.continua.DESTINO)
-    adicional = datos.load(traslado.DESTINO, pointer="/reposicion/reserva_adoptada_S4/adicional_por_familia")
+    adicional = datos.load(
+        traslado.DESTINO, pointer="/reposicion/reserva_adoptada_S4/adicional_por_familia"
+    )
     niveles = traslado.con_adicional(base, adicional)
     descargas = repo.retrasos_descarga(ids=(repo.ESTRES.id,))
-    entregas = [{f: descargas[repo.ESTRES.id, r, f] for f in repo.COLAS} for r in range(repo.REPLICAS)]
+    entregas = [
+        {f: descargas[repo.ESTRES.id, r, f] for f in repo.COLAS} for r in range(repo.REPLICAS)
+    ]
     colas_ent = [repo.leer_colas(c) for c in traslado.trayectorias().values()]
     tareas = [pool.submit(ensayar_replica, e, c, niveles) for c in colas_ent for e in entregas]
     suelos, cortes = zip(*(t.result() for t in tareas), strict=True)
@@ -70,7 +86,9 @@ def ensayar_reserva(pool):
             regla: {
                 "total": max(s[regla][0] for s in suelos),
                 "por_familia": max(s[regla][1] for s in suelos),
-                "horas_ano_sobre_el_carril_media": round(sum(s[regla][2] for s in suelos) / len(suelos), 1),
+                "horas_ano_sobre_el_carril_media": round(
+                    sum(s[regla][2] for s in suelos) / len(suelos), 1
+                ),
                 "horas_ano_sobre_el_carril_max": round(max(s[regla][2] for s in suelos), 1),
             }
             for regla in suelos[0]
@@ -147,16 +165,21 @@ def calcular():
     zonas = traslado.flujos(alm, trasladar=True, vacios_preforma=False)
     por_jornada = len(repo.COLAS) * 24 * repo.diseno.CADENCIA / repo.PIEZAS
     completo = repo.CARGA_MAX
-    visita = repo.visita_dos_puertas_min(repo.ESTRES) + repo._descarga_extra(completo, repo.muelles.MANIP_MIN["IN"])
+    visita = repo.visita_dos_puertas_min(repo.ESTRES) + repo._descarga_extra(
+        completo, repo.muelles.MANIP_MIN["IN"]
+    )
     camiones = {
         "citas_normales_completas": CITAS_DIA,
         "ritmo_de_las_dos_puertas": repo.PUERTAS_IN * repo.MIN_DIA / visita,
     }
     situaciones = {"marcha_normal": zonas["ent"]} | {
-        f"recuperacion_{n}": flujos_recuperacion(alm, c * completo, por_jornada) for n, c in camiones.items()
+        f"recuperacion_{n}": flujos_recuperacion(alm, c * completo, por_jornada)
+        for n, c in camiones.items()
     }
     apoyo = tuple((a * 3600, b * 3600) for a, b in APOYO_H)
-    entradas = {n: traslado.entradas_colas(base, zonas | {"ent": f}) for n, f in situaciones.items()}
+    entradas = {
+        n: traslado.entradas_colas(base, zonas | {"ent": f}) for n, f in situaciones.items()
+    }
     personal._fijar_nucleos()
     with ProcessPoolExecutor(max_workers=repo.ajuste.PROCESOS_MAX) as pool:
         tareas = {

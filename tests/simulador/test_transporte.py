@@ -176,9 +176,7 @@ def test_cada_amarre_reserva_su_cola_y_respeta_el_orden_de_llegada():
         {f: (paso("m", 10, piezas=2),) for f in familias},
         {"m": 2},
         [motor.Llegadas(f, 6, 0) for f in familias],
-        cadenas={
-            (f, 0): (motor.Tramo(f, "m", "g", 1, 1, 1, 0, 0),) for f in familias
-        },
+        cadenas={(f, 0): (motor.Tramo(f, "m", "g", 1, 1, 1, 0, 0),) for f in familias},
         flota={"g": None},
         campanas={"m": 2},
         cola_max={"m": 2},
@@ -366,9 +364,7 @@ def test_la_pieza_admitida_espera_en_el_almacen_hasta_que_se_lleva_a_recepcion()
         ((motor.FalloExplicito("horno", 0, 50, 20),), [290, 190]),
     ],
 )
-def test_el_tope_en_paso_se_libera_sin_cadena_de_salida_y_limita_el_reingreso(
-    fallos, fin
-):
+def test_el_tope_en_paso_se_libera_sin_cadena_de_salida_y_limita_el_reingreso(fallos, fin):
     res = simular_turnos(
         {"CUL": (paso("horno", 100), paso("b", 10))},
         {"horno": 1, "b": 1},
@@ -459,15 +455,29 @@ def test_flota_con_posicion_aproximacion_vacia_y_devolucion_pila_sin_doble_compu
         cadenas={
             ("CUL", 1): (
                 motor.Tramo(
-                    "A:salida", "B:entrada", "g", 1,
-                    ida_s=20.0, retorno_s=999.0, recogida_s=5.0, deposito_s=5.0,
-                    devolucion_vacio_s=50.0, pila_vacios=3, nodo_fin_vacio="A",
+                    "A:salida",
+                    "B:entrada",
+                    "g",
+                    1,
+                    ida_s=20.0,
+                    retorno_s=999.0,
+                    recogida_s=5.0,
+                    deposito_s=5.0,
+                    devolucion_vacio_s=50.0,
+                    pila_vacios=3,
+                    nodo_fin_vacio="A",
                 ),
             ),
             ("CUL", 2): (
                 motor.Tramo(
-                    "B:salida", "C:entrada", "g", 1,
-                    ida_s=15.0, retorno_s=999.0, recogida_s=5.0, deposito_s=5.0,
+                    "B:salida",
+                    "C:entrada",
+                    "g",
+                    1,
+                    ida_s=15.0,
+                    retorno_s=999.0,
+                    recogida_s=5.0,
+                    deposito_s=5.0,
                 ),
             ),
         },
@@ -503,11 +513,15 @@ def test_despacho_cercana_y_tope_de_espera_anti_inanicion():
         ("B", "C"): 100.0,
         ("C", "B"): 100.0,
     }
+
     def correr(tope_s):
         return motor.simular(
             {"CUL": (paso("m_c", 1),), "TAP": (paso("m_a", 1),)},
             {"m_c": 1, "m_a": 1},
-            [motor.Llegadas("CUL", 1, 0.0, inicio_s=0.0), motor.Llegadas("TAP", 1, 0.0, inicio_s=0.0)],
+            [
+                motor.Llegadas("CUL", 1, 0.0, inicio_s=0.0),
+                motor.Llegadas("TAP", 1, 0.0, inicio_s=0.0),
+            ],
             cadenas={
                 ("CUL", 0): (motor.Tramo("C", "m_c:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),),
                 ("TAP", 0): (motor.Tramo("A", "m_a:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),),
@@ -555,9 +569,7 @@ def test_recarga_individual_escalonada_converge_y_no_bloquea_planta_vacia(medios
         {"a": 1, "b": 1},
         [motor.Llegadas("CUL", n_piezas, 10.0)],
         cadenas={
-            ("CUL", 1): (
-                motor.Tramo("A:salida", "B:entrada", "g", 1, 80.0, 20.0, 0.0, 0.0),
-            ),
+            ("CUL", 1): (motor.Tramo("A:salida", "B:entrada", "g", 1, 80.0, 20.0, 0.0, 0.0),),
         },
         flota={"g": medios},
         matriz_vacio_flota_s={"g": matriz},
@@ -619,4 +631,6 @@ def test_averia_explicita_de_vehiculo_reduce_capacidad_y_recupera():
     # Dentro de la ventana [0, 200], el vehículo 0 pasa averiado desde ~15 s (o fin de viaje) hasta 200 s.
     assert res.manutencion["flota_desglose"]["g"]["averia_s"] > 150.0
     assert res.fin_vaciado_s is not None
-    assert res.fin_vaciado_s == pytest.approx(200.0)  # La avería del vehículo 0 (hasta >515 s) no bloquea el vaciado.
+    assert res.fin_vaciado_s == pytest.approx(
+        200.0
+    )  # La avería del vehículo 0 (hasta >515 s) no bloquea el vaciado.

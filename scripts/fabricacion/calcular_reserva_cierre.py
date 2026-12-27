@@ -21,13 +21,10 @@ def calcular(config, calendario):
     """
     anio = calendario["anio"]
     inicio = date(anio, 1, 1)
-    dias = {
-        inicio + timedelta(days=i) for i in range((date(anio + 1, 1, 1) - inicio).days)
-    }
+    dias = {inicio + timedelta(days=i) for i in range((date(anio + 1, 1, 1) - inicio).days)}
     festivos = {
         date.fromisoformat(d)
-        for d in calendario["regiones"][config["region_cliente"]]
-        + config["festivos_locales"]
+        for d in calendario["regiones"][config["region_cliente"]] + config["festivos_locales"]
     }
     if not festivos <= dias:
         raise ValueError("Festivos fuera del año de comparación")
@@ -44,9 +41,7 @@ def calcular(config, calendario):
     familias = len(config["familias"])
     if familias == 0 or familias != len(set(config["familias"])):
         raise ValueError("Las familias deben ser distintas y no vacías")
-    huella = Fraction(
-        config["base_bastidor_mm"][0] * config["base_bastidor_mm"][1], 1_000_000
-    )
+    huella = Fraction(config["base_bastidor_mm"][0] * config["base_bastidor_mm"][1], 1_000_000)
 
     def bloque(cantidad):
         bastidores = ceil(cantidad / piezas)
@@ -72,17 +67,13 @@ def calcular(config, calendario):
                 "jornadas_entrega": len(entregas),
                 "piezas_por_jornada_media_y_familia": float(diaria),
                 "demanda_anual_por_familia": demanda,
-                "fechas_entrega_durante_cierre": [
-                    d.isoformat() for d in sorted(entregas & cierre)
-                ],
+                "fechas_entrega_durante_cierre": [d.isoformat() for d in sorted(entregas & cierre)],
                 "reserva_cierre": bloque(reserva),
                 "proteccion_reposicion": [
                     {
                         "reposiciones_diarias_perdidas": k,
                         "proteccion_aislada": bloque(k * diaria),
-                        "reserva_mas_proteccion_si_coinciden": bloque(
-                            reserva + k * diaria
-                        ),
+                        "reserva_mas_proteccion_si_coinciden": bloque(reserva + k * diaria),
                     }
                     for k in contingencias
                 ],

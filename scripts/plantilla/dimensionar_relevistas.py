@@ -152,8 +152,16 @@ def recorridos(titulares, holguras):
             return None
         zonas.setdefault(f["relevista"], []).append(z)
     recorrido = [
-        round(max((d[a][b] for x, y in zip(z, z[1:] + z[:1], strict=True) for a in x for b in y), default=0)
-              / sim.VELOCIDAD_PEATON_M_S, 1) if len(z) > 1 else 0.0
+        round(
+            max(
+                (d[a][b] for x, y in zip(z, z[1:] + z[:1], strict=True) for a in x for b in y),
+                default=0,
+            )
+            / sim.VELOCIDAD_PEATON_M_S,
+            1,
+        )
+        if len(z) > 1
+        else 0.0
         for z in zonas.values()
     ]
     reservado = [60 * (2 * VIAJE + h) for h in holguras]
@@ -324,9 +332,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
         )
     cal = prog.construir_calendario_anual_2025()
     apertura = laboral["parametros_internos_nivel_1"]["apertura_h_anuales"]
-    jornada = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[0]]["parametros"][
-        "jornada_h"
-    ]
+    jornada = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
     ausencia = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]["ausencia"]
     unitarios = laboral["coste_unitario_por_grupo_2026"]
     # Encuadre central empleado en el cálculo laboral existente.
@@ -342,9 +348,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
                 prefijo, indice = (
                     ("CUL", i)
                     if i <= cul
-                    else (
-                        ("LAV", i - cul) if i <= cul + lav else ("REC", i - cul - lav)
-                    )
+                    else (("LAV", i - cul) if i <= cul + lav else ("REC", i - cul - lav))
                 )
                 fila["puesto"] = f"{prefijo}-{indice:02d}"
             elif grupo in ZONAS_ALMACEN:
@@ -391,9 +395,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
                 puestos,
                 caso["personas_nomina"],
                 cal,
-                subpuestos=[
-                    (f"{etiqueta}_{i}", False, etiqueta) for i in range(puestos)
-                ],
+                subpuestos=[(f"{etiqueta}_{i}", False, etiqueta) for i in range(puestos)],
                 competencias=[frozenset({etiqueta})] * caso["personas_nomina"],
             )
             conteos = Counter((x["fecha"], x["turno"]) for x in filas)
@@ -408,9 +410,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
                 "min_descanso_semanal_h": min(
                     p["descanso_semanal_min_h"] for p in personas.values()
                 ),
-                "min_vacaciones_dias": min(
-                    p["dias_vacaciones_totales"] for p in personas.values()
-                ),
+                "min_vacaciones_dias": min(p["dias_vacaciones_totales"] for p in personas.values()),
                 "personas_fuera_limites": sum(
                     p["horas_efectivas_h"] > prog.JORNADA_MAX_H
                     or p["descanso_min_entre_jornadas_h"] < prog.DESCANSO_DIARIO_MIN_H
@@ -444,9 +444,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
             "cuadrante_adicional": verificaciones,
             "grupo_coste_central": cat,
             "coste_unitario_eur": unit,
-            "incremento_nomina_reserva_eur": round(
-                unit * reserva["personas_nomina"], 2
-            ),
+            "incremento_nomina_reserva_eur": round(unit * reserva["personas_nomina"], 2),
         }
         primero += puestos
     coste_base = round(
@@ -456,9 +454,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
         ),
         2,
     )
-    coste_extra = round(
-        sum(g["incremento_nomina_reserva_eur"] for g in grupos.values()), 2
-    )
+    coste_extra = round(sum(g["incremento_nomina_reserva_eur"] for g in grupos.values()), 2)
     return {
         "hipotesis": {
             "puestos_directos": sum(diseno.DOTACION.values()),
@@ -494,21 +490,15 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
             "coste_anual_central_eur": coste_base,
         },
         "totales": {
-            "relevistas_por_turno": sum(
-                g["relevistas_por_turno"] for g in grupos.values()
-            ),
+            "relevistas_por_turno": sum(g["relevistas_por_turno"] for g in grupos.values()),
             "personas_nomina_sin_ausencias": sum(
                 g["nomina_sin_ausencias"]["personas_nomina"] for g in grupos.values()
             ),
             "personas_nomina_reserva_ausencias": sum(
-                g["nomina_reserva_ausencias"]["personas_nomina"]
-                for g in grupos.values()
+                g["nomina_reserva_ausencias"]["personas_nomina"] for g in grupos.values()
             ),
             "personas_nomina_total_reserva": base["total"]["personas_nomina"]
-            + sum(
-                g["nomina_reserva_ausencias"]["personas_nomina"]
-                for g in grupos.values()
-            ),
+            + sum(g["nomina_reserva_ausencias"]["personas_nomina"] for g in grupos.values()),
             "intervalo_max_entre_pausas_min": max(
                 g["intervalo_max_entre_pausas_min"] for g in grupos.values()
             ),
@@ -576,9 +566,7 @@ def relevo_almacenes():
             "reservado_minimo_s": 60 * 2 * VIAJE,
         },
         "marcha_titular_a_sup08_s": {
-            z: round(
-                (abs(_centro(e)[0] - sup08[0]) + abs(_centro(e)[1] - sup08[1])) / velocidad, 1
-            )
+            z: round((abs(_centro(e)[0] - sup08[0]) + abs(_centro(e)[1] - sup08[1])) / velocidad, 1)
             for z, e in almacenes.items()
         }
         | {"reservada_s": 60 * VIAJE_TITULAR},
@@ -682,19 +670,31 @@ def bajas_relevistas(
             )
         servidos = SERVIDOS.get(nombre, {nombre.upper()})
         requeridas = set().union(
-            *(c for (r, gb), c in competencias.items() if r == rol and (gb in servidos or rol not in diseno.PUESTOS_DIRECTOS))
+            *(
+                c
+                for (r, gb), c in competencias.items()
+                if r == rol and (gb in servidos or rol not in diseno.PUESTOS_DIRECTOS)
+            )
         )
         grupos[nombre] = {
             "rol": rol,
             "puestos": puestos,
             # Titulares sin pausa según cuántos relevistas falten, empezando por los que atienden a más.
-            "sin_pausa": list(accumulate(sorted((min(cap, n - cap * i) for i in range(puestos)), reverse=True), initial=0)),
+            "sin_pausa": list(
+                accumulate(
+                    sorted((min(cap, n - cap * i) for i in range(puestos)), reverse=True), initial=0
+                )
+            ),
             "requeridas": requeridas,
-            "propias": prog._reservas_por_rol_dia({"asignaciones": filas, "personas": personas}, cal),
+            "propias": prog._reservas_por_rol_dia(
+                {"asignaciones": filas, "personas": personas}, cal
+            ),
             "etiqueta": etiqueta,
             "personas": personas,
             "habilitadas": sum(
-                1 for p, m in tit["personas"].items() if m["rol"] == rol and requeridas <= habilidades[p]
+                1
+                for p, m in tit["personas"].items()
+                if m["rol"] == rol and requeridas <= habilidades[p]
             ),
         }
 
@@ -702,7 +702,10 @@ def bajas_relevistas(
     poblaciones = {"titulares": tit["personas"], **{n: g["personas"] for n, g in grupos.items()}}
     generadores = {
         k: prog.Ausencias(
-            ausencia, random.Random(f"{SEMILLA}:{k}"), rng_evento=random.Random(f"{SEMILLA}:evento"), **escenario
+            ausencia,
+            random.Random(f"{SEMILLA}:{k}"),
+            rng_evento=random.Random(f"{SEMILLA}:evento"),
+            **escenario,
         )
         for k in poblaciones
     }
@@ -738,7 +741,10 @@ def bajas_relevistas(
                     else:
                         presentes[i].append((grupo, habilidades[persona]))
             caidos = {
-                n: [[puesto for puesto, p in personas_rel[n, fecha, i] if generadores[n](p, i_dia)] for i in range(len(prog.TURNOS))]
+                n: [
+                    [puesto for puesto, p in personas_rel[n, fecha, i] if generadores[n](p, i_dia)]
+                    for i in range(len(prog.TURNOS))
+                ]
                 for n in grupos
             }
             falta_rel = {n: [len(k) for k in caidos[n]] for n in grupos}
@@ -789,12 +795,19 @@ def bajas_relevistas(
                 anotar("con_cruces", pausas, falta_rel)
             for i in range(len(prog.TURNOS)):
                 hueco = any(falta_rel[n][i] for n in grupos)
-                sin = Counter(g for rol in prog.DESGLOSE_PUESTOS_ROL for g, _ in faltan.get((rol, i), ()))
+                sin = Counter(
+                    g for rol in prog.DESGLOSE_PUESTOS_ROL for g, _ in faltan.get((rol, i), ())
+                )
                 fila = cesiones(presentes[i], sin)
                 # Grupos cuyo número de bajas cambia al aplicar las cesiones (ceden o reciben personas).
-                implicados = {g for g in sin.keys() | fila["bajas_con_polivalencia"].keys()
-                              if sin[g] != fila["bajas_con_polivalencia"].get(g, 0)}
-                afectados = any(falta_rel[n][i] and SERVIDOS.get(n, {n.upper()}) & implicados for n in grupos)
+                implicados = {
+                    g
+                    for g in sin.keys() | fila["bajas_con_polivalencia"].keys()
+                    if sin[g] != fila["bajas_con_polivalencia"].get(g, 0)
+                }
+                afectados = any(
+                    falta_rel[n][i] and SERVIDOS.get(n, {n.upper()}) & implicados for n in grupos
+                )
                 sostiene = fila["sostiene_admision_con_polivalencia"]
                 turnos_planta += hueco
                 cesion["turnos_con_cesion"] += bool(implicados)
@@ -809,14 +822,22 @@ def bajas_relevistas(
                 cesion["servicio_manutencion_sin_cubrir"] += man > 0
                 cesion["servicio_coordinacion_sin_cubrir"] += coord > 0
                 # Mismos tres servicios que los contadores individuales (mantenimiento va en bloqueo_indirectos).
-                cesion["servicios_dos_o_mas_sin_cubrir"] += (calidad > 0) + (man > 0) + (coord > 0) >= 2
+                cesion["servicios_dos_o_mas_sin_cubrir"] += (calidad > 0) + (man > 0) + (
+                    coord > 0
+                ) >= 2
                 cesion["bloqueo_calidad"] += calidad > 1
                 cesion["bloqueo_manutencion"] += man > 1
                 cesion["bloqueo_coordinacion"] += coord > 1
-                cesion["bloqueo_indirectos"] += not prog._indirectos_ok(bajas, puestos_rol, con_polivalencia=True)
+                cesion["bloqueo_indirectos"] += not prog._indirectos_ok(
+                    bajas, puestos_rol, con_polivalencia=True
+                )
                 if observador:
                     observador(
-                        i_dia, i, {n: caidos[n][i] for n in grupos}, {n: falta_rel[n][i] for n in grupos}, fila
+                        i_dia,
+                        i,
+                        {n: caidos[n][i] for n in grupos},
+                        {n: falta_rel[n][i] for n in grupos},
+                        fila,
                     )
         for k, v in pausas.items():
             cuenta[k][1].append(v)
@@ -835,7 +856,11 @@ def bajas_relevistas(
         resultado[n] = {
             "huecos_relevista_ano_media": round(huecos[n] / REPLICAS, 2),
             "cubiertos_por_reserva_titulares_ano_media": round(cubiertos[n] / REPLICAS, 2),
-            **({"cubiertos_por_cruces_ano_media": round(cruzados[n] / REPLICAS, 2)} if cruces else {}),
+            **(
+                {"cubiertos_por_cruces_ano_media": round(cruzados[n] / REPLICAS, 2)}
+                if cruces
+                else {}
+            ),
             "reserva_titulares_habilitadas": g["habilitadas"],
             "competencias_exigidas": sorted(g["requeridas"]),
             **resumen,

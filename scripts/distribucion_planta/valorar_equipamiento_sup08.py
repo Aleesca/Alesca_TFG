@@ -13,12 +13,10 @@ TARIFAS = {
 }
 
 
-
 def calcular(tarifas=TARIFAS, casos=None):
     """Costes directos por unidad, sin obra general ni amortización."""
     if set(tarifas) != set(TARIFAS) or any(
-        not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0
-        for v in tarifas.values()
+        not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 for v in tarifas.values()
     ):
         raise ValueError("Se requiere una tarifa finita no negativa por cada elemento")
     casos = presencia.calcular()["casos"] if casos is None else casos
@@ -29,9 +27,7 @@ def calcular(tarifas=TARIFAS, casos=None):
         cantidades = {"taquillas": max(0, -caso["taquillas"]["margen"])}
         cantidades.update(
             {
-                elemento: max(
-                    0, requerida[f"{elemento}_total"] - existente[f"{elemento}_total"]
-                )
+                elemento: max(0, requerida[f"{elemento}_total"] - existente[f"{elemento}_total"])
                 for elemento in TARIFAS
                 if elemento != "taquillas"
             }

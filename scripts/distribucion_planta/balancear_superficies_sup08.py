@@ -28,15 +28,15 @@ def calcular():
                 vestuario_optimista = resultado["cola_duchas_optimista"][
                     "vestuario_entrantes_y_salientes"
                 ]["superficie_requerida_m2"]
-                entrega = (
-                    n
-                    if relevo == "coincidencia"
-                    else sum(sup.ENTREGA_PRESENCIAL.values())
-                )
+                entrega = n if relevo == "coincidencia" else sum(sup.ENTREGA_PRESENCIAL.values())
                 repartos = {}
                 for reparto, fraccion in sup.FRACCIONES_HOMBRES.items():
                     grupos = presencia.repartir_por_sexo(
-                        n, resultado["desfases_min"], resultado["desfases_relevistas_min"], entrega, fraccion
+                        n,
+                        resultado["desfases_min"],
+                        resultado["desfases_relevistas_min"],
+                        entrega,
+                        fraccion,
                     )
                     h, m = (
                         presencia.cola_duchas(len(personas), personas, entregas, duchas_sexo)
@@ -45,12 +45,9 @@ def calcular():
                         )
                     )
                     recinto = (
-                        h["punta_recinto_con_aparcamiento"]
-                        + m["punta_recinto_con_aparcamiento"]
+                        h["punta_recinto_con_aparcamiento"] + m["punta_recinto_con_aparcamiento"]
                     )
-                    base = resultado["cola_duchas_optimista"][
-                        "punta_recinto_con_aparcamiento"
-                    ]
+                    base = resultado["cola_duchas_optimista"]["punta_recinto_con_aparcamiento"]
                     parking = {
                         k: recinto + v - base
                         for k, v in resultado["parking_sin_visitas"]["1.0"].items()
@@ -66,7 +63,8 @@ def calcular():
                             "recinto_suma_puntas": recinto,
                             "demanda": parking,
                             "margen_273": {
-                                k: presencia.parking.PLAZAS_CON_ACERA - v for k, v in parking.items()
+                                k: presencia.parking.PLAZAS_CON_ACERA - v
+                                for k, v in parking.items()
                             },
                         },
                     }
@@ -83,9 +81,7 @@ def calcular():
                         "duchas": duchas,
                         "aseos": aseos,
                     }
-                    margenes = {
-                        k: round(areas[k] - v, 1) for k, v in requeridas.items()
-                    }
+                    margenes = {k: round(areas[k] - v, 1) for k, v in requeridas.items()}
                     total = round(sum(requeridas.values()), 1)
                     deficit = max(0, round(total - disponible, 1))
                     variantes[variante] = {

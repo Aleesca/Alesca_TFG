@@ -80,9 +80,7 @@ def calcular():
             "capacidad_h": n * 8,
             "margen_h": margen,
         }
-    assert math.isclose(
-        sum(t["carga_h"] for t in reparto.values()), carga, abs_tol=0.001
-    )
+    assert math.isclose(sum(t["carga_h"] for t in reparto.values()), carga, abs_tol=0.001)
     assert math.isclose(
         sum(t["taller_accesible"] for t in reparto.values()), taller_h, abs_tol=0.001
     )
@@ -97,9 +95,7 @@ def calcular():
         "reparto_turnos": reparto,
         "horas_servicio_anual": horas_contratadas,
         "nomina_propia": nomina,
-        "coste_propio_laboral_eur": round(
-            nomina * base["6_II"]["coste_empresa_anual"], 2
-        ),
+        "coste_propio_laboral_eur": round(nomina * base["6_II"]["coste_empresa_anual"], 2),
         "coste_externo_eur_sin_iva": round(horas_contratadas * 17.85, 2),
     }
     coste_roles = sum(r["coste_anual_eur"] for r in roles.values())

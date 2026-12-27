@@ -192,9 +192,7 @@ def evaluar_regla_decision(
     margen_neto = None if min_a is None else min_a - cota
     cap_a = bloque_a.get("verificacion_capacidad_interna") or {}
     alm_pt_ok = cap_a.get("todas_caben_alm_pt_325")
-    cumple_neto = (
-        k_a == 0 and margen_neto is not None and margen_neto >= umbral_h
-    )
+    cumple_neto = k_a == 0 and margen_neto is not None and margen_neto >= umbral_h
     if k_a >= 1:
         estado = "incumplimiento"
         motivo = f"Bloque A registró {k_a} incumplimiento(s); no se amplía automáticamente a 299 semillas."
@@ -253,9 +251,7 @@ def cupos_para_eta(eta: float, buenas: int = BUENAS_OBJETIVO) -> dict[str, int]:
     return cupos
 
 
-def equivalencia_p_u_desde_cupo(
-    cupo_cig: int, alpha: float = ajuste.ALPHA_RECHAZO_FAMILIA
-) -> dict:
+def equivalencia_p_u_desde_cupo(cupo_cig: int, alpha: float = ajuste.ALPHA_RECHAZO_FAMILIA) -> dict:
     """Invierte ajuste.cupo_minimo('CIG', alpha, p_u) para hallar el p_U equivalente."""
     lo, hi = 0.0, 0.20
     if ajuste.cupo_minimo("CIG", alpha, hi) < cupo_cig:
@@ -280,13 +276,9 @@ def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
     La suficiencia de ALM-ENT en la configuración adoptada (``traslado-vacios-alm-pt.json``)
     se acredita con el balance dinámico de reposición, no frente al sobrante estático de 300 pz.
     """
-    con_simultanea = [
-        c for c in filas if c.get("espera_alm_ent_simultanea_max") is not None
-    ]
+    con_simultanea = [c for c in filas if c.get("espera_alm_ent_simultanea_max") is not None]
     espera_simultanea_max = (
-        max(c["espera_alm_ent_simultanea_max"] for c in con_simultanea)
-        if con_simultanea
-        else None
+        max(c["espera_alm_ent_simultanea_max"] for c in con_simultanea) if con_simultanea else None
     )
     con_bast = [
         c
@@ -305,14 +297,9 @@ def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
         if con_bast
         else None
     )
-    con_alm_pt = [
-        c for c in filas if c.get("stock_inicial_minimo_bastidores") is not None
-    ]
+    con_alm_pt = [c for c in filas if c.get("stock_inicial_minimo_bastidores") is not None]
     atraso_alm_pt_max = (
-        {
-            f: max(c["stock_inicial_minimo_bastidores"][f] for c in con_alm_pt)
-            for f in det.FAMILIAS
-        }
+        {f: max(c["stock_inicial_minimo_bastidores"][f] for c in con_alm_pt) for f in det.FAMILIAS}
         if con_alm_pt
         else None
     )
@@ -342,9 +329,7 @@ def construir_resumen_bloque_a(
     if set(casos_a) != esperadas:
         faltan = sorted(esperadas - set(casos_a))
         sobran = sorted(set(casos_a) - esperadas)
-        raise RuntimeError(
-            f"Bloque A inconsistente: faltan={faltan[:5]}, sobran={sobran[:5]}"
-        )
+        raise RuntimeError(f"Bloque A inconsistente: faltan={faltan[:5]}, sobran={sobran[:5]}")
     ordenadas = [(s, casos_a[plazo.clave_caso(reparto, s, True, MANTENIMIENTO)]) for s in semillas]
     validas = [(s, c) for s, c in ordenadas if c.get("margen_h") is not None]
     margenes = [c["margen_h"] for _, c in validas]
@@ -408,9 +393,7 @@ def construir_resumen_bloque_a(
     }
 
 
-def resumir_bloque_escenario(
-    casos: dict[str, dict], escenario: dict | None = None
-) -> dict:
+def resumir_bloque_escenario(casos: dict[str, dict], escenario: dict | None = None) -> dict:
     """Resume una campaña de 59 semillas de un escenario de ``ESCENARIOS_DISPONIBILIDAD``."""
     validos = [c for c in casos.values() if c.get("margen_h") is not None]
     margenes = sorted(c["margen_h"] for c in validos)
@@ -422,9 +405,7 @@ def resumir_bloque_escenario(
         "cumplen": sum(bool(c["cumple"]) for c in casos.values()),
         "colapsos": n - len(validos),
         "deficit_liberadas_todos_cero": len(validos) == n
-        and all(
-            not any((c.get("deficit_liberadas") or {}).values()) for c in validos
-        ),
+        and all(not any((c.get("deficit_liberadas") or {}).values()) for c in validos),
         "margen_critico_h": margenes[0] if margenes else None,
         "distribucion_margen_h": resumen_distribucion(margenes) if margenes else None,
         "verificacion_capacidad_interna": _resumir_capacidad_interna(validos, n),
@@ -451,9 +432,7 @@ def _politica_parametrizada(
         raise ValueError(f"CV inválido: {cv_proceso}")
     if escenario is not None:
         esc = (
-            piloto.escenario_disponibilidad(escenario)
-            if isinstance(escenario, str)
-            else escenario
+            piloto.escenario_disponibilidad(escenario) if isinstance(escenario, str) else escenario
         )
         base = piloto._politica_disponibilidad(parque, esc)
         return replace(
@@ -613,7 +592,11 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             else float(tarea.get("a_t", A_T_NOMINAL))
         )
         mttr_s = esc["mttr_s"] if esc is not None else float(tarea.get("mttr_s", MTTR_NOMINAL_S))
-        sigma_rep = esc["sigma_reparacion"] if esc is not None else tarea.get("sigma_reparacion", SIGMA_NOMINAL)
+        sigma_rep = (
+            esc["sigma_reparacion"]
+            if esc is not None
+            else tarea.get("sigma_reparacion", SIGMA_NOMINAL)
+        )
         cv_proceso = float(
             tarea["cv_proceso"]
             if "cv_proceso" in tarea
@@ -656,8 +639,10 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             mttr_s=mttr_s,
             sigma_reparacion=sigma_rep,
         )
-        escenario_etiqueta = esc["id"] if esc is not None else (
-            piloto.CASO_BASE["id"] if a_t == A_T_NOMINAL else None
+        escenario_etiqueta = (
+            esc["id"]
+            if esc is not None
+            else (piloto.CASO_BASE["id"] if a_t == A_T_NOMINAL else None)
         )
         medir_trimestres = bool(tarea.get("medir_trimestres"))
         captura = None
@@ -680,10 +665,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                     pausa,
                 )
         except (ajuste.ColapsoCierreAgostoError, piloto.LineaSinVaciarError) as exc:
-            if not (
-                str(tarea["bloque"]).startswith(("C_", "D", "E"))
-                or MANTENIMIENTO != "cov4"
-            ):
+            if not (str(tarea["bloque"]).startswith(("C_", "D", "E")) or MANTENIMIENTO != "cov4"):
                 raise
             fila_colapso = {
                 "cumple": False,
@@ -775,11 +757,17 @@ def _simular_tarea_worker(tarea: dict) -> dict:
 @functools.cache
 def _huella_configuracion_para(mantenimiento: str) -> str:
     """SHA-256 determinista de los parámetros nominales para ``mantenimiento``."""
-    tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[mantenimiento]}/ausencia")
+    tasa_bajas = datos.load(
+        cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[mantenimiento]}/ausencia"
+    )
     pausa_agosto_s = list(ajuste.cierre._calendario_anual()["pausa_calendario_s"])
     mttf_canonico_s = float(piloto.CASO_BASE["mttf_op_s"])
-    manut = datos.load(planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
-    preventivo = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
+    manut = datos.load(
+        planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}"
+    )
+    preventivo = datos.load(
+        planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
+    )
     configuracion = {
         "planta": planta.huella(),
         "version_formato_motor": motor._VERSION_FORMATO,
@@ -843,7 +831,12 @@ def _cargar_checkpoint(ruta: Path) -> dict[tuple[str, str], dict]:
 
 def _anexar_checkpoint(ruta: Path, bloque: str, clave: str, fila: dict) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    registro = {"bloque": bloque, "clave": clave, "huella_config": huella_configuracion(), "fila": fila}
+    registro = {
+        "bloque": bloque,
+        "clave": clave,
+        "huella_config": huella_configuracion(),
+        "fila": fila,
+    }
     with ruta.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(registro, ensure_ascii=False) + "\n")
         fh.flush()
@@ -888,19 +881,30 @@ def _ejecutar_lote(
 def _orden_nucleos_preferidos(n_workers: int) -> tuple[int, ...]:
     """Prioriza P-cores y luego E-cores (un hilo por núcleo físico)."""
     try:
+
         class _ConjuntoCpu(ctypes.Structure):
             _fields_ = [
-                ("Size", wintypes.DWORD), ("Type", wintypes.DWORD), ("Id", wintypes.DWORD),
-                ("Group", wintypes.WORD), ("LogicalProcessorIndex", wintypes.BYTE),
-                ("CoreIndex", wintypes.BYTE), ("LastLevelCacheIndex", wintypes.BYTE),
-                ("NumaNodeIndex", wintypes.BYTE), ("EfficiencyClass", wintypes.BYTE),
-                ("AllFlags", wintypes.BYTE), ("SchedulingClass", wintypes.BYTE),
-                ("Reserved", wintypes.BYTE * 3), ("AllocationTag", ctypes.c_uint64),
+                ("Size", wintypes.DWORD),
+                ("Type", wintypes.DWORD),
+                ("Id", wintypes.DWORD),
+                ("Group", wintypes.WORD),
+                ("LogicalProcessorIndex", wintypes.BYTE),
+                ("CoreIndex", wintypes.BYTE),
+                ("LastLevelCacheIndex", wintypes.BYTE),
+                ("NumaNodeIndex", wintypes.BYTE),
+                ("EfficiencyClass", wintypes.BYTE),
+                ("AllFlags", wintypes.BYTE),
+                ("SchedulingClass", wintypes.BYTE),
+                ("Reserved", wintypes.BYTE * 3),
+                ("AllocationTag", ctypes.c_uint64),
             ]
 
         _kernel.GetSystemCpuSetInformation.argtypes = [
-            ctypes.c_void_p, wintypes.ULONG, ctypes.POINTER(wintypes.ULONG),
-            ctypes.c_void_p, wintypes.ULONG,
+            ctypes.c_void_p,
+            wintypes.ULONG,
+            ctypes.POINTER(wintypes.ULONG),
+            ctypes.c_void_p,
+            wintypes.ULONG,
         ]
         _kernel.GetSystemCpuSetInformation.restype = wintypes.BOOL
         need = wintypes.ULONG(0)
@@ -919,10 +923,11 @@ def _orden_nucleos_preferidos(n_workers: int) -> tuple[int, ...]:
                 por_eficiencia[clave] = rec.LogicalProcessorIndex
             off += size
         ordenados = [
-            cpu for (eff, _), cpu in sorted(por_eficiencia.items(), key=lambda kv: (-kv[0][0], kv[1]))
+            cpu
+            for (eff, _), cpu in sorted(por_eficiencia.items(), key=lambda kv: (-kv[0][0], kv[1]))
         ]
         return tuple(ordenados[:n_workers])
-    except (OSError, AttributeError, ValueError):
+    except OSError, AttributeError, ValueError:
         return ()
 
 
@@ -1017,33 +1022,63 @@ def _buscar_equilibrios_bloque_c(
     grid_at = (0.98, 0.96)
     grid_cv = (0.25, 0.50, 1.00)
     grid_eta = tuple(
-        sorted(
-            {
-                round(eta_est + d, 5)
-                for d in (-0.002, 0.0, 0.002)
-                if 0.90 < eta_est + d < 0.995
-            }
-        )
+        sorted({round(eta_est + d, 5) for d in (-0.002, 0.0, 0.002) if 0.90 < eta_est + d < 0.995})
     )
 
     def tarea_at(val: float) -> dict:
-        return {"bloque": "C_AT", "clave": f"at_{val:.5f}_s{semilla_critica}", "reparto": REPARTO_BASE, "semilla": semilla_critica, "a_t": val, "cv_proceso": CV_NOMINAL}
+        return {
+            "bloque": "C_AT",
+            "clave": f"at_{val:.5f}_s{semilla_critica}",
+            "reparto": REPARTO_BASE,
+            "semilla": semilla_critica,
+            "a_t": val,
+            "cv_proceso": CV_NOMINAL,
+        }
 
     def tarea_cv(val: float) -> dict:
-        return {"bloque": "C_CV", "clave": f"cv_{val:.4f}_s{semilla_critica}", "reparto": REPARTO_BASE, "semilla": semilla_critica, "a_t": A_T_NOMINAL, "cv_proceso": val}
+        return {
+            "bloque": "C_CV",
+            "clave": f"cv_{val:.4f}_s{semilla_critica}",
+            "reparto": REPARTO_BASE,
+            "semilla": semilla_critica,
+            "a_t": A_T_NOMINAL,
+            "cv_proceso": val,
+        }
 
     def tarea_eta(val: float) -> dict:
-        return {"bloque": "C_ETA", "clave": f"eta_{val:.5f}_s{semilla_critica}", "reparto": REPARTO_BASE, "semilla": semilla_critica, "a_t": A_T_NOMINAL, "cv_proceso": CV_NOMINAL, "eta": val}
+        return {
+            "bloque": "C_ETA",
+            "clave": f"eta_{val:.5f}_s{semilla_critica}",
+            "reparto": REPARTO_BASE,
+            "semilla": semilla_critica,
+            "a_t": A_T_NOMINAL,
+            "cv_proceso": CV_NOMINAL,
+            "eta": val,
+        }
 
     previas = list(tareas_previas or [])
-    tareas_grid = previas + [tarea_at(v) for v in grid_at] + [tarea_cv(v) for v in grid_cv] + [tarea_eta(v) for v in grid_eta]
+    tareas_grid = (
+        previas
+        + [tarea_at(v) for v in grid_at]
+        + [tarea_cv(v) for v in grid_cv]
+        + [tarea_eta(v) for v in grid_eta]
+    )
     res_grid = _ejecutar_lote(pool, tareas_grid, cache, checkpoint)
     res_previas = {t["clave"]: res_grid[t["clave"]] for t in previas}
 
-    pts_at: dict[float, float | None] = {A_T_NOMINAL: m0, **{v: res_grid[tarea_at(v)["clave"]]["margen_h"] for v in grid_at}}
-    pts_cv: dict[float, float | None] = {CV_NOMINAL: m0, **{v: res_grid[tarea_cv(v)["clave"]]["margen_h"] for v in grid_cv}}
+    pts_at: dict[float, float | None] = {
+        A_T_NOMINAL: m0,
+        **{v: res_grid[tarea_at(v)["clave"]]["margen_h"] for v in grid_at},
+    }
+    pts_cv: dict[float, float | None] = {
+        CV_NOMINAL: m0,
+        **{v: res_grid[tarea_cv(v)["clave"]]["margen_h"] for v in grid_cv},
+    }
     # Ancla m0 en el rendimiento equivalente al cupo adoptado (no en ETA_NOMINAL puntual sin reserva).
-    pts_eta: dict[float, float | None] = {eta_eq_adoptado: m0, **{v: res_grid[tarea_eta(v)["clave"]]["margen_h"] for v in grid_eta}}
+    pts_eta: dict[float, float | None] = {
+        eta_eq_adoptado: m0,
+        **{v: res_grid[tarea_eta(v)["clave"]]["margen_h"] for v in grid_eta},
+    }
 
     def _es_positivo(y: float | None) -> bool:
         return y is not None and y > 0.0
@@ -1054,7 +1089,9 @@ def _buscar_equilibrios_bloque_c(
     def encontrar_intervalo(pts: dict[float, float | None]) -> tuple[float, float] | None:
         orden = sorted(pts.items())
         for (x1, y1), (x2, y2) in itertools.pairwise(orden):
-            if (_es_no_positivo(y1) and _es_positivo(y2)) or (_es_no_positivo(y2) and _es_positivo(y1)):
+            if (_es_no_positivo(y1) and _es_positivo(y2)) or (
+                _es_no_positivo(y2) and _es_positivo(y1)
+            ):
                 return (x1, x2)
         return None
 
@@ -1125,7 +1162,9 @@ def _buscar_equilibrios_bloque_c(
             lo, hi = intervalos[k]
             ylo = puntos[k][lo]
             # Siempre conserva el intervalo real con cambio de signo antes de cerrar.
-            if (_es_no_positivo(ylo) and _es_positivo(ym)) or (_es_no_positivo(ym) and _es_positivo(ylo)):
+            if (_es_no_positivo(ylo) and _es_positivo(ym)) or (
+                _es_no_positivo(ym) and _es_positivo(ylo)
+            ):
                 intervalos[k] = (lo, mid)
             else:
                 intervalos[k] = (mid, hi)
@@ -1134,9 +1173,7 @@ def _buscar_equilibrios_bloque_c(
 
     cota_semanal = _cota_semanal_h()
 
-    def _corte_umbral(
-        pts: dict[float, float | None], umbral: float, curva_monotona: bool
-    ) -> dict:
+    def _corte_umbral(pts: dict[float, float | None], umbral: float, curva_monotona: bool) -> dict:
         orden = sorted(pts.items())
         iv_u = None
         for (x1, y1), (x2, y2) in itertools.pairwise(orden):
@@ -1232,7 +1269,9 @@ def _buscar_equilibrios_bloque_c(
         eq_at = res_at["valor_equilibrio_estimado"]
         res_at["mttf_op_equilibrio_h"] = (MTTR_NOMINAL_S * eq_at / (1.0 - eq_at)) / 3600.0
 
-    res_cv = resumir_parametro("CV_proceso", CV_NOMINAL, pts_cv, intervalos["cv"], sentido_esperado=-1)
+    res_cv = resumir_parametro(
+        "CV_proceso", CV_NOMINAL, pts_cv, intervalos["cv"], sentido_esperado=-1
+    )
     res_cv["mecanismo"] = (
         f"Variación de cv_proceso en [{CV_NOMINAL}, {MAX_CV}] sobre la semilla crítica "
         "con lognormal de media constante; MAX_CV = 2.0 es el límite de validación del simulador."
@@ -1243,7 +1282,9 @@ def _buscar_equilibrios_bloque_c(
             "el cruce final queda bien acotado en intervalo_final."
         )
 
-    res_eta = resumir_parametro("eta_rendimiento_cupo", ETA_NOMINAL, pts_eta, intervalos["eta"], sentido_esperado=1)
+    res_eta = resumir_parametro(
+        "eta_rendimiento_cupo", ETA_NOMINAL, pts_eta, intervalos["eta"], sentido_esperado=1
+    )
     res_eta["mecanismo"] = (
         "Cupo anual exacto por familia Q(eta) = min n con floor(n * eta) - destructivas(n) >= 300.000 "
         "a cadencia fija 54,5 pz/h y sin añadir reserva estadística adicional; el punto nominal se ancla en "
@@ -1282,7 +1323,10 @@ def ejecutar_campana(
     cache = _cargar_checkpoint(checkpoint) if checkpoint is not None else {}
     reanudada = bool(cache)
     if cache:
-        print(f"Checkpoint cargado con {len(cache)} trayectorias previas desde {checkpoint}", flush=True)
+        print(
+            f"Checkpoint cargado con {len(cache)} trayectorias previas desde {checkpoint}",
+            flush=True,
+        )
 
     nucleos = _orden_nucleos_preferidos(procesos) if _kernel is not None else ()
     ctx = multiprocessing.get_context("spawn")
@@ -1332,7 +1376,10 @@ def ejecutar_campana(
             (
                 (
                     float("-inf")
-                    if casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)].get("margen_h") is None
+                    if casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)].get(
+                        "margen_h"
+                    )
+                    is None
                     else casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)]["margen_h"]
                 ),
                 s,
@@ -1377,16 +1424,12 @@ def ejecutar_campana(
 
         print("=== Ejecutando Bloque E (averías largas: A996_largas) ===", flush=True)
         tareas_e = [
-            {**t, "bloque": "E", "escenario": piloto.CASO_AVERIAS_LARGAS["id"]}
-            for t in tareas_a
+            {**t, "bloque": "E", "escenario": piloto.CASO_AVERIAS_LARGAS["id"]} for t in tareas_a
         ]
         casos_e = _ejecutar_lote(pool, tareas_e, cache, checkpoint)
 
         print("=== Ejecutando Bloque D (planta peor: A980_ZF) ===", flush=True)
-        tareas_d = [
-            {**t, "bloque": "D", "escenario": piloto.CASO_EXIGENTE["id"]}
-            for t in tareas_a
-        ]
+        tareas_d = [{**t, "bloque": "D", "escenario": piloto.CASO_EXIGENTE["id"]} for t in tareas_a]
         casos_d = _ejecutar_lote(pool, tareas_d, cache, checkpoint)
 
     contraste = {}
@@ -1398,13 +1441,15 @@ def ejecutar_campana(
         contraste[clave] = {
             "semilla": s,
             "margen_base_h": m_base,
-            "delta_menos_base_h": (
-                None if m_base is None or m_fila is None else m_fila - m_base
-            ),
+            "delta_menos_base_h": (None if m_base is None or m_fila is None else m_fila - m_base),
             **{
                 k: fila.get(k)
                 for k in (
-                    "margen_h", "cumple", "deficit_liberadas", "espera_alm_ent_max", "cabe_culata_alm_ent",
+                    "margen_h",
+                    "cumple",
+                    "deficit_liberadas",
+                    "espera_alm_ent_max",
+                    "cabe_culata_alm_ent",
                     "cola_cul02_max",
                 )
             },
@@ -1438,9 +1483,11 @@ def ejecutar_campana(
         ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
-        (f"La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada ({alm_ent_adoptado['huecos_preformas']} huecos, niveles "
-        f"{'/'.join(str(alm_ent_adoptado['niveles_adoptados'][f]) for f in ('culata', 'tapa', 'cigüeñal'))}) "
-        "se comprueba aparte en el balance dinámico de reposición."),
+        (
+            f"La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada ({alm_ent_adoptado['huecos_preformas']} huecos, niveles "
+            f"{'/'.join(str(alm_ent_adoptado['niveles_adoptados'][f]) for f in ('culata', 'tapa', 'cigüeñal'))}) "
+            "se comprueba aparte en el balance dinámico de reposición."
+        ),
     ]
 
     resultado = {
@@ -1475,9 +1522,7 @@ def ejecutar_campana(
         "bloque_a_nominal_59": bloque_a,
         "bloque_b_diagnostico_cola": bloque_b,
         "bloque_c_robustez_y_equilibrio": bloque_c,
-        "bloque_averias_largas_59": resumir_bloque_escenario(
-            casos_e, piloto.CASO_AVERIAS_LARGAS
-        ),
+        "bloque_averias_largas_59": resumir_bloque_escenario(casos_e, piloto.CASO_AVERIAS_LARGAS),
         "bloque_d_caso_exigente": resumir_bloque_d(casos_d),
         "decision_predeclarada": decision,
     }

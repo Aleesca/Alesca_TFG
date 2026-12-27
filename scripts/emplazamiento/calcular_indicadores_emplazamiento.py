@@ -40,21 +40,15 @@ def road_indicators(data, ids):
         """Mantiene desconocido un tiempo ausente, sin crear cobertura ficticia."""
         outbound = matrix["durations"][index[site]][j]
         inbound = matrix["durations"][j][index[site]]
-        maximum = (
-            None if outbound is None or inbound is None else max(outbound, inbound)
-        )
+        maximum = None if outbound is None or inbound is None else max(outbound, inbound)
         return {
             "nodo_entidad": entity["id"],
             "tipo_posicion": entity["tipo"],
             "ida_estimada_min": None if outbound is None else outbound / 60,
             "vuelta_estimada_min": None if inbound is None else inbound / 60,
             "maximo_ida_vuelta_estimado_min": None if maximum is None else maximum / 60,
-            "ambito_90_min_en_ambas_direcciones": None
-            if maximum is None
-            else maximum <= 5400,
-            "ambito_60_min_en_ambas_direcciones": None
-            if maximum is None
-            else maximum <= 3600,
+            "ambito_90_min_en_ambas_direcciones": None if maximum is None else maximum <= 5400,
+            "ambito_60_min_en_ambas_direcciones": None if maximum is None else maximum <= 3600,
         }
 
     rows = []

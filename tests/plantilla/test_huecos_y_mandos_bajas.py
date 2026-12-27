@@ -18,7 +18,9 @@ def pocas_replicas(monkeypatch):
 
 
 def _final(r, n):
-    return r["grupos"][n].get("con_cruces", r["grupos"][n]["con_reserva_titulares"])["turnos_con_hueco_pct"]
+    return r["grupos"][n].get("con_cruces", r["grupos"][n]["con_reserva_titulares"])[
+        "turnos_con_hueco_pct"
+    ]
 
 
 def test_personas_adicionales_reducen_los_huecos_de_relevista(caso, pocas_replicas):
@@ -44,7 +46,9 @@ def test_el_ensayo_conjunto_observa_cada_turno_y_reporta_las_cesiones(caso, poca
     assert len(vistos) == 705
     t = r["totales"]
     assert t["cesion_con_hueco_en_grupo_implicado_pct"] <= t["turnos_con_cesion_pct"]
-    assert t["sin_admision_o_hueco_pct"] >= max(t["sin_admision_pct"], t["turnos_con_hueco_algun_grupo_pct"])
+    assert t["sin_admision_o_hueco_pct"] >= max(
+        t["sin_admision_pct"], t["turnos_con_hueco_algun_grupo_pct"]
+    )
 
 
 def test_las_habilitaciones_efectivas_no_superan_la_nomina_del_grupo_de_origen(caso):
@@ -72,7 +76,9 @@ def test_la_reserva_de_mandos_cubre_primero_un_puesto_de_cada_pareja_caida_enter
 
 
 @pytest.mark.parametrize("puestos", [6, 10])
-def test_los_mandos_cargan_con_todos_los_subordinados_y_con_bajas_nadie_pasa_del_nominal(puestos, caso):
+def test_los_mandos_cargan_con_todos_los_subordinados_y_con_bajas_nadie_pasa_del_nominal(
+    puestos, caso
+):
     relevistas = {n: g["relevistas_por_turno"] for n, g in caso["grupos"].items()}
     ceros = dict.fromkeys(relevistas, 0)
     nominal = mandos.a_cargo(puestos, {"bajas_con_polivalencia": {}}, ceros, relevistas)
@@ -80,7 +86,9 @@ def test_los_mandos_cargan_con_todos_los_subordinados_y_con_bajas_nadie_pasa_del
     con_bajas = mandos.a_cargo(
         puestos, {"bajas_con_polivalencia": {"CUL": 3, "TAP": 1}}, {**ceros, "tapa": 1}, relevistas
     )
-    assert sum(con_bajas) == 110 - 5 and all(a <= b for a, b in zip(con_bajas, nominal, strict=True))
+    assert sum(con_bajas) == 110 - 5 and all(
+        a <= b for a, b in zip(con_bajas, nominal, strict=True)
+    )
 
 
 def test_el_riesgo_directo_del_ensayo_coincide_con_el_cuadrante_de_titulares():

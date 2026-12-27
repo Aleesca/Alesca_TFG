@@ -31,7 +31,10 @@ def test_la_reserva_comun_cubre_el_peor_ano_y_crece_con_un_retraso_inicial():
 
     def ano(horas_paradas):
         serie = " ".join(["0"] * horas_paradas + [str(ritmo)] * (24 * len(fabrica)))
-        return {"vaciado_agosto_h": 0.0, "liberadas_por_hora_pz": dict.fromkeys(entregas.NOMBRES, serie)}
+        return {
+            "vaciado_agosto_h": 0.0,
+            "liberadas_por_hora_pz": dict.fromkeys(entregas.NOMBRES, serie),
+        }
 
     anos = {"normal": ano(0), "tardio": ano(10)}
     sin = entregas.reserva_series(anos, fabrica, fabrica, 1.0)

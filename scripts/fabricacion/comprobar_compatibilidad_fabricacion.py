@@ -57,9 +57,7 @@ BALANCE_TAPA = ROOT / "data/fabricacion/resultados/balance-tapa.json"
 CIERRE_CAPACIDAD = ROOT / "data/fabricacion/resultados/cierre-capacidad.json"
 MECANICA_TAPA = ROOT / "data/fabricacion/resultados/mecanica-tapa.json"
 AMARRE_TAPA = ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json"
-GALERIAS = (
-    ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
-)
+GALERIAS = ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
 INTERFACES = ROOT / "data/fabricacion/interfaces-laterales-culata.json"
 
 # A. Intervenciones de estudio de la ruta de tapa.
@@ -98,7 +96,12 @@ APOYOS = {
     "F103": (-204.5, -163.5, 44.0, 30.0),
 }
 SOBREMEDIDA_SEMI = 0.4
-BROCA_RADIO, BROCA_UTIL, PORTA_RADIO, PORTA_LARGO = 2.5, 140.0, 8.0, 60.0  # ≥ 138 mm útiles (28×D) para superar 137,628 mm en CIG-5-1
+BROCA_RADIO, BROCA_UTIL, PORTA_RADIO, PORTA_LARGO = (
+    2.5,
+    140.0,
+    8.0,
+    60.0,
+)  # ≥ 138 mm útiles (28×D) para superar 137,628 mm en CIG-5-1
 BROCA_UTIL_ANTECEDENTE_INTERFERENTE = 135.0
 SALIDA_BROCA = 3.0  # Salida vigente en calcular_ruta_ciguenal.py (+3,0 mm).
 
@@ -111,9 +114,7 @@ def cilindro(origen, eje, radio, largo):
 
 def caja(minimo, maximo):
     """Caja BRep alineada con los ejes."""
-    return BRepPrimAPI_MakeBox(
-        gp_Pnt(*map(float, minimo)), gp_Pnt(*map(float, maximo))
-    ).Shape()
+    return BRepPrimAPI_MakeBox(gp_Pnt(*map(float, minimo)), gp_Pnt(*map(float, maximo))).Shape()
 
 
 def distancia(a, b):
@@ -188,7 +189,9 @@ def comprobar_ciclo():
     escenarios = {e["escenario"]: e for e in balance["comparativa_escenarios_TAP_01"]}
     e1, e2 = escenarios[1], escenarios[2]
     entradas = balance["escenarios"][0]["entradas_anuales"]
-    entradas_cierre = int(cierre["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"])
+    entradas_cierre = int(
+        cierre["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"]
+    )
     occ_arco_abierto = balance["mecanizado_arco_abierto_R80"]["ciclo_e1_s"] + (
         balance["preparacion_centro_s_campana"] / balance["campana_preparacion_piezas_hipotesis"]
     )
@@ -233,9 +236,7 @@ def comprobar_ciclo():
                 "centros_E1_cadencia_cierre": math.ceil(occ / cap_maquina_cierre),
                 "centros_E1_arco_abierto_cadencia_cierre": math.ceil(occ_arco / cap_maquina_cierre),
                 "operarios_TAP_01_cadencia_cierre": math.ceil(man_tot / cap_persona_cierre),
-                "centros_E2_mas_adicion": math.ceil(
-                    (e2["ocupacion_s"] + maquina_s) / cap_maquina
-                ),
+                "centros_E2_mas_adicion": math.ceil((e2["ocupacion_s"] + maquina_s) / cap_maquina),
             }
         )
     return {
@@ -266,9 +267,7 @@ def distancia_brazo(centro, grados, segmentos, alcance=600.0):
 
 def corredores_libres(centro, segmentos, holgura):
     """Ángulos (grados) por los que un brazo recto sale sin cruzar el barrido."""
-    return [
-        g for g in range(360) if distancia_brazo(centro, g, segmentos) >= holgura - 0.01
-    ]
+    return [g for g in range(360) if distancia_brazo(centro, g, segmentos) >= holgura - 0.01]
 
 
 def _distancia_segmentos_2d(s, t):
@@ -310,9 +309,7 @@ def comprobar_tapa():
 
     trans = gp_Trsf()
     trans.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(1, 0, 0)), math.radians(8))
-    preforma = BRepBuilderAPI_Transform(
-        cargar_solido_step(PREFORMA_TAPA), trans, True
-    ).Shape()
+    preforma = BRepBuilderAPI_Transform(cargar_solido_step(PREFORMA_TAPA), trans, True).Shape()
 
     # Zapatas como cilindros desde el contacto hacia fuera de la pieza.
     zapatas = {}
@@ -355,9 +352,7 @@ def comprobar_tapa():
     z0, z1 = PUNTA_MANDRINO_Z
     mandrino = []
     for x, y in agujeros:
-        barra = cilindro(
-            (x, y, z0 - BARRA_VUELO), (0, 0, 1), BARRA_RADIO, z1 - z0 + BARRA_VUELO
-        )
+        barra = cilindro((x, y, z0 - BARRA_VUELO), (0, 0, 1), BARRA_RADIO, z1 - z0 + BARRA_VUELO)
         cabeza = cilindro(
             (x, y, z0 - BARRA_VUELO - CABEZAL_LARGO),
             (0, 0, 1),
@@ -371,10 +366,7 @@ def comprobar_tapa():
             "barra_mm": min(distancia(b, solidos[n]) for b, _ in mandrino),
             "cabezal_mm": min(distancia(h, solidos[n]) for _, h in mandrino),
         }
-    cp_ejes = {
-        n: min(math.dist(zapatas[n][0][:2], h) for h in agujeros)
-        for n in ("CP1", "CP2")
-    }
+    cp_ejes = {n: min(math.dist(zapatas[n][0][:2], h) for h in agujeros) for n in ("CP1", "CP2")}
     cabezal_preforma = min(distancia(h, preforma) for _, h in mandrino)
 
     # Fases de planeado: segmentos a avance y zapatas presentes en cada una.
@@ -419,12 +411,8 @@ def comprobar_tapa():
 
     # Variante mínima: semicircunferencia abierta hacia -Y y sin entrada por ese lado.
     variante1 = lineas + _arco(centro, radio, 0, 180)
-    entrega = BRepBuilderAPI_Transform(
-        cargar_solido_step(ENTREGA_TAPA), trans, True
-    ).Shape()
-    cobertura = cobertura_junta(
-        entrega, variante1, residual[0], ciclo["radio_cobertura_mm"]
-    )
+    entrega = BRepBuilderAPI_Transform(cargar_solido_step(ENTREGA_TAPA), trans, True).Shape()
+    cobertura = cobertura_junta(entrega, variante1, residual[0], ciclo["radio_cobertura_mm"])
     largo_quitado = math.pi * radio + math.dist(*entrada)
 
     # Variante reforzada R=80,0 mm (brazo 24x20 mm bajo 7.500 N) + residual acortada 10 mm tras JI1.
@@ -433,9 +421,7 @@ def comprobar_tapa():
         centro, 80.0, 0, 180
     )
     res_r80 = tuple(map(tuple, arco_r80["segmento_tras_traslado_xy_mm"]))
-    cobertura_r80 = cobertura_junta(
-        entrega, segs_r80, res_r80, ciclo["radio_cobertura_mm"]
-    )
+    cobertura_r80 = cobertura_junta(entrega, segs_r80, res_r80, ciclo["radio_cobertura_mm"])
     holgura_ji2_res_r80 = distancia_segmento_2d(j2, *res_r80) - r_fresa - zapatas["JI2"][2]
     y_cuerpo_ji1_r80 = res_r80[1][1] - r_fresa - MARGEN_ZAPATA_MM
     retirada_ji1_r80 = (j1[1] + zapatas["JI1"][2]) - y_cuerpo_ji1_r80
@@ -451,9 +437,7 @@ def comprobar_tapa():
             "holgura_cabezal_preforma_mm": cabezal_preforma,
             "holgura_plano_rapido_zapatas_JA_JI_mm": min(
                 min(p[2] + v[2] * largo, p[2])
-                for p, v, r, largo in (
-                    zapatas[n] for n in ("JA1", "JA2", "JA3", "JI1", "JI2")
-                )
+                for p, v, r, largo in (zapatas[n] for n in ("JA1", "JA2", "JA3", "JI1", "JI2"))
             )
             - z0,
         },
@@ -476,30 +460,20 @@ def comprobar_tapa():
             "direcciones_JI2_con_brazo_12mm": len(
                 corredores_libres(j2, residual, r_fresa + MARGEN_ZAPATA_MM + 6)
             ),
-            "JI1_incompatible_con_brazo_lateral": not corredores_libres(
-                j1, fase1, r_fresa
-            ),
+            "JI1_incompatible_con_brazo_lateral": not corredores_libres(j1, fase1, r_fresa),
             "variante_arco_abierto": {
                 "descripcion": "Semicircunferencia superior (0..180°) sin la entrada por -Y; el brazo de JI1 sale hacia -Y (270°), JI2 entra hacia +X y el tramo residual existente completa la banda tras soltar JI1.",
-                "ancho_maximo_brazo_JI1_mm": ancho_maximo(
-                    distancia_brazo(j1, 270, variante1)
-                ),
-                "ancho_maximo_brazo_JI2_mm": ancho_maximo(
-                    distancia_brazo(j2, 0, residual)
-                ),
+                "ancho_maximo_brazo_JI1_mm": ancho_maximo(distancia_brazo(j1, 270, variante1)),
+                "ancho_maximo_brazo_JI2_mm": ancho_maximo(distancia_brazo(j2, 0, residual)),
                 "cobertura_junta_pct": cobertura["cobertura_total_con_JI2_pct"],
                 "distancia_maxima_mm": cobertura["distancia_maxima_total_mm"],
                 "recorrido_a_avance_ahorrado_mm": largo_quitado,
-                "tiempo_ahorrado_s": largo_quitado
-                / ciclo["corte_planeado"]["vf_mm_min"]
-                * 60,
+                "tiempo_ahorrado_s": largo_quitado / ciclo["corte_planeado"]["vf_mm_min"] * 60,
             },
             "variante_arco_abierto_R80_estabilizada": {
                 "descripcion": "Semicircunferencia superior (0..180°) con R=80,0 mm (brazo 24x20 mm para 7.500 N) y pasada residual acortada (95 mm, hasta 10 mm tras JI1).",
                 "radio_exclusion_mm": 80.0,
-                "ancho_maximo_brazo_JI1_mm": ancho_maximo(
-                    distancia_brazo(j1, 270, segs_r80)
-                ),
+                "ancho_maximo_brazo_JI1_mm": ancho_maximo(distancia_brazo(j1, 270, segs_r80)),
                 "holgura_radial_residual_JI2_mm": holgura_ji2_res_r80,
                 "y_max_cuerpo_actuador_JI1_mm": y_cuerpo_ji1_r80,
                 "recorrido_retirada_min_JI1_mm": retirada_ji1_r80,
@@ -580,9 +554,7 @@ def comprobar_culata():
         d_min = math.inf
         v_max = 0.0
         for x0, x1, yc, zc in zonas:
-            barrido = caja(
-                (x0 - r, yc - a - r, zc - a + h0), (x1 + r, yc + a + r, zc + h1)
-            )
+            barrido = caja((x0 - r, yc - a - r, zc - a + h0), (x1 + r, yc + a + r, zc + h1))
             d_min = min(d_min, *(distancia(barrido, f) for f in fijos.values()))
             if h0 >= MANGO_HASTA:
                 v_max = max(v_max, comun(barrido, culata))
@@ -625,14 +597,9 @@ def comprobar_equilibrado():
     arcos = []
     for i, cara in enumerate(todas):
         s = BRepAdaptor_Surface(cara)
-        if (
-            s.GetType() == GeomAbs_Cylinder
-            and abs(s.Cylinder().Radius() - ARCO_RADIO) < 0.01
-        ):
+        if s.GetType() == GeomAbs_Cylinder and abs(s.Cylinder().Radius() - ARCO_RADIO) < 0.01:
             b = caja_envolvente(cara)
-            arcos.append(
-                (i, b[0], b[3], 90 if b[2] > 0 else -90, max(abs(b[1]), abs(b[4])))
-            )
+            arcos.append((i, b[0], b[3], 90 if b[2] > 0 else -90, max(abs(b[1]), abs(b[4]))))
     if len(arcos) != 8:
         raise ValueError(f"Se esperaban 8 arcos Ø160 y hay {len(arcos)}")
     conductos = _conductos()
@@ -684,15 +651,12 @@ def comprobar_equilibrado():
             "arco": f"F{indice:03d}",
             "x_mm": [x0, x1],
             "centro_angular_deg": centro,
-            "pared_lateral_mm": {
-                f"D{d:.0f}": (ancho - d) / 2 for d in DIAMETROS_CORRECCION
-            },
+            "pared_lateral_mm": {f"D{d:.0f}": (ancho - d) / 2 for d in DIAMETROS_CORRECCION},
             "taladros": {},
         }
         for d in DIAMETROS_CORRECCION:
             fi_max = math.degrees(
-                math.asin(semi_y / math.hypot(ARCO_RADIO, d / 2))
-                - math.atan2(d / 2, ARCO_RADIO)
+                math.asin(semi_y / math.hypot(ARCO_RADIO, d / 2)) - math.atan2(d / 2, ARCO_RADIO)
             )
             h_gal = profundidad_maxima(xc, centro, d, None)
             h_todo = profundidad_maxima(xc, centro, d, compuesto, h_gal)
@@ -700,9 +664,7 @@ def comprobar_equilibrado():
             fila["taladros"][f"D{d:.0f}"] = {
                 "profundidad_max_ligamento_CIG5_mm": h_gal,
                 "profundidad_max_ligamento_CIG5_y_otras_caras_mm": h_todo,
-                "ligamento_CIG5_en_ese_limite_mm": min(
-                    distancia(t, c) for _, c in conductos
-                ),
+                "ligamento_CIG5_en_ese_limite_mm": min(distancia(t, c) for _, c in conductos),
                 "desequilibrio_max_g_mm": desequilibrio_gmm(d, h_todo),
                 "angulo_max_desde_centro_del_arco_deg": fi_max,
             }
@@ -710,8 +672,7 @@ def comprobar_equilibrado():
         d = DIAMETROS_CORRECCION[-1]
         fila["taladros"][f"D{d:.0f}"]["profundidad_max_fuera_de_centro_mm"] = {
             f"{fase:.0f}": min(
-                profundidad_maxima(xc, centro + signo * fase, d, compuesto)
-                for signo in (-1.0, 1.0)
+                profundidad_maxima(xc, centro + signo * fase, d, compuesto) for signo in (-1.0, 1.0)
             )
             for fase in FASES_DEG
         }
@@ -719,19 +680,16 @@ def comprobar_equilibrado():
     clave = f"D{DIAMETROS_CORRECCION[-1]:.0f}"
     ventana = {
         "0": min(
-            f["taladros"][clave]["profundidad_max_ligamento_CIG5_y_otras_caras_mm"]
-            for f in filas
+            f["taladros"][clave]["profundidad_max_ligamento_CIG5_y_otras_caras_mm"] for f in filas
         )
     } | {
         f"{fase:.0f}": min(
-            f["taladros"][clave]["profundidad_max_fuera_de_centro_mm"][f"{fase:.0f}"]
-            for f in filas
+            f["taladros"][clave]["profundidad_max_fuera_de_centro_mm"][f"{fase:.0f}"] for f in filas
         )
         for fase in FASES_DEG
     }
     capacidad = {
-        fase: desequilibrio_gmm(DIAMETROS_CORRECCION[-1], h)
-        for fase, h in ventana.items()
+        fase: desequilibrio_gmm(DIAMETROS_CORRECCION[-1], h) for fase, h in ventana.items()
     }
     return {
         "criterio": "Cilindro radial de fondo plano desde el arco; profundidad hasta el extremo de punta. Ligamento >=8 mm a las galerías CIG-5 y, para la ventana adoptada, a toda cara distinta del arco y de las dos laterales.",
@@ -799,9 +757,7 @@ def comprobar_cabina():
         "longitud_pieza_mm": largo,
         "exceso_en_recto_mm": largo - CABINA[0],
         "orientaciones": orientaciones,
-        "holgura_por_cara_mejor_mm": max(
-            o["holgura_por_cara_mm"] for o in orientaciones.values()
-        ),
+        "holgura_por_cara_mejor_mm": max(o["holgura_por_cara_mm"] for o in orientaciones.values()),
         "dictamen": "La pieza sola cabe girada. El comparable de 4.2b queda condicionado a que cuna, apoyos y boquillas quepan en esa holgura o a una cámara de mayor dimensión útil.",
     }
 
@@ -835,9 +791,7 @@ def perfil_muela(x0, x1, zc, radio):
     for borde in bordes:
         hilo.Add(borde)
     cara = BRepBuilderAPI_MakeFace(hilo.Wire()).Face()
-    return BRepPrimAPI_MakeRevol(
-        cara, gp_Ax1(gp_Pnt(0, 0, zc), gp_Dir(1, 0, 0))
-    ).Shape()
+    return BRepPrimAPI_MakeRevol(cara, gp_Ax1(gp_Pnt(0, 0, zc), gp_Dir(1, 0, 0))).Shape()
 
 
 def comprobar_rectificado_y_broca():

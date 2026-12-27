@@ -49,11 +49,21 @@ def test_cobertura_continua_atiende_en_franja_de_pausa_y_no_descuenta_horas():
     # con 1+1+1, poli toma uno y el otro espera 10 min sin relevistas frente a 0 con cobertura continua.
     fallos_dos = [(2.0 * 3600.0, 600.0, 0.0), (2.0 * 3600.0, 600.0, 0.0)]
     pausa_sin_rel = _simular_misma_cola_especialidades(
-        fallos_dos, 0.0, 1.0, "preventivo_compartido", 4.0 * 3600.0, 100.0,
+        fallos_dos,
+        0.0,
+        1.0,
+        "preventivo_compartido",
+        4.0 * 3600.0,
+        100.0,
         modo_pausas="10_20_10",
     )
     continua = _simular_misma_cola_especialidades(
-        fallos_dos, 0.0, 1.0, "preventivo_compartido", 4.0 * 3600.0, 100.0,
+        fallos_dos,
+        0.0,
+        1.0,
+        "preventivo_compartido",
+        4.0 * 3600.0,
+        100.0,
         modo_pausas="continua",
     )
     assert pausa_sin_rel["espera_media_correctivo_min"] == pytest.approx(5.0)
@@ -70,7 +80,9 @@ def _utilizacion_media(modo):
         fallos, 0.0, 0.5, "preventivo_compartido", dias * 86400.0, 100.0, modo_pausas=modo
     )
     return (
-        r["utilizacion_mecanico_pct"] + r["utilizacion_electrico_pct"] + r["utilizacion_polivalente_pct"]
+        r["utilizacion_mecanico_pct"]
+        + r["utilizacion_electrico_pct"]
+        + r["utilizacion_polivalente_pct"]
     ) / 3
 
 

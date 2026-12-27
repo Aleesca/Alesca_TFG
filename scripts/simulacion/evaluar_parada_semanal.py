@@ -151,11 +151,17 @@ def contraste_des(antelacion_s):
     desde = [h * 3600 - antelacion_s for h in DES_INICIOS_H]
     paradas_des = []
     for hora, inicio, fin in zip(DES_INICIOS_H, desde, [*desde[1:], math.inf], strict=True):
-        tardias = [b for a, b in zip(nominal, ensayado, strict=True) if inicio <= b < fin and b - a > umbral]
+        tardias = [
+            b
+            for a, b in zip(nominal, ensayado, strict=True)
+            if inicio <= b < fin and b - a > umbral
+        ]
         paradas_des.append(
             {
                 "parada_en_h": hora,
-                "recuperado_tras_reanudar_h": max(0.0, max(tardias) / 3600 - hora) if tardias else 0.0,
+                "recuperado_tras_reanudar_h": max(0.0, max(tardias) / 3600 - hora)
+                if tardias
+                else 0.0,
             }
         )
     return {

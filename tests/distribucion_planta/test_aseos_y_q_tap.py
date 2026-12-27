@@ -11,9 +11,7 @@ import calcular_encaje_espacial_iu as iu
 
 @pytest.fixture(scope="module")
 def layout():
-    base = datos.load(
-        comercial.ROOT / comercial.ENCAJE, pointer="/solucion_cul01_dedicado_45"
-    )
+    base = datos.load(comercial.ROOT / comercial.ENCAJE, pointer="/solucion_cul01_dedicado_45")
     return comercial.build_layout_U45_com(base["layouts"]["I-45"])
 
 
@@ -32,13 +30,10 @@ def _cruza(p, q, bloque) -> bool:
 def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout):
     aseos = comercial.evaluar_aseos_taller(layout)
     nucleos = [
-        comercial.bloque_aseo_taller(n["id"], n)
-        | {"ancho_m": n["ancho_m"], "alto_m": n["alto_m"]}
+        comercial.bloque_aseo_taller(n["id"], n) | {"ancho_m": n["ancho_m"], "alto_m": n["alto_m"]}
         for n in aseos["nucleos"]
     ]
-    bloques = [
-        e for e in [*layout["elementos"], *nucleos] if e["categoria"] != "aisle"
-    ]
+    bloques = [e for e in [*layout["elementos"], *nucleos] if e["categoria"] != "aisle"]
     for ruta in aseos["rutas"]:
         assert ruta["despues"]["metros"] <= ruta["antes"]["metros"]
         assert ruta["despues"]["ida_s"] <= comercial.OBJETIVO_IDA_ASEO_S, ruta["origen"]

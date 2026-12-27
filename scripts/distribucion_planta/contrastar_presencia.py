@@ -47,7 +47,11 @@ def nomina_conductores(caso_relevistas):
 def desfases_relevistas(caso_relevistas, grupos_manutencion):
     """Desfases de los relevistas de taller y de manutención, sin el grupo de conductores sustituido."""
     return rel.desfases_turno(
-        [g["relevistas_por_turno"] for k, g in caso_relevistas["grupos"].items() if k != "conductores"]
+        [
+            g["relevistas_por_turno"]
+            for k, g in caso_relevistas["grupos"].items()
+            if k != "conductores"
+        ]
         + [g["relevistas_por_turno"] for g in grupos_manutencion.values()]
     )
 
@@ -71,7 +75,10 @@ def repartir_por_sexo(n, desfases, relevistas, entrega, fraccion):
     entrega_h = round(entrega * hombres / n)
     return (
         (sup.desfases_personas(hombres, desfases, relevistas[:relevistas_h]), entrega_h),
-        (sup.desfases_personas(n - hombres, desfases, relevistas[relevistas_h:]), entrega - entrega_h),
+        (
+            sup.desfases_personas(n - hombres, desfases, relevistas[relevistas_h:]),
+            entrega - entrega_h,
+        ),
     )
 
 
@@ -87,7 +94,11 @@ def pasar_por_ducha(personas, duchas):
     libres = [-1000] * duchas
     turnos = []
     for desfase in sorted(personas):
-        llegada = desfase + sup.FASES_MIN["marcha_vestuario_puesto"] + sup.FASES_MIN["vestuario_antes_ducha"]
+        llegada = (
+            desfase
+            + sup.FASES_MIN["marcha_vestuario_puesto"]
+            + sup.FASES_MIN["vestuario_antes_ducha"]
+        )
         inicio = max(llegada, heapq.heappop(libres))
         fin = inicio + sup.FASES_MIN["ducha"]
         heapq.heappush(libres, fin)
@@ -98,9 +109,12 @@ def pasar_por_ducha(personas, duchas):
 def llegadas_recinto(personas, entrega):
     """Minuto en que llega al aparcamiento cada entrante; los ``entrega`` primeros se anticipan."""
     previo = sum(
-        sup.FASES_MIN[f] for f in ("marcha_vestuario_puesto", "vestuario_entrada", "aparcamiento_a_vestuario")
+        sup.FASES_MIN[f]
+        for f in ("marcha_vestuario_puesto", "vestuario_entrada", "aparcamiento_a_vestuario")
     )
-    return [d - (ANTICIPO_ENTREGA_MIN if i < entrega else 0) - previo for i, d in enumerate(personas)]
+    return [
+        d - (ANTICIPO_ENTREGA_MIN if i < entrega else 0) - previo for i, d in enumerate(personas)
+    ]
 
 
 def punta_recinto(llegadas, abandonos):
@@ -198,7 +212,10 @@ def contrastar_oficinas(ingenieros, refuerzo, servicio):
         plantas[nombre] = {
             "puestos": {"PB": 1, **puestos},
             "puestos_capacidad": {"PB": 1, **{p: o["puestos"] for p, o in OFICINAS.items()}},
-            "puestos_margen": {"PB": 0, **{p: o["puestos"] - puestos[p] for p, o in OFICINAS.items()}},
+            "puestos_margen": {
+                "PB": 0,
+                **{p: o["puestos"] - puestos[p] for p, o in OFICINAS.items()},
+            },
             "aseos": sup.aseos_oficinas(puestos),
             "aseos_area_disponible_m2": {p: o["aseos_m2"] for p, o in OFICINAS.items()},
             "aseos_inodoros_existentes": {p: o["inodoros"] for p, o in OFICINAS.items()},
@@ -219,7 +236,9 @@ def calcular():
     visitas = s["visitantes_simultaneos_hipotesis"]
     opciones = manutencion.calcular()["casos"]
     nominas_mando = mandos_mod.calcular()["opciones"]
-    taller_sin_manutencion = caso_relevistas["totales"]["personas_nomina_total_reserva"] - nomina_conductores(caso_relevistas)
+    taller_sin_manutencion = caso_relevistas["totales"][
+        "personas_nomina_total_reserva"
+    ] - nomina_conductores(caso_relevistas)
     casos = {}
     for mandos in MANDOS_CONTRASTADOS:
         alternativas = {}
@@ -287,7 +306,9 @@ def calcular():
                     "existente": sup.dotacion_fija(sup.SUP08_ENVOLVENTE_TURNO),
                 },
                 "presencia_turno_con_visitas_y_garita": n + diurnos + visitas,
-                "relevo": contrastar_relevo(n, desfases_relevistas(caso_relevistas, grupos), diurnos, refuerzo),
+                "relevo": contrastar_relevo(
+                    n, desfases_relevistas(caso_relevistas, grupos), diurnos, refuerzo
+                ),
                 "parking": aparcamiento,
             }
         casos[str(mandos)] = {"alternativas": alternativas}

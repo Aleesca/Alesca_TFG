@@ -47,11 +47,7 @@ def calcular():
                     + n
                     + vigilancia
                     + (oficina if turno < 2 else 0)
-                    + (
-                        s["p07"]["visitantes_simultaneos_hipotesis"]
-                        if turno == 0
-                        else 0
-                    )
+                    + (s["p07"]["visitantes_simultaneos_hipotesis"] if turno == 0 else 0)
                     for turno, n in enumerate(s["limpieza"]["presencia_por_turno"])
                 ]
                 resultados[f"{nombre}_{puestos}_{limpieza}"] = {

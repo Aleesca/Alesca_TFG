@@ -59,18 +59,12 @@ def adaptar_fases(catalogo, rutas):
                     agrupadas[sub.id],
                     key=lambda f: f.get("orden_en_suboperacion", f["orden"]),
                 )
-                if not tramos or any(
-                    f["piezas_base"] != paso.piezas_ciclo for f in tramos
-                ):
+                if not tramos or any(f["piezas_base"] != paso.piezas_ciclo for f in tramos):
                     raise ValueError(f"Base de ciclo incompatible: {sub.id}")
-                if any(
-                    f["personas_requeridas"] not in (0, 1) or f["solapable"]
-                    for f in tramos
-                ):
+                if any(f["personas_requeridas"] not in (0, 1) or f["solapable"] for f in tramos):
                     raise ValueError(f"Fase incompatible con el motor: {sub.id}")
                 adaptadas = [
-                    FaseAtencion(f["duracion_s"], f["manual"], f["nombre"])
-                    for f in tramos
+                    FaseAtencion(f["duracion_s"], f["manual"], f["nombre"]) for f in tramos
                 ]
                 ajuste = ajustes.get(sub.id, 0.0)
                 if ajuste:
@@ -100,8 +94,7 @@ def adaptar_fases(catalogo, rutas):
                         or grupo["piezas_base"] != sub.lote_preparacion
                         or grupo["preparacion_s_lote"] != sub.preparacion_s
                         or not all(
-                            f["manual"] and f["personas_requeridas"] == 1
-                            for f in grupo["fases"]
+                            f["manual"] and f["personas_requeridas"] == 1 for f in grupo["fases"]
                         )
                     ):
                         raise ValueError(f"Preparación incompatible: {sub.id}")
@@ -123,10 +116,7 @@ def ejecutar(caso, llegadas, dotacion, fases, *, grupo_por_recurso=None):
         comprobar=True,
     )
     comprobar_traza(resultado.traza_personal)
-    if (
-        resultado.terminadas != dict.fromkeys(det.FAMILIAS, ENTRADAS_VENTANA)
-        or resultado.en_curso
-    ):
+    if resultado.terminadas != dict.fromkeys(det.FAMILIAS, ENTRADAS_VENTANA) or resultado.en_curso:
         raise ValueError("La prueba no completa la ventana de referencia")
     return resultado
 
@@ -140,9 +130,7 @@ def resumir(resultado, dotacion, corte):
     for familia, salidas in resultado.salidas_piezas.items():
         for pieza, llegada, fin in salidas:
             terminadas_corte[familia] += fin <= corte + ABS_TOL_S
-            espera_pieza[familia] += resultado.espera_personal_pieza_s.get(
-                (familia, pieza), 0.0
-            )
+            espera_pieza[familia] += resultado.espera_personal_pieza_s.get((familia, pieza), 0.0)
             estancia[familia] += fin - llegada
             fin_por_familia[familia] = max(fin_por_familia[familia], fin)
     return {
@@ -153,12 +141,8 @@ def resumir(resultado, dotacion, corte):
         "en_curso_final": resultado.en_curso,
         "fin_s": resultado.makespan_s,
         "fin_por_familia_s": fin_por_familia,
-        "estancia_media_s_pieza": {
-            f: estancia[f] / ENTRADAS_VENTANA for f in det.FAMILIAS
-        },
-        "espera_personal_por_peticion_total_s": math.fsum(
-            resultado.espera_personal_s.values()
-        ),
+        "estancia_media_s_pieza": {f: estancia[f] / ENTRADAS_VENTANA for f in det.FAMILIAS},
+        "espera_personal_por_peticion_total_s": math.fsum(resultado.espera_personal_s.values()),
         "peticiones_demoradas": sum(
             tramo["inicio_s"] > tramo["solicitud_s"] for tramo in resultado.traza_personal
         ),
@@ -215,20 +199,14 @@ def calcular():
     catalogo = leer_catalogo()
     caso = det.construir_referencia()
     parque = caso["parque"]
-    llegadas = [
-        det.Llegadas(f, ENTRADAS_VENTANA, caso["intervalo_s"]) for f in det.FAMILIAS
-    ]
+    llegadas = [det.Llegadas(f, ENTRADAS_VENTANA, caso["intervalo_s"]) for f in det.FAMILIAS]
     corte = (ENTRADAS_VENTANA - 1) * caso["intervalo_s"]
     fases = adaptar_fases(catalogo, caso["rutas"])
     reserva = ejecutar(caso, llegadas, parque, fases_reserva(caso["rutas"]))
     completo = ejecutar(caso, llegadas, parque, fases)
 
-    if any(completo.espera_personal_s.values()) or any(
-        reserva.espera_personal_s.values()
-    ):
-        raise ValueError(
-            "La referencia con cobertura completa presenta espera de personal"
-        )
+    if any(completo.espera_personal_s.values()) or any(reserva.espera_personal_s.values()):
+        raise ValueError("La referencia con cobertura completa presenta espera de personal")
     if any(
         not math.isclose(fin, fin_catalogo, rel_tol=0, abs_tol=ABS_TOL_S)
         for f in det.FAMILIAS
@@ -238,28 +216,19 @@ def calcular():
             strict=True,
         )
     ):
-        raise ValueError(
-            "El catálogo cambia una salida de referencia con cobertura completa"
-        )
+        raise ValueError("El catálogo cambia una salida de referencia con cobertura completa")
     for campo in ("proceso_s", "preparacion_s"):
         con_reserva = getattr(reserva, campo)
         con_catalogo = getattr(completo, campo)
         if any(
-            not math.isclose(
-                con_reserva[r], con_catalogo[r], rel_tol=0, abs_tol=ABS_TOL_S
-            )
+            not math.isclose(con_reserva[r], con_catalogo[r], rel_tol=0, abs_tol=ABS_TOL_S)
             for r in parque
         ):
             raise ValueError(f"El catálogo cambia la contabilidad de {campo}")
     picos = pico_reserva(completo.traza_personal, parque)
     dedicado = ejecutar(caso, llegadas, picos, fases)
-    if (
-        any(dedicado.espera_personal_s.values())
-        or dedicado.intervalos != completo.intervalos
-    ):
-        raise ValueError(
-            "Los picos por recurso no reproducen los intervalos de atención"
-        )
+    if any(dedicado.espera_personal_s.values()) or dedicado.intervalos != completo.intervalos:
+        raise ValueError("Los picos por recurso no reproducen los intervalos de atención")
     casos = {
         "H-RES-01": resumir(reserva, parque, corte),
         "fases_grupos_dedicados": resumir(dedicado, picos, corte),
@@ -288,10 +257,7 @@ def calcular():
         fases,
         grupo_por_recurso=grupo_por_recurso,
     )
-    if (
-        any(polivalente.espera_personal_s.values())
-        or polivalente.intervalos != completo.intervalos
-    ):
+    if any(polivalente.espera_personal_s.values()) or polivalente.intervalos != completo.intervalos:
         raise ValueError("La polivalencia no reproduce los intervalos de atención")
     casos["sensibilidad_polivalencia_por_familia"] = {
         **resumir(polivalente, picos_polivalentes, corte),

@@ -123,9 +123,7 @@ def test_el_escenario_por_tipos_lleva_al_motor_las_visitas_del_tecnico():
         "control_final_OP140": 2,
         "recepcion": 1,
     }
-    politica = cde._politica_disponibilidad(
-        parque, cde.escenario_disponibilidad("A996_medidas")
-    )
+    politica = cde._politica_disponibilidad(parque, cde.escenario_disponibilidad("A996_medidas"))
     assert set(politica.leyes_por_recurso) == {
         "horno_revenido_OP80",
         "celda_induccion_OP70",

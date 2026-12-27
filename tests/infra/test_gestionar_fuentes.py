@@ -86,9 +86,7 @@ def test_timeout_reconciles_without_resending(library, original, fail):
     client.fail = fail
     with pytest.raises(TimeoutError):
         library.sync(client)
-    assert (
-        M.Library(library.root).find(result["id"])["notebooklm"]["estado"] == "ambiguo"
-    )
+    assert M.Library(library.root).find(result["id"])["notebooklm"]["estado"] == "ambiguo"
     client.fail = None
     if fail == "after":
         assert library.sync(client)[0]["estado"] == "sincronizada"

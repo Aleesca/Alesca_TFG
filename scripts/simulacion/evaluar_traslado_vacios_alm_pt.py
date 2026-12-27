@@ -75,9 +75,7 @@ def inicios_corte(minutos):
     Uno que lo cruzara gastaría parte de sus 48 h con la fábrica y los proveedores parados.
     """
     return [
-        i
-        for i in range(0, minutos - CORTE_H * 60 + 1, 60)
-        if not i < CIERRE_MIN < i + CORTE_H * 60
+        i for i in range(0, minutos - CORTE_H * 60 + 1, 60) if not i < CIERRE_MIN < i + CORTE_H * 60
     ]
 
 
@@ -108,7 +106,8 @@ def barrer(tarea, modos=tuple(MODOS)):
     for modo in modos:
         saldos = [MODOS[modo](puertas, [corte(i)])["liberados_min"] for i in inicios]
         salida[modo] = {
-            f: min((s[k], i) for s, i in zip(saldos, inicios, strict=True)) for k, f in enumerate(repo.COLAS)
+            f: min((s[k], i) for s, i in zip(saldos, inicios, strict=True))
+            for k, f in enumerate(repo.COLAS)
         }
     return salida
 
@@ -163,10 +162,17 @@ def ensayar(tarea, criticos):
                 balances = _balances(tabla, cola, niveles, contar)
                 maximos.append(_ocupados_max(balances))
                 if contar:
-                    dias = max(repo._dias_hasta_recuperar(bases[f], b, cortes[-1][1]) for f, b in balances.items())
+                    dias = max(
+                        repo._dias_hasta_recuperar(bases[f], b, cortes[-1][1])
+                        for f, b in balances.items()
+                    )
                     recuperacion[modo] = max(recuperacion.get(modo, 0), dias)
         ocupacion[nombre] = max(maximos)
-    return {"saldos": saldos, "ocupados_max_conjunto": ocupacion, "dias_recuperacion_max": recuperacion}
+    return {
+        "saldos": saldos,
+        "ocupados_max_conjunto": ocupacion,
+        "dias_recuperacion_max": recuperacion,
+    }
 
 
 def perdida_h(saldos):
@@ -211,7 +217,9 @@ def resumir_nivel(adicional, ensayos, precios, huecos):
     """Reúne las réplicas y colas de un nivel: ``ensayos`` va por semilla."""
     por_semilla = {
         s: {
-            modo: dos_cortes({c: _minimos(r["saldos"][modo][c] for r in filas) for c in filas[0]["saldos"][modo]})
+            modo: dos_cortes(
+                {c: _minimos(r["saldos"][modo][c] for r in filas) for c in filas[0]["saldos"][modo]}
+            )
             for modo in MODOS
         }
         for s, filas in ensayos.items()
@@ -224,19 +232,24 @@ def resumir_nivel(adicional, ensayos, precios, huecos):
         }
         for modo in MODOS
     }
-    ocupados = {k: max(r["ocupados_max_conjunto"][k] for r in todas) for k in todas[0]["ocupados_max_conjunto"]}
+    ocupados = {
+        k: max(r["ocupados_max_conjunto"][k] for r in todas)
+        for k in todas[0]["ocupados_max_conjunto"]
+    }
     return {
         "adicional_por_familia": adicional,
         "liberados_min": saldos,
         "horas_admision_perdidas": {
-            modo: dos_cortes({c: list(v.values()) for c, v in saldos[modo].items()}) for modo in MODOS
+            modo: dos_cortes({c: list(v.values()) for c, v in saldos[modo].items()})
+            for modo in MODOS
         },
         "horas_admision_perdidas_por_semilla": por_semilla,
         "ocupados_max_conjunto": ocupados,
         "huecos": huecos,
         "cabe_alm_ent": max(ocupados.values()) <= huecos,
         "dias_recuperacion_max": {
-            m: max(r["dias_recuperacion_max"][m] for r in todas) for m in todas[0]["dias_recuperacion_max"]
+            m: max(r["dias_recuperacion_max"][m] for r in todas)
+            for m in todas[0]["dias_recuperacion_max"]
         },
         "inmovilizado": inmovilizado(adicional, precios),
     }
@@ -347,7 +360,12 @@ def _sensibilidad_escenario(
     niveles_adoptados = con_adicional(niveles_base, adoptada)
     estres = repo.ESTRES.id
     tareas = [
-        ({f: descargas_estres[estres, r, f] for f in repo.COLAS}, cola, niveles_adoptados, ESCENARIOS[estres])
+        (
+            {f: descargas_estres[estres, r, f] for f in repo.COLAS},
+            cola,
+            niveles_adoptados,
+            ESCENARIOS[estres],
+        )
         for r in range(repo.REPLICAS)
     ]
     criticos = list(pool.map(barrer, tareas))
@@ -428,11 +446,16 @@ def analizar_reposicion(pool, futuros_descargas):
 
     def tareas(adicional, esc=estres):
         n = con_adicional(niveles, adicional)
-        return [({f: descargas[esc, r, f] for f in repo.COLAS}, series[s], n, ESCENARIOS[esc]) for s, r in claves]
+        return [
+            ({f: descargas[esc, r, f] for f in repo.COLAS}, series[s], n, ESCENARIOS[esc])
+            for s, r in claves
+        ]
 
     def ensayar_nivel(adicional, criticos, esc=estres):
         por_semilla = {s: [] for s in series}
-        for (s, _), fila in zip(claves, pool.map(ensayar, tareas(adicional, esc), criticos), strict=True):
+        for (s, _), fila in zip(
+            claves, pool.map(ensayar, tareas(adicional, esc), criticos), strict=True
+        ):
             por_semilla[s].append(fila)
         return resumir_nivel(adicional, por_semilla, precios, huecos)
 
@@ -444,7 +467,10 @@ def analizar_reposicion(pool, futuros_descargas):
     ensayados = sorted({*ESTIMACIONES, *buscados, *(k - 1 for k in buscados if k > 0)} - {0})
     ensayos = {"0": base} | {str(k): ensayar_nivel(k, barridos[estres]) for k in ensayados}
 
-    necesarios = {f: max(0, -min(fila[m][f][0] for fila in barridos[estres] for m in MODOS)) for f in repo.COLAS}
+    necesarios = {
+        f: max(0, -min(fila[m][f][0] for fila in barridos[estres] for m in MODOS))
+        for f in repo.COLAS
+    }
     necesarios, retenidos = ajustar_por_familia(pool, tareas, necesarios)
     criticos = [b | r for b, r in zip(barridos[estres], retenidos, strict=True)]
     ajustado = ensayar_nivel(necesarios, criticos)
@@ -452,14 +478,22 @@ def analizar_reposicion(pool, futuros_descargas):
 
     descargas_estres = {k: v for k, v in descargas.items() if k[0] == estres}
     averias = {
-        nombre: pool.submit(repo.averia_maquina_unica, descargas_estres, con_adicional(niveles, adoptada), huecos, respaldos)
+        nombre: pool.submit(
+            repo.averia_maquina_unica,
+            descargas_estres,
+            con_adicional(niveles, adoptada),
+            huecos,
+            respaldos,
+        )
         for nombre, respaldos in (
             ("sin_respaldo", None),
             ("con_respaldo", {"cigüeñal": 1.0, "tapa": planta.lavado_tapa_en_cul03()}),
         )
     }
     nominal = ensayar_nivel(0, barridos[NOMINAL.id], NOMINAL.id)
-    sens_largas = sensibilidad_a996_largas(pool, descargas_estres, niveles, adoptada, precios, huecos)
+    sens_largas = sensibilidad_a996_largas(
+        pool, descargas_estres, niveles, adoptada, precios, huecos
+    )
     averias_tipo = "data/fabricacion/resultados/averias-por-tipo.json"
     sens_a996_medidas = _sensibilidad_escenario(
         pool,
@@ -534,7 +568,9 @@ def analizar_reposicion(pool, futuros_descargas):
 
 def espacio_alm_pt(alm):
     """Ocupación de ALM-PT con los vacíos, para la reserva adoptada y para la expedición en agosto."""
-    simulado = datos.load(ENTREGAS, pointer="/reserva_con_series_simuladas/cliente_valladolid_235/simulados")
+    simulado = datos.load(
+        ENTREGAS, pointer="/reserva_con_series_simuladas/cliente_valladolid_235/simulados"
+    )
     corrientes = datos.load(
         "data/fabricacion/resultados/validacion-tapa.json",
         pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
@@ -578,7 +614,12 @@ def flujos(alm, *, trasladar, vacios_preforma):
     """
     ent, pt = alm["alm_ent"], alm["alm_pt"]
     preformas, vacios, llenos = (
-        n // 2 for n in (ent["ciclos_preformas_ano"], ent["ciclos_retornables_ano"], pt["ciclos_efectivos_ano"])
+        n // 2
+        for n in (
+            ent["ciclos_preformas_ano"],
+            ent["ciclos_retornables_ano"],
+            pt["ciclos_efectivos_ano"],
+        )
     )
     zonas = {
         "ent": [
@@ -699,9 +740,21 @@ def mostrar(r):
     print("Mínimos S4", rep["minimos_S4"])
     print("Mínimos nominal", rep["minimos_nominal"])
     print("Máximo por espacio", rep["adicional_comun_max_por_espacio"])
-    for x in [*rep["ensayos_S4"].values(), rep["ajuste_por_familia_S4"], rep["reserva_adoptada_S4"]]:
-        horas = {m: [round(c["total_h"], 2) for c in v.values()] for m, v in x["horas_admision_perdidas"].items()}
-        print(x["adicional_por_familia"], horas, x["ocupados_max_conjunto"], x["inmovilizado"]["total_eur"])
+    for x in [
+        *rep["ensayos_S4"].values(),
+        rep["ajuste_por_familia_S4"],
+        rep["reserva_adoptada_S4"],
+    ]:
+        horas = {
+            m: [round(c["total_h"], 2) for c in v.values()]
+            for m, v in x["horas_admision_perdidas"].items()
+        }
+        print(
+            x["adicional_por_familia"],
+            horas,
+            x["ocupados_max_conjunto"],
+            x["inmovilizado"]["total_eur"],
+        )
     for s, x in r["retractiles"]["situaciones"].items():
         print(s, x["carga_equivalente_puestos"])
         for d, factores in x["colas"].items():

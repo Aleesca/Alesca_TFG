@@ -63,9 +63,7 @@ def capacity_frontier(cadence, ids, resources):
                 }
             )
     if len(volumes) != 1:
-        raise ValueError(
-            "El escenario requiere el mismo volumen en todos los inmuebles"
-        )
+        raise ValueError("El escenario requiere el mismo volumen en todos los inmuebles")
     reference = min(intervals)
     return {
         "piezas_buenas_anuales_por_familia": volumes.pop(),
@@ -77,8 +75,7 @@ def capacity_frontier(cadence, ids, resources):
         ],
         "definicion": "Para un grupo de recursos equivalentes paralelos: t/(b*r) <= n*T. t es intervalo ideal por recurso, b piezas por salida, r fraccion efectiva buena sobre apertura nominal, n recursos y T intervalo objetivo. No se calcula r ni se lo identifica automaticamente con OEE.",
         "frontera_generica": [
-            {"recursos_paralelos": n, "maximo_t_sobre_b_r_s": n * reference}
-            for n in resources
+            {"recursos_paralelos": n, "maximo_t_sobre_b_r_s": n * reference} for n in resources
         ],
     }
 
@@ -117,21 +114,16 @@ def study_modules(config, frontier):
                     {
                         "recursos_paralelos": n,
                         "superficie_modulos_m2": n * width * depth,
-                        "maximo_t_sobre_b_r_s": n
-                        * frontier["intervalo_comun_exigente_s"],
+                        "maximo_t_sobre_b_r_s": n * frontier["intervalo_comun_exigente_s"],
                         "potencia_conectada_publicada_para_n_recursos_kva": n
                         * ref["potencia_conexion_kva"]
                         if "potencia_conexion_kva" in ref
                         else None,
                         "sensibilidad_banda_lateral_compartida": {
                             "estado": "alternativa_de_diseno_sin_validacion_de_accesos_ni_puertas",
-                            "ancho_banco_m": n * dims[0]
-                            + sum(side)
-                            + (n - 1) * max(side),
+                            "ancho_banco_m": n * dims[0] + sum(side) + (n - 1) * max(side),
                             "fondo_banco_m": depth,
-                            "superficie_banco_m2": (
-                                n * dims[0] + sum(side) + (n - 1) * max(side)
-                            )
+                            "superficie_banco_m2": (n * dims[0] + sum(side) + (n - 1) * max(side))
                             * depth,
                             "ahorro_frente_modulos_aislados_m2": n * width * depth
                             - (n * dims[0] + sum(side) + (n - 1) * max(side)) * depth,
@@ -169,9 +161,7 @@ def study_modules(config, frontier):
                 raise ValueError("Solape de módulos de proceso")
     extent = [max(c["caja_m"][i] for c in cells) for i in (2, 3)]
     body_area = sum(
-        3
-        * references[key]["dimensiones_cuerpo_m"][0]
-        * references[key]["dimensiones_cuerpo_m"][1]
+        3 * references[key]["dimensiones_cuerpo_m"][0] * references[key]["dimensiones_cuerpo_m"][1]
         for key in spec["disposicion_tres_por_funcion"]
     )
     cell_area = sum(c["superficie_m2"] for c in cells)
@@ -251,11 +241,7 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
             for stage in family_spec["ruta"]:
                 if not stage.get("referencia"):
                     continue
-                resources = (
-                    count
-                    if stage["recursos"] == "segun_escenario"
-                    else stage["recursos"]
-                )
+                resources = count if stage["recursos"] == "segun_escenario" else stage["recursos"]
                 module = modules[stage["referencia"]]
                 row = next(
                     item
@@ -276,9 +262,7 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
                         "limite_banco": bank["limite"],
                     }
                 )
-            known_area = sum(
-                round(stage["superficie_banco_m2"] + 1e-9, 3) for stage in stages
-            )
+            known_area = sum(round(stage["superficie_banco_m2"] + 1e-9, 3) for stage in stages)
             reserve = spec["reservas_estandar_m2"][family]
             scenarios.append(
                 {
@@ -286,9 +270,7 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
                     "etapas_con_modulo_de_referencia": stages,
                     "superficie_suma_bancos_con_referencia_m2": round(known_area, 3),
                     "reserva_estandar_m2": reserve,
-                    "residuo_aritmetico_sin_ubicacion_m2": round(
-                        reserve - known_area + 1e-9, 3
-                    ),
+                    "residuo_aritmetico_sin_ubicacion_m2": round(reserve - known_area + 1e-9, 3),
                     "funciones_sin_huella_acreditable": family_spec[
                         "funciones_sin_huella_acreditable"
                     ],
@@ -299,9 +281,9 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
                             "piezas_por_lote": crank_wash["hipotesis_base_preliminar"][
                                 "piezas_por_lote"
                             ],
-                            "intervalo_salida_lotes_s": crank_wash[
-                                "hipotesis_base_preliminar"
-                            ]["intervalo_salida_lotes_s"],
+                            "intervalo_salida_lotes_s": crank_wash["hipotesis_base_preliminar"][
+                                "intervalo_salida_lotes_s"
+                            ],
                             "superficie_m2": None,
                             "potencia_conectada": None,
                             "caudales": None,
@@ -324,9 +306,7 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
             "escenarios": scenarios,
         }
     head = next(
-        row
-        for row in product_envelopes["productos"]
-        if row["producto_seleccionado"] == "Culata"
+        row for row in product_envelopes["productos"] if row["producto_seleccionado"] == "Culata"
     )["envolvente_ejes_del_producto_mm"]
     wash_ref = next(
         row
@@ -370,9 +350,7 @@ def calculate(config):
         or declared_wash["lineas_preliminares_aceptadas"] != wash["lineas_dedicadas"]
     ):
         raise ValueError("Declaracion de lavado desfasada respecto de su fuente")
-    fraction = required_fraction(
-        wash["intervalo_salida_lotes_s"], wash["piezas_por_lote"], 1, takt
-    )
+    fraction = required_fraction(wash["intervalo_salida_lotes_s"], wash["piezas_por_lote"], 1, takt)
     if not math.isclose(
         3600 * wash["piezas_por_lote"] / wash["intervalo_salida_lotes_s"],
         washing["salida_ideal_condicionada_piezas_h"],
@@ -420,12 +398,8 @@ def calculate(config):
                 if dims
                 else "Superficie publicada sin rectangulo de implantacion",
                 "dimensiones_cuerpo_m": dims,
-                "dimensiones_aproximadas": ref.get(
-                    "dimensiones_cuerpo_aproximadas", False
-                ),
-                "envolvente_instalacion_publicada_m": ref.get(
-                    "envolvente_instalacion_publicada_m"
-                ),
+                "dimensiones_aproximadas": ref.get("dimensiones_cuerpo_aproximadas", False),
+                "envolvente_instalacion_publicada_m": ref.get("envolvente_instalacion_publicada_m"),
                 "servicios_publicados": ref.get("servicios_publicados"),
                 "potencia_conexion_publicada_kva": ref.get("potencia_conexion_kva"),
                 "capacidad_publicada": ref.get("capacidad_publicada"),
@@ -472,9 +446,7 @@ def calculate(config):
             "lineas_preliminares": 1,
             "piezas_por_salida": wash["piezas_por_lote"],
             "intervalo_salida_s": wash["intervalo_salida_lotes_s"],
-            "salida_ideal_condicionada_h": washing[
-                "salida_ideal_condicionada_piezas_h"
-            ],
+            "salida_ideal_condicionada_h": washing["salida_ideal_condicionada_piezas_h"],
             "fraccion_efectiva_minima_requerida": fraction,
             "capacidad_acreditada": False,
         },
@@ -499,9 +471,7 @@ def main():
     config = datos.load(ROOT / CONFIG)
     result = calculate(config)
     output = ROOT / "data/emplazamiento/resultados/produccion-preliminar.json"
-    datos.save(
-        output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
-    )
+    datos.save(output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n")
 
 
 if __name__ == "__main__":

@@ -10,15 +10,20 @@ def test_relevo_escalonado_cubre_puestos_sin_juntar_los_dos_turnos():
     assert min(f["puesto"] for f in relevo["franjas_5_min"]) >= 108
     assert relevo["punta_simultanea"]["en_edificio"] < 216
     assert completo["punta_simultanea"]["en_edificio"] == 216
-    assert not sup08.requisitos_vestuario(
-        completo["punta_simultanea"]["vestuario"]
-    )["cumple"]
+    assert not sup08.requisitos_vestuario(completo["punta_simultanea"]["vestuario"])["cumple"]
 
 
 def test_dotacion_fija_cubre_los_dos_repartos_de_diseno():
     dotacion = sup08.dotacion_fija(108)
     for reparto in dotacion["repartos"].values():
-        for aparato in ("inodoros_h", "inodoros_m", "lavabos_h", "lavabos_m", "duchas_h", "duchas_m"):
+        for aparato in (
+            "inodoros_h",
+            "inodoros_m",
+            "lavabos_h",
+            "lavabos_m",
+            "duchas_h",
+            "duchas_m",
+        ):
             assert dotacion[aparato] >= reparto[aparato]
     assert (
         dotacion["inodoros_total"],

@@ -10,9 +10,7 @@ ROOT = datos.ROOT
 import dimensionar_intralogistica as motor
 
 RESULTADOS = ROOT / "data/distribucion-planta/resultados"
-INTRALOGISTICA = (
-    ROOT / "data/fabricacion/resultados/intralogistica-automatizada.json"
-)
+INTRALOGISTICA = ROOT / "data/fabricacion/resultados/intralogistica-automatizada.json"
 CUNAS_VACIAS_M2 = 9.6
 CARGADOR_MIR_FRENTE_M = 4.0
 CARGADOR_MIR_PROFUNDIDAD_M = 4.6
@@ -80,8 +78,7 @@ def calcular():
     base = por_id["BASE-MAN-CUL"]["superficie_m2"]
     almacenes = flota["desglose_cargas_y_flujos"]["almacenes_5n"]
     zonas_pd = {
-        nombre: almacenes[clave]
-        for nombre, clave in (("ENT", "alm_ent"), ("PT", "alm_pt"))
+        nombre: almacenes[clave] for nombre, clave in (("ENT", "alm_ent"), ("PT", "alm_pt"))
     }
     subflotas = {
         s["id"]: {
@@ -104,9 +101,7 @@ def calcular():
             "huecos_propuestos_por_almacen": {
                 n: z["huecos_nivel_1_pd_propuestos"] for n, z in zonas_pd.items()
             },
-            "margen_antes": {
-                n: z["margen_huecos_sobre_minimo"] for n, z in zonas_pd.items()
-            },
+            "margen_antes": {n: z["margen_huecos_sobre_minimo"] for n, z in zonas_pd.items()},
             "margen_despues": {
                 n: z["huecos_netos_tras_pd_nivel1"] - z["huecos_minimos_requeridos"]
                 for n, z in zonas_pd.items()

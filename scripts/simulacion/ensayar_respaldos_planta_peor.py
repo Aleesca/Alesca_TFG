@@ -43,7 +43,9 @@ def disponibilidad(mttr_h):
 
 def _tarea(variante, semilla):
     cambio_h, mttr_h = VARIANTES[variante]
-    respaldos = {} if cambio_h is None else planta.respaldos(planta.entradas()[1], cambio_h * 3600.0)
+    respaldos = (
+        {} if cambio_h is None else planta.respaldos(planta.entradas()[1], cambio_h * 3600.0)
+    )
     ley = (
         {"escenario": PEOR["id"]}
         if mttr_h == MTTR_H
@@ -76,7 +78,8 @@ def _resumir(variante, filas):
         "margen_medio_h": sum(margenes) / len(margenes),
         "margen_minimo_h": min(margenes),
         "deficit_medio_pz": {
-            f: sum(x["deficit_liberadas"][f] for x in filas if "deficit_liberadas" in x) / len(margenes)
+            f: sum(x["deficit_liberadas"][f] for x in filas if "deficit_liberadas" in x)
+            / len(margenes)
             for f in ("CUL", "TAP", "CIG")
         },
     }

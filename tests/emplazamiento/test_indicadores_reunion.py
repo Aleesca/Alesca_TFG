@@ -10,9 +10,7 @@ import actualizar_indicadores_reunion as M
 
 
 def test_servicio_desconocido_no_es_ausente_ni_confirmado():
-    dims = [{"estado": "confirmado", "fuentes": ["artificial"]}] * 3 + [
-        {"estado": "desconocido"}
-    ]
+    dims = [{"estado": "confirmado", "fuentes": ["artificial"]}] * 3 + [{"estado": "desconocido"}]
     assert M.servicios_publicos(dims) == [75, 100]
     dims[-1] = {"estado": "ausencia_probada"}
     assert M.servicios_publicos(dims) == [75, 75]

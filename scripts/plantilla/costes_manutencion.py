@@ -10,14 +10,10 @@ import dimensionar_relevistas as relevos
 
 def calcular():
     laboral = datos.load(cuad.COSTES_LABORAL)
-    escenarios, _ = cuad._calcular_escenarios(
-        laboral, datos.load(cuad.VALIDACION_SUP08)
-    )
+    escenarios, _ = cuad._calcular_escenarios(laboral, datos.load(cuad.VALIDACION_SUP08))
     caso = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]
     apertura = laboral["parametros_internos_nivel_1"]["apertura_h_anuales"]
-    jornada = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[0]]["parametros"][
-        "jornada_h"
-    ]
+    jornada = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
     ausencia = caso["ausencia"]
     residual = {
         "muelles_auxiliares": (caso["roles"]["manutencion"]["puestos_turno"], "manutencion")
@@ -30,12 +26,8 @@ def calcular():
         resultado = relevos.calcular(grupos)["grupos"]
         for grupo, (n, _) in grupos.items():
             g = resultado[grupo]
-            g["titulares_nomina_sin_ausencias"] = cuad.nomina_rol(
-                n, 0, apertura, jornada
-            )
-            g["titulares_nomina_con_reserva"] = cuad.nomina_rol(
-                n, 0, apertura, jornada, ausencia
-            )
+            g["titulares_nomina_sin_ausencias"] = cuad.nomina_rol(n, 0, apertura, jornada)
+            g["titulares_nomina_con_reserva"] = cuad.nomina_rol(n, 0, apertura, jornada, ausencia)
             g["coste_titulares_y_relevistas_eur_ano"] = round(
                 (
                     g["titulares_nomina_con_reserva"]["personas_nomina"]
@@ -47,10 +39,7 @@ def calcular():
         casos[nombre] = {
             "grupos": resultado,
             "nomina_eur_ano": round(
-                sum(
-                    g["coste_titulares_y_relevistas_eur_ano"]
-                    for g in resultado.values()
-                ),
+                sum(g["coste_titulares_y_relevistas_eur_ano"] for g in resultado.values()),
                 2,
             ),
         }
@@ -74,10 +63,7 @@ def calcular():
             "licencias_diferenciales_eur_ano": round(lic * equipos.LICENCIA, 2),
             "nomina_eur_ano": nomina,
             "anualidad_parcial_referencia_eur": round(
-                anual_comun
-                + referencia_tripulada * equipos.COEF
-                + lic * equipos.LICENCIA
-                + nomina,
+                anual_comun + referencia_tripulada * equipos.COEF + lic * equipos.LICENCIA + nomina,
                 2,
             ),
             "umbral_sobrecoste_5_autonomas_eur": round(

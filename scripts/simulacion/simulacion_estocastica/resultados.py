@@ -129,11 +129,7 @@ def _deficits(fines_referencia, fines_fallo):
 def deficit_maximo(fines_referencia, fines_fallo, inicio_s, fin_s=math.inf) -> int:
     """Máximo saldo observado en instantes de salida dentro de [inicio_s, fin_s)."""
     return max(
-        (
-            saldo
-            for t, saldo in _deficits(fines_referencia, fines_fallo)
-            if inicio_s <= t < fin_s
-        ),
+        (saldo for t, saldo in _deficits(fines_referencia, fines_fallo) if inicio_s <= t < fin_s),
         default=0,
     )
 

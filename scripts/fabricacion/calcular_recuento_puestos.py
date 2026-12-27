@@ -76,17 +76,13 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     grupos = {}
     preparaciones = []
     operaciones_culata = {op["id"]: op for op in ruta["operaciones"]}
-    ids_preparacion = [
-        identificador for grupo in PREPARACIONES_CULATA for identificador in grupo
-    ]
+    ids_preparacion = [identificador for grupo in PREPARACIONES_CULATA for identificador in grupo]
     if len(ids_preparacion) != len(set(ids_preparacion)) or set(ids_preparacion) != set(
         operaciones_culata
     ):
         raise ValueError("Revisar los grupos de preparación de culata")
     for op in ruta["operaciones"]:
-        grupo = grupos.setdefault(
-            op["recurso"], {"operaciones": [], "carga": Decimal(0)}
-        )
+        grupo = grupos.setdefault(op["recurso"], {"operaciones": [], "carga": Decimal(0)})
         grupo["operaciones"].append(op["id"])
         grupo["carga"] += decimal(op["residencia_s_pieza"]) / op["piezas_simultaneas"]
     for ids in PREPARACIONES_CULATA:
@@ -101,9 +97,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             for op in ops
         }
         if len(claves) != 1:
-            raise ValueError(
-                f"Preparaciones incompatibles en {ids}; revisar agrupación"
-            )
+            raise ValueError(f"Preparaciones incompatibles en {ids}; revisar agrupación")
         recurso, caso, tiempo, lote = claves.pop()
         importe = decimal(tiempo) / decimal(lote)
         grupos[recurso]["carga"] += importe
@@ -128,9 +122,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         / balance_tapa["campana_preparacion_piezas_hipotesis"],
     }
     for op in balance_tapa["operaciones_finales_hipotesis"]:
-        grupo = grupos.setdefault(
-            op["recurso"], {"operaciones": [], "carga": Decimal(0)}
-        )
+        grupo = grupos.setdefault(op["recurso"], {"operaciones": [], "carga": Decimal(0)})
         grupo["operaciones"].append(op["id"])
         grupo["carga"] += decimal(op["ocupacion_con_preparacion_s_pieza"])
     if set(grupos) != set(NOMBRES):
@@ -231,9 +223,7 @@ def main():
     entradas = {clave: datos.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**entradas)
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
-    datos.save(
-        destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
 
 
 if __name__ == "__main__":

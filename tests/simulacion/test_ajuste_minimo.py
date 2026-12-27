@@ -60,9 +60,7 @@ def test_retraso_de_flujo_no_incluye_el_cierre():
     assert fila["h_liberacion_cupo"] == pytest.approx(50 / 3600)
 
 
-def _trayectoria(
-    criterio, *, en_curso=0, sin_admitir=0, cadencia=54.0, mant="cov3", **caso
-):
+def _trayectoria(criterio, *, en_curso=0, sin_admitir=0, cadencia=54.0, mant="cov3", **caso):
     """Trayectoria sintética con su estado al corte de 5.640 h."""
     familias = {}
     for f in FAMILIAS:
@@ -145,8 +143,7 @@ def test_alm_pt_detecta_desborde_intranual_aunque_cumpla_el_cupo_anual(criterio)
     antes = [(i, 0.0, (i + 1) * (100.0 * 3600.0 / antes_n)) for i in range(antes_n)]
     resto = n_cul - antes_n
     despues = [
-        (antes_n + i, 0.0, (200.0 + (i + 1) * (5420.0 / resto)) * 3600.0)
-        for i in range(resto)
+        (antes_n + i, 0.0, (200.0 + (i + 1) * (5420.0 / resto)) * 3600.0) for i in range(resto)
     ]
     con_parada = {**uniforme, "CUL": antes + despues}
     assert con_parada["CUL"][-1][2] / 3600.0 <= HORAS
@@ -197,7 +194,9 @@ def test_preventivo_aplazado_no_entra_como_correctivo_en_disponibilidad():
     assert (rec, u, pedida, dur, preventiva) == (maquina, 0, 5000.0, 3600.0, True)
     assert fin - dur > pedida  # Aplazado tras la fecha solicitada.
     assert mant["preventivo_fijado_por_recurso_h"][maquina] == pytest.approx(1.0)
-    desglose = _desglose_disponibilidad(rutas, {"CUL": 120, "TAP": 120, "CIG": 120}, {maquina}, mant)
+    desglose = _desglose_disponibilidad(
+        rutas, {"CUL": 120, "TAP": 120, "CIG": 120}, {maquina}, mant
+    )
     assert desglose["preventivo_fijado_h"] == pytest.approx(1.0)
     assert desglose["reparacion_correctiva_h"] == pytest.approx(0.0)
     assert desglose["disponibilidad_correctiva_pct"] == pytest.approx(100.0)

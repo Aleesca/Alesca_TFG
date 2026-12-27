@@ -31,9 +31,7 @@ def indexed_passages(folder, pages):
     signature = {
         "version": INDEX_VERSION,
         "model": MODEL,
-        "text": hashlib.sha256(
-            json.dumps(pages, ensure_ascii=False).encode()
-        ).hexdigest(),
+        "text": hashlib.sha256(json.dumps(pages, ensure_ascii=False).encode()).hexdigest(),
     }
     with FileLock(str(folder / ".semantic.lock")):
         if path.exists():
@@ -59,9 +57,7 @@ def indexed_passages(folder, pages):
                 part["vector"] = embedding
         atomic_write(
             path,
-            json.dumps(
-                {"signature": signature, "passages": passages}, ensure_ascii=False
-            ).encode(),
+            json.dumps({"signature": signature, "passages": passages}, ensure_ascii=False).encode(),
         )
     return passages
 
@@ -71,9 +67,7 @@ def semantic_pages(folder, pages, query):
     if not passages:
         return []
     query_vector = next(vectors(folder.parent, [query]))
-    ranked = sorted(
-        passages, key=lambda part: sumprod(part["vector"], query_vector), reverse=True
-    )
+    ranked = sorted(passages, key=lambda part: sumprod(part["vector"], query_vector), reverse=True)
     results = {}
     for part in ranked:
         results.setdefault(

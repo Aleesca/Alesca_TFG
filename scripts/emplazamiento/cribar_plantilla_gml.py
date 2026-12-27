@@ -76,9 +76,7 @@ def leer_parcela_gml(ruta):
     parcela = raiz.find(".//cp:CadastralParcel", NS)
     if parcela is None:
         raise ValueError(f"Sin parcela catastral en {ruta}")
-    referencia = parcela.findtext(
-        "cp:nationalCadastralReference", default="", namespaces=NS
-    )
+    referencia = parcela.findtext("cp:nationalCadastralReference", default="", namespaces=NS)
     area = float(parcela.findtext("cp:areaValue", default="nan", namespaces=NS))
     poligonos = []
     epsg = ""

@@ -18,8 +18,7 @@ def calcular():
     maquinas = {"CUL-01": 45, "TAP-01": 5, "OP-20-1": 1, **especial.PARQUE}
     auxiliares = {k: 1 for k in especial.AUXILIARES}
     laboratorio = {
-        k: v["unidades"]
-        for k, v in especial.leer_entradas()["laboratorio"]["equipos"].items()
+        k: v["unidades"] for k, v in especial.leer_entradas()["laboratorio"]["equipos"].items()
     }
     # Frecuencias y duraciones son una hipótesis de planificación, no observaciones.
     actividades = {
@@ -68,9 +67,7 @@ def calcular():
             "coste_laboral_eur": round(n * coste, 2),
         }
     deficit = max(0, anual - propios * capacidad)
-    arranque_adicional = math.ceil(
-        max(0, anual + horas_inicio - propios * capacidad) / capacidad
-    )
+    arranque_adicional = math.ceil(max(0, anual + horas_inicio - propios * capacidad) / capacidad)
     return {
         "parametros": {
             "jornada_h": p["jornada_h"],

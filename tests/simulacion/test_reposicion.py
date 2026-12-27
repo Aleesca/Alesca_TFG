@@ -9,8 +9,12 @@ PAUSA = (1e9, 1e9 + 10.0)
 
 
 def _entregas(familia="culata"):
-    citas = [d * 1440 + v.cita for d in range(DIAS) for v in reposicion.muelles.citas_dia()
-             if v.flujo == "IN" and v.familia == familia]
+    citas = [
+        d * 1440 + v.cita
+        for d in range(DIAS)
+        for v in reposicion.muelles.citas_dia()
+        if v.flujo == "IN" and v.familia == familia
+    ]
     return np.array([(c, 55.0) for c in citas])
 
 
@@ -72,9 +76,15 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
     entregas = {f: _entregas(f) for f in reposicion.COLAS}
     niveles = dict.fromkeys(reposicion.COLAS, 216)
     bases = {f: reposicion.balance(e, cola, 216, aviso_h=8) for f, e in entregas.items()}
-    rapido = reposicion.cancelar(reposicion.preparar_puertas(bases, niveles), [(5 * 1440, 6 * 1440)])
+    rapido = reposicion.cancelar(
+        reposicion.preparar_puertas(bases, niveles), [(5 * 1440, 6 * 1440)]
+    )
     lento = [
-        int(reposicion.balance(reposicion.cancelar_entregas(e, [(5, 24)]), cola, 216, aviso_h=8)["liberados"].min())
+        int(
+            reposicion.balance(reposicion.cancelar_entregas(e, [(5, 24)]), cola, 216, aviso_h=8)[
+                "liberados"
+            ].min()
+        )
         for e in entregas.values()
     ]
     assert rapido["liberados_min"] == lento
@@ -93,7 +103,11 @@ def _puertas():
     cola = np.zeros(DIAS * 24, dtype=int)
     niveles = {"culata": 229, "tapa": 216, "cigüeñal": 216}
     return reposicion.preparar_puertas(
-        {f: reposicion.balance(_entregas(f), cola, niveles[f], aviso_h=8) for f in reposicion.COLAS}, niveles
+        {
+            f: reposicion.balance(_entregas(f), cola, niveles[f], aviso_h=8)
+            for f in reposicion.COLAS
+        },
+        niveles,
     )
 
 
@@ -101,7 +115,9 @@ def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
     """Regresión: un camión retenido cada 3 h por familia no cabía en dos puertas."""
     visitas = [
         (llega, entra, entra + camion[5])
-        for llega, entra, camion, *_ in reposicion.visitas_retenidos(_puertas(), [(2 * 1440, 4 * 1440)])
+        for llega, entra, camion, *_ in reposicion.visitas_retenidos(
+            _puertas(), [(2 * 1440, 4 * 1440)]
+        )
     ]
     assert len(visitas) > 40
     assert all(entra >= llega for llega, entra, _ in visitas)
@@ -111,7 +127,9 @@ def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
 
 def test_tras_un_corte_los_llenos_caben_en_op_in_al_ritmo_de_la_retractil():
     """Regresión: la cola se descargaba al ritmo de las puertas y saturaba la retráctil de ALM-ENT."""
-    visitas = [(t, c[2]) for _, t, c, *_ in reposicion.visitas_retenidos(_puertas(), [(2880, 4320)])]
+    visitas = [
+        (t, c[2]) for _, t, c, *_ in reposicion.visitas_retenidos(_puertas(), [(2880, 4320)])
+    ]
     suelo, previo = 0.0, visitas[0][0]
     for t, cantidad in visitas:
         suelo = max(0.0, suelo - (t - previo) * reposicion.RITMO_TRAS_CORTE_DIA / 1440) + cantidad
@@ -124,11 +142,15 @@ def test_tras_un_corte_los_llenos_caben_en_op_in_al_ritmo_de_la_retractil():
 def test_llevarse_todos_los_vacios_listos_descarga_el_suelo_sin_tocar_los_llenos():
     cola = np.zeros(DIAS * 24, dtype=int)
     estricto, adelantado = (
-        reposicion.balance(_entregas(), cola, 409, aviso_h=8, adelantar_vacios=a) for a in (False, True)
+        reposicion.balance(_entregas(), cola, 409, aviso_h=8, adelantar_vacios=a)
+        for a in (False, True)
     )
     assert (estricto["llenos"] == adelantado["llenos"]).all()
     assert (adelantado["vacios"] >= 0).all()
-    assert adelantado["vacios"][5 * 1440 :].max() < estricto["vacios"][5 * 1440 :].min() + reposicion.CARGA_MAX
+    assert (
+        adelantado["vacios"][5 * 1440 :].max()
+        < estricto["vacios"][5 * 1440 :].min() + reposicion.CARGA_MAX
+    )
 
 
 def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura_y_la_espera():
@@ -201,11 +223,13 @@ def test_el_resumen_toma_el_minimo_de_los_anios_con_un_corte():
             "deficit_liberadas": {"CUL": deficit, "TAP": 0, "CIG": 0},
         }
 
-    resumen = reposicion.resumir_cortes({
-        "a_j30_36h": caso([[30, 36]], 15.0),
-        "b_j30_36h": caso([[30, 36]], 14.0),
-        "b_j30_25h+j200_25h": caso([[30, 25], [200, 25]], -1.0, deficit=5),
-    })
+    resumen = reposicion.resumir_cortes(
+        {
+            "a_j30_36h": caso([[30, 36]], 15.0),
+            "b_j30_36h": caso([[30, 36]], 14.0),
+            "b_j30_25h+j200_25h": caso([[30, 25], [200, 25]], -1.0, deficit=5),
+        }
+    )
     assert list(resumen) == ["36h"]
     assert resumen["36h"]["margen_criterio_min_h"] == 14.0
     assert resumen["36h"]["caso_margen_criterio_min"] == "b_j30_36h"

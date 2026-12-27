@@ -84,8 +84,7 @@ def construir_perfiles(
     if comercial:
         # Las tres celdas dedicadas de CUL-01 comparten la gente del centro agregado.
         grupos_dedicado = {
-            recurso: "centro_culata" if recurso in CELDAS_CUL01 else recurso
-            for recurso in parque
+            recurso: "centro_culata" if recurso in CELDAS_CUL01 else recurso for recurso in parque
         }
         grupos_polivalente.pop("centro_culata", None)
         grupos_polivalente.update(dict.fromkeys(CELDAS_CUL01, "CUL"))
@@ -145,9 +144,7 @@ def _exigir_iguales(etiqueta: str, valores: dict, referencia: dict, tolerancia=1
             raise ValueError(f"{etiqueta} ({clave}): {valor} != {referencia[clave]}")
 
 
-def _diferencias_pareadas_vs_ilimitado(
-    res_perfil: list[dict], res_ilim: list[dict]
-) -> dict:
+def _diferencias_pareadas_vs_ilimitado(res_perfil: list[dict], res_ilim: list[dict]) -> dict:
     """Calcula diferencias CRN emparejadas por réplica frente a ``ilimitado``."""
     pares = list(zip(res_perfil, res_ilim, strict=True))
 
@@ -163,8 +160,7 @@ def _diferencias_pareadas_vs_ilimitado(
 
     return {
         "duracion_total_campana_s": _estimar(
-            rp["vaciado"]["duracion_total_campana_s"]
-            - ri["vaciado"]["duracion_total_campana_s"]
+            rp["vaciado"]["duracion_total_campana_s"] - ri["vaciado"]["duracion_total_campana_s"]
             for rp, ri in pares
         ),
         "ciclo2_caudal_pzh": ciclo2("caudal_medio_pzh"),
@@ -248,9 +244,7 @@ def calcular_largo(
             _verificar_equivalencia_hres(ilim_res[0], hres, f"{esc_id}[0]")
             verif_hres[esc_id] = {
                 "equivalente_a_ilimitado": True,
-                "espera_personal_s": hres["ventana_completa_0_18000"][
-                    "espera_personal_total_s"
-                ],
+                "espera_personal_s": hres["ventana_completa_0_18000"]["espera_personal_total_s"],
                 "replicas_comprobadas": 1,
                 "eventos_procesados_rep0": hres["telemetria"]["eventos_procesados"],
             }
@@ -260,9 +254,7 @@ def calcular_largo(
 
         escenarios_out[esc_id] = {}
         coste_activacion[esc_id] = {}
-        ilim_ev_medio = statistics.fmean(
-            r["telemetria"]["eventos_procesados"] for r in ilim_res
-        )
+        ilim_ev_medio = statistics.fmean(r["telemetria"]["eventos_procesados"] for r in ilim_res)
         for nombre, resumenes in res_por_perfil.items():
             puestos = por_nombre[nombre].puestos
             agg = agregar_replicas_ventanas(resumenes)
@@ -276,9 +268,7 @@ def calcular_largo(
             coste = {
                 "tiempo_total_escenario_s": round(tiempos_esc[nombre], 3),
                 "tiempo_replica_media_s": round(pared_media(resumenes), 3),
-                "memoria_pico_replica0_mb": (
-                    round(pico_mb, 2) if pico_mb is not None else None
-                ),
+                "memoria_pico_replica0_mb": (round(pico_mb, 2) if pico_mb is not None else None),
                 "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
                 "eventos_procesados_media": round(ev_medio, 1),
                 "ratio_tiempo_replica_vs_ilimitado": round(
@@ -291,8 +281,8 @@ def calcular_largo(
             agg["carga_operarios_ciclo2"] = carga
             agg["coste_computo"] = coste
             if nombre != "ilimitado" and n_rep >= 2:
-                agg["diferencias_pareadas_vs_ilimitado"] = (
-                    _diferencias_pareadas_vs_ilimitado(resumenes, ilim_res)
+                agg["diferencias_pareadas_vs_ilimitado"] = _diferencias_pareadas_vs_ilimitado(
+                    resumenes, ilim_res
                 )
             escenarios_out[esc_id][nombre] = agg
             coste_activacion[esc_id][nombre] = coste
@@ -356,9 +346,7 @@ def _verificar_equivalencia_hres(r_ilim: dict, r_hres: dict, etiqueta: str) -> N
         familias = resumen["segundo_ciclo_9000_18000"]["por_familia"]
         return {
             "duración": resumen["vaciado"]["duracion_total_campana_s"],
-            "espera de personal": resumen["ventana_completa_0_18000"][
-                "espera_personal_total_s"
-            ],
+            "espera de personal": resumen["ventana_completa_0_18000"]["espera_personal_total_s"],
             **{f: familias[f]["estancia_cohorte_media_s"] for f in det.FAMILIAS},
         }
 
@@ -383,26 +371,20 @@ def _componentes(resultado) -> dict[str, dict[str, float]]:
     """Sumandos por familia de la estancia media, con su clave publicada."""
     return {
         "sobre_recurso_medio_s_pieza": dict(resultado.sobre_recurso_s),
-        "espera_personal_media_s_pieza": _medias_por_pieza(
-            resultado, "espera_personal_pieza_s"
-        ),
+        "espera_personal_media_s_pieza": _medias_por_pieza(resultado, "espera_personal_pieza_s"),
         "averia_media_s_pieza": _medias_por_pieza(resultado, "averia_pieza_s"),
         "espera_fuera_de_recurso_media_s_pieza": dict(resultado.espera_media_s),
     }
 
 
-def _validar_campana(
-    campana: dict, caso: dict, catalogo: dict, contraste_det: dict
-) -> None:
+def _validar_campana(campana: dict, caso: dict, catalogo: dict, contraste_det: dict) -> None:
     """Valida conservación, trazas, equivalencia R0, H-RES-01 == ilimitado e identidad."""
     intervalo_s = caso["intervalo_s"]
     esperadas = dict.fromkeys(det.FAMILIAS, PIEZAS_POR_FAMILIA)
     if contraste_det["escenario_tap01"] != catalogo["escenario_activo_tap01"]:
         raise ValueError("El escenario TAP-01 del contraste determinista no coincide")
 
-    referencia = det.simular(
-        caso["rutas"], caso["parque"], llegadas_de(caso), comprobar=True
-    )
+    referencia = det.simular(caso["rutas"], caso["parque"], llegadas_de(caso), comprobar=True)
     _exigir_iguales(
         "El fin determinista de referencia no concilia con contraste",
         {"fin_s": referencia.makespan_s},
@@ -458,9 +440,7 @@ def _validar_campana(
     ):
         if any(hres.espera_personal_s.values()):
             raise ValueError(f"Hay espera de personal en {etiqueta}")
-        _exigir_iguales(
-            f"{etiqueta} diverge de ilimitado", magnitudes(hres), magnitudes(ilim)
-        )
+        _exigir_iguales(f"{etiqueta} diverge de ilimitado", magnitudes(hres), magnitudes(ilim))
 
 
 def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
@@ -483,9 +463,7 @@ def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
         "wip_medio": wip_por_familia(resultado, intervalo_s),
         **_componentes(resultado),
         "formacion_cesta_media_s_pieza": dict(resultado.formacion_media_s),
-        "espera_personal_por_peticion_total_s": math.fsum(
-            resultado.espera_personal_s.values()
-        ),
+        "espera_personal_por_peticion_total_s": math.fsum(resultado.espera_personal_s.values()),
         "espera_personal_por_peticion_s_recurso": {
             r: resultado.espera_personal_s.get(r, 0.0) for r in parque
         },
@@ -493,18 +471,12 @@ def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
         "peticiones_demoradas_recurso": {
             r: resultado.peticiones_demoradas.get(r, 0) for r in parque
         },
-        "reserva_personal_total_h_persona": math.fsum(
-            resultado.reserva_personal_s.values()
-        )
-        / 3600,
-        "reserva_personal_s_recurso": {
-            r: resultado.reserva_personal_s.get(r, 0.0) for r in parque
-        },
+        "reserva_personal_total_h_persona": math.fsum(resultado.reserva_personal_s.values()) / 3600,
+        "reserva_personal_s_recurso": {r: resultado.reserva_personal_s.get(r, 0.0) for r in parque},
         "utilizacion_reloj": utilizacion(resultado, parque),
         "delta_makespan_vs_ilimitado_s": resultado.makespan_s - ilimitado.makespan_s,
         "delta_estancia_vs_ilimitado_s_pieza": {
-            familia: estancia[familia] - estancia_ilim[familia]
-            for familia in det.FAMILIAS
+            familia: estancia[familia] - estancia_ilim[familia] for familia in det.FAMILIAS
         },
     }
 
@@ -544,12 +516,8 @@ def _resumir_estocastico(reps: list, reps_ilim: list, r0, caso: dict) -> dict:
     for est in estancia_est.values():
         semiamplitud = (est["ic95_sup"] - est["ic95_inf"]) / 2
         est["semiamplitud_s"] = semiamplitud
-        est["semiamplitud_relativa"] = (
-            semiamplitud / est["media"] if est["media"] > 0 else 0.0
-        )
-        est["precision_5pct_alcanzada"] = (
-            semiamplitud <= FRACCION_PRECISION * est["media"]
-        )
+        est["semiamplitud_relativa"] = semiamplitud / est["media"] if est["media"] > 0 else 0.0
+        est["precision_5pct_alcanzada"] = semiamplitud <= FRACCION_PRECISION * est["media"]
     componentes = [_componentes(rep) for rep in reps]
     return {
         "replicas": len(reps),
@@ -578,8 +546,7 @@ def _resumir_estocastico(reps: list, reps_ilim: list, r0, caso: dict) -> dict:
             math.fsum(rep.reserva_personal_s.values()) / 3600 for rep in reps
         ),
         "delta_makespan_vs_ilimitado_s": _estimar(
-            rep.makespan_s - ilim.makespan_s
-            for rep, ilim in zip(reps, reps_ilim, strict=True)
+            rep.makespan_s - ilim.makespan_s for rep, ilim in zip(reps, reps_ilim, strict=True)
         ),
         "delta_estancia_vs_ilimitado_s_pieza": por_familia(
             [
@@ -595,9 +562,7 @@ def calcular() -> dict:
     caso = det.construir_referencia()
     catalogo = leer_catalogo()
     contraste_det = datos.load(ROOT / CONTRASTE_DET)
-    perfiles = construir_perfiles(
-        caso["rutas"], caso["parque"], catalogo, contraste_det
-    )
+    perfiles = construir_perfiles(caso["rutas"], caso["parque"], catalogo, contraste_det)
     campana = correr_perfiles(caso, perfiles)
     _validar_campana(campana, caso, catalogo, contraste_det)
 

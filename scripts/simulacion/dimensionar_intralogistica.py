@@ -164,7 +164,9 @@ def _carga_vacios_preforma() -> dict[str, float]:
 
 def _activos_subflota(sid: str, eq: float, carga_pct: float, disp: float, **opciones) -> int:
     """Activos por fórmula de una subflota con la devolución de vacíos de preforma."""
-    return _activos_por_formula(eq + _carga_vacios_preforma().get(sid, 0.0), carga_pct, disp, **opciones)
+    return _activos_por_formula(
+        eq + _carga_vacios_preforma().get(sid, 0.0), carga_pct, disp, **opciones
+    )
 
 
 def _mapear_nodo(nodo: str, es_origen: bool, flujo_id: str) -> str:
@@ -176,7 +178,12 @@ def _mapear_nodo(nodo: str, es_origen: bool, flujo_id: str) -> str:
 
 def ciclo_taller_s(d_ida: float, d_ret: float, velocidad: float = VELOCIDAD_NAVE_M_S) -> float:
     """Ciclo de un AGV de taller: marcha de ida y de vuelta, toma y depósito."""
-    return marcha_agv_s(d_ida, velocidad) + marcha_agv_s(d_ret, velocidad) + RECOGIDA_AGV_S + DEPOSITO_AGV_S
+    return (
+        marcha_agv_s(d_ida, velocidad)
+        + marcha_agv_s(d_ret, velocidad)
+        + RECOGIDA_AGV_S
+        + DEPOSITO_AGV_S
+    )
 
 
 def _medir_flujos(
@@ -342,7 +349,9 @@ def _simular_cul01_6_enlaces_des(
     umbral_carga_s = dur_carga_s / ratio_recarga
     mttr_micro_s = 1500.0
     ciclo_medio = sum(ciclos_6.values()) / len(ciclos_6)
-    p_micro = (1.0 - DISPONIBILIDAD_TEC_BASE) * ciclo_medio / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
+    p_micro = (
+        (1.0 - DISPONIBILIDAD_TEC_BASE) * ciclo_medio / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
+    )
 
     # Cada cuna de 4 piezas ocupa una plaza de espera o dos soportes de 2 piezas en la bahía.
     limite = {**planta.ESTACIONES_CUL01, **dict.fromkeys(ESPERAS_CUL01, PLAZAS_EXTREMO)}
@@ -362,7 +371,9 @@ def _simular_cul01_6_enlaces_des(
             llegadas_l.append(t_l)
             for ek in orden_enlaces:
                 dur = max(10.0, rng_ops.gauss(ciclos_6[ek], 0.12 * ciclos_6[ek]))
-                t_mic = rng_ops.expovariate(1.0 / mttr_micro_s) if rng_ops.random() < p_micro else 0.0
+                t_mic = (
+                    rng_ops.expovariate(1.0 / mttr_micro_s) if rng_ops.random() < p_micro else 0.0
+                )
                 perturb[idx_l, ek] = (dur, t_mic)
         return llegadas_l, perturb
 
@@ -409,7 +420,9 @@ def _simular_cul01_6_enlaces_des(
                 cands = [
                     i
                     for i in range(n_veh)
-                    if not veh_ocup[i] and (i < 6 or reserva_activa) and not (i == 0 and veh_en_baja)
+                    if not veh_ocup[i]
+                    and (i < 6 or reserva_activa)
+                    and not (i == 0 and veh_en_baja)
                 ]
                 return min(cands, key=trabajo_rec.__getitem__) if cands else None
 
@@ -421,7 +434,13 @@ def _simular_cul01_6_enlaces_des(
                 maximo[lugar] = max(maximo[lugar], ocupado[lugar])
 
             def _despachar(t_now: float) -> None:
-                nonlocal misiones, retornos_base, trabajo_tot, carga_tot, bloq_bruto_ini_s, bloq_bruto_reloj_s
+                nonlocal \
+                    misiones, \
+                    retornos_base, \
+                    trabajo_tot, \
+                    carga_tot, \
+                    bloq_bruto_ini_s, \
+                    bloq_bruto_reloj_s
                 progreso = True
                 while progreso:
                     progreso = False
@@ -525,24 +544,24 @@ def _simular_cul01_6_enlaces_des(
             if bloq_bruto_ini_s is not None:
                 bloq_bruto_reloj_s += max(0.0, horizonte_s - bloq_bruto_ini_s)
                 bloq_bruto_ini_s = None
-            return (
-                {
-                    "misiones": misiones,
-                    "espera_media_s": sum(esperas_tot) / len(esperas_tot) if esperas_tot else 0.0,
-                    "espera_max_s": max(esperas_tot, default=0.0),
-                    "backlog_max_misiones": backlog_max,
-                    "retornos_cunas_desde_base": retornos_base,
-                    "utilizacion_efectiva_pct": 100.0 * (trabajo_tot + carga_tot) / (n_veh * horizonte_s),
-                    "espera_max_por_enlace_s": {
-                        k: round(max(v, default=0.0), 2) for k, v in esperas_por_enlace.items()
-                    },
-                    "bloqueo_bruto_soporte_eventos": bloq_bruto_ev,
-                    "bloqueo_bruto_soporte_s": bloq_bruto_reloj_s,
-                    "bloqueo_bruto_lotes_pendientes_cierre": len(bloq_bruto_sop),
-                    "despachos_retenidos_soporte_esp": dict(desp_ret_sop_esp),
-                    "ocupacion_max": maximo,
-                }
-            )
+            return {
+                "misiones": misiones,
+                "espera_media_s": sum(esperas_tot) / len(esperas_tot) if esperas_tot else 0.0,
+                "espera_max_s": max(esperas_tot, default=0.0),
+                "backlog_max_misiones": backlog_max,
+                "retornos_cunas_desde_base": retornos_base,
+                "utilizacion_efectiva_pct": 100.0
+                * (trabajo_tot + carga_tot)
+                / (n_veh * horizonte_s),
+                "espera_max_por_enlace_s": {
+                    k: round(max(v, default=0.0), 2) for k, v in esperas_por_enlace.items()
+                },
+                "bloqueo_bruto_soporte_eventos": bloq_bruto_ev,
+                "bloqueo_bruto_soporte_s": bloq_bruto_reloj_s,
+                "bloqueo_bruto_lotes_pendientes_cierre": len(bloq_bruto_sop),
+                "despachos_retenidos_soporte_esp": dict(desp_ret_sop_esp),
+                "ocupacion_max": maximo,
+            }
 
         reps = [_replica(seed) for seed in semillas]
         n_r = len(reps)
@@ -556,7 +575,9 @@ def _simular_cul01_6_enlaces_des(
             "espera_media_s": round(sum(r["espera_media_s"] for r in reps) / n_r, 2),
             "espera_max_s": round(max(r["espera_max_s"] for r in reps), 2),
             "backlog_max_misiones": max(r["backlog_max_misiones"] for r in reps),
-            "retornos_desde_base_medio": round(sum(r["retornos_cunas_desde_base"] for r in reps) / n_r, 1),
+            "retornos_desde_base_medio": round(
+                sum(r["retornos_cunas_desde_base"] for r in reps) / n_r, 1
+            ),
             "utilizacion_efectiva_parque_pct": round(
                 sum(r["utilizacion_efectiva_pct"] for r in reps) / n_r, 2
             ),
@@ -571,8 +592,7 @@ def _simular_cul01_6_enlaces_des(
                 max(r["bloqueo_bruto_soporte_s"] for r in reps), 2
             ),
             "despachos_retenidos_soporte_esp_max": {
-                k: max(r["despachos_retenidos_soporte_esp"][k] for r in reps)
-                for k in orden_enlaces
+                k: max(r["despachos_retenidos_soporte_esp"][k] for r in reps) for k in orden_enlaces
             },
             "ocupacion_max_soportes_2pz": {
                 k: max(r["ocupacion_max"][k] for r in reps) for k in planta.ESTACIONES_CUL01
@@ -603,7 +623,9 @@ def _simular_cul01_6_enlaces_des(
     }
 
 
-def _mapear_cruces_por_flujo(encaje_com: dict, flujos_medidos: list[dict]) -> dict[str, tuple[str, ...]]:
+def _mapear_cruces_por_flujo(
+    encaje_com: dict, flujos_medidos: list[dict]
+) -> dict[str, tuple[str, ...]]:
     """Asigna a cada flujo O-D los cruces CR-U-COM-01..08 y fondo de saco TRUNK-DIV-W que atraviesa."""
     distribucion = distribucion_elegida.cargar(encaje_com)
     layout = distribucion["layout"]
@@ -638,9 +660,11 @@ def _mapear_cruces_por_flujo(encaje_com: dict, flujos_medidos: list[dict]) -> di
             tocados.append("TRUNK-DIV-W")
         # Interacciones en cabeceras Este frente a PED-E (CR-U-COM-06..08)
         if any(x >= 165.0 for x, _ in nodos):
-            for pasillo, cruce in (("TRUNK-SEP-FE", "CR-U-COM-06"),
-                                   ("TRUNK-CIG-M", "CR-U-COM-07"),
-                                   ("TRUNK-N", "CR-U-COM-08")):
+            for pasillo, cruce in (
+                ("TRUNK-SEP-FE", "CR-U-COM-06"),
+                ("TRUNK-CIG-M", "CR-U-COM-07"),
+                ("TRUNK-N", "CR-U-COM-08"),
+            ):
                 if pasillo in tr["pasillos"]:
                     tocados.append(cruce)
         mapa[fid] = tuple(dict.fromkeys(tocados))
@@ -686,7 +710,9 @@ def _simular_trafico_y_averias_des(
 ) -> dict:
     """Simula los 18+5 AGV y residual, 8 cruces, TRUNK-DIV-W y acoplamiento a paro por falta de material."""
     cruces_mapa = _mapear_cruces_por_flujo(encaje_com, flujos_medidos)
-    cruces_nave = [c["id"] for c in distribucion_elegida.cargar(encaje_com)["cruces_catalogados"]["cruces"]]
+    cruces_nave = [
+        c["id"] for c in distribucion_elegida.cargar(encaje_com)["cruces_catalogados"]["cruces"]
+    ]
     recursos_trafico = (*cruces_nave, "TRUNK-DIV-W")
     cruces_peatonales = frozenset({"CR-U-COM-05", "CR-U-COM-06", "CR-U-COM-07", "CR-U-COM-08"})
 
@@ -724,12 +750,22 @@ def _simular_trafico_y_averias_des(
         rng_arr = random.Random(seed)
         rng_ops = random.Random(seed + 10_000)
         p_mic_map = {
-            sid: (1.0 - DISPONIBILIDAD_TEC_BASE) * sp.ciclo_medio_s / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
+            sid: (1.0 - DISPONIBILIDAD_TEC_BASE)
+            * sp.ciclo_medio_s
+            / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
             for sid, sp in specs_by_id_all.items()
         }
         eventos_llegada: list[tuple] = []
 
-        def _generar(sid: str, fid: str, t_c: float, viajes: int, cruces_f: tuple[str, ...], cap_buf_s: float | None, dt_consumo_s: float | None = None):
+        def _generar(
+            sid: str,
+            fid: str,
+            t_c: float,
+            viajes: int,
+            cruces_f: tuple[str, ...],
+            cap_buf_s: float | None,
+            dt_consumo_s: float | None = None,
+        ):
             dt_m = (apertura_h * 3600.0) / viajes
             dt_cons = dt_m if dt_consumo_s is None else dt_consumo_s
             t = rng_arr.uniform(0.0, dt_m)
@@ -745,15 +781,45 @@ def _simular_trafico_y_averias_des(
             for f in lista_f:
                 dt_m = (apertura_h * 3600.0) / f["viajes_anuales"]
                 cap_b = _capacidad_buffer_destino_s(f, dt_m)
-                _generar(sid, f["id"], float(f["tiempo_ciclo_s"]), int(f["viajes_anuales"]), cruces_mapa.get(f["id"], ()), cap_b)
+                _generar(
+                    sid,
+                    f["id"],
+                    float(f["tiempo_ciclo_s"]),
+                    int(f["viajes_anuales"]),
+                    cruces_mapa.get(f["id"], ()),
+                    cap_b,
+                )
         sp_5n = specs_by_id_all["ALM_5N_RETRACTIL"]
         dt_5n = (apertura_h * 3600.0) / sp_5n.viajes_anuales
-        _generar("ALM_5N_RETRACTIL", "ALM_5N_RETRACTIL", sp_5n.ciclo_medio_s, sp_5n.viajes_anuales, ("CR-U-COM-01", "CR-U-COM-02"), 4.0 * 2.0 * dt_5n, 2.0 * dt_5n)
+        _generar(
+            "ALM_5N_RETRACTIL",
+            "ALM_5N_RETRACTIL",
+            sp_5n.ciclo_medio_s,
+            sp_5n.viajes_anuales,
+            ("CR-U-COM-01", "CR-U-COM-02"),
+            4.0 * 2.0 * dt_5n,
+            2.0 * dt_5n,
+        )
         sp_cul = specs_by_id_all["CUL01_CELDA"]
         dt_cul = (apertura_h * 3600.0) / sp_cul.viajes_anuales
-        _generar("CUL01_CELDA", "CUL01_CELDA", sp_cul.ciclo_medio_s, sp_cul.viajes_anuales, ("CR-U-COM-05",), 3.0 * 6.0 * dt_cul, 6.0 * dt_cul)
+        _generar(
+            "CUL01_CELDA",
+            "CUL01_CELDA",
+            sp_cul.ciclo_medio_s,
+            sp_cul.viajes_anuales,
+            ("CR-U-COM-05",),
+            3.0 * 6.0 * dt_cul,
+            6.0 * dt_cul,
+        )
         for f in flujos_residual_base:
-            _generar("RESIDUAL_TRIPULADO", f["id"], float(f["tiempo_ciclo_s"]), int(f["viajes_anuales"]), cruces_mapa.get(f["id"], ()), None)
+            _generar(
+                "RESIDUAL_TRIPULADO",
+                f["id"],
+                float(f["tiempo_ciclo_s"]),
+                int(f["viajes_anuales"]),
+                cruces_mapa.get(f["id"], ()),
+                None,
+            )
         if incluir_cota_w03b:
             _generar(
                 "RESIDUAL_TRIPULADO",
@@ -799,7 +865,14 @@ def _simular_trafico_y_averias_des(
 
             ev: list[tuple[float, int, object]] = []
             for t_req, sid, fid, t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b in tablas[seed]:
-                heapq.heappush(ev, (t_req, 1, (sid, fid, t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req)))
+                heapq.heappush(
+                    ev,
+                    (
+                        t_req,
+                        1,
+                        (sid, fid, t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req),
+                    ),
+                )
                 if fid not in buffer_rem_s and cap_b is not None:
                     buffer_rem_s[fid] = cap_b
                     ultimo_arribo_s[fid] = t_req + t_c_nom
@@ -807,7 +880,9 @@ def _simular_trafico_y_averias_des(
             if baja_subflota is not None:
                 heapq.heappush(ev, (baja_ini_s, 3, baja_subflota))
                 if con_standby:
-                    ret = RETARDO_ACTIVACION_5N_110M_S if baja_subflota == "ALM_5N_RETRACTIL" else 0.0
+                    ret = (
+                        RETARDO_ACTIVACION_5N_110M_S if baja_subflota == "ALM_5N_RETRACTIL" else 0.0
+                    )
                     if ret > 0.0:
                         heapq.heappush(ev, (baja_ini_s + ret, 4, baja_subflota))
                 heapq.heappush(ev, (baja_fin_s, 2, baja_subflota))
@@ -850,7 +925,9 @@ def _simular_trafico_y_averias_des(
                     ]
                     if not cands:
                         return
-                    fid, _t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req = colas_sub[sid].popleft()
+                    fid, _t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req = colas_sub[
+                        sid
+                    ].popleft()
                     idx_v = min(cands, key=trabajo_rec[sid].__getitem__)
                     esp_v = max(0.0, t_now - t_req)
                     esperas_sub[sid].append(esp_v)
@@ -884,7 +961,9 @@ def _simular_trafico_y_averias_des(
                 t_now, tipo, val = heapq.heappop(ev)
                 if tipo == 1:
                     sid, fid, t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req = val
-                    colas_sub[sid].append((fid, t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req))
+                    colas_sub[sid].append(
+                        (fid, t_c_nom, dur_base, t_mic, dt_cons, cruces_f, cap_b, t_req)
+                    )
                     _despachar_sub(sid, t_now)
                 elif tipo == 0:
                     sid, idx_v = val
@@ -906,39 +985,37 @@ def _simular_trafico_y_averias_des(
                     reserva_activa[sid] = False
                     _despachar_sub(sid, t_now)
 
-            return (
-                {
-                    "cruces": {
-                        cid: {
-                            "cruces_totales": len(cruce_esperas[cid]),
-                            "cola_max_veh": cruce_pico_cola[cid],
-                            "espera_media_s": sum(cruce_esperas[cid]) / len(cruce_esperas[cid])
-                            if cruce_esperas[cid]
-                            else 0.0,
-                            "espera_max_s": max(cruce_esperas[cid], default=0.0),
-                        }
-                        for cid in recursos_trafico
-                    },
-                    "punta_relevo_espera_max_s": max(esperas_relevo_peatonal, default=0.0),
-                    "punta_relevo_espera_media_s": (
-                        sum(esperas_relevo_peatonal) / len(esperas_relevo_peatonal)
-                        if esperas_relevo_peatonal
-                        else 0.0
-                    ),
-                    "subflotas": {
-                        sid: {
-                            "espera_media_s": sum(esperas_sub[sid]) / len(esperas_sub[sid])
-                            if esperas_sub[sid]
-                            else 0.0,
-                            "espera_max_s": max(esperas_sub[sid], default=0.0),
-                            "eventos_demora_critica_gt_1800s": hambre_eventos[sid],
-                            "paro_maquina_hambre_h": paro_hambre_s[sid] / 3600.0,
-                            "eventos_paro_hambre": paro_hambre_ev[sid],
-                        }
-                        for sid in n_fis
-                    },
-                }
-            )
+            return {
+                "cruces": {
+                    cid: {
+                        "cruces_totales": len(cruce_esperas[cid]),
+                        "cola_max_veh": cruce_pico_cola[cid],
+                        "espera_media_s": sum(cruce_esperas[cid]) / len(cruce_esperas[cid])
+                        if cruce_esperas[cid]
+                        else 0.0,
+                        "espera_max_s": max(cruce_esperas[cid], default=0.0),
+                    }
+                    for cid in recursos_trafico
+                },
+                "punta_relevo_espera_max_s": max(esperas_relevo_peatonal, default=0.0),
+                "punta_relevo_espera_media_s": (
+                    sum(esperas_relevo_peatonal) / len(esperas_relevo_peatonal)
+                    if esperas_relevo_peatonal
+                    else 0.0
+                ),
+                "subflotas": {
+                    sid: {
+                        "espera_media_s": sum(esperas_sub[sid]) / len(esperas_sub[sid])
+                        if esperas_sub[sid]
+                        else 0.0,
+                        "espera_max_s": max(esperas_sub[sid], default=0.0),
+                        "eventos_demora_critica_gt_1800s": hambre_eventos[sid],
+                        "paro_maquina_hambre_h": paro_hambre_s[sid] / 3600.0,
+                        "eventos_paro_hambre": paro_hambre_ev[sid],
+                    }
+                    for sid in n_fis
+                },
+            }
 
         reps = [_replica(seed) for seed in semillas]
         n_r = len(reps)
@@ -949,23 +1026,34 @@ def _simular_trafico_y_averias_des(
             "incluye_cota_w03b_cruce_08": incluir_cota_w03b,
             "cruces": {
                 cid: {
-                    "cruces_medios": round(sum(r["cruces"][cid]["cruces_totales"] for r in reps) / n_r, 1),
+                    "cruces_medios": round(
+                        sum(r["cruces"][cid]["cruces_totales"] for r in reps) / n_r, 1
+                    ),
                     "cola_max_veh": max(r["cruces"][cid]["cola_max_veh"] for r in reps),
-                    "espera_media_s": round(sum(r["cruces"][cid]["espera_media_s"] for r in reps) / n_r, 2),
+                    "espera_media_s": round(
+                        sum(r["cruces"][cid]["espera_media_s"] for r in reps) / n_r, 2
+                    ),
                     "espera_max_s": round(max(r["cruces"][cid]["espera_max_s"] for r in reps), 2),
                 }
                 for cid in recursos_trafico
             },
             "punta_relevo_peatonal": {
-                "espera_media_s": round(sum(r["punta_relevo_espera_media_s"] for r in reps) / n_r, 2),
+                "espera_media_s": round(
+                    sum(r["punta_relevo_espera_media_s"] for r in reps) / n_r, 2
+                ),
                 "espera_max_s": round(max(r["punta_relevo_espera_max_s"] for r in reps), 2),
             },
             "subflotas": {
                 sid: {
-                    "espera_media_s": round(sum(r["subflotas"][sid]["espera_media_s"] for r in reps) / n_r, 2),
-                    "espera_max_s": round(max(r["subflotas"][sid]["espera_max_s"] for r in reps), 2),
+                    "espera_media_s": round(
+                        sum(r["subflotas"][sid]["espera_media_s"] for r in reps) / n_r, 2
+                    ),
+                    "espera_max_s": round(
+                        max(r["subflotas"][sid]["espera_max_s"] for r in reps), 2
+                    ),
                     "eventos_demora_critica_gt_1800s_medio": round(
-                        sum(r["subflotas"][sid]["eventos_demora_critica_gt_1800s"] for r in reps) / n_r,
+                        sum(r["subflotas"][sid]["eventos_demora_critica_gt_1800s"] for r in reps)
+                        / n_r,
                         2,
                     ),
                     "paro_maquina_hambre_h_medio": round(
@@ -1104,9 +1192,7 @@ def _analizar_corredores_y_opcion_op_in(
                 f for f in sorted(FLUJOS_AL_TALLER) if trazas[f]["y_max_m"] >= 82.5
             ],
             "flujos_fe_en_zona_sur_u_oeste": [
-                f
-                for f in sorted(FLUJOS_FE_TALLER | FLUJOS_TERMICO)
-                if trazas[f]["y_min_m"] <= 87.5
+                f for f in sorted(FLUJOS_FE_TALLER | FLUJOS_TERMICO) if trazas[f]["y_min_m"] <= 87.5
             ],
             "flujos_en_trunk_div_w": [
                 f for f in sorted(trazas) if "TRUNK-DIV-W" in trazas[f]["pasillos"]
@@ -1212,7 +1298,9 @@ def _calcular_almacen_5n(
         "total_5n": {
             "ciclos_efectivos_ano": ciclos_tot,
             "horas_anuales": horas_tot,
-            "carga_equivalente_pares": round(alm_ent["carga_equivalente_pares"] + alm_pt["carga_equivalente_pares"], 4),
+            "carga_equivalente_pares": round(
+                alm_ent["carga_equivalente_pares"] + alm_pt["carga_equivalente_pares"], 4
+            ),
             "ciclo_medio_ponderado_s": round(horas_tot * 3600.0 / ciclos_tot, 2),
         },
     }
@@ -1235,7 +1323,9 @@ def _simular_replica_des(
     """Ejecuta una réplica DES de cola aislada con proxy de recarga por umbral, microparadas y baja opcional."""
     ratio_recarga = carga_oportunidad_pct / max(1e-6, 1.0 - carga_oportunidad_pct)
     dur_carga_s = 600.0
-    umbral_carga_s = dur_carga_s / max(1e-6, ratio_recarga) if carga_oportunidad_pct > 0 else math.inf
+    umbral_carga_s = (
+        dur_carga_s / max(1e-6, ratio_recarga) if carga_oportunidad_pct > 0 else math.inf
+    )
 
     rng_llegadas = random.Random(seed)
     rng_servicio = random.Random(seed + 1_000_000)
@@ -1297,7 +1387,9 @@ def _simular_replica_des(
             esperas.append(esp)
             if baja_prolongada_h > 0.0 and baja_ini_s <= t_req < baja_fin_s:
                 esperas_ventana.append(esp)
-            dur = max(5.0, rng_servicio.gauss(spec.ciclo_medio_s, spec.cv_ciclo * spec.ciclo_medio_s))
+            dur = max(
+                5.0, rng_servicio.gauss(spec.ciclo_medio_s, spec.cv_ciclo * spec.ciclo_medio_s)
+            )
             trabajo_total_s += dur
             trabajo_desde_carga[idx_v] += dur
             t_fin = t_now + dur
@@ -1483,7 +1575,10 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
             "misiones_medias_720h": m_tot,
             "misiones_reserva_media": ce["misiones_reserva_media"],
             "espera_media_s": round(
-                (ce["espera_media_s"] * ce["misiones_medias_720h"] + cp["espera_media_s"] * cp["misiones_medias_720h"])
+                (
+                    ce["espera_media_s"] * ce["misiones_medias_720h"]
+                    + cp["espera_media_s"] * cp["misiones_medias_720h"]
+                )
                 / m_tot,
                 2,
             ),
@@ -1506,18 +1601,35 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
     return consolidado
 
 
-def _verificar_motor_manutencion(encaje_com: dict, matriz_od: list[dict], specs: list[SubflotaSpec]) -> dict:
+def _verificar_motor_manutencion(
+    encaje_com: dict, matriz_od: list[dict], specs: list[SubflotaSpec]
+) -> dict:
     """Contraste del núcleo en el motor con la flota base (omite L-01 y L-03A, previos a la recepción)."""
     distribucion = distribucion_elegida.cargar(encaje_com)
     caso = det.construir_referencia()
     cfg = _configuracion_comercial(caso)
     dist_cul = [
         0.0,
-        distribucion["geometria_local_cul01"]["distancias_traspaso"]["L1_BRUTO_A"]["borde_a_borde_m"]["ida"],
-        distribucion["geometria_local_cul01"]["distancias_traspaso"]["L2_A_CIERRES"]["borde_a_borde_m"]["ida"],
+        distribucion["geometria_local_cul01"]["distancias_traspaso"]["L1_BRUTO_A"][
+            "borde_a_borde_m"
+        ]["ida"],
+        distribucion["geometria_local_cul01"]["distancias_traspaso"]["L2_A_CIERRES"][
+            "borde_a_borde_m"
+        ]["ida"],
     ]
-    cadenas_raw, _, traslados = _parametros_layout(distribucion["layout"], dist_cul, matriz_od, caso["intervalo_s"])
-    campos_tramo = ("origen", "destino", "grupo", "carga", "ida_s", "retorno_s", "recogida_s", "deposito_s")
+    cadenas_raw, _, traslados = _parametros_layout(
+        distribucion["layout"], dist_cul, matriz_od, caso["intervalo_s"]
+    )
+    campos_tramo = (
+        "origen",
+        "destino",
+        "grupo",
+        "carga",
+        "ida_s",
+        "retorno_s",
+        "recogida_s",
+        "deposito_s",
+    )
     cadenas = {
         k: tuple(
             Tramo(
@@ -1538,7 +1650,11 @@ def _verificar_motor_manutencion(encaje_com: dict, matriz_od: list[dict], specs:
     ventana = (1000 * caso["intervalo_s"], piezas_serie * caso["intervalo_s"])
 
     activos = {s.id: s.activos for s in specs}
-    base = {"Al": activos["TALLER_AL_HORIZ"], "Fe": activos["TALLER_FE_HORIZ"], "termico": activos["TERMICO_OP80"]}
+    base = {
+        "Al": activos["TALLER_AL_HORIZ"],
+        "Fe": activos["TALLER_FE_HORIZ"],
+        "termico": activos["TERMICO_OP80"],
+    }
     casos_linea = {
         "agv_base_nucleo": base,
         "baja_1_al_sin_standby": base | {"Al": base["Al"] - 1},
@@ -1565,9 +1681,13 @@ def _verificar_motor_manutencion(encaje_com: dict, matriz_od: list[dict], specs:
         casos_out[nombre] = {
             "flota_linea": flota,
             "terminadas": res.terminadas,
-            "utilizacion_pct": {k: round(v * 100.0, 2) for k, v in man["flota_utilizacion"].items()},
+            "utilizacion_pct": {
+                k: round(v * 100.0, 2) for k, v in man["flota_utilizacion"].items()
+            },
             "bloqueo_maquina_total_s": round(sum(man["bloqueo_s"].values()), 2),
-            "espera_sin_medio_total_s": round(sum(t["sin_medio_s"] for t in man["tramos"].values()), 1),
+            "espera_sin_medio_total_s": round(
+                sum(t["sin_medio_s"] for t in man["tramos"].values()), 1
+            ),
         }
     return {"casos": casos_out}
 
@@ -1599,7 +1719,9 @@ def _construir_especificaciones(
     tc_cul01 = round(eq_cul01 * apertura_h * 3600.0 / v_cul01, 2)
 
     act_ent = _activos_por_formula(
-        alm_5n["alm_ent"]["carga_equivalente_pares"], OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+        alm_5n["alm_ent"]["carga_equivalente_pares"],
+        OPORTUNIDAD_CARGA_BASE,
+        DISPONIBILIDAD_TEC_BASE,
     )
     act_pt = _activos_por_formula(
         alm_5n["alm_pt"]["carga_equivalente_pares"], OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
@@ -1632,7 +1754,9 @@ def _construir_especificaciones(
         ),
         SubflotaSpec(
             id="TALLER_FE_HORIZ",
-            activos=_activos_subflota("TALLER_FE_HORIZ", eq_fe, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
+            activos=_activos_subflota(
+                "TALLER_FE_HORIZ", eq_fe, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+            ),
             standby=1,
             carga_ciclo_eq=eq_fe,
             viajes_anuales=v_fe,
@@ -1684,12 +1808,32 @@ def _reconciliar_calidad_sup03(encaje_com: dict, sup03: dict, apertura_h: float)
     auds = {(a["familia"], a["equipo"]): a for a in sup03["laboratorio_sup03"]["auditorias"]}
     tramos_q = (
         ("Q-S-TAP-CMM", "TAP-04", "SUP-03", math.ceil(auds[("TAP", "CMM")]["muestras_anuales"])),
-        ("Q-S-TAP-EXT", "TAP-03", "SUP-03", math.ceil(auds[("TAP", "extraccion_ISO_16232_Al")]["muestras_anuales"])),
+        (
+            "Q-S-TAP-EXT",
+            "TAP-03",
+            "SUP-03",
+            math.ceil(auds[("TAP", "extraccion_ISO_16232_Al")]["muestras_anuales"]),
+        ),
         ("Q-S-CUL", "CUL-04", "SUP-03", int(auds[("CUL", "CMM")]["muestras_anuales"])),
-        ("Q-S-CUL-EXT", "CUL-03", "SUP-03", int(auds[("CUL", "extraccion_ISO_16232_Al")]["muestras_anuales"])),
-        ("Q-S-CIG-120", "OP-120", "SUP-03", int(auds[("CIG", "extraccion_ISO_16232_Fe")]["muestras_anuales"])),
+        (
+            "Q-S-CUL-EXT",
+            "CUL-03",
+            "SUP-03",
+            int(auds[("CUL", "extraccion_ISO_16232_Al")]["muestras_anuales"]),
+        ),
+        (
+            "Q-S-CIG-120",
+            "OP-120",
+            "SUP-03",
+            int(auds[("CIG", "extraccion_ISO_16232_Fe")]["muestras_anuales"]),
+        ),
         ("Q-S-CIG-140", "OP-140", "SUP-03", int(auds[("CIG", "CMM")]["muestras_anuales"])),
-        ("Q-S-CIG-MET", "OP-70", "SUP-03", int(auds[("CIG", "metalografia_y_dureza")]["muestras_anuales"])),
+        (
+            "Q-S-CIG-MET",
+            "OP-70",
+            "SUP-03",
+            int(auds[("CIG", "metalografia_y_dureza")]["muestras_anuales"]),
+        ),
     )
     detalle = []
     for qid, ori, dst, muestras in tramos_q:
@@ -1734,8 +1878,12 @@ def _evaluar_residual_tripulado(
     n_out_dia = sum(1 for v in citas if v.flujo == "OUT")
     en_hora = [(v.cita, v) for v in citas]
     solape = [(v.cita + (45 if v.cita == 360 else 0), v) for v in citas]
-    res_punta = comprobar(en_hora, {"IN": HORAS_MUELLES_IN_TRUCK_MIN, "OUT": HORAS_MUELLES_OUT_TRUCK_MIN}, 8)
-    res_solape = comprobar(solape, {"IN": HORAS_MUELLES_IN_TRUCK_MIN, "OUT": HORAS_MUELLES_OUT_TRUCK_MIN}, 8)
+    res_punta = comprobar(
+        en_hora, {"IN": HORAS_MUELLES_IN_TRUCK_MIN, "OUT": HORAS_MUELLES_OUT_TRUCK_MIN}, 8
+    )
+    res_solape = comprobar(
+        solape, {"IN": HORAS_MUELLES_IN_TRUCK_MIN, "OUT": HORAS_MUELLES_OUT_TRUCK_MIN}, 8
+    )
 
     h_muelle_in_ano = round(dias_laborables * n_in_dia * HORAS_MUELLES_IN_TRUCK_MIN / 60.0, 2)
     h_muelle_out_ano = round(dias_laborables * n_out_dia * HORAS_MUELLES_OUT_TRUCK_MIN / 60.0, 2)
@@ -1759,7 +1907,12 @@ def _evaluar_residual_tripulado(
                 ),
                 "horas_estimadas_w03b_consumibles_incidencias": BOLSA_APOYO_SENS_H,
                 "cota_conservadora_total_eq": round(
-                    (h_muelle_out_ano + por_id["S-01"]["horas_anuales"] + h_residuos_cuant + BOLSA_APOYO_SENS_H)
+                    (
+                        h_muelle_out_ano
+                        + por_id["S-01"]["horas_anuales"]
+                        + h_residuos_cuant
+                        + BOLSA_APOYO_SENS_H
+                    )
                     / apertura_h,
                     4,
                 ),
@@ -1768,7 +1921,10 @@ def _evaluar_residual_tripulado(
         "reconciliacion_calidad_sup03": reconciliacion_calidad,
         "simultaneidad_en_muelles": {
             "ensayo_punta_24h": {"espera_max_min": res_punta[3], "fin_jornada_min": res_punta[4]},
-            "ensayo_solape_in_out": {"espera_max_min": res_solape[3], "fin_jornada_min": res_solape[4]},
+            "ensayo_solape_in_out": {
+                "espera_max_min": res_solape[3],
+                "fin_jornada_min": res_solape[4],
+            },
         },
     }
 
@@ -1792,33 +1948,78 @@ def _construir_sensibilidades(
     base_st = sum(s.standby for s in specs)
     base_tot = base_act + base_st
 
-    def _tabla_formula(carga_pct: float, disp: float, *, apilar_margenes: bool = False) -> tuple[int, int, dict]:
+    def _tabla_formula(
+        carga_pct: float, disp: float, *, apilar_margenes: bool = False
+    ) -> tuple[int, int, dict]:
         por_sub = {}
         for s in specs:
             if s.id == "ALM_5N_RETRACTIL":
                 act = _activos_por_formula(
-                    alm_5n["alm_ent"]["carga_equivalente_pares"], carga_pct, disp, apilar_margenes=apilar_margenes
+                    alm_5n["alm_ent"]["carga_equivalente_pares"],
+                    carga_pct,
+                    disp,
+                    apilar_margenes=apilar_margenes,
                 ) + _activos_por_formula(
-                    alm_5n["alm_pt"]["carga_equivalente_pares"], carga_pct, disp, apilar_margenes=apilar_margenes
+                    alm_5n["alm_pt"]["carga_equivalente_pares"],
+                    carga_pct,
+                    disp,
+                    apilar_margenes=apilar_margenes,
                 )
             elif s.id == "TALLER_AL_HORIZ":
                 act = max(
                     7,
-                    _activos_subflota(s.id, s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes),
+                    _activos_subflota(
+                        s.id, s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes
+                    ),
                 )
             elif s.id == "CUL01_CELDA":
-                act = max(6, _activos_por_formula(s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes))
+                act = max(
+                    6,
+                    _activos_por_formula(
+                        s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes
+                    ),
+                )
             else:
-                act = _activos_subflota(s.id, s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes)
+                act = _activos_subflota(
+                    s.id, s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes
+                )
             por_sub[s.id] = {"activos": act, "standby": s.standby, "fisicos": act + s.standby}
-        return sum(v["activos"] for v in por_sub.values()), sum(v["fisicos"] for v in por_sub.values()), por_sub
+        return (
+            sum(v["activos"] for v in por_sub.values()),
+            sum(v["fisicos"] for v in por_sub.values()),
+            por_sub,
+        )
 
     sens_formula = {}
     casos_formula = (
-        ("1_carga_oportunidad_5pct", 0.05, DISPONIBILIDAD_TEC_BASE, False, {"carga_oportunidad_pct": 5.0}),
-        ("2_carga_oportunidad_15pct_en_ociosidad", 0.15, DISPONIBILIDAD_TEC_BASE, False, {"carga_oportunidad_pct": 15.0}),
-        ("2b_carga_oportunidad_20pct_supera_ociosidad", 0.20, DISPONIBILIDAD_TEC_BASE, False, {"carga_oportunidad_pct": 20.0}),
-        ("3_disponibilidad_tecnica_95pct", OPORTUNIDAD_CARGA_BASE, 0.95, False, {"disponibilidad_tecnica_pct": 95.0}),
+        (
+            "1_carga_oportunidad_5pct",
+            0.05,
+            DISPONIBILIDAD_TEC_BASE,
+            False,
+            {"carga_oportunidad_pct": 5.0},
+        ),
+        (
+            "2_carga_oportunidad_15pct_en_ociosidad",
+            0.15,
+            DISPONIBILIDAD_TEC_BASE,
+            False,
+            {"carga_oportunidad_pct": 15.0},
+        ),
+        (
+            "2b_carga_oportunidad_20pct_supera_ociosidad",
+            0.20,
+            DISPONIBILIDAD_TEC_BASE,
+            False,
+            {"carga_oportunidad_pct": 20.0},
+        ),
+        (
+            "3_disponibilidad_tecnica_95pct",
+            OPORTUNIDAD_CARGA_BASE,
+            0.95,
+            False,
+            {"disponibilidad_tecnica_pct": 95.0},
+        ),
         (
             "3a_margenes_separados_10pct_carga_fuera_ociosidad",
             OPORTUNIDAD_CARGA_BASE,
@@ -1850,19 +2051,39 @@ def _construir_sensibilidades(
 
     prog_com = encaje_com["programa_comercial"]
     alm_dc = _calcular_almacen_5n(
-        prog_com, huecos_min, apertura_h, bast_in_total, bast_out_total,
-        factor_doble_ciclo=0.70, incluir_retornables_en_altura=True,
+        prog_com,
+        huecos_min,
+        apertura_h,
+        bast_in_total,
+        bast_out_total,
+        factor_doble_ciclo=0.70,
+        incluir_retornables_en_altura=True,
     )
     alm_sin_ret = _calcular_almacen_5n(
-        prog_com, huecos_min, apertura_h, bast_in_total, bast_out_total,
-        factor_doble_ciclo=1.0, incluir_retornables_en_altura=False,
+        prog_com,
+        huecos_min,
+        apertura_h,
+        bast_in_total,
+        bast_out_total,
+        factor_doble_ciclo=1.0,
+        incluir_retornables_en_altura=False,
     )
     alm_75867 = _calcular_almacen_5n(
-        prog_com, huecos_min, apertura_h, bast_in_total, bast_out_total,
-        factor_doble_ciclo=1.0, incluir_retornables_en_altura=True, viajes_vacios_ent=bast_in_total,
+        prog_com,
+        huecos_min,
+        apertura_h,
+        bast_in_total,
+        bast_out_total,
+        factor_doble_ciclo=1.0,
+        incluir_retornables_en_altura=True,
+        viajes_vacios_ent=bast_in_total,
     )
 
-    act_5n_pool = _activos_por_formula(alm_5n["total_5n"]["carga_equivalente_pares"], OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE)
+    act_5n_pool = _activos_por_formula(
+        alm_5n["total_5n"]["carga_equivalente_pares"],
+        OPORTUNIDAD_CARGA_BASE,
+        DISPONIBILIDAD_TEC_BASE,
+    )
     eq_s02 = alm_75867["total_5n"]["carga_equivalente_pares"]
     margen_s02 = round(eq_s02 - alm_5n["total_5n"]["carga_equivalente_pares"], 4)
     alm_5n["calibracion_vacios_s02_75000_vs_75867"]["margen_eq_5n"] = margen_s02
@@ -1889,20 +2110,20 @@ def _construir_sensibilidades(
     al_bast_ids = ("L-01", "L-02", "L-04", "L-05", "C-05", "T-05")
     fe_bast_ids = ("L-03A", "L-03B", "L-06", "G-15")
     al_bast_eq = sum(por_id[i]["carga_equivalente_pares"] for i in al_bast_ids)
-    al_band_eq = sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_AL_TALLER - set(al_bast_ids))
+    al_band_eq = sum(
+        por_id[i]["carga_equivalente_pares"] for i in FLUJOS_AL_TALLER - set(al_bast_ids)
+    )
     fe_bast_eq = sum(por_id[i]["carga_equivalente_pares"] for i in fe_bast_ids)
-    fe_band_eq = sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_FE_TALLER - set(fe_bast_ids))
+    fe_band_eq = sum(
+        por_id[i]["carga_equivalente_pares"] for i in FLUJOS_FE_TALLER - set(fe_bast_ids)
+    )
     taller_act = sum(s.activos for s in specs if s.id in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ"))
     al_sep_act = _activos_subflota(
         "TALLER_AL_HORIZ", al_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
-    ) + _activos_por_formula(
-        al_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
-    )
+    ) + _activos_por_formula(al_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE)
     fe_sep_act = _activos_subflota(
         "TALLER_FE_HORIZ", fe_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
-    ) + _activos_por_formula(
-        fe_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
-    )
+    ) + _activos_por_formula(fe_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE)
 
     cul_spec = next(s for s in specs if s.id == "CUL01_CELDA")
     cul_sens_tiempos = {}
@@ -1910,7 +2131,9 @@ def _construir_sensibilidades(
         eq_m = round(cul_spec.carga_ciclo_eq * mult, 4)
         tc_m = round(cul_spec.ciclo_medio_s * mult, 2)
         des_m = _simular_subflota_des(
-            SubflotaSpec("CUL01_CELDA", 6, 1, eq_m, cul_spec.viajes_anuales, tc_m, cul_spec.cv_ciclo),
+            SubflotaSpec(
+                "CUL01_CELDA", 6, 1, eq_m, cul_spec.viajes_anuales, tc_m, cul_spec.cv_ciclo
+            ),
             con_standby=True,
             carga_oportunidad_pct=OPORTUNIDAD_CARGA_BASE,
             disp_tecnica=DISPONIBILIDAD_TEC_BASE,
@@ -1920,14 +2143,16 @@ def _construir_sensibilidades(
         cul_sens_tiempos[etq] = {
             "carga_eq": eq_m,
             "ciclo_medio_s": tc_m,
-            "activos_por_formula_base": _activos_por_formula(eq_m, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
+            "activos_por_formula_base": _activos_por_formula(
+                eq_m, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+            ),
             "des_6_activos_espera_media_s": des_m["espera_media_s"],
             "des_6_activos_espera_max_s": des_m["espera_max_s"],
             "des_6_activos_backlog_max": des_m["backlog_max_misiones"],
         }
-    cul_ref_u = reparto_local["sensibilidades_diagnosticas"]["dotacion_local_cul_a_2_pares"][f"{distribucion_elegida.identificador()}_45"][
-        "medios_manutencion"
-    ]
+    cul_ref_u = reparto_local["sensibilidades_diagnosticas"]["dotacion_local_cul_a_2_pares"][
+        f"{distribucion_elegida.identificador()}_45"
+    ]["medios_manutencion"]
 
     flujos_ter_60 = _medir_flujos(
         encaje_com, [f for f in matriz_od if f["id"] in FLUJOS_TERMICO], apertura_h, maniobra_s=60.0
@@ -1953,11 +2178,15 @@ def _construir_sensibilidades(
             },
             "doble_ciclo_30pct_eq": alm_dc["total_5n"]["carga_equivalente_pares"],
             "activos_doble_ciclo_30pct_formula": _activos_por_formula(
-                alm_dc["total_5n"]["carga_equivalente_pares"], OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+                alm_dc["total_5n"]["carga_equivalente_pares"],
+                OPORTUNIDAD_CARGA_BASE,
+                DISPONIBILIDAD_TEC_BASE,
             ),
             "sin_retornables_en_altura_eq": alm_sin_ret["total_5n"]["carga_equivalente_pares"],
             "activos_sin_retornables_formula": _activos_por_formula(
-                alm_sin_ret["total_5n"]["carga_equivalente_pares"], OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+                alm_sin_ret["total_5n"]["carga_equivalente_pares"],
+                OPORTUNIDAD_CARGA_BASE,
+                DISPONIBILIDAD_TEC_BASE,
             ),
             "s02_calibrado_75867_eq": eq_s02,
             "margen_s02_75867_eq": margen_s02,
@@ -1991,13 +2220,17 @@ def _construir_sensibilidades(
                 ],
             },
         },
-        "7_opcion_op_in_cabecera_este": analisis_corredores["opcion_punto_transferencia_op_in_cabecera_este"],
+        "7_opcion_op_in_cabecera_este": analisis_corredores[
+            "opcion_punto_transferencia_op_in_cabecera_este"
+        ],
         "8_standby_compartido_fe_y_termico": {
             "standby_totales": 4,
             "fisicos_totales": base_tot - 1,
             "delta_fisicos_vs_base": -1,
         },
-        "10_retorno_interior_vacio_sin_od": analisis_corredores["retorno_interior_vacio_sin_od_en_matriz"],
+        "10_retorno_interior_vacio_sin_od": analisis_corredores[
+            "retorno_interior_vacio_sin_od_en_matriz"
+        ],
         "11_termico_tiempo_transferencia_60s": {
             "maniobra_s_por_extremo": 60.0,
             "carga_eq": eq_ter_60,
@@ -2032,11 +2265,15 @@ def calcular() -> dict:
     bast_in_total = familias * bast_in_fam
     bast_out_total = familias * bast_out_fam
     dias_laborables = next(
-        int(e["jornadas_entrega"]) for e in reserva["escenarios"] if e["escenario"] == "ENTREGAS_INTERRUMPIDAS"
+        int(e["jornadas_entrega"])
+        for e in reserva["escenarios"]
+        if e["escenario"] == "ENTREGAS_INTERRUMPIDAS"
     )
 
     prog_com = encaje_com["programa_comercial"]
-    cesta_termica_pz = int(prog_com["wip_cig_2b_piezas"]) // int(prog_com["wip_cig_2b_plazas_cesta"])
+    cesta_termica_pz = int(prog_com["wip_cig_2b_piezas"]) // int(
+        prog_com["wip_cig_2b_plazas_cesta"]
+    )
     masa_ciguenal_kg = float(sup03["torno_op20"]["cargador_definido"]["masa_forja_kg"])
     masa_neta_cesta_kg = round(cesta_termica_pz * masa_ciguenal_kg, 2)
     tara_max_cesta_kg = round(LIMITE_BRUTO_HORNO_OP80_KG - masa_neta_cesta_kg, 2)
@@ -2100,7 +2337,9 @@ def calcular() -> dict:
                 100.0 * s.carga_ciclo_eq / (s.activos * DISPONIBILIDAD_TEC_BASE), 2
             ),
             "utilizacion_apilada_sensibilidad_pct": round(
-                100.0 * s.carga_ciclo_eq / (s.activos * DISPONIBILIDAD_TEC_BASE * (1.0 - OPORTUNIDAD_CARGA_BASE)),
+                100.0
+                * s.carga_ciclo_eq
+                / (s.activos * DISPONIBILIDAD_TEC_BASE * (1.0 - OPORTUNIDAD_CARGA_BASE)),
                 2,
             ),
         }
@@ -2129,7 +2368,10 @@ def calcular() -> dict:
                 _factor_capacidad(OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE), 4
             ),
             "factor_capacidad_sensibilidad_apilado": round(
-                _factor_capacidad(OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE, apilar_margenes=True), 4
+                _factor_capacidad(
+                    OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE, apilar_margenes=True
+                ),
+                4,
             ),
             "limite_masa_bastidor_kg": float(alm_prelim["limite_masa_unidad_kg"]),
         },

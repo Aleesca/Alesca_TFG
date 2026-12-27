@@ -58,7 +58,7 @@ addopts = "--strict-markers"
 
 [tool.ruff]
 target-version = "py314"
-line-length = 88
+line-length = 100
 src = [
     "src",
     "scripts",
@@ -93,7 +93,8 @@ extend-select = ["I", "UP", "B", "TID251", "RUF100"]
 "tests/plantilla/test_cuadrante_anual.py" = ["DTZ001"]
 
 [tool.ruff.format]
+# El almacén guarda la huella de estos dos archivos.
 exclude = [
-    "scripts/emplazamiento/calcular_calendario_emplazamiento.py",
-    "scripts/emplazamiento/medir_cad_emplazamiento.py",
+    "scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py",
+    "scripts/fabricacion/amarres/util_tap01.py",
 ]

@@ -82,10 +82,16 @@ def casos() -> list[dict]:
         for i in INSTANTES_H
     ]
     lista += [
-        {"ensayo": "sin_preventivo", "clave": f"sin_preventivo_s{s}", "semilla": s} for s in SEMILLAS
+        {"ensayo": "sin_preventivo", "clave": f"sin_preventivo_s{s}", "semilla": s}
+        for s in SEMILLAS
     ]
     lista += [
-        {"ensayo": "retrabajo", "clave": f"retrabajo_{t:g}_s{CRITICA}", "semilla": CRITICA, "tasa": t}
+        {
+            "ensayo": "retrabajo",
+            "clave": f"retrabajo_{t:g}_s{CRITICA}",
+            "semilla": CRITICA,
+            "tasa": t,
+        }
         for t in RETRABAJOS
     ]
     return lista
@@ -221,7 +227,9 @@ def simular_caso(
     fila["cola_horaria_piezas"] = reposicion.cola_horaria(captura["resultado"])
     # Texto único por serie: como lista ocuparía una fila del almacén por hora.
     fila["liberadas_por_hora_pz"] = {
-        f: " ".join(map(str, entregas.serie_desde_fines(fines, captura["pausa"], fila["vaciado_agosto_h"])))
+        f: " ".join(
+            map(str, entregas.serie_desde_fines(fines, captura["pausa"], fila["vaciado_agosto_h"]))
+        )
         for f, fines in captura["fines"].items()
     }
     pedidas = len(captura["opciones"]["paradas_fijadas"])
@@ -257,10 +265,14 @@ def ejecutar(
     registro.setdefault("casos", {})
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
-            raise ValueError(f"{clave} se simuló con otra configuración; no se mezcla ni se sobrescribe")
+            raise ValueError(
+                f"{clave} se simuló con otra configuración; no se mezcla ni se sobrescribe"
+            )
     for caso in lista:
         guardada = registro["casos"].get(caso["clave"])
-        if guardada and json.dumps(guardada["caso"], sort_keys=True) != json.dumps(caso, sort_keys=True):
+        if guardada and json.dumps(guardada["caso"], sort_keys=True) != json.dumps(
+            caso, sort_keys=True
+        ):
             raise ValueError(f"{caso['clave']} se simuló con otros datos; no se reutiliza")
     pendientes = [c for c in lista if c["clave"] not in registro["casos"]]
     print(f"Pendientes: {len(pendientes)}", flush=True)
@@ -314,11 +326,11 @@ def main() -> None:
     )
     parser.add_argument("--lanzar", action="store_true", help="simula los años completos")
     parser.add_argument(
-        "--preagosto", action="store_true", help="solo las averías de 24 h junto al cierre de agosto"
+        "--preagosto",
+        action="store_true",
+        help="solo las averías de 24 h junto al cierre de agosto",
     )
-    parser.add_argument(
-        "--cierre", action="store_true", help="solo OP-20-RES y la cola en ALM-ENT"
-    )
+    parser.add_argument("--cierre", action="store_true", help="solo OP-20-RES y la cola en ALM-ENT")
     args = parser.parse_args()
     if args.cierre:
         lista, destino = casos_cierre(), DESTINO_CIERRE

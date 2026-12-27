@@ -27,8 +27,7 @@ def _recuperacion(nominal, parada, *, intervalo, inicio_s, reparacion_s):
         (
             cortes[i + 2] * intervalo - reparacion_s
             for i, corte in enumerate(cortes[:-2])
-            if corte * intervalo >= reparacion_s
-            and saldo[i] >= saldo[i + 1] >= saldo[i + 2]
+            if corte * intervalo >= reparacion_s and saldo[i] >= saldo[i + 1] >= saldo[i + 2]
         ),
         None,
     )
@@ -65,9 +64,7 @@ def calcular():
     resultados = {}
     for layout, medios in CASOS.items():
         geoms = {
-            parque: local.extraer_geometria_local(
-                layout, parque_49=parque == 44, encaje=encaje
-            )
+            parque: local.extraer_geometria_local(layout, parque_49=parque == 44, encaje=encaje)
             for parque in (44, 45)
         }
 
@@ -89,9 +86,7 @@ def calcular():
                 continue
             try:
                 paradas = {
-                    parque: simular(
-                        parque, local.ParadaCULA(puesto, inicio_s, duracion)
-                    )
+                    parque: simular(parque, local.ParadaCULA(puesto, inicio_s, duracion))
                     for parque in (44, 45)
                 }
             except ValueError as error:

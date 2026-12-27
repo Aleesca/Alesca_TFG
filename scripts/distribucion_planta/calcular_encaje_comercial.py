@@ -105,9 +105,27 @@ NUCLEOS_ASEO_TALLER = (
         "cabinas": {"estandar": 2, "accesibles": 1},
         "prioridad": "grupos_criticos",
         "candidatos": (
-            {"id": "junto_expedicion", "x_m": 60.6, "y_m": 67.4, "puerta_m": (63.6, 71.4), "pasillo": "TRUNK-DIV-W"},
-            {"id": "junto_tapa", "x_m": 71.6, "y_m": 33.5, "puerta_m": (74.6, 37.5), "pasillo": "TRUNK-AL-C"},
-            {"id": "esquina_noroeste", "x_m": 41.4, "y_m": 116.8, "puerta_m": (44.9, 116.8), "pasillo": "TRUNK-MID1"},
+            {
+                "id": "junto_expedicion",
+                "x_m": 60.6,
+                "y_m": 67.4,
+                "puerta_m": (63.6, 71.4),
+                "pasillo": "TRUNK-DIV-W",
+            },
+            {
+                "id": "junto_tapa",
+                "x_m": 71.6,
+                "y_m": 33.5,
+                "puerta_m": (74.6, 37.5),
+                "pasillo": "TRUNK-AL-C",
+            },
+            {
+                "id": "esquina_noroeste",
+                "x_m": 41.4,
+                "y_m": 116.8,
+                "puerta_m": (44.9, 116.8),
+                "pasillo": "TRUNK-MID1",
+            },
         ),
     },
     {
@@ -115,9 +133,28 @@ NUCLEOS_ASEO_TALLER = (
         "cabinas": {"estandar": 1, "accesibles": 1},
         "prioridad": "fuera_de_criterio",
         "candidatos": (
-            {"id": "noreste_troncal", "x_m": 185.5, "y_m": 115.2, "puerta_m": (191.5, 117.2), "pasillo": "PED-E"},
-            {"id": "noreste_fachada", "x_m": 185.5, "y_m": 121.2, "puerta_m": (191.5, 123.2), "pasillo": "PED-E"},
-            {"id": "entre_residuos_y_utillaje", "x_m": 129.0, "y_m": 115.2, "lados_m": (4.0, 6.0), "puerta_m": (131.0, 115.2), "pasillo": "TRUNK-N"},
+            {
+                "id": "noreste_troncal",
+                "x_m": 185.5,
+                "y_m": 115.2,
+                "puerta_m": (191.5, 117.2),
+                "pasillo": "PED-E",
+            },
+            {
+                "id": "noreste_fachada",
+                "x_m": 185.5,
+                "y_m": 121.2,
+                "puerta_m": (191.5, 123.2),
+                "pasillo": "PED-E",
+            },
+            {
+                "id": "entre_residuos_y_utillaje",
+                "x_m": 129.0,
+                "y_m": 115.2,
+                "lados_m": (4.0, 6.0),
+                "puerta_m": (131.0, 115.2),
+                "pasillo": "TRUNK-N",
+            },
         ),
     },
 )
@@ -154,11 +191,15 @@ def construir_programa_comercial(canonical: dict) -> dict:
         if item["id"] == "TAP-01":
             nuevo["unidades"] = TAP01_E1_UDS
             nuevo["superficie_total_m2"] = areas_com["TAP-01"]
-            nuevo["nota"] = "TAP-01 E1 con ATC (5 uds validadas VDI 3423 / DES, 320,0 m² + 64,0 m² reserva)"
+            nuevo["nota"] = (
+                "TAP-01 E1 con ATC (5 uds validadas VDI 3423 / DES, 320,0 m² + 64,0 m² reserva)"
+            )
         elif item["id"] == "OP-20":
             nuevo["unidades"] = OP20_UDS
             nuevo["superficie_total_m2"] = areas_com["OP-20"]
-            nuevo["nota"] = "Un torno instalado comparador Haas ST-30L (8,389 × 6,500 m) + plaza reservada OP-20-RES (54,53 m²)"
+            nuevo["nota"] = (
+                "Un torno instalado comparador Haas ST-30L (8,389 × 6,500 m) + plaza reservada OP-20-RES (54,53 m²)"
+            )
         elif item["id"] == "CUL-03":
             nuevo["unidades"] = CUL03_UDS
             nuevo["superficie_total_m2"] = areas_com["CUL-03"]
@@ -170,7 +211,9 @@ def construir_programa_comercial(canonical: dict) -> dict:
         elif item["id"] == "OP-60-110":
             nuevo["unidades"] = OP60_110_UDS
             nuevo["superficie_total_m2"] = areas_com["OP-60-110"]
-            nuevo["nota"] = "Tres centros de taladrado (18,0 × 8,0 m) + reserva RES-OP-60 (6,0 × 8,0 m)"
+            nuevo["nota"] = (
+                "Tres centros de taladrado (18,0 × 8,0 m) + reserva RES-OP-60 (6,0 × 8,0 m)"
+            )
         puestos_nuevos.append(nuevo)
 
     almacenes_nuevos = []
@@ -189,7 +232,9 @@ def construir_programa_comercial(canonical: dict) -> dict:
         if item["id"] == "Q-CIG-FIN":
             nuevo["superficie_m2"] = 30.0
             nuevo["lados_m"] = [4.0, 7.5]
-            nuevo["nota"] = "Cuarentena final cigüeñales (4,0 × 7,5 m, 6 bastidores en 1 fila con holgura, cubre pico 62 pz)"
+            nuevo["nota"] = (
+                "Cuarentena final cigüeñales (4,0 × 7,5 m, 6 bastidores en 1 fila con holgura, cubre pico 62 pz)"
+            )
         cuarentenas_nuevas.append(nuevo)
 
     prog = deepcopy(prog45)
@@ -521,8 +566,7 @@ def trazar_ruta_peatonal(
 
     # PED-PROD-W -> PED-SUP-N -> PED-E, con salida a troncales en cada cruce
     cruces = {
-        c["id"]: tuple(c["ubicacion_m"])
-        for c in _catalogar_cruces_comerciales()["U-45"]["cruces"]
+        c["id"]: tuple(c["ubicacion_m"]) for c in _catalogar_cruces_comerciales()["U-45"]["cruces"]
     }
     x_oeste = _aisle_centerline(by_id["PED-PROD-W"])[1]
     y_norte = _aisle_centerline(by_id["PED-SUP-N"])[1]
@@ -600,13 +644,9 @@ def evaluar_aseos_taller(layout: dict) -> dict:
     base = [e for e in layout["elementos"] if e["id"] not in ids]
     sup08 = next(e for e in base if e["id"] == "SUP-08-PB")
     origenes = [
-        e["id"]
-        for e in base
-        if e["categoria"] == "prod" or e["id"] in {"SUP-03", "SUP-04"}
+        e["id"] for e in base if e["categoria"] == "prod" or e["id"] in {"SUP-03", "SUP-04"}
     ]
-    antes = {
-        o: trazar_ruta_peatonal(layout, o, PUERTA_SUP08_M, None) for o in origenes
-    }
+    antes = {o: trazar_ruta_peatonal(layout, o, PUERTA_SUP08_M, None) for o in origenes}
     mejores = dict(antes)
     destinos = dict.fromkeys(origenes, "SUP-08-PB")
     implantados: list[dict] = []
@@ -624,9 +664,7 @@ def evaluar_aseos_taller(layout: dict) -> dict:
                 variante["elementos"], layout["largo_m"], layout["ancho_m"], layout["id"]
             )
             rutas = {
-                o: trazar_ruta_peatonal(
-                    variante, o, candidato["puerta_m"], candidato["pasillo"]
-                )
+                o: trazar_ruta_peatonal(variante, o, candidato["puerta_m"], candidato["pasillo"])
                 for o in origenes
             }
             metros = {o: min(rutas[o]["metros"], mejores[o]["metros"]) for o in origenes}
@@ -671,8 +709,7 @@ def evaluar_aseos_taller(layout: dict) -> dict:
                 "ventilacion": "Prevista extracción mecánica propia a cubierta; caudal sin dimensionar.",
                 "saneamiento": "Trazado hasta la red, pendiente o bombeo sin definir.",
                 "candidatos": [
-                    {k: c[k] for k in ("id", "objetivo_max_m", "todos_max_m")}
-                    for c in candidatos
+                    {k: c[k] for k in ("id", "objetivo_max_m", "todos_max_m")} for c in candidatos
                 ],
             }
         )
@@ -686,8 +723,16 @@ def evaluar_aseos_taller(layout: dict) -> dict:
                 "grupo_critico": o.startswith(ORIGENES_CRITICOS),
                 "recta_a_sup08_m": round(
                     hypot(
-                        max(0.0, sup08["x_m"] - bloque["x_m"] - bloque["ancho_m"], bloque["x_m"] - sup08["x_m"] - sup08["ancho_m"]),
-                        max(0.0, sup08["y_m"] - bloque["y_m"] - bloque["alto_m"], bloque["y_m"] - sup08["y_m"] - sup08["alto_m"]),
+                        max(
+                            0.0,
+                            sup08["x_m"] - bloque["x_m"] - bloque["ancho_m"],
+                            bloque["x_m"] - sup08["x_m"] - sup08["ancho_m"],
+                        ),
+                        max(
+                            0.0,
+                            sup08["y_m"] - bloque["y_m"] - bloque["alto_m"],
+                            bloque["y_m"] - sup08["y_m"] - sup08["alto_m"],
+                        ),
                     ),
                     2,
                 ),
@@ -799,8 +844,12 @@ def _verificar_segregacion_y_cul01(layout: dict) -> float:
         raise ValueError(f"{layout['id']} no suma 45 centros en CUL-01")
     for idx, bloque_a in enumerate(cul_blocks):
         for bloque_b in cul_blocks[idx + 1 :]:
-            if bloque_a["canonical_id"] != bloque_b["canonical_id"] and iu._rects_share_edge(bloque_a, bloque_b):
-                raise ValueError(f"{layout['id']} mezcla arista entre {bloque_a['id']} y {bloque_b['id']}")
+            if bloque_a["canonical_id"] != bloque_b["canonical_id"] and iu._rects_share_edge(
+                bloque_a, bloque_b
+            ):
+                raise ValueError(
+                    f"{layout['id']} mezcla arista entre {bloque_a['id']} y {bloque_b['id']}"
+                )
 
     al = [b for b in elementos if b["corriente"] == "aluminio"]
     fe = [b for b in elementos if b["corriente"] == "acero"]
@@ -825,37 +874,55 @@ def _catalogar_cruces_comerciales() -> dict:
                 {
                     "id": "CR-I-COM-01",
                     "ubicacion_m": [14.5, 44.9],
-                    "flujos": ["Transferencia SUP-01-07-OP-IN -> REC-AL / ALM-ENT", "Tráfico en esquina TRUNK-W-REC / TRUNK-W-HOR (5,0 m)"],
+                    "flujos": [
+                        "Transferencia SUP-01-07-OP-IN -> REC-AL / ALM-ENT",
+                        "Tráfico en esquina TRUNK-W-REC / TRUNK-W-HOR (5,0 m)",
+                    ],
                     "tratamiento": "Espejos y prioridad de descarga sin invadir el paso directo ALM-ENT ↔ OP-IN.",
                 },
                 {
                     "id": "CR-I-COM-02",
                     "ubicacion_m": [30.9, 85.0],
-                    "flujos": ["Enlace barras/forja OP-10 <-> ALM-ENT", "Cruce TRUNK-W-INT (5,0 m) con barrera TRUNK-SEP-FE (5,0 m)"],
+                    "flujos": [
+                        "Enlace barras/forja OP-10 <-> ALM-ENT",
+                        "Cruce TRUNK-W-INT (5,0 m) con barrera TRUNK-SEP-FE (5,0 m)",
+                    ],
                     "tratamiento": "Cruce ortogonal señalizado con prioridad de retorno hacia cabecera Oeste sin entrar en pasillos Al.",
                 },
                 {
                     "id": "CR-I-COM-03",
                     "ubicacion_m": [142.7, 98.7],
-                    "flujos": ["Contenedores cerrados viruta Al (CUL-01/TAP-01 -> SUP-05-06)", "Flujo longitudinal de acero en TRUNK-CIG (5,0 m) vía TRUNK-E-INT"],
+                    "flujos": [
+                        "Contenedores cerrados viruta Al (CUL-01/TAP-01 -> SUP-05-06)",
+                        "Flujo longitudinal de acero en TRUNK-CIG (5,0 m) vía TRUNK-E-INT",
+                    ],
                     "tratamiento": "Contenedores cerrados por lote con franja controlada desde TRUNK-E-INT hacia acceso Sur de SUP-05-06.",
                 },
                 {
                     "id": "CR-I-COM-04",
                     "ubicacion_m": [139.45, 40.0],
-                    "flujos": ["Peatones PED-SUP-E / PED-SUP-N -> PED-N-AL", "Tráfico vehicular en extremo Este de TRUNK-AL-C (5,0 m)"],
+                    "flujos": [
+                        "Peatones PED-SUP-E / PED-SUP-N -> PED-N-AL",
+                        "Tráfico vehicular en extremo Este de TRUNK-AL-C (5,0 m)",
+                    ],
                     "tratamiento": "Paso peatonal balizado con barrera de retención y espejo convexo (RD 486/1997).",
                 },
                 {
                     "id": "CR-I-COM-05",
                     "ubicacion_m": [139.45, 85.0],
-                    "flujos": ["Peatones PED-N-AL -> PED-N-CIG1", "Desembocadura Este de TRUNK-SEP-FE (5,0 m)"],
+                    "flujos": [
+                        "Peatones PED-N-AL -> PED-N-CIG1",
+                        "Desembocadura Este de TRUNK-SEP-FE (5,0 m)",
+                    ],
                     "tratamiento": "Paso peatonal protegido con quitamiedos y señalización prioritaria en cabecera.",
                 },
                 {
                     "id": "CR-I-COM-06",
                     "ubicacion_m": [139.45, 98.7],
-                    "flujos": ["Peatones PED-N-CIG1 -> PED-N-CIG2", "Cruce único de acero sobre TRUNK-CIG (5,0 m)"],
+                    "flujos": [
+                        "Peatones PED-N-CIG1 -> PED-N-CIG2",
+                        "Cruce único de acero sobre TRUNK-CIG (5,0 m)",
+                    ],
                     "tratamiento": "Paso peatonal protegido con barrera de retención y control visual; elimina CR-I-07/08 previos.",
                 },
             ],
@@ -875,37 +942,55 @@ def _catalogar_cruces_comerciales() -> dict:
                 {
                     "id": "CR-U-COM-02",
                     "ubicacion_m": [44.9, 79.5],
-                    "flujos": ["Recepción aluminio SUP-01-07-OP-IN -> REC-AL / ALM-ENT", "Tráfico en TRUNK-MID1 (5,0 m)"],
+                    "flujos": [
+                        "Recepción aluminio SUP-01-07-OP-IN -> REC-AL / ALM-ENT",
+                        "Tráfico en TRUNK-MID1 (5,0 m)",
+                    ],
                     "tratamiento": "Paso balizado sobre TRUNK-MID1 respetando contacto directo ALM-ENT ↔ OP-IN al Oeste.",
                 },
                 {
                     "id": "CR-U-COM-03",
                     "ubicacion_m": [69.1, 40.0],
-                    "flujos": ["Retornos aluminio TAP-04 / CUL-04 hacia ALM-PT", "Tráfico transversal N-S en TRUNK-MID2 (5,0 m) y salida a TRUNK-SEP-FE (y=85,0)"],
+                    "flujos": [
+                        "Retornos aluminio TAP-04 / CUL-04 hacia ALM-PT",
+                        "Tráfico transversal N-S en TRUNK-MID2 (5,0 m) y salida a TRUNK-SEP-FE (y=85,0)",
+                    ],
                     "tratamiento": "Regulación de intersección en eje TRUNK-MID2 manteniendo segregación Al vs Fe.",
                 },
                 {
                     "id": "CR-U-COM-04",
                     "ubicacion_m": [135.0, 98.5],
-                    "flujos": ["Ida de forja/mecanizado OP-20..80 (fila Norte)", "Retorno OP-90..140 y reentrada OP-100 -> OP-110 -> WIP-CIG-3 -> OP-120 en TRUNK-CIG-M (6,0 m)"],
+                    "flujos": [
+                        "Ida de forja/mecanizado OP-20..80 (fila Norte)",
+                        "Retorno OP-90..140 y reentrada OP-100 -> OP-110 -> WIP-CIG-3 -> OP-120 en TRUNK-CIG-M (6,0 m)",
+                    ],
                     "tratamiento": "Flujo regulado y segregado en cuna no abrasiva sobre TRUNK-CIG-M sin invadir zona aluminio.",
                 },
                 {
                     "id": "CR-U-COM-05",
                     "ubicacion_m": [149.75, 40.0],
-                    "flujos": ["Peatones salida PB vestuarios (PED-PROD-W / PED-SUP-N)", "Tráfico vehicular en TRUNK-AL-C (5,0 m)"],
+                    "flujos": [
+                        "Peatones salida PB vestuarios (PED-PROD-W / PED-SUP-N)",
+                        "Tráfico vehicular en TRUNK-AL-C (5,0 m)",
+                    ],
                     "tratamiento": "Paso peatonal balizado con barrera de retención y espejo junto a acceso Sur de CUL-01 (RD 486/1997).",
                 },
                 {
                     "id": "CR-U-COM-06",
                     "ubicacion_m": [192.25, 85.0],
-                    "flujos": ["Peatones corredor PED-E", "Desembocadura Este de TRUNK-SEP-FE (5,0 m)"],
+                    "flujos": [
+                        "Peatones corredor PED-E",
+                        "Desembocadura Este de TRUNK-SEP-FE (5,0 m)",
+                    ],
                     "tratamiento": "Paso peatonal perimetral Este protegido con quitamiedos en cabecera de TRUNK-SEP-FE.",
                 },
                 {
                     "id": "CR-U-COM-07",
                     "ubicacion_m": [192.25, 98.5],
-                    "flujos": ["Peatones corredor PED-E", "Desembocadura Este de TRUNK-CIG-M (6,0 m)"],
+                    "flujos": [
+                        "Peatones corredor PED-E",
+                        "Desembocadura Este de TRUNK-CIG-M (6,0 m)",
+                    ],
                     "tratamiento": "Paso balizado protegido con quitamiedos y prioridad peatonal en cabecera Este de TRUNK-CIG-M.",
                 },
                 {
@@ -949,8 +1034,10 @@ def _medir_matriz_od_comercial(matriz_base: list[dict], dist_I, dist_U) -> tuple
     por_grupo: dict[str, dict[str, Decimal]] = {}
 
     for row in matriz_base:
-        origen_lbl = "CUL-01-CIERRES" if row["origen"] == "CUL-01" and row["destino"] == "WIP-CUL-1" else (
-            "CUL-01 (8+19+18)" if row["origen"] == "CUL-01" else row["origen"]
+        origen_lbl = (
+            "CUL-01-CIERRES"
+            if row["origen"] == "CUL-01" and row["destino"] == "WIP-CUL-1"
+            else ("CUL-01 (8+19+18)" if row["origen"] == "CUL-01" else row["origen"])
         )
         destino_lbl = "CUL-01-BRUTO" if row["destino"] == "CUL-01" else row["destino"]
         dI = _distancia_od_layout(dist_I, row["origen"], row["destino"])
@@ -960,8 +1047,12 @@ def _medir_matriz_od_comercial(matriz_base: list[dict], dist_I, dist_U) -> tuple
             dI_dec = Decimal(f"{dI:.2f}")
             dU_dec = Decimal(f"{dU:.2f}")
             v_dec = Decimal(str(v))
-            kmI_dec = (dI_dec * v_dec / Decimal(1000)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            kmU_dec = (dU_dec * v_dec / Decimal(1000)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            kmI_dec = (dI_dec * v_dec / Decimal(1000)).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            kmU_dec = (dU_dec * v_dec / Decimal(1000)).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
             kmI_rt_dec = (kmI_dec * Decimal(2)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             kmU_rt_dec = (kmU_dec * Decimal(2)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             tot_I += kmI_dec
@@ -971,7 +1062,12 @@ def _medir_matriz_od_comercial(matriz_base: list[dict], dist_I, dist_U) -> tuple
             grp = por_grupo.setdefault(row["grupo"], {"I": Decimal("0.00"), "U": Decimal("0.00")})
             grp["I"] += kmI_dec
             grp["U"] += kmU_dec
-            kmI, kmU, kmI_rt, kmU_rt = float(kmI_dec), float(kmU_dec), float(kmI_rt_dec), float(kmU_rt_dec)
+            kmI, kmU, kmI_rt, kmU_rt = (
+                float(kmI_dec),
+                float(kmU_dec),
+                float(kmI_rt_dec),
+                float(kmU_rt_dec),
+            )
         else:
             kmI = kmU = kmI_rt = kmU_rt = "ND"
 
@@ -1099,7 +1195,9 @@ def evaluar_contraste_parcela(layout: dict, techos: list[dict] | None = None) ->
             "margen_edificabilidad_m2": round(techo_edif - constr, 2),
             "cumple_techo_edificabilidad": constr <= techo_edif + 1e-6,
             "suma_parcial_pb_aparc_espera_m2": suma_usos_parcial,
-            "suelo_restante_para_patios_viales_retranqueos_m2": round(parcela - suma_usos_parcial, 2),
+            "suelo_restante_para_patios_viales_retranqueos_m2": round(
+                parcela - suma_usos_parcial, 2
+            ),
             "cabe_programa_exterior_completo": False,
         }
 
@@ -1203,8 +1301,7 @@ def _resumir_revalidacion_local(geom: dict, sim_res: dict | None, ref_loc_i: dic
         ref_dist = ref_loc_i["resumen_distancias_locales_m"]
         cur_dist = geom["resumen_distancias_locales_m"]
         max_diff_local = max(
-            abs(cur_dist[k]["borde_media_m"] - ref_dist[k]["borde_media_m"])
-            for k in ref_dist
+            abs(cur_dist[k]["borde_media_m"] - ref_dist[k]["borde_media_m"]) for k in ref_dist
         )
         return {
             "revalidacion_requerida": False,
@@ -1349,7 +1446,9 @@ def calcular() -> dict:
     for clave_loc, info_loc in geoms["I-45"]["resumen_distancias_locales_m"].items():
         ref_val = ref_local_i45["resumen_distancias_locales_m"][clave_loc]["borde_media_m"]
         if not isclose(info_loc["borde_media_m"], ref_val, abs_tol=1e-9):
-            raise ValueError(f"I-45-COM alteró {clave_loc}: {info_loc['borde_media_m']} != {ref_val}")
+            raise ValueError(
+                f"I-45-COM alteró {clave_loc}: {info_loc['borde_media_m']} != {ref_val}"
+            )
 
     # Revalidación DES de CUL-01 local para U-45-COM
     ref_det = det.construir_referencia()
@@ -1385,9 +1484,7 @@ def calcular() -> dict:
                 ),
             },
             "cruces_catalogados": cruces[key],
-            "distancias_por_paso_m": _medir_pasos_familia(
-                nets[key]["distancia_fn"], geoms[key]
-            ),
+            "distancias_por_paso_m": _medir_pasos_familia(nets[key]["distancia_fn"], geoms[key]),
             "geometria_local_cul01": {
                 k_g: (layout["id"] if k_g == "layout_id" else v_g)
                 for k_g, v_g in geoms[key].items()
@@ -1398,7 +1495,6 @@ def calcular() -> dict:
             ),
             "contraste_parcela": evaluar_contraste_parcela(layout, techos),
         }
-
 
     return {
         "estado": "encaje_comercial_compactado_iu_5n_5n",
@@ -1419,7 +1515,9 @@ def calcular() -> dict:
             "puestos_acero": programa["recuento_acero"],
             "reserva_condicional_op95": 1,
             "plaza_reserva_op20_res": 1,
-            "reservas_flexibilidad_interior_m2": validaciones[ELEGIDA]["reservas_flexibilidad_interior_m2"],
+            "reservas_flexibilidad_interior_m2": validaciones[ELEGIDA][
+                "reservas_flexibilidad_interior_m2"
+            ],
             "niveles_almacen": NIVELES_ALMACEN,
             "pasillo_interno_almacen_m": PASILLO_ALMACEN_M,
             "altura_libre_cercha_m": ALTURA_CERCHA_M,
@@ -1443,9 +1541,7 @@ def calcular() -> dict:
     }
 
 
-def _svg_con_cruces_exactos(
-    layout: dict, crossings_list: list[dict], scale: float = 4.0
-) -> str:
+def _svg_con_cruces_exactos(layout: dict, crossings_list: list[dict], scale: float = 4.0) -> str:
     """Renderiza el plano SVG ampliando el viewBox y situando los cruces en su coordenada exacta."""
     vw, vh = round(layout["largo_m"] * scale), round(layout["ancho_m"] * scale)
     pad = 36
@@ -1472,20 +1568,20 @@ def _render_aparcamiento() -> str:
     escenarios = aparcamiento["escenarios_demanda"]
     base = escenarios["operativo_base"]
     conservador = escenarios["operativo_conservador_alpha_100"]
-    alpha_base = f'{base["reparto_modal_alpha"]:.2f}'.replace(".", ",")
-    alpha_conservador = f'{conservador["reparto_modal_alpha"]:.2f}'.replace(".", ",")
+    alpha_base = f"{base['reparto_modal_alpha']:.2f}".replace(".", ",")
+    alpha_conservador = f"{conservador['reparto_modal_alpha']:.2f}".replace(".", ",")
     banda = aparcamiento["geometria_en_plano_banda_sur"]
     return (
-        '<p><strong>Aparcamiento operativo · banda sur de '
-        f'{banda["frente_disponible_m"]:g} × {banda["fondo_disponible_m"]:g} m.</strong> '
-        f'Demanda de <b>{base["plazas_totales_requeridas"]} plazas</b> (α = {alpha_base}) y '
-        f'<b>{conservador["plazas_totales_requeridas"]} plazas</b> (α = {alpha_conservador}). '
-        f'Capacidad calculada de <b>{banda["plazas_totales_trazadas"]} plazas, '
-        f'incluidas {banda["plazas_pmr_trazadas"]} accesibles</b> según el criterio de proyecto. '
-        'Se prevé un itinerario peatonal protegido hasta SUP-08, separado del tráfico pesado '
-        'y del acceso de catering. '
+        "<p><strong>Aparcamiento operativo · banda sur de "
+        f"{banda['frente_disponible_m']:g} × {banda['fondo_disponible_m']:g} m.</strong> "
+        f"Demanda de <b>{base['plazas_totales_requeridas']} plazas</b> (α = {alpha_base}) y "
+        f"<b>{conservador['plazas_totales_requeridas']} plazas</b> (α = {alpha_conservador}). "
+        f"Capacidad calculada de <b>{banda['plazas_totales_trazadas']} plazas, "
+        f"incluidas {banda['plazas_pmr_trazadas']} accesibles</b> según el criterio de proyecto. "
+        "Se prevé un itinerario peatonal protegido hasta SUP-08, separado del tráfico pesado "
+        "y del acceso de catering. "
         '<a href="../../../specs/especificacion-parcela.md#implantación-exterior">'
-        'Ver condiciones del encaje exterior</a>.</p>'
+        "Ver condiciones del encaje exterior</a>.</p>"
     )
 
 
@@ -1496,14 +1592,14 @@ def _nota_aseos_y_q_tap(resultado: dict) -> str:
     antes = max(r["antes"]["ida_s"] for r in aseos["rutas"])
     despues = max(r["despues"]["ida_s"] for r in aseos["rutas"])
     nucleos = " y ".join(
-        f'{n["id"]} ({n["ancho_m"]:g} × {n["alto_m"]:g} m)' for n in aseos["nucleos"]
+        f"{n['id']} ({n['ancho_m']:g} × {n['alto_m']:g} m)" for n in aseos["nucleos"]
     )
     return (
-        f'<p><strong>Aseos de taller.</strong> Núcleos {nucleos}, junto a expedición y en el '
+        f"<p><strong>Aseos de taller.</strong> Núcleos {nucleos}, junto a expedición y en el "
         f"extremo noreste. La ida máxima desde los puestos pasa de {antes:.0f} s solo con "
         f"SUP-08 a {despues:.0f} s.</p>"
-        f'<p><strong>Q-TAP.</strong> {q_tap["capacidad_bastidores"]} bastidores '
-        f'({q_tap["capacidad_piezas"]} piezas) con retirada frontal desde BR-AL2S y '
+        f"<p><strong>Q-TAP.</strong> {q_tap['capacidad_bastidores']} bastidores "
+        f"({q_tap['capacidad_piezas']} piezas) con retirada frontal desde BR-AL2S y "
         "TRUNK-S-AL; falta verificar la maniobra del equipo.</p>"
     )
 
@@ -1514,8 +1610,8 @@ def render(resultado: dict) -> str:
     bloque_social = next(apoyo for apoyo in apoyos if apoyo["id"] == "SUP-08")
     sup08 = datos.load(VALIDACION_SUP08, pointer="/contraste_plantilla_turno")
     nota_social = (
-        f'{ELEGIDA} · {sup08["operativo_por_turno"]} operarios por turno, '
-        f'frente a {sup08["envolvente_sup08_por_turno"]} de diseño.'
+        f"{ELEGIDA} · {sup08['operativo_por_turno']} operarios por turno, "
+        f"frente a {sup08['envolvente_sup08_por_turno']} de diseño."
     )
     secciones = []
     od_res = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
@@ -1543,10 +1639,9 @@ def render(resultado: dict) -> str:
         if key == ELEGIDA:
             aparcamiento_operativo = _render_aparcamiento()
             notas_equipos = (
-                '<p><strong>SUP-03.</strong> Cabinas de extracción segregadas EXT-AL (aluminio) '
-                'y EXT-FE (acero). <strong>OP-20.</strong> Torno con cargador pórtico integrado '
-                'de doble pinza.</p>'
-                + _nota_aseos_y_q_tap(resultado)
+                "<p><strong>SUP-03.</strong> Cabinas de extracción segregadas EXT-AL (aluminio) "
+                "y EXT-FE (acero). <strong>OP-20.</strong> Torno con cargador pórtico integrado "
+                "de doble pinza.</p>" + _nota_aseos_y_q_tap(resultado)
             )
         secciones.append(
             f"<section><h2>{escape(key)} comercial ({escape(roles[key])}) · {plano['largo_m']:g} × {plano['ancho_m']:g} m "

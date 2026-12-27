@@ -1,6 +1,5 @@
 """Regresiones del cierre conjunto de costes."""
 
-
 import calcular_costes_cierre_conjunto as cierre
 
 

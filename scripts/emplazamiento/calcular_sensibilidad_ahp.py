@@ -55,10 +55,7 @@ def cargar_balance(balance):
         if (
             len(detalle) != len(fila["detalle"])
             or set(detalle) != set(pesos)
-            or any(
-                not math.isclose(detalle[k]["peso"], p, abs_tol=1e-12)
-                for k, p in pesos.items()
-            )
+            or any(not math.isclose(detalle[k]["peso"], p, abs_tol=1e-12) for k, p in pesos.items())
         ):
             raise ValueError("Pesos distintos entre candidaturas")
         notas[fila["espacio_id"]] = {k: detalle[k]["nota_o_intervalo"] for k in pesos}
@@ -146,9 +143,7 @@ def sensibilidad_logistica(pesos, notas, matrix):
     evidence = {}
     for identity in notas:
         entries = [
-            e
-            for e in parcels[identity]["evidencia_criterios"]
-            if e["criterio"] == criterion
+            e for e in parcels[identity]["evidencia_criterios"] if e["criterio"] == criterion
         ]
         if len(entries) != 1:
             raise ValueError("Se requiere una medida logística actual por candidatura")
@@ -179,18 +174,12 @@ def sensibilidad_logistica(pesos, notas, matrix):
                 for v in distances
             ):
                 raise ValueError("Distancias logísticas inválidas")
-            expected = sum(
-                a * w for a, w in zip(arc_notes, (0.25, 0.25, 0.5), strict=True)
-            )
+            expected = sum(a * w for a, w in zip(arc_notes, (0.25, 0.25, 0.5), strict=True))
             if not math.isclose(expected, scenario["nota_referencia"], abs_tol=1e-9):
                 raise ValueError("La referencia logística no reproduce sus arcos")
         base = scenarios["BASE"]["nota_referencia"]
-        if any(
-            not math.isclose(v, base, abs_tol=1e-9) for v in notas[identity][criterion]
-        ):
-            raise ValueError(
-                "La matriz debe usar BASE puntual, sin mezclar sensibilidad"
-            )
+        if any(not math.isclose(v, base, abs_tol=1e-9) for v in notas[identity][criterion]):
+            raise ValueError("La matriz debe usar BASE puntual, sin mezclar sensibilidad")
         evidence[identity] = scenarios
     cases = []
     for scenario_name in ("BASE", "DESTINO_EUROPEO"):
@@ -200,10 +189,7 @@ def sensibilidad_logistica(pesos, notas, matrix):
             for identity, row in notas.items():
                 scenario = evidence[identity][scenario_name]
                 grade = sum(
-                    a * w
-                    for a, w in zip(
-                        scenario["notas_por_arco"], arc_weights, strict=True
-                    )
+                    a * w for a, w in zip(scenario["notas_por_arco"], arc_weights, strict=True)
                 )
                 changed = {**row, criterion: [grade, grade]}
                 intervals[identity] = cotas(pesos, changed)

@@ -145,14 +145,12 @@ def measure(case):
         "solape_esperas_pci_m2": round(pci.intersection(waits).area, 3),
         "distancia_esperas_pci_m": round(waits.distance(pci), 3),
         "ancho_recto_minimo_m": min(row["ancho_m"] for row in stretches),
-        "cumple_recta_5_m": min(row["ancho_m"] for row in stretches) + 1e-9
-        >= STRAIGHT_WIDTH_M,
+        "cumple_recta_5_m": min(row["ancho_m"] for row in stretches) + 1e-9 >= STRAIGHT_WIDTH_M,
         "cumple_corona_curva": crown_fits,
         "perimetro_nave_m": round(perimeter, 2),
         "fachada_15_por_ciento_m": round(perimeter * FACADE_FRACTION, 2),
         "fachada_accesible_sobre_pci_m": round(accessible, 2),
-        "cumple_fachada_15_por_ciento": accessible + 1e-9
-        >= perimeter * FACADE_FRACTION,
+        "cumple_fachada_15_por_ciento": accessible + 1e-9 >= perimeter * FACADE_FRACTION,
         "tramos": stretches,
         "esquinas": corner_rows,
         "fachadas": facades,

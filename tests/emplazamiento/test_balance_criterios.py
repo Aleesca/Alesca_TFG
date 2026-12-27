@@ -71,9 +71,7 @@ def test_no_admite_cumplimiento_sin_evidencia():
 def test_juicio_academico_elige_sin_convertir_lo_inconcluso_en_cumplimiento():
     criteria, matrix = sample_inputs()
     matrix["modo"] = M.ACADEMIC_MODE
-    matrix["parcelas"][0]["aptitud_fisica_y_legal"]["requisitos"]["A-02"]["estado"] = (
-        "inconcluso"
-    )
+    matrix["parcelas"][0]["aptitud_fisica_y_legal"]["requisitos"]["A-02"]["estado"] = "inconcluso"
     result = M.evaluate(criteria, matrix)
     decision = {
         "espacio_id": "ARTIFICIAL",

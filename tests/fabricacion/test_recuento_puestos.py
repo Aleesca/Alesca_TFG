@@ -7,9 +7,7 @@ import calcular_recuento_puestos as MOD
 
 
 def test_cada_operacion_ocupa_un_solo_puesto():
-    entradas = {
-        clave: datos.load(MOD.ROOT / ruta) for clave, ruta in MOD.ENTRADAS.items()
-    }
+    entradas = {clave: datos.load(MOD.ROOT / ruta) for clave, ruta in MOD.ENTRADAS.items()}
     calculo = MOD.calcular(**entradas)
     ids = [op for fila in calculo["puestos"] for op in fila["operaciones"]]
     assert len(ids) == len(set(ids))
@@ -20,6 +18,7 @@ def test_cada_operacion_ocupa_un_solo_puesto():
         "TAP-03",
         "TAP-04",
     }
+
 
 def test_lote_y_redondeo_son_suficientes_y_minimos():
     # Un cociente entero no necesita otra máquina; un exceso sí.

@@ -57,9 +57,7 @@ def translation_closure(setups, extra_key):
     rows = []
     for setup in setups:
         normals = [contact["normal_exterior"] for contact in setup["contactos"]]
-        normals.extend(
-            contact["normal_exterior"] for contact in setup.get(extra_key, [])
-        )
+        normals.extend(contact["normal_exterior"] for contact in setup.get(extra_key, []))
         motions = separating_translations(normals)
         rows.append(
             {
@@ -76,10 +74,7 @@ def system(contacts, clamps):
     """Resuelve el sistema de reacciones de contacto bajo la precarga definida."""
     origin = np.mean([c["punto_mm"] for c in contacts], axis=0)
     matrix = np.column_stack(
-        [
-            wrench(c["punto_mm"], -np.array(c["normal_exterior"]), origin)
-            for c in contacts
-        ]
+        [wrench(c["punto_mm"], -np.array(c["normal_exterior"]), origin) for c in contacts]
     )
     scaled = matrix.copy()
     scaled[3:] /= 500
@@ -114,9 +109,7 @@ def con_bridas_reales(setup, util):
         for punto, fuerza in zip(reales["puntos_mm"], bridas_n, strict=True)
     ]
     contactos = setup["contactos"]
-    resto = [
-        c for c in setup["contrapuntos_apriete"] if c["tipo"] != "opuesto_primario"
-    ]
+    resto = [c for c in setup["contrapuntos_apriete"] if c["tipo"] != "opuesto_primario"]
     if lados := reales.get("laterales"):
 
         def en_lado(signo, **extra):
@@ -166,10 +159,7 @@ def flexion_marco(util, fases):
 
     def viga(cargas, inercia):
         xs = np.linspace(0, luz, 1321)
-        momento = sum(
-            f * np.where(xs < a, xs * (luz - a), a * (luz - xs)) / luz
-            for a, f in cargas
-        )
+        momento = sum(f * np.where(xs < a, xs * (luz - a), a * (luz - xs)) / luz for a, f in cargas)
         flecha = sum(
             f
             * np.where(
@@ -254,7 +244,9 @@ def comprobar_piezas_util(d, fases):
     aplast12 = f_pin12 / (2 * b_baja["orejeta_espesor_mm"] * b_baja["bulon_diametro_mm"])
 
     b_mont = p["bisagra_montante"]
-    brazo_mont = d["bridas_reales"]["CUL cierres"]["laterales"]["z_mm"] - d["montante_abatible"]["z_eje_mm"]
+    brazo_mont = (
+        d["bridas_reales"]["CUL cierres"]["laterales"]["z_mm"] - d["montante_abatible"]["z_eje_mm"]
+    )
     m_mont = f_mont * brazo_mont
     f_tope_bloq = m_mont / b_mont["brazo_tope_bloqueo_mm"]
     f_pin16 = f_tope_bloq + f_mont
@@ -400,7 +392,10 @@ def comprobar_piezas_util(d, fases):
             "aplastamiento_orejeta_MPa": round(aplast16, 2),
             "Rp02_bulon_requerido_MPa": b_mont["Rp02_bulon_MPa"],
             "cumple_nominal_verificado": bool(
-                vm_pin16_ec3 <= lim_pin16 and vm_pin16_conc <= lim_pin16 and aplast16 <= lim_s355 and aplast_tope <= lim_s355
+                vm_pin16_ec3 <= lim_pin16
+                and vm_pin16_conc <= lim_pin16
+                and aplast16 <= lim_s355
+                and aplast_tope <= lim_s355
             ),
             "pendiente_oferta": "Soldadura/fijación constructiva del tope fijo y fatiga del bulón.",
         },
@@ -412,7 +407,9 @@ def comprobar_piezas_util(d, fases):
             "sigma_total_vdi2230_MPa": round(sig_tm_total, 2),
             "fuerza_residual_junta_N": round(f_residual_junta, 1),
             "cumple_referencia_4xM10": bool(
-                sig_tm_ext <= tm["Rp02_MPa"] / 2 and sig_tm_total <= 0.9 * tm["Rp02_MPa"] and f_residual_junta > 0
+                sig_tm_ext <= tm["Rp02_MPa"] / 2
+                and sig_tm_total <= 0.9 * tm["Rp02_MPa"]
+                and f_residual_junta > 0
             ),
             "alternativa_cierre_rapido": tm["alternativa_cierre_rapido"],
         },
@@ -423,7 +420,9 @@ def comprobar_piezas_util(d, fases):
             "sigma_columna_MPa": round(sig_col, 2),
             "traccion_max_tornillo_base_N": round(f_bolt_pe, 1),
             "sigma_tornillo_base_MPa": round(sig_bolt_pe, 2),
-            "cumple_nominal_verificado": bool(sig_col <= lim_s355 and sig_bolt_pe <= pe["tornillos_base_Rp02_MPa"] / 2),
+            "cumple_nominal_verificado": bool(
+                sig_col <= lim_s355 and sig_bolt_pe <= pe["tornillos_base_Rp02_MPa"] / 2
+            ),
             "pendiente_oferta": "Comprobación a cortante/aplastamiento de los 2 pasadores Ø8 y plano de mecanizado.",
         },
         "bases_apoyos_A": {
@@ -494,9 +493,7 @@ def comprobar_relevo_bridas(d, tiempos_ruta, flota_cul_a):
     residencia_a = sum(op["residencia_s_pieza"] for op in ops_a)
     prep_amort = ops_a[0]["preparacion_amortizada_s_pieza"]
     relevo_base = next(
-        op["auxiliares_s"]["relevo_bridas"]
-        for op in ops_a
-        if "relevo_bridas" in op["auxiliares_s"]
+        op["auxiliares_s"]["relevo_bridas"] for op in ops_a if "relevo_bridas" in op["auxiliares_s"]
     )
     n_centros = flota_cul_a["centros_cul_a"]
     takt = flota_cul_a["horas_anuales"] * 3600.0 / flota_cul_a["entradas_brutas_anuales"]
@@ -583,9 +580,7 @@ def head_fixture(data, fusion, tiempos_ruta=None, flota_cul_a=None):
                     )
                 )
         else:
-            for contact, force in zip(
-                opposed, d["apriete_lateral_axial_N"], strict=True
-            ):
+            for contact, force in zip(opposed, d["apriete_lateral_axial_N"], strict=True):
                 clamps.append(
                     (
                         contact["punto_mm"],
@@ -607,9 +602,7 @@ def head_fixture(data, fusion, tiempos_ruta=None, flota_cul_a=None):
             # Fxy en disco; Fz en intervalo; momento libre en bola, independientes.
             sin_z = d["FS_cargas"] * (
                 carga["corte_tangencial_N"] * np.linalg.norm(gain[:, :2], axis=1)
-                + carga["momento_adicional_Nm"]
-                * 1000
-                * np.linalg.norm(inv[:, 3:], axis=1)
+                + carga["momento_adicional_Nm"] * 1000 * np.linalg.norm(inv[:, 3:], axis=1)
             )
             gz = d["FS_cargas"] * np.abs(gain[:, 2])
             span_sin_z.append(sin_z)
@@ -629,8 +622,7 @@ def head_fixture(data, fusion, tiempos_ruta=None, flota_cul_a=None):
         if reales and "raiz_mm" in reales:
             bridas_n = reales.get("bridas_N", d["bridas_N"])
             extra["tension_raiz_bridas_MPa"] = [
-                tension_raiz(n, s)
-                for n, s in zip(bridas_n, reales["raiz_mm"], strict=True)
+                tension_raiz(n, s) for n, s in zip(bridas_n, reales["raiz_mm"], strict=True)
             ]
             if reales["relevo_sobre_apoyos"]:
                 # Las bridas entrantes cierran antes de soltar las salientes.
@@ -643,10 +635,7 @@ def head_fixture(data, fusion, tiempos_ruta=None, flota_cul_a=None):
                 montante = d["montante_abatible"]
                 brazo = lados["z_mm"] - montante["z_eje_mm"]
                 extra["tension_montante_MPa"] = float(
-                    6
-                    * max(high[3:5])
-                    * brazo
-                    / (montante["ancho_mm"] * montante["canto_mm"] ** 2)
+                    6 * max(high[3:5]) * brazo / (montante["ancho_mm"] * montante["canto_mm"] ** 2)
                 )
         results.append(
             {
@@ -659,7 +648,9 @@ def head_fixture(data, fusion, tiempos_ruta=None, flota_cul_a=None):
                 "reacciones_max_N": high.tolist(),
                 "sin_perdida_contacto_en_modelo": bool(min(low) > 0),
                 "corte_normal_aplicado_N": float(carga["corte_normal_N"]),
-                "corte_normal_despegue_FS2_N": round(fa_despegue, 1) if fa_despegue is not None else None,
+                "corte_normal_despegue_FS2_N": round(fa_despegue, 1)
+                if fa_despegue is not None
+                else None,
                 "presion_max_MPa": float(max(high) / area),
                 **extra,
             }
@@ -675,10 +666,7 @@ def head_fixture(data, fusion, tiempos_ruta=None, flota_cul_a=None):
     assert all(r["sin_perdida_contacto_en_modelo"] for r in results)
     assert pmax <= d["limite_compresion_elegido_MPa"]
     for r in results:
-        assert (
-            r.get("relevo", {}).get("presion_max_MPa", 0)
-            <= d["limite_compresion_elegido_MPa"]
-        )
+        assert r.get("relevo", {}).get("presion_max_MPa", 0) <= d["limite_compresion_elegido_MPa"]
         assert max(r.get("tension_raiz_bridas_MPa", [0])) <= d["Rp02_objetivo_MPa"]
     piezas = comprobar_piezas_util(d, results) if "piezas_util" in d else None
     relevo = (

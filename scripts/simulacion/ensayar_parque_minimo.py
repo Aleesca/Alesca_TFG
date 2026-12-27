@@ -115,9 +115,7 @@ def _cambios(retirada, atencion):
 def _saturar(tarea):
     """Caudal de una semilla con llegadas por encima de la capacidad."""
     retirada, atencion, semilla = tarea
-    _, familias = ensayo._correr_replica(
-        semilla, PIEZAS, VENTANA_H, **_cambios(retirada, atencion)
-    )
+    _, familias = ensayo._correr_replica(semilla, PIEZAS, VENTANA_H, **_cambios(retirada, atencion))
     return {f: x["caudal_pz_h"] for f, x in familias.items()}
 
 
@@ -150,9 +148,7 @@ def _robustez(tarea):
 
 
 def robustez(procesos):
-    tareas = [
-        (OP90, OP90_DEDICADA, (r, s)) for r, s, bajas, _ in plazo.tareas() if bajas
-    ]
+    tareas = [(OP90, OP90_DEDICADA, (r, s)) for r, s, bajas, _ in plazo.tareas() if bajas]
     with ProcessPoolExecutor(max_workers=procesos) as pool:
         return list(pool.map(_robustez, tareas))
 
@@ -160,9 +156,7 @@ def robustez(procesos):
 def ejecutar(procesos):
     filas = criba()
     candidatas = [r for r, f in filas.items() if f["se_simula"]]
-    casos = [(None, {})] + [
-        (r, atencion) for r in candidatas for atencion in ({}, *ATENCION[r])
-    ]
+    casos = [(None, {})] + [(r, atencion) for r in candidatas for atencion in ({}, *ATENCION[r])]
     anuales = [
         (r, atencion, (*PEOR_CASO, bajas, False))
         for r, atencion in [
@@ -173,9 +167,7 @@ def ejecutar(procesos):
     ] + [(OP90, OP90_DEDICADA, caso) for caso in plazo.tareas()]
     with ProcessPoolExecutor(max_workers=procesos) as pool:
         anual = pool.map(_anual, anuales)
-        caudales = pool.map(
-            _saturar, [(*caso, s) for caso in casos for s in ensayo.SEMILLAS]
-        )
+        caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in ensayo.SEMILLAS])
         saturacion = []
         for retirada, atencion in casos:
             por_semilla = [next(caudales) for _ in ensayo.SEMILLAS]
@@ -203,7 +195,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--procesos", type=int, default=14)
     parser.add_argument("--solo-robustez", action="store_true")
-    parser.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
+    parser.add_argument(
+        "--destino", required=True, help="clave SQLite distinta del registro histórico"
+    )
     args = parser.parse_args()
     if args.destino == DESTINO:
         raise ValueError(

@@ -101,19 +101,37 @@ def _calcular_preformas_cierre(e: dict, cupos_cierre: dict[str, int]) -> dict:
     pref = e["costes"]["preformas"]
     fuentes = {f["id"]: f["valor"] for f in pref["fuentes"]}
     cambio = float(fuentes["BCE-FX"])
-    cul_kg = [(float(fuentes["LME-AL-CASH"]) + float(p)) / cambio / 1000.0 for p in fuentes["FM-MB-AL-0339"]]
+    cul_kg = [
+        (float(fuentes["LME-AL-CASH"]) + float(p)) / cambio / 1000.0
+        for p in fuentes["FM-MB-AL-0339"]
+    ]
     tapa_kg = [float(p) / 1000.0 for p in fuentes["FM-MB-AL-0005"]]
     precios = {"culata": cul_kg, "tapa_culata": tapa_kg, "ciguenal": None}
-    lotes = int(pref["familias"]["ciguenal"]["preforma_conformada"]["servicios_origen_frecuencias"]["lotes_anuales_referencia"])
+    lotes = int(
+        pref["familias"]["ciguenal"]["preforma_conformada"]["servicios_origen_frecuencias"][
+            "lotes_anuales_referencia"
+        ]
+    )
     ent_base = int(pref["programa"]["entradas_anuales_por_familia"])
     buenas = int(pref["programa"]["piezas_buenas_anuales_por_familia"])
-    ent_cig_h1 = int(e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"])
+    ent_cig_h1 = int(
+        e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"][
+            "entradas"
+        ]
+    )
     cupos_h1 = {"culata": ent_base, "tapa_culata": ent_base, "ciguenal": ent_cig_h1}
     mapa_pref = {"culata": "culata", "tapa": "tapa_culata", "ciguenal": "ciguenal"}
 
     por_familia = {}
-    totales = {esc: {"delta_h1": 0.0, "delta_reserva_plazo": 0.0, "delta_total_sobre_303461": 0.0, "eur_ano_cierre": 0.0}
-               for esc in ("min", "base", "max")}
+    totales = {
+        esc: {
+            "delta_h1": 0.0,
+            "delta_reserva_plazo": 0.0,
+            "delta_total_sobre_303461": 0.0,
+            "eur_ano_cierre": 0.0,
+        }
+        for esc in ("min", "base", "max")
+    }
     for fam in FAMILIAS:
         key = mapa_pref[fam]
         masa = float(pref["familias"][key]["masa_bruta_kg"])
@@ -146,7 +164,9 @@ def _calcular_preformas_cierre(e: dict, cupos_cierre: dict[str, int]) -> dict:
             }
             totales[esc]["delta_h1"] = _r2(totales[esc]["delta_h1"] + d_h1)
             totales[esc]["delta_reserva_plazo"] = _r2(totales[esc]["delta_reserva_plazo"] + d_res)
-            totales[esc]["delta_total_sobre_303461"] = _r2(totales[esc]["delta_total_sobre_303461"] + d_tot)
+            totales[esc]["delta_total_sobre_303461"] = _r2(
+                totales[esc]["delta_total_sobre_303461"] + d_tot
+            )
             totales[esc]["eur_ano_cierre"] = _r2(totales[esc]["eur_ano_cierre"] + v_c)
         por_familia[fam] = f_out
 
@@ -176,21 +196,33 @@ def _calcular_energia_cierre(e: dict, cupos_cierre: dict[str, int]) -> dict:
 
     reparto_cierre, residuo = cons._repartir_exacto(
         coste_cierre,
-        {"culata": kwh_cul_cierre * tarifa, "tapa": 0.0, "ciguenal": kwh_cig_cierre * tarifa, "comun_planta": 0.0},
+        {
+            "culata": kwh_cul_cierre * tarifa,
+            "tapa": 0.0,
+            "ciguenal": kwh_cig_cierre * tarifa,
+            "comun_planta": 0.0,
+        },
     )
     b3_base = next(
-        b for b in e["consolidado"]["consolidacion"]["base_valorada"]["capa_2_transformacion_bloques"]
+        b
+        for b in e["consolidado"]["consolidacion"]["base_valorada"]["capa_2_transformacion_bloques"]
         if b["id"] == "bloque_3_energia"
     )["eur_ano"]
 
     return {
-        "cestas_op80": {"base": cestas_base, "cierre": cestas_cierre, "delta": cestas_cierre - cestas_base},
+        "cestas_op80": {
+            "base": cestas_base,
+            "cierre": cestas_cierre,
+            "delta": cestas_cierre - cestas_base,
+        },
         "consumo_kwh_ano": {
             "cul_03_secado": round(kwh_cul_cierre, 4),
             "op_80_calefaccion": round(kwh_cig_cierre, 4),
             "total": round(kwh_tot_cierre, 4),
             "base": round(float(ene["total_alcance_cuantificado"]["consumo_kwh_ano"]), 4),
-            "delta_kwh": round(kwh_tot_cierre - float(ene["total_alcance_cuantificado"]["consumo_kwh_ano"]), 4),
+            "delta_kwh": round(
+                kwh_tot_cierre - float(ene["total_alcance_cuantificado"]["consumo_kwh_ano"]), 4
+            ),
         },
         "consumo_mwh_ano": round(mwh_cierre, 3),
         "banda_eurostat": banda,
@@ -220,7 +252,9 @@ def _comprobar_membranas_sup03(e: dict, cupos_cierre: dict[str, int]) -> dict:
         "Al": muestras_cierre["CUL"] + muestras_cierre["TAP"],
         "Fe": 2 * muestras_cierre["CIG"],
     }
-    filtros_con_blancos_base = {k: mem_base["filtros_sin_blancos"][k] + blancos[k] for k in ("Al", "Fe")}
+    filtros_con_blancos_base = {
+        k: mem_base["filtros_sin_blancos"][k] + blancos[k] for k in ("Al", "Fe")
+    }
     filtros_con_blancos_cierre = {k: filtros_cierre[k] + blancos[k] for k in ("Al", "Fe")}
     cajas_cierre = mant_mod.paquetes(filtros_con_blancos_cierre)
     cajas_base = mem_base["escenarios"][mem_base["referencia_4_4"]]["paquetes_100"]
@@ -263,8 +297,12 @@ def _calcular_sustituciones_cov4(e: dict, claves: dict) -> dict:
             },
         }
         return lab_mod._evaluar(
-            ent_cov4, lab_mod.J_2026, escenario["ausencia"], lab_mod.TGSS_DIV29,
-            detallado=True, nomina_por_rol={r: v["personas_nomina"] for r, v in roles.items()},
+            ent_cov4,
+            lab_mod.J_2026,
+            escenario["ausencia"],
+            lab_mod.TGSS_DIV29,
+            detallado=True,
+            nomina_por_rol={r: v["personas_nomina"] for r, v in roles.items()},
         )
 
     base_cov4 = valorar_escenario("base_sin_ausencias")
@@ -280,11 +318,16 @@ def _calcular_sustituciones_cov4(e: dict, claves: dict) -> dict:
             "ausencia": round(aus, 6),
             "personas_base_cov3": int(comp[clave]["personas_base"]),
             "personas_cov4": int(c_cen["total_planta"]["p_nomina"]),
-            "incremento_personas_sobre_cov4_a0": int(c_cen["total_planta"]["p_nomina"]) - int(base_cov4["central"]["total_planta"]["p_nomina"]),
+            "incremento_personas_sobre_cov4_a0": int(c_cen["total_planta"]["p_nomina"])
+            - int(base_cov4["central"]["total_planta"]["p_nomina"]),
             "personas_directas": int(c_cen["subtotal_directo_planta"]["p_nomina"]),
-            "personas_indirectas_cov4": int(c_cen["indirecto_bolsa_planta"]["subtotal_indirecto_planta"]["p_nomina"]),
+            "personas_indirectas_cov4": int(
+                c_cen["indirecto_bolsa_planta"]["subtotal_indirecto_planta"]["p_nomina"]
+            ),
             "bloque_2_eur_ano_central": b2,
-            "delta_sobre_cov4_a0_eur_ano_central": {c: _r2(b2[c] - b2_cov4_a0[c]) for c in COLUMNAS},
+            "delta_sobre_cov4_a0_eur_ano_central": {
+                c: _r2(b2[c] - b2_cov4_a0[c]) for c in COLUMNAS
+            },
             "intervalo_bloque_2_total_planta_eur_ano": {
                 "minimo": float(eval_cov4["minimo"]["total_planta"]["coste_anual_eur"]),
                 "maximo": float(eval_cov4["maximo"]["total_planta"]["coste_anual_eur"]),
@@ -322,13 +365,25 @@ def _modificaciones_y_partidas_condicionadas(e: dict, casos_sin_bajas: list[dict
             ),
             "aparcamiento_detalle": {
                 "plazas_trazadas": int(comp["aparcamiento"]["plazas_trazadas"]),
-                "cov4_alpha_085": comp["aparcamiento"]["escenarios"]["0.85"]["cov4"]["plazas_totales_requeridas"],
-                "cov4_alpha_100": comp["aparcamiento"]["escenarios"]["1.0"]["cov4"]["plazas_totales_requeridas"],
+                "cov4_alpha_085": comp["aparcamiento"]["escenarios"]["0.85"]["cov4"][
+                    "plazas_totales_requeridas"
+                ],
+                "cov4_alpha_100": comp["aparcamiento"]["escenarios"]["1.0"]["cov4"][
+                    "plazas_totales_requeridas"
+                ],
             },
             "taquillas_detalle": {
                 "totales_diseno": int(comp["taquillas_totales"]),
-                "libres_cov4_a0": int(comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["taquillas_libres_cov4"]),
-                "libres_cov4_7_71pct": int(comp["plantilla_y_coste_incremental_cov4"]["3_ausencias_ampliadas_neta_7_71pct"]["taquillas_libres_cov4"]),
+                "libres_cov4_a0": int(
+                    comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"][
+                        "taquillas_libres_cov4"
+                    ]
+                ),
+                "libres_cov4_7_71pct": int(
+                    comp["plantilla_y_coste_incremental_cov4"][
+                        "3_ausencias_ampliadas_neta_7_71pct"
+                    ]["taquillas_libres_cov4"]
+                ),
             },
             "buffers_culata": {
                 "sin_ampliar_superficie_ni_obra_en_casos_sin_bajas": all(
@@ -337,7 +392,8 @@ def _modificaciones_y_partidas_condicionadas(e: dict, casos_sin_bajas: list[dict
                 "capex_eur": None,
                 "eur_ano": None,
                 "casos_sin_bajas_que_caben_alm_ent": [
-                    sum(c["cabe_culata_alm_ent"] for c in casos_sin_bajas), len(casos_sin_bajas)
+                    sum(c["cabe_culata_alm_ent"] for c in casos_sin_bajas),
+                    len(casos_sin_bajas),
                 ],
                 "nota": (
                     "Los soportes y cunas añadidos son portapiezas sin tarifa publicada: "
@@ -350,8 +406,10 @@ def _modificaciones_y_partidas_condicionadas(e: dict, casos_sin_bajas: list[dict
             "placas_base_cul_a_19_uds": inc["placas_base_cul_a_19_uds"],
             "op95_superacabado_condicional": inc["op95_superacabado_condicional"],
             "software_y_curso_modus_sup03": {
-                "desembolso_inicial_eur": [_r2(modus_of["licencias_eur"] + modus_of["formacion_eur"]),
-                                           _r2(modus_li["licencias_eur"] + modus_li["formacion_eur"])],
+                "desembolso_inicial_eur": [
+                    _r2(modus_of["licencias_eur"] + modus_of["formacion_eur"]),
+                    _r2(modus_li["licencias_eur"] + modus_li["formacion_eur"]),
+                ],
                 "licencias_eur": [modus_of["licencias_eur"], modus_li["licencias_eur"]],
                 "formacion_eur": [modus_of["formacion_eur"], modus_li["formacion_eur"]],
                 "nota": "Desembolso inicial no amortizado como máquina; renovación anual no publicada.",
@@ -388,7 +446,11 @@ def _conciliaciones(
     pref = e["costes"]["preformas"]
     fuentes = {f["id"]: f["valor"] for f in pref["fuentes"]}
     cambio = float(fuentes["BCE-FX"])
-    lotes = int(pref["familias"]["ciguenal"]["preforma_conformada"]["servicios_origen_frecuencias"]["lotes_anuales_referencia"])
+    lotes = int(
+        pref["familias"]["ciguenal"]["preforma_conformada"]["servicios_origen_frecuencias"][
+            "lotes_anuales_referencia"
+        ]
+    )
     masa_cig = float(pref["familias"]["ciguenal"]["masa_bruta_kg"])
     masa_cul = float(pref["familias"]["culata"]["masa_bruta_kg"])
     n_cig = cupos_cierre["ciguenal"]
@@ -418,11 +480,19 @@ def _conciliaciones(
                     "op60_110": inv_excl["maquinaria_especial_censada_kw"]["op60_110_husillo"],
                 },
                 "banos_induccion_y_auxiliares_kw": {
-                    "cul03_banos_calentadores": inv_excl["maquinaria_especial_censada_kw"]["cul03_banos_calentadores"],
-                    "tap03_ultrasonidos": inv_excl["maquinaria_especial_censada_kw"]["tap03_ultrasonidos"],
-                    "op70_salida_mf_rango_ud": inv_excl["maquinaria_especial_censada_kw"]["op70_salida_mf_rango_por_ud"],
+                    "cul03_banos_calentadores": inv_excl["maquinaria_especial_censada_kw"][
+                        "cul03_banos_calentadores"
+                    ],
+                    "tap03_ultrasonidos": inv_excl["maquinaria_especial_censada_kw"][
+                        "tap03_ultrasonidos"
+                    ],
+                    "op70_salida_mf_rango_ud": inv_excl["maquinaria_especial_censada_kw"][
+                        "op70_salida_mf_rango_por_ud"
+                    ],
                     "cortadora": inv_excl["maquinaria_especial_censada_kw"]["cortadora"],
-                    "op80_ya_incluida_en_base_kw": ene_inc["potencia_instalada_en_cargas_incluidas_kw"]["op80_calefaccion_3_hornos"],
+                    "op80_ya_incluida_en_base_kw": ene_inc[
+                        "potencia_instalada_en_cargas_incluidas_kw"
+                    ]["op80_calefaccion_3_hornos"],
                 },
                 "puntos_recarga_agv_amr_kw": inv_excl["hipotesis_puntos_recarga_kw"],
                 "servicios_nave_sin_cuantificar": inv_excl["sin_potencia_en_censo"],
@@ -433,8 +503,18 @@ def _conciliaciones(
             "cubierto_en_bloque_4_4_eur_ano": {
                 "min": e["costes"]["mantenimiento"]["escenarios"]["min"]["eur_ano"],
                 "max": e["costes"]["mantenimiento"]["escenarios"]["max"]["eur_ano"],
-                "partidas_min_eur_ano": {k: v["eur_ano"] for k, v in e["costes"]["mantenimiento"]["escenarios"]["min"]["partidas"].items()},
-                "partidas_max_eur_ano": {k: v["eur_ano"] for k, v in e["costes"]["mantenimiento"]["escenarios"]["max"]["partidas"].items()},
+                "partidas_min_eur_ano": {
+                    k: v["eur_ano"]
+                    for k, v in e["costes"]["mantenimiento"]["escenarios"]["min"][
+                        "partidas"
+                    ].items()
+                },
+                "partidas_max_eur_ano": {
+                    k: v["eur_ano"]
+                    for k, v in e["costes"]["mantenimiento"]["escenarios"]["max"][
+                        "partidas"
+                    ].items()
+                },
                 "membranas_sup03_a_cupos_cierre": membranas_cierre,
             },
             "excluido_sin_coste_cero": {
@@ -445,14 +525,23 @@ def _conciliaciones(
                 ],
                 "gestion_banos_y_fluidos": "Agua de proceso/aclarado, retirada de taladrina/baños agotados, aceite CBN y blancos/repeticiones extraordinarias de SUP-03.",
                 "calibraciones_y_preventivo_10_auxiliares": {
-                    "auxiliares_sin_plan": e["costes"]["mantenimiento"]["auxiliares_sin_horas_asignadas"],
-                    "calibraciones_externas_sin_tarifa": ["CMM", "balanza 0,01 mg", "estufa FD56", "presetter"],
+                    "auxiliares_sin_plan": e["costes"]["mantenimiento"][
+                        "auxiliares_sin_horas_asignadas"
+                    ],
+                    "calibraciones_externas_sin_tarifa": [
+                        "CMM",
+                        "balanza 0,01 mg",
+                        "estufa FD56",
+                        "presetter",
+                    ],
                 },
             },
         },
         "alcance_proveedor_riesgos_24_y_32": {
             "preformas_origen_vs_recepcion_interna_riesgo_24": {
-                "peso_preformas_sobre_cierre_cov4_base_pct": round(pref_cierre_tot / total_cierre_base * 100.0, 2),
+                "peso_preformas_sobre_cierre_cov4_base_pct": round(
+                    pref_cierre_tot / total_cierre_base * 100.0, 2
+                ),
                 "ciguenal_base_303461": solap["ciguenal"],
                 "ciguenal_cierre": cig_serv_c,
                 "culata_base_303461": solap["culata"],
@@ -486,7 +575,9 @@ def _ocupacion_laboral_medida(e: dict, casos_sin_bajas: list[dict]) -> dict:
     """
     central = e["costes"]["laboral"]["totales_base_a0"]["central"]
     cig = central["directo_por_familia"]["ciguenal"]
-    puestos_cig = sum(n for g, n in e["op"]["plazo_reparto"]["dotacion"].items() if g.startswith("CIG_"))
+    puestos_cig = sum(
+        n for g, n in e["op"]["plazo_reparto"]["dotacion"].items() if g.startswith("CIG_")
+    )
     nomina_cig = math.ceil(puestos_cig * cig["p_equivalente"] / cig["puestos_turno"])
     nomina_dir = _r2(
         central["subtotal_directo_planta"]["coste_anual_eur"]
@@ -496,7 +587,8 @@ def _ocupacion_laboral_medida(e: dict, casos_sin_bajas: list[dict]) -> dict:
     grupos = e["op"]["plazo_reparto"]["dotacion"]
     horas_totales = mediciones[0]["total_directos"]["puesto_abierto_h"]
     nom_grupos, _ = cons._repartir_exacto(
-        nomina_dir, {g: nomina_dir * mediciones[0][g]["puesto_abierto_h"] / horas_totales for g in grupos},
+        nomina_dir,
+        {g: nomina_dir * mediciones[0][g]["puesto_abierto_h"] / horas_totales for g in grupos},
     )
     resumen = {}
     for g, nomina in {**nom_grupos, "total_directos": nomina_dir}.items():
@@ -516,7 +608,10 @@ def _ocupacion_laboral_medida(e: dict, casos_sin_bajas: list[dict]) -> dict:
             "puesto_abierto_h": puesto_abierto,
             "horas_medias": medias,
             "rangos_h": {k: [round(min(h), 2), round(max(h), 2)] for k, h in horas.items()},
-            "pct_medio": {k.replace("_h", "_pct"): round(v / puesto_abierto * 100.0, 2) for k, v in medias.items()},
+            "pct_medio": {
+                k.replace("_h", "_pct"): round(v / puesto_abierto * 100.0, 2)
+                for k, v in medias.items()
+            },
             "nomina_proporcional_eur_ano": nomina,
             "valoracion_eur_ano": valoracion,
         }
@@ -542,7 +637,10 @@ def verificar_invarianzas(resultado: dict) -> None:
     cierre = puente["cierre_cov4_base"]["eur_ano"]
 
     for col in COLUMNAS:
-        if _r2(b_val[col] + puente["pasos_puente"]["1_hito1_307_preformas"]["eur_ano"][col]) != b_307[col]:
+        if (
+            _r2(b_val[col] + puente["pasos_puente"]["1_hito1_307_preformas"]["eur_ano"][col])
+            != b_307[col]
+        ):
             raise ValueError(f"Puente 307 descuadrado en {col}")
         suma_cierre = _r2(
             b_307[col]
@@ -559,7 +657,10 @@ def verificar_invarianzas(resultado: dict) -> None:
         if _r2(sum(cols[f] for f in FAMILIAS) + cols["comun_planta"]) != cols["total_planta"]:
             raise ValueError(f"Invarianza horizontal rota en {fila['id']}")
         for den in ("principal_300000", "informativo_esperadas_eta"):
-            if fila["eur_pieza_buena"][den]["comun_planta"] is not None or fila["eur_pieza_buena"][den]["total_planta"] is not None:
+            if (
+                fila["eur_pieza_buena"][den]["comun_planta"] is not None
+                or fila["eur_pieza_buena"][den]["total_planta"] is not None
+            ):
                 raise ValueError(f"Prorrateo indebido de común/total en {fila['id']}/{den}")
 
     ocupacion = resultado["ocupacion_laboral_medida"]
@@ -567,7 +668,8 @@ def verificar_invarianzas(resultado: dict) -> None:
     nomina = total["nomina_proporcional_eur_ano"]
     if (
         _r2(sum(total["valoracion_eur_ano"].values())) != nomina
-        or _r2(sum(g["nomina_proporcional_eur_ano"] for g in ocupacion["por_grupo"].values())) != nomina
+        or _r2(sum(g["nomina_proporcional_eur_ano"] for g in ocupacion["por_grupo"].values()))
+        != nomina
     ):
         raise ValueError("La valoración de ocupación DES no cuadra con la nómina directa")
 
@@ -579,13 +681,23 @@ def calcular_modelo(e: dict) -> dict:
     sin_bajas = comp_mod.casos_sin_bajas(validacion)
     con_bajas = [c for c in validacion["casos"].values() if c["con_bajas"]]
     cupos_raw = comp["criterio"]["cupos_liberadas"]
-    cupos_cierre = {"culata": int(cupos_raw["CUL"]), "tapa": int(cupos_raw["TAP"]), "ciguenal": int(cupos_raw["CIG"])}
+    cupos_cierre = {
+        "culata": int(cupos_raw["CUL"]),
+        "tapa": int(cupos_raw["TAP"]),
+        "ciguenal": int(cupos_raw["CIG"]),
+    }
 
     buenas_contrato = int(e["costes"]["preformas"]["programa"]["piezas_buenas_anuales_por_familia"])
     eta = float(e["op"]["rendimiento"]["modelo_estadistico"]["calidad_estimada"])
-    muestras_cig = int(e["costes"]["preformas"]["programa"]["muestras_destructivas_ciguenal_incluidas"])
+    muestras_cig = int(
+        e["costes"]["preformas"]["programa"]["muestras_destructivas_ciguenal_incluidas"]
+    )
     ent_base = int(e["costes"]["preformas"]["programa"]["entradas_anuales_por_familia"])
-    ent_cig_h1 = int(e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"])
+    ent_cig_h1 = int(
+        e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"][
+            "entradas"
+        ]
+    )
     cupos_base = {"culata": ent_base, "tapa": ent_base, "ciguenal": ent_base}
     cupos_h1 = {"culata": ent_base, "tapa": ent_base, "ciguenal": ent_cig_h1}
     buenas_esperadas_base = _buenas_esperadas(cupos_base, eta, muestras_cig)
@@ -608,22 +720,48 @@ def calcular_modelo(e: dict) -> dict:
     cov3_vent_ext = comp["preventivo_externo"]["escenarios"]
 
     d_h1_cig = pref_cierre["por_familia"]["ciguenal"]["escenarios"]["base"]["delta_h1_307_eur_ano"]
-    paso_h1 = {"culata": 0.0, "tapa": 0.0, "ciguenal": d_h1_cig, "comun_planta": 0.0, "total_planta": d_h1_cig}
+    paso_h1 = {
+        "culata": 0.0,
+        "tapa": 0.0,
+        "ciguenal": d_h1_cig,
+        "comun_planta": 0.0,
+        "total_planta": d_h1_cig,
+    }
     base_307 = {c: _r2(float(base_val[c]) + paso_h1[c]) for c in COLUMNAS}
 
     paso_res_plazo = {
-        **{f: pref_cierre["por_familia"][f]["escenarios"]["base"]["delta_reserva_plazo_sobre_h1_eur_ano"] for f in FAMILIAS},
+        **{
+            f: pref_cierre["por_familia"][f]["escenarios"]["base"][
+                "delta_reserva_plazo_sobre_h1_eur_ano"
+            ]
+            for f in FAMILIAS
+        },
         "comun_planta": 0.0,
         "total_planta": pref_cierre["totales"]["base"]["delta_reserva_plazo"],
     }
     paso_trans = {
         **ene_cierre["delta_eur_ano"],
-        "comun_planta": _r2(ene_cierre["delta_eur_ano"]["comun_planta"] + mem_cierre["delta_eur_ano"]),
-        "total_planta": _r2(ene_cierre["delta_eur_ano"]["total_planta"] + mem_cierre["delta_eur_ano"]),
+        "comun_planta": _r2(
+            ene_cierre["delta_eur_ano"]["comun_planta"] + mem_cierre["delta_eur_ano"]
+        ),
+        "total_planta": _r2(
+            ene_cierre["delta_eur_ano"]["total_planta"] + mem_cierre["delta_eur_ano"]
+        ),
     }
-    paso_cov4 = {"culata": 0.0, "tapa": 0.0, "ciguenal": 0.0, "comun_planta": float(cov4_inc["central"]["incremento_eur"]),
-                 "total_planta": float(cov4_inc["central"]["incremento_eur"])}
-    paso_mod = {"culata": 0.0, "tapa": 0.0, "ciguenal": 0.0, "comun_planta": 0.0, "total_planta": 0.0}
+    paso_cov4 = {
+        "culata": 0.0,
+        "tapa": 0.0,
+        "ciguenal": 0.0,
+        "comun_planta": float(cov4_inc["central"]["incremento_eur"]),
+        "total_planta": float(cov4_inc["central"]["incremento_eur"]),
+    }
+    paso_mod = {
+        "culata": 0.0,
+        "tapa": 0.0,
+        "ciguenal": 0.0,
+        "comun_planta": 0.0,
+        "total_planta": 0.0,
+    }
 
     cierre_cov4_base = {
         c: _r2(base_307[c] + paso_res_plazo[c] + paso_trans[c] + paso_cov4[c] + paso_mod[c])
@@ -632,7 +770,13 @@ def calcular_modelo(e: dict) -> dict:
 
     def construir_extremo(orig_eur: dict, esc_pref: str, cov4_delta: float) -> dict[str, float]:
         res = {
-            f: _r2(float(orig_eur[f]) + pref_cierre["por_familia"][f]["escenarios"][esc_pref]["delta_total_sobre_303461_eur_ano"] + paso_trans[f])
+            f: _r2(
+                float(orig_eur[f])
+                + pref_cierre["por_familia"][f]["escenarios"][esc_pref][
+                    "delta_total_sobre_303461_eur_ano"
+                ]
+                + paso_trans[f]
+            )
             for f in FAMILIAS
         }
         res["comun_planta"] = _r2(float(orig_eur["comun_planta"]) + cov4_delta)
@@ -645,31 +789,50 @@ def calcular_modelo(e: dict) -> dict:
     # Contraste cov3_vent: añade traslado externo (50 €/h en base/min, 75 €/h en max) a común de planta.
     delta_cov3_min = float(cov3_vent_ext["min"]["traslado_adicional_eur"])
     delta_cov3_max = float(cov3_vent_ext["max"]["traslado_adicional_eur"])
-    delta_base_prev_75 = _r2(float(cov3_vent_ext["max"]["base_eur"]) - float(cov3_vent_ext["min"]["base_eur"]))
+    delta_base_prev_75 = _r2(
+        float(cov3_vent_ext["max"]["base_eur"]) - float(cov3_vent_ext["min"]["base_eur"])
+    )
     cierre_cov3_vent_base = {
         **{f: cierre_cov4_base[f] for f in FAMILIAS},
         "comun_planta": _r2(float(base_val["comun_planta"]) + delta_cov3_min),
-        "total_planta": _r2(sum(cierre_cov4_base[f] for f in FAMILIAS) + float(base_val["comun_planta"]) + delta_cov3_min),
+        "total_planta": _r2(
+            sum(cierre_cov4_base[f] for f in FAMILIAS)
+            + float(base_val["comun_planta"])
+            + delta_cov3_min
+        ),
     }
     cierre_cov3_vent_min = construir_extremo(min_val, "min", delta_cov3_min)
     cierre_cov3_vent_max = construir_extremo(max_val, "max", delta_cov3_max)
     cierre_cov3_vent_base_75 = {
         **{f: cierre_cov4_base[f] for f in FAMILIAS},
         "comun_planta": _r2(float(base_val["comun_planta"]) + delta_cov3_max),
-        "total_planta": _r2(sum(cierre_cov4_base[f] for f in FAMILIAS) + float(base_val["comun_planta"]) + delta_cov3_max),
+        "total_planta": _r2(
+            sum(cierre_cov4_base[f] for f in FAMILIAS)
+            + float(base_val["comun_planta"])
+            + delta_cov3_max
+        ),
     }
     cierre_cov3_vent_base_75_homogeneo = {
         **{f: cierre_cov4_base[f] for f in FAMILIAS},
         "comun_planta": _r2(float(base_val["comun_planta"]) + delta_cov3_max + delta_base_prev_75),
-        "total_planta": _r2(sum(cierre_cov4_base[f] for f in FAMILIAS) + float(base_val["comun_planta"]) + delta_cov3_max + delta_base_prev_75),
+        "total_planta": _r2(
+            sum(cierre_cov4_base[f] for f in FAMILIAS)
+            + float(base_val["comun_planta"])
+            + delta_cov3_max
+            + delta_base_prev_75
+        ),
     }
 
     alt_cov4 = comp["alternativas"]["cov4"]
     alt_cov3_vent = comp["alternativas"]["cov3_vent"]
     caso_fallo_cov3 = next(s for s in alt_cov3_vent["simulaciones"] if not s["cumple"])
     cadencia = float(comp["criterio"]["cadencia_pz_h"])
-    pers_base = int(comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["personas_base"])
-    pers_cov4 = int(comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["personas_cov4"])
+    pers_base = int(
+        comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["personas_base"]
+    )
+    pers_cov4 = int(
+        comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["personas_cov4"]
+    )
     tarifa_min = float(cov3_vent_ext["min"]["tarifa_eur_h"])
     tarifa_max = float(cov3_vent_ext["max"]["tarifa_eur_h"])
     cumple_cov4 = alt_cov4["cumplen"] == alt_cov4["total_casos"]
@@ -687,8 +850,20 @@ def calcular_modelo(e: dict) -> dict:
                 "casos_cumplen": f"{alt_cov4['cumplen']}/{alt_cov4['total_casos']}",
                 "peor_margen_h": round(float(alt_cov4["peor_margen_h"]), 2),
                 "intervalo_min_max": {
-                    "min": _fila_cierre("cierre_cov4_min", "Cierre cov4 extremo mínimo", cierre_cov4_min, buenas_contrato, buenas_esperadas),
-                    "max": _fila_cierre("cierre_cov4_max", "Cierre cov4 extremo máximo", cierre_cov4_max, buenas_contrato, buenas_esperadas),
+                    "min": _fila_cierre(
+                        "cierre_cov4_min",
+                        "Cierre cov4 extremo mínimo",
+                        cierre_cov4_min,
+                        buenas_contrato,
+                        buenas_esperadas,
+                    ),
+                    "max": _fila_cierre(
+                        "cierre_cov4_max",
+                        "Cierre cov4 extremo máximo",
+                        cierre_cov4_max,
+                        buenas_contrato,
+                        buenas_esperadas,
+                    ),
                 },
             },
         ),
@@ -707,16 +882,35 @@ def calcular_modelo(e: dict) -> dict:
                 "deficit_100pct_mecanico_piezas": caso_fallo_cov3["piezas_sin_liberar"],
                 "contraste_tarifa_75_eur_h_solo_traslado_sobre_base": cierre_cov3_vent_base_75,
                 "contraste_tarifa_75_eur_h_bloque_completo_sobre_base": cierre_cov3_vent_base_75_homogeneo,
-                "delta_vs_cov4_base_50_eur_h": _r2(cierre_cov3_vent_base["total_planta"] - cierre_cov4_base["total_planta"]),
-                "delta_vs_cov4_base_75_eur_h_solo_traslado": _r2(cierre_cov3_vent_base_75["total_planta"] - cierre_cov4_base["total_planta"]),
-                "delta_vs_cov4_base_75_eur_h_bloque_completo": _r2(cierre_cov3_vent_base_75_homogeneo["total_planta"] - cierre_cov4_base["total_planta"]),
+                "delta_vs_cov4_base_50_eur_h": _r2(
+                    cierre_cov3_vent_base["total_planta"] - cierre_cov4_base["total_planta"]
+                ),
+                "delta_vs_cov4_base_75_eur_h_solo_traslado": _r2(
+                    cierre_cov3_vent_base_75["total_planta"] - cierre_cov4_base["total_planta"]
+                ),
+                "delta_vs_cov4_base_75_eur_h_bloque_completo": _r2(
+                    cierre_cov3_vent_base_75_homogeneo["total_planta"]
+                    - cierre_cov4_base["total_planta"]
+                ),
                 "nota_contraste": (
                     "La evidencia de plazo corresponde al reparto anterior. Con el 100 % de averías mecánicas "
                     "quedaron piezas sin liberar. El coste del traslado se valora con la nómina actual."
                 ),
                 "intervalo_min_max": {
-                    "min": _fila_cierre("cierre_cov3_vent_min", f"Contraste cov3_vent mínimo ({tarifa_min:.0f} €/h)", cierre_cov3_vent_min, buenas_contrato, buenas_esperadas),
-                    "max": _fila_cierre("cierre_cov3_vent_max", f"Contraste cov3_vent máximo ({tarifa_max:.0f} €/h)", cierre_cov3_vent_max, buenas_contrato, buenas_esperadas),
+                    "min": _fila_cierre(
+                        "cierre_cov3_vent_min",
+                        f"Contraste cov3_vent mínimo ({tarifa_min:.0f} €/h)",
+                        cierre_cov3_vent_min,
+                        buenas_contrato,
+                        buenas_esperadas,
+                    ),
+                    "max": _fila_cierre(
+                        "cierre_cov3_vent_max",
+                        f"Contraste cov3_vent máximo ({tarifa_max:.0f} €/h)",
+                        cierre_cov3_vent_max,
+                        buenas_contrato,
+                        buenas_esperadas,
+                    ),
                 },
             },
         ),
@@ -744,7 +938,10 @@ def calcular_modelo(e: dict) -> dict:
 
     bv_capas = e["consolidado"]["consolidacion"]["base_valorada"]
     cap1_cierre = {
-        **{f: pref_cierre["por_familia"][f]["escenarios"]["base"]["eur_ano_cierre_plazo"] for f in FAMILIAS},
+        **{
+            f: pref_cierre["por_familia"][f]["escenarios"]["base"]["eur_ano_cierre_plazo"]
+            for f in FAMILIAS
+        },
         "comun_planta": 0.0,
         "total_planta": pref_cierre["totales"]["base"]["eur_ano_cierre"],
     }
@@ -768,11 +965,17 @@ def calcular_modelo(e: dict) -> dict:
         "pasos_puente": {
             "1_hito1_307_preformas": {
                 "eur_ano": paso_h1,
-                "intervalo_eur_ano": {"min": pref_cierre["totales"]["min"]["delta_h1"], "max": pref_cierre["totales"]["max"]["delta_h1"]},
+                "intervalo_eur_ano": {
+                    "min": pref_cierre["totales"]["min"]["delta_h1"],
+                    "max": pref_cierre["totales"]["max"]["delta_h1"],
+                },
             },
             "2_preformas_reserva_plazo": {
                 "eur_ano": paso_res_plazo,
-                "intervalo_eur_ano": {"min": pref_cierre["totales"]["min"]["delta_reserva_plazo"], "max": pref_cierre["totales"]["max"]["delta_reserva_plazo"]},
+                "intervalo_eur_ano": {
+                    "min": pref_cierre["totales"]["min"]["delta_reserva_plazo"],
+                    "max": pref_cierre["totales"]["max"]["delta_reserva_plazo"],
+                },
                 "detalle_por_familia": pref_cierre,
             },
             "3_transformacion_adicional": {
@@ -783,8 +986,15 @@ def calcular_modelo(e: dict) -> dict:
             },
             "4_refuerzo_mantenimiento_cov4": {
                 "eur_ano": paso_cov4,
-                "intervalo_eur_ano": {"min": float(cov4_inc["minimo"]["incremento_eur"]), "max": float(cov4_inc["maximo"]["incremento_eur"])},
-                "personas_adicionales": int(comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["incremento_personas"]),
+                "intervalo_eur_ano": {
+                    "min": float(cov4_inc["minimo"]["incremento_eur"]),
+                    "max": float(cov4_inc["maximo"]["incremento_eur"]),
+                },
+                "personas_adicionales": int(
+                    comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"][
+                        "incremento_personas"
+                    ]
+                ),
             },
             "5_modificaciones_equipos_obra_cov4": {
                 "eur_ano": paso_mod,
@@ -801,7 +1011,10 @@ def calcular_modelo(e: dict) -> dict:
         "capas_cierre_cov4_base": {
             "capa_1_preformas": cap1_cierre,
             "capa_2_transformacion": cap2_cierre,
-            "delta_transformacion_sobre_base_valorada": _r2(cap2_cierre["total_planta"] - float(bv_capas["capa_2_transformacion_total"]["eur_ano"]["total_planta"])),
+            "delta_transformacion_sobre_base_valorada": _r2(
+                cap2_cierre["total_planta"]
+                - float(bv_capas["capa_2_transformacion_total"]["eur_ano"]["total_planta"])
+            ),
         },
         "cierre_cov4_intervalo": {"min": cierre_cov4_min, "max": cierre_cov4_max},
     }
@@ -830,7 +1043,9 @@ def calcular_modelo(e: dict) -> dict:
         "puente_desde_base_307": puente,
         "sustituciones_ausencias_cov4": sust_cov4,
         "modificaciones_y_condicionadas": mods,
-        "conciliaciones": _conciliaciones(e, cupos_cierre, ene_cierre, mem_cierre, pref_cierre, cierre_cov4_base["total_planta"]),
+        "conciliaciones": _conciliaciones(
+            e, cupos_cierre, ene_cierre, mem_cierre, pref_cierre, cierre_cov4_base["total_planta"]
+        ),
         "tabla_comparativa_eur_pieza_buena": tabla_comparativa,
         "ocupacion_laboral_medida": _ocupacion_laboral_medida(e, sin_bajas),
     }

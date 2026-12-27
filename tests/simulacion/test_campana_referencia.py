@@ -16,10 +16,7 @@ def test_ejecutar_rechaza_el_exceso_de_piezas():
         ejecutar(
             caso["rutas"],
             caso["parque"],
-            [
-                det.Llegadas(familia, 18_001, caso["intervalo_s"])
-                for familia in det.FAMILIAS
-            ],
+            [det.Llegadas(familia, 18_001, caso["intervalo_s"]) for familia in det.FAMILIAS],
         )
 
 

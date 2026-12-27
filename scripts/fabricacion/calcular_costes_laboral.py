@@ -30,7 +30,13 @@ J_2026, J_2028, VACACIONES_DIAS = 1774.0, 1770.0, 22.0
 PLUS_TURNICIDAD_PCT, PLUS_NOCTURNIDAD_PCT = 0.10, 0.25
 
 # Cotización empresarial TGSS 2026 (Orden PJC/297/2026, RDL 3/2026, LGSS DA 61.ª)
-TGSS_ORDINARIA = {"cc": 0.2360, "desempleo": 0.0550, "fogasa": 0.0020, "fp": 0.0060, "mei_empresa": 0.0075}
+TGSS_ORDINARIA = {
+    "cc": 0.2360,
+    "desempleo": 0.0550,
+    "fogasa": 0.0020,
+    "fp": 0.0060,
+    "mei_empresa": 0.0075,
+}
 TGSS_BASE = round(sum(TGSS_ORDINARIA.values()), 4)
 ATEP_DIV29, ATEP_DIV25 = 0.0280, 0.0385
 TGSS_DIV29, TGSS_DIV25 = round(TGSS_BASE + ATEP_DIV29, 4), round(TGSS_BASE + ATEP_DIV25, 4)
@@ -68,11 +74,22 @@ ETCL_6044_2025 = {
     "ETCL2381_permisos_remunerados": [0.8, 0.7, 0.7, 0.8],
 }
 ETCL_6061_CLM = {
-    "ETCL3924_coste_laboral_total": {"2025_t1_t4": [3103.74, 3305.56, 3127.48, 3374.83], "2026_t1": 3200.11, "2026_t2": 3392.93},
-    "ETCL3923_coste_salarial_total": {"2025_t1_t4": [2244.33, 2455.03, 2280.09, 2511.24], "2026_t1": 2318.56, "2026_t2": 2490.36},
-    "ETCL3919_cotizaciones_obligatorias": {"2025_t1_t4": [812.72, 813.06, 813.26, 820.33], "2026_t1": 836.11, "2026_t2": 846.28},
+    "ETCL3924_coste_laboral_total": {
+        "2025_t1_t4": [3103.74, 3305.56, 3127.48, 3374.83],
+        "2026_t1": 3200.11,
+        "2026_t2": 3392.93,
+    },
+    "ETCL3923_coste_salarial_total": {
+        "2025_t1_t4": [2244.33, 2455.03, 2280.09, 2511.24],
+        "2026_t1": 2318.56,
+        "2026_t2": 2490.36,
+    },
+    "ETCL3919_cotizaciones_obligatorias": {
+        "2025_t1_t4": [812.72, 813.06, 813.26, 820.33],
+        "2026_t1": 836.11,
+        "2026_t2": 846.28,
+    },
 }
-
 
 
 def _coste_grupo(grupo: str, jornada_h: float, tgss_tipo: float) -> dict[str, float | bool]:
@@ -81,7 +98,9 @@ def _coste_grupo(grupo: str, jornada_h: float, tgss_tipo: float) -> dict[str, fl
     nucleo = round(15.0 * (sb + cc), 2)
     plus_grupo = round(pg * dias, 2)
     turnicidad = round(PLUS_TURNICIDAD_PCT * sb * 12.0, 2)
-    nocturnidad = round((dias * 8.0 / 3.0) * PLUS_NOCTURNIDAD_PCT * ((nucleo + plus_grupo) / jornada_h), 2)
+    nocturnidad = round(
+        (dias * 8.0 / 3.0) * PLUS_NOCTURNIDAD_PCT * ((nucleo + plus_grupo) / jornada_h), 2
+    )
     bruto = round(nucleo + plus_grupo + turnicidad + nocturnidad, 2)
     bruto_mes = round(bruto / 12.0, 2)
     ss = round(bruto * tgss_tipo, 2)
@@ -115,23 +134,38 @@ def _bloque(tuplas: list[tuple[int, float, float, float]], continuo: bool) -> di
 
 
 def _evaluar(
-    e: dict, jornada_h: float, ausencia: float, tgss_tipo: float,
-    continuo: bool = False, detallado: bool = False, *,
+    e: dict,
+    jornada_h: float,
+    ausencia: float,
+    tgss_tipo: float,
+    continuo: bool = False,
+    detallado: bool = False,
+    *,
     nomina_por_rol: dict[str, int] | None = None,
 ) -> dict:
-    unitarios = {g: float(_coste_grupo(g, jornada_h, tgss_tipo)["coste_empresa_anual"]) for g in TABLA_CUENCA_2026}
+    unitarios = {
+        g: float(_coste_grupo(g, jornada_h, tgss_tipo)["coste_empresa_anual"])
+        for g in TABLA_CUENCA_2026
+    }
     factor = e["apertura_h_anuales"] / (jornada_h * (1.0 - ausencia))
     puestos = e["puestos_turno"]
 
     res = {}
     for idx, esc in enumerate(ESCENARIOS):
-        def _calc(rol: str, n: int, esc_idx: int = idx) -> tuple[tuple[int, float, float, float], dict]:
+
+        def _calc(
+            rol: str, n: int, esc_idx: int = idx
+        ) -> tuple[tuple[int, float, float, float], dict]:
             g = ENCUADRE[rol][esc_idx]
             p_eq = n * factor
             if nomina_por_rol is None:
-                p_nom = p_eq if continuo else max(
-                    math.ceil(p_eq),
-                    personas_por_turnos_enteros(n, e["apertura_h_anuales"], jornada_h),
+                p_nom = (
+                    p_eq
+                    if continuo
+                    else max(
+                        math.ceil(p_eq),
+                        personas_por_turnos_enteros(n, e["apertura_h_anuales"], jornada_h),
+                    )
                 )
             else:
                 p_nom = nomina_por_rol[rol]
@@ -159,7 +193,11 @@ def _evaluar(
                 sub_t.append(t)
                 sub_d[r] = d
             ind_t.extend(sub_t)
-            ind_d[bloque] = sub_d[roles[0]] if len(roles) == 1 else {**_bloque(sub_t, continuo), "subroles": sub_d}
+            ind_d[bloque] = (
+                sub_d[roles[0]]
+                if len(roles) == 1
+                else {**_bloque(sub_t, continuo), "subroles": sub_d}
+            )
 
         sub_dir = _bloque(dir_t, continuo)
         sub_ind = _bloque(ind_t, continuo)
@@ -174,7 +212,11 @@ def _evaluar(
                 "total_planta": tot,
             }
         else:
-            res[esc] = {**tot, "directo_eur": sub_dir["coste_anual_eur"], "indirecto_eur": sub_ind["coste_anual_eur"]}
+            res[esc] = {
+                **tot,
+                "directo_eur": sub_dir["coste_anual_eur"],
+                "indirecto_eur": sub_ind["coste_anual_eur"],
+            }
     return res
 
 
@@ -198,7 +240,9 @@ def _leer_entradas() -> dict:
         "puestos_turno": {
             "directos": PUESTOS_DIRECTOS,
             "indirectos": {
-                "manutencion": int(cob["intralogistica_conciliada"]["total_conductores_turno_base"]),
+                "manutencion": int(
+                    cob["intralogistica_conciliada"]["total_conductores_turno_base"]
+                ),
                 "mant_mecanico": int(mant_esp["mecanico_hidraulico_neumatico"]),
                 "mant_electrico_cnc": int(mant_esp["electrico_electronico_cnc"]),
                 "mant_polivalente": int(mant_esp["polivalente_preventivo_correctivo"]),
@@ -213,8 +257,14 @@ def _leer_entradas() -> dict:
             "fuera_turno_bloque_4_4": float(mant_plan["horas_fuera_turno_anuales"]),
         },
         "intralogistica_antecedente_tripulado": {
-            "conductores_turno_anterior": int(cob["intralogistica_conciliada"]["antecedente_tripulado"]["total_conductores_turno_anterior"]),
-            "conductores_turno_residual_agv": int(cob["intralogistica_conciliada"]["total_conductores_turno_base"]),
+            "conductores_turno_anterior": int(
+                cob["intralogistica_conciliada"]["antecedente_tripulado"][
+                    "total_conductores_turno_anterior"
+                ]
+            ),
+            "conductores_turno_residual_agv": int(
+                cob["intralogistica_conciliada"]["total_conductores_turno_base"]
+            ),
         },
     }
 
@@ -239,7 +289,11 @@ def _resumen_etcl() -> dict:
     return {
         "tabla_6061_clm_industria": clm,
         "tabla_6044_industria_espana_2025": {
-            "sumas_anuales_h": {**s, "horas_pactadas_netas": h_neta, "horas_ausencias_ampliadas": amp},
+            "sumas_anuales_h": {
+                **s,
+                "horas_pactadas_netas": h_neta,
+                "horas_ausencias_ampliadas": amp,
+            },
             "tasas_ausencia": {
                 "it_sobre_pactadas": it / h_pact,
                 "it_sobre_neta": it / h_neta,
@@ -260,7 +314,12 @@ def calcular_modelo(e: dict) -> dict:
     espec_sens = {
         "1_absentismo_it_pactadas_5_72pct": (J_2026, tasas["it_sobre_pactadas"], TGSS_DIV29, False),
         "2_absentismo_it_neta_6_39pct": (J_2026, tasas["it_sobre_neta"], TGSS_DIV29, False),
-        "3_ausencias_ampliadas_neta_7_71pct": (J_2026, tasas["ausencias_ampliadas_sobre_neta"], TGSS_DIV29, False),
+        "3_ausencias_ampliadas_neta_7_71pct": (
+            J_2026,
+            tasas["ausencias_ampliadas_sobre_neta"],
+            TGSS_DIV29,
+            False,
+        ),
         "4_atep_cnae_div25_34_50pct": (J_2026, 0.0, TGSS_DIV25, False),
         "5_fte_continuo_sin_redondeo": (J_2026, 0.0, TGSS_DIV29, True),
         "6_jornada_2028_1770h": (J_2028, 0.0, TGSS_DIV29, False),
@@ -271,7 +330,12 @@ def calcular_modelo(e: dict) -> dict:
         sc = res["central"]
         delta = round(sc["coste_anual_eur"] - bc["coste_anual_eur"], 2)
         sensibilidades[nombre] = {
-            "parametros": {"jornada_h": j_h, "ausencia_a": aus, "tgss_tipo": tgss, "continuo": cont},
+            "parametros": {
+                "jornada_h": j_h,
+                "ausencia_a": aus,
+                "tgss_tipo": tgss,
+                "continuo": cont,
+            },
             "resultados": res,
             "delta_central_eur_ano": delta,
             "delta_central_pct": round(delta / bc["coste_anual_eur"] * 100.0, 2),
@@ -280,12 +344,22 @@ def calcular_modelo(e: dict) -> dict:
 
     # Contraste trazable frente al escenario tripulado anterior
     n_ant = e["intralogistica_antecedente_tripulado"]["conductores_turno_anterior"]
-    e_trip = {**e, "puestos_turno": {**e["puestos_turno"], "indirectos": {**e["puestos_turno"]["indirectos"], "manutencion": n_ant}}}
+    e_trip = {
+        **e,
+        "puestos_turno": {
+            **e["puestos_turno"],
+            "indirectos": {**e["puestos_turno"]["indirectos"], "manutencion": n_ant},
+        },
+    }
     res_trip = _evaluar(e_trip, J_2026, 0.0, TGSS_DIV29, continuo=False, detallado=True)
     contraste_tripulado = {
         esc: {
-            "manutencion_anterior_eur": res_trip[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"],
-            "manutencion_residual_agv_eur": base[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"],
+            "manutencion_anterior_eur": res_trip[esc]["indirecto_bolsa_planta"]["manutencion"][
+                "coste_anual_eur"
+            ],
+            "manutencion_residual_agv_eur": base[esc]["indirecto_bolsa_planta"]["manutencion"][
+                "coste_anual_eur"
+            ],
             "ahorro_anual_manutencion_eur": round(
                 res_trip[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"]
                 - base[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"],
@@ -293,8 +367,12 @@ def calcular_modelo(e: dict) -> dict:
             ),
             "total_planta_anterior_eur": res_trip[esc]["total_planta"]["coste_anual_eur"],
             "total_planta_actual_eur": base[esc]["total_planta"]["coste_anual_eur"],
-            "p_nomina_manutencion_anterior": res_trip[esc]["indirecto_bolsa_planta"]["manutencion"]["p_nomina"],
-            "p_nomina_manutencion_actual": base[esc]["indirecto_bolsa_planta"]["manutencion"]["p_nomina"],
+            "p_nomina_manutencion_anterior": res_trip[esc]["indirecto_bolsa_planta"]["manutencion"][
+                "p_nomina"
+            ],
+            "p_nomina_manutencion_actual": base[esc]["indirecto_bolsa_planta"]["manutencion"][
+                "p_nomina"
+            ],
             "reduccion_personas_nomina": (
                 res_trip[esc]["total_planta"]["p_nomina"] - base[esc]["total_planta"]["p_nomina"]
             ),
@@ -306,7 +384,15 @@ def calcular_modelo(e: dict) -> dict:
         "fecha_consulta": FECHA_CONSULTA,
         "parametros_internos_nivel_1": e,
         "encuadre_roles": {k: list(v) for k, v in ENCUADRE.items()},
-        "parametros_tgss_2026": {**TGSS_ORDINARIA, "base_ordinaria": TGSS_BASE, "atep_div29": ATEP_DIV29, "atep_div25": ATEP_DIV25, "total_div29": TGSS_DIV29, "total_div25": TGSS_DIV25, "todos_dentro_topes": all(v["dentro_topes_2026"] for v in unitarios.values())},
+        "parametros_tgss_2026": {
+            **TGSS_ORDINARIA,
+            "base_ordinaria": TGSS_BASE,
+            "atep_div29": ATEP_DIV29,
+            "atep_div25": ATEP_DIV25,
+            "total_div29": TGSS_DIV29,
+            "total_div25": TGSS_DIV25,
+            "todos_dentro_topes": all(v["dentro_topes_2026"] for v in unitarios.values()),
+        },
         "coste_unitario_por_grupo_2026": unitarios,
         "totales_base_a0": base,
         "contraste_escenario_tripulado_anterior": contraste_tripulado,

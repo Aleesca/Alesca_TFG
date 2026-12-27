@@ -26,10 +26,7 @@ def test_reserva_del_ciguenal_cubre_tambien_sus_muestras_destructivas():
     exigida = 1 - calidad["alpha_produccion_por_familia"]
     p_u = calidad["rechazo_limite_superior"]
     assert rechazo.binomial_cdf(entradas - BUENAS - muestras, entradas, p_u) >= exigida
-    assert (
-        rechazo.binomial_cdf(entradas - 1 - BUENAS - muestras, entradas - 1, p_u)
-        < exigida
-    )
+    assert rechazo.binomial_cdf(entradas - 1 - BUENAS - muestras, entradas - 1, p_u) < exigida
 
     # Regresión de redondeo por exceso sobre el mínimo operativo con floor.
     perdida_cig = 258.99
@@ -37,9 +34,7 @@ def test_reserva_del_ciguenal_cubre_tambien_sus_muestras_destructivas():
     bal = balance_anual({"CUL": 82.5, "TAP": 30.3, "CIG": perdida_cig}, takt)
     req_cig = bal["por_familia"]["CIG"]["requerido"]["p_U"]
     assert math.floor(53.905 * piloto.HORAS_ANUALES - perdida_cig) < req_cig["entradas"]
-    assert (
-        math.floor(53.906 * piloto.HORAS_ANUALES - perdida_cig) >= req_cig["entradas"]
-    )
+    assert math.floor(53.906 * piloto.HORAS_ANUALES - perdida_cig) >= req_cig["entradas"]
 
 
 def test_capacidad_estatica_suma_familias_y_separa_factores():
@@ -93,9 +88,7 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
         {"alta": 0.9, "baja": 0.45},
         0.5,
     )
-    cotas = {
-        (r["tipo"], r["nombre"]): r["capacidad_pz_h"] for r in res["restricciones"]
-    }
+    cotas = {(r["tipo"], r["nombre"]): r["capacidad_pz_h"] for r in res["restricciones"]}
     # Recepción manual: 90 s por entrada de culata y tapa, con la fracción 0,5.
     assert cotas["puesto", "recepcion"] == {"alta": 20, "baja": 20}
     # Torno: 40 + 32 s por entrada, preparación de 4 s incluida.
@@ -126,8 +119,11 @@ def test_cierre_de_agosto_separa_los_dias_productivos():
 
 def test_ocupacion_del_puesto_en_cobertura_continua():
     from dimensionar_ajuste_minimo import ocupacion
-    grupos = {"CUL": {"dotacion": 2, "manual_h": 4, "marcha_h": 2},
-              "lavado_culata": {"dotacion": 2, "manual_h": 3, "marcha_h": 1}}
+
+    grupos = {
+        "CUL": {"dotacion": 2, "manual_h": 4, "marcha_h": 2},
+        "lavado_culata": {"dotacion": 2, "manual_h": 3, "marcha_h": 1},
+    }
     continuo = ocupacion(grupos, 8)
     assert continuo["CUL"]["pausa_h"] == 0
     assert continuo["CUL"]["disponible_h"] == 10

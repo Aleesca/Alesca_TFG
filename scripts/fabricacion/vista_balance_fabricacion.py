@@ -91,9 +91,7 @@ def main():
     print("Recurso | Carga s/pz | Unidades | Margen s/pz | Utilización | Origen")
     print("--- | ---: | ---: | ---: | ---: | ---")
     for nombre, carga, unidades, margen, uso, origen in filas(*registros):
-        print(
-            f"{nombre} | {carga:.3f} | {unidades} | {margen:.3f} | {uso:.1%} | {origen}"
-        )
+        print(f"{nombre} | {carga:.3f} | {unidades} | {margen:.3f} | {uso:.1%} | {origen}")
     print("\nCentro de culata: factor sobre ciclo; preparación agrupada fija")
     print("Factor | Carga s/pz | Unidades condicionadas")
     print("---: | ---: | ---:")

@@ -186,11 +186,7 @@ def rutas_dedicadas(caso: dict) -> dict[str, tuple]:
     rutas["CUL"] = tuple(cul_ruta)
 
     tapa = datos.load(det.TAP)
-    esc_e1 = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
-    )
+    esc_e1 = next(item for item in tapa["comparativa_escenarios_TAP_01"] if item["escenario"] == 1)
     tap_ruta = list(rutas["TAP"])
     sub_tap01 = replace(tap_ruta[1].suboperaciones[0], proceso_s=esc_e1["ciclo_s"])
     tap_ruta[1] = replace(tap_ruta[1], suboperaciones=(sub_tap01,))
@@ -478,9 +474,9 @@ def lavado_tapa_en_cul03(disponibilidad=None):
     culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
     if disponibilidad is None:
         disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
-    aspersion_s = datos.load("data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s")[
-        "asperjado"
-    ]
+    aspersion_s = datos.load(
+        "data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s"
+    )["asperjado"]
     balance_tapa = datos.load("data/fabricacion/resultados/balance-tapa.json")
     lavado_s = next(
         o["desglose_s"]["lavado"]
@@ -495,7 +491,9 @@ def lavado_tapa_en_cul03(disponibilidad=None):
     culatas_h_camara = 3600 * disponibilidad / culata["residencia_equivalente_s_pieza"]
     camaras = culata["unidades_validadas_des"]
     bloque_h = COLA_CUL03 / (diseno.CADENCIA - (camaras - 1) * culatas_h_camara)
-    sobrantes = camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    sobrantes = (
+        camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    )
     necesarias = diseno.CADENCIA * tapa_s / 3600
     return min(1.0, sobrantes * (1 - CAMBIO_CUNA_H / bloque_h) / necesarias)
 
@@ -526,14 +524,40 @@ def _matrices_vacio_agv(grupos: tuple[str, ...]) -> dict[str, dict[tuple[str, st
 
     dist_fn = _distancia_grafo_comercial()
     nodos_al = (
-        op_in.OP_IN, "ALM-ENT", "REC-AL", "CUL-01-BRUTO", "CUL-01-CIERRES",
-        "WIP-CUL-1", "CUL-02", "CUL-03", "CUL-04",
-        "TAP-01", "WIP-TAP-1", "TAP-02", "TAP-03", "TAP-04", "ALM-PT",
+        op_in.OP_IN,
+        "ALM-ENT",
+        "REC-AL",
+        "CUL-01-BRUTO",
+        "CUL-01-CIERRES",
+        "WIP-CUL-1",
+        "CUL-02",
+        "CUL-03",
+        "CUL-04",
+        "TAP-01",
+        "WIP-TAP-1",
+        "TAP-02",
+        "TAP-03",
+        "TAP-04",
+        "ALM-PT",
     )
     nodos_fe = (
-        op_in.OP_IN, "ALM-ENT", "OP-10", "WIP-CIG-1", "OP-20", "OP-30-50",
-        "OP-60-110", "OP-70", "WIP-CIG-2A", "WIP-CIG-2B",
-        "OP-90", "OP-100", "OP-120", "WIP-CIG-3", "OP-130", "OP-140", "ALM-PT",
+        op_in.OP_IN,
+        "ALM-ENT",
+        "OP-10",
+        "WIP-CIG-1",
+        "OP-20",
+        "OP-30-50",
+        "OP-60-110",
+        "OP-70",
+        "WIP-CIG-2A",
+        "WIP-CIG-2B",
+        "OP-90",
+        "OP-100",
+        "OP-120",
+        "WIP-CIG-3",
+        "OP-130",
+        "OP-140",
+        "ALM-PT",
     )
 
     def construir(nodos: tuple[str, ...]) -> dict[tuple[str, str], float]:
@@ -569,18 +593,43 @@ def _tramos_frontera_op_in(ret_flujo: dict[str, float]) -> dict[str, Tramo]:
     ida_l01 = marcha_agv_s(d_l01) + entrada_llenos_s + float(ret_flujo.get("L-01", 0.0))
     ida_l03a = marcha_agv_s(d_l03a) + entrada_llenos_s + float(ret_flujo.get("L-03A", 0.0))
     return {
-        "CUL": Tramo(op_in.OP_IN, "ALM-ENT", "Al", 12, ida_l01, marcha_agv_s(d_l01), RECOGIDA_AGV_S, DEPOSITO_AGV_S),
-        "TAP": Tramo(op_in.OP_IN, "ALM-ENT", "Al", 12, ida_l01, marcha_agv_s(d_l01), RECOGIDA_AGV_S, DEPOSITO_AGV_S),
-        "CIG": Tramo(op_in.OP_IN, "ALM-ENT", "Fe", 12, ida_l03a, marcha_agv_s(d_l03a), RECOGIDA_AGV_S, DEPOSITO_AGV_S),
+        "CUL": Tramo(
+            op_in.OP_IN,
+            "ALM-ENT",
+            "Al",
+            12,
+            ida_l01,
+            marcha_agv_s(d_l01),
+            RECOGIDA_AGV_S,
+            DEPOSITO_AGV_S,
+        ),
+        "TAP": Tramo(
+            op_in.OP_IN,
+            "ALM-ENT",
+            "Al",
+            12,
+            ida_l01,
+            marcha_agv_s(d_l01),
+            RECOGIDA_AGV_S,
+            DEPOSITO_AGV_S,
+        ),
+        "CIG": Tramo(
+            op_in.OP_IN,
+            "ALM-ENT",
+            "Fe",
+            12,
+            ida_l03a,
+            marcha_agv_s(d_l03a),
+            RECOGIDA_AGV_S,
+            DEPOSITO_AGV_S,
+        ),
     }
 
 
 def aperturas() -> tuple[float, ...]:
     """Inicio de cada tramo de días abiertos seguidos, en el reloj productivo del año."""
     dias = [date.fromisoformat(iso) for iso in construir_calendario_anual_2025()["fechas_abiertas"]]
-    return tuple(
-        i * 86400.0 for i, dia in enumerate(dias) if not i or (dia - dias[i - 1]).days > 1
-    )
+    return tuple(i * 86400.0 for i, dia in enumerate(dias) if not i or (dia - dias[i - 1]).days > 1)
 
 
 def huella() -> str:
@@ -631,9 +680,7 @@ def _centroides_recorridos() -> dict[str, tuple[float, float]]:
     elementos = distribucion_elegida.cargar(encaje)["layout"]["elementos"]
     for bahia in ESTACIONES_CUL01:
         bloques = [
-            e
-            for e in elementos
-            if e.get("canonical_id") == bahia and not e["id"].endswith("-RES")
+            e for e in elementos if e.get("canonical_id") == bahia and not e["id"].endswith("-RES")
         ]
         if not bloques:
             raise ValueError(f"No se encontraron bloques para {bahia}")
@@ -749,11 +796,7 @@ def _enlazar_cul01(cadenas, plazas, flota, parque, takt, *, completos, pool):
 def _auditorias(rutas):
     """Lee las auditorías de SUP-03 que siguen a cada paso de la ruta."""
     laboratorio = datos.load(METODO_SUP03, pointer="/laboratorio_sup03")
-    margen = (
-        1
-        + laboratorio["carga_humana_total"]["margen_blancos_arranques_calibracion_pct"]
-        / 100
-    )
+    margen = 1 + laboratorio["carga_humana_total"]["margen_blancos_arranques_calibracion_pct"] / 100
     auditorias = defaultdict(list)
     for fila in laboratorio["auditorias"]:
         familia = fila["familia"]

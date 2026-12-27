@@ -13,9 +13,7 @@ def test_rk4_maneuver_reaches_target_dock_and_checks_outside_sweep():
     # Straight reverse alignment of 20 m along -x towards dock at (0, 50) facing +x.
     state = [31.625, 50.0, 0.0, 0.0]
     for _ in range(200):
-        state = motor.rk4_step(
-            state, 0.1, 0.0, -1, chain, tractor["hitch_from_rear_axle_m"]
-        )
+        state = motor.rk4_step(state, 0.1, 0.0, -1, chain, tractor["hitch_from_rear_axle_m"])
         state[2] = motor.wrap_angle(state[2])
         state[3] = motor.wrap_angle(state[3])
     assert math.isclose(state[0], 11.625, abs_tol=0.02)

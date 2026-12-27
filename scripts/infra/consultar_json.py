@@ -38,8 +38,7 @@ def project(fragment):
     fields.update(
         (k, v)
         for k, v in data.items()
-        if isinstance(v, list)
-        and all(item is None or isinstance(item, (int, float)) for item in v)
+        if isinstance(v, list) and all(item is None or isinstance(item, (int, float)) for item in v)
     )
     return {**reference(fragment), "campos": fields}
 
@@ -101,9 +100,7 @@ def scalar_context(value):
 
 def selector_parts(selector):
     """Descompone únicamente las dos convenciones compuestas del piloto."""
-    if selector == (
-        "iae_ponderacion_estatal / regla_iae_exenciones / recargo_provincial_iae"
-    ):
+    if selector == ("iae_ponderacion_estatal / regla_iae_exenciones / recargo_provincial_iae"):
         return selector.split(" / ")
     if re.fullmatch(
         r"formacion_pertinente\[nodo_ruta=[\w-]+\] y "
@@ -307,8 +304,7 @@ class Pilot:
                 "vista": "breve",
                 "seleccion": project(result["seleccion"]),
                 "aptitud": [
-                    {**reference(row), "estado": row["dato"]["estado"]}
-                    for row in result["aptitud"]
+                    {**reference(row), "estado": row["dato"]["estado"]} for row in result["aptitud"]
                 ],
                 "limite": "La aptitud requiere revisar los requisitos completos citados; "
                 "esta vista no acredita admisibilidad ni comprueba huellas de derivados.",
@@ -336,28 +332,18 @@ class Pilot:
             parcel = self.matches(MATRIX, "parcelas", "espacio_id", finalist)
             row, pointer = parcel["dato"], parcel["pointer"]
             valuations = [
-                i
-                for i, v in enumerate(row["evaluaciones"])
-                if v["criterio"] == criterion
+                i for i, v in enumerate(row["evaluaciones"]) if v["criterio"] == criterion
             ]
             grounds = [
-                i
-                for i, v in enumerate(row["evidencia_criterios"])
-                if v["criterio"] == criterion
+                i for i, v in enumerate(row["evidencia_criterios"]) if v["criterio"] == criterion
             ]
             if len(valuations) != 1 or len(grounds) > 1:
                 raise ValueError("Valoración ausente o fundamento múltiple")
-            ground_pointer = (
-                pointer + f"/evidencia_criterios/{grounds[0]}" if grounds else None
-            )
+            ground_pointer = pointer + f"/evidencia_criterios/{grounds[0]}" if grounds else None
             item = {
                 "identidad": scalar_context(row),
-                "criterios_pendientes": self.fragment(
-                    MATRIX, pointer + "/criterios_pendientes"
-                ),
-                "valoracion": self.fragment(
-                    MATRIX, pointer + f"/evaluaciones/{valuations[0]}"
-                ),
+                "criterios_pendientes": self.fragment(MATRIX, pointer + "/criterios_pendientes"),
+                "valoracion": self.fragment(MATRIX, pointer + f"/evaluaciones/{valuations[0]}"),
                 "fundamento": self.fragment(MATRIX, ground_pointer)
                 if ground_pointer
                 else {"estado": "ausente"},

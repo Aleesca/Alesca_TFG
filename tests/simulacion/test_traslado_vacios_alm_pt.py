@@ -48,7 +48,8 @@ def _puertas(entregas, cola, adicional=0):
 def test_un_adicional_comun_sube_el_saldo_en_lo_mismo(entregas, cola, modo):
     """La búsqueda del mínimo barre una vez y supone este desplazamiento."""
     base, subido = (
-        traslado.MODOS[modo](_puertas(entregas, cola, k)[1], [CORTE])["liberados_min"] for k in (0, 40)
+        traslado.MODOS[modo](_puertas(entregas, cola, k)[1], [CORTE])["liberados_min"]
+        for k in (0, 40)
     )
     assert min(base) < 0
     assert [b + 40 for b in base] == subido
@@ -65,7 +66,9 @@ def test_la_ocupacion_del_corte_retenido_usa_las_mismas_descargas_que_el_barrido
     bases, puertas = _puertas(entregas, cola)
     retenidas = traslado.entregas_retenidas(entregas, bases, puertas, [CORTE])
     balances = traslado._balances(retenidas, cola, NIVELES)
-    assert [int(b["liberados"].min()) for b in balances.values()] == repo.retener(puertas, [CORTE])["liberados_min"]
+    assert [int(b["liberados"].min()) for b in balances.values()] == repo.retener(puertas, [CORTE])[
+        "liberados_min"
+    ]
 
 
 def test_ningun_corte_cruza_el_cierre_de_agosto():
@@ -106,7 +109,9 @@ def test_solo_se_mueven_los_vacios_del_cliente(almacenes):
 
 def test_sin_traslado_las_entradas_son_las_del_des_de_colas(almacenes):
     base = colas.entradas()
-    propias = traslado.entradas_colas(base, traslado.flujos(almacenes, trasladar=False, vacios_preforma=False))
+    propias = traslado.entradas_colas(
+        base, traslado.flujos(almacenes, trasladar=False, vacios_preforma=False)
+    )
     assert propias["viajes"] == base["viajes"]
     for z in colas.ZONAS:
         assert propias["mezcla"][z] == pytest.approx(base["mezcla"][z], abs=0.01)

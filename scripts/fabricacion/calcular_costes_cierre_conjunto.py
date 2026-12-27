@@ -1,6 +1,5 @@
 """Coste anual conjunto: suma al cierre cov4 los complementos, la estructura y la manutención."""
 
-
 import almacen_datos as datos
 import calcular_costes_cierre_plazo as cierre
 import calcular_costes_complementarios as complementos
@@ -64,7 +63,9 @@ def calcular():
     for nombre, e in econ.items():
         automatico = nombre == "almacen_automatico"
         # La base ya incluye cinco retráctiles a precio tripulado y sus licencias.
-        flota = -5 * equipos.RETRACTIL * equipos.COEF if automatico else 0  # precio autónomo pendiente
+        flota = (
+            -5 * equipos.RETRACTIL * equipos.COEF if automatico else 0
+        )  # precio autónomo pendiente
         licencias = 0 if automatico else -5 * equipos.LICENCIA
         for limpieza in ("externa", "propia"):
             personas = nominas[nombre][limpieza]["nomina_propia_incluida_oficina"]
@@ -80,9 +81,7 @@ def calcular():
                 "relevistas_pausa_sin_conductores": extra_relevos,
                 "mandos_10": mando["coste_anual_eur"],
                 "ingenieria": ing["recomendacion"]["coste_laboral_eur"],
-                "servicios_y_limpieza": serv["alternativas"][limpieza][
-                    "coste_anual_parcial_eur"
-                ],
+                "servicios_y_limpieza": serv["alternativas"][limpieza]["coste_anual_parcial_eur"],
                 "flota_amortizacion": flota,
                 "flota_licencias": licencias,
                 "complementos": comp["complemento_eur_ano"]["base"],
@@ -92,18 +91,14 @@ def calcular():
                 ),
             }
             total = round(base["total_planta"] + sum(pasos.values()), 2)
-            propias = {
-                f: round(base[f] + deltas[f] + rel_familia[f], 2) for f in familias
-            }
+            propias = {f: round(base[f] + deltas[f] + rel_familia[f], 2) for f in familias}
             comun = round(total - sum(propias.values()), 2)
             casos[f"{nombre}_{limpieza}"] = {
                 "pasos_eur_ano": pasos,
                 "total_eur_ano": total,
                 "plantilla_propia": personas,
                 "dotacion_p07_inversion_eur": dotaciones[nombre],
-                "prevencion_externa_sensibilidad_eur_ano": estructura.coste_prevencion(
-                    personas
-                ),
+                "prevencion_externa_sensibilidad_eur_ano": estructura.coste_prevencion(personas),
                 "servicios_desglose_eur_ano": {
                     "nomina_propia": round(
                         serv["alternativas"][limpieza]["coste_anual_parcial_eur"]

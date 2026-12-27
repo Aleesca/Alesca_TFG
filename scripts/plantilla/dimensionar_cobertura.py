@@ -76,9 +76,7 @@ def mantenimiento(caso, llegadas):
                 "escenario": nombre,
                 "casos": casos,
                 "minimo_cero_espera_en_escenario": min(
-                    f["mantenedores"]
-                    for f in casos
-                    if abs(f["espera_mantenimiento_s"]) < 1e-8
+                    f["mantenedores"] for f in casos if abs(f["espera_mantenimiento_s"]) < 1e-8
                 ),
             }
         )
@@ -111,16 +109,15 @@ def transporte_parametrico(caso, referencia):
     casos = []
     for servicio_s in (30, 60, 120):
         servicios = [
-            {"recurso": "medio", "inicio_s": t, "fin_s": t + servicio_s}
-            for t in solicitudes
+            {"recurso": "medio", "inicio_s": t, "fin_s": t + servicio_s} for t in solicitudes
         ]
         casos.append(
             {
                 "servicio_total_s_mision": servicio_s,
                 "misiones": len(solicitudes),
-                "pico_medios_y_conductores_sin_espera": pico_reserva(
-                    servicios, ("medio",)
-                )["medio"],
+                "pico_medios_y_conductores_sin_espera": pico_reserva(servicios, ("medio",))[
+                    "medio"
+                ],
                 "reserva_conductor_h": len(solicitudes) * servicio_s / 3600,
             }
         )
@@ -146,9 +143,7 @@ def calcular_cobertura():
     )
     comprobar_traza(resultado.traza_personal)
     picos = pico_reserva(resultado.traza_personal, caso["parque"])
-    if not math.isclose(
-        resultado.makespan_s, referencia.makespan_s, rel_tol=0, abs_tol=1e-8
-    ):
+    if not math.isclose(resultado.makespan_s, referencia.makespan_s, rel_tol=0, abs_tol=1e-8):
         raise AssertionError("cobertura altera referencia")
     if resultado.terminadas != referencia.terminadas or resultado.en_curso:
         raise AssertionError("conservacion de piezas")
@@ -230,9 +225,7 @@ def main():
     print(
         f"Cobertura H-RES-01: {resultado['plantilla_entrada']['personas_simultaneas_reservadas']} puestos simultaneos; escenario, no nomina"
     )
-    print(
-        f"Vaciado {resultado['contraste']['fin_con_personal_s']:.6f} s; espera de atencion cero"
-    )
+    print(f"Vaciado {resultado['contraste']['fin_con_personal_s']:.6f} s; espera de atencion cero")
 
 
 if __name__ == "__main__":

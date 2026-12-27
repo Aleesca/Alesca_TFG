@@ -21,9 +21,7 @@ def polygon_mask(points, loops):
             if abs(second[1] - first[1]) < 1e-14:
                 continue
             hit = (first[1] > z) != (second[1] > z)
-            crossing = first[0] + (z - first[1]) * (second[0] - first[0]) / (
-                second[1] - first[1]
-            )
+            crossing = first[0] + (z - first[1]) * (second[0] - first[0]) / (second[1] - first[1])
             inside ^= hit & (y < crossing)
     return inside
 
@@ -122,9 +120,7 @@ def torsion_section(loops, pitch, shift=(0.0, 0.0)):
     flat = cells.ravel()
     size = len(unique)
     rhs = np.bincount(flat, weights=local_rhs.ravel(), minlength=size)
-    diagonal = np.bincount(
-        flat, weights=np.tile(np.diag(ke), len(cells)), minlength=size
-    )
+    diagonal = np.bincount(flat, weights=np.tile(np.diag(ke), len(cells)), minlength=size)
 
     def matvec(value):
         local = value[cells] @ ke.T
@@ -136,9 +132,7 @@ def torsion_section(loops, pitch, shift=(0.0, 0.0)):
     for derivative, target, weight in gradients:
         shear = warp[cells] @ derivative - target
         energy += weight * float(np.sum(shear**2))
-        max_shear_per_twist = max(
-            max_shear_per_twist, float(np.max(np.linalg.norm(shear, axis=1)))
-        )
+        max_shear_per_twist = max(max_shear_per_twist, float(np.max(np.linalg.norm(shear, axis=1))))
     # Remove a separate affine axial displacement on each island. This does not
     # alter J; it identifies only non-planar warping, not section translation/tilt.
     nonplanar = np.zeros_like(warp)
@@ -146,8 +140,7 @@ def torsion_section(loops, pitch, shift=(0.0, 0.0)):
         selected = labels == label
         design = np.column_stack((np.ones(selected.sum()), coordinates[selected]))
         nonplanar[selected] = (
-            warp[selected]
-            - design @ np.linalg.lstsq(design, warp[selected], rcond=None)[0]
+            warp[selected] - design @ np.linalg.lstsq(design, warp[selected], rcond=None)[0]
         )
     polar = pitch**2 * float(np.sum(np.sum(centers**2, axis=1) + pitch**2 / 6))
     return {
@@ -191,13 +184,9 @@ def thick_ring_pressure(a, b, pressure, modulus, poisson, plane="stress"):
     constant = pressure * a**2 / (b**2 - a**2)
     inverse = pressure * a**2 * b**2 / (b**2 - a**2)
     if plane == "strain":
-        displacement = (
-            (1 + poisson) / modulus * ((1 - 2 * poisson) * constant * a + inverse / a)
-        )
+        displacement = (1 + poisson) / modulus * ((1 - 2 * poisson) * constant * a + inverse / a)
     else:
-        displacement = (
-            (1 - poisson) * constant * a + (1 + poisson) * inverse / a
-        ) / modulus
+        displacement = ((1 - poisson) * constant * a + (1 + poisson) * inverse / a) / modulus
     return {
         "cambio_diametro_mm": 2 * displacement,
         "sigma_circunferencial_interior_MPa": constant + inverse / a**2,

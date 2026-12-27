@@ -83,11 +83,7 @@ def logical_name(path):
     except ValueError:
         return None
     name = logical_identifier(name)
-    return (
-        name
-        if name.startswith(("data/", "results/")) and name.endswith(".json")
-        else None
-    )
+    return name if name.startswith(("data/", "results/")) and name.endswith(".json") else None
 
 
 def _connect(path):
@@ -277,10 +273,7 @@ def _publish(db, expected_signature=None):
             os.fsync(output.fileno())
         with Path(temporary).open("rb") as source:
             digest = hashlib.file_digest(source, "sha256").hexdigest()
-        if (
-            expected_signature is not None
-            and _snapshot_signature() != expected_signature
-        ):
+        if expected_signature is not None and _snapshot_signature() != expected_signature:
             raise RuntimeError("La copia portable cambió durante la publicación")
         target = database_path()
         _validated.pop(str(target), None)
@@ -304,29 +297,15 @@ def sin_claves_duplicadas(pairs):
 
 def _rows(name, value, pointer="", parent=None, key=None, ordinal=0):
     """Descompone un valor en filas tipadas con punteros y orden de hijos."""
-    kind = (
-        "null"
-        if value is None
-        else "bool"
-        if isinstance(value, bool)
-        else type(value).__name__
-    )
+    kind = "null" if value is None else "bool" if isinstance(value, bool) else type(value).__name__
     if kind not in {"null", "bool", "dict", "list", "str", "int", "float"}:
         raise TypeError(f"Tipo no persistible: {kind}")
-    scalar = (
-        None
-        if kind in {"null", "dict", "list"}
-        else (value if kind == "str" else repr(value))
-    )
+    scalar = None if kind in {"null", "dict", "list"} else (value if kind == "str" else repr(value))
     yield name, pointer, parent, key, ordinal, kind, scalar
-    children = (
-        value.items() if kind == "dict" else enumerate(value) if kind == "list" else ()
-    )
+    children = value.items() if kind == "dict" else enumerate(value) if kind == "list" else ()
     for position, (child_key, child) in enumerate(children):
         token = str(child_key).replace("~", "~0").replace("/", "~1")
-        yield from _rows(
-            name, child, pointer + "/" + token, pointer, str(child_key), position
-        )
+        yield from _rows(name, child, pointer + "/" + token, pointer, str(child_key), position)
 
 
 def _put(
@@ -408,9 +387,7 @@ def load(path, *, pointer="", **options):
     """Lee valores tipados; solo los archivos externos usan el parser JSON."""
     name = logical_name(path)
     if name is None:
-        return json.loads(
-            physical_path(path).read_text(encoding="utf-8-sig"), **options
-        )
+        return json.loads(physical_path(path).read_text(encoding="utf-8-sig"), **options)
     if physical_path(ROOT / name).is_file():
         with connection() as db:
             check_conflict(db, name)
@@ -449,12 +426,12 @@ def save(
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
-        anterior = db.execute(
-            "SELECT 1 FROM documents WHERE name=?", (name,)
-        ).fetchone()
+        anterior = db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone()
         if anterior is not None:
             canonical_options = {"sort_keys": True, "ensure_ascii": False, "separators": (",", ":")}
-            if json.dumps(_get(db, name), **canonical_options) == json.dumps(value, **canonical_options):
+            if json.dumps(_get(db, name), **canonical_options) == json.dumps(
+                value, **canonical_options
+            ):
                 return len(text)
         with _mutation(db):
             _put(db, name, value, raw, *serializacion)
@@ -526,19 +503,12 @@ def exists(path):
         return physical_path(path).exists()
     with connection() as db:
         check_conflict(db, name)
-        return (
-            db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone()
-            is not None
-        )
+        return db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone() is not None
 
 
 def size(path):
     """Devuelve el tamaño en bytes de la representación o del archivo físico."""
-    return (
-        len(read_bytes(path))
-        if logical_name(path)
-        else physical_path(path).stat().st_size
-    )
+    return len(read_bytes(path)) if logical_name(path) else physical_path(path).stat().st_size
 
 
 def digest(path):

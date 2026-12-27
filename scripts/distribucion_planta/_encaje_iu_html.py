@@ -68,9 +68,7 @@ def _svg_element_group(el: dict, w_layout: float, scale: float) -> str:
     stroke_w = "1" if el["categoria"] == "aisle" else "1.6"
     opac = "0.75" if el["categoria"] == "aisle" else "0.95"
     nombre = nombre_zona(el["id"])
-    title = escape(
-        f"{nombre} · {el['ancho_m']} × {el['alto_m']} m · {el['superficie_m2']} m²"
-    )
+    title = escape(f"{nombre} · {el['ancho_m']} × {el['alto_m']} m · {el['superficie_m2']} m²")
     parts = [
         f'<g class="map-item" data-layer="{layer}" data-id="{escape(el["id"])}">',
         (
@@ -102,9 +100,7 @@ def _svg_for_layout(
     """Construye el SVG interactivo a escala exacta para un layout (I o U)."""
     L, W = layout["largo_m"], layout["ancho_m"]
     vw, vh = round(L * scale), round(W * scale)
-    ordered = sorted(
-        layout["elementos"], key=lambda e: 0 if e["categoria"] == "aisle" else 1
-    )
+    ordered = sorted(layout["elementos"], key=lambda e: 0 if e["categoria"] == "aisle" else 1)
     rects = [_svg_element_group(el, W, scale) for el in ordered]
     for cr in crossings_list or []:
         cx = round(min(max(cr["ubicacion_m"][0] * scale, 14.0), vw - 14.0), 1)
@@ -307,7 +303,7 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <tbody>{rows_height}</tbody></table>
 
 <h2>Contraste con techos de parcelas finalistas</h2>
-{"<table><thead><tr><th>Candidatura</th><th>Parcela</th><th>Techo PB</th><th>Edificabilidad total</th><th>H máx.</th><th>Consecuencia</th></tr></thead><tbody>" + rows_parcelas + "</tbody></table>" if rows_parcelas else "<p class=\"sub\">Esta envolvente corresponde al programa sin compactar. Consulta las <a href=\"../../../docs/definicion-emplazamiento.md\">implantaciones de U-45-COM</a>.</p>"}
+{"<table><thead><tr><th>Candidatura</th><th>Parcela</th><th>Techo PB</th><th>Edificabilidad total</th><th>H máx.</th><th>Consecuencia</th></tr></thead><tbody>" + rows_parcelas + "</tbody></table>" if rows_parcelas else '<p class="sub">Esta envolvente corresponde al programa sin compactar. Consulta las <a href="../../../docs/definicion-emplazamiento.md">implantaciones de U-45-COM</a>.</p>'}
 
 <h2>Catálogo de cruces inevitables y mitigaciones</h2>
 <table><thead><tr><th>Cruce</th><th>Coordenadas</th><th>Flujos implicados</th><th>Tratamiento propuesto</th></tr></thead>

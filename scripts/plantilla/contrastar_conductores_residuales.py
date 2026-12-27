@@ -123,7 +123,10 @@ def simular(
         dias_medicion=dias_medicion,
         averia_puntual=None,
         incluir_pausas=True,
-        **(averia or {"mttf_muelle_min": None, "mttr_muelle_min": 0.0, "cv_mttr": 0.0, "rng_averia": None}),
+        **(
+            averia
+            or {"mttf_muelle_min": None, "mttr_muelle_min": 0.0, "cv_mttr": 0.0, "rng_averia": None}
+        ),
     )
     cola = _ColaMedida(sim)
     sim.cola_almacen = cola
@@ -204,24 +207,32 @@ def calcular(
         filas = [s for eid, s in salidas if eid == esc.id]
         escenarios[esc.id] = {
             variante: {
-                f"{n}_conductores": _agregar([f[variante, n] for f in filas])
-                for n in CONDUCTORES
+                f"{n}_conductores": _agregar([f[variante, n] for f in filas]) for n in CONDUCTORES
             }
             for variante in variantes(carga)
         }
 
     uso_s4 = {
-        cita: {n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"] for n in escenarios[ESTRES][cita]}
+        cita: {
+            n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"]
+            for n in escenarios[ESTRES][cita]
+        }
         for cita in citas_min()
     }
     return {
-        "horizonte": {"replicas": replicas, "dias_warmup": dias_warmup, "dias_medicion": dias_medicion},
+        "horizonte": {
+            "replicas": replicas,
+            "dias_warmup": dias_warmup,
+            "dias_medicion": dias_medicion,
+        },
         "carga_auxiliar_min_dia": {k: round(v, 2) for k, v in cargas_auxiliares(carga).items()},
         "bolsa_consumibles_incidencias_h_anuales": carga[
             "reserva_w03b_consumibles_incidencias_horas_anuales"
         ],
         "escenarios": escenarios,
-        "citas_manipulacion_min": {k: {f: round(m, 2) for f, m in v.items()} for k, v in citas_min().items()},
+        "citas_manipulacion_min": {
+            k: {f: round(m, 2) for f, m in v.items()} for k, v in citas_min().items()
+        },
         "decision": {
             "umbral_uso_pct": UMBRAL_USO_PCT,
             "uso_s4_pct": uso_s4,

@@ -52,8 +52,9 @@ def main():
         "entrada": args.entrada.as_posix(),
         "sha256_entrada": datos.digest(args.entrada),
         "sha256_codigo": datos.digest(Path(__file__)),
-        "sha256_calendario": datos.digest(datos.ROOT
-                / "scripts/emplazamiento/calcular_calendario_emplazamiento.py"),
+        "sha256_calendario": datos.digest(
+            datos.ROOT / "scripts/emplazamiento/calcular_calendario_emplazamiento.py"
+        ),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     datos.save(

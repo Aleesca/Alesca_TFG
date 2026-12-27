@@ -22,9 +22,7 @@ def test_cadencia_no_puede_perder_un_inmueble():
 
 def test_lavado_declarado_desfasado_se_rechaza():
     cfg = config()
-    next(r for r in cfg["bloques_ciguenal"] if r["id"] == "CIG-06")[
-        "piezas_por_salida"
-    ] = 12
+    next(r for r in cfg["bloques_ciguenal"] if r["id"] == "CIG-06")["piezas_por_salida"] = 12
     with pytest.raises(ValueError, match="lavado desfasada"):
         M.calculate(cfg)
 
@@ -52,9 +50,9 @@ def test_giro_no_se_compara_con_lados_individuales_de_caja():
     # Limite artificial para reproducir el falso positivo de comparar 152 y160 con190.
     ref["diametro_giro_publicado_mm"] = 190
     result = M.calculate(cfg)
-    screen = next(
-        r for r in result["referencias_espaciales"] if r["id"] == "KOMATSU-GPM240"
-    )["cribado_caja_ciguenal"]
+    screen = next(r for r in result["referencias_espaciales"] if r["id"] == "KOMATSU-GPM240")[
+        "cribado_caja_ciguenal"
+    ]
     assert screen["bajo_limite_longitud"]
     assert screen["diagonal_caja_transversal_mm"] > 220
     assert not screen["bajo_limite_giro_con_eje_supuesto"]

@@ -38,21 +38,13 @@ def sensibilidad_probeta_op10(
         "coladas": coladas,
         "con_reposicion": {
             "compra_total_preformas": entradas_requeridas + coladas,
-            "coste_adicional_eur_ano": {
-                k: round(coladas * v, 2) for k, v in precio.items()
-            },
+            "coste_adicional_eur_ano": {k: round(coladas * v, 2) for k, v in precio.items()},
             "horas_OP10_adicionales": round(coladas * operario_s / 3600, 2),
         },
         "sin_reposicion": {
-            "margen_entregables_esperado": math.floor(entran * (1 - rechazo))
-            - muestras
-            - buenas,
-            "probabilidad_eta_puntual": binomial_cdf(
-                rechazos_admisibles, entran, rechazo
-            ),
-            "probabilidad_p_U": binomial_cdf(
-                rechazos_admisibles, entran, rechazo_superior
-            ),
+            "margen_entregables_esperado": math.floor(entran * (1 - rechazo)) - muestras - buenas,
+            "probabilidad_eta_puntual": binomial_cdf(rechazos_admisibles, entran, rechazo),
+            "probabilidad_p_U": binomial_cdf(rechazos_admisibles, entran, rechazo_superior),
         },
     }
 
@@ -99,9 +91,7 @@ def main():
     for item in study["presupuestos_mm"]:
         variations = item["variacion_desfavorable"]
         incoming = {
-            k: v
-            for k, v in variations.items()
-            if k in {"suministro", "prenucleo", "descentrado"}
+            k: v for k, v in variations.items() if k in {"suministro", "prenucleo", "descentrado"}
         }
         process = {k: v for k, v in variations.items() if k not in incoming}
         remaining = item["reserva"] - sum(incoming.values())
@@ -125,24 +115,18 @@ def main():
             }
         )
     aluminium = spec["culata"]["objetivos_propiedades"]
-    assert (
-        aluminium["Rp02_min_MPa"]
-        >= 2 * study["culata_util"]["limite_compresion_elegido_MPa"]
-    )
+    assert aluminium["Rp02_min_MPa"] >= 2 * study["culata_util"]["limite_compresion_elegido_MPa"]
     result = {
         "revision": spec["revision"],
         "estado": spec["estado"],
         "controles_reserva": controls,
-        "criba_Rp02_culata_MPa": 2
-        * study["culata_util"]["limite_compresion_elegido_MPa"],
+        "criba_Rp02_culata_MPa": 2 * study["culata_util"]["limite_compresion_elegido_MPa"],
         "limite_cribas": "Objetivos de suministro, no resistencia demostrada de piezas, contacto, fatiga o servicio.",
         "probeta_OP10_ciguenal": _probeta_op10(),
         "sin_medidas_fisicas": True,
         "suministro_cualificado": False,
     }
-    datos.save(
-        ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
     print(
         json.dumps(
             {

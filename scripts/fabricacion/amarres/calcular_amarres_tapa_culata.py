@@ -175,13 +175,9 @@ def comprobar_huella(solido, caras, punto, ejes, radio=RADIO_HUELLA_MM):
     if hallada is None:
         raise RuntimeError(f"La huella no cae en una cara plana: {punto}")
     cara, normal, distancia = hallada
-    if not all(
-        en_cara(cara, candidato) for candidato in puntos_disco(punto, normal, radio)
-    ):
+    if not all(en_cara(cara, candidato) for candidato in puntos_disco(punto, normal, radio)):
         raise RuntimeError(f"El disco de radio {radio} mm no cabe en la cara: {punto}")
-    distancias = [
-        distancia_eje(punto, eje["punto_eje_mm"], eje["direccion_eje"]) for eje in ejes
-    ]
+    distancias = [distancia_eje(punto, eje["punto_eje_mm"], eje["direccion_eje"]) for eje in ejes]
     if min(distancias) <= 15.0:
         raise RuntimeError(f"La huella queda a 15 mm o menos de un eje Ø7: {punto}")
     eje = gp_Ax2(gp_Pnt(*punto), gp_Dir(*normal))
@@ -236,8 +232,7 @@ def equilibrio(contactos, aprietes):
     if float(np.max(presiones)) > LIMITE_MPA:
         raise RuntimeError(f"Una presión de apoyo supera {LIMITE_MPA} MPa")
     presion_apriete = max(
-        apriete["fuerza_N"] / (math.pi * apriete["radio_huella_mm"] ** 2)
-        for apriete in aprietes
+        apriete["fuerza_N"] / (math.pi * apriete["radio_huella_mm"] ** 2) for apriete in aprietes
     )
     if presion_apriete > LIMITE_MPA:
         raise RuntimeError(f"Una presión de apriete supera {LIMITE_MPA} MPa")
@@ -330,9 +325,7 @@ def main():
         )
     )
     comprobadas = [
-        comprobar_huella(
-            solido, caras, item["punto_mm"], ejes, item["radio_huella_mm"]
-        )
+        comprobar_huella(solido, caras, item["punto_mm"], ejes, item["radio_huella_mm"])
         for item in [*apoyos, *aprietes_taladros]
     ]
     for punto in interior:
@@ -342,9 +335,7 @@ def main():
     }
     for indice, punto in enumerate(interior, start=1):
         apriete = huella("JI", punto, escala(NORMAL_A, -1.0), 7500.0)
-        resto = [
-            item for item in aprietes_taladros if not item["nombre"].startswith("JA")
-        ]
+        resto = [item for item in aprietes_taladros if not item["nombre"].startswith("JA")]
         estados[f"junta_{indice}"] = equilibrio(apoyos, [apriete, *resto])
     if not all(estado["cierre_de_traslacion"] for estado in estados.values()):
         raise RuntimeError("Queda una traslación de separación")
@@ -392,9 +383,7 @@ def main():
             "estado_base": "requiere_revision_estabilizada_por_colision_zapata_y_flexion_JI",
         },
     }
-    datos.save(
-        SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
-    )
+    datos.save(SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n")
 
 
 if __name__ == "__main__":

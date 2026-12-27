@@ -67,12 +67,12 @@ def subpuestos_directos():
         "ciguenal": (
             ("CIG_TERM", 1, True, "OP-70/80"),
             *(
-            (
-                g,
-                n - int(g == "CIG_OP70_80"),
-                False,
-                "OP-70/80" if g == "CIG_OP70_80" else "CIG",
-            )
+                (
+                    g,
+                    n - int(g == "CIG_OP70_80"),
+                    False,
+                    "OP-70/80" if g == "CIG_OP70_80" else "CIG",
+                )
                 for g, (n, _) in ZONAS_CIG.items()
             ),
         ),

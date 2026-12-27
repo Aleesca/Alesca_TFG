@@ -49,9 +49,7 @@ def buscar_stock_entrada_y_vacios(almacenamiento, referencia, entregas=None):
         "niveles_incluido_suelo": selected["niveles_incluido_suelo"],
         "pasillo_m": selected["pasillo_m"],
         **selected["bloque_con_pasillos_compartidos"],
-        "corrientes_segregadas_por_posicion": selected[
-            "corrientes_segregadas_por_posicion"
-        ],
+        "corrientes_segregadas_por_posicion": selected["corrientes_segregadas_por_posicion"],
         "limite_segregacion": selected["limite_segregacion"],
     }
 
@@ -64,9 +62,7 @@ def intervalo(elementos):
         lo, hi = b["superficie_minima_m2"], b["superficie_estandar_m2"]
         if (
             any(
-                isinstance(v, bool)
-                or not isinstance(v, (int, float))
-                or not math.isfinite(v)
+                isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
                 for v in (lo, hi)
             )
             or not 0 < lo <= hi
@@ -132,12 +128,8 @@ def plantilla_distribucion(fila, configuracion):
         x, y, x2, y2 = lados(a)
         u, v, u2, v2 = lados(b)
         return (
-            (math.isclose(x2, u) or math.isclose(u2, x))
-            and min(y2, v2) - max(y, v) > 1e-6
-        ) or (
-            (math.isclose(y2, v) or math.isclose(v2, y))
-            and min(x2, u2) - max(x, u) > 1e-6
-        )
+            (math.isclose(x2, u) or math.isclose(u2, x)) and min(y2, v2) - max(y, v) > 1e-6
+        ) or ((math.isclose(y2, v) or math.isclose(v2, y)) and min(x2, u2) - max(x, u) > 1e-6)
 
     circulacion = [r for r in rectangulos if r["tipo"] == "circulacion"]
     conexiones = {
@@ -193,8 +185,7 @@ def evaluar_escenario_almacen(
     contraste = []
     for p in techos_parcelas:
         limites = [
-            p.get(k)
-            for k in ("techo_ocupacion_planta_baja_m2", "techo_edificable_total_m2")
+            p.get(k) for k in ("techo_ocupacion_planta_baja_m2", "techo_edificable_total_m2")
         ]
         techo = min(limites) if all(v is not None for v in limites) else None
         margen = [round(techo - a, 2) for a in nave] if techo is not None else None
@@ -203,9 +194,7 @@ def evaluar_escenario_almacen(
                 "espacio_id": p["espacio_id"],
                 "nombre": p["nombre"],
                 "superficie_parcela_m2": p["superficie_parcela_m2"],
-                "base_superficie": p.get(
-                    "base_superficie", "ver registro de identidades"
-                ),
+                "base_superficie": p.get("base_superficie", "ver registro de identidades"),
                 "techo_efectivo_planta_baja_m2": techo,
                 "margen_techo_frente_subtotal_conocido_m2": margen,
                 "cubre_subtotal_conocido_compacto": None
@@ -266,9 +255,7 @@ def calcular(config, almacenamiento):
     stock_ref = buscar_stock_entrada_y_vacios(
         almacenamiento, config["bloque_entrada_y_vacios_referencia"]
     )
-    stock_block = next(
-        b for b in config["bloques_funcionales_A"] if b["id"] == "SUP-01-07"
-    )
+    stock_block = next(b for b in config["bloques_funcionales_A"] if b["id"] == "SUP-01-07")
     if not all(
         math.isclose(stock_ref["superficie_m2"], stock_block[key], abs_tol=0.01)
         for key in ("superficie_minima_m2", "superficie_estandar_m2")
@@ -277,9 +264,7 @@ def calcular(config, almacenamiento):
         config["bloque_entrada_y_vacios_referencia"]["superficie_m2"],
         abs_tol=0.01,
     ):
-        raise ValueError(
-            "Stock de entrada/vacíos desfasado respecto de la disposición calculada"
-        )
+        raise ValueError("Stock de entrada/vacíos desfasado respecto de la disposición calculada")
     if sorted(stock_ref["lados_m"]) != sorted(
         config["bloque_entrada_y_vacios_referencia"]["lados_m"]
     ):
@@ -287,8 +272,7 @@ def calcular(config, almacenamiento):
 
     def contrastar(almacen_fila, stock):
         known = [
-            round(value - stock_ref["superficie_m2"] + stock["superficie_m2"], 2)
-            for value in a
+            round(value - stock_ref["superficie_m2"] + stock["superficie_m2"], 2) for value in a
         ]
         return evaluar_escenario_almacen(
             almacen_fila, *known, techos, exterior, stock_entrada=stock
@@ -341,9 +325,7 @@ def calcular(config, almacenamiento):
         for nivel in config["plantilla_distribucion"]["niveles_de_estudio"]
     ]
     plantilla_base = next(
-        p
-        for p in plantillas
-        if p["niveles_incluido_suelo"] == ref["niveles_incluido_suelo"]
+        p for p in plantillas if p["niveles_incluido_suelo"] == ref["niveles_incluido_suelo"]
     )
     sup02 = next(r for r in antecedente["bloques_funcionales_A"] if r["id"] == "SUP-02")
     if not math.isclose(
@@ -367,9 +349,7 @@ def calcular(config, almacenamiento):
             }
             stock = buscar_stock_entrada_y_vacios(almacenamiento, selector)
             stock_sensitivity.append(contrastar(fila, stock))
-    previous_stock = next(
-        b for b in antecedente["bloques_funcionales_A"] if b["id"] == "SUP-01-07"
-    )
+    previous_stock = next(b for b in antecedente["bloques_funcionales_A"] if b["id"] == "SUP-01-07")
     return {
         "fase": config["fase"],
         "escenario_produccion": config["escenario_produccion"],
@@ -439,8 +419,7 @@ def main():
     paths = [args.entrada, almacen_path]
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.resolve().relative_to(ROOT).as_posix(): datos.digest(p)
-            for p in paths
+            p.resolve().relative_to(ROOT).as_posix(): datos.digest(p) for p in paths
         },
         "sha256_codigo": datos.digest(Path(__file__)),
     }
@@ -453,9 +432,7 @@ def main():
         encoding="utf-8",
         suffix="\n",
     )
-    print(
-        "Escenarios conceptuales recalculados; contraste escalar sin elección automática."
-    )
+    print("Escenarios conceptuales recalculados; contraste escalar sin elección automática.")
 
 
 if __name__ == "__main__":

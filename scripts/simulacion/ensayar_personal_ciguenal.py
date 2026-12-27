@@ -76,19 +76,17 @@ def bajas_ensayadas(zonas):
     """Las que dejan a alguien en cada zona; con una vacía no hay caudal que medir."""
     with reparto(zonas):
         return [
-            b for b in prog.bajas_ensayadas_cig() if all(n < diseno.DOTACION[g] for g, n in b.items())
+            b
+            for b in prog.bajas_ensayadas_cig()
+            if all(n < diseno.DOTACION[g] for g, n in b.items())
         ]
 
 
 def casos():
     """Bloques del registro: clave -> configuración."""
     return {
-        "recorridos": {
-            d: _caso(distancia=d) for d in ("media", "entera_sin_desagregar", "entera")
-        },
-        "matriz": {
-            f"{nombre(z)}/{t}_tornos": _caso(z, tornos=t) for z in MATRIZ for t in (1, 2)
-        },
+        "recorridos": {d: _caso(distancia=d) for d in ("media", "entera_sin_desagregar", "entera")},
+        "matriz": {f"{nombre(z)}/{t}_tornos": _caso(z, tornos=t) for z in MATRIZ for t in (1, 2)},
         "bajas": {
             clave_baja(z, b): _caso(
                 tuple(n - b.get(g, 0) for g, n in zip(ZONAS, z, strict=True)),
@@ -132,23 +130,27 @@ def caudales(pool):
     filas = []
     for i, (caso, grupo) in enumerate(zip(distintos, futuros, strict=True), 1):
         replicas = [f.result() for f in grupo]
-        filas.append({
-            "caso": {
-                "zonas": {g: caso["dotacion"][g] for g in diseno.GRUPOS_CIG},
-                **{k: v for k, v in caso.items() if k != "dotacion"},
-            },
-            "caudal_pz_h": {
-                f: {
-                    "media": sum(r[f] for r in replicas) / len(replicas),
-                    "minimo": min(r[f] for r in replicas),
-                    "ic95_inf": ensayo.ic95_inf([r[f] for r in replicas]),
-                    "por_semilla": [r[f] for r in replicas],
-                }
-                for f in replicas[0]
-            },
-        })
-        print(f"{i}/{len(distintos)} {filas[-1]['caso']} "
-              f"CIG {filas[-1]['caudal_pz_h']['CIG']}", flush=True)
+        filas.append(
+            {
+                "caso": {
+                    "zonas": {g: caso["dotacion"][g] for g in diseno.GRUPOS_CIG},
+                    **{k: v for k, v in caso.items() if k != "dotacion"},
+                },
+                "caudal_pz_h": {
+                    f: {
+                        "media": sum(r[f] for r in replicas) / len(replicas),
+                        "minimo": min(r[f] for r in replicas),
+                        "ic95_inf": ensayo.ic95_inf([r[f] for r in replicas]),
+                        "por_semilla": [r[f] for r in replicas],
+                    }
+                    for f in replicas[0]
+                },
+            }
+        )
+        print(
+            f"{i}/{len(distintos)} {filas[-1]['caso']} CIG {filas[-1]['caudal_pz_h']['CIG']}",
+            flush=True,
+        )
     return {
         b: {k: filas[distintos.index(c)] for k, c in contenido.items()}
         for b, contenido in bloques.items()
@@ -160,7 +162,9 @@ def contraste_recorridos(filas):
     cig = {k: f["caudal_pz_h"]["CIG"] for k, f in filas.items()}
     entera, sin_desagregar = cig["entera"], cig["entera_sin_desagregar"]
     return {
-        "ciguenal_pz_h": {k: {m: round(v[m], 2) for m in ("media", "minimo")} for k, v in cig.items()},
+        "ciguenal_pz_h": {
+            k: {m: round(v[m], 2) for m in ("media", "minimo")} for k, v in cig.items()
+        },
         "efecto_de_desagregar_cul01": {
             k: round(entera[k] - sin_desagregar[k], 3) for k in ("media", "minimo")
         },
@@ -222,15 +226,21 @@ def bajas_y_relevos(tarea):
         def observar(_dia, _turno, _caidos, huecos, fila):
             sin, con = fila["bajas_sin_polivalencia"], fila["bajas_con_polivalencia"]
             cig = sostiene(con, diseno.GRUPOS_CIG)
-            cuenta.update({
-                "baja_titular_en_las_dos_zonas": any(sin.get(z) for z in ZONAS),
-                "cesion_en_ciguenal": any(sin.get(g, 0) != con.get(g, 0) for g in diseno.GRUPOS_CIG),
-                "ciguenal_sin_admision_sin_cesiones": not sostiene(sin, diseno.GRUPOS_CIG),
-                "ciguenal_sin_admision_con_cesiones": not cig,
-                "planta_sin_admision_con_cesiones": not (cig and sostiene(con, diseno.GRUPOS_AL)),
-                "hueco_de_relevo_en_las_dos_zonas": any(huecos.get(g, 0) for g in relevo),
-                "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
-            })
+            cuenta.update(
+                {
+                    "baja_titular_en_las_dos_zonas": any(sin.get(z) for z in ZONAS),
+                    "cesion_en_ciguenal": any(
+                        sin.get(g, 0) != con.get(g, 0) for g in diseno.GRUPOS_CIG
+                    ),
+                    "ciguenal_sin_admision_sin_cesiones": not sostiene(sin, diseno.GRUPOS_CIG),
+                    "ciguenal_sin_admision_con_cesiones": not cig,
+                    "planta_sin_admision_con_cesiones": not (
+                        cig and sostiene(con, diseno.GRUPOS_AL)
+                    ),
+                    "hueco_de_relevo_en_las_dos_zonas": any(huecos.get(g, 0) for g in relevo),
+                    "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
+                }
+            )
 
         caso = rel.calcular()
         resultado = rel.bajas_relevistas(

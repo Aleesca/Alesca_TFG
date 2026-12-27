@@ -20,9 +20,7 @@ from programa_anual import (
 ROOT = datos.ROOT
 CALENDARIO = ROOT / "data/emplazamiento/resultados/cadencia-objetivo.json"
 BALANCE_TAPA = ROOT / "data/fabricacion/resultados/balance-tapa.json"
-CONCESION = (
-    ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
-)
+CONCESION = ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
 BRIDA = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 DEST = ROOT / "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 
@@ -49,9 +47,7 @@ def main():
     cal = datos.load(CALENDARIO)
     horas = min(c["horas_nominales"] for c in cal["cadencias"])
     takt_nominal_s = horas * 3600 / BUENAS_ANUALES
-    entradas_anuales = datos.load(
-        BALANCE_TAPA, pointer="/escenarios/0/entradas_anuales"
-    )
+    entradas_anuales = datos.load(BALANCE_TAPA, pointer="/escenarios/0/entradas_anuales")
 
     gal_nets = datos.load(CONCESION, pointer="/option_c_4straight_approved")
     brida = datos.load(BRIDA)
@@ -62,13 +58,10 @@ def main():
     n_op60 = 1000.0 * vc_op60 / (math.pi * BROCA_OP60_DIAMETRO_MM)
     vf_op60 = n_op60 * f_op60
     recorrido_op60_mm = sum(
-        n["length_through_semi_mm"] + BROCA_OP60_ENTRADA_MM + BROCA_OP60_SALIDA_MM
-        for n in gal_nets
+        n["length_through_semi_mm"] + BROCA_OP60_ENTRADA_MM + BROCA_OP60_SALIDA_MM for n in gal_nets
     )  # +3,5 entrada +3,0 salida
     t_taladro_op60 = 60.0 * recorrido_op60_mm / vf_op60
-    t_fresado_asiento_op60 = (
-        4.0 * 3.0
-    )  # 4 pequeñas caras planas de entrada en muñequilla
+    t_fresado_asiento_op60 = 4.0 * 3.0  # 4 pequeñas caras planas de entrada en muñequilla
     t_proceso_op60 = round(t_taladro_op60 + t_fresado_asiento_op60, 2)
     t_aux_op60 = (
         25.0 + 4.0 * 6.0 + 12.0
@@ -80,9 +73,7 @@ def main():
         brida["ocupacion_incremental_maquina_s"] - brida["tiempo_avance_s"] + 25.0, 2
     )
     # 32,0 s (posicionado + cambio) + 25,0 s carga/palpado/descarga sobre apoyos rectificados
-    t_control_paso_brida = brida["auxiliares_hipotesis"][
-        "control_pasante_visual_diez_agujeros_s"
-    ]
+    t_control_paso_brida = brida["auxiliares_hipotesis"]["control_pasante_visual_diez_agujeros_s"]
 
     operaciones = [
         {
@@ -383,14 +374,10 @@ def main():
 
     cuello = max(
         puestos,
-        key=lambda p: (
-            p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"]
-        ),
+        key=lambda p: p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"],
     )
     takt_entradas_s = horas * 3600 / entradas_anuales
-    op60_110_grupo = next(
-        p for p in puestos if p["recurso"] == "centro_taladrado_OP60_110"
-    )
+    op60_110_grupo = next(p for p in puestos if p["recurso"] == "centro_taladrado_OP60_110")
     carga_op60_110 = op60_110_grupo["carga_equivalente_s_pieza"]
     u_op60_110 = op60_110_grupo["unidades_condicionadas_eta_A"]
     cap_3_centros_s = round(
@@ -410,14 +397,12 @@ def main():
         vf_esc = (1000.0 * vc_esc / (math.pi * BROCA_OP60_DIAMETRO_MM)) * f_esc
         t_tal_esc = 60.0 * recorrido_op60_mm / vf_esc
         carga_op60_esc = round(
-            t_tal_esc
-            + t_fresado_asiento_op60
-            + t_aux_op60
-            + cambio_piloto_s
-            + 900.0 / 1000.0,
+            t_tal_esc + t_fresado_asiento_op60 + t_aux_op60 + cambio_piloto_s + 900.0 / 1000.0,
             2,
         )
-        carga_comp_esc = round(carga_op60_esc - (t_proceso_op60 + t_aux_op60 + 0.9) + carga_op60_110, 2)
+        carga_comp_esc = round(
+            carga_op60_esc - (t_proceso_op60 + t_aux_op60 + 0.9) + carga_op60_110, 2
+        )
         u_esc = ceil_units(entradas_anuales, carga_comp_esc, horas, DISPONIBILIDAD_MAQUINA_VDI3423)
         escenarios_28xd.append(
             {
@@ -448,13 +433,9 @@ def main():
         "resumen_pieza": {
             "residencia_pieza_total_s": round(total_residencia_pieza, 3),
             "residencia_pieza_total_min": round(total_residencia_pieza / 60.0, 2),
-            "ocupacion_equivalente_total_s_pieza": round(
-                total_ocupacion_equivalente, 3
-            ),
+            "ocupacion_equivalente_total_s_pieza": round(total_ocupacion_equivalente, 3),
             "trabajo_operario_directo_s_pieza": round(total_operario, 2),
-            "total_unidades_equivalentes_nominales": sum(
-                p["unidades_nominales"] for p in puestos
-            ),
+            "total_unidades_equivalentes_nominales": sum(p["unidades_nominales"] for p in puestos),
             "total_unidades_equivalentes_condicionadas": sum(
                 p["unidades_condicionadas_eta_A"] for p in puestos
             ),

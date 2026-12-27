@@ -16,22 +16,36 @@ def modelo(entradas):
 
 def test_puente_y_denominadores_propios(entradas, modelo):
     puente = modelo["puente_desde_base_307"]
-    base_cons = entradas["consolidado"]["consolidacion"]["base_valorada"]["fabricacion_en_planta_total"]["eur_ano"]
+    base_cons = entradas["consolidado"]["consolidacion"]["base_valorada"][
+        "fabricacion_en_planta_total"
+    ]["eur_ano"]
     assert puente["base_valorada"]["eur_ano"] == base_cons
 
     pasos = puente["pasos_puente"]
     assert pasos["2_preformas_reserva_plazo"]["eur_ano"]["total_planta"] > 0.0
     assert pasos["3_transformacion_adicional"]["membranas_sup03_bloque_4_4"]["delta_eur_ano"] == 0.0
-    assert pasos["4_refuerzo_mantenimiento_cov4"]["eur_ano"]["comun_planta"] == (
-        entradas["costes"]["comparativa_mant"]["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["costes"]["central"]["incremento_eur"]
+    assert (
+        pasos["4_refuerzo_mantenimiento_cov4"]["eur_ano"]["comun_planta"]
+        == (
+            entradas["costes"]["comparativa_mant"]["plantilla_y_coste_incremental_cov4"][
+                "base_sin_ausencias"
+            ]["costes"]["central"]["incremento_eur"]
+        )
     )
-    assert pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["aparcamiento_y_vestuarios_eur"] == 0.0
-    assert pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["buffers_culata"]["capex_eur"] is None
+    assert (
+        pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["aparcamiento_y_vestuarios_eur"]
+        == 0.0
+    )
+    assert (
+        pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["buffers_culata"]["capex_eur"]
+        is None
+    )
 
     capas = puente["capas_cierre_cov4_base"]
     for col in mod.COLUMNAS:
-        assert round(capas["capa_1_preformas"][col] + capas["capa_2_transformacion"][col], 2) == (
-            puente["cierre_cov4_base"]["eur_ano"][col]
+        assert (
+            round(capas["capa_1_preformas"][col] + capas["capa_2_transformacion"][col], 2)
+            == (puente["cierre_cov4_base"]["eur_ano"][col])
         )
 
 
@@ -42,8 +56,9 @@ def test_tabla_comparativa_y_servicios_origen(modelo):
     assert cov4["peor_margen_h"] > 0
     assert cov3["cumple_plazo"] is None
     assert sum(cov3["deficit_100pct_mecanico_piezas"].values()) > 0
-    assert cov3["contraste_tarifa_75_eur_h_bloque_completo_sobre_base"]["total_planta"] > (
-        cov3["contraste_tarifa_75_eur_h_solo_traslado_sobre_base"]["total_planta"]
+    assert (
+        cov3["contraste_tarifa_75_eur_h_bloque_completo_sobre_base"]["total_planta"]
+        > (cov3["contraste_tarifa_75_eur_h_solo_traslado_sobre_base"]["total_planta"])
     )
 
     for col in mod.COLUMNAS:

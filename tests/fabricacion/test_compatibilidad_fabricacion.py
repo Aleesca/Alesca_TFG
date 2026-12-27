@@ -29,9 +29,7 @@ def test_un_arco_cerrado_no_deja_salida_al_brazo_y_uno_abierto_si():
 
 
 def test_una_pieza_mas_larga_que_el_recinto_cabe_girada():
-    vertices = np.array(
-        [[x, y, z] for x in (0.0, 726.7) for y in (0.0, 10.0) for z in (0.0, 10.0)]
-    )
+    vertices = np.array([[x, y, z] for x in (0.0, 726.7) for y in (0.0, 10.0) for z in (0.0, 10.0)])
     mejor = encaje_en_recinto(vertices, (700.0, 600.0, 700.0), "XY")
     assert mejor["holgura_por_cara_mm"] > 0
     assert 0 < mejor["angulo_deg"] < 90
@@ -52,7 +50,11 @@ def test_tap01_cp_manual_salta_a_6_centros_y_4_operarios():
     assert cierre_cp["centros_vdi3423"] == 6
     assert cierre_cp["operarios_locales_tap01"] == 4
     # Un puesto local adicional no cambia la bolsa agregada de 11 equivalentes manuales de tapa.
-    assert ref_ok["equivalentes_manuales_ruta_total"] == cierre_cp["equivalentes_manuales_ruta_total"] == 11
+    assert (
+        ref_ok["equivalentes_manuales_ruta_total"]
+        == cierre_cp["equivalentes_manuales_ruta_total"]
+        == 11
+    )
 
 
 def test_la_carrera_comun_retira_cada_apriete_tras_su_guia():

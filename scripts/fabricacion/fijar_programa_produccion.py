@@ -1,6 +1,5 @@
 """Programa de 300000 buenas y rendimiento de diseño extrapolado de Toyota."""
 
-
 import almacen_datos as datos
 from modelo_rechazo_produccion import calcular as modelo_rechazo
 from programa_anual import BUENAS_ANUALES
@@ -42,9 +41,7 @@ def main():
             "estado": "hipotesis_diseno_adoptada_por_el_alumno",
             "definicion_requerida": "Piezas buenas liberadas / preformas admitidas a la ruta interna; separar rechazo de proveedor, retrabajo, FPY, disponibilidad y OEE.",
             "demanda_buena_anual_por_familia": BUENAS_ANUALES,
-            "rendimiento_adoptado": dict.fromkeys(
-                ("culata", "tapa", "ciguenal"), RENDIMIENTO
-            ),
+            "rendimiento_adoptado": dict.fromkeys(("culata", "tapa", "ciguenal"), RENDIMIENTO),
             "criterio_adopcion": "Autorización del alumno: extrapolar como diseño propio la calidad 99.06% de la línea de culatas Toyota a las tres rutas, sin retrabajo modelado. No adoptar su OEE ni sus A y P.",
             "media_adoptada": None,
             "modelo_estadistico": MODELO,

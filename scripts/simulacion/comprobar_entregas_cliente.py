@@ -151,9 +151,7 @@ def dias_cliente():
 
 def citas_anuales(familia, dias_entrega, dias_fabrica, vaciado_h):
     """Cinco citas OUT por día, en horas de presencia; la carga reparte el año en bastidores."""
-    minutos = [
-        v.cita for v in citas_dia() if v.flujo == "OUT" and v.familia == NOMBRES[familia]
-    ]
+    minutos = [v.cita for v in citas_dia() if v.flujo == "OUT" and v.familia == NOMBRES[familia]]
     total, n = BUENAS // PIEZAS_BASTIDOR, len(dias_entrega) * len(minutos)
     abiertos = set(dias_fabrica)
     citas, hechos = [], 0
@@ -186,7 +184,9 @@ def reserva_series(anos, dias, fabrica, eta, retraso_h=0):
     return {
         "anos": len(anos),
         "reserva_comun_bastidores": comun,
-        "por_familia": {f: {"reserva_bastidores": x[stock], "caso": x["caso"]} for f, x in peor.items()},
+        "por_familia": {
+            f: {"reserva_bastidores": x[stock], "caso": x["caso"]} for f, x in peor.items()
+        },
         "pico_alm_pt_con_reserva_comun_bastidores": max(
             x[pico] - x[stock] + comun for filas in familias.values() for x in filas
         ),
@@ -210,23 +210,34 @@ def calcular():
 
     critico = min(casos.values(), key=lambda c: c["margen_h"])
     retrasos = {f: retraso_maximo_acotado(critico, cupos[f], takt, pausa_s) for f in NOMBRES}
-    inferior = {c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES} for c, dias in calendarios.items()}
+    inferior = {
+        c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES}
+        for c, dias in calendarios.items()
+    }
     # Stock que exige la cota inferior de liberadas sobre las liberaciones sin retraso, que acotan la
     # ocupación (retraso de una hora negativa por el agrupado horario).
     stock, pico = "stock_inicial_minimo_bastidores", "pico_alm_pt_con_stock_inicial_bastidores"
     pico_cota = {}
     for c, dias in calendarios.items():
         superior = {f: comprobar(f, critico, -1.0, dias) for f in NOMBRES}
-        pico_cota[c] = {f: superior[f][pico] - superior[f][stock] + inferior[c][f][stock] for f in NOMBRES}
+        pico_cota[c] = {
+            f: superior[f][pico] - superior[f][stock] + inferior[c][f][stock] for f in NOMBRES
+        }
 
     def peor_ano(f):
         filas = []
         for clave, caso in casos.items():
             retraso = retraso_maximo_acotado(caso, cupos[f], takt, pausa_s)
-            filas.append(comprobar(f, caso, retraso, fabrica) | {"caso": clave, "retraso_flujo_h": retraso})
+            filas.append(
+                comprobar(f, caso, retraso, fabrica) | {"caso": clave, "retraso_flujo_h": retraso}
+            )
         return max(filas, key=lambda x: x[stock])
 
-    anos = {k: ano for destino in ANOS_CON_SERIE for k, ano in datos.load(destino, pointer="/casos").items()}
+    anos = {
+        k: ano
+        for destino in ANOS_CON_SERIE
+        for k, ano in datos.load(destino, pointer="/casos").items()
+    }
     con_serie = {
         c: {
             "simulados": reserva_series(anos, dias, fabrica, eta),

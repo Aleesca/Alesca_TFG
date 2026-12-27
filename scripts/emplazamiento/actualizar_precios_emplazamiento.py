@@ -55,16 +55,14 @@ def provincial_benchmarks(sample):
         for town in municipalities:
             sub = [r for r in rows if r["municipio"] == town]
             per_town.append(
-                sum(r["importe_base_eur"] for r in sub)
-                / sum(r["superficie_m2"] for r in sub)
+                sum(r["importe_base_eur"] for r in sub) / sum(r["superficie_m2"] for r in sub)
             )
         dates = sorted(r["fecha_precio"] for r in rows)
         results[province] = {
             "usar_para_evaluacion": True,
             "uso": "industrial",
             "tipo_media": "muestra",
-            "ambito": f"Muestra publica provincial de {province}: "
-            + ", ".join(municipalities),
+            "ambito": f"Muestra publica provincial de {province}: " + ", ".join(municipalities),
             "precio_medio_eur_m2": total / area,
             "superficie_muestra_m2": area,
             "importe_base_muestra_eur": round(total, 2),
@@ -106,21 +104,13 @@ def main():
     matrix_path = ROOT / MATRIX
     matrix = datos.load(matrix_path)
     for parcel in matrix["parcelas"]:
-        source = next(
-            r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
-        )
+        source = next(r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"])
         reference = reference_price(source)
         if reference is None:
             continue
-        entry = next(
-            r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo"
-        )
-        entry.update(
-            nota_o_intervalo=price_score(reference["eur_m2"]), estado=reference["tipo"]
-        )
-        evidence = next(
-            r for r in parcel["evidencia_criterios"] if r["criterio"] == "Precio Suelo"
-        )
+        entry = next(r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo")
+        entry.update(nota_o_intervalo=price_score(reference["eur_m2"]), estado=reference["tipo"])
+        evidence = next(r for r in parcel["evidencia_criterios"] if r["criterio"] == "Precio Suelo")
         evidence.update(
             evidencia=[
                 {
@@ -134,9 +124,7 @@ def main():
         parcel["criterios_pendientes"] = [
             c for c in parcel.get("criterios_pendientes", []) if c != "Precio Suelo"
         ]
-    datos.save(
-        matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
 
 
 if __name__ == "__main__":

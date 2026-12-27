@@ -112,9 +112,7 @@ def main():
             result = {
                 "base": str(datos.database_path()),
                 "copia_portable": str(datos.SNAPSHOT),
-                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[
-                    0
-                ],
+                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[0],
             }
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

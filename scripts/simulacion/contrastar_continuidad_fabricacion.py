@@ -71,9 +71,7 @@ TRAMOS = {
 def _recorridos():
     """Mide los tramos de I-45 y recupera los enlaces locales de culata."""
     encaje = datos.load(ROOT / ENCAJE, pointer="/solucion_cul01_dedicado_45")
-    distancia = build_aisle_graph_and_distances(encaje["layouts"][LAYOUT])[
-        "distancia_fn"
-    ]
+    distancia = build_aisle_graph_and_distances(encaje["layouts"][LAYOUT])["distancia_fn"]
     internos = encaje["analisis"][LAYOUT]["distancias_traspaso"]
     locales = datos.load(
         ROOT / REPARTO_CULATA,
@@ -120,9 +118,7 @@ def _configuracion(caso):
 def _flujo(fines, intervalo, cortes):
     """Mide salidas e inventario a la izquierda de cada corte de reloj."""
     acumuladas = [bisect_left(fines, corte * intervalo) for corte in cortes]
-    inventario = [
-        entradas - salidas for entradas, salidas in zip(cortes, acumuladas, strict=True)
-    ]
+    inventario = [entradas - salidas for entradas, salidas in zip(cortes, acumuladas, strict=True)]
     return {
         "salidas_por_bloque": [b - a for a, b in pairwise(acumuladas)],
         "wip_en_cortes": inventario,
@@ -134,9 +130,7 @@ def _flujo(fines, intervalo, cortes):
     }
 
 
-def _recuperacion(
-    fines_base, fines, *, intervalo, cortes, fin_reparacion, inicio_fallo
-):
+def _recuperacion(fines_base, fines, *, intervalo, cortes, fin_reparacion, inicio_fallo):
     """Mide el atraso contra el nominal sin admitir el vaciado como recuperación."""
     t_fin = cortes[-1] * intervalo
     acumuladas_base = [bisect_left(fines_base, t * intervalo) for t in cortes]
@@ -148,9 +142,7 @@ def _recuperacion(
     if ultimo_deficit >= 0:
         ritmos = [
             inicio * intervalo >= fin_reparacion and final <= inicial
-            for inicio, (inicial, final) in zip(
-                cortes[:-1], pairwise(deficit), strict=True
-            )
+            for inicio, (inicial, final) in zip(cortes[:-1], pairwise(deficit), strict=True)
         ]
         ritmo = next(
             (
@@ -188,8 +180,7 @@ def calcular(*, comprobar=False):
         if len(tramos) != len(rutas[familia]) - 1 or not all(d > 0 for d in tramos):
             raise ValueError(f"Recorridos incompletos para {familia}")
         traslados.update(
-            ((familia, i), distancia / VELOCIDAD_REF_M_S)
-            for i, distancia in enumerate(tramos, 1)
+            ((familia, i), distancia / VELOCIDAD_REF_M_S) for i, distancia in enumerate(tramos, 1)
         )
     intervalo = caso["intervalo_s"]
     piezas = det.ENTRADAS_CONTRASTE
@@ -219,9 +210,7 @@ def calcular(*, comprobar=False):
             resultado.reparacion_s, fallo.reparacion_s if fallo else 0, abs_tol=1e-8
         ):
             raise RuntimeError("El fallo solicitado no se ejecutó íntegramente")
-        fines = {
-            familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS
-        }
+        fines = {familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS}
         return fines, {
             "salidas_totales_verificadas": resultado.terminadas,
             "fin_vaciado_s": resultado.makespan_s,

@@ -111,18 +111,12 @@ def calcular_centro():
     resto = 1 - sum(pct for pct, *_ in PARTES_CENTRO.values() if pct is not None) / 100
     por_conjunto = {}
     for parte, (pct, media, desviacion, _, _) in PARTES_CENTRO.items():
-        peso = (
-            resto * intensidad[parte] / sum(intensidad.values())
-            if pct is None
-            else pct / 100
-        )
+        peso = resto * intensidad[parte] / sum(intensidad.values()) if pct is None else pct / 100
         por_conjunto[parte] = peso * _probabilidad_cola(media, desviacion, LIMITE_MAYOR_H)
     parte_mayores = sum(por_conjunto.values())
     averias = FALLOS_HIDRAULICOS / (PARTES_CENTRO["hidráulica"][0] / 100)
     return {
-        "averias_al_ano": averias
-        / CENTROS_SEGUIDOS
-        / (SEGUIMIENTO_CENTRO_H / HORAS_NATURALES),
+        "averias_al_ano": averias / CENTROS_SEGUIDOS / (SEGUIMIENTO_CENTRO_H / HORAS_NATURALES),
         "parte_mayores": parte_mayores,
         "mayores_por_conjunto": {p: x / parte_mayores for p, x in por_conjunto.items()},
     }
@@ -136,9 +130,7 @@ def _ley(ttf_por_tipo_h, tipos):
         "media_ttf_h": ttf_h,
         "media_reparacion_h": media_h,
         "disponibilidad": ttf_h / (ttf_h + media_h),
-        "tipos": {
-            n: {"peso": ttf_h / t, **tipos[n]} for n, t in ttf_por_tipo_h.items()
-        },
+        "tipos": {n: {"peso": ttf_h / t, **tipos[n]} for n, t in ttf_por_tipo_h.items()},
     }
 
 
@@ -186,13 +178,10 @@ def calcular_maquinas(parte_mayores, disponibilidad, *, calibrar_adoptada=False)
             continue
         base_mayor_h, _ = _base_mayor_h(recurso)
         espera_ref_h = (
-            TRAER_CONJUNTO_H
-            if calibrar_adoptada and recurso in en_planta
-            else ENTREGA_CONTRATADA_H
+            TRAER_CONJUNTO_H if calibrar_adoptada and recurso in en_planta else ENTREGA_CONTRATADA_H
         )
-        medias_ref[recurso] = (
-            partes["rutinaria"] * rutinaria["media_h"]
-            + partes["mayor"] * (base_mayor_h + espera_ref_h)
+        medias_ref[recurso] = partes["rutinaria"] * rutinaria["media_h"] + partes["mayor"] * (
+            base_mayor_h + espera_ref_h
         )
     if calibrar_adoptada:
         total_uds = sum(parque[r] for r in medias_ref)
@@ -232,18 +221,14 @@ def calcular_vehiculos():
     total = rutinarias + mayores
     partes = {"rutinaria": rutinarias / total, "mayor": mayores / total}
     menor = {
-        "media_h": sum(n * minutos for n, minutos, _ in PARTES_VEHICULO.values())
-        / rutinarias
-        / 60,
+        "media_h": sum(n * minutos for n, minutos, _ in PARTES_VEHICULO.values()) / rutinarias / 60,
         "sigma": None,
-        "mecanica": sum(n for n, _, mecanica in PARTES_VEHICULO.values() if mecanica)
-        / rutinarias,
+        "mecanica": sum(n for n, _, mecanica in PARTES_VEHICULO.values() if mecanica) / rutinarias,
     }
     menor["fija_h"] = menor["media_h"]
     trabajo_mayor_h = sum(TRABAJO_MAYOR_VEHICULO.values())
-    media_ref_h = (
-        partes["rutinaria"] * menor["media_h"]
-        + partes["mayor"] * (trabajo_mayor_h + ENTREGA_CONTRATADA_H)
+    media_ref_h = partes["rutinaria"] * menor["media_h"] + partes["mayor"] * (
+        trabajo_mayor_h + ENTREGA_CONTRATADA_H
     )
     ttf_h = media_ref_h * DISPONIBILIDAD_VEHICULOS / (1 - DISPONIBILIDAD_VEHICULOS)
     duracion_mayor_h = trabajo_mayor_h + TRAER_CONJUNTO_H

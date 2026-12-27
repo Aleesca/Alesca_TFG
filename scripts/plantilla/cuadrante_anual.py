@@ -181,7 +181,9 @@ def _calcular_escenarios(laboral: dict, sup08: dict) -> tuple[dict, dict]:
 def _nominativo(caso: dict, calendario: dict) -> dict:
     puestos = {r: v["puestos_turno"] for r, v in caso["roles"].items()}
     nomina = {r: v["personas_nomina"] for r, v in caso["roles"].items()}
-    return prog.construir_y_verificar_cuadrante(puestos, nomina, pausa_indirectos(puestos), calendario)
+    return prog.construir_y_verificar_cuadrante(
+        puestos, nomina, pausa_indirectos(puestos), calendario
+    )
 
 
 def construir_cuadrante_escenario(nombre: str, calendario: dict) -> dict:
@@ -230,8 +232,12 @@ def calcular() -> dict:
             "resumen_por_rol": cuad_nom["resumen_por_rol"],
         }
 
-    puestos_base = {r: v["puestos_turno"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
-    nom_base = {r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
+    puestos_base = {
+        r: v["puestos_turno"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()
+    }
+    nom_base = {
+        r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()
+    }
     nom_abs = {
         r: v["personas_nomina"]
         for r, v in escenarios["3_ausencias_ampliadas_neta_7_71pct"]["roles"].items()
@@ -278,7 +284,9 @@ def calcular() -> dict:
         "relevo_presencial_por_rol": presencial,
         "pausa_indirectos": {
             "duracion_min": pausa_min,
-            "horas_anuales_cubiertas_en_presencia": round(indirectos * pausa_min / 60.0 * turnos, 1),
+            "horas_anuales_cubiertas_en_presencia": round(
+                indirectos * pausa_min / 60.0 * turnos, 1
+            ),
             "cuadro": [
                 {"sale": sale, "cubre": cubre, "oleada": oleada}
                 for sale, cubre, oleada in pausa_indirectos(puestos_base)

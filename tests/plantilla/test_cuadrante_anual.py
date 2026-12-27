@@ -118,9 +118,7 @@ def test_dos_polivalentes_toleran_dos_ausencias_de_mantenimiento_y_tres_no():
     assert indirectos_ok(mant_polivalente=2)
     assert not indirectos_ok(mant_mecanico=1, mant_polivalente=2)
     # Sin polivalencia entre roles, un solo polivalente ausente no deja el turno sin su competencia
-    assert prog._indirectos_ok(
-        {"mant_polivalente": 1}, puestos, con_polivalencia=False
-    )
+    assert prog._indirectos_ok({"mant_polivalente": 1}, puestos, con_polivalencia=False)
 
 
 def test_polivalencia_minima_reduce_riesgo_directo_y_bloqueo_singular():
@@ -132,7 +130,10 @@ def test_polivalencia_minima_reduce_riesgo_directo_y_bloqueo_singular():
         con_res = absentismo[clave]["cuadrante_absentismo_con_reserva"]
 
         riesgo_directo = "turnos_riesgo_directos_pct"
-        assert con_res["sin_polivalencia"][riesgo_directo] < sin_res["sin_polivalencia"][riesgo_directo]
+        assert (
+            con_res["sin_polivalencia"][riesgo_directo]
+            < sin_res["sin_polivalencia"][riesgo_directo]
+        )
         for riesgo in ("turnos_riesgo_directos_pct", "turnos_bloqueo_indirectos_singulares_pct"):
             assert (
                 con_res["con_matriz_minima_polivalencia"][riesgo]
@@ -147,11 +148,21 @@ def _evaluar_turno_sintetico(puestos, casos, tol=None):
         for i, (rol, _, _, competencias, _) in enumerate(puestos)
     }
     asignaciones = [
-        {"rol": rol, "puesto": puesto, "competencia": competencia, "persona": str(i),
-         "fecha": fecha, "turno": prog.TURNOS[0]}
+        {
+            "rol": rol,
+            "puesto": puesto,
+            "competencia": competencia,
+            "persona": str(i),
+            "fecha": fecha,
+            "turno": prog.TURNOS[0],
+        }
         for i, (rol, puesto, competencia, _, _) in enumerate(puestos)
     ]
-    tolerancia = {g: 0 for g in prog.diseno.DOTACION} | {"CUL": 2, "recepcion_comun": 2, "CIG_OP20_60_110": 1}
+    tolerancia = {g: 0 for g in prog.diseno.DOTACION} | {
+        "CUL": 2,
+        "recepcion_comun": 2,
+        "CIG_OP20_60_110": 1,
+    }
     if tol:
         tolerancia.update(tol)
     ensayo = {"tolerancia_individual_bajas": tolerancia, "casos": casos}
@@ -192,10 +203,16 @@ def test_las_coberturas_conservan_la_dotacion_y_consultan_el_caso_conjunto():
     }
     turno = _evaluar_turno_sintetico(puestos, casos, {g: 1 for g in prog.diseno.DOTACION})
     assert turno["bajas_sin_polivalencia"] == {
-        "CUL": 1, "TAP": 1, "CIG_OP30_50": 1, "mant_mecanico": 1,
+        "CUL": 1,
+        "TAP": 1,
+        "CIG_OP30_50": 1,
+        "mant_mecanico": 1,
     }
     assert turno["bajas_con_polivalencia"] == {
-        "TAP": 1, "recepcion_comun": 1, "CIG_OP20_60_110": 1, "mant_mecanico": 1,
+        "TAP": 1,
+        "recepcion_comun": 1,
+        "CIG_OP20_60_110": 1,
+        "mant_mecanico": 1,
     }
     assert not turno["sostiene_admision_sin_polivalencia"]
     assert turno["sostiene_admision_con_polivalencia"]
@@ -236,7 +253,9 @@ def test_las_reservas_del_cuadrante_respetan_jornada_descanso_y_asignaciones():
                 assert _inicio(dia, primero) - fin_ayer >= timedelta(hours=12 + prog.SOLAPE_H)
             if (persona, manana) in turno:
                 fin = _inicio(dia, ultimo) + timedelta(hours=prog.TURNO_H)
-                assert _inicio(manana, turno[persona, manana]) - fin >= timedelta(hours=12 + prog.SOLAPE_H)
+                assert _inicio(manana, turno[persona, manana]) - fin >= timedelta(
+                    hours=12 + prog.SOLAPE_H
+                )
             jornadas[persona] += 1
     assert jornadas
     for persona, n in jornadas.items():
@@ -247,13 +266,17 @@ def test_las_reservas_del_cuadrante_respetan_jornada_descanso_y_asignaciones():
 def test_cada_mantenedor_de_cov4_necesita_su_oleada_de_pausa():
     with pytest.raises(ValueError, match="oleada de pausa"):
         prog.construir_y_verificar_cuadrante(
-            {"mant_mecanico": 1, "mant_electrico_cnc": 1, "mant_polivalente": 2}, {}, PAUSA_INDIRECTOS
+            {"mant_mecanico": 1, "mant_electrico_cnc": 1, "mant_polivalente": 2},
+            {},
+            PAUSA_INDIRECTOS,
         )
 
 
 def test_con_dos_bajas_la_cesion_va_a_la_zona_que_se_queda_sin_nadie():
     sola = min(diseno.GRUPOS_CIG, key=diseno.DOTACION.get)
-    otra = next(g for g in diseno.GRUPOS_CIG if g not in (sola, *prog.CEDENTES_CIG, prog.ZONA_TERMICA))
+    otra = next(
+        g for g in diseno.GRUPOS_CIG if g not in (sola, *prog.CEDENTES_CIG, prog.ZONA_TERMICA)
+    )
     cesiones = prog.preparar_cesiones(prog.ensayo_ausencias())
 
     con = cesiones([], Counter({sola: 1, otra: 1}))["bajas_con_polivalencia"]
@@ -277,51 +300,68 @@ def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_re
         "CIG_OP70_80=1": falla,
     }
     # 1) Cubre una zona de cigüeñal en déficit cuando CUL+CIG está presente y aluminio sostiene.
-    turno = _evaluar_turno_sintetico([
-        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
-        ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
-        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
-        ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
-    ], casos)
+    turno = _evaluar_turno_sintetico(
+        [
+            ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
+            ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
+            ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+            ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
+        ],
+        casos,
+    )
     assert turno["bajas_con_polivalencia"] == {"CUL": 1, "CIG_OP20_60_110": 1}
     assert turno["sostiene_admision_con_polivalencia"]
 
     # 2) No cede si aluminio dejaría de sostener la admisión (ni cuando falta caso en el ensayo).
-    turno_sin_margen = _evaluar_turno_sintetico([
-        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
-        ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
-        ("culata", "CUL_OP_03", "CUL", ["CUL"], True),
-        ("culata", "CUL_OP_04", "CUL", ["CUL"], True),
-        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
-        ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
-    ], casos)
+    turno_sin_margen = _evaluar_turno_sintetico(
+        [
+            ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
+            ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
+            ("culata", "CUL_OP_03", "CUL", ["CUL"], True),
+            ("culata", "CUL_OP_04", "CUL", ["CUL"], True),
+            ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+            ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
+        ],
+        casos,
+    )
     assert turno_sin_margen["bajas_con_polivalencia"] == {
-        "CUL": 2, "CIG_OP20_60_110": 1, "CIG_OP90_100": 1,
+        "CUL": 2,
+        "CIG_OP20_60_110": 1,
+        "CIG_OP90_100": 1,
     }
 
     # 3) No cede a quien tiene LAV o REC-AL, aunque también tuviera CIG.
-    turno_reservados = _evaluar_turno_sintetico([
-        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV", "CIG"], False),
-        ("culata", "CUL_OP_02", "CUL", ["CUL", "REC-AL", "CIG"], False),
-        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
-        ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
-    ], casos)
+    turno_reservados = _evaluar_turno_sintetico(
+        [
+            ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV", "CIG"], False),
+            ("culata", "CUL_OP_02", "CUL", ["CUL", "REC-AL", "CIG"], False),
+            ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+            ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
+        ],
+        casos,
+    )
     assert turno_reservados["bajas_con_polivalencia"] == {"CIG_OP20_60_110": 1, "CIG_OP90_100": 1}
 
     # 4) Nunca cede más de dos personas, incluso con 3 habilitados, 3 zonas en déficit y CUL=3 válido.
     casos_con_3 = {**casos, "CUL=3": sostiene}
-    turno_tope = _evaluar_turno_sintetico([
-        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
-        ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
-        ("culata", "CUL_OP_03", "CUL", ["CUL", "CIG"], False),
-        ("culata", "CUL_OP_04", "CUL", ["CUL", "CIG"], False),
-        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
-        ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
-        ("ciguenal", "CIG_OP10_120_130_140_01", "CIG", ["CIG"], True),
-        ("ciguenal", "CIG_OP70_80_01", "OP-70/80", ["OP-70/80"], True),
-    ], casos_con_3)
+    turno_tope = _evaluar_turno_sintetico(
+        [
+            ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
+            ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
+            ("culata", "CUL_OP_03", "CUL", ["CUL", "CIG"], False),
+            ("culata", "CUL_OP_04", "CUL", ["CUL", "CIG"], False),
+            ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+            ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
+            ("ciguenal", "CIG_OP10_120_130_140_01", "CIG", ["CIG"], True),
+            ("ciguenal", "CIG_OP70_80_01", "OP-70/80", ["OP-70/80"], True),
+        ],
+        casos_con_3,
+    )
     assert turno_tope["bajas_con_polivalencia"]["CUL"] == 2
-    assert sum(
-        turno_tope["bajas_con_polivalencia"].get(g, 0)
-        for g in ("CIG_OP30_50", "CIG_OP10_120_130_140", "CIG_OP70_80")
-    ) == 1
+    assert (
+        sum(
+            turno_tope["bajas_con_polivalencia"].get(g, 0)
+            for g in ("CIG_OP30_50", "CIG_OP10_120_130_140", "CIG_OP70_80")
+        )
+        == 1
+    )

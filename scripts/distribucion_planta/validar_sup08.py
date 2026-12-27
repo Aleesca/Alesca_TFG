@@ -135,9 +135,7 @@ def dotacion_fija(n_turno: int) -> dict:
     area_duchas = round(duchas * M2_DUCHA, 1)
     # DB-SUA 9: un accesible por cada diez instalados o fracción; en duchas, por vestuario
     accesibles_inodoro_req = math.ceil(inodoros / 10)
-    accesibles_ducha_req = math.ceil(
-        (max(maximos["duchas_h"], maximos["duchas_m"]) + 1) / 10
-    )
+    accesibles_ducha_req = math.ceil((max(maximos["duchas_h"], maximos["duchas_m"]) + 1) / 10)
     return {
         "base_turno": n_turno,
         "repartos": repartos,
@@ -164,9 +162,7 @@ def dotacion_fija(n_turno: int) -> dict:
 def cabinas_individuales(n_turno: int) -> dict:
     """Alternativa de cabinas completas de uso separado, con un urinario por cabina."""
     repartos = [aparatos_por_reparto(n_turno, f) for f in FRACCIONES_HOMBRES.values()]
-    cabinas = max(
-        r["inodoros_h"] + r["urinarios_h"] + r["inodoros_m"] for r in repartos
-    )
+    cabinas = max(r["inodoros_h"] + r["urinarios_h"] + r["inodoros_m"] for r in repartos)
     lavabos = max(r["lavabos_h"] + r["lavabos_m"] for r in repartos)
     accesibles = math.ceil(cabinas / 10)
     lavabos_comunes = max(0, lavabos - cabinas)
@@ -189,9 +185,7 @@ def cabinas_individuales(n_turno: int) -> dict:
 
 def desfases_personas(n: int, desfases: tuple[int, ...], relevistas=()) -> list[int]:
     """Desfase de cada persona del turno; los relevistas ocupan los últimos puestos."""
-    return [desfases[i % len(desfases)] for i in range(n - len(relevistas))] + list(
-        relevistas
-    )
+    return [desfases[i % len(desfases)] for i in range(n - len(relevistas))] + list(relevistas)
 
 
 def simular_relevo(
@@ -242,9 +236,7 @@ def simular_relevo(
 
     minutos = range(desde, hasta)
     punta = {r: max(ocupacion[r].values()) for r in RECINTOS}
-    punta["en_taller"] = max(
-        ocupacion["puesto"][t] + ocupacion["marcha"][t] for t in minutos
-    )
+    punta["en_taller"] = max(ocupacion["puesto"][t] + ocupacion["marcha"][t] for t in minutos)
     punta["en_edificio"] = max(
         sum(ocupacion[r][t] for r in RECINTOS if r != "aparcamiento") for t in minutos
     )
@@ -259,8 +251,7 @@ def simular_relevo(
         "desfases_min": list(desfases),
         "punta_simultanea": punta,
         "franjas_5_min": [
-            {"minuto": t, **{r: ocupacion[r][t] for r in RECINTOS}}
-            for t in range(-60, 61, 5)
+            {"minuto": t, **{r: ocupacion[r][t] for r in RECINTOS}} for t in range(-60, 61, 5)
         ],
     }
 
@@ -296,14 +287,34 @@ def aseos_oficinas(puestos_por_planta: dict[str, int]) -> dict:
 def inventario_inodoros(dotacion: dict, nucleos: list[dict], oficinas: dict) -> dict:
     """Recuento de inodoros del edificio y aseos accesibles (DB-SUA 9, 1.2.6)."""
     recintos = [
-        {"recinto": "SUP-08 PB taller", "uso": "taller", "inodoros": dotacion["inodoros_total"], "accesibles": dotacion["inodoros_accesibles"]},
+        {
+            "recinto": "SUP-08 PB taller",
+            "uso": "taller",
+            "inodoros": dotacion["inodoros_total"],
+            "accesibles": dotacion["inodoros_accesibles"],
+        },
         *(
-            {"recinto": n["id"], "uso": "taller", "inodoros": sum(n["cabinas"].values()), "accesibles": n["cabinas"]["accesibles"]}
+            {
+                "recinto": n["id"],
+                "uso": "taller",
+                "inodoros": sum(n["cabinas"].values()),
+                "accesibles": n["cabinas"]["accesibles"],
+            }
             for n in nucleos
         ),
-        {"recinto": "SUP-08 PB visitas", "uso": "oficinas_visitas", "inodoros": VISITAS_CABINAS_ACCESIBLES_PB, "accesibles": VISITAS_CABINAS_ACCESIBLES_PB},
+        {
+            "recinto": "SUP-08 PB visitas",
+            "uso": "oficinas_visitas",
+            "inodoros": VISITAS_CABINAS_ACCESIBLES_PB,
+            "accesibles": VISITAS_CABINAS_ACCESIBLES_PB,
+        },
         *(
-            {"recinto": f"SUP-08 {planta}", "uso": "oficinas_visitas", "inodoros": a["inodoros"], "accesibles": a["inodoros_accesibles"]}
+            {
+                "recinto": f"SUP-08 {planta}",
+                "uso": "oficinas_visitas",
+                "inodoros": a["inodoros"],
+                "accesibles": a["inodoros_accesibles"],
+            }
             for planta, a in oficinas.items()
         ),
     ]
@@ -374,9 +385,7 @@ def conciliar_horas(
     n_dir_presencial = sum(ENTREGA_PRESENCIAL[r] for r in ENTREGA_PRESENCIAL_DIRECTOS)
     n_ind_presencial = sum(ENTREGA_PRESENCIAL.values()) - n_dir_presencial
     exceso_dir = p_nom["directos"] * jornada_h - directos * apertura_h
-    exceso_ind = (p_nom["total"] - p_nom["directos"]) * jornada_h - (
-        indirectos * apertura_h
-    )
+    exceso_ind = (p_nom["total"] - p_nom["directos"]) * jornada_h - (indirectos * apertura_h)
     return {
         "turnos_anuales": turnos_anuales,
         "pausa": {
@@ -384,9 +393,7 @@ def conciliar_horas(
             "operativa_piloto_min": reglas["pausa_reglamentaria_min"],
             "diferencia_min": reglas["pausa_reglamentaria_min"] - PAUSA_LEGAL_MIN,
             "diferencia_anual_h_por_puesto_abierto": round(
-                (reglas["pausa_reglamentaria_min"] - PAUSA_LEGAL_MIN)
-                / 60.0
-                * turnos_anuales,
+                (reglas["pausa_reglamentaria_min"] - PAUSA_LEGAL_MIN) / 60.0 * turnos_anuales,
                 1,
             ),
             "criterio": (
@@ -398,9 +405,7 @@ def conciliar_horas(
         },
         "relevo": {
             "solape_en_puesto_min": reglas["solape_relevo_min"],
-            "solape_integro_directos_h_anuales": round(
-                directos * solape_h * turnos_anuales, 1
-            ),
+            "solape_integro_directos_h_anuales": round(directos * solape_h * turnos_anuales, 1),
             "solape_selectivo_directos_h_anuales": round(
                 n_dir_presencial * solape_h * turnos_anuales, 1
             ),
@@ -409,12 +414,9 @@ def conciliar_horas(
             ),
             "exceso_contrato_directos_h_anuales": round(exceso_dir, 1),
             "exceso_contrato_indirectos_h_anuales": round(exceso_ind, 1),
-            "cabe_en_exceso_agregado": n_dir_presencial * solape_h * turnos_anuales
-            <= exceso_dir
+            "cabe_en_exceso_agregado": n_dir_presencial * solape_h * turnos_anuales <= exceso_dir
             and n_ind_presencial * solape_h * turnos_anuales <= exceso_ind,
-            "alcance": (
-                "Comparación anual agregada; no sustituye el cuadrante por función."
-            ),
+            "alcance": ("Comparación anual agregada; no sustituye el cuadrante por función."),
         },
     }
 
@@ -429,9 +431,7 @@ def _proximidad(aseos: dict) -> dict:
         "criterio_legal": "El RD 486/1997 exige proximidad sin fijar distancia.",
         "nucleos": aseos["nucleos"],
         "grupos_criticos_ida_max_antes_s": max(r["antes"]["ida_s"] for r in criticos),
-        "grupos_criticos_ida_max_despues_s": max(
-            r["despues"]["ida_s"] for r in criticos
-        ),
+        "grupos_criticos_ida_max_despues_s": max(r["despues"]["ida_s"] for r in criticos),
         "todos_ida_max_antes_s": max(r["antes"]["ida_s"] for r in rutas),
         "todos_ida_max_despues_s": max(r["despues"]["ida_s"] for r in rutas),
         "puestos_fuera_de_criterio": fuera,
@@ -476,26 +476,28 @@ def calcular() -> dict:
     # Relevo: escalonado y selectivo frente a entrega presencial de todos a la vez
     relevo_cov4 = simular_relevo(n_cov4, n_presencial, solape)
     relevo_env = simular_relevo(SUP08_ENVOLVENTE_TURNO, n_presencial, solape)
-    completo_env = simular_relevo(
-        SUP08_ENVOLVENTE_TURNO, SUP08_ENVOLVENTE_TURNO, solape, (0,)
-    )
+    completo_env = simular_relevo(SUP08_ENVOLVENTE_TURNO, SUP08_ENVOLVENTE_TURNO, solape, (0,))
     punta_env = relevo_env["punta_simultanea"]
     punta_cov4 = relevo_cov4["punta_simultanea"]
 
-    jornada_h = laboral["sensibilidades"]["4_atep_cnae_div25_34_50pct"]["parametros"][
-        "jornada_h"
-    ]
+    jornada_h = laboral["sensibilidades"]["4_atep_cnae_div25_34_50pct"]["parametros"]["jornada_h"]
     apertura_h = parametros["apertura_h_anuales"]
     puestos_cov4 = directos | indirectos
     puestos_cov4["mant_polivalente"] += cuadrante.REFUERZO_COV4_PUESTOS
     presencial = cuadrante.presencial_por_rol(ENTREGA_PRESENCIAL)
-    cuadrante_base = cuadrante.cuadrante(puestos_cov4, presencial, apertura_h, solape / 60.0, jornada_h)
+    cuadrante_base = cuadrante.cuadrante(
+        puestos_cov4, presencial, apertura_h, solape / 60.0, jornada_h
+    )
     # Las taquillas dimensionan personas físicas e incluyen el relevo de cada rol.
     nominas_cov4 = {"base_sin_ausencias": cuadrante_base["total"]["personas_nomina"]} | {
         nombre: (
             cuadrante.cuadrante(
-                puestos_cov4, presencial, apertura_h, solape / 60.0,
-                caso["parametros"]["jornada_h"], caso["parametros"]["ausencia_a"],
+                puestos_cov4,
+                presencial,
+                apertura_h,
+                solape / 60.0,
+                caso["parametros"]["jornada_h"],
+                caso["parametros"]["ausencia_a"],
             )["total"]["personas_nomina"]
         )
         for nombre, caso in laboral["sensibilidades"].items()
@@ -520,16 +522,15 @@ def calcular() -> dict:
         if a["id"] == "SUP-08"
     )
     niveles = {k.split("_")[0]: v for k, v in bloque_social["desglose_plantas"].items()}
-    oficinas = aseos_oficinas(
-        {p: niveles[p]["puestos_diseno"] for p in ("P2", "P3")}
-    )
-    for planta, clave in (("P2", "banos_hombres_mujeres_separados_y_pmr_p2"), ("P3", "banos_p3_incluso_pmr")):
+    oficinas = aseos_oficinas({p: niveles[p]["puestos_diseno"] for p in ("P2", "P3")})
+    for planta, clave in (
+        ("P2", "banos_hombres_mujeres_separados_y_pmr_p2"),
+        ("P3", "banos_p3_incluso_pmr"),
+    ):
         oficinas[planta]["superficie_disponible_m2"] = niveles[planta]["usos_y_m2"][clave]
     inventario = inventario_inodoros(dotacion, aseos["nucleos"], oficinas)
     vestuarios = requisitos_vestuario(punta_env["vestuario"])
-    vestuarios_completo = requisitos_vestuario(
-        completo_env["punta_simultanea"]["vestuario"]
-    )
+    vestuarios_completo = requisitos_vestuario(completo_env["punta_simultanea"]["vestuario"])
     vestuarios_cov4 = requisitos_vestuario(punta_cov4["vestuario"])
 
     taquillas_cov4 = math.ceil(3 * n_cov4 * TAQUILLAS_ROTACION)
@@ -571,8 +572,7 @@ def calcular() -> dict:
         and dotacion["duchas_total"] >= duchas_por_punta(punta_env["ducha"]),
         "aseos_sup08": superficie_aseos_pb(dotacion) <= AREA_ASEOS_M2,
         "aseos_oficinas": all(
-            a["superficie_requerida_m2"] <= a["superficie_disponible_m2"]
-            for a in oficinas.values()
+            a["superficie_requerida_m2"] <= a["superficie_disponible_m2"] for a in oficinas.values()
         ),
         "aseos_accesibles": dotacion["cumple_accesibles"] and inventario["cumple"],
         "comedor": comensales_diseno <= COMEDOR_SERVICIOS_MAX,
@@ -591,8 +591,7 @@ def calcular() -> dict:
             and n["superficie_requerida_m2"] <= n["superficie_m2"]
             for n in aseos["nucleos"]
         ),
-        "marcha_vestuario_puesto": marcha_max_s
-        <= FASES_MIN["marcha_vestuario_puesto"] * 60,
+        "marcha_vestuario_puesto": marcha_max_s <= FASES_MIN["marcha_vestuario_puesto"] * 60,
         "proximidad_grupos_criticos": proximidad["cumple_grupos_criticos"],
         "proximidad_todos_los_puestos": proximidad["cumple_todos_los_puestos"],
     }
@@ -664,9 +663,7 @@ def calcular() -> dict:
             "superficie_aseos_pb_cov4_con_visitas_m2": superficie_aseos_pb(dotacion_cov4),
             "aseos_oficinas": oficinas,
             "inventario_inodoros": inventario,
-            "alternativa_cabinas_individuales": cabinas_individuales(
-                SUP08_ENVOLVENTE_TURNO
-            ),
+            "alternativa_cabinas_individuales": cabinas_individuales(SUP08_ENVOLVENTE_TURNO),
             "alternativa_cabinas_individuales_cov4": cabinas_individuales(n_cov4),
             "comedor_y_office": {
                 "superficie_comedor_m2": 180.0,
@@ -691,9 +688,7 @@ def calcular() -> dict:
             },
         },
         "proximidad_aseos_taller": proximidad,
-        "cobertura_salidas_aseo": cobertura_salidas(
-            aseos["rutas"], horas["turnos_anuales"]
-        ),
+        "cobertura_salidas_aseo": cobertura_salidas(aseos["rutas"], horas["turnos_anuales"]),
     }
 
 

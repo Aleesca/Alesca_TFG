@@ -39,7 +39,9 @@ from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
 SEMILLAS = tuple(sorted(ensayo_anual.SEMILLAS))
-BASE, EXIGENTE = DISPONIBILIDADES = tuple(c["disponibilidad_objetivo"] for c in piloto.CASOS_ALEATORIOS)
+BASE, EXIGENTE = DISPONIBILIDADES = tuple(
+    c["disponibilidad_objetivo"] for c in piloto.CASOS_ALEATORIOS
+)
 REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.
 # Dos de 48 h sin camiones: 25 h de admisión cada uno.
 CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]
@@ -157,18 +159,26 @@ def comprobar_emparejamiento(semilla) -> dict:
 
     def distintos(clave, excluidos):
         return sum(
-            any(x[clave].get(g, 0) != y[clave].get(g, 0) for g in {*x[clave], *y[clave]} - {*excluidos})
+            any(
+                x[clave].get(g, 0) != y[clave].get(g, 0)
+                for g in {*x[clave], *y[clave]} - {*excluidos}
+            )
             for x, y in zip(a, b, strict=True)
         )
 
     cig = diseno.GRUPOS_CIG
-    if distintos("bajas_sin_polivalencia", cig) or distintos("bajas_con_polivalencia", (*cig, "CUL")):
+    if distintos("bajas_sin_polivalencia", cig) or distintos(
+        "bajas_con_polivalencia", (*cig, "CUL")
+    ):
         raise RuntimeError(f"Semilla {semilla}: las bajas ajenas a cigüeñal no están emparejadas")
     return {
         "turnos": len(a),
         "turnos_con_bajas_por_grupo": {
             g: sum(g in t["bajas_sin_polivalencia"] for t in a)
-            for g in (*diseno.GRUPOS_AL, *(r for r in prog.DESGLOSE_PUESTOS_ROL if r not in diseno.PUESTOS_DIRECTOS))
+            for g in (
+                *diseno.GRUPOS_AL,
+                *(r for r in prog.DESGLOSE_PUESTOS_ROL if r not in diseno.PUESTOS_DIRECTOS),
+            )
         },
         "turnos_con_bajas_mantenimiento": sum(
             any(r in t["bajas_con_polivalencia"] for r in prog.ROLES_MANTENIMIENTO) for t in a
@@ -191,7 +201,9 @@ def paradas_emergencia(emergencia, parque) -> dict:
         duracion = CORTE_ELECTRICO_H * 3600.0
         return {
             "corte_electrico": (inicio, duracion),
-            "paradas_extra": tuple((r, i, inicio, duracion) for r, n in parque.items() for i in range(n)),
+            "paradas_extra": tuple(
+                (r, i, inicio, duracion) for r, n in parque.items() for i in range(n)
+            ),
         }
     else:
         return {}
@@ -202,16 +214,21 @@ def simular(caso: dict, **tarea) -> dict:
     """Un año con todas las condiciones a la vez y, si la hay, su emergencia."""
     zonas, emergencia = tuple(caso["zonas"]), caso.get("emergencia")
     cambios = paradas_emergencia(emergencia, planta.entradas()[1]) if emergencia else {}
-    opciones = {"bajas_turnos": bajas_turnos(zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False))}
+    opciones = {
+        "bajas_turnos": bajas_turnos(
+            zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False)
+        )
+    }
     cortes = tuple(
-        (j * 24 * 3600.0, h * 3600.0) for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
+        (j * 24 * 3600.0, h * 3600.0)
+        for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
     )
-    suministro = dict.fromkeys(piloto.det.FAMILIAS, reposicion._con_desplazamiento(cortes)) if cortes else None
-    escenario = (
-        piloto.CASO_EXIGENTE["id"]
-        if caso["a_t"] == EXIGENTE
-        else piloto.CASO_BASE["id"]
+    suministro = (
+        dict.fromkeys(piloto.det.FAMILIAS, reposicion._con_desplazamiento(cortes))
+        if cortes
+        else None
     )
+    escenario = piloto.CASO_EXIGENTE["id"] if caso["a_t"] == EXIGENTE else piloto.CASO_BASE["id"]
     with personal.reparto(zonas), piloto.capturar(interrupcion_suministro=suministro) as captura:
         fila = ensayo_anual.simular_caso(
             caso, cambios, opciones, a_t=caso["a_t"], escenario=escenario, **tarea
@@ -256,7 +273,8 @@ def elegir(filas) -> dict:
         return float("-inf") if fila["margen_h"] is None else fila["margen_h"]
 
     grupos = {
-        z: [f for f in filas if tuple(f["caso"]["zonas"]) == z and f["caso"]["a_t"] == BASE] for z in REPARTOS
+        z: [f for f in filas if tuple(f["caso"]["zonas"]) == z and f["caso"]["a_t"] == BASE]
+        for z in REPARTOS
     }
     aceptados = {z: all(map(acepta, g)) for z, g in grupos.items()}
     elegido = next((z for z, si in aceptados.items() if si), None)
@@ -284,11 +302,15 @@ def huella() -> str:
 def evaluar_casos(casos) -> None:
     """Añade a cada año guardado ALM-ENT, el margen restante y la aceptación."""
     niveles, huecos, _ = reposicion.niveles_y_huecos(continua.DESTINO)
-    pendientes = [f for f in casos.values() if f["margen_h"] is not None and "cabe_almacen" not in f]
+    pendientes = [
+        f for f in casos.values() if f["margen_h"] is not None and "cabe_almacen" not in f
+    ]
     calculados = []
     if pendientes:
         with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-            conjunto = partial(reposicion.extremos_conjuntos, reposicion.repartir_descargas(pool), niveles)
+            conjunto = partial(
+                reposicion.extremos_conjuntos, reposicion.repartir_descargas(pool), niveles
+            )
             colas = [reposicion.leer_colas(f) for f in pendientes]
             calculados = list(pool.map(conjunto, colas, [reposicion.AVISO_H] * len(colas)))
     for fila, extremos in zip(pendientes, calculados, strict=True):
@@ -311,7 +333,10 @@ def evaluar() -> dict:
 
 def comparar_crn(casos, semillas=None, disponibilidades=None) -> dict:
     """Diferencia de margen de ``4+3`` menos ``4+2`` por semilla y su intervalo t al 95 % por disponibilidad."""
-    filas = {(tuple(f["caso"]["zonas"]), f["caso"]["a_t"], f["caso"]["semilla"]): f for f in casos.values()}
+    filas = {
+        (tuple(f["caso"]["zonas"]), f["caso"]["a_t"], f["caso"]["semilla"]): f
+        for f in casos.values()
+    }
     base, ampliado = REPARTOS_CRN
     disps = DISPONIBILIDADES if disponibilidades is None else tuple(disponibilidades)
     resultado = {}
@@ -334,7 +359,8 @@ def comparar_crn(casos, semillas=None, disponibilidades=None) -> dict:
         deltas = {
             str(s): filas[ampliado, a, s]["margen_h"] - filas[base, a, s]["margen_h"]
             for s in sems
-            if filas[ampliado, a, s]["margen_h"] is not None and filas[base, a, s]["margen_h"] is not None
+            if filas[ampliado, a, s]["margen_h"] is not None
+            and filas[base, a, s]["margen_h"] is not None
         }
         colapsos = {
             personal.nombre(z): sum(filas[z, a, s]["margen_h"] is None for s in sems)
@@ -385,7 +411,9 @@ def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
     bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"], sems, disps)
     datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
     mostrar_casos(bloque["casos"])
-    print(json.dumps({k: v for k, v in bloque.items() if k != "casos"}, ensure_ascii=False, indent=1))
+    print(
+        json.dumps({k: v for k, v in bloque.items() if k != "casos"}, ensure_ascii=False, indent=1)
+    )
 
 
 def mostrar_casos(casos) -> None:
@@ -426,7 +454,9 @@ def nivel0() -> None:
     lista = [c for c in casos_base() if c["semilla"] == SEMILLAS[0] and c["a_t"] == EXIGENTE]
     lista += casos_emergencia(personal.ELEGIDO, SEMILLAS[0])
     personal._fijar_nucleos()
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX, initializer=fiab._init_worker) as pool:
+    with ProcessPoolExecutor(
+        max_workers=ajuste.PROCESOS_MAX, initializer=fiab._init_worker
+    ) as pool:
         for resultado in pool.map(_nivel0, lista):
             print(*resultado, flush=True)
 
@@ -436,11 +466,19 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     grupo = parser.add_mutually_exclusive_group()
-    grupo.add_argument("--nivel0", action="store_true", help="comprueba las variantes con pocas piezas")
+    grupo.add_argument(
+        "--nivel0", action="store_true", help="comprueba las variantes con pocas piezas"
+    )
     grupo.add_argument("--lanzar", action="store_true", help="simula los años completos que falten")
-    grupo.add_argument("--contraste-crn", action="store_true", help="simula 4+2 y 4+3 con bajas emparejadas")
-    parser.add_argument("--parejas", type=int, default=15, help="número de parejas de semillas para --contraste-crn")
-    parser.add_argument("--incluir-exigente", action="store_true", help="incluye también A980_ZF en --contraste-crn")
+    grupo.add_argument(
+        "--contraste-crn", action="store_true", help="simula 4+2 y 4+3 con bajas emparejadas"
+    )
+    parser.add_argument(
+        "--parejas", type=int, default=15, help="número de parejas de semillas para --contraste-crn"
+    )
+    parser.add_argument(
+        "--incluir-exigente", action="store_true", help="incluye también A980_ZF en --contraste-crn"
+    )
     args = parser.parse_args()
     if args.contraste_crn:
         lanzar_crn(parejas=args.parejas, incluir_exigente=args.incluir_exigente)

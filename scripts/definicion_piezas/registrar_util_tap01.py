@@ -26,9 +26,7 @@ def comprobar(result):
     # JI2 se modela hasta la junta acabada: solapa la sobremedida aún sin planear.
     ji2 = result["brazos"]["JI2"]
     sobremedida = (
-        math.pi
-        * ji2["radio_zapata_mm"] ** 2
-        * (ji2["contacto_z_mm"] - result["preforma_z_min_mm"])
+        math.pi * ji2["radio_zapata_mm"] ** 2 * (ji2["contacto_z_mm"] - result["preforma_z_min_mm"])
     )
     for nombre, volumen in result["solape_montaje_mm3"].items():
         esperado = sobremedida if nombre == "JI2" else 0.0

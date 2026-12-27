@@ -48,8 +48,7 @@ def main():
             cierres = [
                 x
                 for x in guide
-                if "huella" in x["operacion"].lower()
-                and "cierre" in x["operacion"].lower()
+                if "huella" in x["operacion"].lower() and "cierre" in x["operacion"].lower()
             ]
             assert cierres, "No se localizaron consultas de cierres"
             t = sum(
@@ -64,13 +63,10 @@ def main():
         elif model == "fresado_juntas_nominal":
             geometry = datos.load("data/fabricacion/interfaces-laterales-culata.json")
             length = abs(
-                geometry["fresado"]["centros_x_mm"][1]
-                - geometry["fresado"]["centros_x_mm"][0]
+                geometry["fresado"]["centros_x_mm"][1] - geometry["fresado"]["centros_x_mm"][0]
             )
             assert math.isclose(length, base["longitud_por_pasada_mm"])
-            assert all(
-                r["reserva_fuera_barrido_mm3"] < 1e-6 for r in geometry["resultados"]
-            )
+            assert all(r["reserva_fuera_barrido_mm3"] < 1e-6 for r in geometry["resultados"])
             t = (
                 60
                 * length
@@ -78,23 +74,16 @@ def main():
                 / (base["rpm"] * base["filos"] * base["fz_mm"])
             )
         elif model == "laterales":
-            lateral = datos.load("data/fabricacion/cierre-geometria-proceso.json")[
-                "intencion_1"
-            ]
+            lateral = datos.load("data/fabricacion/cierre-geometria-proceso.json")["intencion_1"]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
             t = (
                 60
                 * lateral["area_barrida_centros_mm2"]
-                * (
-                    lateral["capas_desbaste"] / lateral["pasos_mm"][0]
-                    + 1 / lateral["pasos_mm"][1]
-                )
+                * (lateral["capas_desbaste"] / lateral["pasos_mm"][0] + 1 / lateral["pasos_mm"][1])
                 / lateral["avance_mm_min"]
             )
         elif model == "recorrido":
-            t = feed_time(
-                base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"]
-            )
+            t = feed_time(base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"])
         elif model == "guias":
             t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
         elif model == "cajas":
@@ -135,14 +124,11 @@ def main():
                 "ocupacion_equivalente_s_pieza": round(residence / batch, 3),
                 "preparacion_s_lote": op["preparacion_s_lote"],
                 "piezas_lote_preparacion": preparation_batch,
-                "preparacion_amortizada_s_pieza": op["preparacion_s_lote"]
-                / preparation_batch,
+                "preparacion_amortizada_s_pieza": op["preparacion_s_lote"] / preparation_batch,
             }
         )
     assert len({x["id"] for x in results}) == len(results)
-    cases = datos.load("data/fabricacion/casos-comprobacion-amarres.json")[
-        "definicion_operativa"
-    ]
+    cases = datos.load("data/fabricacion/casos-comprobacion-amarres.json")["definicion_operativa"]
     assert all(x["caso"] in cases for x in results)
     selected = [x for x in results if x["id"].startswith("CUL")]
     totals = {

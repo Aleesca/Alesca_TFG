@@ -52,9 +52,7 @@ def test_cli_prints_unicode_with_a_legacy_console_encoding(tmp_path):
     infra.mkdir(parents=True)
     auditor = infra / RUTA.name
     auditor.write_bytes(RUTA.read_bytes())
-    (scripts / "fragmento.py").write_text(
-        '"""Medida en µm y símbolo α."""\n', encoding="utf-8"
-    )
+    (scripts / "fragmento.py").write_text('"""Medida en µm y símbolo α."""\n', encoding="utf-8")
 
     result = subprocess.run(
         [sys.executable, str(auditor)],

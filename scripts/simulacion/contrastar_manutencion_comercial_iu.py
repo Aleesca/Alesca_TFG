@@ -51,9 +51,19 @@ CARGAS = {"bastidor_12": 12, "bandeja_4": 4, "cuna_no_abrasiva_4": 4, "cesta_36"
 # Recorrido de cada familia, desde la entrada en la primera estación hasta ALM-PT. El lote aceptado al
 # descargar espera en ALM-ENT y cada pieza se comprueba en recepción al abastecer la línea.
 NODOS = {
-    "CUL": (("ALM-ENT", "REC-AL"), ("REC-AL", "CUL-01-BRUTO"), *TRAMOS["CUL"][1:], ("CUL-04", "ALM-PT")),
+    "CUL": (
+        ("ALM-ENT", "REC-AL"),
+        ("REC-AL", "CUL-01-BRUTO"),
+        *TRAMOS["CUL"][1:],
+        ("CUL-04", "ALM-PT"),
+    ),
     "TAP": (("ALM-ENT", "REC-AL"), ("REC-AL", "TAP-01"), *TRAMOS["TAP"][1:], ("TAP-04", "ALM-PT")),
-    "CIG": (("ALM-ENT", "OP-10"), ("OP-10", "WIP-CIG-1", "OP-20"), *TRAMOS["CIG"][1:], ("OP-140", "ALM-PT")),
+    "CIG": (
+        ("ALM-ENT", "OP-10"),
+        ("OP-10", "WIP-CIG-1", "OP-20"),
+        *TRAMOS["CIG"][1:],
+        ("OP-140", "ALM-PT"),
+    ),
 }
 # La matriz O-D mide estos tramos con la recepción antes de ALM-ENT: son los mismos viajes en otro orden.
 RECEPCION = {"L-02", "L-03B", "L-04", "L-05", "L-06"}
@@ -176,13 +186,8 @@ def _derivar_dotacion_comercial(
         grupo_por_recurso=grupos,
         comprobar=True,
     )
-    if (
-        any(res_dot.espera_personal_s.values())
-        or res_dot.intervalos != ref.intervalos
-    ):
-        raise RuntimeError(
-            "La dotación derivada no reproduce los intervalos nominales sin demora"
-        )
+    if any(res_dot.espera_personal_s.values()) or res_dot.intervalos != ref.intervalos:
+        raise RuntimeError("La dotación derivada no reproduce los intervalos nominales sin demora")
     return dotacion
 
 
@@ -314,9 +319,7 @@ def _parametros_layout(
                     for nodo in (origen, destino)
                 )
                 if identificador not in RECEPCION and extremos != extremos_matriz:
-                    raise ValueError(
-                        f"Extremos incompatibles con la matriz O-D en {identificador}"
-                    )
+                    raise ValueError(f"Extremos incompatibles con la matriz O-D en {identificador}")
                 dist_ida = distancia(origen, destino)
                 dist_ret = distancia(destino, origen)
                 if not (dist_ida > 0 and dist_ret > 0):
@@ -341,9 +344,7 @@ def _parametros_layout(
                 devolucion_vacio = 0.0
                 pila_vacios = 0
                 if vacio := CIRCUITOS.get(identificador):
-                    devolucion_vacio = (
-                        recogida + marcha_s(distancia(destino, vacio)) + deposito
-                    )
+                    devolucion_vacio = recogida + marcha_s(distancia(destino, vacio)) + deposito
                     if vacio == op_in.OP_IN:
                         devolucion_vacio += 2 * marcha_s(op_in.entrada_media_carril_m())
                     con_vacio = devolucion_vacio
@@ -439,9 +440,7 @@ def _absorcion_banda(
     tolerancia_piezas: int = TOLERANCIA_BANDA_PIEZAS,
 ) -> float | None:
     """Devuelve segundos tras reparar desde que el atraso no supera la banda tolerada."""
-    ultimo_exceso = max(
-        (idx for idx, d in enumerate(deficit) if d > tolerancia_piezas), default=-1
-    )
+    ultimo_exceso = max((idx for idx, d in enumerate(deficit) if d > tolerancia_piezas), default=-1)
     if ultimo_exceso == -1:
         return 0.0
     if ultimo_exceso >= len(cortes) - 1:
@@ -508,17 +507,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
             comprobar=comprobar,
         )
         if resultado.en_curso or resultado.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
-            raise RuntimeError(
-                f"{nombre}: la corrida no cierra balance: {resultado.terminadas}"
-            )
+            raise RuntimeError(f"{nombre}: la corrida no cierra balance: {resultado.terminadas}")
         fines = {familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS}
         manutencion = dict(resultado.manutencion)
-        if manutencion["piezas_transporte_final"] or any(
-            manutencion["ocupacion_final"].values()
-        ):
-            raise RuntimeError(
-                f"{nombre}: quedan plazas ocupadas al vaciar la serie"
-            )
+        if manutencion["piezas_transporte_final"] or any(manutencion["ocupacion_final"].values()):
+            raise RuntimeError(f"{nombre}: quedan plazas ocupadas al vaciar la serie")
         manutencion["tramos"] = {
             f"{familia}/{paso}/{PARES_OD[familia][paso][indice]}": estado
             for (familia, paso, indice), estado in manutencion["tramos"].items()
@@ -536,9 +529,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
             if resultado.fallos != 1 or not math.isclose(
                 resultado.reparacion_s, duracion, abs_tol=1e-8
             ):
-                raise RuntimeError(
-                    f"{nombre}: el fallo solicitado no se ejecutó íntegramente"
-                )
+                raise RuntimeError(f"{nombre}: el fallo solicitado no se ejecutó íntegramente")
             resumen["fallo"] = {
                 **asdict(fallo),
                 "inicio_reparacion_s": resultado.inicios_reparacion_s[0],
@@ -549,10 +540,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
     campos_tramo = {f.name for f in fields(Tramo)}
     cadenas = {
         clave: tuple(
-            Tramo(
-                **{k: v for k, v in tramo.items() if k in campos_tramo}
-            )
-            for tramo in cadena
+            Tramo(**{k: v for k, v in tramo.items() if k in campos_tramo}) for tramo in cadena
         )
         for clave, cadena in especificaciones.items()
     }
@@ -561,14 +549,10 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
     fines_base, nominal = correr(cadenas, flota, plazas)
 
     averias = {}
-    inicio_fallo_pieza = (
-        INICIO_FALLO if piezas == det.ENTRADAS_CONTRASTE else max(1, piezas // 2)
-    )
+    inicio_fallo_pieza = INICIO_FALLO if piezas == det.ENTRADAS_CONTRASTE else max(1, piezas // 2)
     for clave_fallo in claves_fallos:
         fam_afectada, recurso_fallo = FALLOS_COMERCIALES[clave_fallo]
-        fallo = FalloExplicito(
-            recurso_fallo, 0, inicio_fallo_pieza * intervalo, duracion
-        )
+        fallo = FalloExplicito(recurso_fallo, 0, inicio_fallo_pieza * intervalo, duracion)
         fines, resumen = correr(cadenas, flota, plazas, fallo)
         rec_map = {}
         for fam in det.FAMILIAS:
@@ -669,9 +653,7 @@ def calcular(
         "cadenas": {
             f"{familia}/{paso}": [
                 dict(tramo, id_od=identificador)
-                for tramo, identificador in zip(
-                    cadena, PARES_OD[familia][paso], strict=True
-                )
+                for tramo, identificador in zip(cadena, PARES_OD[familia][paso], strict=True)
             ]
             for (familia, paso), cadena in especificaciones.items()
         },
@@ -700,7 +682,11 @@ def calcular(
             "total_puestos_directos": sum(produccion["dotacion"].values()),
             "ocupacion_estatica": produccion["ocupacion_estatica"],
             "velocidad_m_s": VELOCIDAD_REF_M_S,
-            "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
+            "maniobra_s": {
+                "termico": MANIOBRA_S,
+                "recogida_agv": RECOGIDA_AGV_S,
+                "deposito_agv": DEPOSITO_AGV_S,
+            },
             "aceleracion_agv_m_s2": ACELERACION_AGV_M_S2,
             "circuitos_portapiezas_vacios": CIRCUITOS,
             "portapiezas_vacios_por_viaje": PILA_VACIOS,

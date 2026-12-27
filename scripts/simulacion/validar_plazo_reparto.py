@@ -24,9 +24,7 @@ ESCENARIO = ESCENARIOS["cov4"]
 
 
 def espacio():
-    ent = datos.load(
-        logistica.DESTINO, pointer="/desglose_cargas_y_flujos/almacenes_5n/alm_ent"
-    )
+    ent = datos.load(logistica.DESTINO, pointer="/desglose_cargas_y_flujos/almacenes_5n/alm_ent")
     piezas = datos.load(
         logistica.ALMACENAMIENTO_PRELIM,
         pointer="/politica_entrada_y_retornables/piezas_por_bastidor_preformas",
@@ -35,9 +33,7 @@ def espacio():
         "piezas_por_bastidor": piezas,
         "huecos_netos": ent["huecos_netos_tras_pd_nivel1"],
         "bruto_piezas": ent["margen_huecos_sobre_minimo"] * piezas,
-        "neto_piezas": (
-            ent["huecos_netos_tras_pd_nivel1"] - ent["huecos_minimos_requeridos"]
-        )
+        "neto_piezas": (ent["huecos_netos_tras_pd_nivel1"] - ent["huecos_minimos_requeridos"])
         * piezas,
     }
 
@@ -71,7 +67,10 @@ def bajas_turnos(semilla, mantenimiento="cov4", **escenario):
     if mantenimiento not in ("cov4", "cov4_vent"):
         otro, tasa_otro, _ = _cuadrante(ESCENARIOS[mantenimiento])
         turnos = map(
-            _con_tecnicos_de, turnos, otro(tasa_otro, random.Random(f"{semilla}:{mantenimiento}"), **escenario), strict=True
+            _con_tecnicos_de,
+            turnos,
+            otro(tasa_otro, random.Random(f"{semilla}:{mantenimiento}"), **escenario),
+            strict=True,
         )
     rng = random.Random(f"{semilla}:relevistas")
     return list(relevistas.cubrir_puestos_ciguenal(turnos, tolerancia, tasa, rng))
@@ -89,9 +88,7 @@ def _con_tecnicos_de(turno, otro):
     }
 
 
-def comprobar_espacio(
-    pico, capacidad, pico_simultaneo=None, pico_simultaneo_bastidores=None
-):
+def comprobar_espacio(pico, capacidad, pico_simultaneo=None, pico_simultaneo_bastidores=None):
     """Cota para culata y registro de bastidores simultáneos (sin juzgar ALM-ENT frente al sobrante estático)."""
     piezas = capacidad["piezas_por_bastidor"]
     cola_bastidores = math.ceil(pico / piezas)
@@ -103,9 +100,7 @@ def comprobar_espacio(
     if pico_simultaneo_bastidores is not None:
         res["espera_alm_ent_simultanea_bastidores"] = pico_simultaneo_bastidores
     elif pico_simultaneo is not None:
-        res["espera_alm_ent_simultanea_bastidores"] = math.ceil(
-            pico_simultaneo / piezas
-        )
+        res["espera_alm_ent_simultanea_bastidores"] = math.ceil(pico_simultaneo / piezas)
     return res
 
 
@@ -176,8 +171,7 @@ def simular(tarea, dotacion=None, zonas=None, *, bajas_escenario=None, **cambios
         del fila["ocupacion"]
         filas = opciones["bajas_turnos"]
         fila["turnos_con_bajas_mantenimiento"] = sum(
-            any(g.startswith("mant_") for g in t["bajas_con_polivalencia"])
-            for t in filas
+            any(g.startswith("mant_") for g in t["bajas_con_polivalencia"]) for t in filas
         )
     print(clave, round(fila["margen_h"], 2), fila["espera_alm_ent_max"], flush=True)
     return clave, fila

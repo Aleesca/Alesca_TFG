@@ -19,7 +19,9 @@ def test_secuencia_sin_solapes_con_pausas_integras_dentro_de_las_franjas(pausas)
     sec = rel.secuencia(43, pausas)
     ocupado = defaultdict(list)
     for fila in sec["titulares"]:
-        assert [r["pausa_titular"][1] - r["pausa_titular"][0] for r in fila["rondas"]] == list(pausas)
+        assert [r["pausa_titular"][1] - r["pausa_titular"][0] for r in fila["rondas"]] == list(
+            pausas
+        )
         for ronda in fila["rondas"]:
             fases = list(ronda.values())
             assert all(a[1] == b[0] for a, b in pairwise(fases))
@@ -51,13 +53,8 @@ def test_separacion_y_polivalencia_conservan_todos_los_puestos():
     for caso in (a, b):
         assert sum(g["titulares_por_turno"] for g in caso["grupos"].values()) == puestos
         for g in caso["grupos"].values():
-            assert (
-                g["cuadrante_adicional"]["reserva_ausencias"]["turnos_incompletos"] == 0
-            )
-            assert (
-                g["cuadrante_adicional"]["reserva_ausencias"]["personas_fuera_limites"]
-                == 0
-            )
+            assert g["cuadrante_adicional"]["reserva_ausencias"]["turnos_incompletos"] == 0
+            assert g["cuadrante_adicional"]["reserva_ausencias"]["personas_fuera_limites"] == 0
 
 
 def test_la_reserva_de_titulares_solo_reduce_los_huecos_de_relevista():
@@ -77,9 +74,13 @@ def test_el_relevo_de_almacen_se_comparte_con_dos_relevistas_y_no_con_uno():
     assert compartido["recorridos"]["cabe"]
     assert compartido["recorridos"]["recorrido_max_s"] < compartido["recorridos"]["reservado_min_s"]
     assert compartido["relevistas_por_turno"] == sum(
-        z["relevistas_por_turno"] for k, z in r["independientes"].items() if k != "nomina_relevistas_total"
+        z["relevistas_por_turno"]
+        for k, z in r["independientes"].items()
+        if k != "nomina_relevistas_total"
     )
-    assert r["compartido"]["nomina_relevistas_total"] < r["independientes"]["nomina_relevistas_total"]
+    assert (
+        r["compartido"]["nomina_relevistas_total"] < r["independientes"]["nomina_relevistas_total"]
+    )
 
 
 def test_varias_reservas_libres_de_titulares_cubren_varias_bajas_de_relevista_el_mismo_dia():

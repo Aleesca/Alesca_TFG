@@ -23,9 +23,7 @@ def test_torsion_circle_and_annulus():
     solid = mechanics.torsion_section([loop_circle(outer)], 0.5)
     tube = mechanics.torsion_section([loop_circle(outer), loop_circle(inner)], 0.5)
     assert solid["J_mm4"] == pytest.approx(15707.9633, rel=0.02)
-    assert tube["J_mm4"] == pytest.approx(
-        14726.2156, rel=0.025
-    )
+    assert tube["J_mm4"] == pytest.approx(14726.2156, rel=0.025)
     assert tube["componentes_raster"] == 1
 
 
@@ -69,9 +67,15 @@ def test_amarre_culata_carga_axial_relevo_y_piezas():
 
     piezas = util["piezas_util"]
     assert piezas["bisagra_brida_baja"]["cumple_ec3_repartido"] is True
-    assert piezas["bisagra_brida_baja"]["von_mises_carga_puntual_L4_MPa"] > piezas["bisagra_brida_baja"]["von_mises_ec3_MPa"]
+    assert (
+        piezas["bisagra_brida_baja"]["von_mises_carga_puntual_L4_MPa"]
+        > piezas["bisagra_brida_baja"]["von_mises_ec3_MPa"]
+    )
     assert piezas["bisagra_brida_baja"]["cumple_carga_puntual_L4"] is False
-    assert piezas["bisagra_montante_abatible"]["von_mises_carga_puntual_L4_MPa"] > piezas["bisagra_montante_abatible"]["von_mises_ec3_MPa"]
+    assert (
+        piezas["bisagra_montante_abatible"]["von_mises_carga_puntual_L4_MPa"]
+        > piezas["bisagra_montante_abatible"]["von_mises_ec3_MPa"]
+    )
     assert piezas["bases_apoyos_A"]["sigma_tornillo_base_M6_MPa"] > 0
     assert piezas["tornillos_marco"]["fuerza_residual_junta_N"] > 0
 

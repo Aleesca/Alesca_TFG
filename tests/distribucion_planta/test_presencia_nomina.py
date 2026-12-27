@@ -1,6 +1,5 @@
 """La nómina y los aforos cuadran al sustituir a los conductores por el grupo de manutención."""
 
-
 import conciliar_presencia_nomina as conciliacion
 import valorar_equipamiento_sup08 as valoracion
 
@@ -14,8 +13,7 @@ def test_conciliacion_p05_y_limpieza():
     for caso in casos.values():
         externa, propia = caso["externa"], caso["propia"]
         assert (
-            propia["nomina_propia_incluida_oficina"]
-            - externa["nomina_propia_incluida_oficina"]
+            propia["nomina_propia_incluida_oficina"] - externa["nomina_propia_incluida_oficina"]
             == 5
         )
         assert propia["aforo_por_turno"] == externa["aforo_por_turno"]

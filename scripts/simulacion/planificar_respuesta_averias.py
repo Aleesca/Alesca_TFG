@@ -89,7 +89,12 @@ def simular_doble(caso):
         caso,
         cambios={
             "paradas_extra": tuple(
-                (recurso, unidad, ensayo_anual.piloto.aplicar_pausa(h * 3600.0, pausa), duracion * 3600.0)
+                (
+                    recurso,
+                    unidad,
+                    ensayo_anual.piloto.aplicar_pausa(h * 3600.0, pausa),
+                    duracion * 3600.0,
+                )
                 for recurso, unidad, h, duracion in caso["paradas_h"]
             )
         },
@@ -99,7 +104,9 @@ def simular_doble(caso):
 def perdida_admisible(filas, maquina, minimo_h):
     """Mayor parada ensayada que, como todas las menores, conserva ``minimo_h`` en todos sus casos."""
     admisible = 0
-    for horas in sorted({f["caso"]["duracion_h"] for f in filas if f["caso"]["maquina"] == maquina}):
+    for horas in sorted(
+        {f["caso"]["duracion_h"] for f in filas if f["caso"]["maquina"] == maquina}
+    ):
         margenes = [
             f["margen_h"]
             for f in filas
@@ -115,7 +122,10 @@ def resumir(filas):
     parte = planta.lavado_tapa_en_cul03()
     cambio = reposicion.CAMBIO_RESPALDO_H
     resumen = {}
-    for criterio, minimo in (("con_paradas_semanales", conjunta.COTA_SEMANAL_H), ("solo_plazo", 0.0)):
+    for criterio, minimo in (
+        ("con_paradas_semanales", conjunta.COTA_SEMANAL_H),
+        ("solo_plazo", 0.0),
+    ):
         op20, tap03 = (perdida_admisible(filas, m, minimo) for m in ("OP20", "TAP03"))
         # Con CUL-03 lavando su parte desde el cambio.
         cubierta = cambio + max(0, tap03 - cambio) / (1 - parte)
@@ -144,8 +154,13 @@ if __name__ == "__main__":
     doble["respuesta"] = {
         "cambio_op100_h": CAMBIO_OP100_H,
         **{
-            f"vuelta_torno_{criterio}_h": perdida_admisible(doble["casos"].values(), "doble_OP20", minimo)
-            for criterio, minimo in (("con_paradas_semanales", conjunta.COTA_SEMANAL_H), ("solo_plazo", 0.0))
+            f"vuelta_torno_{criterio}_h": perdida_admisible(
+                doble["casos"].values(), "doble_OP20", minimo
+            )
+            for criterio, minimo in (
+                ("con_paradas_semanales", conjunta.COTA_SEMANAL_H),
+                ("solo_plazo", 0.0),
+            )
         },
     }
     print(doble["respuesta"])

@@ -111,20 +111,13 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
             cargas["puesto", recurso][f] += carga
         for i, paso in enumerate(ruta, 1):
             for sub in paso.suboperaciones:
-                manual = sum(
-                    fase.duracion_s for fase in opciones["fases"][sub.id] if fase.manual
-                )
+                manual = sum(fase.duracion_s for fase in opciones["fases"][sub.id] if fase.manual)
                 cargas["personal", grupos[paso.recurso]][f] += (
-                    manual / paso.piezas_ciclo
-                    + sub.preparacion_s / sub.lote_preparacion
+                    manual / paso.piezas_ciclo + sub.preparacion_s / sub.lote_preparacion
                 )
             for auditoria in opciones["auditorias"].get((f, i), ()):
-                cargas["laboratorio", "tecnico"][f] += (
-                    auditoria.tecnico_s / auditoria.cada
-                )
-                cargas["laboratorio", auditoria.equipo][f] += (
-                    auditoria.equipo_s / auditoria.cada
-                )
+                cargas["laboratorio", "tecnico"][f] += auditoria.tecnico_s / auditoria.cada
+                cargas["laboratorio", auditoria.equipo][f] += auditoria.equipo_s / auditoria.cada
 
     for (f, _), cadena in opciones["cadenas"].items():
         for tramo in cadena:
@@ -149,9 +142,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
         capacidad_sin_reserva = {}
         for escenario, disponibilidad in disponibilidades.items():
             if tipo == "puesto":
-                factor = (
-                    fraccion_manual if nombre in RECURSOS_MANUALES else disponibilidad
-                )
+                factor = fraccion_manual if nombre in RECURSOS_MANUALES else disponibilidad
                 factor_sin_res = 1.0 if nombre in RECURSOS_MANUALES else disponibilidad
             else:
                 factor = 1.0
@@ -166,9 +157,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                 "carga_s_por_entrada": dict(por_familia),
                 "capacidad_pz_h": capacidad,
                 "capacidad_sin_reserva_manual_pz_h": capacidad_sin_reserva,
-                "holgura_pct": {
-                    e: 100 * (c / objetivo - 1) for e, c in capacidad.items()
-                },
+                "holgura_pct": {e: 100 * (c / objetivo - 1) for e, c in capacidad.items()},
             }
         )
     restricciones.sort(key=lambda r: min(r["capacidad_pz_h"].values()))
@@ -220,8 +209,7 @@ def calcular():
             "horas_anuales": piloto.HORAS_ANUALES,
             "buenas_objetivo_por_familia": BUENAS,
             "cupos_entradas_p_U": {
-                f: balance["por_familia"][f]["requerido"]["p_U"]["entradas"]
-                for f in det.FAMILIAS
+                f: balance["por_familia"][f]["requerido"]["p_U"]["entradas"] for f in det.FAMILIAS
             },
             "cadencia_requerida_reserva_pz_h": max(
                 familia["requerido"]["p_U"]["cadencia_necesaria_pz_h"]
@@ -251,5 +239,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
+    parser.add_argument(
+        "--destino", required=True, help="clave SQLite distinta del registro histórico"
+    )
     main(parser.parse_args().destino)

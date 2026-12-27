@@ -62,7 +62,11 @@ LAVADO_DEDICADOS = 2  # CUL-03, igual que el reparto 39+2 del piloto integrado
 # Mantenimiento: respuestas del apoyo externo ensayadas sin valor adoptado
 RESPUESTAS_EXTERNAS_H = (1.0, 4.0)
 # Pausa de cada técnico, escalonada para que solo falte uno (inicio desde el turno, s)
-PAUSA_MANT_S = {"mec": 2.0 * 3600.0, "elec": 2.0 * 3600.0 + PAUSA_S, "poli": 2.0 * 3600.0 + 2 * PAUSA_S}
+PAUSA_MANT_S = {
+    "mec": 2.0 * 3600.0,
+    "elec": 2.0 * 3600.0 + PAUSA_S,
+    "poli": 2.0 * 3600.0 + 2 * PAUSA_S,
+}
 
 # Mapeo recurso DES -> prefijos/ids de bloque en encaje-comercial
 MAPEO_BLOQUE = {
@@ -98,8 +102,7 @@ def _extraer_centroides(encaje_comercial: dict) -> dict[str, tuple[float, float]
             (e["x_m"] + e["ancho_m"] / 2.0, e["y_m"] + e["alto_m"] / 2.0)
             for e in elementos
             if any(
-                e["id"].startswith(p) or e.get("canonical_id", "").startswith(p)
-                for p in prefijos
+                e["id"].startswith(p) or e.get("canonical_id", "").startswith(p) for p in prefijos
             )
             and not e["id"].endswith("-RES")
         ]
@@ -137,8 +140,7 @@ def _matriz_desplazamientos_s(
         "rectificadora_cbn_OP90": 7.0,
     }
     tiempos_intra = {
-        r: round(dist_intra_m.get(r, 4.5) / VELOCIDAD_PEATON_M_S, 3)
-        for r in MAPEO_BLOQUE
+        r: round(dist_intra_m.get(r, 4.5) / VELOCIDAD_PEATON_M_S, 3) for r in MAPEO_BLOQUE
     }
 
     # Distancias Manhattan entre centroides de recursos dentro de la misma familia
@@ -430,9 +432,7 @@ def _simular_turno_directo(
         "espera_personal_por_grupo_s": {
             g: round(espera_personal_por_grupo[g], 2) for g in dotacion
         },
-        "desplazamiento_total_h_persona": round(
-            sum(desplazamiento_por_grupo.values()) / 3600.0, 3
-        ),
+        "desplazamiento_total_h_persona": round(sum(desplazamiento_por_grupo.values()) / 3600.0, 3),
         "utilizacion_humana_pct_por_grupo": utilizacion_por_grupo,
     }
 
@@ -479,9 +479,7 @@ def _construir_plan_preventivo(medios_agv: int, medios_tripulados: int) -> dict:
     return {
         "activos_totales": sum(f["unidades"] for f in familias),
         "maquinas_proceso": sum(f["unidades"] for f in familias if f["bloque"] == "proceso"),
-        "medios_manutencion": sum(
-            f["unidades"] for f in familias if f["bloque"] == "manutencion"
-        ),
+        "medios_manutencion": sum(f["unidades"] for f in familias if f["bloque"] == "manutencion"),
         "horas_proceso_lv_anuales": proc_lv,
         "horas_proceso_fuera_turno_anuales": proc_fuera,
         "horas_lv_anuales": total_lv,
@@ -612,7 +610,9 @@ def _simular_misma_cola_especialidades(
     externas_s: list[float] = []
     prev_ejec_s = 0.0
 
-    def asignar(servidor: tuple[str, int], t_now: float, tipo_trab: str, t_lleg: float, dur: float) -> None:
+    def asignar(
+        servidor: tuple[str, int], t_now: float, tipo_trab: str, t_lleg: float, dur: float
+    ) -> None:
         nonlocal seq, prev_ejec_s
         ocupado[servidor] = True
         fin = t_now + dur
@@ -745,20 +745,14 @@ def _simular_misma_cola_especialidades(
         "intervenciones_externas": len(externas_s),
         "horas_externas": round(sum(externas_s) / 3600.0, 1),
         **_disponibilidad(mttf_op_h, esperas_corr, reparaciones_s),
-        "espera_media_correctivo_min": round(
-            (sum(esperas_corr) / len(esperas_corr)) / 60.0, 2
-        )
+        "espera_media_correctivo_min": round((sum(esperas_corr) / len(esperas_corr)) / 60.0, 2)
         if esperas_corr
         else 0.0,
         "espera_p95_correctivo_min": round(p95(esperas_corr), 2),
-        "espera_media_mecanico_min": round(
-            (sum(esperas_mec) / len(esperas_mec)) / 60.0, 2
-        )
+        "espera_media_mecanico_min": round((sum(esperas_mec) / len(esperas_mec)) / 60.0, 2)
         if esperas_mec
         else 0.0,
-        "espera_media_electrico_min": round(
-            (sum(esperas_elec) / len(esperas_elec)) / 60.0, 2
-        )
+        "espera_media_electrico_min": round((sum(esperas_elec) / len(esperas_elec)) / 60.0, 2)
         if esperas_elec
         else 0.0,
         "preventivo_ejecutado_h": round(prev_ejec_h, 1),
@@ -874,8 +868,17 @@ def _conciliacion_y_refuerzo_mantenimiento(
     for nombre, nm, ne, np_, ph, resp_s in opciones_specs:
         con_desp = {
             etq: _simular_misma_cola_especialidades(
-                ev_a980, ph, p_mec, "preventivo_compartido", horizonte_s, mttf_a980, resp_s,
-                n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo_pausas,
+                ev_a980,
+                ph,
+                p_mec,
+                "preventivo_compartido",
+                horizonte_s,
+                mttf_a980,
+                resp_s,
+                n_mec=nm,
+                n_elec=ne,
+                n_poli=np_,
+                modo_pausas=modo_pausas,
             )
             for etq, p_mec in repartos
         }
@@ -925,9 +928,7 @@ def _simular_mantenimiento_anual(
     plan_prev: dict,
 ) -> dict:
     """Simula cola DES de mantenimiento (79 máquinas, 5.640 h) y contraste con especialidades."""
-    maquinas_elec = sum(
-        u for r, u in parque.items() if r not in RECURSOS_MANUALES
-    )
+    maquinas_elec = sum(u for r, u in parque.items() if r not in RECURSOS_MANUALES)
     horizonte_s = HORAS_ANUALES * 3600.0
     uso_medio_maquina = 0.85
     preventivo_lv_h = plan_prev["horas_lv_anuales"]
@@ -940,9 +941,7 @@ def _simular_mantenimiento_anual(
         mttr_activo_s = esc["mttr_s"]
         sigma_rep = esc.get("sigma_reparacion")
         centro_rep = (
-            math.log(mttr_activo_s) - 0.5 * sigma_rep * sigma_rep
-            if sigma_rep is not None
-            else None
+            math.log(mttr_activo_s) - 0.5 * sigma_rep * sigma_rep if sigma_rep is not None else None
         )
         rng = random.Random(semilla)
         rng_esp = random.Random(semilla + 1000)
@@ -976,9 +975,7 @@ def _simular_mantenimiento_anual(
             servicio_total_s += dur
 
         correctivo_h = servicio_total_s / 3600.0
-        uso_total_pct = (
-            100.0 * (correctivo_h + preventivo_lv_h) / (mantenedores * HORAS_ANUALES)
-        )
+        uso_total_pct = 100.0 * (correctivo_h + preventivo_lv_h) / (mantenedores * HORAS_ANUALES)
         resumen = {
             "escenario": nombre,
             "maquinas_electromecanicas": maquinas_elec,
@@ -987,9 +984,7 @@ def _simular_mantenimiento_anual(
             "fallos_medios_por_turno": round(len(llegadas) / (HORAS_ANUALES / 8.0), 2),
             "carga_correctiva_h_anuales": round(correctivo_h, 1),
             "carga_preventiva_h_anuales": preventivo_lv_h,
-            "espera_media_atencion_min": round(
-                (sum(esperas_s) / len(esperas_s)) / 60.0, 2
-            )
+            "espera_media_atencion_min": round((sum(esperas_s) / len(esperas_s)) / 60.0, 2)
             if esperas_s
             else 0.0,
             "utilizacion_total_pct": round(uso_total_pct, 2),
@@ -1026,8 +1021,13 @@ def _simular_mantenimiento_anual(
         apoyo_externo[esc_id] = {
             f"respuesta_{respuesta_h:g}_h": {
                 etq: _simular_misma_cola_especialidades(
-                    evs, preventivo_lv_h, p_mec, "preventivo_compartido", horizonte_s,
-                    mttf_h, respuesta_h * 3600.0,
+                    evs,
+                    preventivo_lv_h,
+                    p_mec,
+                    "preventivo_compartido",
+                    horizonte_s,
+                    mttf_h,
+                    respuesta_h * 3600.0,
                 )
                 for etq, p_mec in repartos
             }
@@ -1035,7 +1035,14 @@ def _simular_mantenimiento_anual(
         }
 
     conciliacion_refuerzo = _conciliacion_y_refuerzo_mantenimiento(
-        ev_a996, ev_a980, base_a996, base_a980, tiempo_desp_s, plan_prev, horizonte_s, repartos,
+        ev_a996,
+        ev_a980,
+        base_a996,
+        base_a980,
+        tiempo_desp_s,
+        plan_prev,
+        horizonte_s,
+        repartos,
         modo_pausas=REGIMEN_PAUSAS_MANT_VIGENTE,
     )
 
@@ -1062,10 +1069,16 @@ def _simular_mantenimiento_anual(
             etq: {
                 k: v
                 for k, v in _simular_misma_cola_especialidades(
-                    ev_a980, preventivo_lv_h, p_mec, "preventivo_compartido",
-                    horizonte_s, mttf_a980, modo_pausas=modo,
+                    ev_a980,
+                    preventivo_lv_h,
+                    p_mec,
+                    "preventivo_compartido",
+                    horizonte_s,
+                    mttf_a980,
+                    modo_pausas=modo,
                 ).items()
-                if k in (
+                if k
+                in (
                     "disponibilidad_resultante_pct",
                     "espera_media_correctivo_min",
                     "preventivo_diferido_h",
@@ -1077,8 +1090,16 @@ def _simular_mantenimiento_anual(
         for nom_ref, nm, ne, np_, ph in casos_ref:
             disps = [
                 _simular_misma_cola_especialidades(
-                    ev_a980, ph, p_mec, "preventivo_compartido",
-                    horizonte_s, mttf_a980, n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo,
+                    ev_a980,
+                    ph,
+                    p_mec,
+                    "preventivo_compartido",
+                    horizonte_s,
+                    mttf_a980,
+                    n_mec=nm,
+                    n_elec=ne,
+                    n_poli=np_,
+                    modo_pausas=modo,
                 )["disponibilidad_resultante_pct"]
                 for _, p_mec in repartos
             ]
@@ -1170,6 +1191,7 @@ def _ensayar_ausencias(caso: dict, fases: dict, desplazamientos: dict, bases: di
         for sufijo, relevo in (("", False), ("_con_relevo_lavado", True))
     }
     for nombre, (dotacion, grupos, relevo) in variantes.items():
+
         def correr(dot: dict, grupos=grupos, relevo=relevo) -> dict:
             return _resumen_turno(
                 _simular_turno_directo(
@@ -1180,7 +1202,11 @@ def _ensayar_ausencias(caso: dict, fases: dict, desplazamientos: dict, bases: di
         sin_uno = {g: correr({**dotacion, g: dotacion[g] - 1}) for g in dotacion}
         dobles = {
             "recepcion_comun_y_LAV": correr(
-                {**dotacion, "recepcion_comun": dotacion["recepcion_comun"] - 1, "LAV": dotacion["LAV"] - 1}
+                {
+                    **dotacion,
+                    "recepcion_comun": dotacion["recepcion_comun"] - 1,
+                    "LAV": dotacion["LAV"] - 1,
+                }
             )
         }
         mejores = {}
@@ -1201,7 +1227,9 @@ def _ensayar_ausencias(caso: dict, fases: dict, desplazamientos: dict, bases: di
     return salida
 
 
-def _trayectos_aseo(rutas_aseo: list[dict], parque: dict[str, int], grupos: dict[str, str], clave: str) -> dict:
+def _trayectos_aseo(
+    rutas_aseo: list[dict], parque: dict[str, int], grupos: dict[str, str], clave: str
+) -> dict:
     """Ida y vuelta media al aseo por grupo, ponderada por el parque de cada recurso."""
     suma: dict[str, float] = defaultdict(float)
     peso: dict[str, int] = defaultdict(int)
@@ -1229,13 +1257,17 @@ def _ensayar_recorridos(
     rutas = encaje["aseos_taller"]["rutas"]
     casos = {}
     for nombre, (dotacion, grupos) in bases.items():
-        def correr(
-            despl: dict, aseo: dict | None = None, dotacion=dotacion, grupos=grupos
-        ) -> dict:
+
+        def correr(despl: dict, aseo: dict | None = None, dotacion=dotacion, grupos=grupos) -> dict:
             return _resumen_turno(
                 _simular_turno_directo(
-                    caso, fases, dotacion, grupos, despl,
-                    salida_aseo_s=aseo, relevo_lavado=True,
+                    caso,
+                    fases,
+                    dotacion,
+                    grupos,
+                    despl,
+                    salida_aseo_s=aseo,
+                    relevo_lavado=True,
                 )
             )
 
@@ -1292,7 +1324,13 @@ def calcular() -> dict:
 
     # Compensación de pausas escalonadas y desplazamientos
     dot_ded_relevo = dict(dot_ded)
-    for rec in ("recepcion", "centro_culata", "metrologia_culata", "centro_tapa", "rectificadora_cbn_OP90"):
+    for rec in (
+        "recepcion",
+        "centro_culata",
+        "metrologia_culata",
+        "centro_tapa",
+        "rectificadora_cbn_OP90",
+    ):
         dot_ded_relevo[rec] += 1
 
     n_ded_relevo = sum(dot_ded_relevo.values())
@@ -1308,7 +1346,13 @@ def calcular() -> dict:
         caso, fases, dot_ded, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
     sim_ded_relevo = _simular_turno_directo(
-        caso, fases, dot_ded_relevo, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
+        caso,
+        fases,
+        dot_ded_relevo,
+        grupo_ded,
+        desplazamientos,
+        con_pausas=True,
+        con_desplazamientos=True,
     )
     sim_pol_continuo = _simular_turno_directo(
         caso, fases, dot_pol, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
@@ -1316,7 +1360,13 @@ def calcular() -> dict:
     n_pol_relevo = sum(dot_pol_relevo.values())
     id_pol_relevo = nombre_polivalente_con_relevo(n_pol_relevo)
     sim_pol_relevo = _simular_turno_directo(
-        caso, fases, dot_pol_relevo, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
+        caso,
+        fases,
+        dot_pol_relevo,
+        grupo_pol,
+        desplazamientos,
+        con_pausas=True,
+        con_desplazamientos=True,
     )
 
     bases = {
@@ -1328,7 +1378,9 @@ def calcular() -> dict:
 
     # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs tripulados previos)
     resumen_auto = intra_auto["resumen_parque_unico_3_turnos"]
-    conductores_residuales = datos.load(CONDUCTORES_RESIDUALES, pointer="/decision/conductores_turno")
+    conductores_residuales = datos.load(
+        CONDUCTORES_RESIDUALES, pointer="/decision/conductores_turno"
+    )
     parque_agv = resumen_auto["agv_amr_parque_fisico_total"]
     tripulado_anterior = resumen_auto["antecedente_conductores_turno_tripulado"]
     intralogistica = {
@@ -1377,7 +1429,9 @@ def calcular() -> dict:
     calidad_y_utillaje = {
         "calidad_por_turno": {
             "tecnico_laboratorio_sup03": int(
-                metodo_sup03["laboratorio_sup03"]["carga_humana_total"]["dotacion_recomendada_sup03_por_turno"]
+                metodo_sup03["laboratorio_sup03"]["carga_humana_total"][
+                    "dotacion_recomendada_sup03_por_turno"
+                ]
             ),
             "verificador_calidad_planta": 1,
             "total": 2,
@@ -1428,7 +1482,9 @@ def calcular() -> dict:
             "intralogistica_total": intralogistica["total_conductores_turno_base"],
             "mantenimiento": mantenimiento["especialidades_por_turno"]["total"],
             "calidad": calidad_y_utillaje["calidad_por_turno"]["total"],
-            "utillaje_y_coordinacion": calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"],
+            "utillaje_y_coordinacion": calidad_y_utillaje["utillaje_y_coordinacion_por_turno"][
+                "total"
+            ],
             "total": indirectos_base,
         },
     }

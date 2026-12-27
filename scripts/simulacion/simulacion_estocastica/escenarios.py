@@ -39,9 +39,7 @@ def validate_run_limits(
         raise ValueError("replicas")
     if not 1 <= piezas <= MAX_PIEZAS:
         raise ValueError("piezas")
-    if horizonte_s is not None and (
-        not horizonte_s > 0 or horizonte_s > MAX_HORIZONTE_S
-    ):
+    if horizonte_s is not None and (not horizonte_s > 0 or horizonte_s > MAX_HORIZONTE_S):
         raise ValueError("horizonte")
     if not 1 <= limite_eventos <= MAX_EVENTOS:
         raise ValueError("eventos")

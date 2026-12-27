@@ -79,7 +79,9 @@ class Red:
             for e in layout["elementos"]
             if e["id"] in self.points
         }
-        self.cruces = {c["id"]: tuple(c["ubicacion_m"]) for c in distribucion["cruces_catalogados"]["cruces"]}
+        self.cruces = {
+            c["id"]: tuple(c["ubicacion_m"]) for c in distribucion["cruces_catalogados"]["cruces"]
+        }
         self.acceso = op_in.accesos_agv_m()
         self._insertar("TRUNK-MID1", self.acceso["vacios"])
         self._insertar("TRUNK-DIV-W", self.acceso["llenos"])
@@ -124,11 +126,18 @@ class Red:
         if not vacios or flujo not in CON_VACIO:
             return [(nodos, deposito_s), (nodos[::-1], entrada_s)]
         carril_s = parada_carril_s(velocidad)
-        tramos = [(nodos, deposito_s + recogida_s), (self.camino(nodos[-1], self.acceso["vacios"]), carril_s)]
+        tramos = [
+            (nodos, deposito_s + recogida_s),
+            (self.camino(nodos[-1], self.acceso["vacios"]), carril_s),
+        ]
         if not (encadenar and flujo in ENCADENABLES):
             return [*tramos, (self.camino(self.acceso["vacios"], nodos[0]), 0.0)]
         siguiente = self.ruta("REC-AL", "ALM-ENT", ENCADENADO)
-        return [*tramos, (self.camino(self.acceso["vacios"], siguiente[0]), recogida_s), (siguiente, deposito_s)]
+        return [
+            *tramos,
+            (self.camino(self.acceso["vacios"], siguiente[0]), recogida_s),
+            (siguiente, deposito_s),
+        ]
 
 
 def agv_taller(flujo):
@@ -140,7 +149,9 @@ def maniobras(flujo):
     """Toma y depósito (s) del vehículo del flujo: sin maniobra en aproximaciones vacías."""
     if flujo.startswith("APROX-"):
         return (0.0, 0.0)
-    return (des.RECOGIDA_AGV_S, des.DEPOSITO_AGV_S) if agv_taller(flujo) else (MANIOBRA_S, MANIOBRA_S)
+    return (
+        (des.RECOGIDA_AGV_S, des.DEPOSITO_AGV_S) if agv_taller(flujo) else (MANIOBRA_S, MANIOBRA_S)
+    )
 
 
 def parada_carril_s(velocidad=VELOCIDAD):
@@ -153,7 +164,13 @@ def flujos():
     intra = datos.load(INTRA)
     medidos = {f["id"]: f for f in intra["desglose_cargas_y_flujos"]["flujos_od_medidos"]}
     lista = [
-        (fid, grupo, medidos[fid]["origen"], medidos[fid]["destino"], int(medidos[fid]["viajes_anuales"]))
+        (
+            fid,
+            grupo,
+            medidos[fid]["origen"],
+            medidos[fid]["destino"],
+            int(medidos[fid]["viajes_anuales"]),
+        )
         for grupo, ids in GRUPOS.items()
         for fid in sorted(ids)
     ]
@@ -171,9 +188,7 @@ def flujos():
         "base": lista,
         "portapiezas": portapiezas,
         "w03b": [("W-03B", "Man", w03b["origen"], w03b["destino"], cota)],
-        "activos": {
-            s["id"]: s["activos_base"] for s in intra["subflotas_agv_amr"]
-        }
+        "activos": {s["id"]: s["activos_base"] for s in intra["subflotas_agv_amr"]}
         | {"RESIDUAL": datos.load(CONDUCTORES, pointer="/decision/conductores_turno")},
         "apertura_h": intra["parametros_base"]["apertura_h_anuales"],
     }
@@ -233,7 +248,11 @@ def ventanas_ruta(red, tramos, modo, flujo, velocidad=VELOCIDAD, *, sin_maniobra
         inicio, recorrido = t, 0.0
         for a, b in pairwise(nodos):
             recorrido += math.dist(a, b)
-            fin = inicio + (man.recorrido_agv_s(recorrido, longitud, velocidad) if agv else recorrido / velocidad)
+            fin = inicio + (
+                man.recorrido_agv_s(recorrido, longitud, velocidad)
+                if agv
+                else recorrido / velocidad
+            )
             clave = (a, b) if a <= b else (b, a)
             pasillo = red.pasillo(*clave)
             tipo = modo_tramo(pasillo, red.ancho.get(pasillo), modo)
@@ -262,10 +281,9 @@ def llegadas(flujos_, semilla, apertura_h):
 
 def peatones_cruce(red):
     """Personas por turno que cruzan TRUNK-AL-C y minutos de sus paseos de pausa (ida, vuelta)."""
-    elemento = {
-        e["id"]: e
-        for e in distribucion_elegida.cargar()["layout"]["elementos"]
-    }[TRONCAL_CRUCE]
+    elemento = {e["id"]: e for e in distribucion_elegida.cargar()["layout"]["elementos"]}[
+        TRONCAL_CRUCE
+    ]
     y_norte = elemento["y_m"] + elemento["alto_m"]
     centroides = sim._extraer_centroides(datos.load(sim.ENCAJE_COMERCIAL))
     personas, paseos = 0, []
@@ -278,7 +296,9 @@ def peatones_cruce(red):
                 paseos += [r[f] for r in fila["rondas"] for f in ("ida_titular", "vuelta_titular")]
         if norte:
             personas += norte + g["relevistas_por_turno"]
-            paseos += [p[f] for rel_ in g["pausas_relevista"] for p in rel_ for f in ("ida", "vuelta")]
+            paseos += [
+                p[f] for rel_ in g["pausas_relevista"] for p in rel_ for f in ("ida", "vuelta")
+            ]
     return personas, paseos, red.ancho[TRONCAL_CRUCE]
 
 
@@ -343,7 +363,10 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
             salida = t + recogida_s
             while True:
                 retraso = max(
-                    (conflicto(reservas[c], salida + a, salida + b, d, k) - (salida + a) for c, k, d, a, b in items),
+                    (
+                        conflicto(reservas[c], salida + a, salida + b, d, k) - (salida + a)
+                        for c, k, d, a, b in items
+                    ),
                     default=0.0,
                 )
                 if retraso <= 0:
@@ -439,7 +462,11 @@ def rutas_vacio_extra(red, flujos_extra):
     """Rutas de un solo sentido sin retorno ni maniobra para ``(fid, grupo, origen, destino, viajes)``."""
     rutas = {}
     for fid, _, origen, destino, _ in flujos_extra:
-        nodos = red.camino(origen, destino) if isinstance(origen, tuple) else red.ruta(origen, destino, fid)
+        nodos = (
+            red.camino(origen, destino)
+            if isinstance(origen, tuple)
+            else red.ruta(origen, destino, fid)
+        )
         rutas[fid] = [(nodos, 0.0)]
     return rutas
 
@@ -461,7 +488,8 @@ def carga_con_vacios(red, f, llenos=1.0):
         """Carga de los flujos de la matriz de cada subflota (Rjeb) a ``velocidad``."""
         return {
             sub: sum(
-                m["viajes_anuales"] * des.ciclo_taller_s(m["distancia_ida_m"], m["distancia_retorno_m"], velocidad)
+                m["viajes_anuales"]
+                * des.ciclo_taller_s(m["distancia_ida_m"], m["distancia_retorno_m"], velocidad)
                 for m in medidos
                 if m["id"] in ids
             )
@@ -479,7 +507,9 @@ def carga_con_vacios(red, f, llenos=1.0):
             normales = viajes[fid] if fid in rutas else 0
             for n, tramos in ((normales, rutas.get(fid)), (extra, sueltas[fid])):
                 if n:
-                    carga[SUBFLOTA[g]] += n * ventanas_ruta(red, tramos, "alterno", fid, velocidad)[1] / segundos
+                    carga[SUBFLOTA[g]] += (
+                        n * ventanas_ruta(red, tramos, "alterno", fid, velocidad)[1] / segundos
+                    )
         return carga
 
     factor = des._factor_capacidad(des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE)
@@ -501,7 +531,9 @@ def carga_con_vacios(red, f, llenos=1.0):
                 salida.setdefault("carga_vacios_eq", {})[sub] = round(delta, 4)
             salida[nombre][sub] = {
                 "carga_eq": round(eq, 4),
-                "activos_necesarios": des._activos_por_formula(eq, des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE),
+                "activos_necesarios": des._activos_por_formula(
+                    eq, des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE
+                ),
             }
     return salida
 
@@ -557,19 +589,22 @@ def calcular():
         for p in sorted(red.points)
     }
     completo = {"portapiezas": True, "relevos": True, "w03b": True}
-    casos = {
-        f"{modo}_od": {"modo": modo} for modo in ("paralelo", "alterno", "exclusivo")
-    } | {
-        "alterno_portapiezas": {"modo": "alterno", "portapiezas": True},
-    } | {
-        f"{modo}_completo": {"modo": modo, **completo}
-        for modo in ("paralelo", "alterno", "exclusivo")
-    } | {
-        "alterno_completo_sin_prioridad": {"modo": "alterno", "prioridad": False, **completo},
-        "alterno_vacios": {"modo": "alterno", "vacios": True},
-        "alterno_vacios_encadenados": {"modo": "alterno", "vacios": True, "encadenar": True},
-        "alterno_vacios_completo": {"modo": "alterno", "vacios": True, **completo},
-    }
+    casos = (
+        {f"{modo}_od": {"modo": modo} for modo in ("paralelo", "alterno", "exclusivo")}
+        | {
+            "alterno_portapiezas": {"modo": "alterno", "portapiezas": True},
+        }
+        | {
+            f"{modo}_completo": {"modo": modo, **completo}
+            for modo in ("paralelo", "alterno", "exclusivo")
+        }
+        | {
+            "alterno_completo_sin_prioridad": {"modo": "alterno", "prioridad": False, **completo},
+            "alterno_vacios": {"modo": "alterno", "vacios": True},
+            "alterno_vacios_encadenados": {"modo": "alterno", "vacios": True, "encadenar": True},
+            "alterno_vacios_completo": {"modo": "alterno", "vacios": True, **completo},
+        }
+    )
     personas, paseos, _ = peatones_cruce(red)
     return {
         "hipotesis": {
@@ -610,4 +645,11 @@ def calcular():
 if __name__ == "__main__":
     resultado = calcular()
     datos.save(DESTINO, resultado, ensure_ascii=False)
-    print(json.dumps({k: {s: v["retencion_en_origen_p95_s"] for s, v in e["subflotas"].items()} for k, e in resultado["escenarios"].items()}))
+    print(
+        json.dumps(
+            {
+                k: {s: v["retencion_en_origen_p95_s"] for s, v in e["subflotas"].items()}
+                for k, e in resultado["escenarios"].items()
+            }
+        )
+    )

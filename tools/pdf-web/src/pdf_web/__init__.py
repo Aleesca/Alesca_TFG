@@ -78,9 +78,7 @@ def browser_pdf_links(url):
                 page.goto(url, wait_until="networkidle", timeout=12_000)
             except TimeoutError:
                 pass
-            links = page.locator(
-                "a[href], iframe[src], embed[src], object[data]"
-            ).evaluate_all(
+            links = page.locator("a[href], iframe[src], embed[src], object[data]").evaluate_all(
                 "(elements) => elements.map(el => el.href || el.src || el.data)"
             )
             return responses | pdf_links(page.url, links)
@@ -99,9 +97,7 @@ def download(url):
     if urlparse(url).scheme != "https":
         raise ValueError("Solo se admiten URL HTTPS")
     opener = build_opener(HTTPSRedirectHandler())
-    with opener.open(
-        Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45
-    ) as r:
+    with opener.open(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45) as r:
         final = r.geturl()
         if urlparse(final).scheme != "https":
             raise ValueError("La redirección no usa HTTPS")
@@ -207,15 +203,11 @@ def ensure_extraction(folder, language, *, force):
                 content = page.get_text()
                 method = "text"
                 sparse = len(re.sub(r"\s", "", content)) < 40
-                mixed = len(re.sub(r"\s", "", content)) < 200 and bool(
-                    page.get_images()
-                )
+                mixed = len(re.sub(r"\s", "", content)) < 200 and bool(page.get_images())
                 if sparse or mixed:
                     try:
                         local_data = (
-                            Path(os.environ.get("LOCALAPPDATA", ""))
-                            / "CodexTools"
-                            / "tessdata"
+                            Path(os.environ.get("LOCALAPPDATA", "")) / "CodexTools" / "tessdata"
                         )
                         tessdata = os.environ.get("TESSDATA_PREFIX") or (
                             str(local_data) if local_data.is_dir() else None
@@ -235,9 +227,7 @@ def ensure_extraction(folder, language, *, force):
                         method = "ocr"
                     except (RuntimeError, ValueError) as exc:
                         method = f"ocr unavailable: {exc}"
-                pages.append(
-                    {"page": page.number + 1, "method": method, "text": content}
-                )
+                pages.append({"page": page.number + 1, "method": method, "text": content})
         atomic_write(pages_file, json.dumps(pages, ensure_ascii=False).encode("utf-8"))
         metadata["extraction_version"] = EXTRACTION_VERSION
         metadata["ocr_language"] = language
@@ -253,14 +243,10 @@ def main():
         epilog="Ejemplo: consulta-pdf-web consultar https://ejemplo.org/ficha.pdf --pregunta 'superficie industrial' --semantica. Las fichas dinámicas pueden requerir el Chromium de Playwright. Comprueba los datos y las figuras en el original.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    add = sub.add_parser(
-        "anadir", help="descargar un PDF o resolver una ficha estática"
-    )
+    add = sub.add_parser("anadir", help="descargar un PDF o resolver una ficha estática")
     add.add_argument("url")
     add.add_argument("--idioma-ocr", default="spa+eng")
-    add.add_argument(
-        "--reprocesar", action="store_true", help="descargar y extraer de nuevo"
-    )
+    add.add_argument("--reprocesar", action="store_true", help="descargar y extraer de nuevo")
     search = sub.add_parser("buscar", help="buscar un término literal por página")
     search.add_argument("id")
     search.add_argument("termino")
@@ -317,9 +303,7 @@ def main():
         for url in args.urls:
             try:
                 digest = ingest(url, args.idioma_ocr, retry_ocr=args.reintentar_ocr)
-                print_results(
-                    digest, words=words, query=args.pregunta if args.semantica else None
-                )
+                print_results(digest, words=words, query=args.pregunta if args.semantica else None)
             except (OSError, ValueError, RuntimeError) as exc:
                 failures += 1
                 print(json.dumps({"url": url, "error": str(exc)}, ensure_ascii=False))
@@ -330,9 +314,7 @@ def main():
         digest = ingest(args.url, args.idioma_ocr, args.reprocesar)
         print(digest)
         pages = json.loads((CACHE / digest / "pages.json").read_text(encoding="utf-8"))
-        incomplete = [
-            p["page"] for p in pages if p["method"].startswith("ocr unavailable")
-        ]
+        incomplete = [p["page"] for p in pages if p["method"].startswith("ocr unavailable")]
         if incomplete:
             print(
                 f"OCR no disponible en páginas {incomplete}; instala Tesseract y usa --reprocesar",
@@ -367,9 +349,7 @@ def search_pages(pages, words):
             if (match := pattern.search(normalized))
         ]
         if matches:
-            is_specific, match = min(
-                matches, key=lambda pair: (not pair[0], pair[1].start())
-            )
+            is_specific, match = min(matches, key=lambda pair: (not pair[0], pair[1].start()))
             results = specific if is_specific else general
             results.append(
                 {
@@ -422,17 +402,13 @@ def print_results(identifier, words=None, numbers=None, query=None):
         if size > remaining:
             if numbers is not None and remaining > 1000:
                 item["text"] = (
-                    item["text"]
-                    .encode("utf-8")[: remaining // 2]
-                    .decode("utf-8", errors="ignore")
+                    item["text"].encode("utf-8")[: remaining // 2].decode("utf-8", errors="ignore")
                 )
                 item["truncado"] = True
                 print(json.dumps(item, ensure_ascii=False))
             print(
                 json.dumps(
-                    {
-                        "aviso": "Salida limitada; solicite menos páginas o un término más preciso"
-                    },
+                    {"aviso": "Salida limitada; solicite menos páginas o un término más preciso"},
                     ensure_ascii=False,
                 )
             )

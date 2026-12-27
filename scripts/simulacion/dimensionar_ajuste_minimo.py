@@ -35,6 +35,7 @@ RESERVA_CLIENTE = 325
 class ColapsoCierreAgostoError(RuntimeError):
     """La línea no vació antes de terminar el cierre de agosto."""
 
+
 # Reparto del 5 %: el 2,5 % de estimar p_U no cambia; el otro 2,5 % se divide
 # entre rechazo (tres familias) y plazo (conjunto).
 ALPHA_RECHAZO_FAMILIA = 0.005
@@ -92,8 +93,7 @@ def criterio_riesgo():
     calidad = rechazo.calcular()
     p_u = calidad["rechazo_limite_superior"]
     previos = {
-        f: cupo_minimo(f, calidad["alpha_produccion_por_familia"], p_u)
-        for f in det.FAMILIAS
+        f: cupo_minimo(f, calidad["alpha_produccion_por_familia"], p_u) for f in det.FAMILIAS
     }
     cupos = {f: cupo_minimo(f, ALPHA_RECHAZO_FAMILIA, p_u) for f in det.FAMILIAS}
     q = {f: probabilidad_insuficiente(f, cupos[f], p_u) for f in det.FAMILIAS}
@@ -165,17 +165,12 @@ def _desglose_disponibilidad(rutas, cupos, maquinas, mantenimiento):
             for recurso, carga in det._cargas_modelo({f: ruta}).items():
                 if recurso in maquinas:
                     exposicion_h += carga * cupos[f] / 3600.0
-    rep_total_h = math.fsum(
-        mantenimiento["reparacion_por_recurso_h"].get(r, 0.0) for r in maquinas
-    )
+    rep_total_h = math.fsum(mantenimiento["reparacion_por_recurso_h"].get(r, 0.0) for r in maquinas)
     prev_fijado_h = math.fsum(
-        mantenimiento.get("preventivo_fijado_por_recurso_h", {}).get(r, 0.0)
-        for r in maquinas
+        mantenimiento.get("preventivo_fijado_por_recurso_h", {}).get(r, 0.0) for r in maquinas
     )
     correctivo_h = max(0.0, rep_total_h - prev_fijado_h)
-    espera_h = math.fsum(
-        mantenimiento["espera_mant_por_recurso_h"].get(r, 0.0) for r in maquinas
-    )
+    espera_h = math.fsum(mantenimiento["espera_mant_por_recurso_h"].get(r, 0.0) for r in maquinas)
     return {
         "exposicion_maquinas_h": exposicion_h,
         "reparacion_correctiva_h": correctivo_h,
@@ -209,7 +204,9 @@ def simular_anual(especificacion):
     politica = politica_nominal(parque)
     cupos = criterio_riesgo()["cupos_liberadas"]
     pausa_s = cierre._calendario_anual()["pausa_calendario_s"]
-    return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
+    return correr_calendario(
+        especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s
+    )
 
 
 def _clave_alm_ent(cadenas, familia: str) -> str:
@@ -236,9 +233,7 @@ def espera_alm_ent_simultanea_max(cola_horaria) -> int:
     return max(por_hora.values(), default=0)
 
 
-def espera_alm_ent_simultanea_max_bastidores(
-    cola_horaria, piezas_por_bastidor: int
-) -> int:
+def espera_alm_ent_simultanea_max_bastidores(cola_horaria, piezas_por_bastidor: int) -> int:
     """Cota horaria de bastidores en espera en ALM-ENT redondeando al alza por familia."""
     por_hora: dict[int, int] = {}
     for f in det.FAMILIAS:
@@ -336,13 +331,9 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "ocupado_por_recurso_h": detalle["ocupado_por_recurso_h"],
         "wip_maximo": resultado["picos"]["wip_familia_piezas"],
         "personal_por_grupo": resultado["personal_por_grupo"],
-        "cola_cul02_max": resultado["picos"]["cola_recurso_piezas"].get(
-            "banco_culata", 0
-        ),
+        "cola_cul02_max": resultado["picos"]["cola_recurso_piezas"].get("banco_culata", 0),
         "wip_cul_1_max": resultado["manutencion"]["pico_reservado"]["WIP-CUL-1"],
-        "salida_cul01_cierres_max": resultado["picos"]["cola_transporte_piezas"].get(
-            "CUL/4/0", 0
-        ),
+        "salida_cul01_cierres_max": resultado["picos"]["cola_transporte_piezas"].get("CUL/4/0", 0),
         "picos_plazas": resultado["manutencion"]["pico_reservado"],
         "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
         # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que recepción las llame.
@@ -363,9 +354,10 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         ),
         "entregas_alm_pt": evaluar_entregas_alm_pt(res.salidas_piezas, pausa_s, agosto),
         "detalle_culata_h": {
-            rec: {k: detalle[f"{k}_por_recurso_h"].get(rec, 0) for k in (
-                "bloqueo", "espera_personal", "reparacion", "espera_mant"
-            )}
+            rec: {
+                k: detalle[f"{k}_por_recurso_h"].get(rec, 0)
+                for k in ("bloqueo", "espera_personal", "reparacion", "espera_mant")
+            }
             for rec in ("banco_culata", "lavadora_culata")
         },
         "bloqueo_cul01_a_h": detalle["bloqueo_por_recurso_h"]["CUL-01-A"],
@@ -445,13 +437,10 @@ def ocupacion(por_grupo, horas):
         for g, x in por_grupo.items()
     }
     grupos["total_directos"] = {
-        k: math.fsum(x[k] for x in grupos.values())
-        for k in next(iter(grupos.values()))
+        k: math.fsum(x[k] for x in grupos.values()) for k in next(iter(grupos.values()))
     }
     for x in grupos.values():
-        x["disponible_h"] = x["puesto_abierto_h"] - (
-            x["manual_h"] + x["marcha_h"] + x["pausa_h"]
-        )
+        x["disponible_h"] = x["puesto_abierto_h"] - (x["manual_h"] + x["marcha_h"] + x["pausa_h"])
         for k in ("manual", "marcha", "pausa", "disponible"):
             x[f"{k}_pct"] = 100.0 * x[f"{k}_h"] / x["puesto_abierto_h"]
     return grupos
@@ -490,18 +479,14 @@ def resumir_trayectoria(trayectoria):
         "ocupacion": ocupacion(trayectoria["personal_por_grupo"], HORAS),
     }
     if "espera_alm_ent_simultanea_max" in trayectoria:
-        resumen["espera_alm_ent_simultanea_max"] = trayectoria[
-            "espera_alm_ent_simultanea_max"
-        ]
+        resumen["espera_alm_ent_simultanea_max"] = trayectoria["espera_alm_ent_simultanea_max"]
     if "espera_alm_ent_simultanea_max_bastidores" in trayectoria:
         resumen["espera_alm_ent_simultanea_max_bastidores"] = trayectoria[
             "espera_alm_ent_simultanea_max_bastidores"
         ]
     alm_pt = trayectoria.get("entregas_alm_pt")
     if alm_pt is not None:
-        resumen["stock_inicial_minimo_bastidores"] = alm_pt[
-            "stock_inicial_minimo_bastidores"
-        ]
+        resumen["stock_inicial_minimo_bastidores"] = alm_pt["stock_inicial_minimo_bastidores"]
         resumen["cabe_alm_pt_325"] = alm_pt["cabe_alm_pt_325"]
     return resumen
 
@@ -540,8 +525,7 @@ def seleccionar(trayectorias, criterio):
                 **planta.MANTENIMIENTOS[mantenimiento],
                 "casos": evaluados,
                 "margen_minimo_h": min(x["margen_h"] for x in evaluados),
-                "completa": exigidas
-                <= {(x["reparto_mec"], x["semilla"]) for x in evaluados},
+                "completa": exigidas <= {(x["reparto_mec"], x["semilla"]) for x in evaluados},
                 "cumple": all(x["cumple"] for x in evaluados),
             }
         )
@@ -599,9 +583,9 @@ def analizar(trayectorias):
     """Construye el resultado completo a partir de las trayectorias anuales."""
     criterio = criterio_riesgo()
     estatica = datos.load(cierre.DESTINO, pointer="/capacidad_estatica")
-    cul04 = next(
-        r for r in estatica["restricciones"] if r["nombre"] == "metrologia_culata"
-    )["capacidad_pz_h"]["A980_ZF"]
+    cul04 = next(r for r in estatica["restricciones"] if r["nombre"] == "metrologia_culata")[
+        "capacidad_pz_h"
+    ]["A980_ZF"]
     salida = {
         "criterio_riesgo": criterio,
         "horas_anuales": HORAS,
@@ -615,9 +599,7 @@ def analizar(trayectorias):
             },
         },
         "des_anual": trayectorias,
-        "evaluacion": {
-            k: evaluar(t, criterio) for k, t in sorted(trayectorias.items())
-        },
+        "evaluacion": {k: evaluar(t, criterio) for k, t in sorted(trayectorias.items())},
     }
     if trayectorias:
         salida["seleccion"] = seleccionar(trayectorias, criterio)
@@ -671,10 +653,7 @@ def main():
     pendientes = [e for e in ESPECIFICACIONES if clave_de(e) not in trayectorias]
     if pendientes:
         with ProcessPoolExecutor(max_workers=a.procesos) as ejecutor:
-            tareas = {
-                ejecutor.submit(simular_anual, e): e
-                for e in pendientes
-            }
+            tareas = {ejecutor.submit(simular_anual, e): e for e in pendientes}
             for tarea in as_completed(tareas):
                 clave = clave_de(tareas[tarea])
                 trayectorias[clave] = tarea.result()

@@ -78,7 +78,9 @@ ENSAYOS = {
         {"bajas_turnos"},
     ),
     "fase2": (
-        lambda: ensayo_anual.simular_caso({"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}),
+        lambda: ensayo_anual.simular_caso(
+            {"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}
+        ),
         {"bajas_turnos"},
     ),
     "conjunta": (

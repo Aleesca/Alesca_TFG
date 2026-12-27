@@ -129,12 +129,8 @@ def operaciones_finales():
 def main():
     """Calcula el balance completo de capacidad, escenarios 0..3 y almacenes de la tapa."""
     # Caja conservadora de pieza y 50 mm libres por extremo como presupuesto.
-    profundidad_inclinada = 86 * math.cos(math.radians(15)) + 270 * math.sin(
-        math.radians(15)
-    )
-    altura_inclinada = 270 * math.cos(math.radians(15)) + 86 * math.sin(
-        math.radians(15)
-    )
+    profundidad_inclinada = 86 * math.cos(math.radians(15)) + 270 * math.sin(math.radians(15))
+    altura_inclinada = 270 * math.cos(math.radians(15)) + 86 * math.sin(math.radians(15))
     caja_lote = [
         567 + 100,
         3 * 175 + profundidad_inclinada + 100,
@@ -157,20 +153,12 @@ def main():
     subtotal = sum(filas)
     assert math.isclose(subtotal, puesto["residencia_total_s"], abs_tol=1e-8)
     cadencias = datos.load(ROOT / calendario)["cadencias"]
-    horas = min(
-        c["horas_nominales"] for c in cadencias if c["escenario_calendario"] == "BASE"
-    )
+    horas = min(c["horas_nominales"] for c in cadencias if c["escenario_calendario"] == "BASE")
     manual = sum(filas[i] for i in (0, 2, 4, 6, 8, 10))
 
-    config_almacen = datos.load(
-        ROOT / "data/emplazamiento/almacenamiento-preliminar.json"
-    )
-    almacen = datos.load(
-        ROOT / "data/emplazamiento/resultados/almacenamiento-preliminar.json"
-    )
-    config_planta = datos.load(
-        ROOT / "data/emplazamiento/envolvente-planta-preliminar.json"
-    )
+    config_almacen = datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
+    almacen = datos.load(ROOT / "data/emplazamiento/resultados/almacenamiento-preliminar.json")
+    config_planta = datos.load(ROOT / "data/emplazamiento/envolvente-planta-preliminar.json")
     ref = config_planta["bloque_almacen_referencia"]
     fila_terminado = buscar_fila_almacen(
         almacen,
@@ -223,10 +211,7 @@ def main():
         [torsor(a["punto_mm"], -np.array(a["normal_exterior"])) for a in apoyos]
     )
     externo = sum(
-        (
-            torsor(a["punto_mm"], -np.array(a["normal_exterior"]) * a["fuerza_N"])
-            for a in aprietes
-        ),
+        (torsor(a["punto_mm"], -np.array(a["normal_exterior"]) * a["fuerza_N"]) for a in aprietes),
         start=np.zeros(6),
     )
     reacciones = np.linalg.solve(matriz, -externo)
@@ -238,17 +223,13 @@ def main():
     )
     sn, cs = math.sin(math.radians(8)), math.cos(math.radians(8))
     separacion_cabezal = min(
-        math.dist(
-            (a["punto_mm"][0], a["punto_mm"][1] * cs - a["punto_mm"][2] * sn), eje
-        )
+        math.dist((a["punto_mm"][0], a["punto_mm"][1] * cs - a["punto_mm"][2] * sn), eje)
         for a in aprietes
         if a["nombre"].startswith("JA")
         for eje in mecanizado["ejes_xy_mm"]
     )
     assert separacion_cabezal > 20 + 6
-    preparacion_centro_s_campana = (
-        1200  # Presupuesto independiente del reglaje por pieza.
-    )
+    preparacion_centro_s_campana = 1200  # Presupuesto independiente del reglaje por pieza.
     finales = operaciones_finales()
     for op in finales:
         op["ciclo_s"] = sum(op["desglose_s"].values())
@@ -260,9 +241,7 @@ def main():
         )
 
     escenarios = []
-    investigacion = datos.load(
-        ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
-    )
+    investigacion = datos.load(ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json")
     calidad = investigacion["rendimiento_adoptado"]["tapa"]
     ruta_cul = datos.load(ROOT / "data/fabricacion/tiempos-ruta-estudio.json")
     cul_r_carga_s = next(
@@ -275,9 +254,7 @@ def main():
     ciclo_e1 = round(mecanizado["ciclo_s"] - 180.0 + 48.0, 3)
     manual_e1 = round(mecanizado["manual_s"] - 180.0, 3)
     ocupacion_e1 = ciclo_e1 + preparacion_centro_s_campana / LOTE_PREPARACION
-    ocupacion_preliminar = (
-        mecanizado["ciclo_s"] + preparacion_centro_s_campana / LOTE_PREPARACION
-    )
+    ocupacion_preliminar = mecanizado["ciclo_s"] + preparacion_centro_s_campana / LOTE_PREPARACION
     manual_total_ruta_s = (
         finales[0]["manual_s_pieza"]
         + manual_e1
@@ -302,9 +279,7 @@ def main():
                 continue
             cap_op = cap_manual if op["id"] in RECURSOS_MANUALES_TAPA else cap_maquina
             unidades_nom = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / takt)
-            unidades_cond = math.ceil(
-                op["ocupacion_con_preparacion_s_pieza"] / cap_op
-            )
+            unidades_cond = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / cap_op)
             op_finales_list.append(
                 {
                     "id": op["id"],
@@ -340,18 +315,11 @@ def main():
                     "carga_con_tapa_s_por_juego_de_familias": cul_r_carga_s
                     + finales[0]["ocupacion_con_preparacion_s_pieza"],
                     "incremento_puestos_nominal": math.ceil(
-                        (
-                            cul_r_carga_s
-                            + finales[0]["ocupacion_con_preparacion_s_pieza"]
-                        )
-                        / takt
+                        (cul_r_carga_s + finales[0]["ocupacion_con_preparacion_s_pieza"]) / takt
                     )
                     - math.ceil(cul_r_carga_s / takt),
                     "incremento_puestos_con_perdidas": math.ceil(
-                        (
-                            cul_r_carga_s
-                            + finales[0]["ocupacion_con_preparacion_s_pieza"]
-                        )
+                        (cul_r_carga_s + finales[0]["ocupacion_con_preparacion_s_pieza"])
                         / cap_manual
                     )
                     - math.ceil(cul_r_carga_s / cap_manual),
@@ -373,18 +341,14 @@ def main():
     takt_base = horas * 3600 / BUENAS_ANUALES
     cap_maq_base = horas * 3600 * DISPONIBILIDAD_MAQUINA_VDI3423 / entradas
     cap_man_base = horas * 3600 * FRACCION_MANUAL_UTILIZABLE / entradas
-    espera_formacion_tap03_s = 3.0 * (
-        ocupacion_e1 / math.ceil(ocupacion_e1 / cap_maq_base)
-    )
+    espera_formacion_tap03_s = 3.0 * (ocupacion_e1 / math.ceil(ocupacion_e1 / cap_maq_base))
     residencia_fisica_serie = {
         "TAP_R_s": finales[0]["ocupacion_con_preparacion_s_pieza"],
         "TAP_01_s": ocupacion_e1,
         "TAP_02_s": finales[1]["ocupacion_con_preparacion_s_pieza"],
         "TAP_03_ciclo_y_preparacion_s": finales[2]["ciclo_s"]
         + finales[2]["preparacion_s_campana"] / LOTE_PREPARACION,
-        "TAP_03_espera_formacion_lote_3_intervalos_s": round(
-            espera_formacion_tap03_s, 3
-        ),
+        "TAP_03_espera_formacion_lote_3_intervalos_s": round(espera_formacion_tap03_s, 3),
         "TAP_03_residencia_fisica_total_s": round(
             finales[2]["ciclo_s"]
             + finales[2]["preparacion_s_campana"] / LOTE_PREPARACION
@@ -564,9 +528,7 @@ def main():
         matriz_riesgo_05[nombre_cad] = por_trayectoria
 
     # Solución del útil comprobada en 3D: arco abierto y contrapuntos en la secuencia hidráulica.
-    util = datos.load(
-        ROOT / "data/definicion-piezas/resultados/util-tap01-fusion.json"
-    )
+    util = datos.load(ROOT / "data/definicion-piezas/resultados/util-tap01-fusion.json")
     solucion = {
         nombre: matriz["E1_arco_abierto_R80"]["cp_actuador_solapado"]
         for nombre, matriz in matriz_riesgo_05.items()
@@ -622,9 +584,7 @@ def main():
                 ),
                 "por_cadencia": solucion,
                 "ocupacion_simulada_s": round(ocupacion_e1, 3),
-                "margen_bajo_ocupacion_simulada_s": round(
-                    ocupacion_e1 - ocupacion_solucion, 3
-                ),
+                "margen_bajo_ocupacion_simulada_s": round(ocupacion_e1 - ocupacion_solucion, 3),
             },
         },
         "residencia_fisica_serie_s": residencia_fisica_serie,
@@ -632,9 +592,7 @@ def main():
         "comparativa_escenarios_TAP_01": comparativa_escenarios,
         "revision_JA2": {
             "fuente_antecedente": "data/fabricacion/amarres-tapa-culata-2026-11-07.json",
-            "punto_world_mm": next(
-                a["punto_mm"] for a in aprietes if a["nombre"] == "JA2"
-            ),
+            "punto_world_mm": next(a["punto_mm"] for a in aprietes if a["nombre"] == "JA2"),
             "punto_plano_mm": [160, -55],
             "fuerza_N": 2500,
             "huella_fusion": "Disco R6 en cara5 de preforma, centro y 72 puntos perimetrales sobre cara; plano medido N.dot.x=80.6411791497615 mm. No se modifica STEP.",
@@ -696,9 +654,7 @@ def main():
             "entrada_y_vacios_tres_familias": entrada_tres,
             "incremento_entrada_y_vacios_m2": entrada_tres["superficie_m2"]
             - ref_entrada["superficie_m2"],
-            "preformas_bastidores_tapa": fila_entrada[
-                "preformas_bastidores_por_familia"
-            ],
+            "preformas_bastidores_tapa": fila_entrada["preformas_bastidores_por_familia"],
             "vacios_bastidores_tapa": fila_entrada["vacios_bastidores_por_familia"],
             "terminado_bastidores_tapa": fila_terminado["bastidores_por_familia"],
             "limite": "Recalcula disposicion conjunta con pasillos compartidos, sin triplicar superficies. Solo V300000 y politica existente de piezas buenas equivalentes; no incorpora rechazo de suministro ni recalcula emplazamientos. 12 tapas/bastidor y segregacion por posicion son hipotesis pendientes de diseño del retornable.",

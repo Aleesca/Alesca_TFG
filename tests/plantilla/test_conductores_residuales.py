@@ -12,9 +12,7 @@ def test_se_mide_cada_servicio_auxiliar_y_el_tercer_conductor_no_los_retrasa():
         "s01_s02_min_por_lote_camion_out": 24.0,
         "lotes_auxiliares_planta_por_jornada": 24,
     }
-    dos, tres = (
-        simular(camiones, n, carga, 600.0, dias_warmup=0, dias_medicion=1) for n in (2, 3)
-    )
+    dos, tres = (simular(camiones, n, carga, 600.0, dias_warmup=0, dias_medicion=1) for n in (2, 3))
 
     # Un lote por camión de salida (llenos y vacíos de ALM-PT) más los 24 de planta.
     salidas = sum(c.flujo == "OUT" for c in camiones)

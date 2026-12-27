@@ -64,9 +64,7 @@ def _averias(ini, fin) -> dict:
     return {
         "fallos": fin.fallos - ini.fallos,
         "reparacion_h": (fin.reparacion_s - ini.reparacion_s) / 3600.0,
-        "espera_mantenimiento_h": (
-            fin.espera_mantenimiento_s - ini.espera_mantenimiento_s
-        )
+        "espera_mantenimiento_h": (fin.espera_mantenimiento_s - ini.espera_mantenimiento_s)
         / 3600.0,
     }
 
@@ -93,9 +91,7 @@ def _resumir_estaciones_ventana(
         reparacion = dif("reparacion_por_recurso_s", recurso)
         espera = dif("espera_mantenimiento_por_recurso_s", recurso)
         operativo, averia = proceso + preparacion, reparacion + espera
-        disponibilidad = (
-            operativo / (operativo + averia) if operativo + averia > 0 else 1.0
-        )
+        disponibilidad = operativo / (operativo + averia) if operativo + averia > 0 else 1.0
         estaciones[recurso] = {
             "unidades": uds,
             "es_maquina": recurso not in recursos_manuales,
@@ -115,9 +111,7 @@ def _resumir_estaciones_ventana(
             "peticiones_demoradas": dif("peticiones_demoradas", recurso, 0),
         }
         if calidad_eta is not None:
-            estaciones[recurso]["oee_diagnostico_calidad_diseno"] = (
-                disponibilidad * calidad_eta
-            )
+            estaciones[recurso]["oee_diagnostico_calidad_diseno"] = disponibilidad * calidad_eta
     return estaciones
 
 
@@ -262,9 +256,7 @@ def resumir_replica_ventanas(
         mitades_c2 = {
             nombre: {
                 "caudal_pzh": flujo(desde, hasta)[1],
-                "delta_wip": _por_familia(
-                    "wip_por_familia", por_corte[desde], por_corte[hasta]
-                ),
+                "delta_wip": _por_familia("wip_por_familia", por_corte[desde], por_corte[hasta]),
                 **_averias(por_corte[desde], por_corte[hasta]),
             }
             for nombre, desde, hasta in (
@@ -372,13 +364,12 @@ def agregar_replicas_ventanas(
     familias = det.FAMILIAS
     completas = [r["ventana_completa_0_18000"] for r in resumenes]
     ciclos = [r["segundo_ciclo_9000_18000"] for r in resumenes]
+
     def _est(valores: list[float]) -> dict:
         return _dict_estimacion(estimar(valores))
 
     def _agregar_campos(registros: list[dict], campos: tuple[str, ...]) -> dict:
-        return {
-            campo: _est([registro[campo] for registro in registros]) for campo in campos
-        }
+        return {campo: _est([registro[campo] for registro in registros]) for campo in campos}
 
     v0_fam = {
         fam: _agregar_campos(
@@ -465,22 +456,19 @@ def agregar_replicas_ventanas(
         def medias_mitad(nombre):
             datos = [m[nombre] for m in mitades]
             return statistics.fmean(m["espera_mantenimiento_h"] for m in datos), {
-                fam: statistics.fmean(m["caudal_pzh"][fam] for m in datos)
-                for fam in familias
+                fam: statistics.fmean(m["caudal_pzh"][fam] for m in datos) for fam in familias
             }
 
         m1_esp_h, m1_caudal = medias_mitad("primera_mitad")
         m2_esp_h, m2_caudal = medias_mitad("segunda_mitad")
         caida_caudal = any(
-            m1_caudal[fam] > 0
-            and (m1_caudal[fam] - m2_caudal[fam]) / m1_caudal[fam] > 0.01
+            m1_caudal[fam] > 0 and (m1_caudal[fam] - m2_caudal[fam]) / m1_caudal[fam] > 0.01
             for fam in familias
         )
         crece_wip = any(c2_fam[fam]["delta_wip"]["media"] > 5.0 for fam in familias)
         crece_espera_mant = m2_esp_h > max(1.0, 1.5 * m1_esp_h) and (
             statistics.fmean(r["en_espera_mantenimiento_fin"] for r in ciclos)
-            > statistics.fmean(r["en_espera_mantenimiento_inicio"] for r in ciclos)
-            + 0.5
+            > statistics.fmean(r["en_espera_mantenimiento_inicio"] for r in ciclos) + 0.5
         )
         deriva = bool(caida_caudal or crece_wip or crece_espera_mant)
         regimen = "estres_horizonte_finito_con_deriva" if deriva else "regimen_estable"
@@ -493,9 +481,7 @@ def agregar_replicas_ventanas(
         "clasificacion_regimen": regimen,
     }
 
-    duracion_campana = _est(
-        [r["vaciado"]["duracion_total_campana_s"] for r in resumenes]
-    )
+    duracion_campana = _est([r["vaciado"]["duracion_total_campana_s"] for r in resumenes])
 
     def _evaluar_precision(cantidad: int) -> dict:
         if cantidad < 2:
@@ -515,9 +501,7 @@ def agregar_replicas_ventanas(
         medias_principales["duracion_total_campana_s"] = (
             duracion_campana
             if cantidad == n
-            else _est(
-                [r["vaciado"]["duracion_total_campana_s"] for r in resumenes[:cantidad]]
-            )
+            else _est([r["vaciado"]["duracion_total_campana_s"] for r in resumenes[:cantidad]])
         )
         rels = {
             k: v["semiamplitud_relativa"]
@@ -606,18 +590,14 @@ def agregar_replicas_ventanas(
         },
         "vaciado": {
             "fin_llegadas_s": resumenes[0]["vaciado"]["fin_llegadas_s"],
-            "tiempo_vaciado_s": _est(
-                [r["vaciado"]["tiempo_vaciado_s"] for r in resumenes]
-            ),
+            "tiempo_vaciado_s": _est([r["vaciado"]["tiempo_vaciado_s"] for r in resumenes]),
             "duracion_total_campana_s": duracion_campana,
             "wip_al_corte": {
                 fam: _est([r["vaciado"]["wip_al_corte"][fam] for r in resumenes])
                 for fam in familias
             },
             "salidas_durante_vaciado": {
-                fam: _est(
-                    [r["vaciado"]["salidas_durante_vaciado"][fam] for r in resumenes]
-                )
+                fam: _est([r["vaciado"]["salidas_durante_vaciado"][fam] for r in resumenes])
                 for fam in familias
             },
         },
@@ -626,9 +606,7 @@ def agregar_replicas_ventanas(
             "final": precision_final,
         },
         "telemetria": {
-            "eventos_procesados_max": max(
-                r["telemetria"]["eventos_procesados"] for r in resumenes
-            ),
+            "eventos_procesados_max": max(r["telemetria"]["eventos_procesados"] for r in resumenes),
             "eventos_procesados_media": statistics.fmean(
                 [r["telemetria"]["eventos_procesados"] for r in resumenes]
             ),

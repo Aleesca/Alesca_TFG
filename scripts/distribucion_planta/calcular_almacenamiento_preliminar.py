@@ -52,20 +52,11 @@ def calcular_politica_entrada(config, reserva, cadencia):
     if not dias or min(dias) <= 0:
         raise ValueError("Se requiere calendario productivo positivo para la cobertura")
     filas = []
-    base = (
-        config["disposicion"]["frente_bastidor_m"]
-        * config["disposicion"]["fondo_bastidor_m"]
-    )
+    base = config["disposicion"]["frente_bastidor_m"] * config["disposicion"]["fondo_bastidor_m"]
     for escenario in reserva["escenarios"]:
         volumen = escenario["demanda_anual_por_familia"]
-        for cobertura in config["politica_entrada_y_retornables"][
-            "coberturas_jornadas"
-        ]:
-            if (
-                isinstance(cobertura, bool)
-                or not isinstance(cobertura, int)
-                or cobertura <= 0
-            ):
+        for cobertura in config["politica_entrada_y_retornables"]["coberturas_jornadas"]:
+            if isinstance(cobertura, bool) or not isinstance(cobertura, int) or cobertura <= 0:
                 raise ValueError("La cobertura debe ser un número entero positivo")
             bastidores = ceil(
                 volumen
@@ -76,9 +67,7 @@ def calcular_politica_entrada(config, reserva, cadencia):
             preformas = ceil(volumen / min(dias) * cobertura)
             cargas_preformas = ceil(
                 preformas
-                / config["politica_entrada_y_retornables"][
-                    "piezas_por_bastidor_preformas"
-                ]
+                / config["politica_entrada_y_retornables"]["piezas_por_bastidor_preformas"]
             )
             corrientes = [
                 {"id": "preformas_culata", "bastidores": cargas_preformas},
@@ -88,12 +77,8 @@ def calcular_politica_entrada(config, reserva, cadencia):
             ]
             total = sum(r["bastidores"] for r in corrientes)
             disposiciones = []
-            for niveles in config["politica_entrada_y_retornables"][
-                "niveles_sensibilidad"
-            ]:
-                entrada = disponer(
-                    cargas_preformas, 2, niveles, 4.2, config["disposicion"]
-                )
+            for niveles in config["politica_entrada_y_retornables"]["niveles_sensibilidad"]:
+                entrada = disponer(cargas_preformas, 2, niveles, 4.2, config["disposicion"])
                 vacios = disponer(bastidores, 2, niveles, 4.2, config["disposicion"])
                 compartida = disponer(total, 1, niveles, 4.2, config["disposicion"])
                 disposiciones.append(
@@ -108,9 +93,7 @@ def calcular_politica_entrada(config, reserva, cadencia):
                         "bloque_con_pasillos_compartidos": compartida,
                         "corrientes_segregadas_por_posicion": corrientes,
                         "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
-                        "supera_reserva_conceptual_SUP_01_07_950_m2": compartida[
-                            "superficie_m2"
-                        ]
+                        "supera_reserva_conceptual_SUP_01_07_950_m2": compartida["superficie_m2"]
                         > 950,
                     }
                 )
@@ -134,9 +117,7 @@ def calcular_politica_entrada(config, reserva, cadencia):
                     ),
                     "vacios_bastidores_por_familia": bastidores,
                     "vacios_bastidores_ambas_familias": 2 * bastidores,
-                    "vacios_huella_sin_apilar_ni_pasillos_m2": round(
-                        2 * bastidores * base, 2
-                    ),
+                    "vacios_huella_sin_apilar_ni_pasillos_m2": round(2 * bastidores * base, 2),
                     "disposiciones_entrada_y_vacios": disposiciones,
                     "suficiencia_reserva_SUP_01_07": "revisar_con_disposicion_y_operacion; no conserva automaticamente los 950 m²",
                 }
@@ -165,8 +146,7 @@ def calcular_evidencia_operacion(evidencia, pasillos):
         "fuente": evidencia["fuente"],
         "carga_y_geometria": {
             **carga,
-            "diferencia_centro_carga_hipotesis_vs_nominal_mm": centro_carga
-            - centro_nominal,
+            "diferencia_centro_carga_hipotesis_vs_nominal_mm": centro_carga - centro_nominal,
             "centro_carga_difiere_del_nominal": centro_carga != centro_nominal,
             "ast": {
                 **ast,
@@ -216,8 +196,7 @@ def calcular(config, reserva, inmuebles, cadencia=None):
                                 {
                                     "id": inmueble["id"],
                                     "parcela_catastral_m2": parcela,
-                                    "almacen_mayor_que_parcela": plano["superficie_m2"]
-                                    > parcela,
+                                    "almacen_mayor_que_parcela": plano["superficie_m2"] > parcela,
                                     "diferencia_parcela_menos_almacen_m2": round(
                                         parcela - plano["superficie_m2"], 3
                                     ),
@@ -247,9 +226,7 @@ def calcular(config, reserva, inmuebles, cadencia=None):
             config["evidencia_operacion"], disposicion["pasillos_m"]
         ),
         "contabilidad_stocks": config["contabilidad_stocks"],
-        "politica_entrada_y_retornables": calcular_politica_entrada(
-            config, reserva, cadencia
-        ),
+        "politica_entrada_y_retornables": calcular_politica_entrada(config, reserva, cadencia),
         "exclusiones": config["exclusiones"],
         "interpretacion": "Superar la parcela descarta solo esta disposicion. Quedar por debajo no acredita encaje: faltan edificio, retranqueos, resto de zonas y geometria. No se modifican notas ni admisibilidad.",
         "resultados": filas,
@@ -296,10 +273,7 @@ def main():
         suffix="\n",
     )
     for fila in resultado["resultados"]:
-        if (
-            fila["entregas"] == "ENTREGAS_CONTINUADAS"
-            and fila["bloque"] == "reserva_sola"
-        ):
+        if fila["entregas"] == "ENTREGAS_CONTINUADAS" and fila["bloque"] == "reserva_sola":
             print(
                 f"{fila['niveles_incluido_suelo']} niveles; pasillo {fila['pasillo_m']} m: {fila['superficie_m2']} m2, lados {fila['lados_m']} m"
             )

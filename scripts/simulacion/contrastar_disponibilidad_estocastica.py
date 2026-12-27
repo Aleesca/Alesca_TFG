@@ -60,9 +60,7 @@ from simulador.motor import (
 
 ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json"
-DESTINO_LARGO = (
-    "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
-)
+DESTINO_LARGO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
 LEYES_AVERIA = "data/fabricacion/resultados/leyes-averia.json"
 PILOTO_LARGO = 8
 MAX_REPLICAS_AMPLIACION = 24
@@ -239,9 +237,7 @@ def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[
             parque[recurso] = unidades_base
             continue
         carga = Decimal(str(caso["carga_modelo_s"][recurso]))
-        parque[recurso] = int(
-            (carga / (takt * disp)).to_integral_value(rounding=ROUND_CEILING)
-        )
+        parque[recurso] = int((carga / (takt * disp)).to_integral_value(rounding=ROUND_CEILING))
     return parque
 
 
@@ -445,8 +441,7 @@ def _resumir_corrida(
             proceso = r.proceso_s[recurso]
             operativo = proceso + r.preparacion_s[recurso]
             averia = (
-                r.reparacion_por_recurso_s[recurso]
-                + r.espera_mantenimiento_por_recurso_s[recurso]
+                r.reparacion_por_recurso_s[recurso] + r.espera_mantenimiento_por_recurso_s[recurso]
             )
             utilizacion.append(operativo / (r.makespan_s * uds))
             vdi.append(operativo / (operativo + averia) if operativo + averia > 0 else 1.0)
@@ -467,9 +462,7 @@ def _resumir_corrida(
         ("WIP-CIG-1", "CIG", "OP-10", "OP-20"),
         ("WIP-TAP-1", "TAP", "TAP-02", "TAP-03"),
     ):
-        picos = [
-            _wip_max_buffer(r.intervalos, familia, previa, siguiente) for r in salidas
-        ]
+        picos = [_wip_max_buffer(r.intervalos, familia, previa, siguiente) for r in salidas]
         buffers_wip_max[buffer] = {
             "media_max_piezas": _media(picos, 2),
             "max_global_piezas": max(picos),
@@ -552,8 +545,7 @@ def _ensayos_parada_puntual(
         return res
 
     nominales = {
-        nombre: correr(nombre)
-        for nombre in ("U45_COM", "U44_COM_CULA_18", "U45_COM_OP20_2")
+        nombre: correr(nombre) for nombre in ("U45_COM", "U44_COM_CULA_18", "U45_COM_OP20_2")
     }
 
     def comparar(nombre, recurso, familia, duracion_s):
@@ -591,9 +583,7 @@ def _ensayos_parada_puntual(
     op20 = {}
     for nombre in ("U45_COM", "U45_COM_OP20_2"):
         for minutos in (30, 45):
-            intervalos, comparacion = comparar(
-                nombre, "torno_pistas_OP20", "CIG", 60.0 * minutos
-            )
+            intervalos, comparacion = comparar(nombre, "torno_pistas_OP20", "CIG", 60.0 * minutos)
             wip = _wip_max_buffer(intervalos, "CIG", "OP-10", "OP-20")
             op20[f"{nombre}_parada_{minutos}min"] = {
                 "parque": nombre,
@@ -618,18 +608,12 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         "parque_base_F085": dict(caso["parque"]),
         "parque_estatico_996": parque_estatico_maquinas(caso, 0.996),
     }
-    resultados_parques = _evaluar_matriz_parques(
-        caso["rutas"], parques, llegadas, semilla
-    )
+    resultados_parques = _evaluar_matriz_parques(caso["rutas"], parques, llegadas, semilla)
 
     rutas_com = planta.rutas_dedicadas(caso)
     parques_com = parques_comerciales_dedicados(caso)
-    resultados_comerciales = _evaluar_matriz_parques(
-        rutas_com, parques_com, llegadas, semilla
-    )
-    ensayos_parada = _ensayos_parada_puntual(
-        caso, rutas_com, parques_com, llegadas, semilla
-    )
+    resultados_comerciales = _evaluar_matriz_parques(rutas_com, parques_com, llegadas, semilla)
+    ensayos_parada = _ensayos_parada_puntual(caso, rutas_com, parques_com, llegadas, semilla)
 
     diferencias_parque = {
         r: parques["parque_estatico_996"][r] - parques["parque_base_F085"][r]
@@ -688,7 +672,7 @@ def _imprimir_matriz(titulo: str, resultados: dict) -> None:
                 f"  {esc_id:12s} | ms={m['makespan_medio_s']:9.1f}s (max {m['makespan_max_s']:9.1f}s) "
                 f"| <=5%: {m['cumplimiento_plazo_5pct']:5s} "
                 f"| fallos={m['fallos_medios_planta']:5.1f} "
-                f"| cuello={m['cuello_botella_reloj']['recurso']}({m['cuello_botella_reloj']['utilizacion_reloj_media']*100:.1f}%) "
+                f"| cuello={m['cuello_botella_reloj']['recurso']}({m['cuello_botella_reloj']['utilizacion_reloj_media'] * 100:.1f}%) "
                 f"| WIPmax(CIG1/TAP1)={b['WIP-CIG-1']['max_global_piezas']}/{b['WIP-TAP-1']['max_global_piezas']} "
                 f"| P95(CUL/TAP/CIG)={cul['estancia_p95_s']:.0f}/{tap['estancia_p95_s']:.0f}/{cig['estancia_p95_s']:.0f}s"
             )
@@ -770,16 +754,12 @@ def ejecutar_contraste_largo(
             "memoria_pico_replica0_mb": None if pico_mb is None else round(pico_mb, 2),
             "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
             "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
-            "eventos_procesados_media": round(
-                agg["telemetria"]["eventos_procesados_media"], 1
-            ),
+            "eventos_procesados_media": round(agg["telemetria"]["eventos_procesados_media"], 1),
         }
         escenarios_out[esc_id] = agg
 
     ventana_s = piezas_por_familia * TAKT_NOMINAL_ENTRADAS_S
-    makespan_r0_s = escenarios_out["R0_nominal"]["vaciado"]["duracion_total_campana_s"][
-        "media"
-    ]
+    makespan_r0_s = escenarios_out["R0_nominal"]["vaciado"]["duracion_total_campana_s"]["media"]
     return {
         "estado": "contraste_estocastico_disponibilidad_campana_larga_18000",
         "alcance": (
@@ -859,7 +839,7 @@ def main() -> None:
             prec = bloque["precision"]["final"]
             cost = bloque["coste_computo"]
             print(
-                f"  {esc_id:12s} | n={bloque['replicas']:2d} | vac_h={vac['tiempo_vaciado_s']['media']/3600:.2f} "
+                f"  {esc_id:12s} | n={bloque['replicas']:2d} | vac_h={vac['tiempo_vaciado_s']['media'] / 3600:.2f} "
                 f"| esp_mant_c2={c2['espera_mantenimiento_h']['media']:.2f}h "
                 f"| est_CIG_c2={c2['por_familia']['CIG']['estancia_cohorte_media_s']['media']:.1f}s "
                 f"| P95_CIG_c2={c2['por_familia']['CIG']['estancia_cohorte_p95_s']['media']:.1f}s "

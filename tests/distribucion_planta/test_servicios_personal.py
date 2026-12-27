@@ -19,9 +19,7 @@ def test_comedor_linea_continua_y_tandas_no_superan_aforo():
         for t in tandas["salientes_turno_manana"]:
             assert t["ocupacion_max"] <= aforo
             assert t["cabe"]
-    assert (
-        comedor["alternativas"][servicios.ALT_REF]["margen_2_sentadas_operacion"] < 0
-    )
+    assert comedor["alternativas"][servicios.ALT_REF]["margen_2_sentadas_operacion"] < 0
 
 
 def test_reespaciado_elimina_solape_duchas_y_usa_envolvente_por_sexo():
@@ -75,7 +73,10 @@ def test_aparcamiento_dinamico_absorbe_retrasos_y_reporta_primer_deficit():
         assert sens["45"]["demanda"]["0.85"]["margen_273_arr"] > 0
         assert ap["primer_retraso_deficit_273_arranque_min"][cfg]["1.0"]["retraso_min"] >= 1
         assert ap["sensibilidad_comida_post_turno_45min"][cfg]["1.0"]["margen_273_arr"] < 0
-    assert ap["primer_retraso_deficit_273_arranque_min"]["ocho_sin_solape_paso8"]["1.0"]["retraso_min"] == 1
+    assert (
+        ap["primer_retraso_deficit_273_arranque_min"]["ocho_sin_solape_paso8"]["1.0"]["retraso_min"]
+        == 1
+    )
 
 
 def test_servicios_diurnos_cubre_recepcion_dentro_de_jornada_y_anfitriones():

@@ -4,7 +4,6 @@ Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/fabricacion/comparar_refuerzo_mantenimiento.py
 """
 
-
 import almacen_datos as datos
 import calcular_aparcamiento_operativo as parking
 import calcular_costes_laboral as laboral
@@ -21,7 +20,10 @@ def casos_sin_bajas(validacion):
     """Selecciona las trayectorias anuales nominales del reparto adoptado."""
     filas = [r for r in validacion["casos"].values() if not r["con_bajas"]]
     requeridos = {(r, s) for r in ajuste.REPARTOS_MEC for s in ajuste.SEMILLAS}
-    if len(filas) != len(requeridos) or {(r["reparto_mec"], r["semilla"]) for r in filas} != requeridos:
+    if (
+        len(filas) != len(requeridos)
+        or {(r["reparto_mec"], r["semilla"]) for r in filas} != requeridos
+    ):
         raise ValueError("Trayectorias nominales ausentes o duplicadas")
     return filas
 
@@ -43,7 +45,8 @@ def calcular():
     casos = {}
     for nombre in ("cov3", "cov3_vent"):
         filas = [
-            r for r in antecedente["des_anual"].values()
+            r
+            for r in antecedente["des_anual"].values()
             if r["cadencia_pz_h"] == CADENCIA_ANTECEDENTE and r["mantenimiento"] == nombre
         ]
         if not filas or len({(r["semilla"], r["reparto_mec"]) for r in filas}) != len(filas):
@@ -102,7 +105,9 @@ def calcular():
         costes = {}
         for i, esc in enumerate(laboral.ESCENARIOS):
             grupo = laboral.ENCUADRE["mant_polivalente"][i]
-            unitario = laboral._coste_grupo(grupo, laboral.J_2026, laboral.TGSS_DIV29)["coste_empresa_anual"]
+            unitario = laboral._coste_grupo(grupo, laboral.J_2026, laboral.TGSS_DIV29)[
+                "coste_empresa_anual"
+            ]
             costes[esc] = {
                 "grupo": grupo,
                 "coste_persona_eur": unitario,
@@ -122,7 +127,9 @@ def calcular():
     horas_trasladadas = float(horas["lv_anuales"])
     horas_totales = horas_base + horas_trasladadas
     tarifas = {
-        ext: mant["escenarios"][ext]["partidas"]["preventivo_externo"]["lineas"]["con_capex"]["eur_unitario"]
+        ext: mant["escenarios"][ext]["partidas"]["preventivo_externo"]["lineas"]["con_capex"][
+            "eur_unitario"
+        ]
         for ext in ("min", "max")
     }
     externo = {
