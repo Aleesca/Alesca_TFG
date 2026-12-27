@@ -14,10 +14,10 @@ import math
 
 import almacen_datos as datos
 import cuadrante_anual as cuadrante
+from distribucion_elegida import ENCAJE_COMERCIAL
 
 DESTINO = "data/distribucion-planta/resultados/validacion-sup08.json"
 COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 ENCAJE_ESPACIAL = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
 

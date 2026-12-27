@@ -24,6 +24,7 @@ from contrastar_continuidad_fabricacion import (
     _recuperacion,
 )
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
+from distribucion_elegida import ENCAJE_COMERCIAL
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
 from simulacion_estocastica.personal_planta import pico_reserva
@@ -33,7 +34,6 @@ from simulador.motor import FalloExplicito, Politica, Tramo, simular
 
 ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
 
 MANIOBRA_S = 15.0

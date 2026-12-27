@@ -16,8 +16,7 @@ import reparto
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/mandos-bajas.json"
-# Hipótesis de estudio: tope de turnos con algún mando sin cubrir, igual al de relevistas.
-OBJETIVO_PCT = 5.0
+OBJETIVO_PCT = rel.OBJETIVO_PCT
 K_MAX = 8
 # Minutos que un aviso ocupa al mando de su ámbito: sin dato publicado, sensibilidad.
 ATENCION_MIN = (10, 20, 30)

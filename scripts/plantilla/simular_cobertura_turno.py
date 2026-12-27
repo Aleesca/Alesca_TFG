@@ -13,17 +13,18 @@ from collections import defaultdict
 
 import almacen_datos as datos
 import distribucion_elegida
+from _comun import p95
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_fases_atencion import (
     adaptar_fases,
     clave_polivalente,
     nombre_polivalente_con_relevo,
 )
+from distribucion_elegida import ENCAJE_COMERCIAL
 from programa_anual import ENTRADAS_ANUALES, HORAS_ANUALES, RECURSOS_MANUALES
 from simulacion_determinista import simulacion_determinista as det
 
 DESTINO = "data/fabricacion/resultados/cobertura-turno.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 CONTRASTE_MANUT = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
 CONTRASTE_PERS = "data/fabricacion/resultados/contraste-personal-estocastico.json"
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
@@ -727,13 +728,6 @@ def _simular_misma_cola_especialidades(
         esperas_elec.append(w)
         reparaciones_s.append(d)
 
-    def p95(vals: list[float]) -> float:
-        if not vals:
-            return 0.0
-        s = sorted(vals)
-        idx = min(len(s) - 1, int(0.95 * (len(s) - 1)))
-        return s[idx] / 60.0
-
     prev_ejec_h = prev_ejec_s / 3600.0
     prev_dif_h = max(0.0, preventivo_lv_h - prev_ejec_h)
     cump_prev = 100.0 if preventivo_lv_h <= 0.0 else round(100.0 * prev_ejec_h / preventivo_lv_h, 2)
@@ -748,7 +742,7 @@ def _simular_misma_cola_especialidades(
         "espera_media_correctivo_min": round((sum(esperas_corr) / len(esperas_corr)) / 60.0, 2)
         if esperas_corr
         else 0.0,
-        "espera_p95_correctivo_min": round(p95(esperas_corr), 2),
+        "espera_p95_correctivo_min": round(p95(esperas_corr) / 60.0, 2),
         "espera_media_mecanico_min": round((sum(esperas_mec) / len(esperas_mec)) / 60.0, 2)
         if esperas_mec
         else 0.0,

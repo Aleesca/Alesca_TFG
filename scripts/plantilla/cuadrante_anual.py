@@ -21,7 +21,7 @@ DESTINO = "data/fabricacion/resultados/cuadrante-anual.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
 VALIDACION_SUP08 = "data/distribucion-planta/resultados/validacion-sup08.json"
 
-TURNO_H = 8.0
+TURNO_H = prog.TURNO_H
 TURNOS_DIA = 3
 # Dotación adoptada cov4: un mantenimiento polivalente más, sin entrega presencial
 REFUERZO_COV4_PUESTOS = 1

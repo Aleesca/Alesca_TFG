@@ -11,6 +11,7 @@ import math
 
 import almacen_datos as datos
 import distribucion_elegida
+from distribucion_elegida import ENCAJE_COMERCIAL
 from programa_anual import FRACCION_MANUAL_UTILIZABLE, HORAS_ANUALES
 
 DESTINO = "data/fabricacion/resultados/metodo-humano-sup03.json"
@@ -18,7 +19,6 @@ FASES = "data/fabricacion/resultados/fases-atencion.json"
 TIEMPOS_CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 RUTA_CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
 ABS_TOL = 1e-6
 HORAS_EFECTIVAS_ANUALES = HORAS_ANUALES * FRACCION_MANUAL_UTILIZABLE

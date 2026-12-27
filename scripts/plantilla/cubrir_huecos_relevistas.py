@@ -18,9 +18,9 @@ import programacion_turnos as prog
 
 DESTINO = "data/fabricacion/resultados/huecos-relevistas.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
-# Hipótesis de estudio: tope de turnos con algún hueco por grupo (95 % sin hueco). Se compara con el riesgo
-# directo que el cuadrante de titulares ya asume con su reserva (`cuadrante-anual.json`).
-OBJETIVO_PCT = 5.0
+# Mismo tope que los relevistas. Se compara con el riesgo directo que el cuadrante de titulares ya asume
+# con su reserva (`cuadrante-anual.json`).
+OBJETIVO_PCT = rel.OBJETIVO_PCT
 SENSIBILIDAD_PCT = (10.0, OBJETIVO_PCT, 1.0)
 # Grupos contiguos en planta: REC-AL conecta culata y tapa; en cigüeñal, zonas consecutivas sin la térmica.
 PARES = (
@@ -41,7 +41,7 @@ ESCENARIOS = {
     "comun_10pct_5_dias": {"evento": (1, 5, 0.10)},
     "comun_25pct_5_dias": {"evento": (1, 5, 0.25)},
 }
-TURNO_H = 8
+TURNO_H = int(prog.TURNO_H)
 
 
 @cache

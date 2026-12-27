@@ -14,7 +14,6 @@ import distribucion_elegida
 DESTINO = "data/distribucion-planta/resultados/aparcamiento-operativo.json"
 COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno.json"
 VALIDACION_SUP08 = "data/distribucion-planta/resultados/validacion-sup08.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
 ALPHA_OPERATIVO = 0.85  # Polígono industrial periurbano España (DGT/IDAE): ~90 % coche, ocup. ~1,06
 ALPHA_CONSERVADOR = 1.00

@@ -20,6 +20,8 @@ DESTINO = "data/fabricacion/resultados/relevistas-pausa.json"
 PAUSAS = sim.PAUSAS_TURNO_MIN
 ALTERNATIVA = (20, 20)
 PAUSA_TOTAL = sum(PAUSAS)
+# Hipótesis de estudio: tope de turnos con algún hueco por grupo (95 % sin hueco).
+OBJETIVO_PCT = 5.0
 TURNO = 480
 FRANJA_SIN_PAUSA = 40
 VIAJE = 2

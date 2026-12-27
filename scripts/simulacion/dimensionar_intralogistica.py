@@ -40,6 +40,7 @@ from contrastar_manutencion_comercial_iu import (
     _parametros_layout,
     marcha_agv_s,
 )
+from distribucion_elegida import ENCAJE_COMERCIAL
 from simulacion_determinista import simulacion_determinista as det
 from simulador import planta
 from simulador.motor import Tramo, simular
@@ -48,7 +49,6 @@ from simular_reparto_local_culata import PLAZAS_EXTREMO
 ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/intralogistica-automatizada.json"
 
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 ENCAJE_ESPACIAL = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
 REPARTO_LOCAL = "data/distribucion-planta/resultados/reparto-local-culata.json"
 DIMENSIONADO = "data/fabricacion/resultados/balance-tapa.json"

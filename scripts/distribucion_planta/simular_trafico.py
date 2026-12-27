@@ -19,6 +19,7 @@ from itertools import pairwise
 
 import almacen_datos as datos
 import distribucion_elegida
+from _comun import p95
 from replantear_op_in import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
@@ -389,11 +390,6 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
     return espera, retencion, trabajo, ocupacion
 
 
-def _p95(x):
-    x = sorted(x)
-    return x[min(len(x) - 1, int(0.95 * (len(x) - 1)))] if x else 0.0
-
-
 def resumir(replicas, grupos, activos):
     """Media de réplicas por subflota, retención por flujo y los mayores tiempos de retención por pasillo."""
     salida = {
@@ -414,10 +410,10 @@ def resumir(replicas, grupos, activos):
             "activos": activos[sub],
             "misiones_por_replica": round(len(esp) / len(replicas)),
             "ocupacion_vehiculos_pct": round(100 * trabajo / (activos[sub] * horizonte), 2),
-            "espera_vehiculo_p95_s": round(_p95(esp), 2),
+            "espera_vehiculo_p95_s": round(p95(esp), 2),
             "espera_vehiculo_max_s": round(max(esp), 2),
             "retencion_en_origen_media_s": round(sum(ret) / len(ret), 3),
-            "retencion_en_origen_p95_s": round(_p95(ret), 2),
+            "retencion_en_origen_p95_s": round(p95(ret), 2),
             "retencion_en_origen_max_s": round(max(ret), 2),
             "misiones_retenidas_pct": round(100 * sum(x > 0 for x in ret) / len(ret), 2),
         }
@@ -428,11 +424,11 @@ def resumir(replicas, grupos, activos):
     }
     mas = sorted(
         grupos,
-        key=lambda f: -_p95([x for r in replicas for x in r[1][f]]),
+        key=lambda f: -p95([x for r in replicas for x in r[1][f]]),
     )[:5]
     salida["flujos_mas_retenidos"] = {
         f: {
-            "p95_s": round(_p95([x for r in replicas for x in r[1][f]]), 2),
+            "p95_s": round(p95([x for r in replicas for x in r[1][f]]), 2),
             "max_s": round(max((x for r in replicas for x in r[1][f]), default=0.0), 2),
         }
         for f in mas
@@ -442,7 +438,7 @@ def resumir(replicas, grupos, activos):
         n = len(ret)
         salida["retencion_en_origen_por_flujo"][f] = {
             "media_s": round(sum(ret) / n, 3) if n else 0.0,
-            "p95_s": round(_p95(ret), 2),
+            "p95_s": round(p95(ret), 2),
             "max_s": round(max(ret, default=0.0), 2),
             "misiones_por_replica": round(n / len(replicas)),
             "misiones_retenidas_pct": round(100 * sum(x > 0 for x in ret) / n, 2) if n else 0.0,

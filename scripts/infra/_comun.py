@@ -49,3 +49,9 @@ def area_cara_mm2(cara):
     props = GProp_GProps()
     BRepGProp.SurfaceProperties_s(cara, props, 1e-4)
     return float(props.Mass())
+
+
+def p95(valores):
+    """Percentil 95 por rango, sin interpolar; 0 si no hay valores."""
+    valores = sorted(valores)
+    return valores[int(0.95 * (len(valores) - 1))] if valores else 0.0

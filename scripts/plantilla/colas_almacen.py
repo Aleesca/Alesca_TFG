@@ -9,6 +9,7 @@ import almacen_datos as datos
 import dimensionar_intralogistica as des
 import dimensionar_relevistas as rel
 import servicio_manutencion as servicio
+from _comun import p95
 
 DESTINO = "data/fabricacion/resultados/colas-manutencion.json"
 TURNO_S = rel.TURNO * 60
@@ -345,11 +346,6 @@ def simular(
     }
 
 
-def _p95(x):
-    x = sorted(x)
-    return x[min(len(x) - 1, int(0.95 * (len(x) - 1)))] if x else 0.0
-
-
 def resumir(e, replicas, ent, pt, pool):
     horizonte_s = HORIZONTE_H * 3600
     n = replicas[0]["puestos"]
@@ -366,9 +362,9 @@ def resumir(e, replicas, ent, pt, pool):
         trab_pend = sum(r["trabajo_pendiente"][z] for r in replicas) / len(replicas)
         zonas[z] = {
             "espera_media_s": round(sum(todas) / len(todas), 2) if todas else 0.0,
-            "espera_p95_s": round(_p95(todas), 2),
-            "espera_p95_alta_s": round(_p95(alta), 2),
-            "espera_p95_baja_s": round(_p95(baja), 2),
+            "espera_p95_s": round(p95(todas), 2),
+            "espera_p95_alta_s": round(p95(alta), 2),
+            "espera_p95_baja_s": round(p95(baja), 2),
             "espera_max_s": round(max(todas), 2) if todas else 0.0,
             "cola_max_misiones": max(r["cola_max"][z] for r in replicas),
             "cola_final_max_misiones": max(r["cola_final"][z] for r in replicas),
