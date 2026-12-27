@@ -3,8 +3,9 @@
 La cota estática descarta las etapas cuyas máquinas restantes no alcanzan la
 cadencia de admisión. Las demás se miden en saturación con el personal actual y
 con otras formas de atenderlas. El año completo se simula en los dos casos más
-ajustados del contraste de plazo y, para OP-90 con personal dedicado, en los doce.
-Esa variante se somete además a un corte de suministro.
+ajustados del contraste de plazo. Los parques que podrían adoptarse, también con varias
+máquinas menos a la vez, pasan los doce, un corte de suministro y la avería larga de otra
+máquina de la etapa reducida, junto a la planta completa como referencia.
 ``--solo-robustez`` rehace solo esto último.
 
 Ejecutar con:
@@ -17,9 +18,12 @@ import argparse
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
+import corte_anual
 import ensayar_capacidad_reparto as ensayo
+import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import paralelo
 import piloto_integrado as piloto
+import planificar_respuesta_averias as averias
 import reparto as diseno
 import validar_plazo_reparto as plazo
 from simulacion_determinista import simulacion_determinista as det
@@ -32,6 +36,7 @@ MARGEN_CRIBA = 0.01
 PEOR_CASO = (1.0, 20261131)
 
 OP90, OP130 = "rectificadora_cbn_OP90", "equilibradora_OP130"
+BRUTO, CIERRES = "CUL-01-BRUTO", "CUL-01-CIERRES"
 ZONA_OP90, ZONA_OP130, ZONA_OP20 = (
     diseno.ZONA_POR_RECURSO[r] for r in (OP90, OP130, "torno_pistas_OP20")
 )
@@ -49,12 +54,12 @@ OP90_DEDICADA_MISMA_PLANTILLA = {
 }
 # Otras formas de atender las máquinas que quedan.
 ATENCION = {
-    "CUL-01-BRUTO": ({"personal": {"CUL": 6}},),
+    BRUTO: ({"personal": {"CUL": 6}},),
     "CUL-01-A": (
         {"personal": {"CUL": 6}},
         {"marcha_anticipada": tuple(planta.ESTACIONES_CUL01)},
     ),
-    "CUL-01-CIERRES": (
+    CIERRES: (
         {"personal": {"CUL": 6}},
         {"marcha_anticipada": tuple(planta.ESTACIONES_CUL01)},
     ),
@@ -65,6 +70,15 @@ ATENCION = {
     ),
     OP130: ({"personal": {ZONA_OP130: 2}},),
 }
+# Máquinas retiradas y atención de cada parque que se contrasta a fondo.
+PARQUES = (
+    ((), {}),
+    ((BRUTO,), {}),
+    ((CIERRES,), {}),
+    ((BRUTO, CIERRES), {}),
+    ((OP90,), OP90_DEDICADA),
+    ((BRUTO, CIERRES, OP90), OP90_DEDICADA),
+)
 
 
 def criba():
@@ -86,8 +100,8 @@ def criba():
     return filas
 
 
-def _cambios(retirada, atencion):
-    """Cambios de ``planta.entradas`` para una retirada y su atención."""
+def _cambios(retiradas, atencion):
+    """Cambios de ``planta.entradas`` al quitar una máquina de cada etapa y su atención."""
     personal = atencion.get("personal", {})
     cambios = {
         "dotacion": {
@@ -96,8 +110,8 @@ def _cambios(retirada, atencion):
         },
         "zonas": atencion.get("zonas"),
     }
-    if retirada:
-        cambios["parque_extra"] = {retirada: -1}
+    if retiradas:
+        cambios["parque_extra"] = dict.fromkeys(retiradas, -1)
     if anticipada := atencion.get("marcha_anticipada"):
         # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
         marchas = planta.recorridos_enteros()
@@ -113,32 +127,31 @@ def _cambios(retirada, atencion):
 
 def _saturar(tarea):
     """Caudal de una semilla con llegadas por encima de la capacidad."""
-    retirada, atencion, semilla = tarea
-    familias = ensayo.correr_replica(semilla, **_cambios(retirada, atencion))
+    retiradas, atencion, semilla = tarea
+    familias = ensayo.correr_replica(semilla, **_cambios(retiradas, atencion))
     return {f: x["caudal_pz_h"] for f, x in familias.items()}
 
 
 def _anual(tarea):
-    retirada, atencion, caso = tarea
-    clave, fila = plazo.simular(caso, **_cambios(retirada, atencion))
+    retiradas, atencion, caso = tarea
+    clave, fila = plazo.simular(caso, **_cambios(retiradas, atencion))
     campos = ("cumple", "margen_h", "deficit_liberadas", "vaciado_agosto_h")
     return {
-        "retirada": retirada,
+        "retiradas": retiradas,
         "atencion": atencion,
         "caso": clave,
         **{k: fila[k] for k in campos},
     }
 
 
-def _robustez(tarea):
+def _corte(tarea):
     """Año con bajas y el corte de suministro adoptado."""
-    retirada, atencion, (reparto, semilla) = tarea
+    retiradas, atencion, (reparto, semilla) = tarea
     clave, fila = reposicion.con_desabastecimiento(
-        (reparto, semilla, True, reposicion.CORTE_PLAZO), **_cambios(retirada, atencion)
+        (reparto, semilla, True, reposicion.CORTE_PLAZO), **_cambios(retiradas, atencion)
     )
     return {
-        "ensayo": "corte",
-        "retirada": retirada,
+        "retiradas": retiradas,
         "atencion": atencion,
         "caso": clave,
         "margen_h": fila["margen_criterio_h"],
@@ -146,33 +159,64 @@ def _robustez(tarea):
     }
 
 
+def _averia(tarea):
+    """Año más ajustado, con bajas, y otra máquina de la etapa averiada varias horas."""
+    retiradas, atencion, maquina, horas, instante = tarea
+    pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
+    inicio_s = piloto.aplicar_pausa(averias.inicio_h(maquina, instante, horas) * 3600.0, pausa)
+    clave, fila = plazo.simular(
+        (*PEOR_CASO, True, False),
+        **_cambios(retiradas, atencion),
+        paradas_extra=((maquina, 0, inicio_s, horas * 3600.0),),
+    )
+    return {
+        "retiradas": retiradas,
+        "atencion": atencion,
+        "maquina": maquina,
+        "duracion_h": horas,
+        "instante": instante,
+        "caso": clave,
+        "margen_h": fila["margen_h"],
+        "deficit_liberadas": fila["deficit_liberadas"],
+    }
+
+
 def robustez():
-    tareas = [(OP90, OP90_DEDICADA, (r, s)) for r, s, bajas, _ in plazo.tareas() if bajas]
-    return paralelo.mapear(_robustez, tareas)
+    """Cortes y averías largas de cada parque; la planta completa pasa las de todas las etapas."""
+    cortes = [(*p, (r, s)) for p in PARQUES for r, s, bajas, _ in plazo.tareas() if bajas]
+    largas = [
+        (retiradas, atencion, maquina, horas, instante)
+        for retiradas, atencion in PARQUES
+        for maquina in retiradas or (BRUTO, CIERRES, OP90)
+        for horas in averias.VUELTA_TORNO_H
+        for instante in ("mitad", "preagosto", "cierre")
+    ]
+    with paralelo.abrir() as pool:
+        cortes, largas = pool.map(_corte, cortes), pool.map(_averia, largas)
+        return {"cortes": list(cortes), "averias": list(largas)}
 
 
 def ejecutar():
     filas = criba()
     candidatas = [r for r, f in filas.items() if f["se_simula"]]
-    casos = [(None, {})] + [(r, atencion) for r in candidatas for atencion in ({}, *ATENCION[r])]
-    anuales = [
-        (r, atencion, (*PEOR_CASO, bajas, False))
-        for r, atencion in [
-            *((r, {}) for r in candidatas),
-            (OP90, OP90_DEDICADA_MISMA_PLANTILLA),
-        ]
+    casos = [((r,), atencion) for r in candidatas for atencion in ({}, *ATENCION[r])]
+    casos += [p for p in PARQUES if p not in casos]
+    anuales = [(*p, caso) for p in PARQUES for caso in plazo.tareas()] + [
+        (*p, (*PEOR_CASO, bajas, False))
+        for p in [*(((r,), {}) for r in candidatas), ((OP90,), OP90_DEDICADA_MISMA_PLANTILLA)]
+        if p not in PARQUES
         for bajas in (False, True)
-    ] + [(OP90, OP90_DEDICADA, caso) for caso in plazo.tareas()]
+    ]
     with paralelo.abrir() as pool:
         anual = pool.map(_anual, anuales)
         caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in ensayo.SEMILLAS])
         saturacion = []
-        for retirada, atencion in casos:
+        for retiradas, atencion in casos:
             por_semilla = [next(caudales) for _ in ensayo.SEMILLAS]
             minimo = {f: min(x[f] for x in por_semilla) for f in det.FAMILIAS}
             saturacion.append(
                 {
-                    "retirada": retirada,
+                    "retiradas": retiradas,
                     "atencion": atencion,
                     "caudal_pz_h": dict(zip(ensayo.SEMILLAS, por_semilla, strict=True)),
                     "minimo_pz_h": minimo,
@@ -182,6 +226,7 @@ def ejecutar():
         anual = list(anual)
     informe = {
         "cadencia_pz_h": diseno.CADENCIA,
+        "margen_paradas_semanales_h": fiab.cota_semanal_h(),
         "criba": filas,
         "saturacion": saturacion,
         "anual": anual,
@@ -193,5 +238,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--solo-robustez", action="store_true")
     informe = datos.load(DESTINO) if parser.parse_args().solo_robustez else ejecutar()
-    informe["robustez_op90"] = robustez()
+    informe["robustez"] = robustez()
     datos.save(DESTINO, informe)

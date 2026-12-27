@@ -553,8 +553,8 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   [retirar una máquina de cada etapa](criterio-modelado-evaluacion.md#una-máquina-menos-por-etapa)
   el plazo se cumple sin un centro de `CUL-BRUTO` o de `CUL-CIERRES`, y sin la cuarta
   `OP-90` si se añade un puesto por turno dedicado a `OP-100` y se anticipa la atención de
-  `OP-90`. Se conservan como reserva `N−1`, porque ese
-  ensayo no incluye averías de varios días, y su ahorro no está valorado.
+  `OP-90`. Se conservan como reserva. Ante una avería de
+  varios días, la reserva solo se nota en `OP-90`. El ahorro no está valorado.
 - **Laboral directo.** El redondeo a nómina entera, los relevos presenciales
   directos y la imputación por rechazos y muestras destructivas, proporcional a
   las entradas, se consultan en `/subactividad/laboral_directo`. Las horas de

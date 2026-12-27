@@ -82,7 +82,7 @@ ENSAYOS = {
         ),
         {"bajas_turnos"},
     ),
-    "parque_minimo": (lambda: parque_minimo._saturar((None, {}, SEMILLA)), SATURACION_DECLARADOS),
+    "parque_minimo": (lambda: parque_minimo._saturar(((), {}, SEMILLA)), SATURACION_DECLARADOS),
     "personal_ciguenal": (
         lambda: personal._replica(personal._caso(), SEMILLA),
         SATURACION_DECLARADOS,

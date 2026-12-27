@@ -836,20 +836,28 @@ restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
 
 - **`CUL-A` y `OP-130` hacen falta.** Con una menos no se sostiene la admisión con ninguna
   de las formas de atenderlas que se ensayan.
-- **`CUL-BRUTO` y `CUL-CIERRES` tienen una máquina de reserva.** Con una menos en cualquiera de
-  los dos amarres, y el personal actual, se sostiene la admisión y se cumple el plazo en los dos
-  años simulados, que son de una sola semilla. No se ha ensayado quitar las dos a la vez ni
-  añadir un corte de suministro.
+- **`CUL-BRUTO` y `CUL-CIERRES` tienen una máquina de reserva.** Se puede quitar una de cualquiera
+  de los dos amarres, o una de cada uno a la vez, con el personal actual. La planta sostiene la
+  admisión, cumple el plazo en los doce años del contraste y resiste el corte de preformas de
+  `36 h` y la avería larga de otra máquina del mismo amarre igual que con el parque completo.
 - **La cuarta `OP-90` se puede cambiar por un puesto si se reorganiza la zona.** Con tres
   rectificadoras y la plantilla actual no se cumple el plazo, y añadir una persona a la zona tal
-  como está no basta. Sí se cumple, en los doce años del contraste y con el corte de preformas de
-  `36 h` (`#/robustez_op90`), si esa persona se dedica solo a `OP-100` y el operario de `OP-90`
-  sale hacia la máquina antes de que termine el ciclo. Con ese corte, el margen que queda no
-  cubre además la reserva para las paradas semanales.
+  como está no basta. Sí se cumple, en los doce años y con el corte, si esa persona se dedica solo
+  a `OP-100` y el operario de `OP-90` sale hacia la máquina antes de que termine el ciclo. Aquí la
+  reserva sí protege: con otra `OP-90` averiada `96 h` el margen baja más que con cuatro y, al
+  final del año, no cubre las paradas semanales.
 
-El parque se mantiene porque el ensayo retira una sola máquina cada vez y no incluye averías de
-varios días, que son las que cubre esa reserva `N−1`. No demuestra que el parque sea el más
-barato posible.
+Las averías duran `24`, `48` y `96 h`, a mitad de año, antes de agosto y al final, en el año más
+ajustado con bajas (`#/robustez/averias`; los cortes, en `#/robustez/cortes`). Hay dos límites que no
+dependen de la reserva, porque también los tiene el parque completo:
+
+- El corte de `36 h` deja un margen que no cubre además las paradas semanales.
+- Una avería de `96 h` en un centro de culata justo antes de agosto incumple el plazo. El modelo deja
+  la pieza dentro de la máquina y la línea no se vacía hasta repararla; en planta se sacaría.
+
+El parque se mantiene completo, con esas máquinas como reserva. El ensayo usa la disponibilidad
+base y no valora el ahorro ni los cambios de distribución, así que no demuestra que el parque sea
+el más barato posible.
 
 #### Corte anual con cupos exactos
 
