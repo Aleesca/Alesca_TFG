@@ -527,6 +527,8 @@ Las condiciones que debe cumplir el útil, como hipótesis del estudio sin model
 - Secuencia: localizar en `A/B/C`, cerrar aprietes laterales y `JA`, bloquear `CP1/CP2` y mandrinar; cerrar `JI1` y retirar `JA`; planear; cerrar `JI2` y retirar `JI1`; pasada final y descarga.
 - Enclavamiento: el husillo solo avanza con el brazo saliente retirado y presión confirmada en el entrante.
 
+El tope longitudinal `C` y su apriete `OC` quedan dentro de la cavidad de la tapa, cerrada por la cúpula. La comprobación solo incluye sus zapatas de 20 mm. Un soporte tendría que entrar por el lado de la fresa, así que el útil no está resuelto en ese eje.
+
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 
 **C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). El apilado de fijación admite la solución estudiada y no una zapata de `20 mm`. El puente con divisor `HRT450` queda como cribado excluido de la inversión base (`4.2a`). Para oferta e implantación quedan el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.

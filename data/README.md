@@ -7,6 +7,7 @@ Los materiales se agrupan por ámbito:
 - `definicion-piezas/resultados/`: archivos generados para las piezas.
 - `distribucion-planta/`: fuentes y esquemas de la organización espacial.
 - [CAD](cad/README.md): modelos compartidos de las piezas y útiles.
+- [Maquinaria 3D](maquinaria-3d/README.md) agrupa los modelos de las máquinas y sus planos por fabricante y referencia.
 - `almacen/`: copia portable de los datos consultables mediante SQLite.
 
 Cuando un ámbito tiene archivos generados, estos se encuentran en su subcarpeta
