@@ -15,8 +15,6 @@ Ejecutar con:
 import argparse
 import bisect
 import math
-import time
-from concurrent.futures import ProcessPoolExecutor
 from functools import cache, lru_cache, partial
 
 import numpy as np
@@ -24,6 +22,7 @@ import numpy as np
 import almacen_datos as datos
 import dimensionar_ajuste_minimo as ajuste
 import dimensionar_muelles_des as muelles
+import paralelo
 import reparto as diseno
 import replantear_op_in as op_in
 import validar_plazo_cobertura_continua as continua
@@ -81,8 +80,7 @@ def cola_horaria(resultado):
     colas = {}
     for familia, tramo in COLAS.items():
         serie = [0] * int(ajuste.HORAS)
-        clave = (tramo[0], 0, 1) if (tramo[0], 0, 1) in resultado.cola_horaria else tramo
-        for h, piezas in resultado.cola_horaria[clave].items():
+        for h, piezas in ajuste.serie_alm_ent(resultado.cola_horaria, tramo[0]).items():
             # El vaciado de agosto se suma a la última hora productiva previa.
             h = h if h < ci else max(ci - 1, h - (re - ci))
             if h < len(serie):
@@ -94,11 +92,9 @@ def cola_horaria(resultado):
 
 def trayectoria(tarea, **cambios):
     """Simula una trayectoria una vez y devuelve su fila de plazo y su cola horaria."""
-    inicio = time.perf_counter()
     with ajuste.piloto.capturar() as corrida:
         clave, fila = plazo.simular(tarea, **cambios)
-    colas = cola_horaria(corrida["resultado"])
-    return clave, fila, {"duracion_s": time.perf_counter() - inicio, "cola_horaria_piezas": colas}
+    return clave, fila, {"cola_horaria_piezas": cola_horaria(corrida["resultado"])}
 
 
 def _tareas_trayectorias():
@@ -153,7 +149,6 @@ def rehacer(pool, *, solo_cortes=False):
     """Repite trayectorias y cortes en cobertura continua sobre ``DESTINO``."""
     guardadas = datos.load(DESTINO, pointer="/trayectorias") if solo_cortes else None
     faltan = [] if solo_cortes else _tareas_trayectorias()
-    inicio = time.perf_counter()
     res_tray, cortes = _simular(pool, faltan, {})
     if solo_cortes:
         return {**guardadas, "desabastecimiento": cortes}
@@ -161,8 +156,6 @@ def rehacer(pool, *, solo_cortes=False):
     nuevas_tray = {k: info for k, _, info in res_tray}
     _comprobar_continua(nuevas_filas)
     return {
-        "procesos": ajuste.PROCESOS_MAX,
-        "duracion_total_s": time.perf_counter() - inicio,
         "casos": nuevas_tray,
         "desabastecimiento": cortes,
     }
@@ -186,7 +179,7 @@ def clave_cortes(cortes):
     return "_" + "+".join(f"j{j}_{h}h" for j, h in cortes) if cortes else "_sin_corte"
 
 
-def con_desabastecimiento(tarea, *diseno, **cambios):
+def con_desabastecimiento(tarea, **cambios):
     """Márgenes anuales si las tres familias dejan de admitir preformas en varios cortes sin recuperarlos."""
     reparto, semilla, bajas, jornadas_horas = tarea
     cortes = tuple((jornada * 24 * 3600.0, horas * 3600.0) for jornada, horas in jornadas_horas)
@@ -194,7 +187,7 @@ def con_desabastecimiento(tarea, *diseno, **cambios):
         dict.fromkeys(("CUL", "TAP", "CIG"), _con_desplazamiento(cortes)) if cortes else None
     )
     with ajuste.piloto.capturar(interrupcion_suministro=suministro) as corrida:
-        clave, fila = plazo.simular((reparto, semilla, bajas, False), *diseno, **cambios)
+        clave, fila = plazo.simular((reparto, semilla, bajas, False), **cambios)
     margenes = margen_criterio(
         corrida["resultado"].salidas_piezas, corrida["pausa"], fila["vaciado_agosto_h"]
     )
@@ -1053,7 +1046,7 @@ if __name__ == "__main__":
         help="alias compatible; el régimen vigente opera siempre en cobertura continua",
     )
     args = parser.parse_args()
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+    with paralelo.abrir() as pool:
         if args.criticas:
             destino, resultado = DESTINO_CRITICAS, analizar_criticas(pool)
         else:

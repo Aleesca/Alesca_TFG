@@ -29,7 +29,7 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
 def _fila(**cambios):
     """Año que cumple todas las condiciones de la aceptación conjunta, salvo ``cambios``."""
     return {
-        "margen_h": conjunta.COTA_SEMANAL_H + 0.01,
+        "margen_h": conjunta.fiab.cota_semanal_h() + 0.01,
         "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
         "cabe_almacen": True,
         "alm_ent": {
@@ -45,7 +45,7 @@ def _fila(**cambios):
     ("cambios", "esperado"),
     [
         ({}, True),
-        ({"margen_h": conjunta.COTA_SEMANAL_H}, False),
+        ({"margen_h": conjunta.fiab.cota_semanal_h()}, False),
         ({"margen_h": None}, False),
         ({"deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 1}}, False),
         ({"cabe_almacen": False}, False),

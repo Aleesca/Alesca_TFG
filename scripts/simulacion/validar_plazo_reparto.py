@@ -1,4 +1,4 @@
-"""Funciones auxiliares para contrastar plazo y espacio del reparto."""
+"""Un año de la planta elegida, con sus bajas, y su margen de plazo y de almacén."""
 
 import math
 import random
@@ -11,6 +11,7 @@ import dimensionar_intralogistica as logistica
 import dimensionar_relevistas as relevistas
 import programacion_turnos as prog
 import reparto as diseno
+from contrastar_disponibilidad_estocastica import opciones_por_tipo
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/plazo-reparto.json"
@@ -23,6 +24,7 @@ ESCENARIOS = {
 ESCENARIO = ESCENARIOS["cov4"]
 
 
+@cache
 def espacio():
     ent = datos.load(logistica.DESTINO, pointer="/desglose_cargas_y_flujos/almacenes_5n/alm_ent")
     piezas = datos.load(
@@ -88,35 +90,14 @@ def _con_tecnicos_de(turno, otro):
     }
 
 
-def comprobar_espacio(pico, capacidad, pico_simultaneo=None, pico_simultaneo_bastidores=None):
-    """Cota para culata y registro de bastidores simultáneos (sin juzgar ALM-ENT frente al sobrante estático)."""
-    piezas = capacidad["piezas_por_bastidor"]
-    cola_bastidores = math.ceil(pico / piezas)
-    res = {
+def comprobar_espacio(pico):
+    """Cota para la cola de culata en ALM-ENT y bastidores que deja a las otras corrientes."""
+    capacidad = espacio()
+    cola_bastidores = math.ceil(pico / capacidad["piezas_por_bastidor"])
+    return {
         "cabe_culata_alm_ent": pico <= capacidad["neto_piezas"],
         "espera_bastidores": cola_bastidores,
         "max_otros_bastidores": capacidad["huecos_netos"] - cola_bastidores,
-    }
-    if pico_simultaneo_bastidores is not None:
-        res["espera_alm_ent_simultanea_bastidores"] = pico_simultaneo_bastidores
-    elif pico_simultaneo is not None:
-        res["espera_alm_ent_simultanea_bastidores"] = math.ceil(pico_simultaneo / piezas)
-    return res
-
-
-def reserva_culata(casos, capacidad, cadencia):
-    """Protege 24 h de admisión con la cola máxima y las otras corrientes completas."""
-    corrientes = datos.load(
-        "data/fabricacion/resultados/validacion-tapa.json",
-        pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
-    )
-    otros = sum(c["bastidores"] for c in corrientes if c["id"] != "preformas_culata")
-    disponibles = min(c["max_otros_bastidores"] for c in casos.values()) - otros
-    proteccion = math.ceil(24 * cadencia / capacidad["piezas_por_bastidor"])
-    return {
-        "otras_corrientes_bastidores": otros,
-        "proteccion_24h_bastidores": proteccion,
-        "ciclo_max_bastidores": disponibles - proteccion,
     }
 
 
@@ -136,73 +117,68 @@ def tareas(nivel0=False):
     return [lista[0], lista[-1]] if nivel0 else lista
 
 
-def simular(tarea, dotacion=None, zonas=None, *, bajas_escenario=None, **cambios):
-    """Simula un año de la planta elegida con ``cambios`` de ``planta.entradas``.
+def simular_ano(
+    semilla,
+    reparto,
+    mantenimiento="cov4",
+    *,
+    averias=ajuste.piloto.CASO_BASE,
+    cupos=None,
+    bajas=True,
+    fallan_vehiculos=False,
+    nivel0=False,
+    opciones=None,
+    **cambios,
+):
+    """Simula un año de la planta elegida y resume su entrega.
 
-    ``bajas_escenario`` pasa bajas largas o de causa común a ``programacion_turnos.Ausencias``.
+    ``averias`` es un escenario de disponibilidad, ``cupos`` sustituye a las piezas que se liberan
+    por familia, ``opciones`` a las del motor y ``cambios`` a los argumentos de ``planta.entradas``.
+    Los vehículos fallan en los escenarios de averías por tipo y, con ``fallan_vehiculos``, en
+    cualquiera. Con ``nivel0`` el año se queda en 1.800 piezas por familia.
     """
-    reparto, semilla, bajas, nivel0 = tarea
-    especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
-    rutas, parque, takt, opciones = planta.entradas(
-        dotacion=dotacion, zonas=zonas, reparto_mec=reparto, semilla=semilla, **cambios
+    fallan_vehiculos |= averias.get("por_tipo", False)
+    rutas, parque, takt, motor = planta.entradas(
+        mantenimiento=mantenimiento, reparto_mec=reparto, semilla=semilla, **cambios
     )
-    if bajas:
-        opciones["bajas_turnos"] = bajas_turnos(semilla, **(bajas_escenario or {}))
-    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
+    opciones = opciones or {}
+    if bajas and "bajas_turnos" not in opciones:
+        motor["bajas_turnos"] = bajas_turnos(semilla, mantenimiento)
+    motor |= opciones
+    if fallan_vehiculos:
+        motor |= opciones_por_tipo(motor["flota"], motor.get("respaldos")) | opciones
+    criterio = ajuste.criterio_riesgo()
+    criterio["cupos_liberadas"] = cupos or criterio["cupos_liberadas"]
     pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
     if nivel0:
-        cupos = dict.fromkeys(cupos, 1800)
+        criterio["cupos_liberadas"] = dict.fromkeys(criterio["cupos_liberadas"], 1800)
         pausa = (24 * 3600, 96 * 3600)
-        opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
+        motor["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
     trayectoria = ajuste.correr_calendario(
-        especificacion,
-        (rutas, parque, takt, opciones),
-        ajuste.politica_nominal(parque),
-        cupos,
+        (diseno.CADENCIA, mantenimiento, reparto, semilla),
+        (rutas, parque, takt, motor),
+        ajuste.politica_nominal(parque, averias),
+        criterio["cupos_liberadas"],
         pausa,
     )
-    clave = clave_caso(reparto, semilla, bajas)
-    fila = ajuste.resumir_trayectoria(trayectoria)
-    fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
-    fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
-    fila["con_bajas"] = bajas
+    fila = ajuste.resumir_trayectoria(trayectoria, criterio)
+    fila |= {"con_bajas": bajas, **comprobar_espacio(fila["espera_alm_ent_max"])}
+    if fallan_vehiculos:
+        fila |= {c: trayectoria[c] for c in ("fallos_por_tipo", "averias_por_flota")}
     if bajas:
         # Las horas nominales de ocupación no descuentan las bajas.
         del fila["ocupacion"]
-        filas = opciones["bajas_turnos"]
         fila["turnos_con_bajas_mantenimiento"] = sum(
-            any(g.startswith("mant_") for g in t["bajas_con_polivalencia"]) for t in filas
+            any(g.startswith("mant_") for g in t["bajas_con_polivalencia"])
+            for t in motor["bajas_turnos"]
         )
+    return fila
+
+
+def simular(tarea, **cambios):
+    """Año de una de las ``tareas``, con su clave."""
+    reparto, semilla, bajas, nivel0 = tarea
+    clave = clave_caso(reparto, semilla, bajas)
+    fila = simular_ano(semilla, reparto, bajas=bajas, nivel0=nivel0, **cambios)
     print(clave, round(fila["margen_h"], 2), fila["espera_alm_ent_max"], flush=True)
     return clave, fila
-
-
-def guardar(casos, nuevos, *, nivel0=False, destino=None):
-    if destino is None or destino == DESTINO:
-        raise ValueError(
-            f"{DESTINO} es un registro histórico de ocho oleadas y no admite escritura con cobertura continua"
-        )
-    capacidad = espacio()
-    for caso in nuevos.values():
-        caso.update(
-            comprobar_espacio(
-                caso["espera_alm_ent_max"],
-                capacidad,
-                caso.get("espera_alm_ent_simultanea_max"),
-                caso.get("espera_alm_ent_simultanea_max_bastidores"),
-            )
-        )
-    casos = {**casos, **nuevos}
-    resultado = {
-        "cadencia_pz_h": diseno.CADENCIA,
-        "dotacion": diseno.DOTACION,
-        "escenario_bajas": ESCENARIO,
-        "alm_ent": capacidad,
-        "reserva_culata": reserva_culata(casos, capacidad, diseno.CADENCIA),
-        "casos": casos,
-    }
-    datos.save(destino, resultado, ensure_ascii=False, indent=2)
-    if nivel0:
-        assert datos.load(destino) == resultado
-        datos.unlink(destino)
-    return resultado

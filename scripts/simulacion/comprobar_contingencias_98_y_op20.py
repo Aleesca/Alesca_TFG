@@ -12,15 +12,12 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import multiprocessing
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
-import dimensionar_ajuste_minimo as ajuste
 import ensayar_averias_por_tipo as tipo
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_prueba_conjunta as conjunta
 import ensayar_recorridos_y_preventivo as ensayo_anual
+import paralelo
 import planificar_respuesta_averias as resp
 from contrastar_disponibilidad_estocastica import escenario_disponibilidad
 
@@ -111,82 +108,15 @@ def _casos_punto_10() -> list[dict]:
     return lista
 
 
-def _simular_punto_9_semillas(semillas: tuple[int, ...]) -> dict:
-    esc = escenario_disponibilidad("A980_medidas")
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    ctx = multiprocessing.get_context("spawn")
-    afinidad = (
-        (nucleos, ctx.Array("b", [1] * len(nucleos)), ctx.Lock()) if nucleos else (None, None, None)
-    )
-    tareas = [
-        {
-            "bloque": "E",
-            "clave": f"A980_medidas_preventivo_{fiab.REPARTO_BASE}_s{s}",
-            "reparto": fiab.REPARTO_BASE,
-            "semilla": s,
-            "escenario": esc["id"],
-            "con_flota_por_tipo": True,
-            "medir_trimestres": True,
-        }
-        for s in semillas
-    ]
-    with ProcessPoolExecutor(
-        max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
-        mp_context=ctx,
-        initializer=fiab._init_worker,
-        initargs=(*afinidad, "cov4_vent"),
-    ) as pool:
-        resultados = list(pool.map(fiab._simular_tarea_worker, tareas))
-    casos = {}
-    for s, res in zip(semillas, resultados, strict=True):
-        fila = res["fila"]
-        margen = fila["margen_h"]
-        casos[f"s{s}"] = {
-            "semilla": s,
-            "margen_h": round(margen, 3) if margen is not None else None,
-            "vaciado_agosto_h": round(fila["vaciado_agosto_h"], 3)
-            if fila.get("vaciado_agosto_h") is not None
-            else None,
-            "cumple_plazo": bool(fila["cumple"]),
-            "conserva_reserva_semanal": bool(
-                fila["cumple"] and margen is not None and margen >= conjunta.COTA_SEMANAL_H
-            ),
-        }
-    return casos
-
-
-def _simular_punto_10(casos_lista: list[dict]) -> dict:
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    ctx = multiprocessing.get_context("spawn")
-    afinidad = (
-        (nucleos, ctx.Array("b", [1] * len(nucleos)), ctx.Lock()) if nucleos else (None, None, None)
-    )
-    with ProcessPoolExecutor(
-        max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
-        mp_context=ctx,
-        initializer=fiab._init_worker,
-        initargs=(*afinidad, fiab.MANTENIMIENTO),
-    ) as pool:
-        filas = list(pool.map(resp.simular_doble, casos_lista))
-    salida = {}
-    for caso, fila in zip(casos_lista, filas, strict=True):
-        margen = fila["margen_h"]
-        salida[caso["clave"]] = {
-            "semilla": caso["semilla"],
-            "instante": caso["instante"],
-            "vuelta_torno_h": caso["vuelta_torno_h"],
-            "vuelta_anticipada_fin_admision": caso["vuelta_anticipada_fin_admision"],
-            "paradas_h": caso["paradas_h"],
-            "margen_h": round(margen, 3) if margen is not None else None,
-            "vaciado_agosto_h": round(fila["vaciado_agosto_h"], 3)
-            if fila.get("vaciado_agosto_h") is not None
-            else None,
-            "cumple_plazo": bool(fila["cumple"]),
-            "conserva_reserva_semanal": bool(
-                fila["cumple"] and margen is not None and margen >= conjunta.COTA_SEMANAL_H
-            ),
-        }
-    return salida
+def _resumir(fila: dict) -> dict:
+    """Margen y vaciado de un año, y si conserva las paradas semanales."""
+    margen, vaciado = fila["margen_h"], fila.get("vaciado_agosto_h")
+    return {
+        "margen_h": None if margen is None else round(margen, 3),
+        "vaciado_agosto_h": None if vaciado is None else round(vaciado, 3),
+        "cumple_plazo": fila["cumple"],
+        "conserva_reserva_semanal": fila["cumple"] and margen >= fiab.cota_semanal_h(),
+    }
 
 
 def main() -> None:
@@ -197,32 +127,46 @@ def main() -> None:
     }
     peor_clave = min(margenes_59, key=margenes_59.get)
     peor_margen = margenes_59[peor_clave]
-    deficit_semanal = max(0.0, conjunta.COTA_SEMANAL_H - peor_margen)
+    deficit_semanal = max(0.0, fiab.cota_semanal_h() - peor_margen)
     turnos_estaticos = math.ceil(deficit_semanal / 8.0)
 
     print(
         "Simulando punto 9 (4 peores semillas A980_medidas_preventivo con cuadrante 20 semillas)...",
         flush=True,
     )
-    p9_casos = _simular_punto_9_semillas(SEMILLAS_PEORES_98)
+    esc = escenario_disponibilidad("A980_medidas")
+    with paralelo.abrir() as pool:
+        filas = tipo.lanzar(pool, esc, SEMILLAS_PEORES_98, mantenimiento="cov4_vent")
+    p9_casos = {f"s{f['semilla']}": {"semilla": f["semilla"], **_resumir(f)} for f in filas}
     print(
         "Simulando punto 10 (doble avería OP-20 con preparación paralela a 4 h y retorno fin admisión)...",
         flush=True,
     )
-    p10_casos = _simular_punto_10(_casos_punto_10())
+    casos = _casos_punto_10()
+    campos = (
+        "semilla",
+        "instante",
+        "vuelta_torno_h",
+        "vuelta_anticipada_fin_admision",
+        "paradas_h",
+    )
+    p10_casos = {
+        caso["clave"]: {**{k: caso[k] for k in campos}, **_resumir(fila)}
+        for caso, fila in zip(casos, paralelo.mapear(resp.simular_doble, casos), strict=True)
+    }
 
     con_vuelta = [v for v in p10_casos.values() if v["vuelta_anticipada_fin_admision"]]
     sin_vuelta = [v for v in p10_casos.values() if not v["vuelta_anticipada_fin_admision"]]
 
     documento = {
         "huella_cuadrante_20_semillas": _huella_cuadrante(),
-        "cota_reserva_semanal_h": conjunta.COTA_SEMANAL_H,
+        "cota_reserva_semanal_h": fiab.cota_semanal_h(),
         "punto_9_disponibilidad_98": {
             "balance_estatico_registro_59_anos": {
                 "fuente": "data/fabricacion/resultados/averias-por-tipo.json#/escenarios/A980_medidas_preventivo",
                 "anos_incumplen_plazo": sum(m < 0.0 for m in margenes_59.values()),
                 "anos_incumplen_reserva_semanal": sum(
-                    m < conjunta.COTA_SEMANAL_H for m in margenes_59.values()
+                    m < fiab.cota_semanal_h() for m in margenes_59.values()
                 ),
                 "peor_semilla": peor_clave,
                 "peor_margen_h": round(peor_margen, 3),

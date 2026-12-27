@@ -8,13 +8,12 @@ Publica `data/fabricacion/resultados/conductores-residuales.json`.
 from __future__ import annotations
 
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
 import almacen_datos as datos
 import dimensionar_muelles_des as muelles
-import ensayar_personal_ciguenal as personal
+import paralelo
 
 DESTINO = "data/fabricacion/resultados/conductores-residuales.json"
 
@@ -189,7 +188,6 @@ def calcular(
     replicas: int = muelles.REPLICAS_BASE,
     dias_warmup: int = muelles.DIAS_WARMUP,
     dias_medicion: int = muelles.DIAS_MEDICION,
-    procesos: int = 8,
 ) -> dict:
     """Contrasta 2 y 3 conductores en los cuatro escenarios de muelle."""
     carga = muelles.leer_entradas_repositorio()["carga_residual_agv"]
@@ -199,8 +197,7 @@ def calcular(
         for esc, hijo in zip(muelles.ESCENARIOS, hijos, strict=True)
         for semilla in hijo.spawn(replicas)
     ]
-    with ProcessPoolExecutor(max_workers=procesos) as pool:
-        salidas = list(pool.map(_replica, tareas))
+    salidas = paralelo.mapear(_replica, tareas)
 
     escenarios = {}
     for esc in muelles.ESCENARIOS:
@@ -250,7 +247,6 @@ def calcular(
 
 def main() -> None:
     """Publica la comparación en SQLite y resume el escenario combinado."""
-    personal._fijar_nucleos()
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
     for variante, por_n in res["escenarios"][ESTRES].items():

@@ -16,12 +16,11 @@ Ejecutar con:
 from __future__ import annotations
 
 import json
-import time
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import dimensionar_ajuste_minimo as ajuste
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import paralelo
 import piloto_integrado as piloto
 import simular_trafico as trafico
 from simulador import planta
@@ -57,23 +56,18 @@ def _variantes() -> dict[str, dict]:
 def _correr_variante(tarea: tuple[str, int, dict, dict]) -> tuple[str, int, dict]:
     """Ejecuta un año anual capturando métricas de plazo y desglose completo de flota AGV."""
     nombre, semilla, cambios, opciones_extra = tarea
-    t0 = time.perf_counter()
-    cota = fiab._cota_semanal_h()
+    cota = fiab.cota_semanal_h()
     with piloto.capturar() as captura:
-        res_w = fiab._simular_tarea_worker(
+        fila = fiab.simular_ano(
             {
-                "bloque": "C_AGV",
-                "clave": f"{nombre}_s{semilla}",
                 "reparto": fiab.REPARTO_BASE,
                 "semilla": semilla,
-                "escenario": piloto.CASO_BASE["id"],
-                "cambios": cambios,
                 "opciones": opciones_extra,
+                **cambios,
             }
         )
-    fila = res_w["fila"]
-    m = fila.get("margen_h")
-    if m is None or "resultado" not in captura:
+    m = fila["margen_h"]
+    if m is None:
         return (
             nombre,
             semilla,
@@ -93,7 +87,6 @@ def _correr_variante(tarea: tuple[str, int, dict, dict]) -> tuple[str, int, dict
                 "recargas_flota": {},
                 "inactividad_maquinas_sin_medio_h": None,
                 "espera_tramos_sin_medio_h": None,
-                "duracion_s": round(time.perf_counter() - t0, 2),
             },
         )
     res_motor = captura["resultado"]
@@ -121,17 +114,15 @@ def _correr_variante(tarea: tuple[str, int, dict, dict]) -> tuple[str, int, dict
         "margen_neto_semanal_h": round(m - cota, 3),
         "deficit_liberadas": fila["deficit_liberadas"],
         "cabe_alm_pt_325": fila.get("cabe_alm_pt_325"),
-        "espera_alm_ent_simultanea_max_bastidores": fila.get(
-            "espera_alm_ent_simultanea_max_bastidores",
-            fila.get("espera_alm_ent_simultanea_bastidores"),
-        ),
+        "espera_alm_ent_simultanea_max_bastidores": fila[
+            "espera_alm_ent_simultanea_max_bastidores"
+        ],
         "disponibilidad_correctiva_pct": round(fila["disponibilidad_correctiva_pct"], 4),
         "flota_utilizacion_pct": util_pct,
         "flota_desglose_h": desglose_h,
         "recargas_flota": res_motor.recargas_flota,
         "inactividad_maquinas_sin_medio_h": inact_sin_medio_h,
         "espera_tramos_sin_medio_h": sin_medio_tramos_h,
-        "duracion_s": round(time.perf_counter() - t0, 2),
     }
     if semilla == SEMILLA_CRITICA:
         resumen["aproximacion_vacia_od"] = manut["aproximacion_vacia_od"]
@@ -196,13 +187,12 @@ def _extraer_flujos_aproximacion(
     return flujos_extra
 
 
-def calcular(procesos: int = 8) -> dict:
+def calcular() -> dict:
     variantes = _variantes()
     tareas = [(nombre, s, cambios, {}) for nombre, cambios in variantes.items() for s in SEMILLAS]
     cribado: dict[str, dict[str, dict]] = {n: {} for n in variantes}
-    with ProcessPoolExecutor(max_workers=procesos, initializer=fiab._init_worker) as pool:
-        for nombre, semilla, res in pool.map(_correr_variante, tareas):
-            cribado[nombre][str(semilla)] = res
+    for nombre, semilla, res in paralelo.mapear(_correr_variante, tareas):
+        cribado[nombre][str(semilla)] = res
 
     # Tráfico desacoplado con las aproximaciones vacías del cribado (Al=6 y Al=7 con frontera).
     red = trafico.Red()
@@ -277,10 +267,9 @@ def calcular(procesos: int = 8) -> dict:
             )
 
     sensibilidades: dict[str, dict] = {}
-    with ProcessPoolExecutor(max_workers=procesos, initializer=fiab._init_worker) as pool:
-        for nombre, _semilla, res in pool.map(_correr_variante, tareas_sens):
-            res.pop("aproximacion_vacia_od", None)
-            sensibilidades[nombre] = res
+    for nombre, _semilla, res in paralelo.mapear(_correr_variante, tareas_sens):
+        res.pop("aproximacion_vacia_od", None)
+        sensibilidades[nombre] = res
 
     # Quitar el diccionario grande de OD de cada trayectoria del resumen general; dejar solo resumen compacto.
     for nombre in cribado:
@@ -293,7 +282,7 @@ def calcular(procesos: int = 8) -> dict:
             "espera_max_despacho_s": 1800.0,
             "recarga_escalonada_pct": 10.0,
             "duracion_recarga_s": 600.0,
-            "cota_semanal_h": fiab._cota_semanal_h(),
+            "cota_semanal_h": fiab.cota_semanal_h(),
             "nota_averias_agv": (
                 "Sensibilidad declarada de baja explícita de 24 h sin reserva y cota flota-1; "
                 "no extrapola el retardo de 120 s de ALM_5N ni presenta tasas de literatura como dato OEM."
@@ -307,7 +296,7 @@ def calcular(procesos: int = 8) -> dict:
 
 
 if __name__ == "__main__":
-    resultado = calcular(procesos=8)
+    resultado = calcular()
     datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
     print(json.dumps(resultado["resumen_cribado"], ensure_ascii=False, indent=2))
     print("\n=== SENSIBILIDADES TRAFICO Y AVERIAS (s20263054) ===")

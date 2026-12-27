@@ -13,17 +13,16 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from unittest.mock import patch
 
 import almacen_datos as datos
 import cuadrante_anual as cuadrante
-import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
 import ensayar_capacidad_reparto as ensayo
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_recorridos_y_preventivo as ensayo_anual
+import paralelo
 import programacion_turnos as prog
 import reparto as diseno
 import validar_plazo_reparto as plazo
@@ -108,15 +107,6 @@ def _replica(caso, semilla):
         desplazamientos=recorridos(caso["distancia"]),
     )
     return {f: v["caudal_pz_h"] for f, v in familias.items()}
-
-
-def _fijar_nucleos():
-    """Limita el proceso, y los que cree, a los núcleos de rendimiento."""
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    if nucleos and fiab._kernel is not None:
-        fiab._kernel.SetProcessAffinityMask(
-            fiab._kernel.GetCurrentProcess(), sum(1 << n for n in nucleos)
-        )
 
 
 def caudales(pool):
@@ -273,8 +263,7 @@ def main():
     )
     parser.add_argument("--bajas", action="store_true", help="repite solo bajas y relevos")
     args = parser.parse_args()
-    _fijar_nucleos()
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+    with paralelo.abrir() as pool:
         if args.bajas:
             informe = datos.load(DESTINO)
         else:

@@ -5,7 +5,7 @@ cadencia de admisión. Las demás se miden en saturación con el personal actual
 con otras formas de atenderlas. El año completo se simula en los dos casos más
 ajustados del contraste de plazo y, para OP-90 con personal dedicado, en los doce.
 Esa variante se somete además a un corte de suministro.
-Tarda unos 50 minutos con catorce procesos; ``--solo-robustez`` rehace solo esto último.
+``--solo-robustez`` rehace solo esto último.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_parque_minimo.py
@@ -14,11 +14,11 @@ Ejecutar con:
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
 import ensayar_capacidad_reparto as ensayo
+import paralelo
 import piloto_integrado as piloto
 import reparto as diseno
 import validar_plazo_reparto as plazo
@@ -147,13 +147,12 @@ def _robustez(tarea):
     }
 
 
-def robustez(procesos):
+def robustez():
     tareas = [(OP90, OP90_DEDICADA, (r, s)) for r, s, bajas, _ in plazo.tareas() if bajas]
-    with ProcessPoolExecutor(max_workers=procesos) as pool:
-        return list(pool.map(_robustez, tareas))
+    return paralelo.mapear(_robustez, tareas)
 
 
-def ejecutar(procesos):
+def ejecutar():
     filas = criba()
     candidatas = [r for r, f in filas.items() if f["se_simula"]]
     casos = [(None, {})] + [(r, atencion) for r in candidatas for atencion in ({}, *ATENCION[r])]
@@ -165,7 +164,7 @@ def ejecutar(procesos):
         ]
         for bajas in (False, True)
     ] + [(OP90, OP90_DEDICADA, caso) for caso in plazo.tareas()]
-    with ProcessPoolExecutor(max_workers=procesos) as pool:
+    with paralelo.abrir() as pool:
         anual = pool.map(_anual, anuales)
         caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in ensayo.SEMILLAS])
         saturacion = []
@@ -193,7 +192,6 @@ def ejecutar(procesos):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--procesos", type=int, default=14)
     parser.add_argument("--solo-robustez", action="store_true")
     parser.add_argument(
         "--destino", required=True, help="clave SQLite distinta del registro histórico"
@@ -203,6 +201,6 @@ if __name__ == "__main__":
         raise ValueError(
             f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
         )
-    informe = datos.load(args.destino) if args.solo_robustez else ejecutar(args.procesos)
-    informe["robustez_op90"] = robustez(args.procesos)
+    informe = datos.load(args.destino) if args.solo_robustez else ejecutar()
+    informe["robustez_op90"] = robustez()
     datos.save(args.destino, informe, ensure_ascii=False, indent=2)

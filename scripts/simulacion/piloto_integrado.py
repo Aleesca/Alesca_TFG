@@ -7,7 +7,6 @@ import json
 import math
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict
 from functools import partial
@@ -18,6 +17,7 @@ import numpy as np
 import almacen_datos as datos
 import dimensionar_relevistas as relevistas
 import modelo_rechazo_produccion as rechazo
+import paralelo
 import reparto as diseno
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
@@ -557,16 +557,19 @@ def _correr(
 def capturar(**cambios):
     """Guarda las corridas de ``_correr`` dentro del bloque y les añade ``cambios``.
 
-    Da un diccionario con el resumen, los fines, el resultado completo, el takt, las opciones y
-    la pausa de la última.
+    Da un diccionario con el resumen, los fines, el resultado completo, el takt, las opciones, la
+    política y la pausa de la última.
     """
     correr, corrida = _correr, {}
 
-    def espiar(entradas, *args, **opciones):
-        salida = correr(entradas, *args, **opciones, **cambios)
+    def espiar(entradas, piezas, politica, *args, **opciones):
+        salida = correr(entradas, piezas, politica, *args, **opciones, **cambios)
         corrida.update(zip(("resumen", "fines", "resultado"), salida, strict=True))
         corrida.update(
-            takt=entradas[2], opciones=entradas[3], pausa=opciones.get("pausa_calendario")
+            takt=entradas[2],
+            opciones=entradas[3],
+            politica=politica,
+            pausa=opciones.get("pausa_calendario"),
         )
         return salida
 
@@ -732,15 +735,6 @@ def _corrida_medida(tarea):
     return corrida
 
 
-def _mapear(funcion, tareas, procesos):
-    """Aplica la función a cada tarea, en paralelo si se pide más de un proceso."""
-    procesos = min(procesos, len(tareas))
-    if procesos <= 1:
-        return list(map(funcion, tareas))
-    with ProcessPoolExecutor(max_workers=procesos) as executor:
-        return list(executor.map(funcion, tareas))
-
-
 def _estadistica_caudal(corridas):
     """Aplica el IC entre réplicas a cada mitad, a la ventana y a la pendiente OLS del WIP."""
     por_familia = {}
@@ -762,7 +756,6 @@ def calcular(
     *,
     piezas=9000,
     replicas=4,
-    procesos=1,
     comprobar=False,
     lavado="dedicado",
     solo_nominal=False,
@@ -800,7 +793,7 @@ def calcular(
     parada = partial(_parada_puntual, entradas, piezas, corrida_nominal)
     if solo_paradas_lavado:
         recursos = ("lavadora_culata", "lavadora_tapa")
-        paradas = _mapear(parada, recursos, procesos)
+        paradas = paralelo.mapear(parada, recursos)
         return {**informe, "paradas_lavado": dict(zip(recursos, paradas, strict=True))}
     puntual = parada("torno_pistas_OP20")
 
@@ -853,7 +846,7 @@ def calcular(
         for rng in flujos(SEMILLA, replicas)
     ]
     grupos = defaultdict(list)
-    corridas = _mapear(_corrida_medida, [tarea for _, tarea in casos], procesos)
+    corridas = paralelo.mapear(_corrida_medida, [tarea for _, tarea in casos])
     for (nombre, _), (resumen, _, _) in zip(casos, corridas, strict=True):
         grupos[nombre].append(resumen)
     return {
@@ -873,7 +866,7 @@ def _caudal_regimen(resumen, familia):
     return round(sum(t["caudal_pz_h"] for t in tramos) / 2, 3)
 
 
-def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
+def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4):
     """Ejecuta los ensayos integrados de los riesgos P2 (06, 09, 10, 11, 12, 16, 17, 18)."""
     if piezas < 1800 or piezas % BLOQUE:
         raise ValueError("piezas debe ser >= 1800 y múltiplo de 180")
@@ -984,7 +977,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
         ensayar("paradas", caso, aisladas, politica=Politica(fallos=fallos), rng=None)
 
     corridas = defaultdict(dict)
-    resultados = _mapear(_corrida_medida, list(tareas.values()), procesos)
+    resultados = paralelo.mapear(_corrida_medida, tareas.values())
     for (riesgo, caso), corrida in zip(tareas, resultados, strict=True):
         corridas[riesgo][caso] = corrida
 
@@ -1110,7 +1103,6 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--piezas", default=9000, type=int)
     p.add_argument("--replicas", default=4, type=int)
-    p.add_argument("--procesos", default=1, type=int)
     p.add_argument(
         "--lavado",
         choices=("base", "dedicado"),
@@ -1149,24 +1141,21 @@ def main():
         help="verifica el balance nominal en cada evento",
     )
     a = p.parse_args()
-    if not 0 <= a.replicas <= MAX_REPLICAS or a.procesos < 1:
-        p.error(f"se requieren de 0 a {MAX_REPLICAS} réplicas y al menos un proceso")
+    if not 0 <= a.replicas <= MAX_REPLICAS:
+        p.error(f"se requieren de 0 a {MAX_REPLICAS} réplicas")
     if a.riesgos_p2:
-        informe = ensayar_riesgos_p2(piezas=a.piezas, procesos=a.procesos)
+        informe = ensayar_riesgos_p2(piezas=a.piezas)
     else:
         informe = calcular(
             piezas=a.piezas,
             replicas=a.replicas,
-            procesos=a.procesos,
             comprobar=a.comprobar,
             lavado=a.lavado,
             solo_nominal=a.nominal,
             solo_paradas_lavado=a.solo_paradas_lavado,
         )
         if a.incluir_p2 and not a.nominal and not a.solo_paradas_lavado:
-            informe["riesgos_p2"] = ensayar_riesgos_p2(
-                piezas=min(3600, a.piezas), procesos=a.procesos
-            )
+            informe["riesgos_p2"] = ensayar_riesgos_p2(piezas=min(3600, a.piezas))
     if a.publicar or a.incluir_p2:
         datos.save(DESTINO_PILOTO, informe, ensure_ascii=False, indent=2)
     print(json.dumps(informe, ensure_ascii=False, indent=2))

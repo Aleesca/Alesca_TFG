@@ -9,11 +9,11 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from itertools import pairwise
 
 import almacen_datos as datos
+import paralelo
 import piloto_integrado as piloto
 import programacion_turnos as prog
 import reparto as diseno
@@ -146,8 +146,7 @@ def contraste_des(antelacion_s):
     # La liberación por lotes y el reorden de colas oscilan por debajo de un lote.
     umbral = piloto.LOTE_LIBERACION["CIG"] * (3600 / diseno.CADENCIA)
     piezas = round((DES_INICIOS_H[-1] + DES_COLA_H) * diseno.CADENCIA)
-    with ProcessPoolExecutor(max_workers=2) as ex:
-        nominal, ensayado = ex.map(_trayectoria, [(a, piezas) for a in (0.0, antelacion_s)])
+    nominal, ensayado = paralelo.mapear(_trayectoria, [(a, piezas) for a in (0.0, antelacion_s)])
     desde = [h * 3600 - antelacion_s for h in DES_INICIOS_H]
     paradas_des = []
     for hora, inicio, fin in zip(DES_INICIOS_H, desde, [*desde[1:], math.inf], strict=True):

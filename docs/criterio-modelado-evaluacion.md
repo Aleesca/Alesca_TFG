@@ -786,7 +786,7 @@ discreto de lotes frente al nominal, no la recuperación de la parada. Estos
 tiempos describen fallos aislados con el resto del sistema en nominal.
 
 Para reproducir las dos paradas de lavado, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --solo-paradas-lavado`.
 
 #### Vaciado y rearranque con lavado dedicado
 

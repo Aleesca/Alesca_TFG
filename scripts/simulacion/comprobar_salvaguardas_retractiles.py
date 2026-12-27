@@ -11,15 +11,14 @@ Ejecutar con:
 
 import json
 import math
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
 import almacen_datos as datos
 import colas_almacen as colas
 import comprobar_reposicion as repo
-import ensayar_personal_ciguenal as personal
 import evaluar_traslado_vacios_alm_pt as traslado
+import paralelo
 import replantear_op_in as op_in
 import servicio_manutencion as servicio
 import simular_trafico as trafico
@@ -180,8 +179,7 @@ def calcular():
     entradas = {
         n: traslado.entradas_colas(base, zonas | {"ent": f}) for n, f in situaciones.items()
     }
-    personal._fijar_nucleos()
-    with ProcessPoolExecutor(max_workers=repo.ajuste.PROCESOS_MAX) as pool:
+    with paralelo.abrir() as pool:
         tareas = {
             n: {
                 d: {

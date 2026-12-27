@@ -12,7 +12,7 @@ Ejecutar con:
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
-import ensayar_prueba_conjunta as conjunta
+import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_recorridos_y_preventivo as ensayo_anual
 from simulador import planta
 
@@ -123,7 +123,7 @@ def resumir(filas):
     cambio = reposicion.CAMBIO_RESPALDO_H
     resumen = {}
     for criterio, minimo in (
-        ("con_paradas_semanales", conjunta.COTA_SEMANAL_H),
+        ("con_paradas_semanales", fiab.cota_semanal_h()),
         ("solo_plazo", 0.0),
     ):
         op20, tap03 = (perdida_admisible(filas, m, minimo) for m in ("OP20", "TAP03"))
@@ -158,7 +158,7 @@ if __name__ == "__main__":
                 doble["casos"].values(), "doble_OP20", minimo
             )
             for criterio, minimo in (
-                ("con_paradas_semanales", conjunta.COTA_SEMANAL_H),
+                ("con_paradas_semanales", fiab.cota_semanal_h()),
                 ("solo_plazo", 0.0),
             )
         },

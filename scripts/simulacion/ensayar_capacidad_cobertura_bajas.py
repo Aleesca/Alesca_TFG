@@ -8,10 +8,11 @@ Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_capacidad_cobertura_bajas.py
 """
 
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 
 import almacen_datos as datos
 import ensayar_capacidad_reparto as ensayo
+import paralelo
 import reparto as diseno
 import validar_plazo_reparto as plazo
 
@@ -23,7 +24,7 @@ SEMILLAS = ensayo.SEMILLAS
 def main():
     ventana_h = (ensayo.VENTANA_INICIO_H, min(576, int(PIEZAS / ensayo.CADENCIA_ENTRADA / 8) * 8))
     resultados = {}
-    with ProcessPoolExecutor(max_workers=len(SEMILLAS)) as pool:
+    with paralelo.abrir() as pool:
         futuros = [
             pool.submit(
                 ensayo._correr_replica,

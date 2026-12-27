@@ -14,6 +14,7 @@ import ensayar_personal_ciguenal as personal
 import ensayar_prueba_conjunta as conjunta
 import ensayar_recorridos_y_preventivo as ensayo_anual
 import evaluar_parada_semanal as parada_semanal
+import paralelo
 import piloto_integrado as piloto
 import reparto
 import validar_plazo_reparto as plazo
@@ -72,9 +73,7 @@ ENSAYOS = {
     "cierre": (_cierre, set()),
     "plazo": (lambda: plazo.simular((0.70, SEMILLA, False, False)), set()),
     "fiabilidad": (
-        lambda: fiab._simular_tarea_worker(
-            {"bloque": "A", "clave": "c", "reparto": 0.70, "semilla": SEMILLA}
-        ),
+        lambda: fiab.simular_ano({"reparto": 0.70, "semilla": SEMILLA}),
         {"bajas_turnos"},
     ),
     "fase2": (
@@ -115,8 +114,7 @@ def test_cada_ensayo_parte_de_la_planta_elegida(monkeypatch, nombre):
 
     monkeypatch.setattr(piloto, "_correr", capturar)
     # Los ensayos con procesos propios deben llegar al motor sustituido.
-    for modulo in (cobertura_bajas, cerrar_capacidad):
-        monkeypatch.setattr(modulo, "ProcessPoolExecutor", ThreadPoolExecutor)
+    monkeypatch.setattr(paralelo, "abrir", ThreadPoolExecutor)
     monkeypatch.setattr(cobertura_bajas, "SEMILLAS", (SEMILLA,))
     with pytest.raises(_Capturado) as capturado:
         ejecutar()

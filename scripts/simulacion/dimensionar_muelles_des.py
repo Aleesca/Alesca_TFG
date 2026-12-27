@@ -8,15 +8,14 @@ from __future__ import annotations
 import argparse
 import heapq
 import math
-import os
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
 
 import almacen_datos as datos
 import distribucion_elegida
+import paralelo
 from comprobar_jornada_muelles import JORNADA_MIN, citas_dia
 from comprobar_maniobras import salidas_cuatro_muelles
 from replantear_op_in import recorridos_m
@@ -1147,7 +1146,6 @@ def ejecutar_campana(
     replicas: int = REPLICAS_BASE,
     dias_warmup: int = DIAS_WARMUP,
     dias_medicion: int = DIAS_MEDICION,
-    procesos: int = 1,
 ) -> dict:
     """Ejecuta verificación determinista, matriz estocástica CRN (2 y 4 plazas) y sensibilidades."""
     verif = verificar_casos_deterministas(entradas)
@@ -1187,11 +1185,7 @@ def ejecutar_campana(
         for hijo in hijos_esc[len(ESCENARIOS) + idx_s].spawn(replicas)
     ]
 
-    if procesos > 1 and len(tareas) > 1:
-        with ProcessPoolExecutor(max_workers=procesos) as pool:
-            salidas_crn = list(pool.map(_correr_replica_crn, tareas))
-    else:
-        salidas_crn = list(map(_correr_replica_crn, tareas))
+    salidas_crn = paralelo.mapear(_correr_replica_crn, tareas)
 
     agrupado: dict[str, dict[int, dict[str, list[dict]]]] = {}
     for eid, por_plaza in salidas_crn:
@@ -1338,15 +1332,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Dimensionado DES de muelles")
     parser.add_argument("--replicas", type=int, default=REPLICAS_BASE)
     parser.add_argument("--dias", type=int, default=None)
-    parser.add_argument("--procesos", type=int, default=min(8, max(1, os.cpu_count() or 1)))
     parser.add_argument("--solo-imprimir", action="store_true")
     args = parser.parse_args()
 
     entradas = leer_entradas_repositorio()
     dias = entradas["dias_base_235"] if args.dias is None else args.dias
-    res = ejecutar_campana(
-        entradas, replicas=args.replicas, dias_medicion=dias, procesos=args.procesos
-    )
+    res = ejecutar_campana(entradas, replicas=args.replicas, dias_medicion=dias)
     _imprimir_resumen(res)
     if not args.solo_imprimir:
         datos.save(DESTINO, res, ensure_ascii=False, indent=2)

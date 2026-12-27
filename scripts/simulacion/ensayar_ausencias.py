@@ -10,10 +10,9 @@ import ensayar_capacidad_reparto as ensayo
 import reparto as diseno
 
 DESTINO = "data/fabricacion/resultados/ensayo-ausencias.json"
-DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-ausencias-nivel0.json"
 
 
-def ejecutar(*, nivel0, procesos):
+def ejecutar(nivel0):
     piezas = 1800 if nivel0 else 36_000
     semillas = ensayo.SEMILLAS[:1] if nivel0 else ensayo.SEMILLAS_BAJAS
     casos = {}
@@ -33,7 +32,6 @@ def ejecutar(*, nivel0, procesos):
                     piezas,
                     semillas,
                     cadencia_evaluacion=diseno.CADENCIA,
-                    procesos=procesos,
                 )
             )
 
@@ -84,17 +82,11 @@ def ejecutar(*, nivel0, procesos):
         },
         "casos": casos,
     }
-    destino = DESTINO_NIVEL0 if nivel0 else DESTINO
-    datos.save(destino, informe, ensure_ascii=False, indent=2)
-    if nivel0:
-        assert datos.load(destino)["casos"].keys() == casos.keys()
-        datos.unlink(destino)
-    return informe
+    if not nivel0:
+        datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--nivel0", action="store_true")
-    parser.add_argument("--procesos", type=int, default=16)
-    args = parser.parse_args()
-    ejecutar(nivel0=args.nivel0, procesos=args.procesos)
+    parser.add_argument("--nivel0", action="store_true", help="casos cortos, sin guardar")
+    ejecutar(parser.parse_args().nivel0)

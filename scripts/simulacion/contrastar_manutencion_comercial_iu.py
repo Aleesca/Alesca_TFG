@@ -5,11 +5,11 @@ from __future__ import annotations
 import argparse
 import copy
 import math
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, fields, replace
 from itertools import pairwise
 
 import almacen_datos as datos
+import paralelo
 import replantear_op_in as op_in
 from calcular_encaje_espacial_iu import build_aisle_graph_and_distances
 from catalogar_fases_atencion import leer_catalogo
@@ -593,7 +593,6 @@ def calcular(
     *,
     comprobar: bool = False,
     ensayos: tuple[str, ...] = (),
-    procesos: int = 1,
     piezas: int = det.ENTRADAS_CONTRASTE,
 ) -> dict:
     """Ejecuta el contraste de manutención y continuidad."""
@@ -629,11 +628,7 @@ def calcular(
         for nom in tuple(ensayos) or tuple(mapa_ensayos)
     ]
 
-    if procesos == 1:
-        resultados = dict(map(_ejecutar_ensayo, tareas))
-    else:
-        with ProcessPoolExecutor(max_workers=procesos) as executor:
-            resultados = dict(executor.map(_ejecutar_ensayo, tareas))
+    resultados = dict(paralelo.mapear(_ejecutar_ensayo, tareas))
 
     minimo = {g: math.ceil(c) for g, c in demanda.items()}
     base = {g: math.ceil(c / COBERTURA) for g, c in demanda.items()}
@@ -715,19 +710,10 @@ def main() -> None:
         default=[],
         help="limita la ejecución a ensayos concretos, sin publicar en SQLite",
     )
-    parser.add_argument(
-        "--procesos",
-        type=int,
-        default=1,
-        help="máximo de procesos en paralelo",
-    )
     args = parser.parse_args()
-    if args.procesos < 1:
-        parser.error("--procesos debe ser positivo")
     resultado = calcular(
         comprobar=args.comprobar,
         ensayos=tuple(args.ensayo),
-        procesos=args.procesos,
     )
     if not args.ensayo:
         datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)

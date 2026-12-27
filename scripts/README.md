@@ -221,6 +221,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |
 | [`dimensionar_intralogistica.py`](simulacion/dimensionar_intralogistica.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual. |
+| [`paralelo.py`](simulacion/paralelo.py) | Procesos en paralelo para los cálculos largos, solo en los núcleos de rendimiento. |
 | [`piloto_integrado.py`](simulacion/piloto_integrado.py) | Piloto DES con turnos, manutención y liberación de auditorías. |
 | [`registrar_fuentes_metricas.py`](simulacion/registrar_fuentes_metricas.py) | Registra en SQLite las fuentes normativas y empíricas sobre disponibilidad, OEE y DES. |
 | [`simular_reparto_local_culata.py`](simulacion/simular_reparto_local_culata.py) | Simulación determinista del reparto local de culata en CUL-01 (I-45 y U-45). |
@@ -244,7 +245,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`evaluar_traslado_vacios_alm_pt.py`](simulacion/evaluar_traslado_vacios_alm_pt.py) | Traslado de los vacíos de terminado de ALM-ENT a ALM-PT: preformas, inmovilizado y retráctiles. |
 | [`planificar_respuesta_averias.py`](simulacion/planificar_respuesta_averias.py) | Horas que puede perder `OP-20` o `TAP-03` en una avería y tiempos límite de cada respaldo. |
 | [`validar_plazo_cobertura_continua.py`](simulacion/validar_plazo_cobertura_continua.py) | Contrasta el plazo anual con cobertura continua y las semillas de referencia. |
-| [`validar_plazo_reparto.py`](simulacion/validar_plazo_reparto.py) | Funciones auxiliares para contrastar plazo y espacio del reparto. |
+| [`validar_plazo_reparto.py`](simulacion/validar_plazo_reparto.py) | Un año de la planta elegida, con sus bajas, y su margen de plazo y de almacén. |
 
 ### Paquete `simulacion_determinista/`
 

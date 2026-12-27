@@ -19,7 +19,6 @@ import argparse
 import hashlib
 import json
 import random
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
 import almacen_datos as datos
@@ -29,7 +28,7 @@ import dimensionar_relevistas as relevistas
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_personal_ciguenal as personal
 import ensayar_recorridos_y_preventivo as ensayo_anual
-import evaluar_parada_semanal as parada
+import paralelo
 import piloto_integrado as piloto
 import programacion_turnos as prog
 import reparto as diseno
@@ -50,16 +49,6 @@ CORTE_ELECTRICO_H = 1
 REPARTOS_CRN = (personal.ELEGIDO, (4, 3))
 BLOQUE_CRN = "contraste_crn"
 EMERGENCIAS = ("TAP03_48h_con_CUL03", "OP20_cambio_8h", "preformas_2x48h", "corte_electrico_1h")
-
-
-def cota_semanal_h() -> float:
-    """Pérdida anual máxima de una familia en las paradas de fin de semana y festivos, a la décima."""
-    registro = datos.load(parada.DESTINO)
-    perdida_min = max(f["perdida_total_min"] for f in registro["familias"].values())
-    return round(registro["paradas"]["numero_sin_agosto"] * perdida_min / 60, 1)
-
-
-COTA_SEMANAL_H = cota_semanal_h()
 
 
 def casos_base() -> list[dict]:
@@ -214,11 +203,7 @@ def simular(caso: dict, **tarea) -> dict:
     """Un año con todas las condiciones a la vez y, si la hay, su emergencia."""
     zonas, emergencia = tuple(caso["zonas"]), caso.get("emergencia")
     cambios = paradas_emergencia(emergencia, planta.entradas()[1]) if emergencia else {}
-    opciones = {
-        "bajas_turnos": bajas_turnos(
-            zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False)
-        )
-    }
+    bajas = bajas_turnos(zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False))
     cortes = tuple(
         (j * 24 * 3600.0, h * 3600.0)
         for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
@@ -231,9 +216,9 @@ def simular(caso: dict, **tarea) -> dict:
     escenario = piloto.CASO_EXIGENTE["id"] if caso["a_t"] == EXIGENTE else piloto.CASO_BASE["id"]
     with personal.reparto(zonas), piloto.capturar(interrupcion_suministro=suministro) as captura:
         fila = ensayo_anual.simular_caso(
-            caso, cambios, opciones, a_t=caso["a_t"], escenario=escenario, **tarea
+            caso, cambios, opciones={"bajas_turnos": bajas}, escenario=escenario, **tarea
         )
-    if fila.get("colapso_agosto"):
+    if fila["margen_h"] is None:
         return fila
     # Margen de plazo por familia según la liberación real del cupo.
     margenes = reposicion.margen_criterio(
@@ -259,7 +244,7 @@ def acepta(fila) -> bool:
         and not any(fila["deficit_liberadas"].values())
         and fila["cabe_almacen"]
         and min(n for k, n in fila["alm_ent"].items() if k.startswith("liberados_min_")) >= 0
-        and fila["margen_h"] > COTA_SEMANAL_H
+        and fila["margen_h"] > fiab.cota_semanal_h()
     )
 
 
@@ -307,7 +292,7 @@ def evaluar_casos(casos) -> None:
     ]
     calculados = []
     if pendientes:
-        with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+        with paralelo.abrir() as pool:
             conjunto = partial(
                 reposicion.extremos_conjuntos, reposicion.repartir_descargas(pool), niveles
             )
@@ -316,7 +301,7 @@ def evaluar_casos(casos) -> None:
     for fila, extremos in zip(pendientes, calculados, strict=True):
         fila["alm_ent"] = {"huecos_para_preformas": huecos, **extremos}
         fila["cabe_almacen"] = extremos["ocupados_max_conjunto"] <= huecos
-        fila["margen_sobre_cota_semanal_h"] = fila["margen_h"] - COTA_SEMANAL_H
+        fila["margen_sobre_cota_semanal_h"] = fila["margen_h"] - fiab.cota_semanal_h()
     for fila in casos.values():
         fila["acepta_conjunta"] = acepta(fila)
 
@@ -325,7 +310,7 @@ def evaluar() -> dict:
     """Evalúa los 22 años guardados y elige el reparto."""
     registro = datos.load(DESTINO)
     evaluar_casos(registro["casos"])
-    registro["cota_semanal_h"] = COTA_SEMANAL_H
+    registro["cota_semanal_h"] = fiab.cota_semanal_h()
     registro["eleccion"] = elegir([registro["casos"][c["clave"]] for c in casos_base()])
     datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
     return registro
@@ -453,12 +438,8 @@ def nivel0() -> None:
     """Un caso de cada reparto y de cada emergencia con 1.800 piezas por familia, sin guardar nada."""
     lista = [c for c in casos_base() if c["semilla"] == SEMILLAS[0] and c["a_t"] == EXIGENTE]
     lista += casos_emergencia(personal.ELEGIDO, SEMILLAS[0])
-    personal._fijar_nucleos()
-    with ProcessPoolExecutor(
-        max_workers=ajuste.PROCESOS_MAX, initializer=fiab._init_worker
-    ) as pool:
-        for resultado in pool.map(_nivel0, lista):
-            print(*resultado, flush=True)
+    for resultado in paralelo.mapear(_nivel0, lista):
+        print(*resultado)
 
 
 def main() -> None:

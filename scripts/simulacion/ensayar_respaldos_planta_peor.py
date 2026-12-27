@@ -11,12 +11,11 @@ la ``OP-100`` ni el lavado externo.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_prueba_conjunta as conjunta
+import paralelo
 import piloto_integrado as piloto
 from simulador import planta
 
@@ -46,22 +45,14 @@ def _tarea(variante, semilla):
     respaldos = (
         {} if cambio_h is None else planta.respaldos(planta.entradas()[1], cambio_h * 3600.0)
     )
-    ley = (
-        {"escenario": PEOR["id"]}
-        if mttr_h == MTTR_H
-        else {
-            "a_t": disponibilidad(mttr_h),
-            "mttr_s": mttr_h * 3600,
-            "sigma_reparacion": PEOR["sigma_reparacion"],
-        }
-    )
+    # Sin tocar la frecuencia de averías, reparar antes sube la disponibilidad.
+    averias = {"disponibilidad_objetivo": disponibilidad(mttr_h), "mttr_s": mttr_h * 3600}
     return {
-        "bloque": "D",
-        "clave": f"{variante}_s{semilla}",
         "reparto": fiab.REPARTO_BASE,
         "semilla": semilla,
         "opciones": {"respaldos": respaldos},
-        **ley,
+        "escenario": PEOR["id"],
+        "averias": None if mttr_h == MTTR_H else averias,
     }
 
 
@@ -72,13 +63,13 @@ def _resumir(variante, filas):
         "anos": len(filas),
         "cumplen_plazo": sum(f["cumple"] for f in filas),
         "cumplen_con_paradas_semanales": sum(
-            f["cumple"] and f["margen_h"] >= conjunta.COTA_SEMANAL_H for f in filas
+            f["cumple"] and f["margen_h"] >= fiab.cota_semanal_h() for f in filas
         ),
         "caben_en_alm_pt": sum(bool(f.get("cabe_alm_pt_325")) for f in filas),
         "margen_medio_h": sum(margenes) / len(margenes),
         "margen_minimo_h": min(margenes),
         "deficit_medio_pz": {
-            f: sum(x["deficit_liberadas"][f] for x in filas if "deficit_liberadas" in x)
+            f: sum(x["deficit_liberadas"][f] for x in filas if x["deficit_liberadas"])
             / len(margenes)
             for f in ("CUL", "TAP", "CIG")
         },
@@ -103,16 +94,14 @@ def _referencia(semillas):
     return [filas[s] for s in semillas]
 
 
-def calcular(anos, procesos=8):
+def calcular(anos):
     semillas = fiab.SEMILLAS_BLOQUE_A[:anos]
     por_variante = {REFERENCIA: _referencia(semillas)}
     nuevas = [v for v in VARIANTES if v != REFERENCIA]
-    with ProcessPoolExecutor(max_workers=procesos, initializer=fiab._init_worker) as pool:
-        for i, r in enumerate(
-            pool.map(fiab._simular_tarea_worker, [_tarea(v, s) for v in nuevas for s in semillas])
-        ):
-            por_variante.setdefault(nuevas[i // len(semillas)], []).append(r["fila"])
-            print(r["clave"], r["fila"]["margen_h"], flush=True)
+    tareas = [(v, s) for v in nuevas for s in semillas]
+    filas = paralelo.mapear(fiab.simular_ano, [_tarea(*t) for t in tareas])
+    for (variante, _), fila in zip(tareas, filas, strict=True):
+        por_variante.setdefault(variante, []).append(fila)
     return {
         "huella_planta": planta.huella(),
         "variantes": {

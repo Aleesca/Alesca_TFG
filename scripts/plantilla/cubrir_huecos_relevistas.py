@@ -7,13 +7,13 @@ segundo bloque, bajas largas o de causa común.
 
 import copy
 import random
-from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 
 import almacen_datos as datos
 import calcular_costes_complementarios as formacion
 import cuadrante_anual as cuad
 import dimensionar_relevistas as rel
+import paralelo
 import programacion_turnos as prog
 
 DESTINO = "data/fabricacion/resultados/huecos-relevistas.json"
@@ -205,7 +205,7 @@ def titulares_necesarios(pool, escenario, objetivo):
 
 def calcular():
     caso = _caso()
-    with ProcessPoolExecutor() as pool:
+    with paralelo.abrir() as pool:
         tablas = {m: barrido(pool, m, {}) for m in (0, *HABILITADOS)}
         objetivos = {}
         for objetivo in SENSIBILIDAD_PCT:

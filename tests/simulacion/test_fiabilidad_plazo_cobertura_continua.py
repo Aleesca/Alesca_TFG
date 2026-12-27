@@ -44,7 +44,10 @@ def test_la_cota_exacta_de_fiabilidad_deja_el_riesgo_en_la_cola_binomial(fallos)
         (1, 25.0, True, True, "incumplimiento"),
     ],
 )
-def test_regla_de_decision(incumplimientos, margen_h, cabe_alm_pt, cumple_contraste, regla):
+def test_regla_de_decision(
+    monkeypatch, incumplimientos, margen_h, cabe_alm_pt, cumple_contraste, regla
+):
+    monkeypatch.setattr(campana, "cota_semanal_h", lambda: 16.1)
     bloque_a = {
         "n_semillas": 59,
         "incumplimientos": incumplimientos,
@@ -52,19 +55,8 @@ def test_regla_de_decision(incumplimientos, margen_h, cabe_alm_pt, cumple_contra
         "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": cabe_alm_pt},
     }
     bloque_b = {"contraste_reparto_peores_a": {"x": {"cumple": cumple_contraste}}}
-    decision = campana.evaluar_regla_decision(bloque_a, bloque_b, cota_semanal_h=16.1)
+    decision = campana.evaluar_regla_decision(bloque_a, bloque_b)
     assert decision["regla_predeclarada"] == regla
-
-
-def test_no_se_reanuda_una_campana_guardada_con_otra_planta(tmp_path, monkeypatch):
-    ruta = tmp_path / "checkpoint.jsonl"
-    campana._anexar_checkpoint(ruta, "A", "k", {"margen_h": 1.0})
-    assert campana._cargar_checkpoint(ruta) == {("A", "k"): {"margen_h": 1.0}}
-    monkeypatch.setattr(campana.planta, "CUARENTENA_S", campana.planta.CUARENTENA_S + 1)
-    campana.huella_configuracion.cache_clear()
-    with pytest.raises(ValueError, match="huella"):
-        campana._cargar_checkpoint(ruta)
-    campana.huella_configuracion.cache_clear()
 
 
 @pytest.mark.parametrize(
@@ -81,14 +73,11 @@ def test_la_disponibilidad_de_equilibrio_queda_entre_dos_margenes_de_signo_contr
     monkeypatch, margen, intervalo, raiz
 ):
     def simular(tarea):
-        margen_h = margen(tarea["a_t"]) if tarea["bloque"] == "C_AT" else 1.2
-        fila = {"margen_h": margen_h, "cumple": True, "espera_alm_ent_max": 0, "duracion_s": 0.0}
-        return {**tarea, "fila": fila}
+        a_t = tarea.get("averias", {}).get("disponibilidad_objetivo")
+        return {"margen_h": 1.2 if a_t is None else margen(a_t)}
 
-    monkeypatch.setattr(campana, "_simular_tarea_worker", simular)
+    monkeypatch.setattr(campana, "simular_ano", simular)
     with ThreadPoolExecutor(1) as pool:
-        resultado, _ = campana._buscar_equilibrios_bloque_c(
-            pool, campana.SEMILLA_INICIAL, {"margen_h": margen(0.996)}, {}, None
-        )
+        resultado = campana.buscar_equilibrios(pool, campana.SEMILLA_INICIAL, margen(0.996), "cov4")
     assert resultado["A_T"]["intervalo_final"] == pytest.approx(intervalo)
     assert resultado["A_T"]["valor_equilibrio_estimado"] == (raiz and pytest.approx(raiz))

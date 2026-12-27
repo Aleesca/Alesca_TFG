@@ -10,11 +10,12 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import almacen_datos as datos
 import dimensionar_ajuste_minimo as ajuste
+import paralelo
 import piloto_integrado as piloto
 import reparto as diseno
 from simulacion_determinista import simulacion_determinista as det
@@ -95,7 +96,6 @@ def correr_caso(
         semillas,
         cadencia_evaluacion=cadencia_evaluacion,
         zonas=zonas,
-        procesos=len(semillas),
     )[nombre]
 
 
@@ -106,7 +106,6 @@ def correr_casos(
     *,
     cadencia_evaluacion: float,
     zonas: dict[str, str] | None = None,
-    procesos: int,
 ):
     """Reparte todos los pares caso y semilla en una sola cola de procesos."""
     if not casos:
@@ -116,7 +115,7 @@ def correr_casos(
         raise ValueError("El ensayo necesita llegadas hasta al menos la hora 24")
     ventana_h = (VENTANA_INICIO_H, fin_h)
     resultados = {nombre: {} for nombre in casos}
-    with ProcessPoolExecutor(max_workers=procesos) as executor:
+    with paralelo.abrir() as executor:
         futuros = {
             executor.submit(
                 _correr_replica, semilla, piezas, ventana_h, dotacion=reparto, zonas=zonas

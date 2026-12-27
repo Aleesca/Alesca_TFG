@@ -7,11 +7,10 @@ Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_plazo_ausencias.py
 """
 
-from concurrent.futures import ProcessPoolExecutor
-
 import almacen_datos as datos
 import cubrir_huecos_relevistas as huecos
 import dimensionar_ajuste_minimo as ajuste
+import paralelo
 import validar_plazo_cobertura_continua as continua
 import validar_plazo_reparto as plazo
 
@@ -26,18 +25,17 @@ def _escenario(nombre):
 
 def simular(tarea):
     nombre, semilla = tarea
-    clave, fila = plazo.simular((REPARTO, semilla, True, False), bajas_escenario=_escenario(nombre))
+    bajas = plazo.bajas_turnos(semilla, **_escenario(nombre))
+    clave, fila = plazo.simular((REPARTO, semilla, True, False), opciones={"bajas_turnos": bajas})
     referencia = datos.load(continua.DESTINO, pointer=f"/casos/{clave}")
     fila["margen_referencia_h"] = referencia["margen_h"]
     fila["turnos_con_bajas_mantenimiento_referencia"] = referencia["turnos_con_bajas_mantenimiento"]
-    fila.update(plazo.comprobar_espacio(fila["espera_alm_ent_max"], plazo.espacio()))
     return f"{nombre}_s{semilla}", fila
 
 
 def ejecutar():
     tareas = [(n, s) for n in ESCENARIOS for s in ajuste.SEMILLAS]
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        casos = dict(pool.map(simular, tareas))
+    casos = dict(paralelo.mapear(simular, tareas))
     resultado = {
         "reparto_mecanico": REPARTO,
         "escenarios": {n: huecos.ESCENARIOS[n] for n in ESCENARIOS},

@@ -9,11 +9,11 @@ from __future__ import annotations
 import json
 import math
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import distribucion_elegida
 import modelo_rechazo_produccion as rechazo
+import paralelo
 import piloto_integrado as piloto
 from contrastar_disponibilidad_estocastica import RECURSOS_MANUALES
 from programacion_turnos import (
@@ -186,10 +186,9 @@ def calcular():
     entradas = planta.entradas()
     _, _, takt, opciones = entradas
     dimensionado = datos.load(det.RECUENTO)
-    with ProcessPoolExecutor(max_workers=2) as executor:
-        nominal, reinicio = executor.map(
-            _arranque_y_vaciado, ((entradas, PIEZAS), (entradas, PIEZAS_REINICIO))
-        )
+    nominal, reinicio = paralelo.mapear(
+        _arranque_y_vaciado, ((entradas, PIEZAS), (entradas, PIEZAS_REINICIO))
+    )
     balance = balance_anual(piloto._perdida_transicion(nominal, reinicio, takt), takt)
     estatica = capacidad_estatica(
         entradas,

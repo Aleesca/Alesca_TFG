@@ -4,13 +4,13 @@ import itertools
 import json
 import math
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 
 import almacen_datos as datos
 import cuadrante_anual as cuad
 import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
+import paralelo
 import programacion_turnos as prog
 import reparto
 from simulador import planta
@@ -285,7 +285,7 @@ def reserva_mandos():
     laboral = datos.load(cuad.COSTES_LABORAL)
     unitario = laboral["coste_unitario_por_grupo_2026"]["3"]["coste_empresa_anual"]
     resultado = {}
-    with ProcessPoolExecutor() as pool:
+    with paralelo.abrir() as pool:
         for puestos in (6, 10):
             tabla = list(pool.map(bajas_mandos, [(puestos, k) for k in range(K_MAX + 1)]))
             k = next(

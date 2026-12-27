@@ -9,14 +9,14 @@ Ejecutar con:
 """
 
 import math
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
 import almacen_datos as datos
 import colas_almacen as colas
 import comprobar_reposicion as repo
-import ensayar_personal_ciguenal as personal
+import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_prueba_conjunta as conjunta
+import paralelo
 import servicio_manutencion as servicio
 from simulador import planta
 
@@ -333,29 +333,21 @@ def _sensibilidad_escenario(
     mantenimiento="cov4",
 ):
     """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de un escenario."""
-    import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-
     casos = datos.load(registro_origen, pointer=pointer_casos)
     peor_clave, peor_fila = max(
         casos.items(),
         key=lambda kv: kv[1].get("espera_alm_ent_simultanea_max") or 0,
     )
     semilla = int(peor_fila["semilla"])
-    mant_previo = fiab.MANTENIMIENTO
-    fiab._init_worker(mantenimiento=mantenimiento)
-    try:
-        with repo.ajuste.piloto.capturar() as captura:
-            res_worker = fiab._simular_tarea_worker(
-                {
-                    "bloque": "E_ALM_ENT",
-                    "clave": f"{prefijo_clave}_alm_ent_s{semilla}",
-                    "reparto": fiab.REPARTO_BASE,
-                    "semilla": semilla,
-                    "escenario": escenario_id,
-                }
-            )
-    finally:
-        fiab._init_worker(mantenimiento=mant_previo)
+    with repo.ajuste.piloto.capturar() as captura:
+        fila = fiab.simular_ano(
+            {
+                "reparto": fiab.REPARTO_BASE,
+                "semilla": semilla,
+                "mantenimiento": mantenimiento,
+                "escenario": escenario_id,
+            }
+        )
     cola = repo.leer_colas({"cola_horaria_piezas": repo.cola_horaria(captura["resultado"])})
     niveles_adoptados = con_adicional(niveles_base, adoptada)
     estres = repo.ESTRES.id
@@ -384,11 +376,10 @@ def _sensibilidad_escenario(
     return {
         "clave_origen": peor_clave,
         "semilla": semilla,
-        "espera_alm_ent_simultanea_max_piezas": res_worker["fila"]["espera_alm_ent_simultanea_max"],
-        "espera_alm_ent_simultanea_max_bastidores": res_worker["fila"].get(
-            "espera_alm_ent_simultanea_max_bastidores",
-            res_worker["fila"].get("espera_alm_ent_simultanea_bastidores"),
-        ),
+        "espera_alm_ent_simultanea_max_piezas": fila["espera_alm_ent_simultanea_max"],
+        "espera_alm_ent_simultanea_max_bastidores": fila[
+            "espera_alm_ent_simultanea_max_bastidores"
+        ],
         "cola_max_bastidores_por_familia": {
             f: -(-max(serie) // repo.PIEZAS) for f, serie in cola.items()
         },
@@ -434,7 +425,7 @@ def analizar_reposicion(pool, futuros_descargas):
     casos = trayectorias()
     series = {s: repo.leer_colas(c) for s, c in casos.items()}
     restos = {
-        s: c.get("margen_sobre_cota_semanal_h", c["margen_h"] - conjunta.COTA_SEMANAL_H)
+        s: c.get("margen_sobre_cota_semanal_h", c["margen_h"] - fiab.cota_semanal_h())
         for s, c in casos.items()
     }
     margen = max(0.0, min(restos.values()))  # Sin margen, ningún corte puede perder admisión.
@@ -717,8 +708,7 @@ def recoger(nodo):
 
 def calcular():
     alm = datos.load(servicio.INTRA, pointer="/desglose_cargas_y_flujos/almacenes_5n")
-    personal._fijar_nucleos()
-    with ProcessPoolExecutor(max_workers=repo.ajuste.PROCESOS_MAX) as pool:
+    with paralelo.abrir() as pool:
         descargas = [pool.submit(repo.retrasos_descarga, (e,)) for e in ESCENARIOS]
         retractiles = lanzar_retractiles(pool, alm)
         reposicion = analizar_reposicion(pool, descargas)

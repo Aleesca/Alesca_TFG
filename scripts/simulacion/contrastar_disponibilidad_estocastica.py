@@ -18,12 +18,12 @@ import math
 import statistics
 import time
 import tracemalloc
-from concurrent.futures import ProcessPoolExecutor
 from decimal import ROUND_CEILING, Decimal
 from functools import partial
 from itertools import accumulate
 
 import almacen_datos as datos
+import paralelo
 from programa_anual import (
     BUENAS_ANUALES,
     CALIDAD_ESTIMADA,
@@ -366,11 +366,10 @@ def correr_replicas_largas(
     semilla,
     indices,
     *,
-    procesos: int,
     medir_memoria: bool = False,
     **opciones,
 ) -> list[dict]:
-    """Resume cada réplica de ``indices`` antes de liberar su traza, en paralelo si se pide."""
+    """Resume cada réplica de ``indices`` antes de liberar su traza, en paralelo."""
     correr = partial(
         _correr_replica_larga,
         rutas,
@@ -381,11 +380,7 @@ def correr_replicas_largas(
         medir_memoria,
         opciones,
     )
-    procesos = min(procesos, len(indices))
-    if procesos > 1:
-        with ProcessPoolExecutor(max_workers=procesos) as pool:
-            return list(pool.map(correr, indices))
-    return [correr(indice) for indice in indices]
+    return paralelo.mapear(correr, indices)
 
 
 def _media(valores, decimales: int) -> float:
@@ -681,8 +676,6 @@ def ejecutar_contraste_largo(
     semilla: int = SEMILLA,
     piezas_por_familia: int = PIEZAS_CAMPANA_LARGA,
     replicas: int = REPLICAS,
-    *,
-    procesos: int = 1,
 ) -> dict:
     """Ejecuta la campaña larga de 18.000 entradas/familia (sin personal)."""
     caso = det.construir_referencia()
@@ -703,7 +696,6 @@ def ejecutar_contraste_largo(
             llegadas,
             _politica_disponibilidad(instalado, esc),
             semilla,
-            procesos=procesos,
             medir_memoria=esc_id in ("R0_nominal", "A980_ZF"),
             cortes_s=cortes_s,
         )
@@ -814,15 +806,9 @@ def main() -> None:
         default="corto",
         help="Campaña corta (540 entradas, por defecto) o campaña larga (18.000 entradas).",
     )
-    parser.add_argument(
-        "--procesos",
-        type=int,
-        default=1,
-        help="Número de procesos paralelos para las réplicas del modo largo.",
-    )
     args = parser.parse_args()
     if args.modo == "largo":
-        resultado = ejecutar_contraste_largo(procesos=max(1, args.procesos))
+        resultado = ejecutar_contraste_largo()
         datos.save(
             ROOT / DESTINO_LARGO,
             resultado,

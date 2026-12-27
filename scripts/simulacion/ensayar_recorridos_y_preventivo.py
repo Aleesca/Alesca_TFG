@@ -18,14 +18,15 @@ import argparse
 import hashlib
 import json
 import math
-import multiprocessing
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
+from functools import partial
 
 import almacen_datos as datos
 import comprobar_entregas_cliente as entregas
 import comprobar_reposicion as reposicion
 import dimensionar_ajuste_minimo as ajuste
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import paralelo
 import piloto_integrado as piloto
 from simulador import planta
 
@@ -178,7 +179,7 @@ def tiempo_parado_s(hechas) -> float:
     return math.fsum(tramos)
 
 
-def huella_ensayo(mantenimiento: str | None = None) -> str:
+def huella_ensayo(mantenimiento: str = "cov4") -> str:
     """SHA-256 de la campaña y de los parámetros propios de estos ensayos."""
     configuracion = {
         "campana": fiab.huella_configuracion(mantenimiento),
@@ -192,38 +193,20 @@ def huella_ensayo(mantenimiento: str | None = None) -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
-def simular_caso(
-    caso: dict, cambios: dict | None = None, opciones: dict | None = None, **tarea
-) -> dict:
+def simular_caso(caso: dict, cambios: dict | None = None, **tarea) -> dict:
     """Un año con la simulación y el margen de la campaña.
 
-    ``cambios`` sustituye a los del caso sobre la planta, ``opciones`` añade las del motor y
-    ``tarea``, parámetros de la campaña.
+    ``cambios`` sustituye a los del caso sobre la planta y ``tarea`` añade parámetros de la campaña.
     """
     if cambios is None:
         cambios = cambios_caso(caso)
-    try:
-        with piloto.capturar() as captura:
-            fila = fiab._simular_tarea_worker(
-                {
-                    "bloque": "F2",
-                    "clave": caso["clave"],
-                    "reparto": fiab.REPARTO_BASE,
-                    "semilla": caso["semilla"],
-                    "cambios": cambios,
-                    "opciones": opciones or {},
-                    **tarea,
-                }
-            )["fila"]
-    except ajuste.ColapsoCierreAgostoError as exc:
+    with piloto.capturar() as captura:
+        fila = fiab.simular_ano(
+            {"reparto": fiab.REPARTO_BASE, "semilla": caso["semilla"], **cambios, **tarea}
+        )
+    if fila["margen_h"] is None:
         # Es un resultado del caso, no un fallo del programa: se guarda y no se reintenta.
-        return {
-            "colapso_agosto": True,
-            "cumple": False,
-            "margen_h": None,
-            "deficit_liberadas": None,
-            "error": str(exc),
-        }
+        return fila
     fila["cola_horaria_piezas"] = reposicion.cola_horaria(captura["resultado"])
     # Texto único por serie: como lista ocuparía una fila del almacén por hora.
     fila["liberadas_por_hora_pz"] = {
@@ -253,7 +236,7 @@ def ejecutar(
     simular=simular_caso,
     huella: str | None = None,
     bloque: str | None = None,
-    mantenimiento: str = fiab.MANTENIMIENTO,
+    mantenimiento: str = "cov4",
 ) -> None:
     """Simula los casos de ``lista`` que falten en ``destino`` y los guarda, también si se interrumpe.
 
@@ -278,21 +261,11 @@ def ejecutar(
     print(f"Pendientes: {len(pendientes)}", flush=True)
     if not pendientes:
         return
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    contexto = multiprocessing.get_context("spawn")
-    afinidad = (
-        (nucleos, contexto.Array("b", [1] * len(nucleos)), contexto.Lock())
-        if nucleos
-        else (None, None, None)
-    )
     errores = []
     try:
-        with ProcessPoolExecutor(
-            max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
-            mp_context=contexto,
-            initializer=fiab._init_worker,
-            initargs=(*afinidad, mantenimiento),
-        ) as pool:
+        with paralelo.abrir() as pool:
+            if mantenimiento != "cov4":
+                simular = partial(simular, mantenimiento=mantenimiento)
             futuros = {pool.submit(simular, c): c for c in pendientes}
             for futuro in as_completed(futuros):
                 caso = futuros[futuro]
@@ -304,16 +277,14 @@ def ejecutar(
                     continue
                 fila.update(caso=caso, huella_config=huella)
                 registro["casos"][caso["clave"]] = fila
-                if fila.get("colapso_agosto"):
+                if fila["margen_h"] is None:
                     print(f"{caso['clave']}: colapso en agosto", flush=True)
                 else:
-                    h_lib = fila.get("h_liberacion_cupo")
-                    lib_max_h = max(h_lib.values()) if isinstance(h_lib, dict) and h_lib else h_lib
-                    partes = [f"margen={fila['margen_h']:.2f} h"]
-                    if lib_max_h is not None:
-                        partes.append(f"lib_max={lib_max_h:.2f} h")
-                    partes.append(f"sin_liberar={sum(fila['deficit_liberadas'].values())}")
-                    print(f"{caso['clave']}: {' '.join(partes)}", flush=True)
+                    print(
+                        f"{caso['clave']}: margen={fila['margen_h']:.2f} h "
+                        f"sin_liberar={sum(fila['deficit_liberadas'].values())}",
+                        flush=True,
+                    )
     finally:
         datos.save(destino, documento, ensure_ascii=False, indent=2)
     if errores:

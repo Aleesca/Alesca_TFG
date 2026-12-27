@@ -172,8 +172,6 @@ def calcular_largo(
     semilla: int = SEMILLA,
     piezas_por_familia: int = PIEZAS_CAMPANA_LARGA,
     replicas: int = 12,
-    *,
-    procesos: int = 1,
 ) -> dict:
     """Evalúa los perfiles continuos en 18.000 entradas por familia."""
     caso = det.construir_referencia()
@@ -207,7 +205,6 @@ def calcular_largo(
                 _politica_disponibilidad(parque_instalado, esc),
                 semilla,
                 range(n),
-                procesos=procesos,
                 medir_memoria=es_r0,
                 cortes_s=cortes_s,
                 limite_eventos=MAX_EVENTOS,
@@ -659,15 +656,9 @@ def main() -> None:
         default="corto",
         help="Campaña corta de 540 entradas (por defecto) o campaña larga de 18.000 entradas.",
     )
-    parser.add_argument(
-        "--procesos",
-        type=int,
-        default=1,
-        help="Número de procesos paralelos para las réplicas del modo largo.",
-    )
     args = parser.parse_args()
     if args.modo == "largo":
-        resultado = calcular_largo(procesos=max(1, args.procesos))
+        resultado = calcular_largo()
         datos.save(
             ROOT / DESTINO_LARGO,
             resultado,
