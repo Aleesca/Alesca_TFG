@@ -1460,23 +1460,16 @@ tiempo de reparación:
      [`comprobar_contingencias_98_y_op20.py`](../scripts/simulacion/comprobar_contingencias_98_y_op20.py)
      (`contingencias-98-y-op20.json#/punto_9_disponibilidad_98`).
   3. *Escalón 2 (disponibilidad próxima al suelo del `98,0 %` o atraso acumulado tras agosto que
-     amenace la reserva semanal):* activar turnos de recuperación en sábado (hasta `3` turnos de `8 h`
-     al año, dimensionados por **estimación de balance estático** en
+     amenace la reserva semanal):* activar turnos de recuperación en sábado (dimensionados por
+     **estimación de balance estático** en
      `contingencias-98-y-op20.json#/punto_9_disponibilidad_98/balance_estatico_registro_59_anos`, sin
      simular el calendario de sábados), en paralelo con el plan de acciones correctoras para recuperar
      disponibilidad por encima del `99 %`. Dos cortes de preformas en el peor momento al `98 %` siguen
      fuera de cobertura.
-  Nota de vigencia: `huella_configuracion()` **sí incluye** las tolerancias de bajas
-  (`plazo.tolerancia_bajas()`), de modo que la huella vigente tras revisar las `20` semillas difiere de
-  la guardada en las campañas largas previas (`fiabilidad-plazo-cobertura-continua.json`,
-  `fiabilidad-plazo-cov3.json`, `averias-por-tipo.json`, `respuesta-averias.json`,
-  `fase2-huecos.json`, `averias-preagosto.json`, `cierre-limitaciones.json`,
-  `respaldos-planta-peor.json`, `cargadores-puestos-fijos.json` y los casos `4+2` de
-  `prueba-conjunta.json`). Esos registros conservan la base previa más conservadora (sin tolerancia en
-  `CIG_OP20_60_110`); al no variar el tiempo de `CUL-01`, no se mezclan casos nuevos sobre ellos y su
-  relanzado completo queda pendiente de aprobación explícita. Se mira también la avería más larga, que
-  la media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y un
-  plan si no se cumplen, pero no da valores.
+  Todas las campañas anuales y de respuesta almacenadas comparten la `huella_config` vigente tras la
+  revisión del cuadrante sobre `20` semillas. Se mira también la avería más larga, que la media esconde.
+  Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y un plan si no se
+  cumplen, pero no da valores.
 
 El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
 (`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media y
