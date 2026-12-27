@@ -9,6 +9,8 @@ import math
 
 import numpy as np
 
+COSTADO_Y_MM = 90.0  # Cara en bruto de los costados, donde apoyan topes y empujes.
+
 
 def wrench(p, force, origin):
     """Combina una fuerza y su momento respecto del origen en seis componentes."""
@@ -89,17 +91,152 @@ def system(contacts, clamps):
     return origin, inverse, baseline, float(np.linalg.cond(scaled))
 
 
+def con_bridas_reales(setup, util):
+    """Contactos y aprietes de un montaje, con sus bridas donde caben en la pieza.
+
+    Los montajes sin posiciones definidas conservan las bridas ideales sobre los
+    apoyos. En los demás se quita el apriete primario opuesto, que cae en la cara
+    que se mecaniza. Con laterales propios, los topes quedan siempre en -Y y los
+    empujes enfrente, a la misma altura.
+    """
+    reales = util["bridas_reales"].get(setup["montaje"])
+    if reales is None:
+        return setup
+    normal = -np.array(setup["contactos"][0]["normal_exterior"], dtype=float)
+    bridas = [
+        {
+            "punto_mm": punto,
+            "normal_exterior": normal.tolist(),
+            "tipo": "brida",
+            "fuerza_N": fuerza,
+        }
+        for punto, fuerza in zip(reales["puntos_mm"], util["bridas_N"], strict=True)
+    ]
+    contactos = setup["contactos"]
+    resto = [
+        c for c in setup["contrapuntos_apriete"] if c["tipo"] != "opuesto_primario"
+    ]
+    if lados := reales.get("laterales"):
+
+        def en_lado(signo, **extra):
+            return [
+                {
+                    "punto_mm": [x, signo * COSTADO_Y_MM, lados["z_mm"]],
+                    "normal_exterior": [0, signo, 0],
+                    **extra,
+                }
+                for x in lados["x_mm"]
+            ]
+
+        contactos = contactos[:3] + en_lado(-1) + contactos[5:]
+        resto = [c for c in resto if c["tipo"] != "lateral"] + en_lado(
+            1, tipo="lateral", fuerza_N=lados["fuerza_N"]
+        )
+    if axial := reales.get("axial_N"):
+        resto = [{**c, "fuerza_N": axial} if c["tipo"] == "axial" else c for c in resto]
+    return {
+        **setup,
+        "contactos": contactos,
+        "contrapuntos_apriete": resto + bridas,
+        "bridas_reales": reales,
+    }
+
+
+def flexion_marco(util, fases):
+    """Tensión y flecha de los largueros del marco superior, biapoyados.
+
+    Cada larguero recibe las bridas verticales de su lado y, en horizontal, la mayor
+    reacción de los topes o el empuje. Se suman los máximos de ambos planos en la
+    sección con el taladro del cilindro y en la aligerada, sin el empotramiento de
+    los testeros ni concentración de tensión.
+    """
+    m = util["marco_superior"]
+    x0, x1 = (sum(placa) / 2 for placa in m["placas_extremo_x_mm"])
+    luz, b, h = x1 - x0, m["larguero_ancho_mm"], m["larguero_alto_mm"]
+    hueco, vent = m["taladro_cilindro_diametro_mm"], m["ventana_ancho_mm"]
+    dy = m["eje_y_mm"] - m["taladro_cilindro_y_mm"]
+    area = h * (b - hueco)
+    e = h * hueco * dy / area  # Desplazamiento del eje neutro por el taladro.
+    i_z = h * b**3 / 12 - h * hueco**3 / 12 - h * hueco * dy**2 - area * e**2
+    secciones = (  # Módulos resistentes en vertical y en horizontal.
+        ((b - hueco) * h**2 / 6, i_z / (b / 2 + e)),
+        ((b - vent) * h**2 / 6, h * (b**3 - vent**3) / (6 * b)),
+    )
+
+    def viga(cargas, inercia):
+        xs = np.linspace(0, luz, 1321)
+        momento = sum(
+            f * np.where(xs < a, xs * (luz - a), a * (luz - xs)) / luz
+            for a, f in cargas
+        )
+        flecha = sum(
+            f
+            * np.where(
+                xs < a,
+                (luz - a) * xs * (luz**2 - (luz - a) ** 2 - xs**2),
+                a * (luz - xs) * (luz**2 - a**2 - (luz - xs) ** 2),
+            )
+            / (6 * luz * m["E_MPa"] * inercia)
+            for a, f in cargas
+        )
+        return float(max(momento)), float(max(flecha))
+
+    filas = []
+    for fase in fases:
+        reales = util["bridas_reales"].get(fase["montaje"], {})
+        lados = reales.get("laterales")
+        if not lados or reales.get("relevo_sobre_apoyos"):
+            continue
+        for signo in (-1, 1):
+            topes = max(fase["reacciones_max_N"][3:5]) if signo < 0 else 0
+            mv, fv = viga(
+                [
+                    (p[0] - x0, n)
+                    for p, n in zip(reales["puntos_mm"], util["bridas_N"], strict=True)
+                    if p[1] * signo > 0
+                ],
+                (b - vent) * h**3 / 12,
+            )
+            mh, fh = viga(
+                [(x - x0, max(topes, lados["fuerza_N"])) for x in lados["x_mm"]],
+                h * (b**3 - vent**3) / 12,
+            )
+            filas.append(
+                {
+                    "montaje": fase["montaje"],
+                    "larguero": "topes" if signo < 0 else "empujes",
+                    "tension_MPa": max(mv / wv + mh / wh for wv, wh in secciones),
+                    "flecha_vertical_mm": fv,
+                    "flecha_horizontal_mm": fh,
+                }
+            )
+    return filas
+
+
+def tension_raiz(fuerza_n, seccion):
+    """Von Mises nominal en la raíz del saliente donde aprieta una brida.
+
+    Voladizo rectangular con el ancho resistente, sin concentración de tensión.
+    """
+    ancho, espesor = seccion["ancho_mm"], seccion["espesor_mm"]
+    flexion = 6 * fuerza_n * seccion["brazo_mm"] / (ancho * espesor**2)
+    return math.hypot(flexion, math.sqrt(3) * fuerza_n / (ancho * espesor))
+
+
 def head_fixture(data, fusion):
     """Evalúa el equilibrio rígido y los límites de los amarres de culata."""
     d = data["culata_util"]
     results = []
     area = math.pi * d["contacto_diametro_mm"] ** 2 / 4
-    for setup in fusion["amarres_culata"]:
+    setups = [con_bridas_reales(setup, d) for setup in fusion["amarres_culata"]]
+    for setup in setups:
         contacts = setup["contactos"]
-        clamps = [
+        reales = setup.get("bridas_reales")
+        sobre_apoyos = [
             (c["punto_mm"], np.array(c["normal_exterior"]) * n)
             for c, n in zip(contacts[:3], d["bridas_N"], strict=True)
         ]
+        clamps = [] if reales else list(sobre_apoyos)
         opposed = setup["contrapuntos_apriete"]
         if opposed and "tipo" in opposed[0]:
             force_by_type = {
@@ -108,7 +245,7 @@ def head_fixture(data, fusion):
                 "opuesto_primario": d["apriete_opuesto_primario_N"],
             }
             for contact in opposed:
-                force = force_by_type[contact["tipo"]]
+                force = contact.get("fuerza_N") or force_by_type[contact["tipo"]]
                 clamps.append(
                     (
                         contact["punto_mm"],
@@ -126,26 +263,54 @@ def head_fixture(data, fusion):
                     )
                 )
         origin, inv, base, condition = system(contacts, clamps)
+        # El desbaste de cierres usa su propia carga, no la común del estudio.
+        carga = {**d, **((reales or {}).get("carga") or {})}
+        caja = [list(p) for p in d["envolvente_corte_mm"]]
+        if "z_mm" in carga:
+            caja[0][2], caja[1][2] = carga["z_mm"]
         spans = []
-        for p in itertools.product(*zip(*d["envolvente_corte_mm"], strict=True)):
+        for p in itertools.product(*zip(*caja, strict=True)):
             force_map = np.column_stack([wrench(p, v, origin) for v in np.eye(3)])
             gain = inv @ force_map
             # Fxy en disco; Fz en intervalo; momento libre en bola, independientes.
             spans.append(
                 d["FS_cargas"]
                 * (
-                    d["corte_tangencial_N"] * np.linalg.norm(gain[:, :2], axis=1)
-                    + d["corte_normal_N"] * abs(gain[:, 2])
-                    + d["momento_adicional_Nm"]
+                    carga["corte_tangencial_N"] * np.linalg.norm(gain[:, :2], axis=1)
+                    + carga["corte_normal_N"] * abs(gain[:, 2])
+                    + carga["momento_adicional_Nm"]
                     * 1000
                     * np.linalg.norm(inv[:, 3:], axis=1)
                 )
             )
         excursion = np.max(spans, axis=0)
         low, high = base - excursion, base + excursion
+        extra = {}
+        if reales and "raiz_mm" in reales:
+            extra["tension_raiz_bridas_MPa"] = [
+                tension_raiz(n, s)
+                for n, s in zip(d["bridas_N"], reales["raiz_mm"], strict=True)
+            ]
+            if reales["relevo_sobre_apoyos"]:
+                # Las bridas entrantes cierran antes de soltar las salientes.
+                relevo = system(contacts, clamps + sobre_apoyos)[2]
+                extra["relevo"] = {
+                    "reacciones_N": relevo.tolist(),
+                    "presion_max_MPa": float(max(relevo) / area),
+                }
+            if lados := reales.get("laterales"):
+                montante = d["montante_abatible"]
+                brazo = lados["z_mm"] - montante["z_eje_mm"]
+                extra["tension_montante_MPa"] = float(
+                    6
+                    * max(high[3:5])
+                    * brazo
+                    / (montante["ancho_mm"] * montante["canto_mm"] ** 2)
+                )
         results.append(
             {
                 "montaje": setup["montaje"],
+                "bridas": "posiciones_reales" if reales else "ideales_sobre_apoyos",
                 "rango": 6,
                 "condicion_matriz_normalizada": condition,
                 "precarga_reacciones_N": base.tolist(),
@@ -153,14 +318,26 @@ def head_fixture(data, fusion):
                 "reacciones_max_N": high.tolist(),
                 "sin_perdida_contacto_en_modelo": bool(min(low) > 0),
                 "presion_max_MPa": float(max(high) / area),
+                **extra,
             }
         )
+    marco = flexion_marco(d, results)
+    limite_acero = d["marco_superior"]["limite_elastico_MPa"] / 2
+    assert max(r["tension_MPa"] for r in marco) <= limite_acero
+    assert max(r.get("tension_montante_MPa", 0) for r in results) <= limite_acero
     pmax = max(r["presion_max_MPa"] for r in results)
     assert all(r["sin_perdida_contacto_en_modelo"] for r in results)
     assert pmax <= d["limite_compresion_elegido_MPa"]
+    for r in results:
+        assert (
+            r.get("relevo", {}).get("presion_max_MPa", 0)
+            <= d["limite_compresion_elegido_MPa"]
+        )
+        assert max(r.get("tension_raiz_bridas_MPa", [0])) <= d["Rp02_objetivo_MPa"]
     return {
         "modelo": "A=[n;r×n], seis reacciones normales unilaterales. A*R+W_apriete+W_corte=0. Extremos analíticos por contacto sobre disco Fxy, intervalo Fz y bola M; máximo en vértices de la caja de aplicación. Sin peso favorable ni fricción resistente.",
         "fases": results,
+        "marco_superior": marco,
         "presion_media_max_apoyo_MPa": pmax,
         "compresion_bajo_limite_elegido": True,
         "resolucion_topes": {
@@ -170,8 +347,6 @@ def head_fixture(data, fusion):
             ),
             "tipo": "Dos topes laterales y uno longitudinal ya comprobados, con aprietes opuestos; no dos estaciones ficticias en el plano de apoyos.",
         },
-        "cierre_de_traslacion": translation_closure(
-            fusion["amarres_culata"], "contrapuntos_apriete"
-        ),
+        "cierre_de_traslacion": translation_closure(setups, "contrapuntos_apriete"),
         "limite": "Equilibrio rígido de seis reacciones con las precargas supuestas aplicadas en los contrapuntos medidos. Esas normales cierran las tres traslaciones en el modelo unilateral. Las bridas y topes son actuadores ideales, sin anclajes ni elasticidad validados.",
     }

@@ -519,6 +519,12 @@ def main():
         apoyos_m, [ji_m[0], *sin_ja_m], [-435.0, -59.61, 82.141], [0.0, fc_r245_tg, 0.0]
     )
 
+    despegue_b = min(
+        r[b] for r in (r_fresado_neg_y, r_fresado_pos_y) for b in ("B1", "B2")
+    )
+    fc_txt = f"{fc_r245_tg:,.2f}".translate(str.maketrans(",.", ".,"))
+    despegue_txt = f"{despegue_b:.1f}".replace(".", ",").replace("-", "−")
+
     # Fricción de Coulomb en par Z (A + JI = 15.000 N) y global (ABC + aprietes = 31.000 N incluyendo ambos lados B/XB, C/OC, A/JI)
     normal_z_total = 2.0 * 7500.0
     normal_global_caras = 2.0 * (7500.0 + 6000.0 + 2000.0)
@@ -530,7 +536,7 @@ def main():
         "SF_friccion_Z_mu_015": round((0.15 * normal_z_total) / fc_r245_tg, 2),
         "capacidad_friccion_Z_mu_025_N": round(0.25 * normal_z_total, 1),
         "SF_friccion_Z_mu_025": round((0.25 * normal_z_total) / fc_r245_tg, 2),
-        "nota": "Sin rozamiento (mu = 0), un corte tangencial de 1.116,25 N en ±Y a x = −435 mm descarga B1 o B2 hasta −610,9 N; con fricción seca/húmeda mu = 0,15..0,25 sobre los 15.000 N del par Z se dispone de SF = 2,02..3,36, además de requerirse secuencia solapada (JI1+JI2 o auxiliar) para no perder A durante el traslado.",
+        "nota": f"Sin rozamiento (mu = 0), un corte tangencial de {fc_txt} N en ±Y a x = −435 mm descarga B1 o B2 hasta {despegue_txt} N; con fricción seca/húmeda mu = 0,15..0,25 sobre los 15.000 N del par Z se dispone de SF = 2,02..3,36, además de requerirse secuencia solapada (JI1+JI2 o auxiliar) para no perder A durante el traslado.",
     }
 
     # 3. Verificación geométrica OCCT de zapatas base vs revisión estabilizada
@@ -679,7 +685,7 @@ def main():
             "mandrinado_P2_con_corte_min_reaccion_N": round(r_mandrinado_peor, 2),
             "planeado_sin_friccion_Fc_negY_x_m435_reacciones_N": r_fresado_neg_y,
             "planeado_sin_friccion_Fc_posY_x_m435_reacciones_N": r_fresado_pos_y,
-            "despegue_mu_0_identificado": "B1 o B2 (-610,9 N) bajo Fc=1.116,25 N en ±Y a x=-435 mm sin rozamiento; además sin_apriete_de_junta libera A si JI1 se suelta antes de cerrar JI2 o un auxiliar.",
+            "despegue_mu_0_identificado": f"B1 o B2 ({despegue_txt} N) bajo Fc={fc_txt} N en ±Y a x=-435 mm sin rozamiento; además sin_apriete_de_junta libera A si JI1 se suelta antes de cerrar JI2 o un auxiliar.",
             "friccion_coulomb": friccion,
             "zapatas_base_occt": zapatas_base,
         },

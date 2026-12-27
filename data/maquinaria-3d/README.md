@@ -11,7 +11,7 @@ se exporta desde Fusion a STEP u otro formato en ese momento.
 | Fabricante y modelo | Operación y unidades | Archivos |
 | --- | --- | --- |
 | [Haas ST-30L](haas-st-30l/README.md) | Torneado de cigüeñales: uno en servicio, uno de reserva y dos de acabado | [Conjunto en Fusion](haas-st-30l/fusion/haas-st-30l.f3d) · [CAD de Haas](haas-st-30l/original/haas-st30l-ly-35l-ly-2020-06.zip) · [Implantación en AutoCAD](haas-st-30l/autocad/implantacion-tornos.dwg) |
-| [Lagun L2000](lagun-l2000/README.md) | Mecanizado de culatas (45) y de tapas de culata (5) | [Conjunto en Fusion](lagun-l2000/fusion/lagun-l2000.f3d) · [Cuatro amarres](lagun-l2000/README.md#amarres) |
+| [Lagun L2000](lagun-l2000/README.md) | Mecanizado de culatas (45) y de tapas de culata (5) | [Conjunto en Fusion](lagun-l2000/fusion/lagun-l2000.f3d) · [Cinco amarres](lagun-l2000/README.md#amarres) |
 | [Bancos de trabajo](bancos/README.md) | Recepción (7), rebabado (10) y control final (15) de culatas y tapas; recepción y control final de cigüeñales (5) | Cuatro variantes sobre una base común, en Fusion |
 | [MecWash MWX600](mecwash-mwx600/README.md) | Lavado de culatas (4) | [Conjunto en Fusion](mecwash-mwx600/fusion/mecwash-mwx600.f3d) |
 | [Komatsu NTC GPM320](komatsu-gpm320/README.md) | Fresado de apoyos y muñequillas de cigüeñales (4) | [Conjunto en Fusion](komatsu-gpm320/fusion/komatsu-gpm320.f3d) |

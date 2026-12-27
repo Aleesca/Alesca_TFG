@@ -1,6 +1,6 @@
 """Equilibrio de precarga y huellas de la tapa de culata.
 
-Comprueba en el STEP de entrada que cada disco de 12 mm queda en su cara
+Comprueba en el STEP de entrada que el disco de cada zapata queda en su cara
 y que la zapata de 20 mm no corta el sólido. Resuelve después las seis
 reacciones de precarga. No aplica fuerza de corte, no abre Fusion y no
 escribe el STEP.
@@ -33,7 +33,9 @@ MEDIDO = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-medicion-2026-11-0
 SALIDA = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-2026-11-07.json"
 VOLUMEN_ESPERADO_CM3 = 2102.6328871559917
 LIMITE_MPA = 80.0
-AREA_MM2 = math.pi * 6.0**2
+RADIO_HUELLA_MM = 6.0
+# C y OC apoyan en el canto exterior del ala, que tras planear mide 10 mm.
+RADIO_HUELLA_C_MM = 4.0
 NORMAL_A = (0.0, math.sin(math.radians(8.0)), math.cos(math.radians(8.0)))
 NORMAL_C = (0.0, -math.cos(math.radians(8.0)), math.sin(math.radians(8.0)))
 
@@ -125,8 +127,8 @@ def en_cara(cara, punto):
     return estado in (TopAbs_IN, TopAbs_ON)
 
 
-def puntos_disco(centro, normal):
-    """Genera ocho puntos perimetrales sobre un disco de radio 6 mm."""
+def puntos_disco(centro, normal, radio):
+    """Genera ocho puntos perimetrales sobre el disco de una huella."""
     eje = (1.0, 0.0, 0.0) if abs(normal[0]) < 0.9 else (0.0, 1.0, 0.0)
     tangente = unitario(cruz(normal, eje))
     bitangente = cruz(normal, tangente)
@@ -137,8 +139,8 @@ def puntos_disco(centro, normal):
             suma(
                 centro,
                 suma(
-                    escala(tangente, 6.0 * math.cos(angulo)),
-                    escala(bitangente, 6.0 * math.sin(angulo)),
+                    escala(tangente, radio * math.cos(angulo)),
+                    escala(bitangente, radio * math.sin(angulo)),
                 ),
             )
         )
@@ -157,7 +159,7 @@ def volumen_cm3(forma):
     return propiedades.Mass() / 1000.0
 
 
-def comprobar_huella(solido, caras, punto, ejes):
+def comprobar_huella(solido, caras, punto, ejes, radio=RADIO_HUELLA_MM):
     """Exige disco en una sola cara, zapata exterior y distancia a los ejes."""
     hallada = None
     for cara in caras:
@@ -174,15 +176,17 @@ def comprobar_huella(solido, caras, punto, ejes):
     if hallada is None:
         raise RuntimeError(f"La huella no cae en una cara plana: {punto}")
     cara, normal, distancia = hallada
-    if not all(en_cara(cara, candidato) for candidato in puntos_disco(punto, normal)):
-        raise RuntimeError(f"El disco de 12 mm no cabe en la cara: {punto}")
+    if not all(
+        en_cara(cara, candidato) for candidato in puntos_disco(punto, normal, radio)
+    ):
+        raise RuntimeError(f"El disco de radio {radio} mm no cabe en la cara: {punto}")
     distancias = [
         distancia_eje(punto, eje["punto_eje_mm"], eje["direccion_eje"]) for eje in ejes
     ]
     if min(distancias) <= 15.0:
         raise RuntimeError(f"La huella queda a 15 mm o menos de un eje Ø7: {punto}")
     eje = gp_Ax2(gp_Pnt(*punto), gp_Dir(*normal))
-    cilindro = BRepPrimAPI_MakeCylinder(eje, 6.0, 20.0).Shape()
+    cilindro = BRepPrimAPI_MakeCylinder(eje, radio, 20.0).Shape()
     comun = BRepAlgoAPI_Common(solido, cilindro)
     comun.Build()
     if not comun.IsDone():
@@ -228,10 +232,14 @@ def equilibrio(contactos, aprietes):
     reacciones = -inversa @ externo
     if float(np.min(reacciones)) <= 0.0:
         raise RuntimeError(f"Hay una reacción no positiva: {reacciones}")
-    presiones = reacciones / AREA_MM2
+    areas = [math.pi * contacto["radio_huella_mm"] ** 2 for contacto in contactos]
+    presiones = reacciones / areas
     if float(np.max(presiones)) > LIMITE_MPA:
         raise RuntimeError(f"Una presión de apoyo supera {LIMITE_MPA} MPa")
-    presion_apriete = max(apriete["fuerza_N"] for apriete in aprietes) / AREA_MM2
+    presion_apriete = max(
+        apriete["fuerza_N"] / (math.pi * apriete["radio_huella_mm"] ** 2)
+        for apriete in aprietes
+    )
     if presion_apriete > LIMITE_MPA:
         raise RuntimeError(f"Una presión de apriete supera {LIMITE_MPA} MPa")
     normales = [contacto["normal_exterior"] for contacto in contactos]
@@ -252,13 +260,14 @@ def equilibrio(contactos, aprietes):
     }
 
 
-def huella(nombre, punto, normal, fuerza):
+def huella(nombre, punto, normal, fuerza, radio=RADIO_HUELLA_MM):
     """Construye el diccionario de un contacto o apriete."""
     return {
         "nombre": nombre,
         "punto_mm": [float(valor) for valor in punto],
         "normal_exterior": [float(valor) for valor in normal],
         "fuerza_N": fuerza,
+        "radio_huella_mm": radio,
     }
 
 
@@ -278,7 +287,13 @@ def main():
         huella("A3", (-349.0, -81.0, 104.43051088070048), NORMAL_A, None),
         huella("B1", (-355.0246089479631, -16.0, 92.0), (-1.0, 0.0, 0.0), None),
         huella("B2", (-355.024609, 109.010522, 74.191877), (-1.0, 0.0, 0.0), None),
-        huella("C", (-26.5246, 96.39851676837051, 81.03036675410044), NORMAL_C, None),
+        huella(
+            "C",
+            (-60.0, -54.47294412087244, 96.52049941708253),
+            NORMAL_C,
+            None,
+            RADIO_HUELLA_C_MM,
+        ),
     ]
     junta = [
         (-349.0, 122.399509, 64.231557),
@@ -307,10 +322,18 @@ def main():
         for indice, apoyo in enumerate(apoyos[3:5], start=1)
     )
     aprietes_taladros.append(
-        huella("OC", (-26.5246, -25.521307, 98.165081), escala(NORMAL_C, -1.0), 2000.0)
+        huella(
+            "OC",
+            (-60.0, 123.77530825261019, 71.46934124427077),
+            escala(NORMAL_C, -1.0),
+            2000.0,
+            RADIO_HUELLA_C_MM,
+        )
     )
     comprobadas = [
-        comprobar_huella(solido, caras, item["punto_mm"], ejes)
+        comprobar_huella(
+            solido, caras, item["punto_mm"], ejes, item["radio_huella_mm"]
+        )
         for item in [*apoyos, *aprietes_taladros]
     ]
     for punto in interior:
@@ -337,7 +360,8 @@ def main():
         "modelo": (
             "A=[n; r×n] con precargas alineadas con los apoyos. "
             "Sin fuerza de corte, sin peso y sin fricción. "
-            "La zapata es un cilindro de Ø12 mm y 20 mm según la normal exterior."
+            "La zapata es un cilindro de 20 mm según la normal exterior, con el "
+            "radio de su huella."
         ),
         "identidad": {
             "caras": recuento,
@@ -345,7 +369,6 @@ def main():
             "desvio_relativo": desvio,
         },
         "limite_compresion_estudio_MPa": LIMITE_MPA,
-        "area_huella_mm2": AREA_MM2,
         "huellas_comprobadas": len(comprobadas),
         "apoyos": apoyos,
         "aprietes_taladros": aprietes_taladros,

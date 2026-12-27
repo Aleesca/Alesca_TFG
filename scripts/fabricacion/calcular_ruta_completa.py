@@ -48,7 +48,6 @@ def main():
             t = guide_time("Planeado del plano inferior de culata")
         elif model == "cierres":
             # Las dos consultas de cierres ya están identificadas por huella.
-            # Retirada local: 6 recorridos supuestos de 20 mm a 600 mm/min.
             # El avance de cada consulta se reduce en proporción si su par
             # supera el par continuo del husillo.
             par_continuo = base["par_continuo_husillo_Nm"]
@@ -59,7 +58,7 @@ def main():
                 and "cierre" in x["operacion"].lower()
             ]
             assert cierres, "No se localizaron consultas de cierres"
-            t = 12 + sum(
+            t = sum(
                 guide_time(x["operacion"])
                 * max(1, x["resultado_primero"]["desbaste"]["par_Nm"] / par_continuo)
                 for x in cierres

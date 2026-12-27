@@ -12,7 +12,7 @@ def test_parque_estatico_996_conserva_manuales_y_reduce_equipos():
     for rec in cde.RECURSOS_MANUALES:
         assert p_996[rec] == caso["parque"][rec]
     assert sum(p_996.values()) < sum(caso["parque"].values())
-    assert p_996["centro_culata"] == 41
+    assert p_996["centro_culata"] == 42
 
 
 def test_escenarios_disponibilidad_son_fuente_unica_con_reparacion_lognormal():

@@ -543,7 +543,8 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   descomposición aditiva sin solapes por puesto en útil de buenas, rechazos y
   destructivas (`C1`), averías `1−A_T` (`C2`), unidades por encima del techo VDI
   (`C3`) y holgura y redondeo (`C4`), con disponibilidades VDI (`0,996`) y ZF
-  (`0,980`). `C3` agrupaba el redondeo por etapa y las reservas `N−1`, y
+  (`0,980`). Si con la disponibilidad ZF hace falta una máquina que en VDI es
+  reserva, sale de `C3`. `C3` agrupaba el redondeo por etapa y las reservas `N−1`, y
   explicaba la mayor parte de la subactividad base. En el contraste DES largo
   (`contraste-disponibilidad-estocastica-largo.json`) las averías ZF absorbían
   holgura `C4` sin añadir máquinas. La flota `AGV/AMR` y sus reservas `N+1`

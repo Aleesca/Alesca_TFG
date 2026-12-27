@@ -86,18 +86,24 @@ def test_cuadre_exacto_bloques_y_totales_consolidados(entradas, modelo):
         )
 
 
-def test_la_disponibilidad_solo_desplaza_coste_entre_averias_y_holgura(modelo):
+def test_la_disponibilidad_solo_desplaza_coste_entre_averias_reserva_y_holgura(modelo):
     maq = modelo["subactividad"]["maquinaria_productiva"]
     for capa in ("base_estricto", "con_complementos_integracion_min", "con_complementos_integracion_max"):
         vdi = maq[capa]["vdi_3423_a996"]
         zf = maq[capa]["sensibilidad_zf_a980"]
-        # El cambio de disponibilidad VDI -> ZF desplaza coste entre C2 y C4 sin alterar Útil, C1 ni C3.
+        # El cambio de disponibilidad VDI -> ZF desplaza coste entre C2, C3 y C4 sin alterar Útil ni C1.
         assert zf["total_planta"]["util_piezas_buenas_eur_ano"] == vdi["total_planta"]["util_piezas_buenas_eur_ano"]
         assert zf["total_planta"]["c1_rechazos_y_destructivas_eur_ano"] == vdi["total_planta"]["c1_rechazos_y_destructivas_eur_ano"]
-        assert zf["total_planta"]["c3_reserva_fisica_n_menos_1_eur_ano"] == vdi["total_planta"]["c3_reserva_fisica_n_menos_1_eur_ano"]
         delta_c2 = round(zf["total_planta"]["c2_averias_tecnicas_eur_ano"] - vdi["total_planta"]["c2_averias_tecnicas_eur_ano"], 2)
         delta_c4 = round(zf["total_planta"]["c4_holgura_ciclo_y_redondeo_eur_ano"] - vdi["total_planta"]["c4_holgura_ciclo_y_redondeo_eur_ano"], 2)
-        assert round(delta_c2 + delta_c4, 2) == 0.0
+        delta_c3 = round(zf["total_planta"]["c3_reserva_fisica_n_menos_1_eur_ano"] - vdi["total_planta"]["c3_reserva_fisica_n_menos_1_eur_ano"], 2)
+        assert round(delta_c2 + delta_c3 + delta_c4, 2) == 0.0
+        # Con menos disponibilidad, la reserva solo puede bajar y la holgura no se hace negativa.
+        reservas = [
+            {p["puesto"]: p["unidades_reserva_n_menos_1"] for p in caso["por_puesto"]} for caso in (vdi, zf)
+        ]
+        assert all(reservas[1][p] <= n for p, n in reservas[0].items())
+        assert all(p["c4_holgura_ciclo_y_redondeo_eur_ano"] >= 0 for p in zf["por_puesto"])
 
 
 def test_incertidumbres_y_subactividad_laboral_coherentes(entradas, modelo):

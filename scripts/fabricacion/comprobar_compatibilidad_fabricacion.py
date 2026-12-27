@@ -73,11 +73,9 @@ FRESA_LARGO = 63.0
 ARBOL_RADIO, ARBOL_LARGO = 42.5, 60.0  # BBT40-FMB38.1-60, envolvente supuesta.
 PUNTA_MANDRINO_Z = (55.641, 92.641)
 # C. Montaje CUL-A a A=0, cotas de pieza contrastadas en el F3D de Fusion (mm).
-TRAVESANOS_Y = (-80.0, 80.0)
-TRAVESANO_X, TRAVESANO_ANCHO, TRAVESANO_Z = (-645.0, 30.0), 20.0, (86.559, 100.0)
-PILARES_X, PILAR_LADO, PILAR_Z_BASE = (-635.0, 20.0), 20.0, -60.0
+ESTUDIO = ROOT / "data/fabricacion/estudio-fabricacion.json"
 CONTACTOS_XY = ((-550.0, -80.0), (-80.0, -80.0), (-350.0, 80.0))
-CONTACTO_RADIO, CONTACTO_Z = 6.0, (80.559, 86.559)
+CONTACTO_RADIO, CONTACTO_Z = 6.0, 80.559
 BOLA_RADIO, MANGO_HASTA, PINZA_RADIO, PINZA_HASTA = 2.5, 35.0, 6.0, 70.0
 # D. Equilibrado.
 ARCO_RADIO = 80.0
@@ -342,14 +340,14 @@ def comprobar_tapa():
         zapatas[nombre] = (
             a_maquina(a["punto_mm"]),
             a_maquina(a["normal_exterior"]),
-            6.0,
+            a["radio_huella_mm"],
             20.0,
         )
     c = next(a for a in amarre["apoyos"] if a["nombre"] == "C")
     zapatas["C"] = (
         a_maquina(c["punto_mm"]),
         a_maquina(c["normal_exterior"]),
-        6.0,
+        c["radio_huella_mm"],
         20.0,
     )
     solidos = {n: cilindro(p, v, r, largo) for n, (p, v, r, largo) in zapatas.items()}
@@ -534,22 +532,32 @@ def comprobar_culata():
         raise ValueError(f"Se esperaban 14 caras CUL-4 y hay {len(zonas)}")
 
     fijos = {}
-    for y in TRAVESANOS_Y:
-        fijos[f"travesano_Y{y:+.0f}"] = caja(
-            (TRAVESANO_X[0], y - TRAVESANO_ANCHO / 2, TRAVESANO_Z[0]),
-            (TRAVESANO_X[1], y + TRAVESANO_ANCHO / 2, TRAVESANO_Z[1]),
-        )
-        for x in PILARES_X:
-            fijos[f"pilar_X{x:+.0f}_Y{y:+.0f}"] = caja(
-                (x - PILAR_LADO / 2, y - PILAR_LADO / 2, PILAR_Z_BASE),
-                (x + PILAR_LADO / 2, y + PILAR_LADO / 2, TRAVESANO_Z[0]),
-            )
+    marco = datos.load(ESTUDIO)["culata_util"]["marco_superior"]
+    z0 = marco["z_inferior_mm"]
+    z1 = z0 + marco["larguero_alto_mm"]
+    x0, x1 = marco["largueros_x_mm"]
+    y0 = marco["eje_y_mm"] - marco["larguero_ancho_mm"] / 2
+    y1 = marco["eje_y_mm"] + marco["larguero_ancho_mm"] / 2
+    fijos["larguero_topes"] = caja((x0, -y1, z0), (x1, -y0, z1))
+    fijos["larguero_empujes"] = caja((x0, y0, z0), (x1, y1, z1))
+    ancho, (zb, zt) = (
+        marco["placas_extremo_semiancho_mm"],
+        marco["placas_extremo_z_mm"],
+    )
+    for i, (xa, xb) in enumerate(marco["placas_extremo_x_mm"], 1):
+        # La ventana central de la placa se cuenta como maciza.
+        fijos[f"placa_extremo_{i}"] = caja((xa, -ancho, zb), (xb, ancho, zt))
+        fijos[f"testero_{i}"] = caja((xa, -y0, zt), (xb, y0, z1))
+    cilindro_z = max(z for _, z in marco["envolvente_giro_yz_mm"])
     for i, (x, y) in enumerate(CONTACTOS_XY, 1):
         fijos[f"contacto_{i}"] = cilindro(
-            (x, y, CONTACTO_Z[0]),
+            (x, y, CONTACTO_Z), (0, 0, 1), CONTACTO_RADIO, z0 - CONTACTO_Z
+        )
+        fijos[f"cilindro_{i}"] = cilindro(
+            (x, y, z0),
             (0, 0, 1),
-            CONTACTO_RADIO,
-            CONTACTO_Z[1] - CONTACTO_Z[0],
+            marco["taladro_cilindro_diametro_mm"] / 2,
+            cilindro_z - z0,
         )
 
     # Barrido de cada cara: centro de bola en y_eje±3 y z_eje−3..z_eje.

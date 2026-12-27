@@ -191,7 +191,8 @@ def _evaluar():
     for a in otros:
         p, v = a_maquina(a["punto_mm"]), a_maquina(a["normal_exterior"])
         fijos[a["nombre"]] = anadir(
-            cilindro(p, [x + 20 * y for x, y in zip(p, v, strict=True)], 6.0), a["nombre"]
+            cilindro(p, [x + 20 * y for x, y in zip(p, v, strict=True)], a["radio_huella_mm"]),
+            a["nombre"],
         )
 
     # Barridos de herramienta por estado.

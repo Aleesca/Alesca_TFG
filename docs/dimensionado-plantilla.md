@@ -253,13 +253,13 @@ con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
 - **Cigüeñal:** `434 s/entrada` en 14 filas. Incluye `15 s` de atención en
   `OP-80` (cesta de `36`, con `10 s` como sensibilidad) y `30 s` en `OP-140`;
   `OP-95` y preparaciones quedan fuera.
-- **Culata:** **`2.170 s-persona/entrada`** de reserva de ciclo más **`300
+- **Culata:** **`2.260 s-persona/entrada`** de reserva de ciclo más **`300
   s-persona/entrada`** de reglajes amortizados, con `1.500 s` de controles
   íntegramente reservados ([catálogo de fases](rutas-fabricacion.md#catálogo-de-fases-de-atención)).
 
 Las cargas son cotas parciales, no dotaciones por turno. La dotación que rige es
 la de la [cobertura por turno](#cobertura-real-por-turno).
-`dedicado_86` y `polivalente_73` son perfiles de contraste
+`dedicado` y `polivalente_74` son perfiles de contraste
 ([contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 
 ### Atención en centros dedicados de CUL-01
@@ -564,7 +564,7 @@ turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventiv
 Sigue siendo la primera palanca si la disponibilidad medida baja del `99 %`
 ([revisión mensual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado) y
 [caso medio al `99 %`](criterio-modelado-evaluacion.md#averías-por-tipo)), y su respuesta en el
-suelo contractual del `98 %` se evalúa en
+suelo contractual del `98 %`, donde no asegura el plazo todos los años, se evalúa en
 `averias-por-tipo.json#/escenarios/A980_medidas_preventivo` (`cov4_vent`, separando las paradas
 preventivas y la espera organizativa de la disponibilidad técnica `VDI 3423`) y en
 `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`.
@@ -853,6 +853,12 @@ cigüeñal está incluida en esa cobertura
 `.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
+
+El riesgo directo cambia a saltos, porque cada dotación cuenta como suficiente o
+insuficiente según si su peor semilla alcanza `54,5 pz/h`. Con una persona menos,
+`OP-20/60/110` queda a décimas de ese umbral
+(`personal-ciguenal.json#/caudales/bajas`), así que el porcentaje no mide cuánta
+producción se pierde. Eso lo da el contraste anual.
 
 ### Mando durante el turno
 
@@ -1159,13 +1165,13 @@ persona queda libre en automático.
 ### Contraste con las fases del catálogo
 
 Con tiempo desatendido explícito (`contraste-fases-atencion.json#/escenarios`)
-se comparan `dedicado_86` y `polivalente_73` con el nominal de `540` entradas y se
+se comparan `dedicado` y `polivalente_74` con el nominal de `540` entradas y se
 ensaya retirar una persona en `CUL-01`.
 
 ### Contraste estocástico de perfiles candidatos
 
 En `540` entradas (`contraste-personal-estocastico.json#/diseno_s2` y
-`#/perfiles`), `ilimitado`, `H-RES-01`, `dedicado_86` y `polivalente_73` se
+`#/perfiles`), `ilimitado`, `H-RES-01`, `dedicado` y `polivalente_74` se
 comparan en nominal, `S2` (variabilidad de ciclo; semiamplitud objetivo `5 %`) y
 `S3` (parada de culata, liberando al operario al fallar).
 
@@ -1175,7 +1181,7 @@ Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-con
 con fases de atención y cobertura continua (`contraste-personal-estocastico-largo.json#/escenarios`;
 `--modo largo` en [contrastar_personal_estocastico.py](../scripts/plantilla/contrastar_personal_estocastico.py)),
 se miden el caudal del segundo ciclo y la estancia añadida en culata de
-`dedicado_86` y `polivalente_73`. El [ensayo por turno](#cobertura-real-por-turno)
+`dedicado` y `polivalente_74`. El [ensayo por turno](#cobertura-real-por-turno)
 evalúa aparte los directos con pausas y desplazamientos.
 
 ### Ensayos de servicios y límites del cierre
