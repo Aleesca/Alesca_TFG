@@ -176,9 +176,14 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     cesion_hasta, cedido = 0.0, None
     cesiones, paradas = [], [[] for _ in range(n)]
 
+    otra = dict(zip(ZONAS, reversed(ZONAS), strict=True))
+
     def en_ventana(p, t):
         tm = t % TURNO_S
-        return any(a <= tm < b for a, b in win[p])
+        for a, b in win[p]:
+            if a <= tm < b:
+                return True
+        return False
 
     def en_apoyo(p, t):
         return p == n - 1 and any(a <= t % TURNO_S < b for a, b in apoyo)
@@ -200,6 +205,8 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
         ceder = t < cesion_hasta and not (en_apoyo(n - 1, t) and libre_en[n - 1] <= t)
         if not ceder:
             terminar_cesion(t)
+        if not any(espera.values()):
+            return
         for p in range(n):
             if ocupado_puesto[p] or libre_en[p] > t or en_ventana(p, t):
                 continue
@@ -208,10 +215,11 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
                 cesiones.append([p, t, min(cesion_hasta, horizonte_s)])
                 respaldos += 1
             propia = "ent" if p == cedido or en_apoyo(p, t) else zona_de[p]
-            candidatas = [propia] + ([z for z in ZONAS if z != propia] if pool else [])
-            z = next((z for z in candidatas if espera[z]), None)
-            if z is None:
-                continue
+            z = propia
+            if not espera[z]:
+                z = otra[z]
+                if not pool or not espera[z]:
+                    continue
             _, ta, i = heapq.heappop(espera[z])
             admitir(z, t)
             _, _, clase, base, ruido, u_fallo, reparacion = tabla[i]

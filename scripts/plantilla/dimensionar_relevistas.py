@@ -5,6 +5,7 @@ import random
 from collections import Counter
 from datetime import date
 from functools import cache
+from itertools import accumulate
 
 import almacen_datos as datos
 import calcular_costes_laboral as costes
@@ -670,7 +671,8 @@ def bajas_relevistas(
         grupos[nombre] = {
             "rol": rol,
             "puestos": puestos,
-            "tamanos": sorted((min(cap, n - cap * i) for i in range(puestos)), reverse=True),
+            # Titulares sin pausa según cuántos relevistas falten, empezando por los que atienden a más.
+            "sin_pausa": list(accumulate(sorted((min(cap, n - cap * i) for i in range(puestos)), reverse=True), initial=0)),
             "requeridas": requeridas,
             "propias": prog._reservas_por_rol_dia({"asignaciones": filas, "personas": personas}, cal),
             "etiqueta": etiqueta,
@@ -693,6 +695,14 @@ def bajas_relevistas(
     cubiertos = Counter()
     cruzados = Counter()
     turnos_planta = 0
+
+    def anotar(etapa, pausas, falta_rel):
+        """Suma los turnos con hueco y las pausas de titular afectadas tras una etapa de cobertura."""
+        for n, falta in falta_rel.items():
+            if any(falta):
+                cuenta[n, etapa][0] += sum(k > 0 for k in falta)
+                pausas[n, etapa] += sum(grupos[n]["sin_pausa"][k] for k in falta) * len(PAUSAS)
+
     cesion = Counter()
     puestos_rol = Counter(rol for rol, *_ in puestos_dia[cal["fechas_abiertas"][0], 0])
     for _ in range(REPLICAS):
@@ -755,14 +765,10 @@ def bajas_relevistas(
                         falta_rel[n][i] -= 1
                     else:
                         sobrantes.append((n, persona, primero, ultimo))
-            for n, g in grupos.items():
-                cuenta[n, "solo_grupo"][0] += sum(k > 0 for k in falta_rel[n])
-                pausas[n, "solo_grupo"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+            anotar("solo_grupo", pausas, falta_rel)
             for n, g in grupos.items():
                 cubiertos[n] += cubrir_con_libres(libres, g, falta_rel[n], cubrir, habilidades)
-            for n, g in grupos.items():
-                cuenta[n, "con_reserva_titulares"][0] += sum(k > 0 for k in falta_rel[n])
-                pausas[n, "con_reserva_titulares"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+            anotar("con_reserva_titulares", pausas, falta_rel)
             if cruces:
                 for origen, persona, primero, ultimo in sobrantes:
                     habilitada = int(persona.rsplit("_", 1)[1])
@@ -773,9 +779,7 @@ def bajas_relevistas(
                                 falta_rel[destino][i] -= 1
                                 cruzados[destino] += 1
                                 break
-                for n, g in grupos.items():
-                    cuenta[n, "con_cruces"][0] += sum(k > 0 for k in falta_rel[n])
-                    pausas[n, "con_cruces"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+                anotar("con_cruces", pausas, falta_rel)
             for i in range(len(prog.TURNOS)):
                 hueco = any(falta_rel[n][i] for n in grupos)
                 sin = Counter(g for rol in prog.DESGLOSE_PUESTOS_ROL for g, _ in faltan.get((rol, i), ()))
