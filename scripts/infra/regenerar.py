@@ -1,9 +1,8 @@
 """Regenera los resultados guardados y se salta los que no han cambiado.
 
-Recorre ``TAREAS`` en orden. Un cálculo se repite si ha cambiado su código, el de los módulos que
-importa o el motor, algún valor que leyó del almacén o lo que dejó guardado. Da vueltas hasta que
-no queda nada pendiente, porque algunos registros se leen entre sí. Si se interrumpe, la siguiente
-llamada sigue donde estaba. Lo que recuerda de cada cálculo queda junto a la base local, así que la
+Ejecuta siempre lo primero pendiente de ``TAREAS``, hasta que no queda nada. Un cálculo se repite si
+ha cambiado su código, el de los módulos que importa o el motor, algún valor que leyó del almacén o
+lo que dejó guardado. Si se interrumpe, la siguiente llamada sigue donde estaba. Lo que recuerda de cada cálculo queda junto a la base local, así que la
 primera vez en un equipo los repite todos.
 
     bash scripts/uv.sh run --locked --extra cad --group geometria python scripts/infra/regenerar.py
@@ -17,51 +16,69 @@ import hashlib
 import importlib.util
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
 import almacen_datos as datos
 
-VUELTAS_MAX = 6
+# Algunos registros se leen entre sí: más veces seguidas indican que no se estabilizan.
+VECES_MAX = 6
+# Ningún cálculo llega a la mitad; uno que lo supere se ha quedado colgado.
+LIMITE_S = 1800
 SIMULTANEAS = 4
 NUCLEO = datos.ROOT / "src/simulador/nucleo"
 # Guardan valores o reparten trabajo: cambiarlos no cambia ningún resultado.
 SIN_EFECTO = ("almacen_datos.py", "paralelo.py")
-# Lo de una misma línea va a la vez; los que reparten su trabajo entre procesos van solos.
+# Cada cálculo va detrás de los que lee, salvo donde se leen entre sí. Lo de una misma línea va a la
+# vez; los que reparten su trabajo entre procesos van solos.
 TAREAS = tuple(
     tuple(orden.strip() for orden in linea.split("|"))
     for linea in """
-definicion_piezas/derivar_definicion_piezas.py | fabricacion/calcular_balance_tapa.py | fabricacion/calcular_reservas_tapa.py | fabricacion/calcular_reservas_ciguenal.py
-fabricacion/calcular_ruta_ciguenal.py | fabricacion/validar_fabricacion_tapa.py | definicion_piezas/registrar_cobertura_requisitos_tapa.py | fabricacion/amarres/calcular_mecanica_tapa.py
-fabricacion/amarres/calcular_amarres_tapa_culata.py | fabricacion/calcular_produccion_preliminar.py | fabricacion/calcular_escenarios_produccion.py | fabricacion/calcular_recuento_puestos.py
-fabricacion/calcular_ruta_completa.py | plantilla/catalogar_fases_atencion.py | plantilla/analizar_metodo_humano_sup03.py | plantilla/contrastar_fases_atencion.py
-fabricacion/verificar_suministro_preformas.py | distribucion_planta/calcular_encaje_comercial.py | distribucion_planta/comprobar_reservas.py | distribucion_planta/simular_trafico.py
-distribucion_planta/calcular_aparcamiento_operativo.py | distribucion_planta/medir_giros_pci.py | distribucion_planta/replantear_op_in.py | distribucion_planta/validar_sup08.py
-plantilla/dimensionar_cobertura.py | plantilla/dimensionar_relevistas.py | simulacion/calcular_leyes_averia.py | emplazamiento/calcular_sensibilidad_ahp.py
-simulacion/dimensionar_intralogistica.py | plantilla/cobertura_turno.py | plantilla/cuadrante_anual.py | simulacion/contrastar_continuidad_fabricacion.py
-simulacion/contrastar_tornos_op20.py | simulacion/contrastar_parada_cul_a.py | simulacion/simular_reparto_local_culata.py | distribucion_planta/dimensionar_servicios_personal.py
-simulacion/cerrar_capacidad.py
+definicion_piezas/derivar_definicion_piezas.py | fabricacion/calcular_reservas_tapa.py | definicion_piezas/registrar_cobertura_requisitos_tapa.py | fabricacion/calcular_produccion_preliminar.py
+fabricacion/calcular_reservas_ciguenal.py | fabricacion/amarres/calcular_amarres_tapa_culata.py | fabricacion/calcular_ruta_completa.py | emplazamiento/calcular_sensibilidad_ahp.py
+fabricacion/amarres/calcular_mecanica_tapa.py | fabricacion/calcular_balance_tapa.py | fabricacion/calcular_ruta_ciguenal.py
+fabricacion/validar_fabricacion_tapa.py | fabricacion/calcular_recuento_puestos.py | fabricacion/calcular_escenarios_produccion.py
+plantilla/catalogar_fases_atencion.py
+plantilla/contrastar_fases_atencion.py
+simulacion/simular_reparto_local_culata.py
+plantilla/contrastar_conductores_residuales.py
 simulacion/contrastar_manutencion_comercial_iu.py
+simulacion/cerrar_capacidad.py
+simulacion/dimensionar_intralogistica.py
+plantilla/cobertura_turno.py
+plantilla/dimensionar_plantilla.py
+fabricacion/calcular_costes_laboral.py
+distribucion_planta/validar_sup08.py
+distribucion_planta/calcular_aparcamiento_operativo.py
+distribucion_planta/calcular_encaje_comercial.py
+plantilla/analizar_metodo_humano_sup03.py | distribucion_planta/simular_trafico.py | distribucion_planta/comprobar_reservas.py | distribucion_planta/medir_giros_pci.py
+distribucion_planta/replantear_op_in.py | plantilla/dimensionar_cobertura.py | simulacion/calcular_leyes_averia.py | simulacion/contrastar_continuidad_fabricacion.py
+simulacion/contrastar_tornos_op20.py | simulacion/contrastar_parada_cul_a.py
 simulacion/piloto_integrado.py --publicar
 simulacion/contrastar_disponibilidad_estocastica.py
 simulacion/contrastar_disponibilidad_estocastica.py --modo largo
 simulacion/dimensionar_muelles_des.py
-plantilla/colas_almacen.py | plantilla/contrastar_conductores_residuales.py
-simulacion/ensayar_personal_ciguenal.py
+plantilla/colas_almacen.py
 simulacion/ensayar_capacidad_reparto.py
-simulacion/ensayar_capacidad_reparto.py --con-bajas
 simulacion/ensayar_ausencias.py
-simulacion/validar_plazo_cobertura_continua.py
+plantilla/cuadrante_anual.py
+simulacion/evaluar_parada_semanal.py
+simulacion/ensayar_personal_ciguenal.py
 simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py
+plantilla/dimensionar_relevistas.py
+distribucion_planta/dimensionar_servicios_personal.py
+simulacion/ensayar_capacidad_reparto.py --con-bajas
+simulacion/validar_plazo_cobertura_continua.py
 simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py --mantenimiento cov3
 plantilla/cubrir_huecos_relevistas.py
 simulacion/ensayar_plazo_ausencias.py
-simulacion/evaluar_parada_semanal.py
 simulacion/ensayar_averias_por_tipo.py
 simulacion/ensayar_recorridos_y_preventivo.py --lanzar
 simulacion/ensayar_recorridos_y_preventivo.py --lanzar --preagosto
@@ -69,8 +86,6 @@ simulacion/ensayar_recorridos_y_preventivo.py --lanzar --cierre
 simulacion/comprobar_reposicion.py --rehacer
 simulacion/comprobar_reposicion.py --criticas
 simulacion/ensayar_prueba_conjunta.py --lanzar && simulacion/ensayar_prueba_conjunta.py --contraste-crn
-simulacion/evaluar_traslado_vacios_alm_pt.py
-simulacion/comprobar_salvaguardas_retractiles.py
 simulacion/ensayar_intralogistica_agv_anual.py
 simulacion/ensayar_cargadores_puestos_fijos.py
 simulacion/ensayar_respaldos_planta_peor.py
@@ -79,12 +94,16 @@ simulacion/planificar_respuesta_averias.py
 simulacion/comprobar_contingencias_98_y_op20.py
 simulacion/comprobar_entregas_cliente.py
 plantilla/comprobar_mandos.py
-plantilla/dimensionar_plantilla.py
-fabricacion/calcular_costes_maquinaria_cnc.py | fabricacion/calcular_costes_maquinaria_especial.py | fabricacion/calcular_costes_mantenimiento.py | fabricacion/comparar_refuerzo_mantenimiento.py
-fabricacion/calcular_costes_energia.py | fabricacion/calcular_costes_laboral.py | fabricacion/calcular_costes_complementarios.py | fabricacion/calcular_costes_emplazamiento_nave.py
-fabricacion/calcular_costes_estanterias_manutencion.py | fabricacion/calcular_costes_preformas.py
-fabricacion/calcular_costes_cierre_conjunto.py | fabricacion/calcular_costes_cierre_plazo.py
+fabricacion/calcular_costes_maquinaria_cnc.py | fabricacion/calcular_costes_emplazamiento_nave.py | fabricacion/calcular_costes_estanterias_manutencion.py | fabricacion/calcular_costes_preformas.py
+fabricacion/calcular_costes_maquinaria_especial.py | fabricacion/verificar_suministro_preformas.py
+fabricacion/calcular_costes_energia.py | fabricacion/calcular_costes_mantenimiento.py
+fabricacion/comparar_refuerzo_mantenimiento.py
+simulacion/evaluar_traslado_vacios_alm_pt.py
+simulacion/comprobar_salvaguardas_retractiles.py
 fabricacion/calcular_costes_consolidados.py
+fabricacion/calcular_costes_cierre_plazo.py
+fabricacion/calcular_costes_complementarios.py
+fabricacion/calcular_costes_cierre_conjunto.py
 """.strip().splitlines()
 )
 # Estos solo simulan los años que falten en su registro: para repetirlos hay que retirarlo antes.
@@ -146,7 +165,10 @@ def huella_codigo(orden):
         }
     if any("simulador" in nombre for nombre in huellas):
         for fuente in NUCLEO.iterdir():
-            huellas[fuente.name] = hashlib.sha256(fuente.read_bytes()).hexdigest()
+            # Un ``.cpp`` con módulo propio, como ``puertas``, solo cuenta para quien lo importa.
+            modulo = NUCLEO.parent / f"{fuente.stem}.py"
+            if not modulo.exists() or modulo.as_posix() in huellas:
+                huellas[fuente.name] = hashlib.sha256(fuente.read_bytes()).hexdigest()
     return hashlib.sha256(repr(sorted(huellas.items())).encode()).hexdigest()
 
 
@@ -188,6 +210,31 @@ def leer_accesos(carpeta):
     }
 
 
+def _lanzar(guion, argumentos, entorno):
+    """Ejecuta un guion y, si se cuelga, cierra también los procesos que haya abierto."""
+    with subprocess.Popen(
+        [sys.executable, str(datos.ROOT / "scripts" / guion), *argumentos],
+        env=entorno,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        start_new_session=os.name != "nt",
+    ) as proceso:
+        try:
+            _, errores = proceso.communicate(timeout=LIMITE_S)
+        except BaseException:
+            if os.name == "nt":
+                orden = ["taskkill", "/PID", str(proceso.pid), "/T", "/F"]
+                subprocess.run(orden, check=False, capture_output=True)
+            else:
+                os.killpg(proceso.pid, signal.SIGKILL)
+            raise
+    if proceso.returncode:
+        raise RuntimeError(errores[-2000:])
+
+
 def ejecutar(orden):
     """Ejecuta un cálculo y devuelve lo que hay que recordar de él; falla si termina con error."""
     inicio = time.perf_counter()
@@ -196,21 +243,17 @@ def ejecutar(orden):
             if parte in REANUDAN:
                 datos.unlink(REANUDAN[parte], missing_ok=True)
             guion, *argumentos = parte.split()
-            proceso = subprocess.run(
-                [sys.executable, str(datos.ROOT / "scripts" / guion), *argumentos],
-                check=False,
-                env={**os.environ, datos.REGISTRO: carpeta, "PYTHONUTF8": "1"},
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.PIPE,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
-            if proceso.returncode:
-                raise RuntimeError(proceso.stderr[-2000:])
+            _lanzar(guion, argumentos, {**os.environ, datos.REGISTRO: carpeta, "PYTHONUTF8": "1"})
         accesos = leer_accesos(carpeta)
     segundos = round(time.perf_counter() - inicio, 1)
     return {"codigo": huella_codigo(orden), **accesos, "segundos": segundos}
+
+
+def pendientes(grupo, estado, fallidos=()):
+    """Cálculos del grupo que hay que repetir, con su motivo."""
+    return {
+        orden: por for orden in grupo if orden not in fallidos and (por := motivo(orden, estado))
+    }
 
 
 def main():
@@ -222,35 +265,29 @@ def main():
     listar = parser.parse_args().listar
     memoria = datos.database_path().parent / "regenerar.json"
     estado = json.loads(memoria.read_text(encoding="utf-8")) if memoria.exists() else {}
-    fallidos = {}
-    for vuelta in range(1, VUELTAS_MAX + 1):
-        repetidos = 0
+    if listar:
         for grupo in TAREAS:
-            pendientes = {
-                orden: por
-                for orden in grupo
-                if orden not in fallidos and (por := motivo(orden, estado))
-            }
-            repetidos += len(pendientes)
-            for orden, por in pendientes.items():
-                print(f"{time.strftime('%H:%M')} {orden}: {por}", flush=True)
-            if listar or not pendientes:
-                continue
-            with ThreadPoolExecutor(SIMULTANEAS) as hilos:
-                futuros = {orden: hilos.submit(ejecutar, orden) for orden in pendientes}
-            for orden, futuro in futuros.items():
-                if error := futuro.exception():
-                    fallidos[orden] = str(error)
-                    print(f"      FALLA {orden}\n{error}", flush=True)
-                else:
-                    estado[orden] = futuro.result()
-                    print(f"      {estado[orden]['segundos']:6.1f} s  {orden}", flush=True)
-            memoria.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
-        print(f"Vuelta {vuelta}: {repetidos} cálculos", flush=True)
-        if listar or not repetidos:
-            break
-    else:
-        fallidos["convergencia"] = f"siguen cambiando registros tras {VUELTAS_MAX} vueltas"
+            for orden, por in pendientes(grupo, estado).items():
+                print(f"{orden}: {por}")
+        return
+    fallidos, veces = {}, Counter()
+    while lote := next(filter(None, (pendientes(g, estado, fallidos) for g in TAREAS)), None):
+        for orden, por in lote.items():
+            print(f"{time.strftime('%H:%M')} {orden}: {por}", flush=True)
+        with ThreadPoolExecutor(SIMULTANEAS) as hilos:
+            futuros = {orden: hilos.submit(ejecutar, orden) for orden in lote}
+        veces.update(lote)
+        for orden, futuro in futuros.items():
+            if error := futuro.exception():
+                fallidos[orden] = str(error)
+            else:
+                estado[orden] = futuro.result()
+                print(f"      {estado[orden]['segundos']:6.1f} s  {orden}", flush=True)
+                if veces[orden] == VECES_MAX:
+                    fallidos[orden] = f"se ha repetido {VECES_MAX} veces"
+            if orden in fallidos:
+                print(f"      FALLA {orden}\n{fallidos[orden]}", flush=True)
+        memoria.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
     if fallidos:
         raise SystemExit(f"Sin regenerar: {', '.join(fallidos)}")
 
