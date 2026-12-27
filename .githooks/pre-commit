@@ -1,6 +1,33 @@
 #!/bin/sh
 set -eu
 repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+# Da formato a lo preparado y lo vuelve a preparar.
+format_staged() {
+    pattern=$1
+    shift
+    files=$(git diff --cached --name-only --diff-filter=ACMR -- $pattern)
+    [ -n "$files" ] || return 0
+    # Un archivo preparado a medias arrastraría al commit cambios no elegidos.
+    partial=$(git diff --name-only -- $files)
+    if [ -n "$partial" ]; then
+        echo "Archivos preparados a medias; prepara o aparta el resto:" >&2
+        echo "$partial" >&2
+        exit 1
+    fi
+    for tool in "$@"; do
+        bash scripts/uv.sh run --locked $tool $files
+    done
+    git add -- $files
+}
+
+set -f
+format_staged '*.py' \
+    'ruff check --quiet --force-exclude --select I --fix' \
+    'ruff format --quiet --force-exclude'
+format_staged '*.cpp *.hpp' 'clang-format -i'
+
 if [ "${OS:-}" = "Windows_NT" ]; then
     exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$repo_root/scripts/fuentes.ps1" validar --staged
 fi
