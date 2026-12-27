@@ -344,8 +344,8 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         "largo_m": largo,
         "ancho_m": ancho,
         "superficie_bruta_m2": bruta,
-        "superficie_plantas_elevadas_m2": 1440.0,
-        "superficie_construida_total_m2": round(bruta + 1440.0, 2),
+        "superficie_plantas_elevadas_m2": iu.ELEVADAS_SUP08_M2,
+        "superficie_construida_total_m2": round(bruta + iu.ELEVADAS_SUP08_M2, 2),
         "relacion_aspecto": round(largo / ancho, 3),
         "elementos": items,
     }
@@ -459,8 +459,8 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         "largo_m": largo,
         "ancho_m": ancho,
         "superficie_bruta_m2": bruta,
-        "superficie_plantas_elevadas_m2": 1440.0,
-        "superficie_construida_total_m2": round(bruta + 1440.0, 2),
+        "superficie_plantas_elevadas_m2": iu.ELEVADAS_SUP08_M2,
+        "superficie_construida_total_m2": round(bruta + iu.ELEVADAS_SUP08_M2, 2),
         "relacion_aspecto": round(largo / ancho, 3),
         "elementos": items,
     }

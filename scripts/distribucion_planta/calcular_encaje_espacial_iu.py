@@ -53,6 +53,10 @@ INPUT_PATHS = (
     "data/emplazamiento/residuos-seguridad.json",
 )
 
+# Envolvente común a I y U: planta baja y plantas elevadas de SUP-08.
+NAVE_PB_M2 = 29250.0
+ELEVADAS_SUP08_M2 = 1440.0
+NAVE_CONSTRUIDA_M2 = NAVE_PB_M2 + ELEVADAS_SUP08_M2
 DENSIDAD_CULATA_KG_M3 = 2660.0
 CAPACIDAD_CONTENEDOR_VIRUTA_KG = 500.0
 CARGAS_BASTIDOR_ALMACEN = 12
@@ -550,7 +554,7 @@ def build_spatial_program(canonical: dict) -> dict:
             "id": "SUP-08",
             "nombre": "Bloque social, comedor/office y oficinas de 3 plantas (PB 960 m² + P2/P3 1.440 m² = 2.400 m²)",
             "superficie_m2": 960.0,
-            "superficie_plantas_elevadas_m2": 1440.0,
+            "superficie_plantas_elevadas_m2": ELEVADAS_SUP08_M2,
             "superficie_construida_total_m2": 2400.0,
             "estancias_pb_m2": {
                 "cuerpo_principal_36x20": 720.0,
@@ -929,9 +933,9 @@ def build_layout_geometries() -> dict:
             "nombre": "Implantación en I (avance Oeste-Este, muelles opuestos y almacenes en fachada)",
             "largo_m": 234.0,
             "ancho_m": 125.0,
-            "superficie_bruta_m2": 29250.0,
-            "superficie_plantas_elevadas_m2": 1440.0,
-            "superficie_construida_total_m2": 30690.0,
+            "superficie_bruta_m2": NAVE_PB_M2,
+            "superficie_plantas_elevadas_m2": ELEVADAS_SUP08_M2,
+            "superficie_construida_total_m2": NAVE_CONSTRUIDA_M2,
             "relacion_aspecto": round(234.0 / 125.0, 3),
             "elementos": I_items,
         },
@@ -940,9 +944,9 @@ def build_layout_geometries() -> dict:
             "nombre": "Implantación en U (frente logístico concentrado al Oeste y retornos por familia)",
             "largo_m": 195.0,
             "ancho_m": 150.0,
-            "superficie_bruta_m2": 29250.0,
-            "superficie_plantas_elevadas_m2": 1440.0,
-            "superficie_construida_total_m2": 30690.0,
+            "superficie_bruta_m2": NAVE_PB_M2,
+            "superficie_plantas_elevadas_m2": ELEVADAS_SUP08_M2,
+            "superficie_construida_total_m2": NAVE_CONSTRUIDA_M2,
             "relacion_aspecto": round(195.0 / 150.0, 3),
             "elementos": U_items,
         },
@@ -1524,9 +1528,21 @@ def _ejecutar_des_cerrado_45(
     return verificacion
 
 
+def _resumir_superficies(layout: dict, program: dict, net: dict) -> dict:
+    """Valida la implantación y añade las medidas de su red de pasillos."""
+    return {
+        **validate_layout(layout, program),
+        "nodos_grafo_pasillos": net["nodos_grafo"],
+        "nodos_hoja_grafo_ejes": net["nodos_hoja_grafo_ejes"],
+        "ramales_maquina_sin_hojas_en_grafo_ejes": net["ramales_maquina_sin_hojas_en_grafo_ejes"],
+        "puertas_transferencia_directa_almacen_playa": net[
+            "puertas_transferencia_directa_almacen_playa"
+        ],
+    }
+
+
 def _analizar_variante_45(layout: dict, program45: dict, ref_det: dict) -> dict:
     """Valida layout 45, calcula recorridos, sensibilidad paramétrica y DES cerrado."""
-    res_val = validate_layout(layout, program45)
     net = build_aisle_graph_and_distances(layout)
     sep_al_fe = _validar_separacion_45(layout)
     enlaces_spec = (
@@ -1542,15 +1558,7 @@ def _analizar_variante_45(layout: dict, program45: dict, ref_det: dict) -> dict:
     verificacion_des = _ejecutar_des_cerrado_45(layout["id"], ref_det, des_por_vel)
     acopio_local = _evaluar_acopio_local_8x8(layout)
     resumen_superficies = {
-        **res_val,
-        "nodos_grafo_pasillos": net["nodos_grafo"],
-        "nodos_hoja_grafo_ejes": net["nodos_hoja_grafo_ejes"],
-        "ramales_maquina_sin_hojas_en_grafo_ejes": net[
-            "ramales_maquina_sin_hojas_en_grafo_ejes"
-        ],
-        "puertas_transferencia_directa_almacen_playa": net[
-            "puertas_transferencia_directa_almacen_playa"
-        ],
+        **_resumir_superficies(layout, program45, net),
         "separacion_al_fe_m": sep_al_fe,
     }
     return {
@@ -1640,8 +1648,8 @@ def resolver_encaje_cul01_dedicado_45(base_program: dict, base_layouts: dict) ->
             "superficie_funcional_construida_total_m2": program45[
                 "superficie_funcional_construida_total_m2"
             ],
-            "envolvente_bruta_comun_pb_m2": 29250.0,
-            "edificabilidad_total_comun_m2": 30690.0,
+            "envolvente_bruta_comun_pb_m2": NAVE_PB_M2,
+            "edificabilidad_total_comun_m2": NAVE_CONSTRUIDA_M2,
         },
         "layouts": {"I-45": ana_i45["layout"], "U-45": ana_u45["layout"]},
         "cruces_actualizados_I45": cruces_i_base,
@@ -1989,10 +1997,10 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
     buenas_anuales = recuento["piezas_buenas_anuales_por_familia"]
     dias_prod = val_tapa["entrada_y_vacios_con_rechazo_hipotetico"][
         "dias_apertura"
-    ]  # 235
+    ]
     dias_ent = val_tapa["entrada_y_vacios_con_rechazo_hipotetico"][
         "dias_entrega"
-    ]  # 249
+    ]
 
     # Masas por pieza trazables
     vol_cul_pf = cierre["procedencia"]["fuentes"][0]["volumen_mm3"]
@@ -2009,20 +2017,20 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
     m_cig_fin = round(cig_masa["masa_nominal_kg"], 4)
     remocion_cig_kg = round(m_cig_pf - m_cig_fin, 4)
 
-    viajes_in_anual = ceil(entradas_anuales / CARGAS_BASTIDOR_ALMACEN)  # 25289
-    viajes_pt_anual = ceil(buenas_anuales / CARGAS_BASTIDOR_ALMACEN)  # 25000
+    viajes_in_anual = ceil(entradas_anuales / CARGAS_BASTIDOR_ALMACEN)
+    viajes_pt_anual = ceil(buenas_anuales / CARGAS_BASTIDOR_ALMACEN)
     viajes_bandeja4_anual = ceil(
         entradas_anuales / CARGAS_BANDEJA_INTEROPERACION
-    )  # 75866
-    viajes_cesta36_anual = ceil(entradas_anuales / CARGAS_CESTA_CIG_TERMICO)  # 8430
+    )
+    viajes_cesta36_anual = ceil(entradas_anuales / CARGAS_CESTA_CIG_TERMICO)
 
     aud_tapa = tapa_bal["auditoria_compartida_hipotesis"]
     viajes_tapa_cmm = ceil(
         entradas_anuales / aud_tapa["frecuencia_cmm_piezas"]
-    )  # 15174
+    )
     viajes_tapa_ext = ceil(
         entradas_anuales / aud_tapa["frecuencia_extraccion_piezas"]
-    )  # 1012
+    )
 
     ton_cul = round(entradas_anuales * viruta_cul_kg / 1000.0, 2)
     ton_tap = round(entradas_anuales * viruta_tap_kg / 1000.0, 2)
@@ -2032,640 +2040,166 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
     viajes_res_cig = ceil(ton_cig * 1000.0 / CAPACIDAD_CONTENEDOR_VIRUTA_KG)
 
     # Catálogo rectificado de pares O-D comparables
+    # Una fila por flujo: id, familia, origen, destino, unidad, viajes y días al año, descripción.
+    # fmt: off
     pairs_spec = [
         # Logística 12-piezas bastidor (común y por familia)
-        (
-            "L-01",
-            "logistica_entrada",
-            "SUP-01-07-OP-IN",
-            "REC-AL",
-            "bastidor_12",
-            round(2 * viajes_in_anual),
-            dias_prod,
-            "Preformas culata+tapa de muelles IN a REC-AL",
-        ),
-        (
-            "L-02",
-            "logistica_entrada",
-            "REC-AL",
-            "ALM-ENT",
-            "bastidor_12",
-            round(2 * viajes_in_anual),
-            dias_prod,
-            "Preformas aluminio liberadas a ALM-ENT",
-        ),
-        (
-            "L-03A",
-            "logistica_entrada",
-            "SUP-01-07-OP-IN",
-            "OP-10",
-            "bastidor_12",
-            viajes_in_anual,
-            dias_prod,
-            "Forjas de cigüeñal desde muelles IN a recepción técnica/END OP-10 (sin mezclar bruto sin liberar con ALM-ENT)",
-        ),
-        (
-            "L-03B",
-            "logistica_entrada",
-            "OP-10",
-            "ALM-ENT",
-            "bastidor_12",
-            viajes_in_anual,
-            dias_prod,
-            "Forjas de cigüeñal liberadas en OP-10 hacia ALM-ENT",
-        ),
-        (
-            "L-04",
-            "culata",
-            "ALM-ENT",
-            "CUL-01",
-            "bastidor_12",
-            viajes_in_anual,
-            dias_prod,
-            "Abastecimiento preformas culata a línea CUL-01",
-        ),
-        (
-            "L-05",
-            "tapa",
-            "ALM-ENT",
-            "TAP-01",
-            "bastidor_12",
-            viajes_in_anual,
-            dias_prod,
-            "Abastecimiento preformas tapa a línea TAP-01",
-        ),
-        (
-            "L-06",
-            "ciguenal",
-            "ALM-ENT",
-            "WIP-CIG-1",
-            "bastidor_12",
-            viajes_in_anual,
-            dias_prod,
-            "Abastecimiento de forjas liberadas desde ALM-ENT a pulmón WIP-CIG-1",
-        ),
+        ("L-01", "logistica_entrada", "SUP-01-07-OP-IN", "REC-AL", "bastidor_12", 2 * viajes_in_anual, dias_prod,
+         "Preformas culata+tapa de muelles IN a REC-AL"),
+        ("L-02", "logistica_entrada", "REC-AL", "ALM-ENT", "bastidor_12", 2 * viajes_in_anual, dias_prod,
+         "Preformas aluminio liberadas a ALM-ENT"),
+        ("L-03A", "logistica_entrada", "SUP-01-07-OP-IN", "OP-10", "bastidor_12", viajes_in_anual, dias_prod,
+         "Forjas de cigüeñal desde muelles IN a recepción técnica/END OP-10 (sin mezclar bruto sin liberar con ALM-ENT)"),
+        ("L-03B", "logistica_entrada", "OP-10", "ALM-ENT", "bastidor_12", viajes_in_anual, dias_prod,
+         "Forjas de cigüeñal liberadas en OP-10 hacia ALM-ENT"),
+        ("L-04", "culata", "ALM-ENT", "CUL-01", "bastidor_12", viajes_in_anual, dias_prod,
+         "Abastecimiento preformas culata a línea CUL-01"),
+        ("L-05", "tapa", "ALM-ENT", "TAP-01", "bastidor_12", viajes_in_anual, dias_prod,
+         "Abastecimiento preformas tapa a línea TAP-01"),
+        ("L-06", "ciguenal", "ALM-ENT", "WIP-CIG-1", "bastidor_12", viajes_in_anual, dias_prod,
+         "Abastecimiento de forjas liberadas desde ALM-ENT a pulmón WIP-CIG-1"),
         # Interoperaciones culata (bandejas 4 uds ~ 57-64 kg)
-        (
-            "C-01",
-            "culata",
-            "CUL-01",
-            "WIP-CUL-1",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Culatas mecanizadas hacia buffer WIP-CUL-1",
-        ),
-        (
-            "C-02",
-            "culata",
-            "WIP-CUL-1",
-            "CUL-02",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Buffer WIP-CUL-1 hacia desbarbado CUL-02",
-        ),
-        (
-            "C-03",
-            "culata",
-            "CUL-02",
-            "CUL-03",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Desbarbado CUL-02 hacia lavado CUL-03",
-        ),
-        (
-            "C-04",
-            "culata",
-            "CUL-03",
-            "CUL-04",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Lavado CUL-03 hacia control final CUL-04",
-        ),
-        (
-            "C-05",
-            "culata",
-            "CUL-04",
-            "ALM-PT",
-            "bastidor_12",
-            viajes_pt_anual,
-            dias_prod,
-            "Culatas liberadas protegidas a ALM-PT",
-        ),
+        ("C-01", "culata", "CUL-01", "WIP-CUL-1", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Culatas mecanizadas hacia buffer WIP-CUL-1"),
+        ("C-02", "culata", "WIP-CUL-1", "CUL-02", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Buffer WIP-CUL-1 hacia desbarbado CUL-02"),
+        ("C-03", "culata", "CUL-02", "CUL-03", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Desbarbado CUL-02 hacia lavado CUL-03"),
+        ("C-04", "culata", "CUL-03", "CUL-04", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Lavado CUL-03 hacia control final CUL-04"),
+        ("C-05", "culata", "CUL-04", "ALM-PT", "bastidor_12", viajes_pt_anual, dias_prod,
+         "Culatas liberadas protegidas a ALM-PT"),
         # Interoperaciones tapa (bandejas 4 uds ~ 22-23 kg, alineado con cesta TAP-03)
-        (
-            "T-01",
-            "tapa",
-            "TAP-01",
-            "TAP-02",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Tapas mecanizadas hacia desbarbado TAP-02",
-        ),
-        (
-            "T-02",
-            "tapa",
-            "TAP-02",
-            "WIP-TAP-1",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Formación de lote de 4 en WIP-TAP-1",
-        ),
-        (
-            "T-03",
-            "tapa",
-            "WIP-TAP-1",
-            "TAP-03",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Cestas de 4 tapas a lavado acuoso TAP-03",
-        ),
-        (
-            "T-04",
-            "tapa",
-            "TAP-03",
-            "TAP-04",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Tapas lavadas a control/protección TAP-04",
-        ),
-        (
-            "T-05",
-            "tapa",
-            "TAP-04",
-            "ALM-PT",
-            "bastidor_12",
-            viajes_pt_anual,
-            dias_prod,
-            "Tapas liberadas a ALM-PT",
-        ),
+        ("T-01", "tapa", "TAP-01", "TAP-02", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Tapas mecanizadas hacia desbarbado TAP-02"),
+        ("T-02", "tapa", "TAP-02", "WIP-TAP-1", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Formación de lote de 4 en WIP-TAP-1"),
+        ("T-03", "tapa", "WIP-TAP-1", "TAP-03", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Cestas de 4 tapas a lavado acuoso TAP-03"),
+        ("T-04", "tapa", "TAP-03", "TAP-04", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Tapas lavadas a control/protección TAP-04"),
+        ("T-05", "tapa", "TAP-04", "ALM-PT", "bastidor_12", viajes_pt_anual, dias_prod,
+         "Tapas liberadas a ALM-PT"),
         # Interoperaciones cigüeñal (bandejas 4 uds y cestas térmicas 36 uds tras WIP-CIG-2A hasta OP-90)
-        (
-            "G-02",
-            "ciguenal",
-            "WIP-CIG-1",
-            "OP-20",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Pulmón WIP-CIG-1 a torno pistas OP-20",
-        ),
-        (
-            "G-03",
-            "ciguenal",
-            "OP-20",
-            "OP-30-50",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "OP-20 a turn-mill OP-30/40/50",
-        ),
-        (
-            "G-04",
-            "ciguenal",
-            "OP-30-50",
-            "OP-60-110",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "OP-30/50 a taladrado profundo OP-60",
-        ),
-        (
-            "G-05",
-            "ciguenal",
-            "OP-60-110",
-            "OP-70",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "OP-60 a temple inducción OP-70",
-        ),
-        (
-            "G-06A",
-            "ciguenal",
-            "OP-70",
-            "WIP-CIG-2A",
-            "bandeja_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Cigüeñales templados en bandejas de 4 a formación de cesta WIP-CIG-2A",
-        ),
-        (
-            "G-06B",
-            "ciguenal",
-            "WIP-CIG-2A",
-            "OP-80",
-            "cesta_36",
-            viajes_cesta36_anual,
-            dias_prod,
-            "Cesta térmica de 36 piezas desde WIP-CIG-2A a horno de revenido OP-80",
-        ),
-        (
-            "G-07",
-            "ciguenal",
-            "OP-80",
-            "WIP-CIG-2B",
-            "cesta_36",
-            viajes_cesta36_anual,
-            dias_prod,
-            "Cesta revenida de 36 piezas a playa interior ventilada de enfriamiento en aire ambiente WIP-CIG-2B",
-        ),
-        (
-            "G-08",
-            "ciguenal",
-            "WIP-CIG-2B",
-            "OP-90",
-            "cesta_36",
-            viajes_cesta36_anual,
-            dias_prod,
-            "Cesta enfriada de 36 piezas desde WIP-CIG-2B a rectificado CBN OP-90",
-        ),
-        (
-            "G-09",
-            "ciguenal",
-            "OP-90",
-            "OP-100",
-            "cuna_no_abrasiva_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Rectificado CBN a acabado extremos OP-100 en cuna no abrasiva",
-        ),
-        (
-            "G-10",
-            "ciguenal",
-            "OP-100",
-            "OP-60-110",
-            "cuna_no_abrasiva_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Reentrada OP-100 a remate taladros OP-110 (OP-60-110)",
-        ),
-        (
-            "G-11",
-            "ciguenal",
-            "OP-60-110",
-            "WIP-CIG-3",
-            "cuna_no_abrasiva_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Reentrada OP-110 a pulmón pre-lavado WIP-CIG-3",
-        ),
-        (
-            "G-12",
-            "ciguenal",
-            "WIP-CIG-3",
-            "OP-120",
-            "cuna_no_abrasiva_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Pulmón WIP-CIG-3 a lavado galerías OP-120",
-        ),
-        (
-            "G-13",
-            "ciguenal",
-            "OP-120",
-            "OP-130",
-            "cuna_no_abrasiva_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Lavado OP-120 a equilibrado OP-130",
-        ),
-        (
-            "G-14",
-            "ciguenal",
-            "OP-130",
-            "OP-140",
-            "cuna_no_abrasiva_4",
-            viajes_bandeja4_anual,
-            dias_prod,
-            "Equilibrado OP-130 a control/protección OP-140",
-        ),
-        (
-            "G-15",
-            "ciguenal",
-            "OP-140",
-            "ALM-PT",
-            "bastidor_12",
-            viajes_pt_anual,
-            dias_prod,
-            "Cigüeñales liberados protegidos a ALM-PT",
-        ),
+        ("G-02", "ciguenal", "WIP-CIG-1", "OP-20", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Pulmón WIP-CIG-1 a torno pistas OP-20"),
+        ("G-03", "ciguenal", "OP-20", "OP-30-50", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "OP-20 a turn-mill OP-30/40/50"),
+        ("G-04", "ciguenal", "OP-30-50", "OP-60-110", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "OP-30/50 a taladrado profundo OP-60"),
+        ("G-05", "ciguenal", "OP-60-110", "OP-70", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "OP-60 a temple inducción OP-70"),
+        ("G-06A", "ciguenal", "OP-70", "WIP-CIG-2A", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Cigüeñales templados en bandejas de 4 a formación de cesta WIP-CIG-2A"),
+        ("G-06B", "ciguenal", "WIP-CIG-2A", "OP-80", "cesta_36", viajes_cesta36_anual, dias_prod,
+         "Cesta térmica de 36 piezas desde WIP-CIG-2A a horno de revenido OP-80"),
+        ("G-07", "ciguenal", "OP-80", "WIP-CIG-2B", "cesta_36", viajes_cesta36_anual, dias_prod,
+         "Cesta revenida de 36 piezas a playa interior ventilada de enfriamiento en aire ambiente WIP-CIG-2B"),
+        ("G-08", "ciguenal", "WIP-CIG-2B", "OP-90", "cesta_36", viajes_cesta36_anual, dias_prod,
+         "Cesta enfriada de 36 piezas desde WIP-CIG-2B a rectificado CBN OP-90"),
+        ("G-09", "ciguenal", "OP-90", "OP-100", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod,
+         "Rectificado CBN a acabado extremos OP-100 en cuna no abrasiva"),
+        ("G-10", "ciguenal", "OP-100", "OP-60-110", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod,
+         "Reentrada OP-100 a remate taladros OP-110 (OP-60-110)"),
+        ("G-11", "ciguenal", "OP-60-110", "WIP-CIG-3", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod,
+         "Reentrada OP-110 a pulmón pre-lavado WIP-CIG-3"),
+        ("G-12", "ciguenal", "WIP-CIG-3", "OP-120", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod,
+         "Pulmón WIP-CIG-3 a lavado galerías OP-120"),
+        ("G-13", "ciguenal", "OP-120", "OP-130", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod,
+         "Lavado OP-120 a equilibrado OP-130"),
+        ("G-14", "ciguenal", "OP-130", "OP-140", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod,
+         "Equilibrado OP-130 a control/protección OP-140"),
+        ("G-15", "ciguenal", "OP-140", "ALM-PT", "bastidor_12", viajes_pt_anual, dias_prod,
+         "Cigüeñales liberados protegidos a ALM-PT"),
         # Expedición y retornables
-        (
-            "S-01",
-            "logistica_salida",
-            "ALM-PT",
-            "SUP-01-07-OP-OUT",
-            "bastidor_12",
-            round(3 * viajes_pt_anual),
-            dias_ent,
-            "Expedición de producto terminado (3 familias)",
-        ),
-        (
-            "S-02",
-            "retornables",
-            "SUP-01-07-OP-IN",
-            "ALM-ENT",
-            "bastidor_12_vacio",
-            round(3 * viajes_pt_anual),
-            dias_ent,
-            "Retornables vacíos de descarga/entrega hacia ALM-ENT (pendiente ciclo real)",
-        ),
+        ("S-01", "logistica_salida", "ALM-PT", "SUP-01-07-OP-OUT", "bastidor_12", 3 * viajes_pt_anual, dias_ent,
+         "Expedición de producto terminado (3 familias)"),
+        ("S-02", "retornables", "SUP-01-07-OP-IN", "ALM-ENT", "bastidor_12_vacio", 3 * viajes_pt_anual, dias_ent,
+         "Retornables vacíos de descarga/entrega hacia ALM-ENT (pendiente ciclo real)"),
         # Reserva condicional OP-95 (frecuencia base = 0 hasta activación)
-        (
-            "COND-01",
-            "condicional",
-            "OP-90",
-            "OP-95",
-            "cuna_no_abrasiva_4",
-            0,
-            dias_prod,
-            "Camino condicional OP-90 -> OP-95 fuera de línea (freq=0 en caso base)",
-        ),
-        (
-            "COND-02",
-            "condicional",
-            "OP-95",
-            "OP-100",
-            "cuna_no_abrasiva_4",
-            0,
-            dias_prod,
-            "Retorno condicional OP-95 -> OP-100 si se activa superacabado; freq=0 en caso base",
-        ),
+        ("COND-01", "condicional", "OP-90", "OP-95", "cuna_no_abrasiva_4", 0, dias_prod,
+         "Camino condicional OP-90 -> OP-95 fuera de línea (freq=0 en caso base)"),
+        ("COND-02", "condicional", "OP-95", "OP-100", "cuna_no_abrasiva_4", 0, dias_prod,
+         "Retorno condicional OP-95 -> OP-100 si se activa superacabado; freq=0 en caso base"),
         # Muestreos hacia SUP-03 (cota superior individual para tapa sin agrupación en lote; culata y cigüeñal ND)
-        (
-            "Q-S-TAP-CMM",
-            "calidad_muestreo",
-            "TAP-04",
-            "SUP-03",
-            "muestra_individual",
-            viajes_tapa_cmm,
-            dias_prod,
-            "Auditoría CMM de tapa (c/20 piezas; cota superior sin agrupación en lote de traslado)",
-        ),
-        (
-            "Q-S-TAP-EXT",
-            "calidad_muestreo",
-            "TAP-03",
-            "SUP-03",
-            "muestra_individual",
-            viajes_tapa_ext,
-            dias_prod,
-            "Auditoría gravimétrica de tapa tras lavado TAP-03 (c/300 piezas; cota superior sin agrupación)",
-        ),
-        (
-            "Q-S-CUL",
-            "calidad_muestreo",
-            "CUL-04",
-            "SUP-03",
-            "ND",
-            None,
-            None,
-            "Auditoría de culata hacia SUP-03 (lote/frecuencia abiertos en ruta: ND)",
-        ),
-        (
-            "Q-S-CIG-120",
-            "calidad_muestreo",
-            "OP-120",
-            "SUP-03",
-            "ND",
-            None,
-            None,
-            "Auditoría gravimétrica galerías cigüeñal hacia SUP-03 (frecuencia ND)",
-        ),
-        (
-            "Q-S-CIG-140",
-            "calidad_muestreo",
-            "OP-140",
-            "SUP-03",
-            "ND",
-            None,
-            None,
-            "Auditoría metrológica cigüeñal hacia SUP-03 (frecuencia ND)",
-        ),
+        ("Q-S-TAP-CMM", "calidad_muestreo", "TAP-04", "SUP-03", "muestra_individual", viajes_tapa_cmm, dias_prod,
+         "Auditoría CMM de tapa (c/20 piezas; cota superior sin agrupación en lote de traslado)"),
+        ("Q-S-TAP-EXT", "calidad_muestreo", "TAP-03", "SUP-03", "muestra_individual", viajes_tapa_ext, dias_prod,
+         "Auditoría gravimétrica de tapa tras lavado TAP-03 (c/300 piezas; cota superior sin agrupación)"),
+        ("Q-S-CUL", "calidad_muestreo", "CUL-04", "SUP-03", "ND", None, None,
+         "Auditoría de culata hacia SUP-03 (lote/frecuencia abiertos en ruta: ND)"),
+        ("Q-S-CIG-120", "calidad_muestreo", "OP-120", "SUP-03", "ND", None, None,
+         "Auditoría gravimétrica galerías cigüeñal hacia SUP-03 (frecuencia ND)"),
+        ("Q-S-CIG-140", "calidad_muestreo", "OP-140", "SUP-03", "ND", None, None,
+         "Auditoría metrológica cigüeñal hacia SUP-03 (frecuencia ND)"),
         # Cuarentenas (frecuencia ND; tasa 1-eta = 0,94% es cota de no conformidad sin tasa de retrabajo)
-        (
-            "QT-01",
-            "cuarentena",
-            "REC-AL",
-            "Q-REC-AL",
-            "bandeja_o_bastidor",
-            None,
-            None,
-            "Retención entrada aluminio (frecuencia ND)",
-        ),
-        (
-            "QT-02",
-            "cuarentena",
-            "OP-10",
-            "Q-REC-FE",
-            "bandeja_o_bastidor",
-            None,
-            None,
-            "Retención entrada forja acero (frecuencia ND)",
-        ),
-        (
-            "QT-03",
-            "cuarentena",
-            "CUL-04",
-            "Q-CUL",
-            "bandeja_4",
-            None,
-            None,
-            "Cuarentena final culata (frecuencia ND; rechazo base 1-eta=0,94%)",
-        ),
-        (
-            "QT-04",
-            "cuarentena",
-            "TAP-04",
-            "Q-TAP",
-            "bandeja_4",
-            None,
-            None,
-            "Cuarentena final tapa (frecuencia ND; rechazo base 1-eta=0,94%)",
-        ),
-        (
-            "QT-05A",
-            "cuarentena",
-            "OP-90",
-            "Q-CIG-90",
-            "cuna_no_abrasiva_4",
-            None,
-            None,
-            "Retención en proceso PC-CIG-6 junto a OP-90 (frecuencia ND)",
-        ),
-        (
-            "QT-05B",
-            "cuarentena",
-            "OP-120",
-            "Q-CIG-120",
-            "cuna_no_abrasiva_4",
-            None,
-            None,
-            "Retención en proceso junto a lavado de galerías OP-120 (frecuencia ND)",
-        ),
-        (
-            "QT-05C",
-            "cuarentena",
-            "OP-140",
-            "Q-CIG-FIN",
-            "cuna_no_abrasiva_4",
-            None,
-            None,
-            "Cuarentena final cigüeñal OP-140 (frecuencia ND; rechazo base 1-eta=0,94%)",
-        ),
+        ("QT-01", "cuarentena", "REC-AL", "Q-REC-AL", "bandeja_o_bastidor", None, None,
+         "Retención entrada aluminio (frecuencia ND)"),
+        ("QT-02", "cuarentena", "OP-10", "Q-REC-FE", "bandeja_o_bastidor", None, None,
+         "Retención entrada forja acero (frecuencia ND)"),
+        ("QT-03", "cuarentena", "CUL-04", "Q-CUL", "bandeja_4", None, None,
+         "Cuarentena final culata (frecuencia ND; rechazo base 1-eta=0,94%)"),
+        ("QT-04", "cuarentena", "TAP-04", "Q-TAP", "bandeja_4", None, None,
+         "Cuarentena final tapa (frecuencia ND; rechazo base 1-eta=0,94%)"),
+        ("QT-05A", "cuarentena", "OP-90", "Q-CIG-90", "cuna_no_abrasiva_4", None, None,
+         "Retención en proceso PC-CIG-6 junto a OP-90 (frecuencia ND)"),
+        ("QT-05B", "cuarentena", "OP-120", "Q-CIG-120", "cuna_no_abrasiva_4", None, None,
+         "Retención en proceso junto a lavado de galerías OP-120 (frecuencia ND)"),
+        ("QT-05C", "cuarentena", "OP-140", "Q-CIG-FIN", "cuna_no_abrasiva_4", None, None,
+         "Cuarentena final cigüeñal OP-140 (frecuencia ND; rechazo base 1-eta=0,94%)"),
         # Residuos segregados hacia SUP-05-06
-        (
-            "W-01",
-            "residuos",
-            "CUL-01",
-            "SUP-05-06",
-            "contenedor_500kg",
-            viajes_res_cul,
-            dias_prod,
-            f"Viruta AlSi7MgCu0.5 LER 12 01 03 (~{ton_cul} t/año; cota proxy PF-CUL-02)",
-        ),
-        (
-            "W-02",
-            "residuos",
-            "TAP-01",
-            "SUP-05-06",
-            "contenedor_500kg",
-            viajes_res_tap,
-            dias_prod,
-            f"Viruta EN AC-46000 LER 12 01 03 (~{ton_tap} t/año)",
-        ),
-        (
-            "W-03A",
-            "residuos",
-            "OP-30-50",
-            "SUP-05-06",
-            "contenedor_500kg",
-            viajes_res_cig,
-            dias_prod,
-            f"Viruta férrea 42CrMo4 +QT LER 12 01 01 (~{ton_cig} t/año brutos sin partición ponderal definitiva con lodo CBN)",
-        ),
-        (
-            "W-03B",
-            "residuos",
-            "OP-90",
-            "SUP-05-06",
-            "contenedor_lodos_cbn",
-            None,
-            None,
-            "Lodos de rectificado CBN en aceite integral LER 12 01 14*/18* desde OP-90 a SUP-05-06 (distancia medida; frecuencia ND sin duplicar el tonelaje bruto de W-03A)",
-        ),
+        ("W-01", "residuos", "CUL-01", "SUP-05-06", "contenedor_500kg", viajes_res_cul, dias_prod,
+         f"Viruta AlSi7MgCu0.5 LER 12 01 03 (~{ton_cul} t/año; cota proxy PF-CUL-02)"),
+        ("W-02", "residuos", "TAP-01", "SUP-05-06", "contenedor_500kg", viajes_res_tap, dias_prod,
+         f"Viruta EN AC-46000 LER 12 01 03 (~{ton_tap} t/año)"),
+        ("W-03A", "residuos", "OP-30-50", "SUP-05-06", "contenedor_500kg", viajes_res_cig, dias_prod,
+         f"Viruta férrea 42CrMo4 +QT LER 12 01 01 (~{ton_cig} t/año brutos sin partición ponderal definitiva con lodo CBN)"),
+        ("W-03B", "residuos", "OP-90", "SUP-05-06", "contenedor_lodos_cbn", None, None,
+         "Lodos de rectificado CBN en aceite integral LER 12 01 14*/18* desde OP-90 a SUP-05-06 (distancia medida; frecuencia ND sin duplicar el tonelaje bruto de W-03A)"),
     ]
+    # fmt: on
 
-    d_I_fn = net_I["distancia_fn"]
-    d_U_fn = net_U["distancia_fn"]
+    redes = {"I": net_I["distancia_fn"], "U": net_U["distancia_fn"]}
+    centesima = Decimal("0.01")
     pares = []
-    tot_I_dec = Decimal("0.00")
-    tot_U_dec = Decimal("0.00")
-    tot_I_rt_dec = Decimal("0.00")
-    tot_U_rt_dec = Decimal("0.00")
-    por_grupo_dec: dict[str, dict[str, Decimal]] = {}
-
-    for pid, grp, src, dst, unit, freq_yr, days_ref, desc in pairs_spec:
-        dI = d_I_fn(src, dst)
-        dU = d_U_fn(src, dst)
-        dI_dec = Decimal(f"{dI:.2f}")
-        dU_dec = Decimal(f"{dU:.2f}")
-        f_dec = Decimal(freq_yr) if freq_yr is not None else None
-        f_day = (
-            _r2(f_dec / Decimal(days_ref)) if (f_dec is not None and days_ref) else None
-        )
-        km_I_dec = (
-            (dI_dec * f_dec / Decimal(1000)).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
-            if f_dec is not None
-            else None
-        )
-        km_U_dec = (
-            (dU_dec * f_dec / Decimal(1000)).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
-            if f_dec is not None
-            else None
-        )
-        km_I = float(km_I_dec) if km_I_dec is not None else None
-        km_U = float(km_U_dec) if km_U_dec is not None else None
-        km_I_rt = (
-            float(
-                (km_I_dec * Decimal(2)).quantize(
-                    Decimal("0.01"), rounding=ROUND_HALF_UP
-                )
-            )
-            if km_I_dec is not None
-            else None
-        )
-        km_U_rt = (
-            float(
-                (km_U_dec * Decimal(2)).quantize(
-                    Decimal("0.01"), rounding=ROUND_HALF_UP
-                )
-            )
-            if km_U_dec is not None
-            else None
-        )
-
-        if km_I_dec is not None and km_U_dec is not None:
-            tot_I_dec += km_I_dec
-            tot_U_dec += km_U_dec
-            tot_I_rt_dec += km_I_dec * Decimal(2)
-            tot_U_rt_dec += km_U_dec * Decimal(2)
-            g = por_grupo_dec.setdefault(
-                grp, {"I": Decimal("0.00"), "U": Decimal("0.00")}
-            )
-            g["I"] += km_I_dec
-            g["U"] += km_U_dec
-
+    ida = dict.fromkeys(redes, Decimal("0.00"))
+    por_grupo: dict[str, dict[str, Decimal]] = {}
+    for pid, grupo, origen, destino, unidad, viajes, dias, texto in pairs_spec:
+        distancia = {k: medir(origen, destino) for k, medir in redes.items()}
+        metros = {k: Decimal(f"{d:.2f}") for k, d in distancia.items()}
+        km_ida = km_vuelta = dict.fromkeys(redes, "ND")
+        if viajes is not None:
+            km = {
+                k: (m * viajes / 1000).quantize(centesima, rounding=ROUND_HALF_UP)
+                for k, m in metros.items()
+            }
+            km_ida = {k: float(v) for k, v in km.items()}
+            km_vuelta = {k: float(2 * v) for k, v in km.items()}
+            acumulado = por_grupo.setdefault(grupo, dict.fromkeys(redes, Decimal("0.00")))
+            for k, v in km.items():
+                ida[k] += v
+                acumulado[k] += v
         pares.append(
             {
                 "id": pid,
-                "grupo": grp,
-                "origen": src,
-                "destino": dst,
-                "unidad_transferencia": unit,
-                "viajes_anuales": "ND" if freq_yr is None else freq_yr,
-                "viajes_diarios_medios": "ND" if f_day is None else f_day,
-                "distancia_I_m": dI,
-                "distancia_U_m": dU,
-                "delta_U_menos_I_m": _r2(dU_dec - dI_dec),
-                "km_anuales_ida_I": "ND" if km_I is None else km_I,
-                "km_anuales_ida_U": "ND" if km_U is None else km_U,
-                "km_anuales_ida_y_vuelta_I": "ND" if km_I_rt is None else km_I_rt,
-                "km_anuales_ida_y_vuelta_U": "ND" if km_U_rt is None else km_U_rt,
-                "descripcion": desc,
+                "grupo": grupo,
+                "origen": origen,
+                "destino": destino,
+                "unidad_transferencia": unidad,
+                "viajes_anuales": "ND" if viajes is None else viajes,
+                "viajes_diarios_medios": "ND" if viajes is None else _r2(Decimal(viajes) / dias),
+                "distancia_I_m": distancia["I"],
+                "distancia_U_m": distancia["U"],
+                "delta_U_menos_I_m": _r2(metros["U"] - metros["I"]),
+                "km_anuales_ida_I": km_ida["I"],
+                "km_anuales_ida_U": km_ida["U"],
+                "km_anuales_ida_y_vuelta_I": km_vuelta["I"],
+                "km_anuales_ida_y_vuelta_U": km_vuelta["U"],
+                "descripcion": texto,
             }
         )
-
-    totales = {
-        "I": {
-            "km_anuales_ida": float(tot_I_dec),
-            "km_anuales_ida_y_vuelta": float(tot_I_rt_dec),
-        },
-        "U": {
-            "km_anuales_ida": float(tot_U_dec),
-            "km_anuales_ida_y_vuelta": float(tot_U_rt_dec),
-        },
-    }
-    por_grupo = {
-        k: {"I_km_ida": float(v["I"]), "U_km_ida": float(v["U"])}
-        for k, v in por_grupo_dec.items()
-    }
-    delta_km_dec = tot_U_dec - tot_I_dec
-    pct_dec = (Decimal(100) * delta_km_dec / tot_I_dec).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+    delta_km = ida["U"] - ida["I"]
+    delta_pct = (100 * delta_km / ida["I"]).quantize(centesima, rounding=ROUND_HALF_UP)
 
     return {
         "metrica": (
@@ -2741,13 +2275,16 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
             },
         },
         "resumen_recorridos_totales_cuantificados": {
-            "I_km_anuales_ida": totales["I"]["km_anuales_ida"],
-            "U_km_anuales_ida": totales["U"]["km_anuales_ida"],
-            "delta_U_menos_I_km_ida": float(delta_km_dec),
-            "diferencia_porcentual_U_vs_I": float(pct_dec),
-            "I_km_anuales_ida_y_vuelta_2x": totales["I"]["km_anuales_ida_y_vuelta"],
-            "U_km_anuales_ida_y_vuelta_2x": totales["U"]["km_anuales_ida_y_vuelta"],
-            "por_grupo_km_ida": por_grupo,
+            "I_km_anuales_ida": float(ida["I"]),
+            "U_km_anuales_ida": float(ida["U"]),
+            "delta_U_menos_I_km_ida": float(delta_km),
+            "diferencia_porcentual_U_vs_I": float(delta_pct),
+            "I_km_anuales_ida_y_vuelta_2x": float(2 * ida["I"]),
+            "U_km_anuales_ida_y_vuelta_2x": float(2 * ida["U"]),
+            "por_grupo_km_ida": {
+                g: {f"{k}_km_ida": float(v) for k, v in km.items()}
+                for g, km in por_grupo.items()
+            },
             "nota_interpretacion": (
                 "Con almacenes adosados directamente a fachada de muelles y paso directo de 2,00 m en S-01/S-02 "
                 "(150,00 km/año simétricos en expedición y retornables vacíos), se invierte el signo frente al modelo "
@@ -2779,9 +2316,6 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         for c in entradas["data/emplazamiento/encajes-finalistas.json"]["casos"]
     }
 
-    objetivo_pb_m2 = 29250.0
-    objetivo_edif_total_m2 = 30690.0
-    elevadas_sup08_m2 = 1440.0
 
     finalistas_ids = {
         c["espacio_id"]
@@ -2802,9 +2336,9 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         h_max = ii[eid].get("parametros_ficha", {}).get("altura_maxima_m") or ii[
             eid
         ].get("parametros_ordenanza", {}).get("altura_cubierta_maxima_m")
-        holgura_edif = round(techo_edif - objetivo_edif_total_m2, 2)
+        holgura_edif = round(techo_edif - NAVE_CONSTRUIDA_M2, 2)
         consecuencia = (
-            f"Supera su techo de ocupación en planta baja (29.250,00 m², déficit {round(objetivo_pb_m2 - techo_pb, 2):,.2f} m²), "
+            f"Supera su techo de ocupación en planta baja (29.250,00 m², déficit {round(NAVE_PB_M2 - techo_pb, 2):,.2f} m²), "
             f"conservando +{holgura_edif:,.2f} m² de margen sobre la edificabilidad total construida (30.690,00 m² "
             "con P2+P3 de SUP-08); exige elevar estanterías, entreplantas técnicas o ajustar parcela/encaje."
         )
@@ -2816,14 +2350,14 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "techo_ocupacion_pb_m2": techo_pb,
                 "techo_edificabilidad_m2": techo_edif,
                 "altura_maxima_referencia_m": h_max,
-                "nave_objetivo_pb_m2": objetivo_pb_m2,
-                "edificabilidad_objetivo_total_m2": objetivo_edif_total_m2,
-                "cumple_una_planta_pb_m2": techo_pb >= objetivo_pb_m2,
-                "deficit_ocupacion_pb_m2": round(objetivo_pb_m2 - techo_pb, 2),
+                "nave_objetivo_pb_m2": NAVE_PB_M2,
+                "edificabilidad_objetivo_total_m2": NAVE_CONSTRUIDA_M2,
+                "cumple_una_planta_pb_m2": techo_pb >= NAVE_PB_M2,
+                "deficit_ocupacion_pb_m2": round(NAVE_PB_M2 - techo_pb, 2),
                 "cumple_edificabilidad_total_con_sup08_m2": techo_edif
-                >= objetivo_edif_total_m2,
+                >= NAVE_CONSTRUIDA_M2,
                 "margen_o_deficit_edificabilidad_m2": round(
-                    techo_edif - objetivo_edif_total_m2, 2
+                    techo_edif - NAVE_CONSTRUIDA_M2, 2
                 ),
                 "consecuencia": consecuencia,
             }
@@ -2841,7 +2375,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         ent = disponer(1251, 1, n_ent, 4.2, alm_cfg)
         suma = round(pt["superficie_m2"] + ent["superficie_m2"], 2)
         ahorro = round(10023.18 - suma, 2)
-        nave_est = round(objetivo_pb_m2 - ahorro, 2)
+        nave_est = round(NAVE_PB_M2 - ahorro, 2)
         sensibilidad_altura.append(
             {
                 "caso": tag,
@@ -2855,7 +2389,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "ahorro_suelo_frente_base_m2": ahorro,
                 "nave_estimada_en_una_planta_m2": nave_est,
                 "edificabilidad_estimada_con_p2_p3_m2": round(
-                    nave_est + elevadas_sup08_m2, 2
+                    nave_est + ELEVADAS_SUP08_M2, 2
                 ),
                 "verificaciones_pendientes": (
                     "Exige comprobar holgura vertical Y3 (UNE-EN 15620: 100 mm a 6 m, 125 mm a 9 m), "
@@ -3072,37 +2606,13 @@ def compute_encaje(canonical: dict | None = None) -> dict:
         canonical = load_canonical_inputs()
     program = build_spatial_program(canonical)
     layouts = build_layout_geometries()
-    res_I = validate_layout(layouts["I"], program)
-    res_U = validate_layout(layouts["U"], program)
     assert layouts["I"]["superficie_bruta_m2"] == layouts["U"]["superficie_bruta_m2"]
-
-    net_I = build_aisle_graph_and_distances(layouts["I"])
-    net_U = build_aisle_graph_and_distances(layouts["U"])
-    layouts["I"]["resumen_superficies"] = {
-        **res_I,
-        "nodos_grafo_pasillos": net_I["nodos_grafo"],
-        "nodos_hoja_grafo_ejes": net_I["nodos_hoja_grafo_ejes"],
-        "ramales_maquina_sin_hojas_en_grafo_ejes": net_I[
-            "ramales_maquina_sin_hojas_en_grafo_ejes"
-        ],
-        "puertas_transferencia_directa_almacen_playa": net_I[
-            "puertas_transferencia_directa_almacen_playa"
-        ],
-    }
-    layouts["U"]["resumen_superficies"] = {
-        **res_U,
-        "nodos_grafo_pasillos": net_U["nodos_grafo"],
-        "nodos_hoja_grafo_ejes": net_U["nodos_hoja_grafo_ejes"],
-        "ramales_maquina_sin_hojas_en_grafo_ejes": net_U[
-            "ramales_maquina_sin_hojas_en_grafo_ejes"
-        ],
-        "puertas_transferencia_directa_almacen_playa": net_U[
-            "puertas_transferencia_directa_almacen_playa"
-        ],
-    }
+    redes = {k: build_aisle_graph_and_distances(layout) for k, layout in layouts.items()}
+    for k, layout in layouts.items():
+        layout["resumen_superficies"] = _resumir_superficies(layout, program, redes[k])
 
     solucion_cul01 = resolver_encaje_cul01_dedicado_45(program, layouts)
-    od = build_od_flows_and_distances(canonical, net_I, net_U)
+    od = build_od_flows_and_distances(canonical, redes["I"], redes["U"])
     sit = analyze_siting_and_height(canonical)
     crossings = catalog_crossings()
 
