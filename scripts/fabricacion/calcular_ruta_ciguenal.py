@@ -28,7 +28,7 @@ BROCA_OP60_DIAMETRO_MM = 5.0
 BROCA_OP60_UTIL_MM = 140.0  # >= 138 mm útiles (28xD) para superar el umbral 137,628 mm de CIG-5-1
 BROCA_OP60_SALIDA_MM = 3.0
 BROCA_OP60_ENTRADA_MM = 3.5
-# Reserva N-1 validada en DES (Fase 1) frente al techo estático 99,6 %.
+# Reserva N-1 validada en DES frente al techo estático 99,6 %.
 RESERVA_DES_N_MENOS_1 = {
     "rectificadora_cbn_OP90": 4,
     "equilibradora_OP130": 2,

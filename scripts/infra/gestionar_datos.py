@@ -88,7 +88,7 @@ def retire():
 
 
 def main():
-    """Despacha las operaciones de consulta, verificación y migración del almacén."""
+    """Despacha las operaciones de consulta, verificación y retirada del almacén."""
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

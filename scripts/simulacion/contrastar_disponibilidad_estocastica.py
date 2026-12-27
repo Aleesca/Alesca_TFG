@@ -1,8 +1,7 @@
 """Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa.
 
-Sustituye la interpretación de 0,85 como disponibilidad de máquina por leyes
-explícitas de avería en reloj operativo
-y compara el parque de referencia (F_cap = 0,85, 124 puestos) frente al techo
+Las averías siguen leyes explícitas en reloj operativo; 0,85 es un factor de carga, no la
+disponibilidad de la máquina. Compara el parque de referencia (F_cap = 0,85, 124 puestos) frente al techo
 estático al 99,6 % en equipos (111 puestos, manteniendo f = 0,85 en puestos
 manuales). Publica métricas de flujo de planta (nivel de servicio, caudal,
 estancia media y P95, WIP, cuello de botella) y KPI diagnósticos por estación

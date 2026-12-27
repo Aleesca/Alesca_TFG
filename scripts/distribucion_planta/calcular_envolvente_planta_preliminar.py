@@ -23,7 +23,7 @@ def buscar_fila_almacen(almacenamiento, entregas, bloque, niveles, pasillo):
 
 
 def buscar_stock_entrada_y_vacios(almacenamiento, referencia, entregas=None):
-    """Selecciona política y disposición autorizadas sin reutilizar el antiguo950."""
+    """Selecciona política y disposición de almacén autorizadas."""
     entregas = entregas or referencia["entregas"]
     candidates = [
         row

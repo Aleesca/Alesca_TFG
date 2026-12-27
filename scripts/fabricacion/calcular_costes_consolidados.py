@@ -229,7 +229,7 @@ def _consolidar_bloque_1(e: dict, escenario: str, buenas: int) -> dict:
 
 
 def _consolidar_bloque_2(e: dict, escenario: str, claves: dict, buenas: int) -> dict:
-    """Consolida Bloque 2 sustituyendo 4+4 en REC-AL por el reparto 255,0 / 90,6 s."""
+    """Fila de mano de obra, con REC-AL repartido por su tiempo de uso (255,0 / 90,6 s)."""
     lab = e["costes"]["laboral"]
     datos_esc = lab["totales_base_a0"][escenario]
     imp, detalle = _repartir_laboral_por_uso(lab, datos_esc, claves["rec_al"])
