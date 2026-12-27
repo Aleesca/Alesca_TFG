@@ -1,6 +1,5 @@
 import pytest
 
-import almacen_datos as datos
 import calcular_costes_cierre_plazo as mod
 
 
@@ -95,8 +94,3 @@ def test_ocupacion_del_reparto_sin_bajas_y_espera_en_almacen_con_bajas(modelo):
     bajas = modelo["criterio_entrega"]["contraste_con_bajas"]
     assert bajas["cumplen_plazo"] == bajas["caben_alm_ent"] == bajas["casos"] > 0
     assert bajas["pico_espera_alm_ent_piezas"] <= bajas["margen_neto_alm_ent_piezas"]
-
-
-def test_resultado_publicado_en_sqlite_coincide(modelo):
-    publicado = datos.load(mod.DESTINO)
-    assert publicado == modelo

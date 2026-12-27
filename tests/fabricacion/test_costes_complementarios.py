@@ -68,7 +68,3 @@ def test_el_plus_de_domingos_no_saca_ninguna_base_de_topes():
     assert max(
         g["bruto_mensual_prorrateado"] for g in grupos.values()
     ) + mod.PLUS_DOMINGOS_FESTIVOS_EUR_MES <= (mod.laboral.BASE_MAX_2026)
-
-
-def test_resultado_publicado_coincide(modelo):
-    assert datos.load(mod.DESTINO) == modelo

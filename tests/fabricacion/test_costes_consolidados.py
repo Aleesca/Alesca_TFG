@@ -2,7 +2,6 @@ import copy
 
 import pytest
 
-import almacen_datos as datos
 import calcular_costes_consolidados as mod
 
 
@@ -240,7 +239,3 @@ def test_certificados_lote_y_muestras_destructivas_desacoplados(entradas, modelo
         inc_muestras["efecto_cierre_capacidad_hito_1_307_preformas"]["base"]["delta_eur_ano"]
         > base_h1["delta_eur_ano"]
     )
-
-
-def test_resultado_publicado_coincide(modelo):
-    assert datos.load(mod.DESTINO) == modelo

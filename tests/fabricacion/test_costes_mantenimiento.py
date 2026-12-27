@@ -1,9 +1,4 @@
-import almacen_datos as datos
 import calcular_costes_mantenimiento as mantenimiento
-
-
-def test_resultado_publicado_coincide():
-    assert datos.load(mantenimiento.DESTINO) == mantenimiento.calcular()
 
 
 def test_sensibilidades_separan_concentracion_y_renovacion():

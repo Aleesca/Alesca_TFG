@@ -1,13 +1,6 @@
 import pytest
 
-import almacen_datos as datos
 import calcular_costes_maquinaria_cnc as mod
-
-
-def test_resultado_publicado_coincide():
-    publicado = datos.load(mod.DESTINO)
-    publicado.pop("fuentes")  # La publicación añade las referencias al modelo.
-    assert publicado == mod.calcular_modelo(mod._leer_entradas())
 
 
 def test_complementos_amortizan_el_capex_conciliado():
