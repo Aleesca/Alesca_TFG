@@ -4,11 +4,7 @@ Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/fabricacion/comparar_refuerzo_mantenimiento.py
 """
 
-import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.extend(str(ROOT / "scripts" / p) for p in ("plantilla", "distribucion_planta", "simulacion"))
 import almacen_datos as datos
 import calcular_aparcamiento_operativo as parking
 import calcular_costes_laboral as laboral
@@ -16,6 +12,7 @@ import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
 import validar_plazo_cobertura_continua as plazo
 
+ROOT = datos.ROOT
 DESTINO = "results/costes/comparativa-refuerzo-mantenimiento-v300000.json"
 CADENCIA_ANTECEDENTE = 54.1
 

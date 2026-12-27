@@ -1,10 +1,9 @@
 """Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SOURCE = ROOT / "data/definicion-piezas/resultados/ciguenal-fusion.json"
 DEST_COBERTURA = (
     ROOT / "data/definicion-piezas/resultados/cobertura-caras-ciguenal.json"

@@ -3,12 +3,11 @@
 from fractions import Fraction
 from itertools import combinations
 from math import hypot, pi
-from pathlib import Path
 
 import almacen_datos as datos
 import distribucion_elegida
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 ENCAJE_COMERCIAL = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
 DIMENSIONADO = ROOT / "data/fabricacion/resultados/dimensionado-plantilla.json"
@@ -95,7 +94,6 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     r = e["recuento_puestos"]
     cambio = BCE_EUR_USD["2026-12-07"]
     n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
-    n_vmc = r["cul_01_total"] + r["tap_01"]
     n_husillo_12000 = _vmc_con_husillo_12000(r)
 
     # Caja y trayectoria de planificación de CUL-01.3, en coordenadas de pieza.

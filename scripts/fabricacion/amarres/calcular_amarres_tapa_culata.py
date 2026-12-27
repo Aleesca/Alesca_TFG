@@ -7,7 +7,6 @@ escribe el STEP.
 """
 
 import math
-from pathlib import Path
 
 import numpy as np
 from OCP.BRepAdaptor import BRepAdaptor_Surface
@@ -24,10 +23,10 @@ from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED, TopAb
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from calcular_amarres_estudio import separating_translations, wrench
 
-RAIZ = Path(__file__).resolve().parents[3]
+RAIZ = datos.ROOT
 STEP = RAIZ / "data" / "cad" / "estudio" / "preforma-tapa-culata-estudio.step"
 MEDIDO = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-medicion-2026-11-07.json"
 SALIDA = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-2026-11-07.json"
@@ -273,7 +272,7 @@ def huella(nombre, punto, normal, fuerza, radio=RADIO_HUELLA_MM):
 
 def main():
     """Calcula las huellas y el equilibrio base del amarre de la tapa."""
-    medido = _datos_sqlite.load(MEDIDO)
+    medido = datos.load(MEDIDO)
     ejes = medido["censo_ejes_cilindros_7mm"]["cilindros"]
     solido = cargar_solido()
     caras, recuento = caras_planas(solido)
@@ -393,7 +392,7 @@ def main():
             "estado_base": "requiere_revision_estabilizada_por_colision_zapata_y_flexion_JI",
         },
     }
-    _datos_sqlite.save(
+    datos.save(
         SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
     )
 

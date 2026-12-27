@@ -9,28 +9,21 @@ import argparse
 import heapq
 import math
 import os
-import sys
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-for _sub in ("scripts/infra", "scripts/distribucion_planta", "scripts/simulacion"):
-    _ruta = str(ROOT / _sub)
-    if _ruta not in sys.path:
-        sys.path.insert(0, _ruta)
-
-import almacen_datos as datos  # noqa: E402
+import almacen_datos as datos
 import distribucion_elegida
-from comprobar_jornada_muelles import JORNADA_MIN, citas_dia  # noqa: E402
-from comprobar_maniobras import salidas_cuatro_muelles  # noqa: E402
-from replantear_op_in import recorridos_m  # noqa: E402
-from simulacion_estocastica.muestreo import duracion  # noqa: E402
-from simulacion_estocastica.resultados import estimar  # noqa: E402
+from comprobar_jornada_muelles import JORNADA_MIN, citas_dia
+from comprobar_maniobras import salidas_cuatro_muelles
+from replantear_op_in import recorridos_m
+from simulacion_estocastica.muestreo import duracion
+from simulacion_estocastica.resultados import estimar
 
+ROOT = datos.ROOT
 DESTINO = ROOT / "data/distribucion-planta/resultados/dimensionado-muelles-des.json"
 
 SEMILLA = 20261209

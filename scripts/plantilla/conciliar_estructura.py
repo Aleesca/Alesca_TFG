@@ -1,15 +1,12 @@
 """Concilia P02, mandos P03 y estructura P04; emite JSON sin guardar resultados."""
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
-import almacen_datos as datos  # noqa: E402
-import comprobar_mandos as mandos  # noqa: E402
-import dimensionar_relevistas as rel  # noqa: E402
-import estructura_ingenieria as ingenieria  # noqa: E402
-import estructura_servicios as servicios  # noqa: E402
+import almacen_datos as datos
+import comprobar_mandos as mandos
+import dimensionar_relevistas as rel
+import estructura_ingenieria as ingenieria
+import estructura_servicios as servicios
 
 
 def coste_prevencion(personas):

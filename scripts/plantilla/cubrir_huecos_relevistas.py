@@ -115,7 +115,7 @@ def ajustar(pool, m, tabla, objetivo, escenario, referencia=None):
     while _cumple(r, objetivo):
         pruebas = [{**extra, n: k - 1} for n, k in extra.items() if k]
         resultados = pool.map(_ejecutar, [_tarea(m, e, escenario) for e in pruebas])
-        validas = [(e, x) for e, x in zip(pruebas, resultados) if _cumple(x, objetivo)]
+        validas = [(e, x) for e, x in zip(pruebas, resultados, strict=True) if _cumple(x, objetivo)]
         if not validas:
             break
         extra, r = validas[0]

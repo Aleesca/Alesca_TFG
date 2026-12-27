@@ -1,14 +1,21 @@
 """Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas."""
 from math import asin, ceil, cos, degrees, pi, sin, sqrt
-from pathlib import Path
 
 import almacen_datos as datos
 from calcular_costes_maquinaria_cnc import (
-    BCE_EUR_USD, PRECIO_HAAS_ST30L_EUR, LIS_COEF_MAX, LIS_COEF_MIN, COEF_MULTITURNO,
-    CAMPOS_ENERGIA_PENDIENTES, _leer_entradas as entradas_cnc, _amort,
+    BCE_EUR_USD,
+    CAMPOS_ENERGIA_PENDIENTES,
+    COEF_MULTITURNO,
+    LIS_COEF_MAX,
+    LIS_COEF_MIN,
+    PRECIO_HAAS_ST30L_EUR,
+    _amort,
+)
+from calcular_costes_maquinaria_cnc import (
+    _leer_entradas as entradas_cnc,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 RECUENTO = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
 DESTINO = ROOT / "data/costes/resultados/costes-maquinaria-especial-v300000.json"
 DESTINO_CENSO = ROOT / "data/costes/resultados/censo-electrico-maquinaria-especial-v300000.json"
@@ -36,19 +43,19 @@ def dimensionar_laboratorio(lab):
         "CMM", "extraccion_ISO_16232_Al", "extraccion_ISO_16232_Fe")}
     cajas = {"CUL": [566.9, 270, 80.56], "TAP": [567, 270, 86], "CIG": [726.7, 152, 160]}
     reservas = [100, 100, 150]
-    volumen = [max(eje) + extra for eje, extra in zip(zip(*cajas.values()), reservas)]
+    volumen = [max(eje) + extra for eje, extra in zip(zip(*cajas.values(), strict=True), reservas, strict=True)]
     recorridos = [1000, 800, 600]
     largo, ancho, alto = cajas["CIG"]
     recinto = [700, 600, 700]
     proyeccion = (largo + alto) / sqrt(2)
     margen = min((disponible - ocupado) / 2 for disponible, ocupado in
-                 zip(recinto, (proyeccion, ancho, proyeccion)))
+                 zip(recinto, (proyeccion, ancho, proyeccion), strict=True))
     # Giro en planta que iguala el espacio sobrante en X e Y. Entrada recta según Y.
     angulo = pi / 4 - asin((recinto[0] - recinto[1]) / (sqrt(2) * (largo - ancho)))
     x = largo * cos(angulo) + ancho * sin(angulo)
     y = largo * sin(angulo) + ancho * cos(angulo)
     margen_xy = min(recinto[0] - x, recinto[1] - y, recinto[2] - alto) / 2
-    if any(v > r for v, r in zip(volumen, recorridos)):
+    if any(v > r for v, r in zip(volumen, recorridos, strict=True)):
         raise ValueError("El volumen de medida excede el comparable CMM")
     equipos = {}
 

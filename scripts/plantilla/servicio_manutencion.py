@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import json
 import math
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
-import almacen_datos as datos  # noqa: E402
-import dimensionar_intralogistica as des  # noqa: E402
+import almacen_datos as datos
+import dimensionar_intralogistica as des
 
 INTRA = "data/fabricacion/resultados/intralogistica-automatizada.json"
 RESIDUAL = "data/fabricacion/resultados/conductores-residuales.json"

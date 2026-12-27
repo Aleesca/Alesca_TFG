@@ -1,13 +1,12 @@
 """Estima el coste laboral anual de fabricación en planta (Bloque 2, V300000)."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 from cuadrante_anual import personas_por_turnos_enteros
 from reparto import PUESTOS_DIRECTOS
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 COBERTURA = ROOT / "data/fabricacion/resultados/cobertura-turno.json"
 DIMENSIONADO = ROOT / "data/fabricacion/resultados/dimensionado-plantilla.json"
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"

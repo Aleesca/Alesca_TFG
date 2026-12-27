@@ -6,18 +6,17 @@ No adopta capacidades ni introduce tiempos en la simulación de planta.
 
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DATA = ROOT / "data/fabricacion"
 DESCARGA_CULATA_S_HIPOTESIS = 30.0
 
 
 def read(path):
     """Abre una entrada de la ruta relativa a la raíz del proyecto."""
-    return _datos_sqlite.load(ROOT / path)
+    return datos.load(ROOT / path)
 
 
 def main():
@@ -110,7 +109,7 @@ def main():
         elif model == "lavado_culata":
             fuente = "data/fabricacion/soluciones-procesos-posteriores.json"
             puntero = "/lavado/culata/tiempos_s"
-            lavado = _datos_sqlite.load(ROOT / fuente, pointer=puntero)
+            lavado = datos.load(ROOT / fuente, pointer=puntero)
             carga = lavado["carga"]
             t = lavado["total"] - carga
             auxiliares["manipulacion"] += carga + DESCARGA_CULATA_S_HIPOTESIS
@@ -189,7 +188,7 @@ def main():
             "alcance_area": "Solo A/p de acabado plano; excluye desbaste, bordes, entradas, huecos y transiciones. No es tiempo de operación ni cota rigurosa de trayectoria.",
         },
     }
-    _datos_sqlite.save(
+    datos.save(
         DATA / "tiempos-ruta-estudio.json",
         output,
         ensure_ascii=False,

@@ -11,7 +11,7 @@ import hashlib
 from datetime import date, timedelta
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
 
 def intervalo(inicio, fin):
@@ -127,16 +127,16 @@ def main():
     parser.add_argument('entrada', type=Path)
     parser.add_argument('--salida', type=Path, required=True)
     argumentos = parser.parse_args()
-    if _datos_sqlite.exists(argumentos.salida):
+    if datos.exists(argumentos.salida):
         raise FileExistsError('La salida existente se conserva; elija otra ruta')
-    resultado = calcular(_datos_sqlite.load(argumentos.entrada))
+    resultado = calcular(datos.load(argumentos.entrada))
     resultado['trazabilidad'] = {
         'entrada': argumentos.entrada.as_posix(),
-        'sha256_entrada': hashlib.sha256(_datos_sqlite.read_bytes(argumentos.entrada)).hexdigest(),
-        'sha256_codigo': hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
+        'sha256_entrada': hashlib.sha256(datos.read_bytes(argumentos.entrada)).hexdigest(),
+        'sha256_codigo': hashlib.sha256(datos.read_bytes(Path(__file__))).hexdigest(),
     }
     argumentos.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(argumentos.salida, resultado, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
+    datos.save(argumentos.salida, resultado, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
     for fila in resultado['calendarios']:
         print(f"{fila['espacio_id']} | {fila['municipio_posible']} | {fila['escenario_calendario']} | "
               f"{fila['dias_apertura_nominal']} días / {fila['horas_apertura_nominal']} h nominales | "

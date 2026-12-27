@@ -8,7 +8,6 @@ import math
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, fields, replace
 from itertools import pairwise
-from pathlib import Path
 
 import almacen_datos as datos
 import replantear_op_in as op_in
@@ -32,7 +31,7 @@ from simulacion_estocastica.resultados import fines_de
 from simulador import planta
 from simulador.motor import FalloExplicito, Politica, Tramo, simular
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"

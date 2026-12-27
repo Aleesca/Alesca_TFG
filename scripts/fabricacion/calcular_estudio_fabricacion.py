@@ -10,12 +10,11 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from calcular_amarres_estudio import head_fixture
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DATA = "data/fabricacion/estudio-fabricacion.json"
 SCRIPT = "scripts/fabricacion/calcular_estudio_fabricacion.py"
 OUT = "data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
@@ -23,7 +22,7 @@ OUT = "data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
 
 def digest(path):
     """Calcula el SHA-256 de la representación física o lógica de una fuente."""
-    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
+    return hashlib.sha256(datos.read_bytes(path)).hexdigest()
 
 
 def read_source(name):
@@ -31,7 +30,7 @@ def read_source(name):
     path = (ROOT / name).resolve()
     if not path.is_relative_to(ROOT):
         raise ValueError(f"Fuente fuera del repositorio: {name}")
-    return _datos_sqlite.load(path)
+    return datos.load(path)
 
 
 def require(condition, message):
@@ -168,7 +167,7 @@ def fusion_calculations(data, confirmed_hash):
     scripts_posteriores = []
     codigo_fusion_historico = []
     for name, expected in fusion["huellas_sha256"].items():
-        if name == "scripts/fusion_estudio_fabricacion.py" and not _datos_sqlite.exists(
+        if name == "scripts/fusion_estudio_fabricacion.py" and not datos.exists(
             ROOT / name
         ):
             codigo_fusion_historico.append(
@@ -305,11 +304,11 @@ def main():
     args = parser.parse_args()
     result = calculate(
         args.fusion_sha256
-        or digest(ROOT / _datos_sqlite.load(ROOT / DATA)["fuentes"]["fusion"])
+        or digest(ROOT / datos.load(ROOT / DATA)["fuentes"]["fusion"])
     )
     target = ROOT / OUT
     target.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
+    datos.save(
         target,
         result,
         ensure_ascii=False,

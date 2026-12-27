@@ -1,11 +1,10 @@
 """Balance de quince criterios de puntuación directa con incertidumbre conservada."""
 
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CRITERIA = "data/emplazamiento/criterios-usuario.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
 PRICES = "data/emplazamiento/precios-suelo.json"
@@ -380,7 +379,7 @@ def incorporar_decision(result, decision, concepts):
 
 def main():
     """Guarda la comparación con el alcance y modo declarados en la entrada."""
-    criteria = _datos_sqlite.load(ROOT / CRITERIA)
+    criteria = datos.load(ROOT / CRITERIA)
     if criteria.get("ponderacion", {}).get("metodo") != DIRECT_METHOD:
         raise ValueError("El balance vigente requiere ponderación directa")
     weights = direct_weights(criteria)
@@ -389,9 +388,9 @@ def main():
         for r in criteria["criterios"]
     ):
         raise ValueError("Pesos desfasados respecto de las prioridades directas")
-    matrix = _datos_sqlite.load(ROOT / MATRIX)
+    matrix = datos.load(ROOT / MATRIX)
     result = evaluate(criteria, matrix)
-    prices = _datos_sqlite.load(ROOT / PRICES)
+    prices = datos.load(ROOT / PRICES)
     for parcel in matrix["parcelas"]:
         source = next(
             r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
@@ -415,15 +414,15 @@ def main():
         {
             "inmuebles": [
                 row
-                for row in _datos_sqlite.load(ROOT / PRICES)["inmuebles"]
+                for row in datos.load(ROOT / PRICES)["inmuebles"]
                 if row["espacio_id"] in {p["espacio_id"] for p in matrix["parcelas"]}
             ]
         }
     )
     if not result["parcelas"]:
         result["estado"] = "sin_candidaturas_con_admisibilidad_resuelta"
-    concepts = _datos_sqlite.load(ROOT / CONCEPTS)
-    decision = _datos_sqlite.load(ROOT / SELECTION)
+    concepts = datos.load(ROOT / CONCEPTS)
+    decision = datos.load(ROOT / SELECTION)
     incorporar_decision(result, decision, concepts)
     if result["resolucion_de_notas"]["candidaturas_pendientes"]:
         result["estado"] = "pendiente_de_resolucion_para_seleccion"
@@ -435,7 +434,7 @@ def main():
         row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(
             row["espacio_id"]
         )
-    _datos_sqlite.save(
+    datos.save(
         ROOT / "data/emplazamiento/resultados/balance-criterios.json",
         result,
         indent=2,

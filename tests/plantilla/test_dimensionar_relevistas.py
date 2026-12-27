@@ -1,5 +1,6 @@
 import random
 from collections import defaultdict
+from functools import partial
 from itertools import pairwise
 
 import pytest
@@ -85,11 +86,7 @@ def test_varias_reservas_libres_de_titulares_cubren_varias_bajas_de_relevista_el
     falta = [1, 1, 0]
     libres = [("rol", "p1", 0, 2), ("rol", "p2", 0, 2), ("otro", "p3", 0, 2)]
     grupo = {"rol": "rol", "requeridas": frozenset()}
-
-    def cubrir(persona, primero, ultimo, huecos):
-        posibles = [i for i in range(primero, ultimo + 1) if huecos(i)]
-        return max(posibles, key=huecos) if posibles else False
-
+    cubrir = partial(rel.turno_a_cubrir, {}, 10)
     habilidades = {p: frozenset() for p in ("p1", "p2", "p3")}
     assert rel.cubrir_con_libres(libres, grupo, falta, cubrir, habilidades) == 2
     assert falta == [0, 0, 0] and libres == [("otro", "p3", 0, 2)]

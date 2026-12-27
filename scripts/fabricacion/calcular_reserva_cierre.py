@@ -7,9 +7,9 @@ from fractions import Fraction
 from math import ceil
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 
 def calcular(config, calendario):
@@ -108,23 +108,23 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    config = _datos_sqlite.load(args.entrada)
+    config = datos.load(args.entrada)
     calendario_path = ROOT / config["calendario_productivo"]
-    calendario = _datos_sqlite.load(calendario_path)
+    calendario = datos.load(calendario_path)
     resultado = calcular(config, calendario)
     resultado["trazabilidad"] = {
         "sha256_entradas": {
             p.relative_to(ROOT).as_posix(): hashlib.sha256(
-                _datos_sqlite.read_bytes(p)
+                datos.read_bytes(p)
             ).hexdigest()
             for p in (args.entrada.resolve(), calendario_path)
         },
         "sha256_codigo": hashlib.sha256(
-            _datos_sqlite.read_bytes(Path(__file__))
+            datos.read_bytes(Path(__file__))
         ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
+    datos.save(
         args.salida,
         resultado,
         ensure_ascii=False,

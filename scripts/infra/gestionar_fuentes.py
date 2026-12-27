@@ -16,12 +16,9 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
-_scripts = Path(__file__).resolve().parent
-if str(_scripts) not in sys.path:
-    sys.path.insert(0, str(_scripts))
+ROOT = datos.ROOT
 CATALOG = Path("data/fuentes/catalogo.json")
 CONFIG = Path(".local/fuentes.json")
 STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
@@ -29,7 +26,7 @@ STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
 
 def read_json(path):
     """Lee metadatos sin aceptar claves duplicadas."""
-    return _datos_sqlite.load(path, object_pairs_hook=unique_keys)
+    return datos.load(path, object_pairs_hook=unique_keys)
 
 
 def unique_keys(pairs):
@@ -44,8 +41,8 @@ def unique_keys(pairs):
 
 def write_json(path, value):
     """Reemplaza el archivo completo, sin dejar un JSON parcial al interrumpir."""
-    if _datos_sqlite.logical_name(path):
-        return _datos_sqlite.save(
+    if datos.logical_name(path):
+        return datos.save(
             path, value, ensure_ascii=False, indent=2, newline="\n"
         )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -58,12 +55,12 @@ def write_json(path, value):
             os.fsync(stream.fileno())
         os.replace(name, path)
     finally:
-        _datos_sqlite.unlink(Path(name), missing_ok=True)
+        datos.unlink(Path(name), missing_ok=True)
 
 
 def digest(path):
     """Calcula la identidad por contenido sin cargar el PDF completo en memoria."""
-    return _datos_sqlite.digest(path)
+    return datos.digest(path)
 
 
 def slug(text):
@@ -177,7 +174,7 @@ def retired_ids(catalog):
 def catalog_lock(root):
     """Exclusión entre procesos; el sistema libera el bloqueo tras un cierre."""
     ocupado = ValueError("Ya hay otro proceso gestionando las fuentes.")
-    with _datos_sqlite.bloqueo(root / ".local/fuentes.lock", 0, ocupado):
+    with datos.bloqueo(root / ".local/fuentes.lock", 0, ocupado):
         yield
 
 
@@ -293,7 +290,7 @@ class Library:
         if storage.is_relative_to(self.root) or self.root.is_relative_to(storage):
             raise ValueError("El almacén debe estar fuera del repositorio.")
         config = self.root / CONFIG
-        if _datos_sqlite.exists(config) and self.storage() != storage:
+        if datos.exists(config) and self.storage() != storage:
             raise ValueError(
                 "Ya hay otro almacén configurado; no se migra automáticamente."
             )
@@ -309,7 +306,7 @@ class Library:
         """Localiza el original y comprueba que conserva su contenido."""
         storage = self.storage()
         path = (storage / source["archivo"]).resolve()
-        if not path.is_relative_to(storage) or not _datos_sqlite.is_file(path):
+        if not path.is_relative_to(storage) or not datos.is_file(path):
             raise ValueError(f"Original externo no disponible: {source['id']}")
         if digest(path) != source["id"]:
             raise ValueError(f"Original externo modificado: {source['id']}")
@@ -366,7 +363,7 @@ class Library:
         if not target.resolve().is_relative_to(self.storage()):
             raise ValueError("Ruta del archivo externo inválida.")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if _datos_sqlite.exists(target):
+        if datos.exists(target):
             if digest(target) != identity:
                 raise ValueError("El archivo de destino está alterado.")
         else:
@@ -380,7 +377,7 @@ class Library:
                     )
                 os.replace(temporary, target)
             finally:
-                _datos_sqlite.unlink(Path(temporary), missing_ok=True)
+                datos.unlink(Path(temporary), missing_ok=True)
         self.catalog["fuentes"].append(
             {
                 "id": identity,
@@ -404,7 +401,7 @@ class Library:
         archived = {}
         incoming = self.storage() / "entrada"
         for path in sorted(incoming.rglob("*")):
-            if path.suffix.lower() != ".pdf" or not _datos_sqlite.is_file(path):
+            if path.suffix.lower() != ".pdf" or not datos.is_file(path):
                 continue
             try:
                 if not path.resolve().is_relative_to(incoming.resolve()):
@@ -424,7 +421,7 @@ class Library:
                 }:
                     raise ValueError("Carpeta de cuaderno desconocida.")
                 sidecar = path.with_suffix(".json")
-                if not _datos_sqlite.exists(sidecar):
+                if not datos.exists(sidecar):
                     archived[folder] = archived.get(folder, 0) + 1
                     continue
                 metadata = read_json(sidecar)
@@ -640,14 +637,14 @@ def validate_staged(root):
                 try:
                     if (
                         db.execute("PRAGMA user_version").fetchone()[0]
-                        != _datos_sqlite.VERSION
+                        != datos.VERSION
                     ):
                         raise ValueError("Versión de almacén del índice desconocida")
                     if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                         raise ValueError("Copia portable del índice corrupta")
                     validate(
-                        _datos_sqlite._get(
-                            db, _datos_sqlite.logical_identifier(CATALOG.as_posix())
+                        datos._get(
+                            db, datos.logical_identifier(CATALOG.as_posix())
                         )
                     )
                 finally:
@@ -676,15 +673,15 @@ def install_hook(root):
         old = root / old
     if (
         not current.stdout.strip()
-        and _datos_sqlite.exists(old.parent)
+        and datos.exists(old.parent)
         and any(
-            _datos_sqlite.is_file(path) and not path.name.endswith(".sample")
+            datos.is_file(path) and not path.name.endswith(".sample")
             for path in old.parent.iterdir()
         )
     ):
         raise ValueError("Ya existe un hook local; no se sustituye su instalación.")
     hook = root / ".githooks/pre-commit"
-    if not _datos_sqlite.is_file(hook):
+    if not datos.is_file(hook):
         raise ValueError("No se encuentra .githooks/pre-commit.")
     if os.name != "nt":
         hook.chmod(hook.stat().st_mode | 0o111)

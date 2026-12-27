@@ -4,17 +4,15 @@ from __future__ import annotations
 
 import json
 import math
-import sys
 from pathlib import Path
 
 from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = datos.ROOT
 import calcular_encajes_finalistas as encajes
 import calcular_maniobras_preliminares as motor
 
@@ -34,7 +32,7 @@ POSE_SAVE_INTERVAL_M = 1.0
 
 def load(path: Path):
     """Lee un registro JSON."""
-    return _datos_sqlite.load(path)
+    return datos.load(path)
 
 
 def docks_for(case, config):
@@ -725,11 +723,11 @@ def main():
         "alternativas": reports,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
+    datos.save(
         OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
     summary = implantation_verdict(reports)
-    _datos_sqlite.save(
+    datos.save(
         SUMMARY, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))

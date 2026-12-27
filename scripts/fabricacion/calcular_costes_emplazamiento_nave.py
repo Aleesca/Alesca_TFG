@@ -1,11 +1,10 @@
 """Estima el CAPEX y la amortización lineal normativa (LIS) de emplazamiento y nave (V300000)."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 import distribucion_elegida
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 PRECIOS_SUELO = ROOT / "data/emplazamiento/precios-suelo.json"
 IDENTIFICACION = ROOT / "data/emplazamiento/identificacion-inmuebles.json"
 ENCAJE_COMERCIAL = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"

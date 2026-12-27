@@ -1,10 +1,9 @@
 """Presupuesta las reservas nominales completas de estudio del cigüeñal."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SOURCE = (
     ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
 )

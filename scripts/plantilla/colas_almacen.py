@@ -4,14 +4,11 @@ import heapq
 import json
 import math
 import random
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
-import almacen_datos as datos  # noqa: E402
-import dimensionar_intralogistica as des  # noqa: E402
-import dimensionar_relevistas as rel  # noqa: E402
-import servicio_manutencion as servicio  # noqa: E402
+import almacen_datos as datos
+import dimensionar_intralogistica as des
+import dimensionar_relevistas as rel
+import servicio_manutencion as servicio
 
 DESTINO = "data/fabricacion/resultados/colas-manutencion.json"
 TURNO_S = rel.TURNO * 60
@@ -369,9 +366,8 @@ def resumir(e, replicas, ent, pt, pool):
                 cap_z += cedida if z == "ent" else -cedida
                 ocupacion[z] = zonas[z]["trabajo_s"] / cap_z
                 ocupacion_ofrecida[z] = zonas[z]["ofrecido_s"] / cap_z
-    for z in zonas:
-        zonas[z].pop("trabajo_s")
-        zonas[z].pop("ofrecido_s")
+    for zona in zonas.values():
+        del zona["trabajo_s"], zona["ofrecido_s"]
     salida["zonas"] = zonas
     salida["ocupacion_sobre_capacidad_pct"] = {k: round(100 * v, 2) for k, v in ocupacion.items()}
     salida["ocupacion_ofrecida_pct"] = {k: round(100 * v, 2) for k, v in ocupacion_ofrecida.items()}

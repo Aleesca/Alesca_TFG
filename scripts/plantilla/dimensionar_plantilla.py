@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import math
 from heapq import heapify, heappop, heappush
-from pathlib import Path
 
 import almacen_datos as datos
 from catalogar_fases_atencion import DESTINO as CATALOGO
 from catalogar_fases_atencion import leer_catalogo
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 TAPA = "data/fabricacion/resultados/balance-tapa.json"
 CIGUENAL = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 CULATA = "data/fabricacion/tiempos-ruta-estudio.json"

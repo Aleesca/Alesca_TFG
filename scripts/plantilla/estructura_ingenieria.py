@@ -2,14 +2,10 @@
 
 import json
 import math
-import sys
-from pathlib import Path
 
 import almacen_datos as datos
+import calcular_costes_maquinaria_especial as especial
 import cuadrante_anual as cuad
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fabricacion"))
-import calcular_costes_maquinaria_especial as especial  # noqa: E402
 
 
 def calcular():

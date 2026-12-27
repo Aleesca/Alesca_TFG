@@ -10,20 +10,20 @@ from pathlib import Path
 
 import numpy as np
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 THICKNESS_FACTOR = 1e5
 
 
 def file_hash(path):
     """Return the SHA-256 hex digest of a file."""
-    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
+    return hashlib.sha256(datos.read_bytes(path)).hexdigest()
 
 
 def load_json(path):
     """Read a JSON object."""
-    return _datos_sqlite.load(path)
+    return datos.load(path)
 
 
 def cuota(criterio, fraccion):
@@ -219,7 +219,7 @@ def main():
         "limite": "Huella conservada en la definición; código retirado y no verificado en esta ejecución.",
     }
     result["auditoria_contactos"] = audits
-    _datos_sqlite.save(
+    datos.save(
         args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
     print(args.salida)

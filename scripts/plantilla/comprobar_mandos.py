@@ -31,7 +31,7 @@ def organigrama(puestos, roles):
         if puestos == 10
         else [f"culata_{i + 1}" for i in range(3)] + ["recepcion", "tapa", "cig_todas_zonas"]
     )
-    grupos = list(zip(nombres, a_cargo(puestos, {"bajas_con_polivalencia": {}}, dict.fromkeys(relevistas, 0), relevistas)))
+    grupos = list(zip(nombres, a_cargo(puestos, {"bajas_con_polivalencia": {}}, dict.fromkeys(relevistas, 0), relevistas), strict=True))
     mandos = [
         {"mando": f"mando_{i + 1}", "grupo": nombre, "subordinados": n}
         for i, (nombre, n) in enumerate(grupos)
@@ -95,7 +95,7 @@ def organigrama(puestos, roles):
         assert pareja["pausas"][-1]["intervalo_min"][1] <= rel.TURNO - rel.FRANJA_SIN_PAUSA
         assert all(
             p["mando"] == q["suplente"] and p["intervalo_min"][1] <= q["intervalo_min"][0]
-            for p, q in itertools.batched(pareja["pausas"], 2)
+            for p, q in itertools.batched(pareja["pausas"], 2, strict=True)
         )
     return {
         "mandos": mandos,

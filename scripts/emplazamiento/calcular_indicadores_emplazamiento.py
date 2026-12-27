@@ -1,11 +1,10 @@
 """Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 ROADS = "data/emplazamiento/red-logistica.json"
 
@@ -164,9 +163,9 @@ def road_indicators(data, ids):
 
 def main():
     """Guarda medidas sin alterar notas, pesos ni declarar aptitud de la planta."""
-    register = _datos_sqlite.load(ROOT / REGISTER)
+    register = datos.load(ROOT / REGISTER)
     ids = [r["id"] for r in register["inmuebles"]]
-    roads = _datos_sqlite.load(ROOT / ROADS)
+    roads = datos.load(ROOT / ROADS)
     from actualizar_indicadores_reunion import (
         humedad_media,
         humedades_activas,
@@ -196,7 +195,7 @@ def main():
         "logistica": road_indicators(roads, ids),
         "meteorologia": humidity,
     }
-    _datos_sqlite.save(
+    datos.save(
         ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json",
         result,
         ensure_ascii=False,

@@ -4,7 +4,7 @@ import argparse
 import hashlib
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from calcular_calendario_emplazamiento import calcular
 
 
@@ -48,24 +48,24 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    resultado = derivar(_datos_sqlite.load(args.entrada))
+    resultado = derivar(datos.load(args.entrada))
     resultado["trazabilidad"] = {
         "entrada": args.entrada.as_posix(),
         "sha256_entrada": hashlib.sha256(
-            _datos_sqlite.read_bytes(args.entrada)
+            datos.read_bytes(args.entrada)
         ).hexdigest(),
         "sha256_codigo": hashlib.sha256(
-            _datos_sqlite.read_bytes(Path(__file__))
+            datos.read_bytes(Path(__file__))
         ).hexdigest(),
         "sha256_calendario": hashlib.sha256(
-            _datos_sqlite.read_bytes(
-                _datos_sqlite.ROOT
+            datos.read_bytes(
+                datos.ROOT
                 / "scripts/emplazamiento/calcular_calendario_emplazamiento.py"
             )
         ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
+    datos.save(
         args.salida,
         resultado,
         ensure_ascii=False,

@@ -1,6 +1,7 @@
-import comprobar_reservas as reservas
 import pytest
 from shapely.geometry import box
+
+import comprobar_reservas as reservas
 
 
 @pytest.fixture(scope="module")

@@ -2,14 +2,13 @@
 
 from datetime import date, timedelta
 from math import ceil
-from pathlib import Path
 
 import almacen_datos as datos
-from calcular_costes_maquinaria_cnc import BCE_EUR_USD
 from calcular_costes_estanterias_manutencion import TECNICO
+from calcular_costes_maquinaria_cnc import BCE_EUR_USD
 from calcular_costes_maquinaria_especial import LAB
 
-CARPETA = Path(__file__).resolve().parents[2] / "data/costes/resultados"
+CARPETA = datos.ROOT / "data/costes/resultados"
 DESTINO = CARPETA / "costes-mantenimiento-v300000.json"
 VIDA_ANOS = (5, 3)
 VIDA_HUSILLO_ANOS = (10, 5)
@@ -160,7 +159,7 @@ def calcular() -> dict:
     for i, extremo in enumerate(("min", "max")):
         partidas = {}
 
-        def linea(grupo, nombre, unidades, cantidad, frecuencia, precio):
+        def linea(grupo, nombre, unidades, cantidad, frecuencia, precio, partidas=partidas):
             grupo_datos = partidas.setdefault(grupo, {"lineas": {}})
             anual = unidades * cantidad * frecuencia
             grupo_datos["lineas"][nombre] = {

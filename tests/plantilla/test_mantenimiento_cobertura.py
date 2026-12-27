@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 import pytest
 
 from simular_cobertura_turno import (
@@ -33,7 +35,7 @@ def test_ventanas_10_20_10_caben_para_6_tecnicos_sin_solapes():
             assert 40 * 60 <= ini < fin <= TURNO_S - 40 * 60
             bloques.append((ini, fin))
     bloques.sort()
-    assert all(a[1] <= b[0] for a, b in zip(bloques, bloques[1:]))
+    assert all(a[1] <= b[0] for a, b in pairwise(bloques))
 
 
 def test_cobertura_continua_atiende_en_franja_de_pausa_y_no_descuenta_horas():

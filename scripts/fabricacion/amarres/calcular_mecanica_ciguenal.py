@@ -5,11 +5,10 @@
 """
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 ZONAS = ROOT / "data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json"
 DEST = ROOT / "data/fabricacion/resultados/mecanica-ciguenal.json"
 

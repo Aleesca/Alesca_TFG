@@ -7,7 +7,6 @@ import math
 from bisect import bisect_left
 from dataclasses import asdict, replace
 from itertools import pairwise
-from pathlib import Path
 
 import almacen_datos as datos
 from calcular_encaje_espacial_iu import build_aisle_graph_and_distances
@@ -22,7 +21,7 @@ from simulador.motor import FalloExplicito, Politica, simular
 from simular_reparto_local_culata import DESTINO as REPARTO_CULATA
 from simular_reparto_local_culata import VELOCIDAD_REF_M_S
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-continuidad-fabricacion.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"

@@ -4,8 +4,8 @@ import math
 import random
 from collections import Counter
 from datetime import date
-from functools import cache
-from itertools import accumulate
+from functools import cache, partial
+from itertools import accumulate, pairwise
 
 import almacen_datos as datos
 import calcular_costes_laboral as costes
@@ -152,7 +152,7 @@ def recorridos(titulares, holguras):
             return None
         zonas.setdefault(f["relevista"], []).append(z)
     recorrido = [
-        round(max((d[a][b] for x, y in zip(z, z[1:] + z[:1]) for a in x for b in y), default=0)
+        round(max((d[a][b] for x, y in zip(z, z[1:] + z[:1], strict=True) for a in x for b in y), default=0)
               / sim.VELOCIDAD_PEATON_M_S, 1) if len(z) > 1 else 0.0
         for z in zonas.values()
     ]
@@ -162,7 +162,7 @@ def recorridos(titulares, holguras):
         "reservado_min_s": min(reservado),
         "recorrido_relevista_s": recorrido,
         "reservado_relevista_s": reservado,
-        "cabe": all(a <= b for a, b in zip(recorrido, reservado)),
+        "cabe": all(a <= b for a, b in zip(recorrido, reservado, strict=True)),
     }
 
 
@@ -274,7 +274,7 @@ def secuencia(n, pausas=PAUSAS, primero=0):
 def intervalos_titular(fila):
     """Mayor intervalo entre pausas consecutivas y, aparte, contando inicio y fin del turno."""
     pausas = [r["pausa_titular"] for r in fila["rondas"]]
-    entre = [b[0] - a[1] for a, b in zip(pausas, pausas[1:])]
+    entre = [b[0] - a[1] for a, b in pairwise(pausas)]
     return max(entre), max(entre + [pausas[0][0], TURNO - pausas[-1][1]])
 
 
@@ -597,13 +597,29 @@ SERVIDOS = {
 }
 
 
+def turno_a_cubrir(ultima, dia, persona, primero, ultimo, huecos):
+    """Turno con más ``huecos`` que la reserva puede hacer ese día, o ``False``; lo anota en ``ultima``.
+
+    Si trabajó el día anterior no pasa a un turno más temprano, porque el descanso bajaría de 12 h.
+    """
+    dia_ant, turno_ant = ultima.get(persona, (0, 0))
+    if dia_ant == dia - 1:
+        primero = max(primero, turno_ant)
+    posibles = [i for i in range(primero, ultimo + 1) if huecos[i]]
+    if not posibles:
+        return False
+    i = max(posibles, key=huecos.__getitem__)
+    ultima[persona] = (dia, i)
+    return i
+
+
 def cubrir_con_libres(libres, grupo, falta, cubrir, habilidades):
     """Las reservas de titulares sin baja que cubrir cubren huecos del grupo mientras queden; devuelve cuántos."""
     cubiertos = 0
     for libre_tit in list(libres):
         rol, persona, primero, ultimo = libre_tit
         if rol == grupo["rol"] and grupo["requeridas"] <= habilidades[persona]:
-            i = cubrir(persona, primero, ultimo, lambda i: falta[i])
+            i = cubrir(persona, primero, ultimo, falta)
             if i is not False:
                 falta[i] -= 1
                 libres.remove(libre_tit)
@@ -729,26 +745,17 @@ def bajas_relevistas(
             for n, k in falta_rel.items():
                 huecos[n] += sum(k)
 
-            def cubrir(persona, primero, ultimo, huecos_turno):
-                dia_ant, turno_ant = ultima.get(persona, (0, 0))
-                if dia_ant == dia - 1:
-                    primero = max(primero, turno_ant)
-                posibles = [i for i in range(primero, ultimo + 1) if huecos_turno(i)]
-                if not posibles:
-                    return False
-                i = max(posibles, key=lambda i: huecos_turno(i))
-                ultima[persona] = (dia, i)
-                return i
-
+            cubrir = partial(turno_a_cubrir, ultima, dia)
             libres = []
             for rol in prog.DESGLOSE_PUESTOS_ROL:
                 for persona, primero, ultimo in reservas_tit[rol, fecha]:
                     if ausentes(persona, i_dia):
                         continue
-                    i = cubrir(
-                        persona, primero, ultimo,
-                        lambda i: sum(c in habilidades[persona] for _, c in faltan.get((rol, i), ())),
-                    )
+                    huecos_rol = [
+                        sum(c in habilidades[persona] for _, c in faltan.get((rol, i), ()))
+                        for i in range(len(prog.TURNOS))
+                    ]
+                    i = cubrir(persona, primero, ultimo, huecos_rol)
                     if i is False:
                         libres.append((rol, persona, primero, ultimo))
                     else:
@@ -760,7 +767,7 @@ def bajas_relevistas(
                 for persona, primero, ultimo in g["propias"][g["etiqueta"], fecha]:
                     if generadores[n](persona, i_dia):
                         continue
-                    i = cubrir(persona, primero, ultimo, lambda i: falta_rel[n][i])
+                    i = cubrir(persona, primero, ultimo, falta_rel[n])
                     if i is not False:
                         falta_rel[n][i] -= 1
                     else:
@@ -774,7 +781,7 @@ def bajas_relevistas(
                     habilitada = int(persona.rsplit("_", 1)[1])
                     for (o, destino), m in cruces.items():
                         if o == origen and habilitada <= m:
-                            i = cubrir(persona, primero, ultimo, lambda i: falta_rel[destino][i])
+                            i = cubrir(persona, primero, ultimo, falta_rel[destino])
                             if i is not False:
                                 falta_rel[destino][i] -= 1
                                 cruzados[destino] += 1

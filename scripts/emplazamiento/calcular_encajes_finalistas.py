@@ -1,6 +1,5 @@
 """Implantaciones activas; comprueba polígonos, no operación industrial."""
 
-import hashlib
 import json
 import math
 import xml.etree.ElementTree as ET
@@ -8,7 +7,7 @@ from pathlib import Path
 
 import matplotlib
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 import distribucion_elegida
 from _comun import ROOT, save_json
 
@@ -20,7 +19,6 @@ from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
 
 from calcular_envolvente_planta_preliminar import plantilla_distribucion
-from fuentes_externas import ruta_fuente
 
 CONFIG = "data/emplazamiento/encajes-finalistas.json"
 OUTPUT = ROOT / "data/emplazamiento/resultados"
@@ -39,7 +37,7 @@ DRAWING_NAMES = {
 
 def read_json(path):
     """Lee una fuente local de la revisión."""
-    return _datos_sqlite.load(ROOT / path)
+    return datos.load(ROOT / path)
 
 
 def contraste_aparcamiento(case, config, building_area, future_area):
@@ -75,7 +73,7 @@ def contraste_aparcamiento(case, config, building_area, future_area):
 
 def _leer_gml_poligono(fuente, referencia_catastral, epsg):
     """Lee un contorno GML INSPIRE y comprueba referencia catastral y CRS."""
-    tree = ET.parse(_datos_sqlite.physical_path(ROOT / fuente))
+    tree = ET.parse(datos.physical_path(ROOT / fuente))
     ns = {
         "g": "http://www.opengis.net/gml/3.2",
         "cp": "http://inspire.ec.europa.eu/schemas/cp/4.0",
@@ -1181,7 +1179,7 @@ def plot(result, geometries):
     """Una alternativa activa por hoja."""
     rows = result["casos"]
     if not rows:
-        _datos_sqlite.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
+        datos.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
         return
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with (
@@ -1201,7 +1199,7 @@ def plot(result, geometries):
             cropped.savefig(fig)
             plt.close(fig)
     # Las antiguas imágenes de mosaico ya no representan las colecciones por hojas.
-    _datos_sqlite.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
+    datos.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
 
 
 def published_summary(result):

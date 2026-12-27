@@ -1,10 +1,9 @@
 """Calcula la referencia parcial de energía a plena potencia por fase."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 COSTES = ROOT / 'data/costes/resultados'
 CENSO_CNC = COSTES / 'censo-electrico-v300000.json'
 CENSO_ESPECIAL = COSTES / 'censo-electrico-maquinaria-especial-v300000.json'

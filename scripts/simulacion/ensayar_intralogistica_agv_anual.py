@@ -233,7 +233,7 @@ def calcular(procesos: int = 8) -> dict:
         for nombre, semilla, res in pool.map(_correr_variante, tareas):
             cribado[nombre][str(semilla)] = res
 
-    # Fase 3.1: tráfico desacoplado con aproximaciones vacías reales de Fase 2 (Al=6 y Al=7 con frontera).
+    # Tráfico desacoplado con las aproximaciones vacías del cribado (Al=6 y Al=7 con frontera).
     red = trafico.Red()
     f_traf = trafico.flujos()
     trafico_con_aprox = {}

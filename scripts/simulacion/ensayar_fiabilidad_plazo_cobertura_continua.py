@@ -1439,10 +1439,9 @@ def ejecutar_campana(
         ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
-        "La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada "
-        f"({alm_ent_adoptado['huecos_preformas']} huecos, niveles "
+        (f"La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada ({alm_ent_adoptado['huecos_preformas']} huecos, niveles "
         f"{'/'.join(str(alm_ent_adoptado['niveles_adoptados'][f]) for f in ('culata', 'tapa', 'cigüeñal'))}) "
-        "se comprueba aparte en el balance dinámico de reposición.",
+        "se comprueba aparte en el balance dinámico de reposición."),
     ]
 
     resultado = {

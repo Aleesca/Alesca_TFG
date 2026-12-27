@@ -2,12 +2,11 @@
 
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from modelo_rechazo_produccion import binomial_cdf
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SPEC = "data/fabricacion/suministro-preformas.json"
 OUT = "data/definicion-piezas/resultados/suministro-preformas.json"
 COSTES = "data/costes/resultados/costes-preformas-v300000.json"
@@ -89,7 +88,7 @@ def main():
     """Contrasta la especificación nominal con sus registros y publica los límites."""
 
     def read(path):
-        return _datos_sqlite.load(ROOT / path)
+        return datos.load(ROOT / path)
 
     spec = read(SPEC)
     study = read(spec["datos_geometria"])
@@ -144,7 +143,7 @@ def main():
         "sin_medidas_fisicas": True,
         "suministro_cualificado": False,
     }
-    _datos_sqlite.save(
+    datos.save(
         ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
     print(

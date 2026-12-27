@@ -1,16 +1,8 @@
 """Estima garita, formación, plus, recambios, herramienta, calibración y energía que el cierre en plazo no valora (V300000)."""
 
 import math
-import sys
-from pathlib import Path
 
 import numpy as np
-
-ROOT = Path(__file__).resolve().parents[2]
-for _sub in ("infra", "fabricacion", "plantilla", "distribucion_planta", "simulacion"):
-    _ruta = str(ROOT / "scripts" / _sub)
-    if _ruta not in sys.path:
-        sys.path.append(_ruta)
 
 import almacen_datos as datos
 import calcular_costes_emplazamiento_nave as emplazamiento
@@ -19,6 +11,7 @@ import calcular_costes_laboral as laboral
 import calcular_costes_mantenimiento as mantenimiento
 import dimensionar_muelles_des as muelles
 
+ROOT = datos.ROOT
 COSTES = ROOT / "data/costes/resultados"
 CUADRANTE = ROOT / "data/fabricacion/resultados/cuadrante-anual.json"
 DESTINO = COSTES / "costes-complementarios-v300000.json"
@@ -71,7 +64,7 @@ SERVICIOS_SOBRE_CNC = (0.37, 0.68)
 def _tramo(minimo, maximo, base=None):
     """Extremos redondeados; la base es el punto medio si no hay una estimación central propia."""
     base = (minimo + maximo) / 2 if base is None else base
-    return dict(zip(ESCENARIOS, (round(v, 2) for v in (minimo, base, maximo))))
+    return dict(zip(ESCENARIOS, (round(v, 2) for v in (minimo, base, maximo)), strict=True))
 
 
 def _ocupar_garita(registro_min):
@@ -179,7 +172,7 @@ def _calcular_banos(mant):
         return sum(linea["cantidad_anual"] for linea in lineas) / concentracion
     taladrina = litros("taladrina", "min", mantenimiento.CONCENTRACION_TALADRINA[0])
     toneladas = [(taladrina + litros("lavado", extremo, concentracion)) / 1000
-                 for extremo, concentracion in zip(("min", "max"), mantenimiento.CONCENTRACION_LAVADO)]
+                 for extremo, concentracion in zip(("min", "max"), mantenimiento.CONCENTRACION_LAVADO, strict=True)]
     return {"toneladas_ano": _tramo(*toneladas), "eur_ano": _tramo(*(t * RETIRADA_BANOS_EUR_T for t in toneladas))}
 
 

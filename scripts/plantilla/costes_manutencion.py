@@ -1,15 +1,11 @@
 """Comparación parcial de dotaciones y costes de manutención."""
 
 import json
-import sys
-from pathlib import Path
 
 import almacen_datos as datos
+import calcular_costes_estanterias_manutencion as equipos
 import cuadrante_anual as cuad
 import dimensionar_relevistas as relevos
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fabricacion"))
-import calcular_costes_estanterias_manutencion as equipos  # noqa: E402
 
 
 def calcular():

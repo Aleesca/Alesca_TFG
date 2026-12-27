@@ -1,13 +1,10 @@
 """Balance inverso de capacidad y referencias espaciales por bloque de proceso."""
 
-import hashlib
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
-from fuentes_externas import ruta_fuente
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CONFIG = "data/emplazamiento/produccion-preliminar.json"
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 
@@ -356,8 +353,8 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
 def calculate(config):
     """Lee las fuentes funcionales y mantiene vacios los totales no justificados."""
     sources = config["fuentes_entrada"]
-    loaded = {key: _datos_sqlite.load(ROOT / path) for key, path in sources.items()}
-    register = _datos_sqlite.load(ROOT / REGISTER)
+    loaded = {key: datos.load(ROOT / path) for key, path in sources.items()}
+    register = datos.load(ROOT / REGISTER)
     ids = [r["id"] for r in register["inmuebles"]]
     counts = config["recursos_paralelos_de_estudio"]
     frontier = capacity_frontier(loaded["cadencia"], ids, counts)
@@ -499,10 +496,10 @@ def calculate(config):
 
 def main():
     """Guarda el balance funcional para el subconjunto con calendario propio."""
-    config = _datos_sqlite.load(ROOT / CONFIG)
+    config = datos.load(ROOT / CONFIG)
     result = calculate(config)
     output = ROOT / "data/emplazamiento/resultados/produccion-preliminar.json"
-    _datos_sqlite.save(
+    datos.save(
         output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
     )
 

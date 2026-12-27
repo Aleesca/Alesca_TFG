@@ -1,11 +1,10 @@
 """Sensibilidad de quince pesos y logística bajo el alcance declarado."""
 
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 BALANCE = "data/emplazamiento/resultados/balance-criterios.json"
 SALIDA = "data/emplazamiento/resultados/sensibilidad-ponderada.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
@@ -249,13 +248,13 @@ def calcular(balance, matrix=None):
 
 def main():
     """Calcula y guarda la sensibilidad del balance."""
-    balance = _datos_sqlite.load(ROOT / BALANCE)
+    balance = datos.load(ROOT / BALANCE)
     resultado = calcular(
         balance,
-        _datos_sqlite.load(ROOT / MATRIX),
+        datos.load(ROOT / MATRIX),
     )
     resultado["escenario_produccion"] = balance["escenario_produccion"]
-    _datos_sqlite.save(
+    datos.save(
         ROOT / SALIDA,
         resultado,
         indent=2,

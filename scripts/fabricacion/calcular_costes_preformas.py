@@ -1,10 +1,9 @@
 """Estima las preformas conformadas a salida del proveedor (V300000)."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
 CULATA = ROOT / "data/fabricacion/interfaces-laterales-culata.json"
 TAPA = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
@@ -37,7 +36,7 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
         tratamientos = (0.20, 0.30, 0.40)
         minutos = (2, 3, 4)
     else:
-        precios_exw = [p - km * 1.6824 / 25000 for p, km in zip(precios, (1500, 500))]
+        precios_exw = [p - km * 1.6824 / 25000 for p, km in zip(precios, (1500, 500), strict=True)]
         precios_exw.insert(1, sum(precios_exw) / 2)
         rendimientos = (0.97, 0.95, 0.93)
         tratamientos = (0.15, 0.225, 0.30) if culata else (0, 0, 0)

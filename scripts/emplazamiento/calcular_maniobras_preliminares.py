@@ -4,7 +4,6 @@ import math
 
 from shapely.geometry import Polygon
 
-
 TRACTOR_KINGPIN_AHEAD_OF_REAR_AXLE_M = 0.375
 TRACTOR_WIDTH_M = 2.5
 TRACTOR_REAR_OVERHANG_M = 0.825

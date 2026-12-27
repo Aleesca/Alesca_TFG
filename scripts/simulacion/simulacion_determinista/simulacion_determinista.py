@@ -17,7 +17,7 @@ from pathlib import Path
 import almacen_datos as datos
 from simulador.motor import FAMILIAS, Llegadas, Paso, Suboperacion, simular
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 TAP = "data/fabricacion/resultados/balance-tapa.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"

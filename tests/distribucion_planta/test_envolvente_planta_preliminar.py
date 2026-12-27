@@ -2,13 +2,13 @@
 
 import pytest
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 import calcular_envolvente_planta_preliminar as M
 
 
 def entradas():
     return [
-        _datos_sqlite.load(M.ROOT / p)
+        datos.load(M.ROOT / p)
         for p in (
             "data/emplazamiento/envolvente-planta-preliminar.json",
             "data/emplazamiento/resultados/almacenamiento-preliminar.json",

@@ -1,11 +1,10 @@
 """Calcula el tiempo axial básico de los diez taladros de la brida."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SOURCE = (
     ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
 )

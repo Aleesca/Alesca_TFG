@@ -1,15 +1,13 @@
 """Separa volumen, recursos y superficie con las mismas hipotesis por alternativa."""
 
-import hashlib
 from copy import deepcopy
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from calcular_almacenamiento_preliminar import calcular as almacenar
 from calcular_produccion_preliminar import capacity_frontier, required_fraction
 from calcular_reserva_cierre import calcular as reservar
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CONFIG = "data/emplazamiento/escenarios-produccion.json"
 
 
@@ -17,7 +15,7 @@ def calcular(config):
     """Recalcula capacidad inversa y disposicion de almacen para cada volumen."""
 
     def read(path):
-        return _datos_sqlite.load(ROOT / path)
+        return datos.load(ROOT / path)
 
     inputs = config["entradas"]
     data = {key: read(path) for key, path in inputs.items()}
@@ -135,9 +133,9 @@ def calcular(config):
 
 def main():
     """Guarda escenarios comparables y huellas de las entradas consumidas."""
-    config = _datos_sqlite.load(ROOT / CONFIG)
+    config = datos.load(ROOT / CONFIG)
     result = calcular(config)
-    _datos_sqlite.save(
+    datos.save(
         ROOT / "data/emplazamiento/resultados/escenarios-produccion.json",
         result,
         ensure_ascii=False,

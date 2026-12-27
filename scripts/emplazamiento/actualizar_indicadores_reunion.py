@@ -1,15 +1,13 @@
 """Aplica las rubricas de humedad, seguridad provincial y apoyo a implantacion."""
 
 import gzip
-import hashlib
 import json
 import math
 from datetime import date, timedelta
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 HUMIDITY = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
 SECURITY = "data/emplazamiento/seguridad-provincial.json"
 GOVERNMENT = "data/emplazamiento/facilidad-gubernamental.json"
@@ -100,7 +98,7 @@ def humedades_activas(identities):
             records[identity] = (path, metadata, response)
     if set(identities) - records.keys():
         raise ValueError("Falta una serie propia de humedad para la candidatura")
-    register = _datos_sqlite.load(
+    register = datos.load(
         ROOT / "data/emplazamiento/identificacion-inmuebles.json"
     )
     parcels = {row["id"]: row for row in register["inmuebles"]}
@@ -121,7 +119,7 @@ def main():
     """Recalcula las notas nuevas y enlaza evidencia resoluble de cada parcela."""
 
     def read(path):
-        return _datos_sqlite.load(ROOT / path)
+        return datos.load(ROOT / path)
 
     security, government, waste = read(SECURITY), read(GOVERNMENT), read(WASTE)
     matrix = read("data/emplazamiento/comparacion-criterios.json")
@@ -233,7 +231,7 @@ def main():
         ("data/emplazamiento/resultados/indicadores-reunion.json", result),
         ("data/emplazamiento/comparacion-criterios.json", matrix),
     ):
-        _datos_sqlite.save(
+        datos.save(
             ROOT / path,
             value,
             ensure_ascii=False,

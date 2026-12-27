@@ -7,9 +7,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 BASE = "data/emplazamiento/"
 MATRIX = BASE + "comparacion-criterios.json"
 RULES = BASE + "criterios-usuario.json"
@@ -171,9 +171,9 @@ class Pilot:
             return
         digest = None
         try:
-            digest = _datos_sqlite.digest(self.safe_path(name))
-            document = _datos_sqlite.load(
-                self.safe_path(name), object_pairs_hook=_datos_sqlite.sin_claves_duplicadas
+            digest = datos.digest(self.safe_path(name))
+            document = datos.load(
+                self.safe_path(name), object_pairs_hook=datos.sin_claves_duplicadas
             )
         except (OSError, ValueError) as error:
             self.files[name] = {

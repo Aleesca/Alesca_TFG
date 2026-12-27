@@ -9,7 +9,6 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from itertools import batched
-from pathlib import Path
 
 import almacen_datos as datos
 from simulacion_determinista import simulacion_determinista as det
@@ -21,7 +20,7 @@ from simulacion_estocastica.campana import (
 from simulacion_estocastica.personal_planta import fases_reserva, pico_reserva
 from simulador.motor import FalloExplicito, Politica, simular
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/cobertura-plantilla.json"
 
 
@@ -107,7 +106,7 @@ def transporte_parametrico(caso, referencia):
     solicitudes = [
         mision[-1]
         for instantes in enlaces.values()
-        for mision in batched(sorted(instantes), 4)
+        for mision in batched(sorted(instantes), 4, strict=False)
     ]
     casos = []
     for servicio_s in (30, 60, 120):

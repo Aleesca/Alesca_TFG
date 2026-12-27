@@ -13,7 +13,6 @@ from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
 from itertools import pairwise
-from pathlib import Path
 
 import almacen_datos as datos
 import distribucion_elegida
@@ -46,7 +45,7 @@ from simulador import planta
 from simulador.motor import Tramo, simular
 from simular_reparto_local_culata import PLAZAS_EXTREMO
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/intralogistica-automatizada.json"
 
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"

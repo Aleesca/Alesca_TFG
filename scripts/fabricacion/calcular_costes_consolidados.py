@@ -1,7 +1,6 @@
 """Consolida los costes anuales de fabricación (V300000), la subactividad y las incertidumbres críticas."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 import distribucion_elegida
@@ -11,7 +10,7 @@ from calcular_costes_maquinaria_especial import INR_EUR
 from calcular_costes_preformas import estimar as estimar_preforma
 from reparto import DOTACION, REC_POR_ROL
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CARPETA_COSTES = ROOT / "data/costes/resultados"
 CARPETA_FAB = ROOT / "data/fabricacion/resultados"
 DESTINO = CARPETA_COSTES / "costes-consolidados-v300000.json"

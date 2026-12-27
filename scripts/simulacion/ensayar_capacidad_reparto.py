@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import statistics
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path

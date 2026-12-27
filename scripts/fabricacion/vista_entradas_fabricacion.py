@@ -1,10 +1,9 @@
 """Vista de operaciones y preparaciones desde los resultados canónicos."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 TAP = "data/fabricacion/resultados/balance-tapa.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"

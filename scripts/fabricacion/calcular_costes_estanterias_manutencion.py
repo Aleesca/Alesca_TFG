@@ -1,10 +1,9 @@
 """Bloque 4.3: estimación de Nivel 3 de estanterías y manutención (V300000)."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 TECNICO = ROOT / "data/fabricacion/resultados/intralogistica-automatizada.json"
 LABORAL = ROOT / "data/costes/resultados/costes-laboral-v300000.json"
 DESTINO = ROOT / "data/costes/resultados/costes-estanterias-manutencion-v300000.json"

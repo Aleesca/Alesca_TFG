@@ -6,16 +6,15 @@ Uso: scripts/uv.ps1 run --locked python scripts/definicion_piezas/derivar_defini
 import hashlib
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 
 def read(path):
     """Lee un registro de definición por su identificador relativo al proyecto."""
-    return _datos_sqlite.load(ROOT / path)
+    return datos.load(ROOT / path)
 
 
 def main():
@@ -31,7 +30,7 @@ def main():
     for data in (cul, cig):
         source = data["step_reference"]
         assert (
-            hashlib.sha256(_datos_sqlite.read_bytes(ROOT / source["path"])).hexdigest()
+            hashlib.sha256(datos.read_bytes(ROOT / source["path"])).hexdigest()
             == source["sha256"]
         )
     assert cul["script_sha256"] == cig["script_sha256"]
@@ -165,7 +164,7 @@ def main():
     assert all(abs(gf[k]["diameter_mm"] - 60) < 1e-6 for k in pins)
     assert all(abs(math.hypot(*gf[k]["origin_mm"][1:]) - 44) < 1e-6 for k in pins)
     out = ROOT / folder / "caracteristicas.json"
-    _datos_sqlite.save(
+    datos.save(
         out, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
     print(

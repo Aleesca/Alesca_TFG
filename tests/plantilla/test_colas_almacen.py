@@ -50,11 +50,11 @@ def test_configuracion_saturada_registra_pendientes_y_ocupacion_ofrecida(datos):
 
 
 def test_semillas_entre_zonas_son_independientes(datos):
-    e, tablas = datos
+    _, tablas = datos
     t0 = tablas[0]
     ent = [m[0] for m in t0 if m[1] == "ent"]
     pt = [m[0] for m in t0 if m[1] == "pt"]
-    ratios = [b / a for a, b in zip(ent[:50], pt[:50])]
+    ratios = [b / a for a, b in zip(ent[:50], pt[:50], strict=True)]
     assert max(ratios) - min(ratios) > 0.05
 
 

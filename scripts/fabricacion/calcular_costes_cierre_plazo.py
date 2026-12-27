@@ -3,14 +3,6 @@
 from __future__ import annotations
 
 import math
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-for _sub in ("infra", "fabricacion", "plantilla", "distribucion_planta", "simulacion"):
-    _ruta = str(ROOT / "scripts" / _sub)
-    if _ruta not in sys.path:
-        sys.path.append(_ruta)
 
 import almacen_datos as datos
 import calcular_costes_consolidados as cons
@@ -23,6 +15,7 @@ import comparar_refuerzo_mantenimiento as comp_mod
 import cuadrante_anual as cuad_mod
 import validar_plazo_cobertura_continua as plazo_mod
 
+ROOT = datos.ROOT
 DESTINO = cons.CARPETA_COSTES / "costes-cierre-plazo-v300000.json"
 FAMILIAS = cons.FAMILIAS
 COLUMNAS = cons.COLUMNAS
@@ -580,7 +573,7 @@ def verificar_invarianzas(resultado: dict) -> None:
 
 
 def calcular_modelo(e: dict) -> dict:
-    """Ejecuta el cálculo completo de Fase 3 para el cierre en plazo V300000."""
+    """Ejecuta el cálculo completo para el cierre en plazo V300000."""
     comp = e["costes"]["comparativa_mant"]
     validacion = e["op"]["plazo_reparto"]
     sin_bajas = comp_mod.casos_sin_bajas(validacion)
