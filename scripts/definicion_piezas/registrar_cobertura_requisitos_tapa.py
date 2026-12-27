@@ -10,10 +10,11 @@ from OCP.Bnd import Bnd_Box
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
-from OCP.BRepClass import BRepClass_FaceClassifier
+from OCP.BRepClass import BRepClass_FaceExplorer, BRepClass_FClassifier
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.ElSLib import ElSLib
 from OCP.GeomAbs import GeomAbs_Cylinder, GeomAbs_Plane
-from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf
+from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Pnt2d, gp_Trsf
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
@@ -23,6 +24,7 @@ from _comun import ROOT
 from _comun import area_cara_mm2 as _area_mm2
 from _comun import cargar_solido_step as _cargar_solido
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
+from util_tap01 import ANGULO_CUNA_DEG
 
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
@@ -31,7 +33,6 @@ DEST_REQUISITOS = (
     ROOT / "data/definicion-piezas/resultados/requisitos-completos-tapa.json"
 )
 
-ANGULO_CUNA_DEG = 8.0
 NORMAL_A = np.array(
     [
         0.0,
@@ -59,6 +60,25 @@ def distancia_segmento_2d(p, a, b):
         return math.hypot(px - ax, py - ay)
     t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / denom))
     return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+
+def distancia_a_trayectoria(segmentos):
+    """Función que da la distancia en 2D de un punto al segmento más cercano."""
+    inicio = np.array([a for a, _ in segmentos])
+    vector = np.array([b for _, b in segmentos]) - inicio
+    norma2 = (vector * vector).sum(axis=1)
+    norma2[norma2 == 0.0] = 1.0  # Un segmento sin longitud es su punto inicial.
+
+    def distancia(p):
+        d = p - inicio
+        t = np.clip((d * vector).sum(axis=1) / norma2, 0.0, 1.0)
+        resto = d - t[:, None] * vector
+        cuadrado = (resto * resto).sum(axis=1)
+        # NumPy solo descarta los segmentos lejanos: el valor lo da la fórmula escalar.
+        cercanos = np.flatnonzero(cuadrado <= cuadrado.min() + 1e-6)
+        return min(distancia_segmento_2d(p, *segmentos[i]) for i in cercanos)
+
+    return distancia
 
 
 def _caras_junta(forma_maquina):
@@ -172,6 +192,7 @@ def cobertura_junta(entrega_maquina, segs_fase1, residual, radio):
     ``entrega_maquina`` es la entrega ya girada +8° sobre X.
     """
     junta_caras = [f for _, f in _caras_junta(entrega_maquina)]
+    distancia_fase1 = distancia_a_trayectoria(segs_fase1)
     total_pts = 0
     cub_f1 = 0
     cub_tot = 0
@@ -183,22 +204,18 @@ def cobertura_junta(entrega_maquina, segs_fase1, residual, radio):
         mn, mx = box.CornerMin(), box.CornerMax()
         xs = np.arange(mn.X() + 0.5, mx.X(), 1.0)
         ys = np.arange(mn.Y() + 0.5, mx.Y(), 1.0)
+        plano = BRepAdaptor_Surface(f_j).Plane()
+        explorador = BRepClass_FaceExplorer(f_j)
+        clasificador = BRepClass_FClassifier()
         for x in xs:
             for y in ys:
-                if BRepClass_FaceClassifier(
-                    f_j, gp_Pnt(float(x), float(y), 82.141179), 1e-3
-                ).State() in (TopAbs_IN, TopAbs_ON):
+                uv = ElSLib.Parameters_s(plano, gp_Pnt(float(x), float(y), 82.141179))
+                clasificador.Perform(explorador, gp_Pnt2d(*uv), 1e-3)
+                if clasificador.State() in (TopAbs_IN, TopAbs_ON):
                     total_pts += 1
-                    d1 = min(
-                        distancia_segmento_2d((float(x), float(y)), s[0], s[1])
-                        for s in segs_fase1
-                    )
-                    d2 = min(
-                        d1,
-                        distancia_segmento_2d(
-                            (float(x), float(y)), residual[0], residual[1]
-                        ),
-                    )
+                    p = (float(x), float(y))
+                    d1 = distancia_fase1(p)
+                    d2 = min(d1, distancia_segmento_2d(p, *residual))
                     max_d_f1 = max(max_d_f1, d1)
                     max_d_tot = max(max_d_tot, d2)
                     if d1 <= radio:

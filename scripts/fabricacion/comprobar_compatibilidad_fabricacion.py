@@ -44,6 +44,7 @@ from calcular_ciclo_tapa import MARGEN_ZAPATA_MM, calcular_arco_abierto
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 from registrar_cobertura_requisitos_tapa import (
     cobertura_junta,
+    distancia_a_trayectoria,
     distancia_segmento_2d,
 )
 
@@ -392,7 +393,7 @@ def comprobar_tapa():
         z_min = min(p[2], p[2] + v[2] * largo) - (r if abs(v[2]) < 0.5 else 0.0)
         if z_min > z_corte:
             return z_min - z_corte, "axial"
-        d = min(distancia_segmento_2d(p[:2], *s) for s in segmentos)
+        d = distancia_a_trayectoria(segmentos)(p[:2])
         return d - r_fresa - r, "radial"
 
     planeado = {}
