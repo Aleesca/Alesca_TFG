@@ -158,7 +158,7 @@ llenado inicial. Usa el reloj nominal y tres mantenedores. La precisión buscada
 es una semiamplitud del IC95 del 5 % en los indicadores principales.
 
 La campaña describe un horizonte finito: no acredita el año ni otra dotación de
-mantenimiento. La serie, los cortes, la precisión alcanzada y el vaciado están en
+mantenimiento. La precisión alcanzada y el vaciado están en
 `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json`.
 Para la contención de personal, consulta
 [la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia).

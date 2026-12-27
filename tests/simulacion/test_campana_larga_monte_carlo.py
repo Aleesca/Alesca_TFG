@@ -34,7 +34,6 @@ def test_precision_del_piloto_no_incorpora_las_replicas_posteriores():
                 parque,
                 intervalo_s=10,
                 piezas_por_familia=4,
-                bloque=1,
                 corte_ciclo2=2,
                 calidad_eta=0.95,
             )

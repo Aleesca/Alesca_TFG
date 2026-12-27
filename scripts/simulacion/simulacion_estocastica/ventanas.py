@@ -1,10 +1,8 @@
-"""Cortes por tiempo sobre el takt nominal y resúmenes por ventanas y bloques.
+"""Cortes por tiempo sobre el takt nominal y resúmenes por ventanas.
 
-Permite resumir réplicas largas (18.000 entradas por familia) en memoria
-streaming antes de liberar la traza, separando ``[0, 18.000)``, el segundo
-ciclo de preparaciones ``[9.000, 18.000)`` y el vaciado posterior al cierre de
-llegadas, con series por bloques de 180 intervalos y verificación de
-conservación en cada corte.
+Resume cada réplica larga (18.000 entradas por familia) antes de liberar su traza:
+``[0, 18.000)``, el segundo ciclo de preparaciones ``[9.000, 18.000)`` y el vaciado
+posterior al cierre de llegadas, con la conservación verificada en cada corte.
 """
 
 from __future__ import annotations
@@ -12,7 +10,6 @@ from __future__ import annotations
 import math
 import statistics
 from dataclasses import asdict
-from itertools import pairwise
 from types import SimpleNamespace
 
 from simulacion_determinista import simulacion_determinista as det
@@ -22,7 +19,6 @@ from .resultados import Estimacion, estimar
 PIEZAS_CAMPANA_LARGA = 18_000
 CICLO_PREPARACION = 9_000
 BLOQUE_INTERVALOS = 180
-CORTE_CONTINUIDAD = 1_080
 
 
 def cortes_campana(
@@ -149,7 +145,6 @@ def resumir_replica_ventanas(
     *,
     intervalo_s: float,
     piezas_por_familia: int,
-    bloque: int = BLOQUE_INTERVALOS,
     corte_ciclo2: int = CICLO_PREPARACION,
     recursos_manuales: frozenset[str] = frozenset(),
     calidad_eta: float | None = None,
@@ -158,8 +153,6 @@ def resumir_replica_ventanas(
     esperadas = dict.fromkeys(det.FAMILIAS, piezas_por_familia)
     if resultado.en_curso != 0 or resultado.terminadas != esperadas:
         raise ValueError("La replica no vacia exactamente las piezas esperadas")
-    if piezas_por_familia % bloque:
-        raise ValueError("piezas_por_familia debe ser multiplo de bloque")
     por_corte = _cortes_verificados(resultado, intervalo_s, piezas_por_familia)
     for corte in (corte_ciclo2, piezas_por_familia):
         if corte not in por_corte:
@@ -171,60 +164,7 @@ def resumir_replica_ventanas(
         duracion_s = (hasta - desde) * intervalo_s
         return salidas, {fam: n * 3600.0 / duracion_s for fam, n in salidas.items()}
 
-    serie_bloques = []
-    for desde, hasta in pairwise(range(0, piezas_por_familia + 1, bloque)):
-        ini, fin = por_corte[desde], por_corte[hasta]
-        salidas, caudal = flujo(desde, hasta)
-        serie_bloques.append(
-            {
-                "desde_intervalo": desde,
-                "hasta_intervalo": hasta,
-                "salidas_por_familia": salidas,
-                "caudal_por_familia_pzh": caudal,
-                "wip_fin_por_familia": dict(fin.wip_por_familia),
-                "fallos_bloque": fin.fallos - ini.fallos,
-                "reparacion_bloque_s": fin.reparacion_s - ini.reparacion_s,
-                "espera_mantenimiento_bloque_s": (
-                    fin.espera_mantenimiento_s - ini.espera_mantenimiento_s
-                ),
-                "en_reparacion_fin": fin.en_reparacion,
-                "en_espera_mantenimiento_fin": fin.en_espera_mantenimiento,
-                "espera_personal_bloque_s": math.fsum(fin.espera_personal_s.values())
-                - math.fsum(ini.espera_personal_s.values()),
-            }
-        )
-
-    # Contraste de llenado en 1.080 si está disponible.
     snap_c2, snap_fin = por_corte[corte_ciclo2], por_corte[piezas_por_familia]
-    corte_1080 = None
-    if CORTE_CONTINUIDAD in por_corte:
-        s_1080 = por_corte[CORTE_CONTINUIDAD]
-        salidas, caudal = flujo(0, CORTE_CONTINUIDAD)
-        corte_1080 = {
-            "intervalo_corte": CORTE_CONTINUIDAD,
-            "instante_s": s_1080.instante_s,
-            "por_familia": {
-                fam: {
-                    "entradas": s_1080.entradas_por_familia[fam],
-                    "salidas": salidas[fam],
-                    "wip_en_1080": s_1080.wip_por_familia[fam],
-                    "caudal_llenado_pzh": caudal[fam],
-                }
-                for fam in det.FAMILIAS
-            },
-        }
-        if corte_ciclo2 > CORTE_CONTINUIDAD:
-            salidas, caudal = flujo(CORTE_CONTINUIDAD, corte_ciclo2)
-            delta_wip = _por_familia("wip_por_familia", s_1080, snap_c2)
-            corte_1080["tramo_1080_a_inicio_ciclo2"] = {
-                fam: {
-                    "salidas": salidas[fam],
-                    "delta_wip": delta_wip[fam],
-                    "caudal_pzh": caudal[fam],
-                }
-                for fam in det.FAMILIAS
-            }
-
     # Ventana [9.000, 18.000), segundo ciclo de preparaciones.
     salidas_c2, caudal_c2 = flujo(corte_ciclo2, piezas_por_familia)
     entradas_c2 = _por_familia("entradas_por_familia", snap_c2, snap_fin)
@@ -293,8 +233,6 @@ def resumir_replica_ventanas(
             "en_espera_mantenimiento_al_corte": snap_fin.en_espera_mantenimiento,
             "espera_personal_total_s": espera_fin,
             "reserva_personal_total_h_persona": reserva_fin / 3600.0,
-            "corte_1080": corte_1080,
-            "serie_bloques": serie_bloques,
         },
         "segundo_ciclo_9000_18000": {
             "corte_inicio": corte_ciclo2,
@@ -422,32 +360,6 @@ def agregar_replicas_ventanas(
         key=lambda kv: kv[1]["utilizacion_reloj"]["media"],
     )
 
-    # Serie media por bloques de 180 intervalos
-    serie_bloques_media = []
-    for bloque in zip(*(r["serie_bloques"] for r in completas), strict=True):
-        medias = {
-            "desde_intervalo": bloque[0]["desde_intervalo"],
-            "hasta_intervalo": bloque[0]["hasta_intervalo"],
-        }
-        for campo in (
-            "salidas_por_familia",
-            "caudal_por_familia_pzh",
-            "wip_fin_por_familia",
-        ):
-            medias[f"{campo}_media"] = {
-                fam: statistics.fmean(b[campo][fam] for b in bloque) for fam in familias
-            }
-        for campo in (
-            "fallos_bloque",
-            "reparacion_bloque_s",
-            "espera_mantenimiento_bloque_s",
-            "en_reparacion_fin",
-            "en_espera_mantenimiento_fin",
-            "espera_personal_bloque_s",
-        ):
-            medias[f"{campo}_media"] = statistics.fmean(b[campo] for b in bloque)
-        serie_bloques_media.append(medias)
-
     mitades = [r["mitades_estabilidad"] for r in ciclos]
     m1_caudal = m2_caudal = m1_esp_h = m2_esp_h = None
     deriva, regimen = False, "sin_corte_intermedio"
@@ -522,29 +434,6 @@ def agregar_replicas_ventanas(
     precision_final = _evaluar_precision(n)
     precision_piloto = _evaluar_precision(piloto_n) if n >= piloto_n else None
 
-    corte_1080_agg = None
-    if completas[0]["corte_1080"] is not None:
-        cortes = [r["corte_1080"] for r in completas]
-        corte_1080_agg = {
-            "intervalo_corte": CORTE_CONTINUIDAD,
-            "por_familia": {
-                fam: _agregar_campos(
-                    [c["por_familia"][fam] for c in cortes],
-                    ("salidas", "wip_en_1080", "caudal_llenado_pzh"),
-                )
-                for fam in familias
-            },
-        }
-        tramo = "tramo_1080_a_inicio_ciclo2"
-        if tramo in cortes[0]:
-            corte_1080_agg[tramo] = {
-                fam: _agregar_campos(
-                    [c[tramo][fam] for c in cortes],
-                    ("salidas", "delta_wip", "caudal_pzh"),
-                )
-                for fam in familias
-            }
-
     averias = ("fallos", "reparacion_h", "espera_mantenimiento_h")
     personal = ("espera_personal_total_s", "reserva_personal_total_h_persona")
     return {
@@ -561,8 +450,6 @@ def agregar_replicas_ventanas(
                     *personal,
                 ),
             ),
-            "corte_1080": corte_1080_agg,
-            "serie_bloques_media": serie_bloques_media,
         },
         "segundo_ciclo_9000_18000": {
             "corte_inicio": ciclos[0]["corte_inicio"],

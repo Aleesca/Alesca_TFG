@@ -16,8 +16,6 @@ from __future__ import annotations
 import argparse
 import math
 import statistics
-import time
-import tracemalloc
 from decimal import ROUND_CEILING, Decimal
 from functools import partial
 from itertools import accumulate
@@ -39,7 +37,6 @@ from simulacion_estocastica.resultados import deficit_maximo, estimar, fines_de
 from simulacion_estocastica.ventanas import (
     BLOQUE_INTERVALOS,
     CICLO_PREPARACION,
-    CORTE_CONTINUIDAD,
     PIEZAS_CAMPANA_LARGA,
     agregar_replicas_ventanas,
     cortes_campana,
@@ -57,7 +54,6 @@ from simulador.motor import (
     TipoAveria,
 )
 
-ROOT = datos.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json"
 DESTINO_LARGO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
 LEYES_AVERIA = "data/fabricacion/resultados/leyes-averia.json"
@@ -310,18 +306,12 @@ def programa_largo(piezas_por_familia: int) -> tuple[list, list[int], list[float
     return llegadas, *cortes_campana(
         piezas_por_familia,
         TAKT_NOMINAL_ENTRADAS_S,
-        extra_cortes=(CORTE_CONTINUIDAD, CICLO_PREPARACION, medio),
+        extra_cortes=(CICLO_PREPARACION, medio),
     )
 
 
-def _correr_replica_larga(
-    rutas, parque, llegadas, politica, semilla, medir_memoria, opciones, indice
-) -> dict:
+def _correr_replica_larga(rutas, parque, llegadas, politica, semilla, opciones, indice) -> dict:
     """Ejecuta y resume una réplica de la campaña larga sin conservar sus intervalos."""
-    medir_memoria = medir_memoria and indice == 0
-    if medir_memoria:
-        tracemalloc.start()
-    t0 = time.perf_counter()
     (res,) = ejecutar(
         rutas,
         parque,
@@ -333,16 +323,11 @@ def _correr_replica_larga(
         conservar_intervalos=False,
         **opciones,
     )
-    duracion_wall_s = time.perf_counter() - t0
-    memoria_pico_mb = None
-    if medir_memoria:
-        memoria_pico_mb = tracemalloc.get_traced_memory()[1] / 1e6
-        tracemalloc.stop()
     if res.tope_fallos_alcanzado:
         raise RuntimeError(
             f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en la réplica {indice}"
         )
-    resumen = resumir_replica_ventanas(
+    return resumir_replica_ventanas(
         res,
         parque,
         intervalo_s=TAKT_NOMINAL_ENTRADAS_S,
@@ -351,35 +336,13 @@ def _correr_replica_larga(
         recursos_manuales=RECURSOS_MANUALES,
         calidad_eta=CALIDAD_ESTIMADA,
     )
-    resumen["coste_computo"] = {
-        "tiempo_wall_s": duracion_wall_s,
-        "memoria_pico_mb": memoria_pico_mb,
-    }
-    return resumen
 
 
 def correr_replicas_largas(
-    rutas,
-    parque,
-    llegadas,
-    politica,
-    semilla,
-    indices,
-    *,
-    medir_memoria: bool = False,
-    **opciones,
+    rutas, parque, llegadas, politica, semilla, indices, **opciones
 ) -> list[dict]:
     """Resume cada réplica de ``indices`` antes de liberar su traza, en paralelo."""
-    correr = partial(
-        _correr_replica_larga,
-        rutas,
-        parque,
-        llegadas,
-        politica,
-        semilla,
-        medir_memoria,
-        opciones,
-    )
+    correr = partial(_correr_replica_larga, rutas, parque, llegadas, politica, semilla, opciones)
     return paralelo.mapear(correr, indices)
 
 
@@ -652,26 +615,6 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
     }
 
 
-def _imprimir_matriz(titulo: str, resultados: dict) -> None:
-    """Imprime un resumen tabular por parque y escenario."""
-    print(f"\n=== {titulo} ===")
-    for nombre_p, bloque in resultados.items():
-        print(f"\n--- {nombre_p} ({bloque['total_puestos']} puestos) ---")
-        for esc_id, m in bloque["escenarios"].items():
-            cul = m["por_familia"]["CUL"]
-            tap = m["por_familia"]["TAP"]
-            cig = m["por_familia"]["CIG"]
-            b = m["buffers_wip_max"]
-            print(
-                f"  {esc_id:12s} | ms={m['makespan_medio_s']:9.1f}s (max {m['makespan_max_s']:9.1f}s) "
-                f"| <=5%: {m['cumplimiento_plazo_5pct']:5s} "
-                f"| fallos={m['fallos_medios_planta']:5.1f} "
-                f"| cuello={m['cuello_botella_reloj']['recurso']}({m['cuello_botella_reloj']['utilizacion_reloj_media'] * 100:.1f}%) "
-                f"| WIPmax(CIG1/TAP1)={b['WIP-CIG-1']['max_global_piezas']}/{b['WIP-TAP-1']['max_global_piezas']} "
-                f"| P95(CUL/TAP/CIG)={cul['estancia_p95_s']:.0f}/{tap['estancia_p95_s']:.0f}/{cig['estancia_p95_s']:.0f}s"
-            )
-
-
 def ejecutar_contraste_largo(
     semilla: int = SEMILLA,
     piezas_por_familia: int = PIEZAS_CAMPANA_LARGA,
@@ -696,11 +639,9 @@ def ejecutar_contraste_largo(
             llegadas,
             _politica_disponibilidad(instalado, esc),
             semilla,
-            medir_memoria=esc_id in ("R0_nominal", "A980_ZF"),
             cortes_s=cortes_s,
         )
         n_inicial = 1 if esc_id == "R0_nominal" else replicas
-        t_esc0 = time.perf_counter()
         resumenes = correr(range(n_inicial))
         agg = agregar_replicas_ventanas(resumenes)
         if esc_id == "R0_nominal":
@@ -727,25 +668,12 @@ def ejecutar_contraste_largo(
             ):
                 resumenes += correr(range(n_inicial, limite))
                 agg = agregar_replicas_ventanas(resumenes)
-        ampliacion = {
+        agg["ampliacion_muestra"] = {
             "aplicada": len(resumenes) > n_inicial,
             "n_inicial": n_inicial,
             "n_final": len(resumenes),
             "criterio": criterio,
             "limite_ampliacion": limite,
-        }
-
-        tiempo_esc_s = time.perf_counter() - t_esc0
-        costes = [r["coste_computo"] for r in resumenes]
-        pico_mb = costes[0]["memoria_pico_mb"]
-        agg["ampliacion_muestra"] = ampliacion
-        agg["coste_computo"] = {
-            "tiempo_total_escenario_s": round(tiempo_esc_s, 3),
-            "tiempo_replica_media_s": _media([c["tiempo_wall_s"] for c in costes], 3),
-            "memoria_pico_replica0_mb": None if pico_mb is None else round(pico_mb, 2),
-            "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
-            "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
-            "eventos_procesados_media": round(agg["telemetria"]["eventos_procesados_media"], 1),
         }
         escenarios_out[esc_id] = agg
 
@@ -770,7 +698,6 @@ def ejecutar_contraste_largo(
             "ventana_llegadas_h": round(ventana_s / 3600.0, 4),
             "jornadas_24h": round(ventana_s / 86400.0, 4),
             "bloque_intervalos": BLOQUE_INTERVALOS,
-            "corte_llenado_continuidad": CORTE_CONTINUIDAD,
             "corte_inicio_ciclo2": CICLO_PREPARACION,
             "cortes_intervalos": cortes_idx,
             "semilla": semilla,
@@ -808,62 +735,30 @@ def main() -> None:
     )
     args = parser.parse_args()
     if args.modo == "largo":
-        resultado = ejecutar_contraste_largo()
-        datos.save(
-            ROOT / DESTINO_LARGO,
-            resultado,
-            ensure_ascii=False,
-            indent=2,
-            encoding="utf-8",
-            suffix="\n",
-        )
-        print(f"Guardado en {DESTINO_LARGO}")
+        destino, resultado = DESTINO_LARGO, ejecutar_contraste_largo()
         for esc_id, bloque in resultado["escenarios"].items():
-            c2 = bloque["segundo_ciclo_9000_18000"]
-            vac = bloque["vaciado"]
-            prec = bloque["precision"]["final"]
-            cost = bloque["coste_computo"]
+            ciclo2 = bloque["segundo_ciclo_9000_18000"]
             print(
-                f"  {esc_id:12s} | n={bloque['replicas']:2d} | vac_h={vac['tiempo_vaciado_s']['media'] / 3600:.2f} "
-                f"| esp_mant_c2={c2['espera_mantenimiento_h']['media']:.2f}h "
-                f"| est_CIG_c2={c2['por_familia']['CIG']['estancia_cohorte_media_s']['media']:.1f}s "
-                f"| P95_CIG_c2={c2['por_familia']['CIG']['estancia_cohorte_p95_s']['media']:.1f}s "
-                f"| {c2['diagnostico_estabilidad']['clasificacion_regimen']} "
-                f"| prec={prec.get('semiamplitud_relativa_max')} "
-                f"| ev_max={cost['eventos_procesados_max']:,}"
+                esc_id,
+                bloque["replicas"],
+                {f: v["caudal_medio_pzh"]["media"] for f, v in ciclo2["por_familia"].items()},
+                ciclo2["diagnostico_estabilidad"]["clasificacion_regimen"],
+                bloque["precision"]["final"].get("semiamplitud_relativa_max"),
             )
-        return
-
-    resultado = ejecutar_contraste()
-    datos.save(
-        ROOT / DESTINO,
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
-    print(f"Guardado en {DESTINO}")
-    print(
-        "Diferencias parque_estatico_996 vs parque_base_F085:",
-        resultado["diferencias_parque_estatico_996_vs_base"],
-    )
-    _imprimir_matriz("Parques agregados (control)", resultado["resultados"])
-    _imprimir_matriz(
-        "Matriz comercial dedicada (VDI 3423)",
-        resultado["resultados_comerciales_dedicados"],
-    )
-    print("\n=== Ensayos de parada puntual ===")
-    for clave, v in resultado["ensayos_parada_puntual"]["cul_a"].items():
-        print(
-            f"  CUL-01-A {clave:16s} | uds={v['unidades']} | delta={v['delta_makespan_s']:+.1f}s ({v['delta_makespan_pct']:+.2f}%) "
-            f"| deficit_max={v['deficit_maximo_cul_piezas']} pz | wip_prev={v['wip_max_previo_cul_a_piezas']} pz"
-        )
-    for clave, v in resultado["ensayos_parada_puntual"]["op20"].items():
-        print(
-            f"  OP-20    {clave:26s} | tornos={v['tornos_op20']} | delta={v['delta_makespan_s']:+.1f}s ({v['delta_makespan_pct']:+.2f}%) "
-            f"| deficit_max={v['deficit_maximo_cig_piezas']} pz | WIP-CIG-1={v['wip_cig_1_max_piezas']} pz (<=36:{v['cabe_en_36']}, <=48:{v['cabe_en_48']})"
-        )
+    else:
+        destino, resultado = DESTINO, ejecutar_contraste()
+        for matriz in ("resultados", "resultados_comerciales_dedicados"):
+            for parque, bloque in resultado[matriz].items():
+                for esc_id, m in bloque["escenarios"].items():
+                    print(
+                        parque,
+                        esc_id,
+                        m["makespan_medio_s"],
+                        m["cumplimiento_plazo_5pct"],
+                        m["cuello_botella_reloj"],
+                    )
+        print(resultado["ensayos_parada_puntual"])
+    datos.save(destino, resultado, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":
