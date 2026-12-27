@@ -19,6 +19,7 @@ import dimensionar_relevistas as relevistas
 import modelo_rechazo_produccion as rechazo
 import paralelo
 import reparto as diseno
+from _comun import media
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
     _politica_disponibilidad,
@@ -75,13 +76,6 @@ NODOS_CULATA = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"
 DESTINO_PILOTO = "data/fabricacion/resultados/piloto-integrado.json"
 
 
-def _lavado_en_culata():
-    """Antecedente sin lavado dedicado: sus dos personas vuelven a culata."""
-    dotacion = dict(diseno.DOTACION)
-    dotacion["CUL"] += dotacion.pop("lavado_culata")
-    return {"dotacion": dotacion, "zonas": {"lavadora_culata": "CUL"}}
-
-
 def _flujos_crn(rutas, parque, rng):
     """Deriva un flujo CRN por (familia, recurso) y otro por (recurso, unidad)."""
     if rng is None:
@@ -112,11 +106,6 @@ def _horas(segundos, decimales=3):
     if isinstance(segundos, dict):
         return {k: _horas(v, decimales) for k, v in segundos.items()}
     return round(segundos / 3600.0, decimales)
-
-
-def _media(valores):
-    """Media de una lista, cero si está vacía."""
-    return sum(valores) / len(valores) if valores else 0.0
 
 
 def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, horas_caminata):
@@ -528,14 +517,14 @@ def _correr(
         },
         "laboratorio": {
             "auditorias_completadas": len(res.espera_lab_s),
-            "espera_cola_media_s": _media(res.espera_lab_s),
+            "espera_cola_media_s": media(res.espera_lab_s),
             "espera_maxima_s": max(res.espera_lab_s, default=0),
             "agrupacion_traslado": opciones.get("agrupacion_traslado_lab", 1),
             "viajes_muestras": res.viajes_lab,
             "traslado_muestras_h": _horas(res.traslado_lab_s, 4),
-            "espera_agrupacion_media_s": _media(res.espera_agrupacion_lab_s),
+            "espera_agrupacion_media_s": media(res.espera_agrupacion_lab_s),
             "espera_agrupacion_max_s": max(res.espera_agrupacion_lab_s, default=0.0),
-            "tiempo_liberacion_lote_media_s": _media(res.tiempo_liberacion_lote_s),
+            "tiempo_liberacion_lote_media_s": media(res.tiempo_liberacion_lote_s),
             "tiempo_liberacion_lote_max_s": max(res.tiempo_liberacion_lote_s, default=0.0),
             "calibraciones_cmm": res.calibraciones_cmm,
             "lotes_repetidos": res.lotes_repetidos,
@@ -757,15 +746,12 @@ def calcular(
     piezas=9000,
     replicas=4,
     comprobar=False,
-    lavado="dedicado",
     solo_nominal=False,
     solo_paradas_lavado=False,
 ):
     """Contrasta el nominal con paradas, rearranque y sensibilidades de avería."""
     # Sin paradas de preventivo: la recuperación se mide con las paradas que se provocan.
-    entradas = planta.entradas(
-        paradas_preventivo=False, **(_lavado_en_culata() if lavado == "base" else {})
-    )
+    entradas = planta.entradas(paradas_preventivo=False)
     rutas, parque, takt, opciones = entradas
     if not 1800 <= piezas <= MAX_PIEZAS // len(det.FAMILIAS) or any(
         piezas % n
@@ -783,7 +769,7 @@ def calcular(
     informe = {
         "objetivo_pz_h": 3600 / takt,
         "entradas_pz_h": 3600 / takt,
-        "lavado": lavado,
+        "lavado": "dedicado",
         "horas_calendario_anual": HORAS_ANUALES,
         "semilla": SEMILLA,
         "nominal": nominal,
@@ -1103,12 +1089,6 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--piezas", default=9000, type=int)
     p.add_argument("--replicas", default=4, type=int)
-    p.add_argument(
-        "--lavado",
-        choices=("base", "dedicado"),
-        default="dedicado",
-        help="base devuelve a culata las dos personas del lavado, sin cambiar parque ni takt",
-    )
     modo = p.add_mutually_exclusive_group()
     modo.add_argument(
         "--nominal",
@@ -1150,7 +1130,6 @@ def main():
             piezas=a.piezas,
             replicas=a.replicas,
             comprobar=a.comprobar,
-            lavado=a.lavado,
             solo_nominal=a.nominal,
             solo_paradas_lavado=a.solo_paradas_lavado,
         )

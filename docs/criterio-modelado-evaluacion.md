@@ -746,7 +746,7 @@ una tarea en espera bloquee a las demás antes de las pausas.
 La comprobación usa dos ciclos de `9.000` entradas por familia con un solo
 arranque y mide el segundo. La trayectoria conserva la caja de cribado. Para
 reproducir el nominal, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 18000 --nominal`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --piezas 18000 --nominal`.
 
 #### Averías con lavado dedicado
 
@@ -756,8 +756,7 @@ llenado inicial y el vaciado. La variación del material en curso (WIP) se conci
 con las entradas y liberaciones en cada corte. Los escenarios con averías incluyen
 dispersión del ciclo (`CV = 0,05`), tres mantenedores polivalentes con viaje
 ponderado y flujos aleatorios independientes por `(familia, recurso)` para ciclos
-y por `(recurso, unidad)` para averías, de modo que `--lavado base` y
-`--lavado dedicado` conservan números aleatorios comunes (CRN).
+y por `(recurso, unidad)` para averías.
 
 La producción alterna salidas individuales y por lotes, por lo que se separa el
 caudal de régimen en la ventana completa (acompañado de la
@@ -765,7 +764,7 @@ pendiente OLS del WIP sobre los cortes de turno) de la pérdida de transición d
 cierre y rearranque. Cada escenario usa doce réplicas y un intervalo t al `95 %`
 sobre las medias por réplica. La ventana no se extrapola al año completo. Se
 reproduce con
-`piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 12`.
+`piloto_integrado.py --piezas 9000 --replicas 12`.
 
 #### Recuperación de paradas aisladas
 
@@ -786,7 +785,7 @@ discreto de lotes frente al nominal, no la recuperación de la parada. Estos
 tiempos describen fallos aislados con el resto del sistema en nominal.
 
 Para reproducir las dos paradas de lavado, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --solo-paradas-lavado`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --piezas 9000 --solo-paradas-lavado`.
 
 #### Vaciado y rearranque con lavado dedicado
 
@@ -804,7 +803,7 @@ En cigüeñal se descuentan además las muestras destructivas de metalografía
 Este ensayo aísla el efecto del lavado. El
 [balance anual](#margen-anual-por-familia) incorpora también las retenciones,
 los seis enlaces de culata y la agrupación de muestras. Para reproducirlo, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 0`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --piezas 9000 --replicas 0`.
 
 ### Cierre de capacidad para `V300000`
 
