@@ -397,7 +397,7 @@ def load(path, *, pointer="", **options):
     """Lee valores tipados; solo los archivos externos usan el parser JSON."""
     name = logical_name(path)
     if name is None:
-        return json.loads(physical_path(path).read_text(encoding="utf-8-sig"), **options)
+        return json.loads(read_text(path, encoding="utf-8-sig"), **options)
     if physical_path(ROOT / name).is_file():
         with connection() as db:
             check_conflict(db, name)
@@ -469,6 +469,8 @@ def representar(value, style, encoding, newline, suffix):
 
 def read_bytes(path):
     """Recupera los bytes originales o reconstruye la representación registrada."""
+    if REGISTRO in os.environ:
+        digest(path)  # Anota la lectura.
     name = logical_name(path)
     if name is None:
         return physical_path(path).read_bytes()
@@ -488,8 +490,6 @@ def read_bytes(path):
 
 def read_text(path, encoding="utf-8", errors=None):
     """Lee la representación como texto y normaliza los saltos de línea."""
-    if logical_name(path) is None:
-        return physical_path(path).read_text(encoding=encoding, errors=errors)
     return (
         read_bytes(path)
         .decode(encoding, errors or "strict")
@@ -534,19 +534,20 @@ def size(path):
 
 def digest(path):
     """Devuelve el SHA-256 registrado en SQLite o calculado sobre el archivo."""
-    if logical_name(path) is None:
+    name = logical_name(path)
+    if name is None:
         with physical_path(path).open("rb") as stream:
-            return hashlib.file_digest(stream, "sha256").hexdigest()
-    with connection() as db:
-        check_conflict(db, logical_name(path))
-        row = db.execute(
-            "SELECT sha256 FROM documents WHERE name=?", (logical_name(path),)
-        ).fetchone()
+            huella = hashlib.file_digest(stream, "sha256").hexdigest()
+    else:
+        with connection() as db:
+            check_conflict(db, name)
+            row = db.execute("SELECT sha256 FROM documents WHERE name=?", (name,)).fetchone()
         if row is None:
             raise FileNotFoundError(str(path))
-        if REGISTRO in os.environ:
-            _anotar("lee", logical_name(path), None, row[0])
-        return row[0]
+        huella = row[0]
+    if REGISTRO in os.environ:
+        _anotar("lee", name or str(physical_path(path)), None, huella)
+    return huella
 
 
 def unlink(path, missing_ok=False):

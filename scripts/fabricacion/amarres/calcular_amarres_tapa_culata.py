@@ -17,17 +17,15 @@ from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.GeomAbs import GeomAbs_Plane
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 from OCP.GProp import GProp_GProps
-from OCP.IFSelect import IFSelect_RetDone
-from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED, TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import almacen_datos as datos
+from _comun import PREFORMA_TAPA, cargar_solido_step
 from calcular_amarres_estudio import separating_translations, wrench
 
 RAIZ = datos.ROOT
-STEP = RAIZ / "data" / "cad" / "estudio" / "preforma-tapa-culata-estudio.step"
 MEDIDO = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-medicion-2026-11-07.json"
 SALIDA = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-2026-11-07.json"
 VOLUMEN_ESPERADO_CM3 = 2102.6328871559917
@@ -80,14 +78,7 @@ def unitario(a):
 
 def cargar_solido():
     """Importa el único sólido del STEP de entrada, en milímetros."""
-    lector = STEPControl_Reader()
-    if lector.ReadFile(str(STEP)) != IFSelect_RetDone:
-        raise RuntimeError("No se pudo leer el STEP de la preforma")
-    lector.SetSystemLengthUnit(1.0)
-    if not lector.TransferRoot(1):
-        raise RuntimeError("No se pudo transferir el STEP de la preforma")
-    forma = lector.Shape(1)
-    explorador = TopExp_Explorer(forma, TopAbs_SOLID)
+    explorador = TopExp_Explorer(cargar_solido_step(PREFORMA_TAPA), TopAbs_SOLID)
     solidos = []
     while explorador.More():
         solidos.append(TopoDS.Solid(explorador.Current()))

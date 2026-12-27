@@ -15,14 +15,12 @@ from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.GeomAbs import GeomAbs_Cylinder, GeomAbs_Plane
 from OCP.gp import gp_Ax1, gp_Ax2, gp_Dir, gp_Pln, gp_Pnt, gp_Trsf
 from OCP.GProp import GProp_GProps
-from OCP.IFSelect import IFSelect_RetDone
-from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import almacen_datos as datos
-from _comun import ENTREGA_TAPA, PREFORMA_TAPA
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA, cargar_solido_step
 from calcular_amarres_estudio import wrench
 from util_tap01 import ANGULO_CUNA_DEG
 from util_tap01 import brazos as brazos_util
@@ -62,18 +60,12 @@ def _to_cad_pt(pm):
 
 def _cargar_solido_maquina(ruta):
     """Carga un archivo STEP en mm y lo rota +8° alrededor de X al marco máquina."""
-    lector = STEPControl_Reader()
-    if lector.ReadFile(str(ruta)) != IFSelect_RetDone:
-        raise RuntimeError(f"No se pudo leer {ruta}")
-    lector.SetSystemLengthUnit(1.0)
-    if not lector.TransferRoot(1):
-        raise RuntimeError(f"No se pudo transferir {ruta}")
     tr = gp_Trsf()
     tr.SetRotation(
         gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)),
         math.radians(ANGULO_CUNA_DEG),
     )
-    return BRepBuilderAPI_Transform(lector.Shape(1), tr, True).Shape()
+    return BRepBuilderAPI_Transform(cargar_solido_step(ruta), tr, True).Shape()
 
 
 def _vol_cm3(forma):

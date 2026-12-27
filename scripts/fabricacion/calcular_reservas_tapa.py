@@ -7,11 +7,9 @@ import math
 
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
-from OCP.IFSelect import IFSelect_RetDone
-from OCP.STEPControl import STEPControl_Reader
 
 import almacen_datos as datos
-from _comun import ENTREGA_TAPA, PREFORMA_TAPA
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA, cargar_solido_step
 from util_tap01 import ANGULO_CUNA_DEG
 
 ROOT = datos.ROOT
@@ -23,13 +21,7 @@ GRAVEDAD_M_S2 = 9.80665
 
 def _propiedades_step(ruta):
     """Calcula volumen, masa nominal, peso y centro de gravedad CAD y máquina de un STEP."""
-    lector = STEPControl_Reader()
-    if lector.ReadFile(str(ruta)) != IFSelect_RetDone:
-        raise RuntimeError(f"No se pudo leer {ruta}")
-    lector.SetSystemLengthUnit(1.0)
-    if not lector.TransferRoot(1):
-        raise RuntimeError(f"No se pudo transferir {ruta}")
-    forma = lector.Shape(1)
+    forma = cargar_solido_step(ruta)
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(forma, props, True, True, False)
     vol_cm3 = float(props.Mass()) / 1000.0

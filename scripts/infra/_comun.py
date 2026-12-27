@@ -20,6 +20,7 @@ def cargar_solido_step(ruta):
     from OCP.IFSelect import IFSelect_RetDone
     from OCP.STEPControl import STEPControl_Reader
 
+    datos.digest(ruta)  # Anota la lectura para ``regenerar.py``.
     lector = STEPControl_Reader()
     if lector.ReadFile(str(ruta)) != IFSelect_RetDone:
         raise RuntimeError(f"No se pudo leer {ruta}")

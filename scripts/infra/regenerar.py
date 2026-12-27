@@ -43,8 +43,8 @@ TAREAS = tuple(
     for linea in """
 definicion_piezas/derivar_definicion_piezas.py | fabricacion/calcular_reservas_tapa.py | definicion_piezas/registrar_cobertura_requisitos_tapa.py | fabricacion/calcular_produccion_preliminar.py
 fabricacion/calcular_reservas_ciguenal.py | fabricacion/amarres/calcular_amarres_tapa_culata.py | fabricacion/calcular_ruta_completa.py | emplazamiento/calcular_sensibilidad_ahp.py
-fabricacion/amarres/calcular_mecanica_tapa.py | fabricacion/calcular_balance_tapa.py | fabricacion/calcular_ruta_ciguenal.py
-fabricacion/validar_fabricacion_tapa.py | fabricacion/calcular_recuento_puestos.py | fabricacion/calcular_escenarios_produccion.py
+fabricacion/amarres/calcular_mecanica_tapa.py | fabricacion/calcular_balance_tapa.py
+fabricacion/validar_fabricacion_tapa.py | fabricacion/calcular_ruta_ciguenal.py | fabricacion/calcular_recuento_puestos.py | fabricacion/calcular_escenarios_produccion.py
 plantilla/catalogar_fases_atencion.py
 plantilla/contrastar_fases_atencion.py
 simulacion/simular_reparto_local_culata.py
@@ -117,6 +117,7 @@ REANUDAN = {
         f"{RESULTADOS}/cierre-limitaciones.json"
     ),
     "simulacion/ensayar_prueba_conjunta.py --lanzar": f"{RESULTADOS}/prueba-conjunta.json",
+    "simulacion/planificar_respuesta_averias.py": f"{RESULTADOS}/respuesta-averias.json",
 }
 
 
@@ -135,21 +136,28 @@ def _modulo(nombre):
 def _analizar(archivo):
     """Huella del código sin comentarios, docstrings ni formato, y archivos que importa."""
     arbol = ast.parse(archivo.read_text(encoding="utf-8"))
-    importados = set()
+    importados, archivos = set(), set()
     for nodo in ast.walk(arbol):
         if isinstance(nodo, ast.Import):
             importados.update(alias.name for alias in nodo.names)
-        elif isinstance(nodo, ast.ImportFrom) and nodo.module and not nodo.level:
-            importados.update(
-                (nodo.module, *(f"{nodo.module}.{alias.name}" for alias in nodo.names))
-            )
+        elif isinstance(nodo, ast.ImportFrom):
+            nombres = [nodo.module or "", *(f"{nodo.module or ''}.{a.name}" for a in nodo.names)]
+            if nodo.level:
+                carpeta = archivo.parents[nodo.level - 1]
+                archivos |= {
+                    ruta
+                    for nombre in nombres
+                    if (ruta := carpeta / f"{nombre.strip('.').replace('.', '/')}.py").is_file()
+                }
+            else:
+                importados.update(nombres)
         elif (
             isinstance(nodo, (ast.Module, ast.FunctionDef, ast.ClassDef))
             and ast.get_docstring(nodo, clean=False) is not None
         ):
             nodo.body[0].value.value = ""
     huella = hashlib.sha256(ast.dump(arbol).encode()).hexdigest()
-    return huella, {archivo for nombre in importados if (archivo := _modulo(nombre))}
+    return huella, archivos | {ruta for nombre in importados if (ruta := _modulo(nombre))}
 
 
 @cache

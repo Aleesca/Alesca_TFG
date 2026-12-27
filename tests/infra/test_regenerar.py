@@ -60,3 +60,25 @@ def test_se_detiene_si_dos_calculos_no_dejan_de_cambiarse(store, monkeypatch):
     with pytest.raises(SystemExit, match="a.py, b.py"):
         regenerar.main()
     assert sorted(ejecutados) == sorted(["a.py", "b.py"] * regenerar.VECES_MAX)
+
+
+def test_anota_tambien_los_documentos_leidos_enteros_y_los_archivos(store, tmp_path, monkeypatch):
+    """Regresión: un cálculo que solo usaba los bytes o la huella no se repetía al cambiar."""
+    accesos = tmp_path / "accesos"
+    accesos.mkdir()
+    solido = tmp_path / "pieza.step"
+    solido.write_text("primera", encoding="utf-8")
+    datos.save(ENTRADA, {"piezas": 12})
+    with monkeypatch.context() as calculo:
+        calculo.setenv(datos.REGISTRO, str(accesos))
+        datos.read_bytes(ENTRADA)
+        datos.digest(solido)
+    leidos = {nombre: huella for nombre, _, huella in regenerar.leer_accesos(accesos)["lee"]}
+    assert leidos == {ENTRADA: datos.digest(ENTRADA), str(solido): datos.digest(solido)}
+
+
+def test_sigue_los_modulos_importados_con_ruta_relativa(tmp_path):
+    (tmp_path / "vecino.py").write_text("X = 1\n", encoding="utf-8")
+    guion = tmp_path / "guion.py"
+    guion.write_text("from .vecino import X\nfrom . import vecino\n", encoding="utf-8")
+    assert regenerar._analizar(guion)[1] == {tmp_path / "vecino.py"}
