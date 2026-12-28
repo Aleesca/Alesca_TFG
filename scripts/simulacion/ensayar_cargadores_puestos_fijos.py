@@ -14,6 +14,7 @@ from itertools import product
 from unittest.mock import patch
 
 import almacen_datos as datos
+import corte_anual
 import ensayar_capacidad_reparto as capacidad
 import ensayar_intralogistica_agv_anual as agv
 import paralelo
@@ -87,7 +88,7 @@ def calcular():
             detalle[variante][str(semilla)] = fila
             print(variante, semilla, fila["margen_h"], flush=True)
         plena_carga = {v: {b: {} for b in BAJAS} for v in VARIANTES}
-        casos = list(product(VARIANTES, BAJAS, capacidad.SEMILLAS))
+        casos = list(product(VARIANTES, BAJAS, corte_anual.SEMILLAS))
         for (variante, baja, semilla), caudal in zip(casos, pool.map(_caudal, casos), strict=True):
             plena_carga[variante][baja][str(semilla)] = caudal
     return {

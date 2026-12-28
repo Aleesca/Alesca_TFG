@@ -205,16 +205,16 @@ def ejecutar():
     ]
     with paralelo.abrir() as pool:
         anual = pool.map(_anual, anuales)
-        caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in ensayo.SEMILLAS])
+        caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in corte_anual.SEMILLAS])
         saturacion = []
         for retiradas, atencion in casos:
-            por_semilla = [next(caudales) for _ in ensayo.SEMILLAS]
+            por_semilla = [next(caudales) for _ in corte_anual.SEMILLAS]
             minimo = {f: min(x[f] for x in por_semilla) for f in det.FAMILIAS}
             saturacion.append(
                 {
                     "retiradas": retiradas,
                     "atencion": atencion,
-                    "caudal_pz_h": dict(zip(ensayo.SEMILLAS, por_semilla, strict=True)),
+                    "caudal_pz_h": dict(zip(corte_anual.SEMILLAS, por_semilla, strict=True)),
                     "minimo_pz_h": minimo,
                     "sostiene_admision": min(minimo.values()) >= diseno.CADENCIA,
                 }
