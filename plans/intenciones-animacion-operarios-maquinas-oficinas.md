@@ -2,7 +2,7 @@
 
 Quiero que en el [simulador de Windows](../visor/README.md) se entienda qué hace cada persona y cómo maneja su
 máquina, que la gente vaya andando de un puesto a otro y que las oficinas tengan vida. **Nada de esto está
-empezado.** Se empieza cuando yo lo diga.
+empezado.** Se empieza cuando yo lo diga, después del estudio de los tiempos a pie en la simulación.
 
 ## De dónde parto
 
@@ -17,7 +17,7 @@ empezado.** Se empieza cuando yo lo diga.
 
 ## Límites
 
-- El motor, sus duraciones y sus resultados no cambian. Cada gesto cabe dentro de la fase que le toca.
+- Estas PR no cambian el motor, sus duraciones ni sus resultados. Cada gesto cabe dentro de la fase que le toca.
 - La postura depende solo del instante. Se puede pausar, retroceder y saltar, y Omniverse recibe lo mismo que
   `U45.exe`.
 - El reparto de los gestos dentro de una fase es ilustrativo y la aplicación lo dice. No se acreditan holguras,
@@ -109,9 +109,10 @@ gesto y lo retoma donde estaba.
   después, y llega justo al empezar. Los eventos actuales ya bastan para calcularlo.
 - Camina por el [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py). Si está libre, espera en
   su último puesto.
-- **Hay viajes que no caben.** El motor cobra lo mismo entre dos máquinas cualesquiera de un recurso, estén juntas o
-  lejos. Si haría falta ir a más de 2 m/s, no se dibuja a nadie corriendo. La figura se desvanece en el origen,
-  aparece en el destino y ese puesto indica **En camino**.
+- **Va después de corregir los tiempos a pie en el motor,** en la rama `fix/simulacion-tiempos-a-pie`. Hoy cobra
+  lo mismo entre dos máquinas cualesquiera de un recurso, estén juntas o lejos, y muchos viajes no caben.
+- **Si aun así un viaje exige más de 2 m/s,** por ejemplo en un turno guardado antes de la corrección, no se dibuja a
+  nadie corriendo. La figura se desvanece en el origen, aparece en el destino y ese puesto indica **En camino**.
 - A partir de 30× no se dibuja la zancada, solo el desplazamiento.
 
 **Está bien si** nadie está en dos sitios a la vez, nadie corre y el recuento de operarios trabajando no cambia.
@@ -123,12 +124,11 @@ gesto y lo retoma donde estaba.
   planta, con tres o cuatro figuras más, es opcional.
 - Siguen siendo decorativas y fuera del recuento.
 
-## Decisiones mías pendientes
+## Decisión mía pendiente
 
 - **Vestuario.** En los vídeos de Toyota, BMW y Honda llevan gorra, gafas y guantes, y nadie lleva casco en el
   mecanizado. Propuesta: cambiar el casco por gorra y gafas y dejar el chaleco, porque aquí circulan AGV y una
   contrapesada.
-- **Tiempos de viaje del motor.** Corregirlos cambia resultados y es otro trabajo. Este plan solo los representa.
 
 ## Referencias en vídeo
 
