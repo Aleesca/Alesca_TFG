@@ -955,11 +955,10 @@ class _Caso:
                 datos.append(self.grupo_de(nombre, i))
                 datos += self._flujos_averia(generador, self.ley(nombre))
         if self.grupo:
-            unidades = [(nombre, i) for nombre, n in self.parque.items() for i in range(n)]
             datos += [
                 o.tiempos_a_pie_s.get((origen, destino), 0.0)
-                for destino in unidades
-                for origen in unidades
+                for destino in self.unidades
+                for origen in self.unidades
             ]
             recursos = list(self.parque)
             for g, _ in self.grupo:
