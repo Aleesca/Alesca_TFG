@@ -4,6 +4,8 @@
 /scripts/fuentes.sh text eol=lf
 # Stored records hash the source bytes, so every checkout must produce the same ones.
 *.py text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
 /scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py text eol=crlf
 /scripts/fabricacion/amarres/util_tap01.py text eol=crlf
 *.step text eol=crlf
