@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { nave } from "./nave.mjs";
+import { encuadre, nave } from "./nave.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 
@@ -86,12 +86,10 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     const objetivo = control.target;
     objetivo.set(0, 0, 0);
     [escala, ancho] = [75, 109];
-    // De frente y algo por encima, a la distancia que encuadra la máquina entera.
-    const vuelta = new T.Vector3(-0.45, 0.4, 1).normalize();
+    let vuelta;
     if (foco) {
       objetivo.copy(p.centro);
-      ancho = Math.hypot(p.tam.x, p.tam.y, p.tam.z) / 2;
-      vuelta.transformDirection(p.base).multiplyScalar(ancho * 3.1);
+      ({ ancho, vuelta } = encuadre(p));
     } else if (piso >= 0) {
       objetivo.set(72, piso * 3.55, piso ? 36.6 : 44.6);
       escala = piso ? 13 : 19;

@@ -48,7 +48,7 @@ function desplazar(lotes, i, base, gesto) {
 }
 
 // De milímetros con Z hacia arriba a metros con Y hacia arriba.
-const METROS = new T.Matrix4().set(
+export const METROS = new T.Matrix4().set(
   0.001,
   0,
   0,
@@ -147,6 +147,16 @@ export function repartir(unidades, implantacion) {
   const puestos = unidades.map((u) => libres.get(u.bloque)?.shift());
   exigir(puestos.every(Boolean), "Faltan máquinas en el plano de implantación");
   return { puestos, reserva: [...libres.values()].flat() };
+}
+
+// Vista de un puesto de frente y algo por encima, a la distancia que encuadra la máquina entera.
+export function encuadre({ base, centro, tam }) {
+  const ancho = Math.hypot(tam.x, tam.y, tam.z) / 2;
+  const vuelta = new T.Vector3(-0.45, 0.4, 1)
+    .normalize()
+    .transformDirection(base)
+    .multiplyScalar(ancho * 3.1);
+  return { ancho, vuelta };
 }
 
 export function nave(
@@ -293,6 +303,8 @@ export function nave(
     }
     const [x, y] = fichas[m.modelo].operario_mm ?? [0, 0];
     return {
+      modelo: m.modelo,
+      operaciones: operaciones[j] ?? [],
       base,
       partes,
       tam,
@@ -353,9 +365,51 @@ export function nave(
     }
     l.n++;
   }
-  const base = new T.Matrix4(),
-    punto = new T.Vector3();
+  // Las alertas se reconocen en la planta por una baliza más grande, no solo por el color.
+  function baliza(p, k) {
+    const alerta = ALERTAS.has(k) ? 3 : 1,
+      [x, y, z] = p.baliza;
+    return new T.Matrix4()
+      .makeScale(alerta, alerta, alerta)
+      .setPosition(x, y + alerta * 0.16, z)
+      .premultiply(p.base);
+  }
+  const brazo = (p, e, t) =>
+    girar(
+      p.operario,
+      operario.userData.hombro,
+      -0.9 + 0.3 * Math.cos(4 * (t - e.inicio_s)),
+    );
+  // Vehículo de una misión y su carga en el instante t, o nulo si no circula.
+  function transporte(e, t) {
+    const via = vias.get(e.origen + "/" + e.destino);
+    if (!via || t >= e.retorno_s) return null;
+    const vuelta = t >= e.entrega_s;
+    const f = vuelta
+      ? (e.retorno_s - t) / (e.retorno_s - e.entrega_s)
+      : Math.max(0, (t - e.recogida_s) / (e.entrega_s - e.recogida_s));
+    const d = via.getTangent(f);
+    const base = new T.Matrix4()
+      .makeRotationY(Math.atan2(-d.z, d.x) + (vuelta ? Math.PI : 0))
+      .setPosition(via.getPoint(f));
+    const { modelo, carga, escala, cesta } = VEHICULOS[e.flota],
+      cargado = !vuelta && t >= e.recogida_s;
+    const lugar = cesta?.clone() ?? new T.Matrix4().makeTranslation(...carga);
+    if (escala) lugar.scale(new T.Vector3(...escala));
+    return {
+      modelo,
+      base,
+      nodos: poses(fichas, modelo, [], { elevacion: Number(cargado) })[0].nodos,
+      cesta: cargado && cesta ? lugar.premultiply(base) : null,
+      carga: cargado && carga ? lugar.premultiply(base) : null,
+    };
+  }
   return {
+    suelo,
+    baldosas,
+    baliza,
+    brazo,
+    transporte,
     rotulos,
     volumenes,
     posiciones,
@@ -376,22 +430,9 @@ export function nave(
         tono.setHex(colores[estado(e)]);
         baldosas.setColorAt(j, tono);
         balizas.setColorAt(j, tono);
-        // Las alertas se reconocen en la planta por una baliza más grande, no solo por el color.
-        const alerta = ALERTAS.has(estado(e)) ? 3 : 1;
-        balizas.setMatrixAt(
-          j,
-          matriz
-            .makeScale(alerta, alerta, alerta)
-            .setPosition(p.baliza[0], p.baliza[1] + alerta * 0.16, p.baliza[2])
-            .premultiply(p.base),
-        );
+        balizas.setMatrixAt(j, baliza(p, estado(e)));
         if (e?.persona != null) {
-          const brazo = girar(
-            p.operario,
-            operario.userData.hombro,
-            -0.9 + 0.3 * Math.cos(4 * (t - e.inicio_s)),
-          );
-          desplazar(personas, presentes++, p.operario, brazo);
+          desplazar(personas, presentes++, p.operario, brazo(p, e, t));
         }
         if (j === seleccion) {
           marca.matrix.copy(p.marca);
@@ -410,31 +451,11 @@ export function nave(
       balizas.instanceColor.needsUpdate = true;
       baldosas.instanceColor.needsUpdate = true;
       for (const e of viajes) {
-        const via = vias.get(e.origen + "/" + e.destino);
-        if (!via || t >= e.retorno_s) continue;
-        const vuelta = t >= e.entrega_s;
-        const f = vuelta
-          ? (e.retorno_s - t) / (e.retorno_s - e.entrega_s)
-          : Math.max(0, (t - e.recogida_s) / (e.entrega_s - e.recogida_s));
-        const d = via.getTangent(f);
-        via.getPoint(f, punto);
-        base
-          .makeRotationY(Math.atan2(-d.z, d.x) + (vuelta ? Math.PI : 0))
-          .setPosition(punto);
-        const { modelo, carga, escala, cesta } = VEHICULOS[e.flota],
-          cargado = !vuelta && t >= e.recogida_s;
-        rodar(
-          vehiculos[modelo],
-          base,
-          poses(fichas, modelo, [], { elevacion: Number(cargado) })[0].nodos,
-        );
-        if (!cargado) continue;
-        if (cesta) rodar(cestas, base.multiply(cesta));
-        else {
-          base.multiply(giro.makeTranslation(...carga));
-          if (escala) base.scale(punto.set(...escala));
-          desplazar(cargas, c++, base);
-        }
+        const v = transporte(e, t);
+        if (!v) continue;
+        rodar(vehiculos[v.modelo], v.base, v.nodos);
+        if (v.cesta) rodar(cestas, v.cesta);
+        if (v.carga) desplazar(cargas, c++, v.carga);
       }
       return presentes;
     },
