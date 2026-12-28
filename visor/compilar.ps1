@@ -22,7 +22,7 @@ try {
     & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs
     if ($LASTEXITCODE) { throw 'Fallo al compilar la aplicación' }
 
-    Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs $ui
+    Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,data/cad/estudio/nave.glb.gz $ui
     $three = 'visor/node_modules/three'
     Copy-Item "$three/build/three.module.js","$three/build/three.core.js","$three/LICENSE" $ui
     foreach ($grupo in 'controls/OrbitControls','loaders/GLTFLoader','utils/BufferGeometryUtils','utils/SkeletonUtils') {

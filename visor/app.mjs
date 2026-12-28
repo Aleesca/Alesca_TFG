@@ -1,5 +1,6 @@
 import { leer, clave, recorrido, exigir } from "./turno.mjs";
-import { escena, colores, estado } from "./escena.mjs";
+import { escena } from "./escena.mjs";
+import { colores, estado } from "./nave.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = document.querySelector("canvas");
@@ -46,6 +47,7 @@ function seleccionar(i) {
   $("puesto").selectedIndex = i;
   ultimo = null;
   if (celda() && unidad().recurso !== "centro_tapa") vista("planta");
+  else if (modo === "foco" || $("oficinas").value) vista("foco");
   else actualizar();
 }
 
@@ -97,7 +99,8 @@ function vista(destino) {
     seleccion = turno.modelo.unidades.findIndex((u) => u.recurso === "centro_tapa");
   $("puesto").selectedIndex = seleccion;
   $("puesto").disabled = ensayo();
-  for (const id of ["planta", "plano", "tapa", "demo"]) $(id).classList.toggle("activo", modo === id);
+  for (const id of ["planta", "plano", "foco", "tapa", "demo"]) $(id).classList.toggle("activo", modo === id);
+  $("oficinas").value = ["baja", "oficina2", "oficina3"].includes(modo) ? modo : "";
   $("demo").textContent = ensayo() ? "Volver al turno" : "Ensayar planeado R80";
   $("demo").hidden = unidad().recurso !== "centro_tapa";
   $("barra").min = ensayo() ? 0 : turno.config.inicio_s;
@@ -110,7 +113,12 @@ function vista(destino) {
     $("vel").value = anterior && destino === guardado.modo ? guardado.vel : celda() ? 1 : 60;
   }
   $("leyenda").replaceChildren();
-  if (celda())
+  if ($("oficinas").value)
+    $("leyenda").textContent =
+      modo === "baja"
+        ? "SUP-08 · Vestuarios, aseos, recepción, comedor y cocina"
+        : "SUP-08 · Puestos de trabajo y sala de reuniones · Ocupación ilustrativa";
+  else if (celda())
     $("leyenda").textContent = ensayo()
       ? "Turquesa · sobrematerial de junta   /   Dorado · plaquitas de la fresa"
       : "Tapa terminada · siete ejes de mandrinado en naranja · sin trayectoria atribuida a E1";
@@ -126,11 +134,12 @@ function vista(destino) {
     ? "Estudio de Blender. Solo avance, sin enlaces ni rápidos. La fresa cambia de posición entre tramos. Sin verificación CAM."
     : celda()
       ? "Los tiempos corresponden a E1. R80 se reproduce aparte porque faltan enlaces y tiempos de amarre conciliados."
-      : "Selecciona un puesto o gira y amplía la vista. Los vehículos cargados siguen líneas ilustrativas entre bloques. Los puestos se numeran por orden de plano.";
+      : "Usa Ver puesto para acercarte. Los operarios aparecen durante su intervención. Los gestos y la circulación por pasillos son ilustrativos.";
+  $("personal").hidden = celda();
   $("pista").hidden = ensayo();
   $("titulo").textContent = ensayo() ? "Planeado · estudio R80" : "Producción acumulada";
   ultimo = null;
-  graficos.vista(celda(), modo === "plano");
+  graficos.vista(modo, seleccion);
   mover(ensayo() ? 0 : t);
 }
 
@@ -182,7 +191,9 @@ function panel(e, ahora) {
   const u = unidad(),
     k = clave(u);
   $("demo").hidden = u.recurso !== "centro_tapa";
-  $("etiqueta").textContent = u.bloque + " · U" + u.unidad + "  /  " + nombres[estado(e)];
+  $("etiqueta").textContent = $("oficinas").value
+    ? $("oficinas").selectedOptions[0].text
+    : u.bloque + " · U" + u.unidad + "  /  " + nombres[estado(e)];
   $("op").textContent = e?.operacion ?? nombres[estado(e)];
   const historial = turno.porPuesto.get(k) ?? [];
   const siguientes = historial.filter((p) => p.inicio_s > ahora);
@@ -253,7 +264,10 @@ function actualizar() {
     panel(actual, ahora);
     ultimo = actual;
   }
-  if (!celda()) graficos.planta(ocupadas, viajes, ahora, seleccion);
+  if (!celda()) {
+    const personas = graficos.planta(ocupadas, viajes, ahora, seleccion);
+    $("personal").textContent = personas + " operarios en intervención";
+  }
   const datos = turno.indicadores(ahora);
   const texto = datos.flat().join() + ":" + cola + ":" + viajes.length;
   if ($("kpi").dataset.valor !== texto || !$("kpi").firstElementChild) {
@@ -276,8 +290,21 @@ async function cargar(b) {
     );
   const camino = recorrido(nuevo.modelo.tapa);
   if (!graficos) {
-    const [glb, caras] = await Promise.all([recurso("tapa.glb"), recurso("junta.bin")]);
-    graficos = await escena(canvas, nuevo.modelo, glb, new Float32Array(caras), seleccionar);
+    const [glb, caras, nave, vias] = await Promise.all(
+      ["tapa.glb", "junta.bin", "nave.glb.gz", "pasillos.json"].map(recurso),
+    );
+    const catalogo = await new Response(
+      new Blob([nave]).stream().pipeThrough(new DecompressionStream("gzip")),
+    ).arrayBuffer();
+    graficos = await escena(
+      canvas,
+      nuevo.modelo,
+      glb,
+      new Float32Array(caras),
+      catalogo,
+      JSON.parse(new TextDecoder().decode(vias)),
+      seleccionar,
+    );
   }
   turno = nuevo;
   bytes = b;
@@ -322,8 +349,10 @@ function simulador() {
     e.preventDefault();
     $("estado").textContent = "Calculando y comprobando los recorridos…";
     $("ejecutar").disabled = $("cerrar").disabled = $("tipo").disabled = $("incidencia").disabled = true;
-    const orden = $("tipo").value === "base" ? "base"
-      : [$("centro").value, $("cuando").valueAsNumber / 1000, $("duracion").valueAsNumber].join(" ");
+    const orden =
+      $("tipo").value === "base"
+        ? "base"
+        : [$("centro").value, $("cuando").valueAsNumber / 1000, $("duracion").valueAsNumber].join(" ");
     // WebView2 recibe un único mensaje local y no admite targetOrigin.
     // oxlint-disable-next-line unicorn/require-post-message-target-origin
     canal.postMessage(orden);
@@ -347,7 +376,8 @@ function simulador() {
 async function iniciar() {
   await cargar(await recurso("turno.jsonl.gz"));
   simulador();
-  for (const m of ["planta", "plano", "tapa"]) $(m).addEventListener("click", () => vista(m));
+  $("oficinas").addEventListener("change", (e) => vista(e.target.value));
+  for (const m of ["planta", "plano", "foco", "tapa"]) $(m).addEventListener("click", () => vista(m));
   $("demo").addEventListener("click", () => vista(ensayo() ? guardado.modo : "demo"));
   $("puesto").addEventListener("change", (e) => seleccionar(e.target.selectedIndex));
   $("play").addEventListener("click", () => reproducir(pausa));

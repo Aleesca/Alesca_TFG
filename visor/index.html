@@ -55,7 +55,8 @@ dialog fieldset{border:0;padding:0;margin:0}dialog h2{margin-top:0;font-size:21p
 <div class="fila"><button type="button" id="cerrar">Cancelar</button><button class="activo push" id="ejecutar">Ejecutar</button></div>
 </form></dialog>
 <main><article>
-<nav><button id="planta">Planta 3D</button><button id="plano">Cenital</button><button id="tapa">TAP-01</button>
+<nav><button id="planta">Planta 3D</button><button id="plano">Cenital</button><button id="foco">Ver puesto</button><button id="tapa">TAP-01</button>
+<select id="oficinas" aria-label="Edificio de oficinas"><option value="" disabled selected>Oficinas</option><option value="baja">PB · Servicios</option><option value="oficina2">P2 · Oficinas</option><option value="oficina3">P3 · Oficinas</option></select>
 <button class="push" id="captura">PNG</button><button id="video">Grabar</button><button id="csv">CSV</button></nav>
 <div id="visor"><canvas aria-label="Planta y detalle de mecanizado"></canvas><div id="etiqueta"></div></div>
 <div class="leyenda" id="leyenda"></div>
@@ -64,7 +65,7 @@ dialog fieldset{border:0;padding:0;margin:0}dialog h2{margin-top:0;font-size:21p
 <button class="push" id="guardar">Guardar turno</button><button id="abrir">Abrir turno</button><input id="archivo" type="file" accept=".gz" hidden>
 <div id="mensaje" role="alert"></div></footer></article>
 <aside>
-<h3 id="titulo">Producción acumulada</h3><div id="kpi"></div>
+<h3 id="titulo">Producción acumulada</h3><div id="kpi"></div><div id="personal"></div>
 <h3>Puesto · índice del motor</h3><select id="puesto" aria-label="Puesto"></select>
 <h2 id="op"></h2><div id="dato"></div><progress id="progreso" max="1"></progress><small id="resto"></small>
 <button id="demo">Ensayar planeado R80</button>

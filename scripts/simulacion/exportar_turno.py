@@ -11,6 +11,8 @@ from datetime import UTC, datetime
 import almacen_datos as datos
 import distribucion_elegida
 import piloto_integrado as piloto
+from _encaje_iu_grafo import construir_red
+from dimensionar_intralogistica import _trazar_ruta_corta
 from simulador import motor, planta
 
 DESTINO = datos.ROOT / "build" / "u45" / "app" / "ui"
@@ -256,6 +258,22 @@ def calcular(fallo=None):
     }
 
 
+def caminos(plano, misiones):
+    """Una polilínea entre accesos por par de extremos, sin recalcular la duración."""
+    red = construir_red(plano)
+
+    def puerto(extremo):
+        nombre = extremo.split(":")[0]
+        return "OP-60-110" if nombre in {"OP-60", "OP-110"} else nombre
+
+    return {
+        f"{a}/{b}": _trazar_ruta_corta(red.grafo, red.puertos, red.puntos, puerto(a), puerto(b))[
+            "nodos"
+        ]
+        for a, b in sorted({(m["origen"], m["destino"]) for m in misiones})
+    }
+
+
 def guardar(turno, destino):
     # Cada tabla lleva sus columnas una sola vez. Las marcas conservan la precisión del motor.
     tablas = {
@@ -282,6 +300,9 @@ def guardar(turno, destino):
     with gzip.open(temporal, "wb", compresslevel=3) as archivo:
         archivo.write(json.dumps(paquete).encode() + b"\n")
         archivo.write(contenido)
+    if not turno["config"]["fallo"]:
+        red = caminos(turno["modelo"]["plano"], turno["eventos"]["misiones"])
+        (destino / "pasillos.json").write_text(json.dumps(red), encoding="utf-8")
     temporal.replace(ruta)
     print(paquete["runId"], turno["balance"])
 

@@ -2,12 +2,33 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { equipo } from "./nave.mjs";
 import { leer, pendientes, recorrido } from "./turno.mjs";
 
 const archivos = "../build/u45/app/ui/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
 const { inicio_s, fin_s } = turno.config;
+
+test("el catálogo cubre el parque y cada misión tiene un recorrido entre accesos", async () => {
+  const glb = gunzipSync(readFileSync(archivos + "nave.glb.gz"));
+  const { scene } = await new GLTFLoader().parseAsync(
+    glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length),
+    "",
+  );
+  for (const { bloque } of turno.modelo.unidades)
+    assert.ok(
+      scene.getObjectByName(equipo(bloque))?.children.some((m) => m.userData.parte === "faro"),
+      bloque,
+    );
+  const vias = JSON.parse(readFileSync(archivos + "pasillos.json"));
+  const [campos, ...filas] = JSON.parse(gunzipSync(base).toString().split("\n")[1]).eventos.misiones;
+  for (const fila of filas) {
+    const k = fila[campos.indexOf("origen")] + "/" + fila[campos.indexOf("destino")];
+    assert.ok(vias[k]?.length >= 2, k);
+  }
+});
 
 test("la última llegada anterior al cierre pertenece al turno", () => {
   for (const [f, wip, salidas] of turno.indicadores(fin_s)) {
