@@ -53,6 +53,8 @@ SEMILLA_INICIAL = 20263001
 N_SEMILLAS = 59
 SEMILLAS = tuple(range(SEMILLA_INICIAL, SEMILLA_INICIAL + N_SEMILLAS))
 N_PEORES = 5
+# Años de una planta degradada que no garantiza el plazo: basta uno que falle para mostrarlo.
+SEMILLAS_DEGRADADA = SEMILLAS[:5]
 
 REPARTO_BASE = 0.70
 REPARTO_CONTRASTE = 1.00
@@ -342,7 +344,7 @@ def construir_resumen_nominal(
 
 
 def resumir_bloque_escenario(casos: dict[str, dict], escenario: dict | None = None) -> dict:
-    """Resume una campaña de 59 semillas de un escenario de ``ESCENARIOS_DISPONIBILIDAD``."""
+    """Resume los años simulados de un escenario de ``ESCENARIOS_DISPONIBILIDAD``."""
     validos = [c for c in casos.values() if c["margen_h"] is not None]
     margenes = sorted(c["margen_h"] for c in validos)
     n = len(casos)
@@ -698,7 +700,7 @@ def ejecutar_campana() -> dict:
         if math.isfinite(margen_a[critica]):
             equilibrios = buscar_equilibrios(pool, critica, margen_a[critica], mantenimiento)
             barrido = barrer_disponibilidad_reparaciones_largas(pool, critica, mantenimiento)
-        casos_d = _simular_lote(pool, "D", tareas(SEMILLAS, escenario=escenario_d))
+        casos_d = _simular_lote(pool, "D", tareas(SEMILLAS_DEGRADADA, escenario=escenario_d))
         casos_e = lote_e.result()
 
     campos = (

@@ -71,17 +71,16 @@ CAMPOS = (
 )
 
 
-def _referencia(semillas):
+def _referencia():
     campana = datos.load(fiab.DESTINO, pointer="/bloque_d_caso_exigente/casos")
-    filas = {f["semilla"]: f for f in campana.values()}
-    if any(f["huella_planta"] != planta.huella() for f in filas.values()):
+    if any(f["huella_planta"] != planta.huella() for f in campana.values()):
         raise SystemExit("La campaña de fiabilidad es de otra planta: repítala antes.")
-    return [filas[s] for s in semillas]
+    return list(campana.values())
 
 
 def calcular(anos):
     semillas = fiab.SEMILLAS[:anos]
-    por_variante = {REFERENCIA: _referencia(semillas)}
+    por_variante = {REFERENCIA: _referencia()}
     nuevas = [v for v in VARIANTES if v != REFERENCIA]
     tareas = [(v, s) for v in nuevas for s in semillas]
     filas = paralelo.mapear(fiab.simular_ano, [_tarea(*t) for t in tareas])

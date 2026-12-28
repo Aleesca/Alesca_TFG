@@ -128,7 +128,12 @@ def calcular(anos=None):
     semillas = fiab.SEMILLAS[:anos]
     # Un hilo por escenario: así ningún proceso espera a que acabe el escenario anterior.
     with paralelo.abrir() as pool, ThreadPoolExecutor() as hilos:
-        lotes = {e["id"]: hilos.submit(lanzar, pool, e, semillas) for e in ESCENARIOS_POR_TIPO}
+        lotes = {
+            e["id"]: hilos.submit(
+                lanzar, pool, e, fiab.SEMILLAS_DEGRADADA if e is BAJO_HOMOGENEO else semillas
+            )
+            for e in ESCENARIOS_POR_TIPO
+        }
         lote_bajo = hilos.submit(lanzar, pool, BAJO_HOMOGENEO, semillas, mantenimiento="cov4_vent")
         decision = _decidir(pool, lotes[PLANTA_ADOPTADA["id"]].result(), semillas)
         filas = {clave: lote.result() for clave, lote in lotes.items()}
