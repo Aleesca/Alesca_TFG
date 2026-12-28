@@ -12,8 +12,8 @@ Ejecutar con:
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
-import ensayar_fase2_huecos as fase2
-import ensayar_prueba_conjunta as conjunta
+import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import ensayar_recorridos_y_preventivo as ensayo_anual
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/respuesta-averias.json"
@@ -35,8 +35,8 @@ def inicio_h(maquina, instante, horas):
     if instante == "preagosto":
         return FIN_ADMISION_AGOSTO_H - (horas if maquina == "OP20" else 1)
     if instante == "mitad":
-        return fase2.INSTANTES_H["mitad"]
-    return fase2.FIN_LLEGADAS_MIN_H - horas
+        return ensayo_anual.INSTANTES_H["mitad"]
+    return ensayo_anual.FIN_LLEGADAS_MIN_H - horas
 
 
 def casos():
@@ -50,10 +50,10 @@ def casos():
             "instante": instante,
             "inicio_h": inicio_h(maquina, instante, horas),
         }
-        for maquina in fase2.MAQUINAS_AVERIA
+        for maquina in ensayo_anual.MAQUINAS_AVERIA
         for horas in PERDIDAS_H
         for instante in ("mitad", "preagosto", "cierre")
-        for semilla in fase2.SEMILLAS
+        for semilla in ensayo_anual.SEMILLAS
     ]
 
 
@@ -61,7 +61,7 @@ def paradas_doble(inicio, horas):
     """``OP-20`` pierde los dos cambios seguidos; la planta tiene una ``OP-100`` menos hasta reponerla."""
     cambio = reposicion.CAMBIO_RESPALDO_H
     return [
-        [fase2.OP20, 0, inicio - cambio, cambio + CAMBIO_OP100_H],
+        [ensayo_anual.OP20, 0, inicio - cambio, cambio + CAMBIO_OP100_H],
         [OP100, 1, inicio, horas + CAMBIO_OP100_H],
     ]
 
@@ -79,17 +79,22 @@ def casos_doble():
         }
         for horas in VUELTA_TORNO_H
         for instante in ("mitad", "preagosto", "cierre")
-        for semilla in fase2.SEMILLAS
+        for semilla in ensayo_anual.SEMILLAS
     ]
 
 
 def simular_doble(caso):
-    pausa = fase2.ajuste.cierre._calendario_anual()["pausa_calendario_s"]
-    return fase2.simular_caso(
+    pausa = ensayo_anual.corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
+    return ensayo_anual.simular_caso(
         caso,
         cambios={
             "paradas_extra": tuple(
-                (recurso, unidad, fase2.piloto.aplicar_pausa(h * 3600.0, pausa), duracion * 3600.0)
+                (
+                    recurso,
+                    unidad,
+                    ensayo_anual.piloto.aplicar_pausa(h * 3600.0, pausa),
+                    duracion * 3600.0,
+                )
                 for recurso, unidad, h, duracion in caso["paradas_h"]
             )
         },
@@ -99,7 +104,9 @@ def simular_doble(caso):
 def perdida_admisible(filas, maquina, minimo_h):
     """Mayor parada ensayada que, como todas las menores, conserva ``minimo_h`` en todos sus casos."""
     admisible = 0
-    for horas in sorted({f["caso"]["duracion_h"] for f in filas if f["caso"]["maquina"] == maquina}):
+    for horas in sorted(
+        {f["caso"]["duracion_h"] for f in filas if f["caso"]["maquina"] == maquina}
+    ):
         margenes = [
             f["margen_h"]
             for f in filas
@@ -115,7 +122,10 @@ def resumir(filas):
     parte = planta.lavado_tapa_en_cul03()
     cambio = reposicion.CAMBIO_RESPALDO_H
     resumen = {}
-    for criterio, minimo in (("con_paradas_semanales", conjunta.COTA_SEMANAL_H), ("solo_plazo", 0.0)):
+    for criterio, minimo in (
+        ("con_paradas_semanales", fiab.cota_semanal_h()),
+        ("solo_plazo", 0.0),
+    ):
         op20, tap03 = (perdida_admisible(filas, m, minimo) for m in ("OP20", "TAP03"))
         # Con CUL-03 lavando su parte desde el cambio.
         cubierta = cambio + max(0, tap03 - cambio) / (1 - parte)
@@ -133,9 +143,9 @@ def resumir(filas):
 
 
 if __name__ == "__main__":
-    fase2.ejecutar(casos(), DESTINO)
-    fase2.ejecutar(casos(), DESTINO, bloque="cov3", mantenimiento="cov3")
-    fase2.ejecutar(casos_doble(), DESTINO, simular_doble, bloque="doble_op20")
+    ensayo_anual.ejecutar(casos(), DESTINO)
+    ensayo_anual.ejecutar(casos(), DESTINO, bloque="cov3", mantenimiento="cov3")
+    ensayo_anual.ejecutar(casos_doble(), DESTINO, simular_doble, bloque="doble_op20")
     documento = datos.load(DESTINO)
     for registro in (documento, documento["cov3"]):
         registro["respuesta"] = resumir(registro["casos"].values())
@@ -144,9 +154,14 @@ if __name__ == "__main__":
     doble["respuesta"] = {
         "cambio_op100_h": CAMBIO_OP100_H,
         **{
-            f"vuelta_torno_{criterio}_h": perdida_admisible(doble["casos"].values(), "doble_OP20", minimo)
-            for criterio, minimo in (("con_paradas_semanales", conjunta.COTA_SEMANAL_H), ("solo_plazo", 0.0))
+            f"vuelta_torno_{criterio}_h": perdida_admisible(
+                doble["casos"].values(), "doble_OP20", minimo
+            )
+            for criterio, minimo in (
+                ("con_paradas_semanales", fiab.cota_semanal_h()),
+                ("solo_plazo", 0.0),
+            )
         },
     }
     print(doble["respuesta"])
-    datos.save(DESTINO, documento, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, documento)

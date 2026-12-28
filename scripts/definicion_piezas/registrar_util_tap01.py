@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import almacen_datos as datos
-from _comun import ROOT, save_json, sha256_path
+from _comun import ROOT, sha256_path
 
 DEST = ROOT / "data/definicion-piezas/resultados/util-tap01-fusion.json"
 SCRIPT = ROOT / "scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py"
@@ -26,9 +26,7 @@ def comprobar(result):
     # JI2 se modela hasta la junta acabada: solapa la sobremedida aún sin planear.
     ji2 = result["brazos"]["JI2"]
     sobremedida = (
-        math.pi
-        * ji2["radio_zapata_mm"] ** 2
-        * (ji2["contacto_z_mm"] - result["preforma_z_min_mm"])
+        math.pi * ji2["radio_zapata_mm"] ** 2 * (ji2["contacto_z_mm"] - result["preforma_z_min_mm"])
     )
     for nombre, volumen in result["solape_montaje_mm3"].items():
         esperado = sobremedida if nombre == "JI2" else 0.0
@@ -50,7 +48,7 @@ def main():
     for clave, ruta in (("script", SCRIPT), ("cotas", COTAS)):
         result[clave] = ruta.relative_to(ROOT).as_posix()
         result[f"{clave}_sha256"] = sha256_path(ruta)
-    save_json(DEST, result)
+    datos.save(DEST, result)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
     print(datos.digest(DEST))
 

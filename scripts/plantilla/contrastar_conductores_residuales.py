@@ -8,13 +8,13 @@ Publica `data/fabricacion/resultados/conductores-residuales.json`.
 from __future__ import annotations
 
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 
 import numpy as np
 
 import almacen_datos as datos
 import dimensionar_muelles_des as muelles
-import ensayar_personal_ciguenal as personal
+import paralelo
 
 DESTINO = "data/fabricacion/resultados/conductores-residuales.json"
 
@@ -98,32 +98,18 @@ def variantes(carga: dict) -> dict[str, tuple[dict[str, float], float]]:
 
 
 def simular(
-    camiones: list,
-    conductores: int,
-    carga: dict,
-    aux_min_dia: float,
-    *,
-    dias_warmup: int,
-    dias_medicion: int,
-    averia: dict | None = None,
+    camiones: list, conductores: int, carga_out_min: float, aux_min_dia: float, **opciones
 ) -> dict:
     """Una réplica: métricas de camión y esperas de los servicios auxiliares."""
     sim = muelles._SimuladorMuelles(
-        [muelles.Camion(**c.__dict__) for c in camiones],
+        [replace(c) for c in camiones],
         n_in=MUELLES_POR_FLUJO,
         n_out=MUELLES_POR_FLUJO,
         n_operarios=conductores,
-        carga_out_por_camion_min=carga["s01_s02_min_por_lote_camion_out"],
+        carga_out_por_camion_min=carga_out_min,
         carga_aux_planta_dia_min=aux_min_dia,
-        lotes_aux_dia=carga["lotes_auxiliares_planta_por_jornada"],
-        carga_almacen_min=0.0,
         plazas_espera=muelles.PLAZAS_ESPERA_SENS,
-        reintento_externo_min=muelles.REINTENTO_EXTERNO_MIN,
-        dias_warmup=dias_warmup,
-        dias_medicion=dias_medicion,
-        averia_puntual=None,
-        incluir_pausas=True,
-        **(averia or {"mttf_muelle_min": None, "mttr_muelle_min": 0.0, "cv_mttr": 0.0, "rng_averia": None}),
+        **opciones,
     )
     cola = _ColaMedida(sim)
     sim.cola_almacen = cola
@@ -140,31 +126,24 @@ def simular(
 def _replica(tarea: tuple) -> tuple[str, dict]:
     """Ejecuta todas las variantes con los mismos camiones y averías."""
     esc, semilla, carga, dias_warmup, dias_medicion = tarea
-    s_lleg, s_serv, s_man, s_av = semilla.spawn(4)
+    *s_camiones, s_averias = semilla.spawn(4)
     salida = {}
     for variante, (cita, aux_min) in variantes(carga).items():
         camiones = muelles.generar_camiones_campana(
             esc,
             dias_warmup + dias_medicion,
-            np.random.default_rng(s_lleg),
-            np.random.default_rng(s_serv),
-            np.random.default_rng(s_man),
+            *(np.random.default_rng(s) for s in s_camiones),
             cita,
         )
         for n in CONDUCTORES:
             salida[variante, n] = simular(
                 camiones,
                 n,
-                carga,
+                carga["s01_s02_min_por_lote_camion_out"],
                 aux_min,
                 dias_warmup=dias_warmup,
                 dias_medicion=dias_medicion,
-                averia={
-                    "mttf_muelle_min": esc.mttf_muelle_min,
-                    "mttr_muelle_min": esc.mttr_muelle_min,
-                    "cv_mttr": esc.cv_mttr,
-                    "rng_averia": np.random.default_rng(s_av),
-                },
+                averias=(esc, np.random.default_rng(s_averias)),
             )
     return esc.id, salida
 
@@ -186,7 +165,6 @@ def calcular(
     replicas: int = muelles.REPLICAS_BASE,
     dias_warmup: int = muelles.DIAS_WARMUP,
     dias_medicion: int = muelles.DIAS_MEDICION,
-    procesos: int = 8,
 ) -> dict:
     """Contrasta 2 y 3 conductores en los cuatro escenarios de muelle."""
     carga = muelles.leer_entradas_repositorio()["carga_residual_agv"]
@@ -196,32 +174,39 @@ def calcular(
         for esc, hijo in zip(muelles.ESCENARIOS, hijos, strict=True)
         for semilla in hijo.spawn(replicas)
     ]
-    with ProcessPoolExecutor(max_workers=procesos) as pool:
-        salidas = list(pool.map(_replica, tareas))
+    salidas = paralelo.mapear(_replica, tareas)
 
     escenarios = {}
     for esc in muelles.ESCENARIOS:
         filas = [s for eid, s in salidas if eid == esc.id]
         escenarios[esc.id] = {
             variante: {
-                f"{n}_conductores": _agregar([f[variante, n] for f in filas])
-                for n in CONDUCTORES
+                f"{n}_conductores": _agregar([f[variante, n] for f in filas]) for n in CONDUCTORES
             }
             for variante in variantes(carga)
         }
 
     uso_s4 = {
-        cita: {n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"] for n in escenarios[ESTRES][cita]}
+        cita: {
+            n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"]
+            for n in escenarios[ESTRES][cita]
+        }
         for cita in citas_min()
     }
     return {
-        "horizonte": {"replicas": replicas, "dias_warmup": dias_warmup, "dias_medicion": dias_medicion},
+        "horizonte": {
+            "replicas": replicas,
+            "dias_warmup": dias_warmup,
+            "dias_medicion": dias_medicion,
+        },
         "carga_auxiliar_min_dia": {k: round(v, 2) for k, v in cargas_auxiliares(carga).items()},
         "bolsa_consumibles_incidencias_h_anuales": carga[
             "reserva_w03b_consumibles_incidencias_horas_anuales"
         ],
         "escenarios": escenarios,
-        "citas_manipulacion_min": {k: {f: round(m, 2) for f, m in v.items()} for k, v in citas_min().items()},
+        "citas_manipulacion_min": {
+            k: {f: round(m, 2) for f, m in v.items()} for k, v in citas_min().items()
+        },
         "decision": {
             "umbral_uso_pct": UMBRAL_USO_PCT,
             "uso_s4_pct": uso_s4,
@@ -239,9 +224,8 @@ def calcular(
 
 def main() -> None:
     """Publica la comparación en SQLite y resume el escenario combinado."""
-    personal._fijar_nucleos()
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     for variante, por_n in res["escenarios"][ESTRES].items():
         for n, m in por_n.items():
             print(

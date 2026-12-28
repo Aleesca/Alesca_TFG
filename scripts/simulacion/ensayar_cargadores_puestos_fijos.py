@@ -9,16 +9,14 @@ línea saturada, sin bajas y con una en la zona más justa.
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from itertools import product
 from unittest.mock import patch
 
 import almacen_datos as datos
 import ensayar_capacidad_reparto as capacidad
-import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_intralogistica_agv_anual as agv
-import ensayar_personal_ciguenal as personal
+import paralelo
 import piloto_integrado as piloto
 import reparto as diseno
 from simulador import planta
@@ -45,11 +43,11 @@ def _correr(tarea):
     with piloto.capturar() as captura:
         _, _, fila = agv._correr_variante((variante, semilla, {}, VARIANTES[variante]))
     fila.pop("aproximacion_vacia_od", None)
-    fila.pop("duracion_s")
     res = captura.get("resultado")
     if res is not None and not fila["colapso"]:
         fila["espera_cargador_h"] = {
-            g: res.manutencion["flota_desglose"][g]["espera_cargador_s"] / 3600 for g in ("Al", "Fe")
+            g: res.manutencion["flota_desglose"][g]["espera_cargador_s"] / 3600
+            for g in ("Al", "Fe")
         }
         fila["caminata_zona_h"] = res.caminata_por_grupo_s[ZONA] / 3600
         fila["espera_personal_h"] = {r: res.espera_personal_s[r] / 3600 for r in RECURSOS}
@@ -60,10 +58,7 @@ def _caudal(tarea):
     variante, baja, semilla = tarea
     dotacion = {g: n - BAJAS[baja].get(g, 0) for g, n in diseno.DOTACION.items()}
     with patch.object(planta, "entradas", partial(planta.entradas, **VARIANTES[variante])):
-        _, familias = capacidad._correr_replica(
-            semilla, personal.PIEZAS, personal.VENTANA_H, dotacion=dotacion
-        )
-    return familias["CIG"]["caudal_pz_h"]
+        return capacidad.correr_replica(semilla, dotacion=dotacion)["CIG"]["caudal_pz_h"]
 
 
 def _resumir(filas, referencia):
@@ -84,10 +79,10 @@ def _resumir(filas, referencia):
     }
 
 
-def calcular(procesos=8):
+def calcular():
     tareas = [(v, s) for v in VARIANTES for s in agv.SEMILLAS]
     detalle = {v: {} for v in VARIANTES}
-    with ProcessPoolExecutor(max_workers=procesos, initializer=fiab._init_worker) as pool:
+    with paralelo.abrir() as pool:
         for variante, semilla, fila in pool.map(_correr, tareas):
             detalle[variante][str(semilla)] = fila
             print(variante, semilla, fila["margen_h"], flush=True)
@@ -105,4 +100,4 @@ def calcular(procesos=8):
 
 
 if __name__ == "__main__":
-    datos.save(DESTINO, calcular(), ensure_ascii=False, indent=2)
+    datos.save(DESTINO, calcular())

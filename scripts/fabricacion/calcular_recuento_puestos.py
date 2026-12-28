@@ -1,11 +1,17 @@
 """Recuento nominal por puesto, sin adoptar capacidad industrial ni superficies."""
 
 from decimal import ROUND_CEILING, Decimal
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
+from programa_anual import (
+    BUENAS_ANUALES,
+    DISPONIBILIDAD_MAQUINA_VDI3423,
+    DISPONIBILIDAD_MAQUINA_ZF,
+    FRACCION_MANUAL_UTILIZABLE,
+    RECURSOS_MANUALES,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 ENTRADAS = {
     "ruta": "data/fabricacion/tiempos-ruta-estudio.json",
     "tapa": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json",
@@ -24,19 +30,8 @@ NOMBRES = {
     "lavadora_tapa": "Lavado de tapa (lote de cuatro)",
     "control_tapa": "Control y protección de tapa",
 }
-VOLUMEN = 300_000
-DISPONIBILIDAD_MAQUINA_VDI3423 = Decimal("0.996")
-DISPONIBILIDAD_MAQUINA_ZF = Decimal("0.980")
-FRACCION_MANUAL = Decimal("0.85")
-RECURSOS_MANUALES = frozenset(
-    {
-        "recepcion",
-        "banco_culata",
-        "metrologia_culata",
-        "banco_tapa",
-        "control_tapa",
-    }
-)
+DISPONIBILIDAD = Decimal(str(DISPONIBILIDAD_MAQUINA_VDI3423))
+FRACCION_MANUAL = Decimal(str(FRACCION_MANUAL_UTILIZABLE))
 # Dotación comercial validada por DES cuando supera el techo estático 99,6 % (N-1 en bahías dedicadas).
 UNIDADES_VALIDADAS_DES = {
     "centro_culata": 45,
@@ -62,7 +57,7 @@ def numero_unidades(carga_s_pieza, horas):
     if carga_s_pieza <= 0 or horas <= 0:
         raise ValueError("Carga y apertura deben ser positivas")
     return int(
-        (VOLUMEN * decimal(carga_s_pieza) / (decimal(horas) * 3600)).to_integral_value(
+        (BUENAS_ANUALES * decimal(carga_s_pieza) / (decimal(horas) * 3600)).to_integral_value(
             rounding=ROUND_CEILING
         )
     )
@@ -73,7 +68,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     calendarios = calendario["cadencias"]
     if not calendarios or any(
         c["escenario_calendario"] != "BASE"
-        or c["piezas_buenas_objetivo_anuales_por_familia"] != VOLUMEN
+        or c["piezas_buenas_objetivo_anuales_por_familia"] != BUENAS_ANUALES
         for c in calendarios
     ):
         raise ValueError("Se requiere el calendario BASE de V300000")
@@ -81,17 +76,13 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     grupos = {}
     preparaciones = []
     operaciones_culata = {op["id"]: op for op in ruta["operaciones"]}
-    ids_preparacion = [
-        identificador for grupo in PREPARACIONES_CULATA for identificador in grupo
-    ]
+    ids_preparacion = [identificador for grupo in PREPARACIONES_CULATA for identificador in grupo]
     if len(ids_preparacion) != len(set(ids_preparacion)) or set(ids_preparacion) != set(
         operaciones_culata
     ):
         raise ValueError("Revisar los grupos de preparación de culata")
     for op in ruta["operaciones"]:
-        grupo = grupos.setdefault(
-            op["recurso"], {"operaciones": [], "carga": Decimal(0)}
-        )
+        grupo = grupos.setdefault(op["recurso"], {"operaciones": [], "carga": Decimal(0)})
         grupo["operaciones"].append(op["id"])
         grupo["carga"] += decimal(op["residencia_s_pieza"]) / op["piezas_simultaneas"]
     for ids in PREPARACIONES_CULATA:
@@ -106,9 +97,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             for op in ops
         }
         if len(claves) != 1:
-            raise ValueError(
-                f"Preparaciones incompatibles en {ids}; revisar agrupación"
-            )
+            raise ValueError(f"Preparaciones incompatibles en {ids}; revisar agrupación")
         recurso, caso, tiempo, lote = claves.pop()
         importe = decimal(tiempo) / decimal(lote)
         grupos[recurso]["carga"] += importe
@@ -133,9 +122,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         / balance_tapa["campana_preparacion_piezas_hipotesis"],
     }
     for op in balance_tapa["operaciones_finales_hipotesis"]:
-        grupo = grupos.setdefault(
-            op["recurso"], {"operaciones": [], "carga": Decimal(0)}
-        )
+        grupo = grupos.setdefault(op["recurso"], {"operaciones": [], "carga": Decimal(0)})
         grupo["operaciones"].append(op["id"])
         grupo["carga"] += decimal(op["ocupacion_con_preparacion_s_pieza"])
     if set(grupos) != set(NOMBRES):
@@ -167,7 +154,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     for fila in filas:
         rec = fila["recurso"]
         es_manual = rec in RECURSOS_MANUALES
-        factor_rec = FRACCION_MANUAL if es_manual else DISPONIBILIDAD_MAQUINA_VDI3423
+        factor_rec = FRACCION_MANUAL if es_manual else DISPONIBILIDAD
         u_techo = int(
             (
                 decimal(entradas)
@@ -193,13 +180,13 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     hist_units_cul = culata["unidades_historico_085"]
     return {
         "estado": "dotacion_comercial_validada_vdi3423_des",
-        "piezas_buenas_anuales_por_familia": VOLUMEN,
+        "piezas_buenas_anuales_por_familia": BUENAS_ANUALES,
         "horas_nominales_comunes": horas,
-        "intervalo_objetivo_s": horas * 3600 / VOLUMEN,
+        "intervalo_objetivo_s": horas * 3600 / BUENAS_ANUALES,
         "takt_nominal_entradas_s": float(decimal(horas) * 3600 / decimal(entradas)),
-        "disponibilidad_tecnica_maquina_vdi3423": float(DISPONIBILIDAD_MAQUINA_VDI3423),
-        "disponibilidad_tecnica_maquina_zf": float(DISPONIBILIDAD_MAQUINA_ZF),
-        "fraccion_tiempo_manual_utilizable": float(FRACCION_MANUAL),
+        "disponibilidad_tecnica_maquina_vdi3423": DISPONIBILIDAD_MAQUINA_VDI3423,
+        "disponibilidad_tecnica_maquina_zf": DISPONIBILIDAD_MAQUINA_ZF,
+        "fraccion_tiempo_manual_utilizable": FRACCION_MANUAL_UTILIZABLE,
         "formula": "techo(entradas * carga / (3600 * horas * A_T)) con A_T=0,996 VDI 3423 en máquinas (+ reserva N-1 validada por DES en CUL-01) y f=0,85 en puestos manuales; el límite nominal (300.000 buenas) queda como cota inferior",
         "preparaciones_culata_hipotesis": preparaciones,
         "puestos": filas,
@@ -233,13 +220,10 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
 
 def main():
     """Genera recuento-puestos.json."""
-    datos = {clave: _datos_sqlite.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
-    resultado = calcular(**datos)
+    entradas = {clave: datos.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
+    resultado = calcular(**entradas)
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
-        destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(destino, resultado)
 
 
 if __name__ == "__main__":

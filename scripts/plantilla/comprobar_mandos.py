@@ -4,20 +4,19 @@ import itertools
 import json
 import math
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 
 import almacen_datos as datos
+import corte_anual
 import cuadrante_anual as cuad
-import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
+import paralelo
 import programacion_turnos as prog
 import reparto
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/mandos-bajas.json"
-# Hipótesis de estudio: tope de turnos con algún mando sin cubrir, igual al de relevistas.
-OBJETIVO_PCT = 5.0
+OBJETIVO_PCT = rel.OBJETIVO_PCT
 K_MAX = 8
 # Minutos que un aviso ocupa al mando de su ámbito: sin dato publicado, sensibilidad.
 ATENCION_MIN = (10, 20, 30)
@@ -27,11 +26,20 @@ def organigrama(puestos, roles):
     definiciones = rel.grupos_base(roles)
     relevistas = {k: math.ceil(n / rel.capacidad(rel.PAUSAS)) for k, (n, _) in definiciones.items()}
     nombres = (
-        [f"culata_{i + 1}" for i in range(5)] + ["recepcion", "tapa_1", "tapa_2", "cig_OP10_120_130_140", "cig_resto_zonas"]
+        [f"culata_{i + 1}" for i in range(5)]
+        + ["recepcion", "tapa_1", "tapa_2", "cig_OP10_120_130_140", "cig_resto_zonas"]
         if puestos == 10
         else [f"culata_{i + 1}" for i in range(3)] + ["recepcion", "tapa", "cig_todas_zonas"]
     )
-    grupos = list(zip(nombres, a_cargo(puestos, {"bajas_con_polivalencia": {}}, dict.fromkeys(relevistas, 0), relevistas)))
+    grupos = list(
+        zip(
+            nombres,
+            a_cargo(
+                puestos, {"bajas_con_polivalencia": {}}, dict.fromkeys(relevistas, 0), relevistas
+            ),
+            strict=True,
+        )
+    )
     mandos = [
         {"mando": f"mando_{i + 1}", "grupo": nombre, "subordinados": n}
         for i, (nombre, n) in enumerate(grupos)
@@ -66,11 +74,7 @@ def organigrama(puestos, roles):
         if k in ("recepcion_al", "culata_lavado", "tapa") or k.startswith("cig_")
     )
     servicios = (
-        sum(
-            v["puestos_turno"]
-            for k, v in roles.items()
-            if k not in reparto.PUESTOS_DIRECTOS
-        )
+        sum(v["puestos_turno"] for k, v in roles.items() if k not in reparto.PUESTOS_DIRECTOS)
         - roles["coordinador_turno"]["puestos_turno"]
         + sum(
             relevistas[k]
@@ -82,9 +86,7 @@ def organigrama(puestos, roles):
             )
         )
     )
-    assert (
-        len(mandos) == puestos and sum(x["subordinados"] for x in mandos) == produccion
-    )
+    assert len(mandos) == puestos and sum(x["subordinados"] for x in mandos) == produccion
     assert sum(reparto.DOTACION.values()) == sum(
         n
         for k, (n, _) in definiciones.items()
@@ -95,11 +97,13 @@ def organigrama(puestos, roles):
         assert pareja["pausas"][-1]["intervalo_min"][1] <= rel.TURNO - rel.FRANJA_SIN_PAUSA
         assert all(
             p["mando"] == q["suplente"] and p["intervalo_min"][1] <= q["intervalo_min"][0]
-            for p, q in itertools.batched(pareja["pausas"], 2)
+            for p, q in itertools.batched(pareja["pausas"], 2, strict=True)
         )
     return {
         "mandos": mandos,
-        "zonas_ciguenal": {k: n + relevistas[k] for k, (n, _) in definiciones.items() if k.startswith("cig_")},
+        "zonas_ciguenal": {
+            k: n + relevistas[k] for k, (n, _) in definiciones.items() if k.startswith("cig_")
+        },
         "relevistas_por_grupo": relevistas,
         "subordinados_produccion": produccion,
         "servicios_con_relevistas_sin_coordinador": servicios,
@@ -109,9 +113,7 @@ def organigrama(puestos, roles):
             b["intervalo_min"][0] - a["intervalo_min"][1]
             for pareja in parejas
             for mando in {x["mando"] for x in pareja["pausas"]}
-            for a, b in itertools.pairwise(
-                [x for x in pareja["pausas"] if x["mando"] == mando]
-            )
+            for a, b in itertools.pairwise([x for x in pareja["pausas"] if x["mando"] == mando])
         ),
         "maximo_a_cargo_suplente": max(p["pausas"][0]["a_cargo"] for p in parejas),
         "nota": "Grupos y pausas propuestos; minutos desde inicio del turno, sin acreditar capacidad ni cobertura ante incidencias.",
@@ -124,8 +126,7 @@ def calcular():
     calendario = prog.construir_calendario_anual_2025()
     unitario = laboral["coste_unitario_por_grupo_2026"]["3"]["coste_empresa_anual"]
     resultados = {}
-    sup08 = datos.load(cuad.VALIDACION_SUP08)
-    escenarios, _ = cuad._calcular_escenarios(laboral, sup08)
+    escenarios, _ = cuad.calcular_escenarios()
     roles = escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])]["roles"]
     for puestos in (6, 10):
         nomina = cuad.nomina_rol(
@@ -177,13 +178,20 @@ def a_cargo(puestos, fila, huecos, relevistas):
     n = lambda g: d[g] - fila["bajas_con_polivalencia"].get(g, 0)
     r = lambda g: relevistas[g] - huecos[g]
     cul = n("CUL") + n("lavado_culata") + r("culata_lavado")
-    cig = sum(map(n, reparto.ZONAS_CIG)) + sum(map(r, {rel.grupo_relevo(g) for g in reparto.ZONAS_CIG}))
+    cig = sum(map(n, reparto.ZONAS_CIG)) + sum(
+        map(r, {rel.grupo_relevo(g) for g in reparto.ZONAS_CIG})
+    )
     primero = n("CIG_OP10_120_130_140") + r("cig_op10_120_130_140")
     tapa = n("TAP") + r("tapa")
     recepcion = n("recepcion_comun") + r("recepcion_al")
     if puestos == 10:
-        return [*reparto_partes(cul, 5), recepcion, *reparto_partes(tapa, 2),
-                primero, cig - primero]
+        return [
+            *reparto_partes(cul, 5),
+            recepcion,
+            *reparto_partes(tapa, 2),
+            primero,
+            cig - primero,
+        ]
     return [*reparto_partes(cul, 3), recepcion, tapa, cig]
 
 
@@ -204,7 +212,7 @@ def parejas_con_baja(caidos, huecos):
 
 
 @cache
-def _caso_p02():
+def _caso_relevistas():
     return rel.calcular()
 
 
@@ -212,8 +220,11 @@ def _grupo_mandos(puestos, extra):
     laboral = datos.load(cuad.COSTES_LABORAL)
     parametros = laboral["sensibilidades"][cuad.ESCENARIOS_AUSENCIA[-1]]["parametros"]
     nomina = cuad.nomina_rol(
-        puestos, 0, prog.construir_calendario_anual_2025()["apertura_h_anuales"],
-        parametros["jornada_h"], parametros["ausencia_a"],
+        puestos,
+        0,
+        prog.construir_calendario_anual_2025()["apertura_h_anuales"],
+        parametros["jornada_h"],
+        parametros["ausencia_a"],
     )["personas_nomina"]
     return {
         "rol_reserva": "mando",
@@ -224,9 +235,9 @@ def _grupo_mandos(puestos, extra):
 
 
 def bajas_mandos(tarea):
-    """Mandos con bajas, junto con los relevistas de P02 y las cesiones entre grupos de titulares."""
+    """Mandos con bajas, junto con los relevistas y las cesiones entre grupos de titulares."""
     puestos, extra = tarea
-    caso = _caso_p02()
+    caso = _caso_relevistas()
     relevistas = {n: g["relevistas_por_turno"] for n, g in caso["grupos"].items()}
     cont = Counter()
 
@@ -245,15 +256,23 @@ def bajas_mandos(tarea):
 
     sim = {**caso, "grupos": {**caso["grupos"], "mandos": _grupo_mandos(puestos, extra)}}
     r = rel.bajas_relevistas(sim, observador=observar)
-    anual = r["replicas"] * len(prog.construir_calendario_anual_2025()["fechas_abiertas"]) * len(prog.TURNOS)
+    anual = (
+        r["replicas"]
+        * len(prog.construir_calendario_anual_2025()["fechas_abiertas"])
+        * len(prog.TURNOS)
+    )
     return {
         "personas_extra": extra,
         "turnos_con_hueco_pct": round(100 * cont["con_hueco"] / anual, 3),
         "turnos_pareja_sin_mando_pct": round(100 * cont["pareja_vacia"] / anual, 3),
         "turnos_pareja_con_un_mando_pct": round(100 * cont["pareja_con_un_mando"] / anual, 3),
-        "pausas_de_mando_sin_suplente_ano_media": round(cont["pausas_sin_suplente"] / r["replicas"], 1),
+        "pausas_de_mando_sin_suplente_ano_media": round(
+            cont["pausas_sin_suplente"] / r["replicas"], 1
+        ),
         "maximo_a_cargo_con_un_mando_en_la_pareja": cont["max_a_cargo_con_un_mando"],
-        "relevistas_con_hueco_pct": r["grupos"]["culata_lavado"]["con_reserva_titulares"]["turnos_con_hueco_pct"],
+        "relevistas_con_hueco_pct": r["grupos"]["culata_lavado"]["con_reserva_titulares"][
+            "turnos_con_hueco_pct"
+        ],
         "sin_admision_pct": r["totales"]["sin_admision_pct"],
         "turnos_con_cesion_pct": r["totales"]["turnos_con_cesion_pct"],
         "turnos_con_hueco_algun_grupo_pct": r["totales"]["turnos_con_hueco_algun_grupo_pct"],
@@ -265,10 +284,12 @@ def reserva_mandos():
     laboral = datos.load(cuad.COSTES_LABORAL)
     unitario = laboral["coste_unitario_por_grupo_2026"]["3"]["coste_empresa_anual"]
     resultado = {}
-    with ProcessPoolExecutor() as pool:
+    with paralelo.abrir() as pool:
         for puestos in (6, 10):
             tabla = list(pool.map(bajas_mandos, [(puestos, k) for k in range(K_MAX + 1)]))
-            k = next((i for i, f in enumerate(tabla) if f["turnos_con_hueco_pct"] <= OBJETIVO_PCT), None)
+            k = next(
+                (i for i, f in enumerate(tabla) if f["turnos_con_hueco_pct"] <= OBJETIVO_PCT), None
+            )
             resultado[str(puestos)] = {
                 "base": tabla[0],
                 "minimo_extra_objetivo": k,
@@ -281,7 +302,7 @@ def reserva_mandos():
 def _tasas_avisos():
     """Fallos por hora de cada recurso con ley de fallo, con todas las unidades ocupadas (cota alta)."""
     parque = planta.entradas()[1]
-    leyes = ajuste.politica_nominal(parque).leyes_por_recurso
+    leyes = corte_anual.politica_nominal(parque).leyes_por_recurso
     return {r: parque[r] * 3600 / ley.media_ttf_s for r, ley in leyes.items()}, {
         r: ley.media_reparacion_s / 3600 for r, ley in leyes.items()
     }
@@ -289,13 +310,27 @@ def _tasas_avisos():
 
 def ambitos(puestos, lam):
     """Fallos por hora de cada mando; las mitades de bahía de culata son provisionales."""
-    bruto, a, cierres, lavado = (lam[x] for x in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES", "lavadora_culata"))
+    bruto, a, cierres, lavado = (
+        lam[x] for x in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES", "lavadora_culata")
+    )
     tapa = lam["centro_tapa"] + lam["lavadora_tapa"]
-    cig = {g: sum(lam.get(x, 0.0) for x in recursos) for g, (_, recursos) in reparto.ZONAS_CIG.items()}
+    cig = {
+        g: sum(lam.get(x, 0.0) for x in recursos) for g, (_, recursos) in reparto.ZONAS_CIG.items()
+    }
     primero = cig["CIG_OP10_120_130_140"]
     if puestos == 10:
-        return [bruto, a / 2, a / 2, cierres / 2, cierres / 2 + lavado, 0.0, tapa / 2, tapa / 2,
-                primero, sum(cig.values()) - primero]
+        return [
+            bruto,
+            a / 2,
+            a / 2,
+            cierres / 2,
+            cierres / 2 + lavado,
+            0.0,
+            tapa / 2,
+            tapa / 2,
+            primero,
+            sum(cig.values()) - primero,
+        ]
     return [bruto + a / 2, a / 2 + cierres / 2, cierres / 2 + lavado, 0.0, tapa, sum(cig.values())]
 
 
@@ -330,6 +365,12 @@ def atencion_y_coordinacion():
 
 
 if __name__ == "__main__":
-    resultado = {"bajas": reserva_mandos(), "atencion": atencion_y_coordinacion(), "organigrama": calcular()}
-    datos.save(DESTINO, resultado, ensure_ascii=False)
-    print(json.dumps({k: resultado[k] for k in ("bajas", "atencion")}, ensure_ascii=False, indent=2))
+    resultado = {
+        "bajas": reserva_mandos(),
+        "atencion": atencion_y_coordinacion(),
+        "organigrama": calcular(),
+    }
+    datos.save(DESTINO, resultado)
+    print(
+        json.dumps({k: resultado[k] for k in ("bajas", "atencion")}, ensure_ascii=False, indent=2)
+    )

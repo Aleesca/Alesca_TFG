@@ -13,25 +13,22 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from unittest.mock import patch
 
 import almacen_datos as datos
 import cuadrante_anual as cuadrante
-import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
 import ensayar_capacidad_reparto as ensayo
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import ensayar_recorridos_y_preventivo as ensayo_anual
+import paralelo
 import programacion_turnos as prog
 import reparto as diseno
 import validar_plazo_reparto as plazo
 from simulador import planta
 
 DESTINO = prog.PERSONAL_CIGUENAL
-PIEZAS = 36_000
-VENTANA_H = (ensayo.VENTANA_INICIO_H, 576)
 ZONAS = prog.CEDENTES_CIG
 ELEGIDO = tuple(diseno.DOTACION[g] for g in ZONAS)
 MATRIZ = (ELEGIDO, (3, 3), (4, 3))
@@ -76,19 +73,17 @@ def bajas_ensayadas(zonas):
     """Las que dejan a alguien en cada zona; con una vacía no hay caudal que medir."""
     with reparto(zonas):
         return [
-            b for b in prog.bajas_ensayadas_cig() if all(n < diseno.DOTACION[g] for g, n in b.items())
+            b
+            for b in prog.bajas_ensayadas_cig()
+            if all(n < diseno.DOTACION[g] for g, n in b.items())
         ]
 
 
 def casos():
     """Bloques del registro: clave -> configuración."""
     return {
-        "recorridos": {
-            d: _caso(distancia=d) for d in ("media", "entera_sin_desagregar", "entera")
-        },
-        "matriz": {
-            f"{nombre(z)}/{t}_tornos": _caso(z, tornos=t) for z in MATRIZ for t in (1, 2)
-        },
+        "recorridos": {d: _caso(distancia=d) for d in ("media", "entera_sin_desagregar", "entera")},
+        "matriz": {f"{nombre(z)}/{t}_tornos": _caso(z, tornos=t) for z in MATRIZ for t in (1, 2)},
         "bajas": {
             clave_baja(z, b): _caso(
                 tuple(n - b.get(g, 0) for g, n in zip(ZONAS, z, strict=True)),
@@ -101,24 +96,13 @@ def casos():
 
 
 def _replica(caso, semilla):
-    _, familias = ensayo._correr_replica(
+    familias = ensayo.correr_replica(
         semilla,
-        PIEZAS,
-        VENTANA_H,
         dotacion=caso["dotacion"],
-        parque_extra={fase2.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
+        parque_extra={ensayo_anual.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
         desplazamientos=recorridos(caso["distancia"]),
     )
     return {f: v["caudal_pz_h"] for f, v in familias.items()}
-
-
-def _fijar_nucleos():
-    """Limita el proceso, y los que cree, a los núcleos de rendimiento."""
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    if nucleos and fiab._kernel is not None:
-        fiab._kernel.SetProcessAffinityMask(
-            fiab._kernel.GetCurrentProcess(), sum(1 << n for n in nucleos)
-        )
 
 
 def caudales(pool):
@@ -132,23 +116,27 @@ def caudales(pool):
     filas = []
     for i, (caso, grupo) in enumerate(zip(distintos, futuros, strict=True), 1):
         replicas = [f.result() for f in grupo]
-        filas.append({
-            "caso": {
-                "zonas": {g: caso["dotacion"][g] for g in diseno.GRUPOS_CIG},
-                **{k: v for k, v in caso.items() if k != "dotacion"},
-            },
-            "caudal_pz_h": {
-                f: {
-                    "media": sum(r[f] for r in replicas) / len(replicas),
-                    "minimo": min(r[f] for r in replicas),
-                    "ic95_inf": ensayo.ic95_inf([r[f] for r in replicas]),
-                    "por_semilla": [r[f] for r in replicas],
-                }
-                for f in replicas[0]
-            },
-        })
-        print(f"{i}/{len(distintos)} {filas[-1]['caso']} "
-              f"CIG {filas[-1]['caudal_pz_h']['CIG']}", flush=True)
+        filas.append(
+            {
+                "caso": {
+                    "zonas": {g: caso["dotacion"][g] for g in diseno.GRUPOS_CIG},
+                    **{k: v for k, v in caso.items() if k != "dotacion"},
+                },
+                "caudal_pz_h": {
+                    f: {
+                        "media": sum(r[f] for r in replicas) / len(replicas),
+                        "minimo": min(r[f] for r in replicas),
+                        "ic95_inf": ensayo.ic95_inf([r[f] for r in replicas]),
+                        "por_semilla": [r[f] for r in replicas],
+                    }
+                    for f in replicas[0]
+                },
+            }
+        )
+        print(
+            f"{i}/{len(distintos)} {filas[-1]['caso']} CIG {filas[-1]['caudal_pz_h']['CIG']}",
+            flush=True,
+        )
     return {
         b: {k: filas[distintos.index(c)] for k, c in contenido.items()}
         for b, contenido in bloques.items()
@@ -160,7 +148,9 @@ def contraste_recorridos(filas):
     cig = {k: f["caudal_pz_h"]["CIG"] for k, f in filas.items()}
     entera, sin_desagregar = cig["entera"], cig["entera_sin_desagregar"]
     return {
-        "ciguenal_pz_h": {k: {m: round(v[m], 2) for m in ("media", "minimo")} for k, v in cig.items()},
+        "ciguenal_pz_h": {
+            k: {m: round(v[m], 2) for m in ("media", "minimo")} for k, v in cig.items()
+        },
         "efecto_de_desagregar_cul01": {
             k: round(entera[k] - sin_desagregar[k], 3) for k in ("media", "minimo")
         },
@@ -191,9 +181,7 @@ def cuadrante_titulares():
 
     Dentro de ``reparto`` cuenta los puestos de ese reparto.
     """
-    escenarios, _ = cuadrante._calcular_escenarios(
-        datos.load(cuadrante.COSTES_LABORAL), datos.load(cuadrante.VALIDACION_SUP08)
-    )
+    escenarios, _ = cuadrante.calcular_escenarios()
     caso = escenarios[plazo.ESCENARIO]
     rol = caso["roles"]["ciguenal"]
     caso["roles"]["ciguenal"] = cuadrante.nomina_rol(
@@ -222,15 +210,21 @@ def bajas_y_relevos(tarea):
         def observar(_dia, _turno, _caidos, huecos, fila):
             sin, con = fila["bajas_sin_polivalencia"], fila["bajas_con_polivalencia"]
             cig = sostiene(con, diseno.GRUPOS_CIG)
-            cuenta.update({
-                "baja_titular_en_las_dos_zonas": any(sin.get(z) for z in ZONAS),
-                "cesion_en_ciguenal": any(sin.get(g, 0) != con.get(g, 0) for g in diseno.GRUPOS_CIG),
-                "ciguenal_sin_admision_sin_cesiones": not sostiene(sin, diseno.GRUPOS_CIG),
-                "ciguenal_sin_admision_con_cesiones": not cig,
-                "planta_sin_admision_con_cesiones": not (cig and sostiene(con, diseno.GRUPOS_AL)),
-                "hueco_de_relevo_en_las_dos_zonas": any(huecos.get(g, 0) for g in relevo),
-                "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
-            })
+            cuenta.update(
+                {
+                    "baja_titular_en_las_dos_zonas": any(sin.get(z) for z in ZONAS),
+                    "cesion_en_ciguenal": any(
+                        sin.get(g, 0) != con.get(g, 0) for g in diseno.GRUPOS_CIG
+                    ),
+                    "ciguenal_sin_admision_sin_cesiones": not sostiene(sin, diseno.GRUPOS_CIG),
+                    "ciguenal_sin_admision_con_cesiones": not cig,
+                    "planta_sin_admision_con_cesiones": not (
+                        cig and sostiene(con, diseno.GRUPOS_AL)
+                    ),
+                    "hueco_de_relevo_en_las_dos_zonas": any(huecos.get(g, 0) for g in relevo),
+                    "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
+                }
+            )
 
         caso = rel.calcular()
         resultado = rel.bajas_relevistas(
@@ -263,17 +257,16 @@ def main():
     )
     parser.add_argument("--bajas", action="store_true", help="repite solo bajas y relevos")
     args = parser.parse_args()
-    _fijar_nucleos()
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+    with paralelo.abrir() as pool:
         if args.bajas:
             informe = datos.load(DESTINO)
         else:
             informe = {
                 "hipotesis": {
                     "necesario_pz_h": diseno.CADENCIA,
-                    "piezas_por_familia": PIEZAS,
+                    "piezas_por_familia": ensayo.PIEZAS,
                     "cadencia_entrada_saturada_pz_h": ensayo.CADENCIA_ENTRADA,
-                    "ventana_evaluacion_h": list(VENTANA_H),
+                    "ventana_evaluacion_h": ensayo.ventana_h(),
                     "semillas": list(ensayo.SEMILLAS_BAJAS),
                     "criterio_admision": "ic95_inf_media >= cadencia",
                     "disponibilidad_maquinas": fiab.A_T_NOMINAL,
@@ -281,14 +274,14 @@ def main():
                 },
                 "caudales": caudales(pool),
             }
-            datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+            datos.save(DESTINO, informe)
         informe["contraste_recorridos"] = contraste_recorridos(informe["caudales"]["recorridos"])
         tareas = [
             (z, termica, informe["caudales"])
             for z, termica in ((ELEGIDO, False), *((z, True) for z in MATRIZ))
         ]
         informe["bajas_y_relevos"] = dict(pool.map(bajas_y_relevos, tareas))
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, informe)
     print(informe["contraste_recorridos"], flush=True)
     for clave, fila in informe["bajas_y_relevos"].items():
         print(clave, fila["relevistas_por_turno"], fila["turnos_pct"], flush=True)

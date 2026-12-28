@@ -5,18 +5,17 @@ No estima tiempos de pieza o de recurso ni adopta condiciones de planta.
 """
 
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SOURCE = ROOT / "data/fabricacion/perfilador-cajas.json"
 OUTPUT = ROOT / "data/fabricacion/tiempos-cajas-preliminares.json"
 
 
 def main():
     """Publica el tiempo parcial de corte para las ocho cajas de culata."""
-    source = _datos_sqlite.load(SOURCE)
+    source = datos.load(SOURCE)
     prep = source["preparacion"]
     cut = prep["condiciones_elegidas"]
     finish = source["condiciones_elegidas"]
@@ -30,9 +29,7 @@ def main():
         revolutions = depth / pitch
         helix_length = revolutions * math.hypot(2 * math.pi * radius, pitch)
         rough_s = 60 * helix_length / feed_mill
-        rpm_finish = (
-            1000 * finish["vc_m_min"] / (math.pi * box["diametro_filo_objetivo_mm"])
-        )
+        rpm_finish = 1000 * finish["vc_m_min"] / (math.pi * box["diametro_filo_objetivo_mm"])
         finish_s = 60 * (abs(prep["fondo_s_mm"]) / finish["fn_mm_rev"] + 2) / rpm_finish
         results.append(
             {
@@ -62,9 +59,7 @@ def main():
         },
         "limites": "Las cifras no incluyen entrada radial a la hélice, aproximación, salida, cambios de herramienta, aceleración, reorientación, medición, limpieza ni manipulación. La sensibilidad es un escenario de velocidad, no un intervalo de confianza. Las trayectorias y avances reales dependen de capacidad de máquina y puesta a punto. No incluye mecanizado de guías ni tiempos de la ruta completa; condicionado a la comprobación del amarre y herramienta.",
     }
-    _datos_sqlite.save(
-        OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(OUTPUT, result)
     print(f"Corte parcial ocho cajas: {total:.3f} s")
 
 

@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import json
 import math
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
-import almacen_datos as datos  # noqa: E402
-import dimensionar_intralogistica as des  # noqa: E402
+import almacen_datos as datos
+import dimensionar_intralogistica as des
 
 INTRA = "data/fabricacion/resultados/intralogistica-automatizada.json"
 RESIDUAL = "data/fabricacion/resultados/conductores-residuales.json"
@@ -27,9 +24,7 @@ def calcular() -> dict:
         zonas[zona] = {
             "viajes_ano": fila["ciclos_efectivos_ano"],
             "ciclo_s": fila["ciclo_ponderado_s"],
-            "horas_ano": fila["ciclos_efectivos_ano"]
-            * fila["ciclo_ponderado_s"]
-            / 3600,
+            "horas_ano": fila["ciclos_efectivos_ano"] * fila["ciclo_ponderado_s"] / 3600,
         }
     sensibilidad = {}
     # Los factores exploran tiempos humanos desconocidos; no son mediciones.
@@ -37,9 +32,7 @@ def calcular() -> dict:
         cargas = {z: f["horas_ano"] * factor / horas for z, f in zonas.items()}
         sensibilidad[str(factor)] = {
             "carga_por_zona": cargas,
-            "minimo_por_zona_al_umbral": {
-                z: math.ceil(c / umbral) for z, c in cargas.items()
-            },
+            "minimo_por_zona_al_umbral": {z: math.ceil(c / umbral) for z, c in cargas.items()},
             "ocupacion_2_ent_1_pt_pct": {
                 z: 100 * c / n for (z, c), n in zip(cargas.items(), (2, 1), strict=True)
             },
@@ -47,9 +40,7 @@ def calcular() -> dict:
             "ocupacion_pool_3_pct": 100 * sum(cargas.values()) / 3,
         }
     residual = datos.load(RESIDUAL)
-    referencia = des._simular_5n_dos_zonas_des(alm, horas)[
-        "nominal_con_carga_y_disponibilidad"
-    ]
+    referencia = des._simular_almacen_dos_zonas(alm, horas)["nominal_con_carga_y_disponibilidad"]
     return {
         "apertura_h_ano": horas,
         "umbral_planificacion": umbral,

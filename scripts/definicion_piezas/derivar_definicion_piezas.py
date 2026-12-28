@@ -3,19 +3,12 @@
 Uso: scripts/uv.ps1 run --locked python scripts/definicion_piezas/derivar_definicion_piezas.py
 """
 
-import hashlib
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def read(path):
-    """Lee un registro de definición por su identificador relativo al proyecto."""
-    return _datos_sqlite.load(ROOT / path)
+ROOT = datos.ROOT
 
 
 def main():
@@ -27,13 +20,10 @@ def main():
         "data/emplazamiento/resultados/componentes/masa-culata-nominal.json",
         "data/emplazamiento/resultados/componentes/masa-ciguenal-nominal-revisada.json",
     ]
-    cul, cig, cm, gm = [read(p) for p in paths]
+    cul, cig, cm, gm = [datos.load(p) for p in paths]
     for data in (cul, cig):
         source = data["step_reference"]
-        assert (
-            hashlib.sha256(_datos_sqlite.read_bytes(ROOT / source["path"])).hexdigest()
-            == source["sha256"]
-        )
+        assert datos.digest(ROOT / source["path"]) == source["sha256"]
     assert cul["script_sha256"] == cig["script_sha256"]
     cf = {f["id"]: f for f in cul["faces"]}
     gf = {f["id"]: f for f in cig["faces"]}
@@ -48,8 +38,7 @@ def main():
                 "face": k,
                 "diameter_mm": gf[k]["diameter_mm"],
                 "x_interval_mm": [gf[k]["bbox_mm"][0][0], gf[k]["bbox_mm"][1][0]],
-                "cylindrical_extent_x_mm": gf[k]["bbox_mm"][1][0]
-                - gf[k]["bbox_mm"][0][0],
+                "cylindrical_extent_x_mm": gf[k]["bbox_mm"][1][0] - gf[k]["bbox_mm"][0][0],
                 "axis_yz_mm": gf[k]["origin_mm"][1:],
             }
             for k in ids
@@ -112,23 +101,19 @@ def main():
             "kinematic_stroke_mm": 2 * eccentricity,
             "stroke_formula": "s = 2*sqrt(y_axis^2+z_axis^2)",
             "pin_pitch_mm": [
-                gf[pins[i + 1]]["bbox_mm"][0][0] - gf[pins[i]]["bbox_mm"][0][0]
-                for i in range(3)
+                gf[pins[i + 1]]["bbox_mm"][0][0] - gf[pins[i]]["bbox_mm"][0][0] for i in range(3)
             ],
             "flange_face": "F002",
             "flange_cylinder_face": "F003",
             "flange_diameter_mm": gf["F003"]["diameter_mm"],
-            "flange_thickness_mm": gf["F003"]["bbox_mm"][1][0]
-            - gf["F003"]["bbox_mm"][0][0],
+            "flange_thickness_mm": gf["F003"]["bbox_mm"][1][0] - gf["F003"]["bbox_mm"][0][0],
             "flange_holes_diameter_mm": 10,
             "flange_holes_faces": [f["id"] for f in flange_holes],
             "flange_holes_count": len(flange_holes),
-            "flange_pitch_circle_diameter_mm": 2
-            * math.hypot(*flange_holes[0]["origin_mm"][1:]),
+            "flange_pitch_circle_diameter_mm": 2 * math.hypot(*flange_holes[0]["origin_mm"][1:]),
             "nose_face": "F069",
             "nose_diameter_mm": gf["F069"]["diameter_mm"],
-            "nose_cylindrical_extent_mm": gf["F069"]["bbox_mm"][1][0]
-            - gf["F069"]["bbox_mm"][0][0],
+            "nose_cylindrical_extent_mm": gf["F069"]["bbox_mm"][1][0] - gf["F069"]["bbox_mm"][0][0],
             "oil_cylindrical_faces_5mm": [
                 "F071",
                 "F072",
@@ -165,9 +150,7 @@ def main():
     assert all(abs(gf[k]["diameter_mm"] - 60) < 1e-6 for k in pins)
     assert all(abs(math.hypot(*gf[k]["origin_mm"][1:]) - 44) < 1e-6 for k in pins)
     out = ROOT / folder / "caracteristicas.json"
-    _datos_sqlite.save(
-        out, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(out, result)
     print(
         json.dumps(
             {
@@ -177,9 +160,7 @@ def main():
                 "apoyos": len(mains),
                 "munones": len(pins),
                 "carrera_cinematica_mm": 88,
-                "inclinacion_pasos_culata_deg": result["culata"][
-                    "inclination_to_z_deg"
-                ],
+                "inclinacion_pasos_culata_deg": result["culata"]["inclination_to_z_deg"],
             },
             ensure_ascii=False,
         )

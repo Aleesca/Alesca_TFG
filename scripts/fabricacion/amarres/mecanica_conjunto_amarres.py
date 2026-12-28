@@ -29,9 +29,7 @@ def section_torsions(definition):
             if key not in cache:
                 meshes = [torsion_section(loops, pitch) for pitch in (2.0, 1.0)]
                 relative = abs(meshes[1]["J_mm4"] / meshes[0]["J_mm4"] - 1)
-                area_error = abs(
-                    meshes[-1]["area_raster_mm2"] / section["area_tapa_mm2"] - 1
-                )
+                area_error = abs(meshes[-1]["area_raster_mm2"] / section["area_tapa_mm2"] - 1)
                 if relative > 0.05 or area_error > 0.03:
                     meshes.append(torsion_section(loops, 0.5))
                 finest = meshes[-1]
@@ -48,9 +46,7 @@ def section_torsions(definition):
                     "alabeo_no_plano_pv_mm2": max(
                         entry["alabeo_no_plano_pv_mm2"] for entry in meshes[-2:]
                     ),
-                    "componentes_max": max(
-                        entry["componentes_raster"] for entry in meshes
-                    ),
+                    "componentes_max": max(entry["componentes_raster"] for entry in meshes),
                     "area_error_relativo": abs(
                         finest["area_raster_mm2"] / section["area_tapa_mm2"] - 1
                     ),
@@ -200,9 +196,7 @@ def rotation_matrix(stations, x):
 def rigid_point(point):
     """Map rigid translation/rotation to displacement at point."""
     x, y, z = point
-    return np.array(
-        [[1, 0, 0, 0, z, -y], [0, 1, 0, -z, 0, x], [0, 0, 1, y, -x, 0]], dtype=float
-    )
+    return np.array([[1, 0, 0, 0, z, -y], [0, 1, 0, -z, 0, x], [0, 0, 1, y, -x, 0]], dtype=float)
 
 
 def series(*stiffnesses):
@@ -218,17 +212,12 @@ def fixture_compliance(family, revised, steel, part, radius, normal, definition)
     nu = steel["nu"]
     width, thickness, span = (120, 60, 140) if revised else (120, 40, 280)
     diameter, height = (50, 35) if revised else (40, 70)
-    lateral_width, lateral_depth, lateral_height = (
-        (60, 40, 35) if revised else (30, 40, 50)
-    )
+    lateral_width, lateral_depth, lateral_height = (60, 40, 35) if revised else (30, 40, 50)
     area = math.pi * diameter**2 / 4
     post_inertia = math.pi * diameter**4 / 64
     post_axial = modulus * area / height
     post_lateral = (
-        3
-        * modulus
-        * min(post_inertia, lateral_width * lateral_depth**3 / 12)
-        / lateral_height**3
+        3 * modulus * min(post_inertia, lateral_width * lateral_depth**3 / 12) / lateral_height**3
     )
     base_inertia = width * thickness**3 / 12
     base_vertical = 48 * modulus * base_inertia / span**3
@@ -242,9 +231,7 @@ def fixture_compliance(family, revised, steel, part, radius, normal, definition)
     joint = flat_punch(1, joint_radius, modulus, nu, modulus, nu)["k_N_mm"]
     # A strip model cannot account for cross-talk between neighboring anchor
     # stations. The definition specifies ribs so strips are independent models.
-    k_base = (
-        base_vertical if vertical_weight > 0.5 else modulus * width * thickness / span
-    )
+    k_base = base_vertical if vertical_weight > 0.5 else modulus * width * thickness / span
     return {
         "k_N_mm": series(k_post, punch["k_N_mm"], button, joint, k_base),
         "k_poste_N_mm": k_post,
@@ -256,9 +243,7 @@ def fixture_compliance(family, revised, steel, part, radius, normal, definition)
     }
 
 
-def elastic_fixture(
-    stations, torsions, setup, part, steel, definition, revised, j_factor=1
-):
+def elastic_fixture(stations, torsions, setup, part, steel, definition, revised, j_factor=1):
     """Grounded normal springs; closed-contact solution must be checked for lift."""
     if setup["familia"] != "amarres_culata":
         raise ValueError(f"Unsupported setup family: {setup['familia']}")
@@ -270,9 +255,7 @@ def elastic_fixture(
         normal = np.asarray(original["normal_exterior"], dtype=float)
         point = original["punto_mm"]
         radius = original.get("diametro_contacto_mm", 12) / 2
-        spring = fixture_compliance(
-            "culata", revised, steel, part, radius, normal, definition
-        )
+        spring = fixture_compliance("culata", revised, steel, part, radius, normal, definition)
         row = normal @ point_matrix(stations, point)
         stiffness += spring["k_N_mm"] * np.outer(row, row)
         maps.append(row)
@@ -287,9 +270,7 @@ def elastic_fixture(
             if not pad["valido"] or not pad.get("brida_coaxial_valida"):
                 raise ValueError("Extra support or coaxial clamp not valid in CAD")
             normal = np.asarray(pad["normal_exterior"])
-            spring = fixture_compliance(
-                "culata", True, steel, part, 6, normal, definition
-            )
+            spring = fixture_compliance("culata", True, steel, part, 6, normal, definition)
             row = normal @ point_matrix(stations, pad["punto_mm"])
             stiffness += spring["k_N_mm"] * np.outer(row, row)
             maps.append(row)
@@ -428,9 +409,7 @@ def head_friction_records(
         )
         if match:
             row = match["k"] * match["map"]
-        records.append(
-            (clamp["punto_mm"], clamp["normal_exterior"], closing[clamp["tipo"]], row)
-        )
+        records.append((clamp["punto_mm"], clamp["normal_exterior"], closing[clamp["tipo"]], row))
     for primary in definition["geometria_torsion"]["bridas_primarias_culata"][state]:
         if not primary["valido"]:
             raise ValueError("Primary coaxial clamp has no verified surface")
@@ -494,9 +473,7 @@ def construct_checks(definition, study):
         count = construction["pasadores_pie"]["cantidad"]
         pin_force = shear_force / count
         pin_tau = pin_force / (math.pi * pin_d**2 / 4)
-        bearing = pin_force / (
-            pin_d * construction["pasadores_pie"]["espesor_portante_mm"]
-        )
+        bearing = pin_force / (pin_d * construction["pasadores_pie"]["espesor_portante_mm"])
         rows.append(
             {
                 "solucion": family,
@@ -511,16 +488,12 @@ def construct_checks(definition, study):
                 "incremento_traccion_tornillo_N": max_increment,
                 "reserva_cierre_union_N_por_tornillo": min_contact_reserve,
                 "sigma_tornillo_MPa": bolt_stress,
-                "reserva_limite_tornillo_MPa": bolts["Rp02_requerido_MPa"]
-                - bolt_stress,
+                "reserva_limite_tornillo_MPa": bolts["Rp02_requerido_MPa"] - bolt_stress,
                 "tau_pasador_MPa": pin_tau,
                 "presion_aplastamiento_pasador_MPa": bearing,
                 "Rp02_pasador_requerido_FS2_MPa": 2 * math.sqrt(3) * pin_tau,
                 "deslizamiento_mu0": "Dos pasadores ajustados transmiten cortante; no se atribuye rigidez a fricción seca medida.",
-                "FS_compresion_poste_Euler": math.pi**2
-                * e
-                * inertia
-                / (4 * height**2 * force),
+                "FS_compresion_poste_Euler": math.pi**2 * e * inertia / (4 * height**2 * force),
             }
         )
     anchors = construction["anclajes_base"]
@@ -564,9 +537,9 @@ def preload_and_incremental(
     util = study["culata_util"]
     if revised:
         util = dict(util)
-        util["apriete_opuesto_primario_N"] = definition["construccion"][
-            "revision_culata"
-        ]["precarga_contrapunto_primario_N"]
+        util["apriete_opuesto_primario_N"] = definition["construccion"]["revision_culata"][
+            "precarga_contrapunto_primario_N"
+        ]
     loads = head_clamps(locators, clamps, util)
     stiffness, contact_map, reference, compliance = elastic_fixture(
         stations, torsions, setup, part, steel, definition, revised, j_factor
@@ -597,9 +570,9 @@ def preload_and_incremental(
             ]
         ).T
         heights = np.linalg.solve(stiffness, height_loads)
-        reaction_heights = np.array([entry["k_N_mm"] for entry in compliance])[
-            :, None
-        ] * (contact_map @ heights)
+        reaction_heights = np.array([entry["k_N_mm"] for entry in compliance])[:, None] * (
+            contact_map @ heights
+        )
         reaction_heights[6:] -= np.diag([entry["k_N_mm"] for entry in compliance[6:]])
         height_sensitivity = {
             "u_por_error_altura": heights,
@@ -665,9 +638,7 @@ def face_points(stations, setup, name):
         ]
         planar = [[point[1], point[2]] for point in points]
     else:
-        normal = np.array(
-            [0, 0, -1 if "inferior" in name or "guias" in name else 1], dtype=float
-        )
+        normal = np.array([0, 0, -1 if "inferior" in name or "guias" in name else 1], dtype=float)
         level = low[2] if normal[2] < 0 else high[2]
         points = [
             [x, y, level]
@@ -689,11 +660,7 @@ def local_bore_cases(definition, study, allowances):
         elif abs(a - 3) < 1e-4:
             criterion = "CUL_guias_diametro"
         else:
-            criterion = (
-                "CUL_cajas31_diametro"
-                if abs(a - 15.5) < 1e-4
-                else "CUL_cajas35_diametro"
-            )
+            criterion = "CUL_cajas31_diametro" if abs(a - 15.5) < 1e-4 else "CUL_cajas35_diametro"
         samples = []
         for layer in feature["laminas"]:
             ligament = layer["ligamento_completo_comprobado_mm"]
@@ -706,9 +673,7 @@ def local_bore_cases(definition, study, allowances):
                     }
                 )
                 continue
-            pressure = thick_ring_pressure(
-                a, a + ligament, 1, aluminum["E_MPa"], aluminum["nu"]
-            )
+            pressure = thick_ring_pressure(a, a + ligament, 1, aluminum["E_MPa"], aluminum["nu"])
             change = pressure["cambio_diametro_mm"]
             samples.append(
                 {
@@ -717,8 +682,7 @@ def local_bore_cases(definition, study, allowances):
                     "radio_interior_mm": a,
                     "ligamento_anular_comprobado_mm": ligament,
                     "cambio_diametro_por_MPa_mm": change,
-                    "presion_uniforme_agota_cuota_MPa": allowances[criterion]["cuota"]
-                    / change,
+                    "presion_uniforme_agota_cuota_MPa": allowances[criterion]["cuota"] / change,
                     "sigma_circunferencial_por_MPa_MPa": pressure[
                         "sigma_circunferencial_interior_MPa"
                     ],
@@ -777,12 +741,12 @@ def head_cases(definition, study, sampling, torsions, allowances):
             .get("criterio", "CUL_caras_parciales_perfil_total")
         )
         variants = []
-        documented = definition["construccion"]["revision_culata"][
-            "apoyos_adicionales"
+        documented = definition["construccion"]["revision_culata"]["apoyos_adicionales"][
+            "precarga_brida_coaxial_N"
+        ]
+        hypothesis = definition["construccion"]["revision_culata"]["apoyos_adicionales"][
+            "hipotesis_distinta"
         ]["precarga_brida_coaxial_N"]
-        hypothesis = definition["construccion"]["revision_culata"][
-            "apoyos_adicionales"
-        ]["hipotesis_distinta"]["precarga_brida_coaxial_N"]
         for revised, j_factor, flange in (
             (False, 1, None),
             (True, 1, None),
@@ -811,10 +775,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                 flange,
             )
             field_pre = np.array(
-                [
-                    normal @ relative_point(stations, point, reference)
-                    for point in points
-                ]
+                [normal @ relative_point(stations, point, reference) for point in points]
             )
             preload = field_pre @ initial
             transfer = []
@@ -850,14 +811,10 @@ def head_cases(definition, study, sampling, torsions, allowances):
             if abs(normal[0]) > 0.9:
                 length = stations[1]["x"] - stations[0]["x"]
                 warp_gradient[[3, 9]] = [-1 / length, 1 / length]
-                warp_pv = max(
-                    row["alabeo_no_plano_pv_mm2"] for row in torsions[state][:2]
-                )
+                warp_pv = max(row["alabeo_no_plano_pv_mm2"] for row in torsions[state][:2])
             for point in points:
                 physical = point_matrix(stations, point)
-                load = np.column_stack(
-                    (physical.T, rotation_matrix(stations, point[0]).T)
-                )
+                load = np.column_stack((physical.T, rotation_matrix(stations, point[0]).T))
                 responses = np.linalg.solve(stiffness, load)
                 transfer.append(normal @ physical @ responses)
                 bound = friction_capacity_at(
@@ -869,17 +826,12 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     friction_max = max(friction_max, bound["Nmax"])
                 residual = max(
                     residual,
-                    float(
-                        np.linalg.norm(stiffness @ responses - load)
-                        / np.linalg.norm(load)
-                    ),
+                    float(np.linalg.norm(stiffness @ responses - load) / np.linalg.norm(load)),
                 )
-                normal_transfer = np.array([entry["k_N_mm"] for entry in compliance])[
-                    :, None
-                ] * (contacts @ responses)
-                _, change = scalar_envelope(
-                    reactions, normal_transfer, fn, ft, moment, normal
+                normal_transfer = np.array([entry["k_N_mm"] for entry in compliance])[:, None] * (
+                    contacts @ responses
                 )
+                _, change = scalar_envelope(reactions, normal_transfer, fn, ft, moment, normal)
                 reaction_radius_max = np.maximum(reaction_radius_max, change)
                 min_reaction = min(min_reaction, float(np.min(reactions - change)))
                 max_reaction = max(max_reaction, float(np.max(reactions + change)))
@@ -897,8 +849,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     kind = next(
                         entry["definicion_original"].get("tipo")
                         for entry in setup["contactos"]
-                        if entry["definicion_original"]["punto_mm"]
-                        == closure["punto_mm"]
+                        if entry["definicion_original"]["punto_mm"] == closure["punto_mm"]
                     )
                     base_preload = {
                         "lateral": 3000,
@@ -919,23 +870,17 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     )
                     min_locked = min(min_locked, base_preload - float(radius[0]))
                     if radius[0] > 1e-14:
-                        closure_fraction = min(
-                            closure_fraction, base_preload / float(radius[0])
-                        )
+                        closure_fraction = min(closure_fraction, base_preload / float(radius[0]))
             transfer = np.asarray(transfer)
             plane = np.column_stack((np.ones(len(planar)), planar))
             pre_flat = preload - plane @ np.linalg.lstsq(plane, preload, rcond=None)[0]
-            cut_flat = (
-                transfer - plane @ np.linalg.lstsq(plane, transfer, rcond=None)[0]
-            )
+            cut_flat = transfer - plane @ np.linalg.lstsq(plane, transfer, rcond=None)[0]
             form, initial_form, cut_form = field_variation(
                 pre_flat, cut_flat, fn, ft, moment, normal
             )
             warp_bound = warp_rate_max * warp_pv
             form += warp_bound
-            absolute, radius = scalar_envelope(
-                preload, transfer, fn, ft, moment, normal
-            )
+            absolute, radius = scalar_envelope(preload, transfer, fn, ft, moment, normal)
             independent_force_shape = (
                 float(np.max(preload + radius) - np.min(preload - radius)) + warp_bound
             )
@@ -943,10 +888,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
             if len(friction_radii) == len(points):
                 total_radius = radius + np.asarray(friction_radii)
                 friction_shape = (
-                    float(
-                        np.max(pre_flat + total_radius)
-                        - np.min(pre_flat - total_radius)
-                    )
+                    float(np.max(pre_flat + total_radius) - np.min(pre_flat - total_radius))
                     + warp_bound
                 )
             height_shape, height_position = 0.0, 0.0
@@ -956,8 +898,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     np.max(np.sum(np.abs(height_field), axis=1))
                 )
                 height_flat = (
-                    height_field
-                    - plane @ np.linalg.lstsq(plane, height_field, rcond=None)[0]
+                    height_field - plane @ np.linalg.lstsq(plane, height_field, rcond=None)[0]
                 )
                 height_shape = heights["error_mm"] * float(
                     np.max(
@@ -971,11 +912,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     height_shape += (
                         heights["error_mm"]
                         * warp_pv
-                        * float(
-                            np.sum(
-                                np.abs(warp_gradient @ heights["u_por_error_altura"])
-                            )
-                        )
+                        * float(np.sum(np.abs(warp_gradient @ heights["u_por_error_altura"])))
                     )
                 reaction_margin = heights["error_mm"] * np.sum(
                     np.abs(heights["R_por_error_altura"]), axis=1
@@ -989,10 +926,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                 if chosen.sum() < 6:
                     continue
                 patch = np.column_stack((np.ones(chosen.sum()), planar[chosen]))
-                p = (
-                    preload[chosen]
-                    - patch @ np.linalg.lstsq(patch, preload[chosen], rcond=None)[0]
-                )
+                p = preload[chosen] - patch @ np.linalg.lstsq(patch, preload[chosen], rcond=None)[0]
                 q = (
                     transfer[chosen]
                     - patch @ np.linalg.lstsq(patch, transfer[chosen], rcond=None)[0]
@@ -1047,11 +981,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     else (
                         "CUL_laterales_error_posicion"
                         if "lateral" in name
-                        else (
-                            "CUL_cajas_error_profundidad"
-                            if "guias" in name
-                            else criterion
-                        )
+                        else ("CUL_cajas_error_profundidad" if "guias" in name else criterion)
                     )
                 )
                 position_margin = epsilon * np.sum(np.abs(height_field), axis=1)
@@ -1080,11 +1010,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                         np.max(constants + factor * coefficients)
                     ),
                     "reaccion_min_prevista_N": float(
-                        np.min(
-                            reactions
-                            - reaction_margin_finish
-                            - factor * reaction_radius_max
-                        )
+                        np.min(reactions - reaction_margin_finish - factor * reaction_radius_max)
                     ),
                     "criterio_posicion": position_key,
                     "limite": "Ventana de la componente de viga, con todas las cargas escaladas simultáneamente. No certifica fuerza real alcanzable, local de guía/caja, plastificación, secuencia de retirada de bridas ni forma3D. No se adopta como proceso validado.",
@@ -1098,9 +1024,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                         if revised
                         else "UTIL-CUL-01"
                     ),
-                    "precarga_brida_coaxial_N": documented
-                    if flange is None
-                    else flange,
+                    "precarga_brida_coaxial_N": documented if flange is None else flange,
                     "factor_J_sensibilidad": j_factor,
                     "forma_residual": {
                         "valor_mm": form,
@@ -1124,9 +1048,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     "reaccion_min_casos_N": min_reaction,
                     "reaccion_max_casos_N": max_reaction,
                     "sin_apertura_en_envolvente": min(min_reaction, min_locked) > 0,
-                    "cierre_min_contrapuntos_bloqueados_N": min_locked
-                    if locked
-                    else None,
+                    "cierre_min_contrapuntos_bloqueados_N": min_locked if locked else None,
                     "presion_media_boton_max_MPa": max_reaction / (math.pi * 6**2),
                     "punzon_liso_boton_max": punch,
                     "componentes_flexibilidad_contactos": compliance,
@@ -1142,9 +1064,7 @@ def head_cases(definition, study, sampling, torsions, allowances):
                         "mu015_reaccion_min_cota_N": friction_min
                         if math.isfinite(friction_min)
                         else None,
-                        "mu015_reaccion_max_cota_N": friction_max
-                        if friction_max
-                        else None,
+                        "mu015_reaccion_max_cota_N": friction_max if friction_max else None,
                         "mu015_sin_apertura_acreditada_por_envolvente": friction_min > 0
                         and friction_shape is not None,
                         "ley": "Discos |t|<=muN y realimentación de reacciones normales; sin asignar k tangencial de contacto rugoso. Cada punto puede tener historia de fricción distinta. Es sobreenvolvente estática, no predicción de stick/slip.",
@@ -1214,7 +1134,7 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
 
     mont = util["montante_abatible"]
     l_mont = util["bridas_reales"]["CUL cierres"]["laterales"]["z_mm"] - mont["z_eje_mm"]
-    i_mont = mont["ancho_mm"] * mont["canto_mm"]**3 / 12.0
+    i_mont = mont["ancho_mm"] * mont["canto_mm"] ** 3 / 12.0
     k_mont = 3.0 * e_s * i_mont / l_mont**3
 
     def flecha_voladizo_al(fuerza, brazo, ancho, espesor):
@@ -1262,10 +1182,7 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
                 for x in lados["x_mm"]
             ]
         if axial_n := reales.get("axial_N"):
-            clamps = [
-                {**c, "fuerza_N": axial_n} if c["tipo"] == "axial" else c
-                for c in clamps
-            ]
+            clamps = [{**c, "fuerza_N": axial_n} if c["tipo"] == "axial" else c for c in clamps]
 
         bridas_n = reales.get("bridas_N", util["bridas_N"])
         prim_normal = -np.asarray(locators[0]["normal_exterior"], dtype=float)
@@ -1284,6 +1201,7 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
                 p, q = (u, v) if u <= v else (v, u)
                 b = luz - q
                 return p * b * (luz**2 - p**2 - b**2) / (6.0 * ei * luz)
+
             return np.array(
                 [[c_ij(a1, a1), c_ij(a1, a2)], [c_ij(a2, a1), c_ij(a2, a2)]],
                 dtype=float,
@@ -1312,7 +1230,9 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
             a2 = locators[4]["punto_mm"][0] - x0
             c_marco = flexibilidad_viga_2x2(a1, a2, luz_marco, e_s * i_h)
             for j, idx in enumerate((3, 4)):
-                c_marco[j, j] += 1.0 / sps[idx]["k_indentacion_lisa_N_mm"] + 1.0 / sps[idx]["k_boton_N_mm"]
+                c_marco[j, j] += (
+                    1.0 / sps[idx]["k_indentacion_lisa_N_mm"] + 1.0 / sps[idx]["k_boton_N_mm"]
+                )
             k_loc[3:5, 3:5] = np.linalg.inv(c_marco)
 
         contact_map = np.asarray(maps)
@@ -1428,12 +1348,12 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
         paso_filos_hz["CUL_01_2_cierres_D125_z12"],
         paso_filos_hz["CUL_01_2_cierres_D76_z8"],
     )
-    marco_solapa_1x = solapa_banda(f1_marco_v_pin, f1_marco_v_fix, freqs_marco, (1,)) or solapa_banda(
-        f1_marco_h_pin, f1_marco_h_fix, freqs_marco, (1,)
-    )
-    marco_solapa_3x = solapa_banda(f1_marco_v_pin, f1_marco_v_fix, freqs_marco, (1, 2, 3)) or solapa_banda(
-        f1_marco_h_pin, f1_marco_h_fix, freqs_marco, (1, 2, 3)
-    )
+    marco_solapa_1x = solapa_banda(
+        f1_marco_v_pin, f1_marco_v_fix, freqs_marco, (1,)
+    ) or solapa_banda(f1_marco_h_pin, f1_marco_h_fix, freqs_marco, (1,))
+    marco_solapa_3x = solapa_banda(
+        f1_marco_v_pin, f1_marco_v_fix, freqs_marco, (1, 2, 3)
+    ) or solapa_banda(f1_marco_h_pin, f1_marco_h_fix, freqs_marco, (1, 2, 3))
     mont_solapa_1x = solapa_banda(f1_mont, f1_mont, freqs_cierres, (1,))
     mont_solapa_3x = solapa_banda(f1_mont, f1_mont, freqs_cierres, (1, 2, 3))
 
@@ -1464,9 +1384,15 @@ def real_positions_and_vibration(definition, study, sampling, torsions, allowanc
         "casos": casos,
         "resumen": {
             "todos_cumplen_cuota_desbaste_FS2": all(c["cumple_cuota_desbaste_FS2"] for c in casos),
-            "montajes_que_cumplen_desbaste_FS2": [c["montaje"] for c in casos if c["cumple_cuota_desbaste_FS2"]],
-            "montajes_que_cumplen_solo_precarga": [c["montaje"] for c in casos if c["cumple_cuota_solo_precarga"]],
-            "montajes_incumplen_solo_precarga": [c["montaje"] for c in casos if not c["cumple_cuota_solo_precarga"]],
+            "montajes_que_cumplen_desbaste_FS2": [
+                c["montaje"] for c in casos if c["cumple_cuota_desbaste_FS2"]
+            ],
+            "montajes_que_cumplen_solo_precarga": [
+                c["montaje"] for c in casos if c["cumple_cuota_solo_precarga"]
+            ],
+            "montajes_incumplen_solo_precarga": [
+                c["montaje"] for c in casos if not c["cumple_cuota_solo_precarga"]
+            ],
         },
     }, vibracion
 

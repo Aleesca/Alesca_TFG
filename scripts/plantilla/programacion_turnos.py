@@ -73,9 +73,7 @@ def calendario_con_agosto() -> dict:
     post_agosto = sum(1 for d in dias if d >= date(2025, 8, 22))
     dias_agosto = (date(2025, 8, 22) - date(2025, 8, 1)).days
     if pre_agosto + post_agosto != len(dias):
-        raise ValueError(
-            "El calendario contiene días productivos dentro del cierre de agosto"
-        )
+        raise ValueError("El calendario contiene días productivos dentro del cierre de agosto")
     h_pre = float(pre_agosto * 24)
     h_agosto = float(dias_agosto * 24)
     h_post = float(post_agosto * 24)
@@ -238,7 +236,11 @@ def _asignar_vacaciones_bloque(
             ini = (preferido + offset) % max_ini
             if all(ocupacion_off[d] < cap_off_por_dia for d in range(ini, ini + duracion_bloque)):
                 pico_esp = max(
-                    (ocupacion_esp[e][d] for e in esps_p for d in range(ini, ini + duracion_bloque)),
+                    (
+                        ocupacion_esp[e][d]
+                        for e in esps_p
+                        for d in range(ini, ini + duracion_bloque)
+                    ),
                     default=0,
                 )
                 carga_media = sum(ocupacion_off[d] for d in range(ini, ini + duracion_bloque))
@@ -267,7 +269,9 @@ def _programar_rol(
     n_puestos: int,
     p_nomina: int,
     calendario: dict,
-    *, subpuestos=None, competencias=None,
+    *,
+    subpuestos=None,
+    competencias=None,
 ) -> tuple[list[dict], dict[str, dict]]:
     """Asigna persona × fecha × turno para un rol cumpliendo 1.774 h, descansos y competencias."""
     fechas = calendario["fechas_abiertas"]
@@ -398,9 +402,9 @@ def _programar_rol(
                     disponibles = [p for p in no_vac if p not in descansan]
                     if len(disponibles) > n_puestos:
                         sobra = len(disponibles) - n_puestos
-                        extras_desc = sorted(
-                            disponibles, key=exceso_proyectado, reverse=True
-                        )[:sobra]
+                        extras_desc = sorted(disponibles, key=exceso_proyectado, reverse=True)[
+                            :sobra
+                        ]
                         disponibles = [p for p in disponibles if p not in set(extras_desc)]
                 else:
                     disponibles = no_vac
@@ -418,17 +422,9 @@ def _programar_rol(
                 asign_sub: dict[int, int] = {}
                 for sub_i, (_pid_sub, relevo, comp) in sub_orden:
                     h_req = TURNO_H + (SOLAPE_H if relevo else 0.0)
-                    cands = [
-                        p
-                        for p in disponibles
-                        if p not in usados and comp in comps[p]
-                    ]
+                    cands = [p for p in disponibles if p not in usados and comp in comps[p]]
                     if not cands:
-                        cands = [
-                            p
-                            for p in pool
-                            if p not in usados and comp in comps[p]
-                        ]
+                        cands = [p for p in pool if p not in usados and comp in comps[p]]
                     if not cands:
                         raise ValueError(
                             f"Sin candidato competente en {rol} {fecha_iso} {turno} para {comp}"
@@ -548,7 +544,9 @@ def construir_y_verificar_cuadrante(
     """Genera el cuadrante persona × fecha × turno completo y verifica todas las reglas."""
     cal = calendario or construir_calendario_anual_2025()
     # Los mantenedores salen a pausa de uno en uno, cada uno en su oleada
-    pausas_mant = [oleada for sale, _, oleada in pausa_indirectos_cuadro if sale.startswith("mant_")]
+    pausas_mant = [
+        oleada for sale, _, oleada in pausa_indirectos_cuadro if sale.startswith("mant_")
+    ]
     n_mant = sum(n for rol, n in puestos.items() if rol.startswith("mant_"))
     if len(pausas_mant) != n_mant or len(set(pausas_mant)) != n_mant:
         raise ValueError("Cada mantenedor del turno necesita su propia oleada de pausa")
@@ -593,9 +591,7 @@ def construir_y_verificar_cuadrante(
         por_persona_fecha.add(clave_pf)
         por_fecha_turno[(fila["fecha"], fila["turno"])].append(fila)
 
-    turnos_ordenados = [
-        (fecha, turno) for fecha in cal["fechas_abiertas"] for turno in TURNOS
-    ]
+    turnos_ordenados = [(fecha, turno) for fecha in cal["fechas_abiertas"] for turno in TURNOS]
     esperado_puestos_turno = sum(puestos.values())
     turnos_incompletos = 0
     relevos_totales = 0
@@ -621,18 +617,19 @@ def construir_y_verificar_cuadrante(
             turnos_incompletos += 1
         # Pausas de lavado: al menos un operario CUL en el turno para cubrir los 40 min de CUL-03
         relevo_lav = any(
-            f["puesto"].startswith("CUL_OP") and "LAV" in todas_personas[f["persona"]]["competencias"]
+            f["puesto"].startswith("CUL_OP")
+            and "LAV" in todas_personas[f["persona"]]["competencias"]
             for f in filas
         )
         n_lav = sum(1 for f in filas if f["puesto"].startswith("CUL_LAV"))
         if n_lav == diseno.DOTACION["lavado_culata"] and relevo_lav:
             pausas_lavado_cubiertas += 1
         # Pausas de indirectos: cada rol indirecto presente con todos sus puestos del turno
-        if all(sum(1 for f in filas if f["rol"] == r) == puestos[r] for r in roles_indirectos_pausa):
+        if all(
+            sum(1 for f in filas if f["rol"] == r) == puestos[r] for r in roles_indirectos_pausa
+        ):
             pausas_indirectos_cubiertas += 1
-        presenciales_por_turno[ft] = {
-            f["puesto"]: f for f in filas if f["relevo_presencial"]
-        }
+        presenciales_por_turno[ft] = {f["puesto"]: f for f in filas if f["relevo_presencial"]}
 
     for idx in range(len(turnos_ordenados)):
         ft_act = turnos_ordenados[idx]
@@ -674,9 +671,7 @@ def construir_y_verificar_cuadrante(
         "dobles_turnos_mismo_dia": dobles_turnos,
         "relevos_presenciales_esperados": relevos_totales,
         "relevos_presenciales_cubiertos_por_competencia": relevos_verificados,
-        "horas_relevo_verificadas_h": round(
-            sum(f["horas_relevo"] for f in todas_asignaciones), 1
-        ),
+        "horas_relevo_verificadas_h": round(sum(f["horas_relevo"] for f in todas_asignaciones), 1),
         "pausas_lavado_cul03_cubiertas_turnos": pausas_lavado_cubiertas,
         "pausas_indirectos_cubiertas_turnos": pausas_indirectos_cubiertas,
         "parejas_pausa_indirectos": len(pausa_indirectos_cuadro),
@@ -689,9 +684,7 @@ def construir_y_verificar_cuadrante(
         "min_descanso_entre_jornadas_h": min(
             m["descanso_min_entre_jornadas_h"] for m in todas_personas.values()
         ),
-        "min_descanso_semanal_h": min(
-            m["descanso_semanal_min_h"] for m in todas_personas.values()
-        ),
+        "min_descanso_semanal_h": min(m["descanso_semanal_min_h"] for m in todas_personas.values()),
         "min_dias_vacaciones_persona": min(
             m["dias_vacaciones_totales"] for m in todas_personas.values()
         ),
@@ -797,16 +790,22 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
     for lav in range(min(bajas["lavado_culata"], cul_lav) + 1):
         # Cada pareja intercambia personal en un solo sentido. El signo positivo
         # indica un traslado desde TAP hacia REC o desde REC hacia CUL.
-        for hacia_cul in range(-min(cul_rec, bajas["recepcion_comun"] + bajas["TAP"]),
-                               min(rec_cul, bajas["CUL"] + lav) + 1):
+        for hacia_cul in range(
+            -min(cul_rec, bajas["recepcion_comun"] + bajas["TAP"]),
+            min(rec_cul, bajas["CUL"] + lav) + 1,
+        ):
             falta_rec = bajas["recepcion_comun"] + hacia_cul
             for hacia_rec in range(-min(rec_tap, bajas["TAP"]), min(tap_rec, falta_rec) + 1):
-                yield abs(hacia_cul) + abs(hacia_rec) + lav, (
-                    bajas["CUL"] + lav - hacia_cul,
-                    bajas["TAP"] + hacia_rec,
-                    falta_rec - hacia_rec,
-                    bajas["lavado_culata"] - lav,
-                ), True
+                yield (
+                    abs(hacia_cul) + abs(hacia_rec) + lav,
+                    (
+                        bajas["CUL"] + lav - hacia_cul,
+                        bajas["TAP"] + hacia_rec,
+                        falta_rec - hacia_rec,
+                        bajas["lavado_culata"] - lav,
+                    ),
+                    True,
+                )
 
 
 def _opciones_cobertura_cig(bajas, cedentes=CEDENTES_CIG, sin_termica=()):
@@ -823,9 +822,11 @@ def _opciones_cobertura_cig(bajas, cedentes=CEDENTES_CIG, sin_termica=()):
                 continue
             if destino == ZONA_TERMICA and cedente in sin_termica:
                 continue
-            yield 1, tuple(
-                bajas[g] + int(g == cedente) - int(g == destino) for g in diseno.GRUPOS_CIG
-            ), True
+            yield (
+                1,
+                tuple(bajas[g] + int(g == cedente) - int(g == destino) for g in diseno.GRUPOS_CIG),
+                True,
+            )
 
 
 def _opciones_cobertura_cul_a_cig(cig, excedentes, max_k):
@@ -841,9 +842,7 @@ def _opciones_cobertura_cul_a_cig(cig, excedentes, max_k):
                 continue
             for j in range(i, len(excedentes)):
                 if excedentes[j] >= (2 if i == j else 1):
-                    yield 2, tuple(
-                        n - int(k == i) - int(k == j) for k, n in enumerate(cig)
-                    ), True
+                    yield 2, tuple(n - int(k == i) - int(k == j) for k, n in enumerate(cig)), True
 
 
 def _grupo_baja(fila: dict) -> str:
@@ -867,7 +866,9 @@ class Ausencias:
     los días de evento: con la misma semilla en varias poblaciones, comparten los mismos días de causa común.
     """
 
-    def __init__(self, tasa, rng, *, parte_larga=0.0, duracion_larga=0, evento=None, rng_evento=None):
+    def __init__(
+        self, tasa, rng, *, parte_larga=0.0, duracion_larga=0, evento=None, rng_evento=None
+    ):
         self.rng, self.evento, self.rng_evento = rng, evento, rng_evento or rng
         self.tasa = tasa * (1 - parte_larga)
         p_larga = (tasa - self.tasa) / (1 - self.tasa)
@@ -884,7 +885,8 @@ class Ausencias:
                 for i in range(1 - self.duracion_larga, n_dias):
                     if self.rng.random() < self.inicio_larga:
                         self.largas.update(
-                            (persona, d) for d in range(max(0, i), min(n_dias, i + self.duracion_larga))
+                            (persona, d)
+                            for d in range(max(0, i), min(n_dias, i + self.duracion_larga))
                         )
         self.tasa_dia = [self.tasa] * n_dias
         if self.evento:
@@ -929,7 +931,11 @@ def ensayo_ausencias(caudales=None):
     for b in bajas_ensayadas_cig():
         quedan = tuple(diseno.DOTACION[g] - b.get(g, 0) for g in diseno.GRUPOS_CIG)
         caudal = ensayados.get(quedan) or max(
-            (v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))),
+            (
+                v
+                for k, v in ensayados.items()
+                if all(x <= y for x, y in zip(k, quedan, strict=True))
+            ),
             key=lambda v: v.get("ic95_inf", v["minimo"]),
             default={"media": 0.0, "minimo": 0.0, "ic95_inf": 0.0},
         )
@@ -938,7 +944,8 @@ def ensayo_ausencias(caudales=None):
             "margen_minimo_sobre_admision_pz_h": margen,
             "sostiene_admision": margen >= 0,
             "alcanza_reserva": margen >= 0
-            and caudal["media"] >= diseno.CADENCIA * (1 + aluminio["casos"]["referencia"]["reserva_comparacion"]),
+            and caudal["media"]
+            >= diseno.CADENCIA * (1 + aluminio["casos"]["referencia"]["reserva_comparacion"]),
         }
     tolerancia = {
         g: n for g, n in aluminio["tolerancia_individual_bajas"].items() if "CIG_" not in g
@@ -984,7 +991,14 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
             vacios = sum(n >= diseno.DOTACION[g] for g, n in zip(grupos, vector, strict=True))
             # Ante un caso sin contraste conjunto, prioriza que ninguna zona quede vacía y
             # remediar los déficits individuales, sin dar por demostrada la capacidad resultante.
-            return sostiene, relevo, -vacios, -cambios if sostiene else -excedentes, margen, -cambios
+            return (
+                sostiene,
+                relevo,
+                -vacios,
+                -cambios if sostiene else -excedentes,
+                margen,
+                -cambios,
+            )
 
         return max(opciones, key=prioridad)
 
@@ -1008,7 +1022,8 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
             return al, cig
         excedentes = tuple(
             # Los habilitados de CUL tienen «CIG», que no incluye la zona térmica.
-            0 if exigir_termica and g == ZONA_TERMICA
+            0
+            if exigir_termica and g == ZONA_TERMICA
             else max(0, n - ensayo["tolerancia_individual_bajas"][g])
             for g, n in zip(diseno.GRUPOS_CIG, cig, strict=True)
         )
@@ -1053,11 +1068,14 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
         cig_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_CIG)
         cul_lav = habilitados["CUL", "LAV"]
         _, al_con, relevo_con = cubrir_al(
-            al_sin, (
-                cul_lav, habilitados["CUL", "REC-AL"],
+            al_sin,
+            (
+                cul_lav,
+                habilitados["CUL", "REC-AL"],
                 habilitados["recepcion_comun", "CUL"],
-                habilitados["recepcion_comun", "TAP"], habilitados["TAP", "REC-AL"],
-            )
+                habilitados["recepcion_comun", "TAP"],
+                habilitados["TAP", "REC-AL"],
+            ),
         )
         sin_termica = (
             frozenset(cedentes) - {g for g, hab in presentes if "OP-70/80" in hab}
@@ -1065,7 +1083,9 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
             else frozenset()
         )
         _, cig_con, _ = cubrir_cig(cig_sin, sin_termica)
-        al_con, cig_con = cubrir_cig_desde_cul(al_con, cig_con, relevo_con, habilitados["CUL", "CIG"])
+        al_con, cig_con = cubrir_cig_desde_cul(
+            al_con, cig_con, relevo_con, habilitados["CUL", "CIG"]
+        )
         bajas_con = dict(bajas_sin)  # Los roles indirectos conservan su especialidad.
         bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
         fila = {}
@@ -1097,7 +1117,13 @@ def _preparar_generador(cuad, calendario, ensayo, **reglas):
     asignados = defaultdict(list)
     for fila in cuad["asignaciones"]:
         asignados[fila["fecha"], fila["turno"]].append(
-            (fila["rol"], _grupo_baja(fila), fila["competencia"], competencias[fila["persona"]], fila["persona"])
+            (
+                fila["rol"],
+                _grupo_baja(fila),
+                fila["competencia"],
+                competencias[fila["persona"]],
+                fila["persona"],
+            )
         )
     dias = [
         (fecha, date.fromisoformat(fecha).toordinal(), [asignados[fecha, t] for t in TURNOS])
@@ -1112,7 +1138,9 @@ def _preparar_generador(cuad, calendario, ensayo, **reglas):
         """
         if isinstance(rng, dict):
             if escenario:
-                raise ValueError("Las bajas largas o de causa común no admiten un generador por rol")
+                raise ValueError(
+                    "Las bajas largas o de causa común no admiten un generador por rol"
+                )
             ausentes = {rol: Ausencias(ausencia_tasa, r) for rol, r in rng.items()}
             for sorteo in ausentes.values():
                 sorteo.replica((), len(dias))
@@ -1152,18 +1180,10 @@ def _preparar_generador(cuad, calendario, ensayo, **reglas):
                         ultima_cobertura[persona] = (dia, i)
 
             for i, turno in enumerate(TURNOS):
-                bajas_sin = Counter(
-                    g for rol in DESGLOSE_PUESTOS_ROL for g, _ in faltan[rol, i]
-                )
+                bajas_sin = Counter(g for rol in DESGLOSE_PUESTOS_ROL for g, _ in faltan[rol, i])
                 yield {"fecha": fecha, "turno": turno, **cesiones(presentes[i], bajas_sin)}
 
     return generar
-
-
-def generar_bajas_por_turno(cuad, calendario, ausencia_tasa, *, semilla=202604, **escenario):
-    """Devuelve un turno por fecha y franja, con bajas netas por grupo y rol."""
-    generar = _preparar_generador(cuad, calendario, ensayo_ausencias())
-    return generar(ausencia_tasa, random.Random(semilla), **escenario)
 
 
 def simular_absentismo_y_polivalencia(
@@ -1199,7 +1219,9 @@ def simular_absentismo_y_polivalencia(
                 for modo, contador in contadores.items():
                     bajas = fila[f"bajas_{modo}"]
                     contador["turnos_riesgo_directos_pct"] += not fila[f"sostiene_admision_{modo}"]
-                    contador["turnos_fuera_reserva_comparacion_pct"] += not fila[f"alcanza_reserva_{modo}"]
+                    contador["turnos_fuera_reserva_comparacion_pct"] += not fila[
+                        f"alcanza_reserva_{modo}"
+                    ]
                     lavado = ensayo["casos"].get(
                         diseno.clave_bajas({"lavado_culata": bajas.get("lavado_culata", 0)}), {}
                     )
@@ -1215,7 +1237,9 @@ def simular_absentismo_y_polivalencia(
             "turnos_simulados": turnos_tot,
             **{
                 clave: {k: round(100.0 * n / turnos_tot, 3) for k, n in contadores[modo].items()}
-                for clave, modo in zip(("sin_polivalencia", "con_matriz_minima_polivalencia"), modos, strict=True)
+                for clave, modo in zip(
+                    ("sin_polivalencia", "con_matriz_minima_polivalencia"), modos, strict=True
+                )
             },
         }
 

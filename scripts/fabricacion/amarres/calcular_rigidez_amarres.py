@@ -5,25 +5,14 @@ polar moment as torsion. Roundness is the radial residual after a circle fit.
 """
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import numpy as np
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 THICKNESS_FACTOR = 1e5
-
-
-def file_hash(path):
-    """Return the SHA-256 hex digest of a file."""
-    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
-
-
-def load_json(path):
-    """Read a JSON object."""
-    return _datos_sqlite.load(path)
 
 
 def cuota(criterio, fraccion):
@@ -33,9 +22,7 @@ def cuota(criterio, fraccion):
     else:
         bajo, alto = criterio["limites"]
         nominal = 0.5 * (bajo + alto)
-        presupuesto = min(
-            alto - criterio["U"] - nominal, nominal - (bajo + criterio["U"])
-        )
+        presupuesto = min(alto - criterio["U"] - nominal, nominal - (bajo + criterio["U"]))
     if presupuesto <= 0:
         raise ValueError(criterio["id"])
     return {
@@ -108,17 +95,11 @@ def sampling_contacts(setup):
             "normal_exterior": original["normal_exterior"],
             "tipo": original.get("tipo"),
             "grupo": contact["grupo"],
-            "generatriz_mm": (contact.get("zona_contacto") or {}).get(
-                "generatriz_guardada_mm"
-            ),
-            "alcanza_limite": (contact.get("aguja_r05") or {}).get(
-                "alcanza_limite_sonda"
-            ),
+            "generatriz_mm": (contact.get("zona_contacto") or {}).get("generatriz_guardada_mm"),
+            "alcanza_limite": (contact.get("aguja_r05") or {}).get("alcanza_limite_sonda"),
             "distancia_mm": contact.get("distancia_superficie_mm"),
             "producto_normal": contact.get("producto_normal_guardada_medida"),
-            "pared_mm": (contact.get("cilindro_D12_primera_pared") or {}).get(
-                "longitud_pared_mm"
-            ),
+            "pared_mm": (contact.get("cilindro_D12_primera_pared") or {}).get("longitud_pared_mm"),
         }
         if contact["grupo"] == "contactos":
             locators.append(record)
@@ -145,8 +126,7 @@ def head_clamps(locators, clamps, util):
         loads.append(
             (
                 clamp["punto_mm"],
-                -np.asarray(clamp["normal_exterior"], dtype=float)
-                * opposed[clamp["tipo"]],
+                -np.asarray(clamp["normal_exterior"], dtype=float) * opposed[clamp["tipo"]],
             )
         )
     return loads
@@ -183,13 +163,12 @@ def main():
         parser.add_argument("--" + key, type=Path, default=ROOT / path)
     args = parser.parse_args()
     definition, study, sampling = [
-        load_json(getattr(args, key))
-        for key in ["definicion", "estudio", "muestreo"]
+        datos.load(getattr(args, key)) for key in ["definicion", "estudio", "muestreo"]
     ]
     if sampling["estado"] != "completed":
         raise ValueError("Incomplete CAD sampling")
     expected = definition["geometria_torsion"]["muestreo_sha256"]
-    if expected != file_hash(args.muestreo):
+    if expected != datos.digest(args.muestreo):
         raise ValueError("Contours and sampled CAD no longer have the same provenance")
     audits = []
     for setup in sampling["contactos"]:
@@ -219,9 +198,7 @@ def main():
         "limite": "Huella conservada en la definición; código retirado y no verificado en esta ejecución.",
     }
     result["auditoria_contactos"] = audits
-    _datos_sqlite.save(
-        args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(args.salida, result)
     print(args.salida)
 
 

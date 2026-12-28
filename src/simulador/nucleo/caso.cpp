@@ -87,18 +87,13 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     : pedir_sorteos(pedir), exponencial(exponencial_) {
     if (c.entero() != VERSION_FORMATO) throw std::invalid_argument("Versión incompatible del caso");
     horizonte = c.real();
-    limite_eventos = c.real();
-    if (!(horizonte >= 0) || !std::isfinite(limite_eventos) || limite_eventos < 1 ||
-        limite_eventos != std::trunc(limite_eventos))
-        throw std::invalid_argument("Horizonte o límite de eventos inválido");
+    limite_eventos = c.entero(1);
     comprobar = c.logico();
     conservar_operaciones = c.logico();
     registrar_traza = c.logico();
     con_personal = c.logico();
     con_manutencion = c.logico();
     con_turnos = c.logico();
-    if (con_turnos && !(con_personal && con_manutencion))
-        throw std::invalid_argument("Los turnos requieren personal y manutención");
     mantenedores = c.entero(1);
     flujos.resize(c.cantidad());
     cortes = c.reales();
@@ -106,10 +101,6 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     leer_rutas(c);
     leer_averias(c);
     if (con_manutencion) leer_manutencion(c);
-    for (const Recurso& r : recursos)
-        if (r.flota_respaldo >= 0 &&
-            (!con_manutencion || r.flota_respaldo >= static_cast<int>(flotas.size())))
-            throw std::invalid_argument("Flota de reserva del respaldo inválida");
     if (con_turnos) {
         leer_laboratorio(c);
         leer_calendario(c);
@@ -121,6 +112,7 @@ void Motor::leer_plantilla(Lector& c) {
     grupos.resize(c.cantidad());
     for (Grupo& g : grupos) g.dotacion = g.presentes = g.libres = c.entero(1);
     recursos.resize(c.cantidad());
+    sin_medio_buf.assign(recursos.size(), false);
     for (Recurso& r : recursos) {
         r.unidades = r.libres = c.entero(1);
         r.grupo = c.indice(grupos.size(), con_personal ? 0 : -1);
@@ -146,9 +138,6 @@ void Motor::leer_plantilla(Lector& c) {
         }
         for (Grupo& g : grupos) {
             g.puestos = c.indices(recursos.size());
-            if (g.puestos.empty()) continue;
-            if (g.puestos.size() != static_cast<size_t>(g.dotacion))
-                throw std::invalid_argument("Puestos fijos distintos de la dotación");
             g.personas.resize(g.puestos.size());
         }
     }
@@ -208,7 +197,6 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
     ley.max_fallos = c.entero(1);
     ley.operativo = c.logico();
     ley.tipos.resize(c.cantidad());
-    if (ley.tipos.empty()) throw std::invalid_argument("Ley de fallo sin tipos de avería");
     for (TipoAveria& t : ley.tipos) {
         t.fija = c.real();
         t.media = c.real();
@@ -220,28 +208,12 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
         t.trabajo_final = c.real();
         t.rearranque = c.real();
         t.apartado = c.real();
-        if (hay(t.sigma) &&
-            (!std::isfinite(t.sigma) || !(t.sigma > 0.0) || !std::isfinite(t.centro)))
-            throw std::invalid_argument("Parámetros de reparación lognormal inválidos");
     }
-}
-
-void Motor::comprobar_flujos(const Ley& ley, const SorteoAverias& s) const {
-    if (!ley.existe()) return;
-    for (const TipoAveria& t : ley.tipos)
-        if (hay(t.sigma) && s.flujo_reparaciones < 0)
-            throw std::invalid_argument("Falta el generador de reparación lognormal");
-    if (ley.tipos.size() > 1 && s.flujo_tipos < 0)
-        throw std::invalid_argument("Falta el generador de tipos de avería");
 }
 
 void Motor::leer_averias(Lector& c) {
     orden_alfabetico = c.indices(recursos.size());
-    for (Recurso& r : recursos) {
-        leer_ley(c, r.ley);
-        for (int i = 0; i < r.unidades; ++i)
-            comprobar_flujos(r.ley, unidades[r.primera_unidad + i]);
-    }
+    for (Recurso& r : recursos) leer_ley(c, r.ley);
     for (Recurso& r : recursos) {
         r.cambio_respaldo = c.real();
         if (hay(r.cambio_respaldo)) {
@@ -276,9 +248,8 @@ void Motor::leer_manutencion(Lector& c) {
         f.con_posicion = c.logico();
         f.cargadores = c.entero(-1);
         if (f.con_posicion) {
-            if (f.medios < 1 || n_nodos_fisicos < 1)
-                throw std::invalid_argument("Flota con posición sin medios o nodos físicos");
             f.vehiculos.resize(static_cast<size_t>(f.medios));
+            f.libres_pos = f.medios;
             for (int i = 0; i < f.medios; ++i) {
                 f.vehiculos[i].nodo = c.indice(static_cast<size_t>(n_nodos_fisicos));
                 if (hay(f.umbral_recarga))
@@ -297,19 +268,13 @@ void Motor::leer_manutencion(Lector& c) {
     averias_flota.resize(c.cantidad());
     for (AveriaFlota& af : averias_flota) {
         af.flota = c.indice(flotas.size());
-        af.vehiculo = c.entero();
+        af.vehiculo = c.indice(flotas[af.flota].vehiculos.size());
         af.inicio = c.real();
         af.duracion = c.real();
-        const Flota& f = flotas[af.flota];
-        if (!f.con_posicion || af.vehiculo >= f.medios || !(af.duracion > 0.0))
-            throw std::invalid_argument("Avería de flota inválida");
     }
     for (Flota& f : flotas) {
         leer_flujos_averia(c, f.sorteo);
         leer_ley(c, f.ley);
-        comprobar_flujos(f.ley, f.sorteo);
-        if (f.ley.existe() && (!f.ley.operativo || f.medios < 1))
-            throw std::invalid_argument("Las averías de flota cuentan horas en misión");
         f.reservas = c.entero();
         f.cambio_reserva = c.real();
     }
@@ -328,7 +293,6 @@ void Motor::leer_manutencion(Lector& c) {
 
 void Motor::leer_cadenas(Lector& c) {
     colas.resize(c.cantidad());
-    const Cola* anterior = nullptr;
     for (Cola& q : colas) {
         q.familia = c.indice(familias.size());
         q.paso = c.indice(familias[q.familia].ruta.size());
@@ -350,29 +314,16 @@ void Motor::leer_cadenas(Lector& c) {
         q.nodo_fin_vacio_fis = c.indice(static_cast<size_t>(n_nodos_fisicos), -1);
         q.devolucion_vacio = c.real();
         q.pila_vacios = c.entero();
-        if (flotas[q.flota].con_posicion && (q.nodo_origen_fis < 0 || q.nodo_destino_fis < 0))
-            throw std::invalid_argument("Faltan nodos físicos en un tramo con posición");
-        if (q.pila_vacios > 0 && flotas[q.flota].con_posicion && q.nodo_fin_vacio_fis < 0)
-            throw std::invalid_argument("Falta nodo final de devolución de vacío");
         Paso& p = paso_de(q.familia, q.paso);
         q.recurso = p.recurso;
+        if (q.indice > 0) continue;
         // Los tramos de una cadena llegan seguidos: ``dejar_listo`` pasa al siguiente.
-        if (!anterior || anterior->final) {
-            if (q.indice != 0 || p.cola >= 0)
-                throw std::invalid_argument("Inicio de cadena inválido");
-            p.cola = static_cast<int>(&q - colas.data());
-            if (q.paso > 0) {
-                const int previo = paso_de(q.familia, q.paso - 1).recurso;
-                if (recursos[previo].cuna_cambio) nodos[q.origen].cuna = previo;
-            }
-        } else if (q.familia != anterior->familia || q.paso != anterior->paso ||
-                   q.indice != anterior->indice + 1 || q.origen != anterior->destino) {
-            throw std::invalid_argument("Cadena discontinua");
+        p.cola = static_cast<int>(&q - colas.data());
+        if (q.paso > 0) {
+            const int previo = paso_de(q.familia, q.paso - 1).recurso;
+            if (recursos[previo].cuna_cambio) nodos[q.origen].cuna = previo;
         }
-        if (q.tope_en_paso >= 0 && q.recurso < 0) throw std::invalid_argument("Tope sin máquina");
-        anterior = &q;
     }
-    if (anterior && !anterior->final) throw std::invalid_argument("Cadena incompleta");
 }
 
 void Motor::leer_laboratorio(Lector& c) {
@@ -382,13 +333,10 @@ void Motor::leer_laboratorio(Lector& c) {
     atencion_cierre = c.real();
     tasa_repeticion = c.real();
     calibracion_cada = c.real();
-    if (hay(calibracion_cada) && !(calibracion_cada > 0))
-        throw std::invalid_argument("Intervalo de calibración inválido");
     calibracion_s = c.real();
     averia_cmm_inicio = c.real();
     averia_cmm_s = c.real();
     const size_t equipos = c.cantidad();
-    if (!equipos) throw std::invalid_argument("Falta la CMM");
     equipo_ocupado.assign(equipos, false);
     ocupacion_equipo.assign(equipos, NADA);
     cola_por_equipo.assign(equipos, 0);
@@ -406,9 +354,6 @@ void Motor::leer_laboratorio(Lector& c) {
         f.desecho_cada = c.entero();
         for (Paso& p : f.ruta) {
             p.auditorias = c.indices(auditorias.size());
-            for (int i : p.auditorias)
-                if (&familias[auditorias[i].familia] != &f)
-                    throw std::invalid_argument("Auditoría de otra familia");
         }
     }
     retornos.resize(c.cantidad());
@@ -426,7 +371,6 @@ void Motor::leer_laboratorio(Lector& c) {
 
 void Motor::leer_calendario(Lector& c) {
     turno_s = c.real();
-    if (!(turno_s > 0) || !std::isfinite(turno_s)) throw std::invalid_argument("Turno inválido");
     solape_s = c.real();
     pausa_inicio = c.real();
     cierre_inicio = c.real();

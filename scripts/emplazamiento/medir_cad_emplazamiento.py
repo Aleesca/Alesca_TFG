@@ -8,7 +8,6 @@ fitness.
 """
 
 import argparse
-import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
@@ -28,7 +27,7 @@ from OCP.TopAbs import TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
 
 def nombre_etiqueta(etiqueta):
@@ -44,7 +43,7 @@ def nombre_etiqueta(etiqueta):
     atributo = TDataStd_Name()
     if etiqueta.FindAttribute(TDataStd_Name.GetID_s(), atributo):
         return atributo.Get().ToExtString()
-    return ''
+    return ""
 
 
 def medir(entrada, producto):
@@ -78,62 +77,74 @@ def medir(entrada, producto):
             passes both BRep checks has no positive volume.
     """
     lector = STEPCAFControl_Reader()
-    documento = TDocStd_Document(TCollection_ExtendedString('MDTV-XCAF'))
+    documento = TDocStd_Document(TCollection_ExtendedString("MDTV-XCAF"))
     if lector.ReadFile(str(entrada)) != IFSelect_RetDone:
-        raise ValueError('No se pudo leer el STEP')
+        raise ValueError("No se pudo leer el STEP")
     longitudes, angulos, solidos = (Sequence_TCollection_AsciiString() for _ in range(3))
     lector.Reader().FileUnits(longitudes, angulos, solidos)
     unidades_fuente = [longitudes.Value(i).ToCString() for i in range(1, longitudes.Length() + 1)]
     lector.ChangeReader().SetSystemLengthUnit(1.0)
     if not lector.Transfer(documento):
-        raise ValueError('No se pudo importar la geometría')
+        raise ValueError("No se pudo importar la geometría")
     herramienta = XCAFDoc_DocumentTool.ShapeTool_s(documento.Main())
     etiquetas = Sequence_TDF_Label()
     herramienta.GetShapes(etiquetas)
     nombres = [nombre_etiqueta(etiquetas.Value(i)) for i in range(1, etiquetas.Length() + 1)]
-    elegidas = [etiquetas.Value(i) for i in range(1, etiquetas.Length() + 1)
-               if nombre_etiqueta(etiquetas.Value(i)) == producto]
+    elegidas = [
+        etiquetas.Value(i)
+        for i in range(1, etiquetas.Length() + 1)
+        if nombre_etiqueta(etiquetas.Value(i)) == producto
+    ]
     if len(elegidas) != 1:
-        raise ValueError(f'El nombre debe identificar un único cuerpo: {producto}; disponibles: {nombres}')
+        raise ValueError(
+            f"El nombre debe identificar un único cuerpo: {producto}; disponibles: {nombres}"
+        )
     etiqueta = elegidas[0]
     if herramienta.IsAssembly_s(etiqueta):
-        raise ValueError('Se ha seleccionado un ensamblaje; se requiere un cuerpo')
+        raise ValueError("Se ha seleccionado un ensamblaje; se requiere un cuerpo")
     geometria = XCAFDoc_ShapeTool.GetShape_s(etiqueta)
     if geometria.IsNull():
-        raise ValueError('Cuerpo sin geometría')
+        raise ValueError("Cuerpo sin geometría")
     explorador = TopExp_Explorer(geometria, TopAbs_SOLID)
     cantidad = 0
     while explorador.More():
         cantidad += 1
         explorador.Next()
     if cantidad != 1:
-        raise ValueError('El producto seleccionado no contiene exactamente un sólido')
+        raise ValueError("El producto seleccionado no contiene exactamente un sólido")
     valida_estandar = BRepCheck_Analyzer(geometria).IsValid()
     valida_exacta = BRepCheck_Analyzer(geometria, True, False, True).IsValid()
     valida = valida_estandar and valida_exacta
     caja = Bnd_Box()
     BRepBndLib.AddOptimal_s(geometria, caja, False, False)
     minimo, maximo = caja.CornerMin(), caja.CornerMax()
-    extremos = {'minimo': [minimo.X(), minimo.Y(), minimo.Z()],
-                'maximo': [maximo.X(), maximo.Y(), maximo.Z()]}
+    extremos = {
+        "minimo": [minimo.X(), minimo.Y(), minimo.Z()],
+        "maximo": [maximo.X(), maximo.Y(), maximo.Z()],
+    }
     propiedades = GProp_GProps()
     BRepGProp.VolumeProperties_s(geometria, propiedades, True, True, False)
     volumen = propiedades.Mass()
     if valida and volumen <= 0:
-        raise ValueError('Sólido válido sin volumen positivo')
+        raise ValueError("Sólido válido sin volumen positivo")
     return {
-        'producto_seleccionado': producto, 'productos_importados': nombres,
-        'unidades_fuente': unidades_fuente, 'unidad_medicion': 'mm',
-        'numero_solidos_seleccionados': cantidad, 'validez_brep': valida,
-        'validez_brep_estandar': valida_estandar, 'validez_brep_exacta': valida_exacta,
-        'extremos_ejes_del_producto_mm': extremos,
-        'envolvente_ejes_del_producto_mm': [alto - bajo for alto, bajo
-                                          in zip(extremos['maximo'], extremos['minimo'])],
-        'volumen_mm3': volumen if valida else None,
-        'volumen_diagnostico_mm3': volumen,
-        'masa_kg': None,
-        'metodo': 'XCAF por nombre; normalización a mm; BRepBndLib.AddOptimal sin triangulación; BRepGProp.VolumeProperties de sólido cerrado sin triangulación; BRepCheck_Analyzer estándar y con GeomControls/IsExact activados.',
-        'limite': 'Envolvente alineada a los ejes de la definición importada, no orientación óptima ni bruto de fabricación. Una importación válida no verifica datums, tolerancias ni aptitud funcional. La masa requiere material/densidad aprobados; un BREP inválido no aporta volumen válido para masa.',
+        "producto_seleccionado": producto,
+        "productos_importados": nombres,
+        "unidades_fuente": unidades_fuente,
+        "unidad_medicion": "mm",
+        "numero_solidos_seleccionados": cantidad,
+        "validez_brep": valida,
+        "validez_brep_estandar": valida_estandar,
+        "validez_brep_exacta": valida_exacta,
+        "extremos_ejes_del_producto_mm": extremos,
+        "envolvente_ejes_del_producto_mm": [
+            alto - bajo for alto, bajo in zip(extremos["maximo"], extremos["minimo"])
+        ],
+        "volumen_mm3": volumen if valida else None,
+        "volumen_diagnostico_mm3": volumen,
+        "masa_kg": None,
+        "metodo": "XCAF por nombre; normalización a mm; BRepBndLib.AddOptimal sin triangulación; BRepGProp.VolumeProperties de sólido cerrado sin triangulación; BRepCheck_Analyzer estándar y con GeomControls/IsExact activados.",
+        "limite": "Envolvente alineada a los ejes de la definición importada, no orientación óptima ni bruto de fabricación. Una importación válida no verifica datums, tolerancias ni aptitud funcional. La masa requiere material/densidad aprobados; un BREP inválido no aporta volumen válido para masa.",
     }
 
 
@@ -156,28 +167,43 @@ def main():
         OSError: The STEP file or the output path cannot be read or written.
     """
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('entrada', type=Path)
-    parser.add_argument('--producto', required=True)
-    parser.add_argument('--salida', required=True, type=Path)
+    parser.add_argument("entrada", type=Path)
+    parser.add_argument("--producto", required=True)
+    parser.add_argument("--salida", required=True, type=Path)
     argumentos = parser.parse_args()
-    if _datos_sqlite.exists(argumentos.salida):
-        raise FileExistsError('La salida existente se conserva; elija otra ruta')
-    huella = hashlib.sha256(_datos_sqlite.read_bytes(argumentos.entrada)).hexdigest()
+    if datos.exists(argumentos.salida):
+        raise FileExistsError("La salida existente se conserva; elija otra ruta")
+    huella = datos.digest(argumentos.entrada)
     resultado = medir(argumentos.entrada, argumentos.producto)
-    if hashlib.sha256(_datos_sqlite.read_bytes(argumentos.entrada)).hexdigest() != huella:
-        raise RuntimeError('STEP alterado durante la lectura')
-    resultado['trazabilidad'] = {
-        'entrada': argumentos.entrada.as_posix(), 'sha256_entrada': huella,
-        'sha256_codigo': hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
-        'sha256_uv_lock': hashlib.sha256(_datos_sqlite.read_bytes(Path('uv.lock'))).hexdigest(),
-        'lector': importlib.metadata.version('cadquery-ocp-novtk'),
+    if datos.digest(argumentos.entrada) != huella:
+        raise RuntimeError("STEP alterado durante la lectura")
+    resultado["trazabilidad"] = {
+        "entrada": argumentos.entrada.as_posix(),
+        "sha256_entrada": huella,
+        "sha256_codigo": datos.digest(Path(__file__)),
+        "sha256_uv_lock": datos.digest(Path("uv.lock")),
+        "lector": importlib.metadata.version("cadquery-ocp-novtk"),
     }
     argumentos.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(argumentos.salida, resultado, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
-    print(json.dumps({clave: resultado[clave] for clave in
-        ('producto_seleccionado', 'validez_brep_estandar', 'validez_brep_exacta', 'envolvente_ejes_del_producto_mm', 'volumen_mm3', 'masa_kg')},
-        ensure_ascii=False, indent=2))
+    datos.save(argumentos.salida, resultado)
+    print(
+        json.dumps(
+            {
+                clave: resultado[clave]
+                for clave in (
+                    "producto_seleccionado",
+                    "validez_brep_estandar",
+                    "validez_brep_exacta",
+                    "envolvente_ejes_del_producto_mm",
+                    "volumen_mm3",
+                    "masa_kg",
+                )
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

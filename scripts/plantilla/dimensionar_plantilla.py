@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import math
 from heapq import heapify, heappop, heappush
-from pathlib import Path
 
 import almacen_datos as datos
 from catalogar_fases_atencion import DESTINO as CATALOGO
 from catalogar_fases_atencion import leer_catalogo
+from reparto import PUESTOS_DIRECTOS
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 TAPA = "data/fabricacion/resultados/balance-tapa.json"
 CIGUENAL = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 CULATA = "data/fabricacion/tiempos-ruta-estudio.json"
@@ -136,9 +136,7 @@ def calcular():
     centros = {escenario["escenario"]: escenario for escenario in comparativa}
     programa = datos.load(ROOT / TAPA, pointer="/escenarios/0")
     apertura = datos.load(ROOT / TAPA, pointer="/horas_nominales_base")
-    fraccion = datos.load(
-        ROOT / TAPA, pointer="/fraccion_tiempo_manual_utilizable_hipotesis"
-    )
+    fraccion = datos.load(ROOT / TAPA, pointer="/fraccion_tiempo_manual_utilizable_hipotesis")
     programa_cig = datos.load(ROOT / CIGUENAL, pointer="/programa")
     operaciones_cig = datos.load(ROOT / CIGUENAL, pointer="/operaciones")
     manual_cig = datos.load(
@@ -147,9 +145,7 @@ def calcular():
     catalogo = leer_catalogo()
     operaciones_cul = datos.load(ROOT / CULATA, pointer="/operaciones")
     if any("operario_s" in op for op in operaciones_cul):
-        raise ValueError(
-            "La ruta de culata incorpora atención propia: conciliar con el catálogo"
-        )
+        raise ValueError("La ruta de culata incorpora atención propia: conciliar con el catálogo")
     jornada_teruel = next(
         p["jornada_anual_h"]
         for p in datos.load(ROOT / COSTE, pointer="/provincias")
@@ -170,14 +166,9 @@ def calcular():
         for fase in op["fases"]:
             if fase["manual"]:
                 clase = fase["procedencia_o_hipotesis"]["clase"]
-                if (
-                    "fraccion_humana_efectiva" in fase
-                    and fase["fraccion_humana_efectiva"] is None
-                ):
+                if "fraccion_humana_efectiva" in fase and fase["fraccion_humana_efectiva"] is None:
                     clase = "reserva_con_fraccion_humana_indeterminada"
-                reserva = (
-                    fase["duracion_s"] * fase["personas_requeridas"] / op["piezas_base"]
-                )
+                reserva = fase["duracion_s"] * fase["personas_requeridas"] / op["piezas_base"]
                 por_procedencia[clase] = por_procedencia.get(clase, 0) + reserva
         filas_cul.append(
             {
@@ -196,12 +187,9 @@ def calcular():
         if fase["manual"]
     )
     filas_tapa = [
-        {"operacion": op["id"], "manual_s_entrada": op["manual_s_pieza"]}
-        for op in finales
+        {"operacion": op["id"], "manual_s_entrada": op["manual_s_pieza"]} for op in finales
     ]
-    filas_tapa.insert(
-        1, {"operacion": "TAP-01", "manual_s_entrada": centros[1]["manual_s"]}
-    )
+    filas_tapa.insert(1, {"operacion": "TAP-01", "manual_s_entrada": centros[1]["manual_s"]})
     manual_tapa = sum(op["manual_s_entrada"] for op in filas_tapa)
     filas_alternativa = [
         {**fila, "manual_s_entrada": centros[0]["manual_s"]}
@@ -210,8 +198,7 @@ def calcular():
         for fila in filas_tapa
     ]
     filas_cig = [
-        {"operacion": op["op"], "manual_s_entrada": op["operario_s"]}
-        for op in operaciones_cig
+        {"operacion": op["op"], "manual_s_entrada": op["operario_s"]} for op in operaciones_cig
     ]
     bloques = []
     for nombre, trabajo, filas, condicion in (
@@ -230,9 +217,7 @@ def calcular():
                 "estado": condicion,
                 "operaciones": filas,
                 "sin_suplemento": cota_carga(entradas, trabajo, apertura, 1.0),
-                "con_fraccion_manual": cota_carga(
-                    entradas, trabajo, apertura, fraccion
-                ),
+                "con_fraccion_manual": cota_carga(entradas, trabajo, apertura, fraccion),
                 "alcance_fraccion": "hipotesis_preexistente_tapa"
                 if nombre.startswith("tapa")
                 else "sensibilidad_no_adoptada_para_ciguenal",
@@ -257,15 +242,11 @@ def calcular():
         }
     )
     cobertura_turno = datos.load(ROOT / COBERTURA_TURNO)
-    dot_pol = cobertura_turno["simulaciones_directos"][
-        cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"]["id"]
-    ]["dotacion_por_grupo"]
     reglas_turno = cobertura_turno["reglas_turno"]
     pausas_txt = "+".join(str(p) for p in reglas_turno["pausas_turno_min"])
     calendario_operativo = (
         f"3 turnos x {reglas_turno['duracion_turno_h']:g} h/día (5.640 h/año nominales); "
-        f"pausa {reglas_turno['pausa_reglamentaria_min']} min ({pausas_txt}) con cobertura continua "
-        f"(antecedente: {reglas_turno['oleadas_pausa_antecedente']} oleadas de {reglas_turno['pausa_oleada_antecedente_min']} min); "
+        f"pausa {reglas_turno['pausa_reglamentaria_min']} min ({pausas_txt}) con cobertura continua; "
         f"relevo de {reglas_turno['solape_relevo_min']} min solo en los puestos con entrega presencial de "
         "validacion-sup08.json; parte escrito en el resto."
     )
@@ -275,8 +256,7 @@ def calcular():
             "id": "produccion_culata",
             "familias": ["culata"],
             "estado": "operativo_cerrado",
-            "personas_simultaneas_por_turno": int(dot_pol["CUL"])
-            + 4,  # 40 CUL + 4 de recepcion_comun imputados a culata
+            "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["culata"],
             "medios_fisicos": "45 centros CUL-01, 6 bancos CUL-02, 4 lavadoras CUL-03, 12 puestos CUL-04 y parte proporcional de REC-AL",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia CUL + recepción común REC-AL (desplazamientos a 1,2 m/s).",
@@ -288,8 +268,7 @@ def calcular():
             "id": "produccion_tapa",
             "familias": ["tapa"],
             "estado": "operativo_cerrado",
-            "personas_simultaneas_por_turno": int(dot_pol["TAP"])
-            + 4,  # 13 TAP + 4 de recepcion_comun imputados a tapa
+            "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["tapa"],
             "medios_fisicos": "5 centros TAP-01 E1 (ATC), 4 bancos TAP-02, 1 lavadora TAP-03, 3 puestos TAP-04 y parte proporcional de REC-AL",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia TAP + recepción común REC-AL (desplazamientos a 1,2 m/s).",
@@ -301,13 +280,25 @@ def calcular():
             "id": "produccion_ciguenal",
             "familias": ["ciguenal"],
             "estado": "operativo_cerrado",
-            "personas_simultaneas_por_turno": int(dot_pol["CIG"]),
+            "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["ciguenal"],
             "medios_fisicos": "29 puestos Fe (1 torno OP-20 con pórtico, 4 OP-30/40/50, 3 OP-60/110, 2 OP-70, 2 OP-80, 6 OP-90, 2 OP-100, 2 OP-120, 2 OP-130, 3 OP-10, 2 OP-140); OP-95 y OP-20-RES condicionales",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia CIG en célula Fe (desplazamientos a 1,2 m/s).",
             "asignacion_operaciones": [
-                "OP-10", "OP-20", "OP-30", "OP-40", "OP-50", "OP-60",
-                "OP-70", "OP-80", "OP-90", "OP-100", "OP-110", "OP-120", "OP-130", "OP-140",
+                "OP-10",
+                "OP-20",
+                "OP-30",
+                "OP-40",
+                "OP-50",
+                "OP-60",
+                "OP-70",
+                "OP-80",
+                "OP-90",
+                "OP-100",
+                "OP-110",
+                "OP-120",
+                "OP-130",
+                "OP-140",
             ],
             "fases_ordenadas": f"{CATALOGO}#/operaciones + {METODO_SUP03}#/torno_op20",
             "requisito_pendiente": None,
@@ -322,7 +313,14 @@ def calcular():
             "medios_fisicos": "SUP-03: 1 CMM compartida, 1 rugosímetro, 1 cabina extracción EXT-AL, 1 cabina segregada EXT-FE, 1 equipo metalografía/dureza",
             "calendario": calendario_operativo,
             "habilitaciones": "1 técnico laboratorio SUP-03 (CMM/VDA 19.1/metalografía) + 1 verificador calidad planta (puertas PC).",
-            "asignacion_operaciones": ["SUP-03-CMM", "SUP-03-RUG", "SUP-03-EXT-AL", "SUP-03-EXT-FE", "SUP-03-MET", "PC-PLANTA"],
+            "asignacion_operaciones": [
+                "SUP-03-CMM",
+                "SUP-03-RUG",
+                "SUP-03-EXT-AL",
+                "SUP-03-EXT-FE",
+                "SUP-03-MET",
+                "PC-PLANTA",
+            ],
             "fases_ordenadas": f"{METODO_SUP03}#/laboratorio_sup03/auditorias",
             "requisito_pendiente": None,
         },
@@ -337,7 +335,7 @@ def calcular():
             "calendario": calendario_operativo,
             "habilitaciones": "1 mecánico/hidráulico + 1 eléctrico/CNC-PLC + 1 polivalente preventivo/correctivo.",
             "asignacion_operaciones": ["MANT-CORRECTIVO-VDI3423", "MANT-PREVENTIVO-SISTEMATICO"],
-            "fases_ordenadas": f"{COBERTURA_TURNO}#/mantenimiento/escenarios",
+            "fases_ordenadas": f"{COBERTURA_TURNO}#/mantenimiento/plan_preventivo_estimado",
             "requisito_pendiente": None,
         },
         {
@@ -385,8 +383,12 @@ def calcular():
         "plantilla_entrada": {
             "lista_para_simular": True,
             "alcance_contrato": "operativo_por_turno",
-            "perfil_operativo_turno": cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"],
-            "utillaje_y_coordinacion_por_turno": cobertura_turno["calidad_y_utillaje"]["utillaje_y_coordinacion_por_turno"],
+            "perfil_operativo_turno": cobertura_turno["resumen_plantilla_turno"][
+                "perfil_operativo_recomendado"
+            ],
+            "utillaje_y_coordinacion_por_turno": cobertura_turno["calidad_y_utillaje"][
+                "utillaje_y_coordinacion_por_turno"
+            ],
             "recursos": recursos,
             "recepcion": "CUL-R y TAP-R incluidos una vez en su familia (8 operarios de recepción común repartidos 4/4). OP-10 permanece separada.",
             "nomina": {
@@ -401,9 +403,9 @@ def calcular():
             {
                 "provincia": provincia,
                 "jornada_h_registrada": jornada,
-                "equivalentes_por_puesto_5640_h": equivalencia_nomina(
-                    1, apertura, jornada
-                )["equivalentes_anuales"],
+                "equivalentes_por_puesto_5640_h": equivalencia_nomina(1, apertura, jornada)[
+                    "equivalentes_anuales"
+                ],
                 "fuente": fuente,
                 "limite": "Aritmetica sobre evidencia registrada; no selecciona provincia, acredita aplicabilidad o actualiza convenio. Sin ausencias adicionales; no es nomina cerrada.",
             }
@@ -418,7 +420,6 @@ def calcular():
         "integracion_motor_productivo": {
             "estado": "implementado_determinista_y_estocastico_sin_relevos_ni_desplazamientos",
             "escenario_ejecutable": "data/fabricacion/resultados/cobertura-plantilla.json",
-            "contraste_estocastico": "data/fabricacion/resultados/contraste-personal-estocastico.json",
             "motor": "src/simulador/motor.py",
             "motor_determinista": "src/simulador/motor.py",
             "limite_implementacion": "Fases ordenadas, grupos dedicados o polivalentes por recurso e interrupcion preempt-resume ante averias integrados en modo determinista y estocastico; no integra relevos individuales, desplazamientos fisicos ni laboratorio compartido. La plantilla industrial incompleta sigue rechazada.",
@@ -459,7 +460,7 @@ def calcular():
 def main():
     """Publica cotas y plantilla incompleta en el almacén canónico."""
     resultado = calcular()
-    datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(ROOT / DESTINO, resultado)
     for bloque in resultado["cargas"]:
         cota = bloque["con_fraccion_manual"]
         print(

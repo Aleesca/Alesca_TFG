@@ -1,10 +1,8 @@
 """Vista de operaciones y preparaciones desde los resultados canónicos."""
 
-from pathlib import Path
-
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 TAP = "data/fabricacion/resultados/balance-tapa.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
@@ -91,9 +89,7 @@ def filas(culata, tapa, ciguenal, recuento):
             )
         )
     preliminar = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
+        item for item in tapa["comparativa_escenarios_TAP_01"] if item["escenario"] == 1
     )
     res_tapa = tapa["residencia_fisica_serie_s"]
     finales = tapa["operaciones_finales_hipotesis"]
@@ -223,11 +219,7 @@ def filas(culata, tapa, ciguenal, recuento):
 
 def complementos(culata, tapa, ciguenal, recuento):
     """Devuelve notas de apoyos, esperas de lote y límites existentes en los registros."""
-    prelim = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
-    )
+    prelim = next(item for item in tapa["comparativa_escenarios_TAP_01"] if item["escenario"] == 1)
     res_tapa = tapa["residencia_fisica_serie_s"]
     aud = tapa["auditoria_compartida_hipotesis"]
     res_cig = ciguenal["resumen_pieza"]
@@ -292,8 +284,7 @@ def imprimir(encabezado, filas_):
     for fila in filas_:
         print(
             " | ".join(
-                "ND" if v is None else f"{v:.3f}" if isinstance(v, float) else str(v)
-                for v in fila
+                "ND" if v is None else f"{v:.3f}" if isinstance(v, float) else str(v) for v in fila
             )
         )
 

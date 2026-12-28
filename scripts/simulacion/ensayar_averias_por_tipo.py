@@ -17,12 +17,11 @@ import argparse
 import math
 import statistics
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 import almacen_datos as datos
-import dimensionar_ajuste_minimo as ajuste
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_prueba_conjunta as conjunta
+import paralelo
 import validar_plazo_reparto as plazo
 from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_POR_TIPO,
@@ -44,14 +43,14 @@ def _media_por_ano(filas, campo):
     for fila in filas:
         for nombre, tipos in fila[campo].items():
             total.setdefault(nombre, Counter()).update(tipos)
-    return {
-        n: {t: x / len(filas) for t, x in tipos.items()} for n, tipos in total.items()
-    }
+    return {n: {t: x / len(filas) for t, x in tipos.items()} for n, tipos in total.items()}
 
 
 def _resumir_trimestres(validas):
     """Resume las 10 ventanas móviles de 3 meses por año de las trayectorias válidas."""
-    con_datos = [f["trimestres_disponibilidad_pct"] for f in validas if "trimestres_disponibilidad_pct" in f]
+    con_datos = [
+        f["trimestres_disponibilidad_pct"] for f in validas if "trimestres_disponibilidad_pct" in f
+    ]
     if not con_datos:
         return {}
     salida = {}
@@ -76,11 +75,9 @@ def _resumir_trimestres(validas):
 def _resumir(filas, escenario):
     validas = [f for f in filas if f["margen_h"] is not None]
     return {
-        **fiab.resumir_bloque_escenario(
-            {f"s{f['semilla']}": f for f in filas}, escenario
-        ),
+        **fiab.resumir_bloque_escenario({f"s{f['semilla']}": f for f in filas}, escenario),
         "cumplen_con_paradas_semanales": sum(
-            f["cumple"] and f["margen_h"] >= conjunta.COTA_SEMANAL_H for f in validas
+            f["cumple"] and f["margen_h"] >= fiab.cota_semanal_h() for f in validas
         ),
         "ventanas_trimestrales": _resumir_trimestres(validas),
         "averias_por_ano": _media_por_ano(validas, "fallos_por_tipo"),
@@ -88,30 +85,23 @@ def _resumir(filas, escenario):
     }
 
 
-def _lanzar(pool, escenario, semillas, reparto=fiab.REPARTO_BASE):
-    """Pide un año por semilla; el resultado los devuelve en ese orden según acaban."""
-    return pool.map(
-        fiab._simular_tarea_worker,
-        [
-            {
-                "bloque": "E",
-                "clave": f"{escenario['id']}_{reparto}_s{s}",
-                "reparto": reparto,
-                "semilla": s,
-                "escenario": escenario["id"],
-                "con_flota_por_tipo": True,
-                "medir_trimestres": True,
-            }
-            for s in semillas
-        ],
-    )
-
-
-def _recoger(resultados, semillas):
+def lanzar(pool, escenario, semillas, reparto=fiab.REPARTO_BASE, mantenimiento="cov4"):
+    """Un año por semilla, con averías de los vehículos y ventanas trimestrales."""
+    tareas = [
+        {
+            "reparto": reparto,
+            "semilla": s,
+            "mantenimiento": mantenimiento,
+            "escenario": escenario["id"],
+            "fallan_vehiculos": True,
+            "medir_trimestres": True,
+        }
+        for s in semillas
+    ]
     filas = []
-    for semilla, r in zip(semillas, resultados, strict=True):
-        filas.append({**r["fila"], "semilla": semilla})
-        print(r["clave"], r["fila"]["margen_h"], flush=True)
+    for fila in pool.map(fiab.simular_ano, tareas):
+        filas.append(fila)
+        print(escenario["id"], mantenimiento, fila["semilla"], fila["margen_h"], flush=True)
     return filas
 
 
@@ -119,26 +109,17 @@ def _decidir(pool, filas, semillas):
     """Aplica a la planta adoptada la regla de la campaña de fiabilidad."""
 
     def por_clave(filas, reparto):
-        return {
-            plazo.clave_caso(reparto, f["semilla"], True, fiab.MANTENIMIENTO): f
-            for f in filas
-        }
+        return {plazo.clave_caso(reparto, f["semilla"], True, "cov4"): f for f in filas}
 
-    adoptada = fiab.construir_resumen_bloque_a(
-        por_clave(filas, fiab.REPARTO_BASE), semillas
-    )
+    adoptada = fiab.construir_resumen_nominal(por_clave(filas, fiab.REPARTO_BASE), semillas)
     peores = [
         f["semilla"]
-        for f in sorted(
-            filas, key=lambda f: -math.inf if f["margen_h"] is None else f["margen_h"]
-        )[: fiab.TOP_PEORES_BLOQUE_A]
+        for f in sorted(filas, key=lambda f: -math.inf if f["margen_h"] is None else f["margen_h"])[
+            : fiab.N_PEORES
+        ]
     ]
-    todas_mecanicas = _recoger(
-        _lanzar(pool, PLANTA_ADOPTADA, peores, fiab.REPARTO_CONTRASTE), peores
-    )
-    contraste = {
-        "contraste_reparto_peores_a": por_clave(todas_mecanicas, fiab.REPARTO_CONTRASTE)
-    }
+    todas_mecanicas = lanzar(pool, PLANTA_ADOPTADA, peores, fiab.REPARTO_CONTRASTE)
+    contraste = {"contraste_reparto_peores_a": por_clave(todas_mecanicas, fiab.REPARTO_CONTRASTE)}
     return {
         "fiabilidad": {c: v for c, v in adoptada.items() if c != "casos"},
         **contraste,
@@ -147,25 +128,15 @@ def _decidir(pool, filas, semillas):
 
 
 def calcular(anos=None):
-    semillas = fiab.SEMILLAS_BLOQUE_A[:anos]
-    with ProcessPoolExecutor(
-        ajuste.PROCESOS_MAX, initializer=fiab._init_worker
-    ) as pool:
-        pedidos = [(e, _lanzar(pool, e, semillas)) for e in ESCENARIOS_CAMPANA]
-        filas = {e["id"]: _recoger(r, semillas) for e, r in pedidos}
-        decision = _decidir(pool, filas[PLANTA_ADOPTADA["id"]], semillas)
-    with ProcessPoolExecutor(
-        ajuste.PROCESOS_MAX,
-        initializer=fiab._init_worker,
-        initargs=(None, None, None, "cov4_vent"),
-    ) as pool:
-        bajo_preventivo = _recoger(_lanzar(pool, BAJO_HOMOGENEO, semillas), semillas)
-    with ProcessPoolExecutor(
-        ajuste.PROCESOS_MAX,
-        initializer=fiab._init_worker,
-        initargs=(None, None, None, "cov3"),
-    ) as pool:
-        cov3 = _recoger(_lanzar(pool, PLANTA_ADOPTADA, semillas), semillas)
+    semillas = fiab.SEMILLAS[:anos]
+    # Un hilo por escenario: así ningún proceso espera a que acabe el escenario anterior.
+    with paralelo.abrir() as pool, ThreadPoolExecutor() as hilos:
+        lotes = {e["id"]: hilos.submit(lanzar, pool, e, semillas) for e in ESCENARIOS_CAMPANA}
+        lote_bajo = hilos.submit(lanzar, pool, BAJO_HOMOGENEO, semillas, mantenimiento="cov4_vent")
+        lote_cov3 = hilos.submit(lanzar, pool, PLANTA_ADOPTADA, semillas, mantenimiento="cov3")
+        decision = _decidir(pool, lotes[PLANTA_ADOPTADA["id"]].result(), semillas)
+        filas = {clave: lote.result() for clave, lote in lotes.items()}
+        bajo_preventivo, cov3 = lote_bajo.result(), lote_cov3.result()
     escenarios = {e["id"]: _resumir(filas[e["id"]], e) for e in ESCENARIOS_CAMPANA}
     escenarios["A980_medidas_preventivo"] = _resumir(
         bajo_preventivo,
@@ -188,4 +159,4 @@ if __name__ == "__main__":
         print(escenario, {c: v for c, v in resumen.items() if c != "casos"})
     print(registro["planta_adoptada"]["decision"])
     if args.anos is None:
-        datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
+        datos.save(DESTINO, registro)

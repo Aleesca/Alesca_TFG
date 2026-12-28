@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  estatico:
+    name: Estilo y almacén
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Sin historial: el repositorio completo ocupa varios gigabytes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Instalar las dependencias bloqueadas
+        run: bash scripts/uv.sh sync --locked
+      - name: Errores de Python
+        run: bash scripts/uv.sh run --locked ruff check .
+      - name: Formato de Python
+        if: ${{ !cancelled() }}
+        run: bash scripts/uv.sh run --locked ruff format --check .
+      - name: Formato de C++
+        if: ${{ !cancelled() }}
+        run: bash scripts/uv.sh run --locked clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
+      - name: Integridad del almacén de datos
+        if: ${{ !cancelled() }}
+        run: bash scripts/uv.sh run --locked python scripts/infra/gestionar_datos.py verificar
+      - name: Catálogo de fuentes
+        if: ${{ !cancelled() }}
+        run: bash scripts/uv.sh run --locked python scripts/infra/gestionar_fuentes.py validar
+
+  comprobar:
+    name: ${{ matrix.nombre }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Pruebas
+            orden: pytest -q --durations=10
+          - nombre: Resultados guardados
+            orden: python scripts/infra/comprobar_resultados.py
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Instalar las dependencias bloqueadas
+        run: bash scripts/uv.sh sync --locked --extra cad --group geometria
+      - name: ${{ matrix.nombre }}
+        run: bash scripts/uv.sh run --locked --extra cad --group geometria ${{ matrix.orden }}

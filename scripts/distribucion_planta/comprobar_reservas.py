@@ -1,6 +1,6 @@
-"""Polígonos libres para apartaderos, cargadores y rescate de P06.
+"""Polígonos libres para apartaderos, cargadores y rescate.
 
-Un módulo es el área frontal de referencia de un cargador MiR (``comprobar_trafico_p07``) con su
+Un módulo es el área frontal de referencia de un cargador MiR (``cribar_rutas_compartidas``) con su
 frente sobre un pasillo vehicular. Se colocan en el suelo que no ocupa ningún bloque ni pasillo,
 a distancia de los corredores y cruces peatonales. No hay envolvente ni radio de giro de los
 vehículos: los barridos se contrastan solo con las anchuras de giro ya adoptadas en el cribado.
@@ -8,9 +8,8 @@ vehículos: los barridos se contrastan solo con las anchuras de giro ya adoptada
 
 import json
 import math
-import sys
 from collections import defaultdict
-from pathlib import Path
+from itertools import pairwise
 
 from shapely.geometry import LineString, box
 from shapely.ops import unary_union
@@ -19,10 +18,9 @@ import almacen_datos as datos
 import distribucion_elegida
 from simulador import planta
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts/simulacion"))
-import comprobar_trafico_p07 as trafico  # noqa: E402
-import simular_trafico as dinamico  # noqa: E402
+ROOT = datos.ROOT
+import cribar_rutas_compartidas as trafico
+import simular_trafico as dinamico
 
 DESTINO = "data/distribucion-planta/resultados/reservas.json"
 PASO_M = 0.5
@@ -47,8 +45,13 @@ def geometria():
         for e in elementos
         if e["categoria"] == "aisle" and min(e["ancho_m"], e["alto_m"]) >= 4.19
     }
-    peatonales = [rect(e) for e in elementos if e["categoria"] == "aisle" and e["id"] not in pasillos]
-    cruces = [box(x - 0.01, y - 0.01, x + 0.01, y + 0.01) for x, y in (c["ubicacion_m"] for c in distribucion["cruces_catalogados"]["cruces"])]
+    peatonales = [
+        rect(e) for e in elementos if e["categoria"] == "aisle" and e["id"] not in pasillos
+    ]
+    cruces = [
+        box(x - 0.01, y - 0.01, x + 0.01, y + 0.01)
+        for x, y in (c["ubicacion_m"] for c in distribucion["cruces_catalogados"]["cruces"])
+    ]
     nave = box(0, 0, layout["largo_m"], layout["ancho_m"])
     libre = nave.difference(unary_union([rect(e) for e in elementos]))
     return {
@@ -56,8 +59,13 @@ def geometria():
         "exclusion": unary_union([*peatonales, *cruces]),
         "libres": sorted(getattr(libre, "geoms", [libre]), key=lambda p: (-p.area, p.bounds)),
         "reservas": [rect(e) for e in elementos if e["categoria"] == "reserve"],
-        "ancho": {k: min(v.bounds[2] - v.bounds[0], v.bounds[3] - v.bounds[1]) for k, v in pasillos.items()},
-        "puertas": distribucion["validacion_geometrica"]["puertas_transferencia_directa_almacen_playa"],
+        "ancho": {
+            k: min(v.bounds[2] - v.bounds[0], v.bounds[3] - v.bounds[1])
+            for k, v in pasillos.items()
+        },
+        "puertas": distribucion["validacion_geometrica"][
+            "puertas_transferencia_directa_almacen_playa"
+        ],
     }
 
 
@@ -65,7 +73,10 @@ def contactos(poligono, pasillo):
     """Tramos rectos del borde común entre un polígono libre y un pasillo."""
     comun = poligono.boundary.intersection(pasillo.boundary)
     for linea in getattr(comun, "geoms", [comun]):
-        if isinstance(linea, LineString) and linea.length >= trafico.CARGADOR_MIR_FRENTE_M - TOLERANCIA:
+        if (
+            isinstance(linea, LineString)
+            and linea.length >= trafico.CARGADOR_MIR_FRENTE_M - TOLERANCIA
+        ):
             yield linea.coords[0], linea.coords[-1]
 
 
@@ -90,7 +101,9 @@ def sitios(g):
             for inicio, fin in contactos(poligono, pasillo):
                 largo = math.dist(inicio, fin)
                 for normal in (1, -1):
-                    for k in range(int((largo - trafico.CARGADOR_MIR_FRENTE_M) / PASO_M + TOLERANCIA) + 1):
+                    for k in range(
+                        int((largo - trafico.CARGADOR_MIR_FRENTE_M) / PASO_M + TOLERANCIA) + 1
+                    ):
                         m = modulo(inicio, fin, k * PASO_M, normal)
                         if (
                             dentro.contains(m)
@@ -111,7 +124,7 @@ def grupos_por_pasillo():
     por_pasillo = defaultdict(set)
     for fid, grupo, origen, destino, _ in f["base"]:
         nodos = red.ruta(origen, destino, fid)
-        for a, b in zip(nodos, nodos[1:], strict=False):
+        for a, b in pairwise(nodos):
             if p := red.pasillo(*((a, b) if a <= b else (b, a))):
                 por_pasillo[p].add(grupo)
     return por_pasillo
@@ -132,6 +145,7 @@ def servicio(subflotas, por_pasillo, todos):
 
 def asignar(sitios_, requisitos, atiende):
     """Máximo emparejamiento entre módulos y necesidades, evitando fondos de saco si hay alternativa."""
+
     def _emparejar(indices_req, indices_sit, asignado):
         def intentar(r, visto):
             for j in indices_sit:
@@ -152,7 +166,9 @@ def asignar(sitios_, requisitos, atiende):
     pendientes = [r for r in range(len(requisitos)) if r not in set(asignado.values())]
     if pendientes and respaldo:
         cubiertos += _emparejar(pendientes, respaldo, asignado)
-    return cubiertos, {f"{requisitos[r][0]}:{requisitos[r][1]}": sitios_[j] for j, r in asignado.items()}
+    return cubiertos, {
+        f"{requisitos[r][0]}:{requisitos[r][1]}": sitios_[j] for j, r in asignado.items()
+    }
 
 
 def calcular():
@@ -178,7 +194,8 @@ def calcular():
             "anchura_giro_90_m": GIRO_90_M,
             "banda_peatonal_m": trafico.BANDA_PEATONAL_M,
             "necesidades": {
-                s: [t for s2, t in requisitos if s2 == s] for s in dict.fromkeys(s for s, _ in requisitos)
+                s: [t for s2, t in requisitos if s2 == s]
+                for s in dict.fromkeys(s for s, _ in requisitos)
             },
         },
         "suelo_libre": {
@@ -195,7 +212,9 @@ def calcular():
         },
         "modulos": {
             "total": len(encontrados),
-            "por_pasillo_de_acceso": {p: sum(x["acceso"] == p for x in encontrados) for p in accesos},
+            "por_pasillo_de_acceso": {
+                p: sum(x["acceso"] == p for x in encontrados) for p in accesos
+            },
             "sitios": encontrados,
         },
         "cobertura_de_necesidades": {
@@ -239,6 +258,16 @@ def calcular():
 
 if __name__ == "__main__":
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     c = resultado["cobertura_de_necesidades"]
-    print(json.dumps({"modulos": resultado["modulos"]["total"], "necesarios": c["necesarios"], "cubiertos": c["cubiertos"], "sin_sitio": c["sin_sitio"]}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "modulos": resultado["modulos"]["total"],
+                "necesarios": c["necesarios"],
+                "cubiertos": c["cubiertos"],
+                "sin_sitio": c["sin_sitio"],
+            },
+            ensure_ascii=False,
+        )
+    )

@@ -11,9 +11,7 @@ import calcular_encaje_espacial_iu as iu
 
 @pytest.fixture(scope="module")
 def layout():
-    base = datos.load(
-        comercial.ROOT / comercial.ENCAJE, pointer="/solucion_cul01_dedicado_45"
-    )
+    base = datos.load(comercial.ROOT / comercial.ENCAJE, pointer="/solucion_cul01_dedicado_45")
     return comercial.build_layout_U45_com(base["layouts"]["I-45"])
 
 
@@ -32,13 +30,10 @@ def _cruza(p, q, bloque) -> bool:
 def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout):
     aseos = comercial.evaluar_aseos_taller(layout)
     nucleos = [
-        comercial.bloque_aseo_taller(n["id"], n)
-        | {"ancho_m": n["ancho_m"], "alto_m": n["alto_m"]}
+        comercial.bloque_aseo_taller(n["id"], n) | {"ancho_m": n["ancho_m"], "alto_m": n["alto_m"]}
         for n in aseos["nucleos"]
     ]
-    bloques = [
-        e for e in [*layout["elementos"], *nucleos] if e["categoria"] != "aisle"
-    ]
+    bloques = [e for e in [*layout["elementos"], *nucleos] if e["categoria"] != "aisle"]
     for ruta in aseos["rutas"]:
         assert ruta["despues"]["metros"] <= ruta["antes"]["metros"]
         assert ruta["despues"]["ida_s"] <= comercial.OBJETIVO_IDA_ASEO_S, ruta["origen"]
@@ -50,7 +45,7 @@ def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout):
 def test_q_tap_retira_seis_bastidores_y_detecta_un_frente_tapado(layout):
     q_tap = comercial.ubicar_bastidores_q_tap(layout)
     assert q_tap["capacidad_piezas"] >= max(q_tap["picos_piezas"].values())
-    obstaculo = iu._block("OBSTACULO", "support", 99.8, 6.0, 0.2, 1.0, "none")
+    obstaculo = iu.bloque(("support", "none", "neutro"), "OBSTACULO", 99.8, 6.0, 0.2, 1.0)
     tapado = dict(layout, elementos=[*layout["elementos"], obstaculo])
     with pytest.raises(ValueError, match="sin retirada libre"):
         comercial.ubicar_bastidores_q_tap(tapado)

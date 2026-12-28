@@ -2,27 +2,15 @@
 /data/cad/herramientas/*.stp binary
 /.githooks/* text eol=lf
 /scripts/fuentes.sh text eol=lf
-# Staffing records hash the source bytes and must match across checkouts.
-/scripts/plantilla/catalogar_fases_atencion.py text eol=lf
-/scripts/distribucion_planta/calcular_encaje_espacial_iu.py text eol=lf
-/scripts/simulacion/contrastar_disponibilidad_estocastica.py text eol=lf
-/scripts/plantilla/contrastar_fases_atencion.py text eol=lf
-/scripts/simulacion/contrastar_flujo_culata.py text eol=lf
-/scripts/simulacion/contrastar_manutencion_fabricacion.py text eol=lf
-/scripts/plantilla/contrastar_personal_estocastico.py text eol=lf
-/scripts/plantilla/dimensionar_cobertura.py text eol=lf
-/scripts/plantilla/dimensionar_plantilla.py text eol=lf
-/scripts/simulacion/motor_manutencion.py text eol=lf
-/scripts/simulacion/simular_reparto_local_culata.py text eol=lf
-/scripts/simulacion/simulacion_determinista/*.py text eol=lf
-/scripts/simulacion/simulacion_estocastica/*.py text eol=lf
+# Stored records hash the source bytes, so every checkout must produce the same ones.
+*.py text eol=lf
+/scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py text eol=crlf
+/scripts/fabricacion/amarres/util_tap01.py text eol=crlf
+*.step text eol=crlf
+/data/cad/estudio/preforma-ciguenal-estudio.step text eol=lf
 # Site comparison records hash the source bytes and the original GML downloads.
 /data/emplazamiento/geometria/*.gml -text
 /data/emplazamiento/mis_valoraciones.md text eol=lf
-/scripts/emplazamiento/actualizar_precios_emplazamiento.py text eol=lf
-/scripts/emplazamiento/calcular_encajes_finalistas.py text eol=lf
-/scripts/emplazamiento/calcular_sensibilidad_ahp.py text eol=lf
-/scripts/emplazamiento/evaluar_comparacion_emplazamientos.py text eol=lf
 # Keep Oxc configs and web source files in LF so oxfmt checks match across OSes.
 /.oxlintrc.json text eol=lf
 /.oxfmtrc.json text eol=lf

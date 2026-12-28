@@ -1,14 +1,11 @@
 """Calcula el tiempo axial básico de los diez taladros de la brida."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = (
-    ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
-)
+ROOT = datos.ROOT
+SOURCE = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
 DEST = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 
 
@@ -47,7 +44,7 @@ def main():
         "sensibilidad": "Con avance reducido a la mitad, el tiempo axial básico se duplica; no incluye las retiradas y reentradas de un ciclo de desahogo.",
         "tiempo_avance_mitad_s": 10 * recorrido / (avance / 2) * 60,
     }
-    datos.save(DEST, resultado, ensure_ascii=False, indent=2)
+    datos.save(DEST, resultado)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

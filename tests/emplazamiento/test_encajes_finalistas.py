@@ -59,18 +59,18 @@ def config(monkeypatch):
     monkeypatch.setattr(
         model,
         "read_json",
-        lambda p: {"finalistas": ["SINT-01", "SINT-02"]}
-        if p == live["preseleccion"]
-        else orig_read_json(p),
+        lambda p: (
+            {"finalistas": ["SINT-01", "SINT-02"]}
+            if p == live["preseleccion"]
+            else orig_read_json(p)
+        ),
     )
     return live
 
 
 def test_aparcamiento_redondea_hacia_arriba_y_no_presume_reducciones():
     case = {"aparcamiento_norma": {"m2_construidos_por_plaza": 200}}
-    result = model.contraste_aparcamiento(
-        case, {"plazas_estudio": 32}, 10831.46, 15387.75
-    )
+    result = model.contraste_aparcamiento(case, {"plazas_estudio": 32}, 10831.46, 15387.75)
     assert result["plazas_exigidas_iniciales"] == 55
     assert result["plazas_exigidas_con_ampliacion"] == 77
     assert result["deficit_conteo_inicial"] == 23

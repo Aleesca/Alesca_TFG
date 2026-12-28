@@ -52,8 +52,9 @@ de hombros y brida, `1,414 mm` normal en el cono `F067` y `1 mm` axial en la
 zona muestreada de `F068`. Los acuerdos `R1,5` llevan la reserva normal medida
 sobre el sólido. Brazos, contrapesos y collares `Ø71 mm` quedan sin reserva.
 De cada reserva se restan la variación de entrada, la localización, la
-distorsión, el saneado y el acabado; la reserva axial de hombros es la más
-ajustada. Como marco de estudio se utiliza
+distorsión, el saneado y el acabado, según la
+[guía de diseño para forja de la FIA](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf);
+la reserva axial de hombros es la más ajustada. Como marco de estudio se utiliza
 [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
 para forja en estampa en caliente. La clasificación S3 es preliminar, por
 caja CAD alineada. El ejemplo de la norma corresponde a otra pieza y queda

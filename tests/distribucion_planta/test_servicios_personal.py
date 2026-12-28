@@ -1,12 +1,12 @@
-"""Invariantes del Bloque D (comedor, duchas, taquillas, aparcamiento y servicios diurnos)."""
+"""Invariantes de los servicios de personal (comedor, duchas, taquillas, aparcamiento y servicios diurnos)."""
 
-import resolver_bloque_d as bloque_d
+import dimensionar_servicios_personal as servicios
 
 
 def test_comedor_linea_continua_y_tandas_no_superan_aforo():
-    comedor = bloque_d._comedor()
+    comedor = servicios._comedor()
     aforo = comedor["aforo_sentada"]
-    for alt in bloque_d.ALT_LISTA:
+    for alt in servicios.ALT_LISTA:
         caso = comedor["alternativas"][alt]
         assert caso["margen_2_sentadas_arranque"] < 0
         assert caso["punta_pausa_taller_y_mandos"] < aforo
@@ -19,14 +19,12 @@ def test_comedor_linea_continua_y_tandas_no_superan_aforo():
         for t in tandas["salientes_turno_manana"]:
             assert t["ocupacion_max"] <= aforo
             assert t["cabe"]
-    assert (
-        comedor["alternativas"][bloque_d.ALT_REF]["margen_2_sentadas_operacion"] < 0
-    )
+    assert comedor["alternativas"][servicios.ALT_REF]["margen_2_sentadas_operacion"] < 0
 
 
 def test_reespaciado_elimina_solape_duchas_y_usa_envolvente_por_sexo():
-    dt = bloque_d._duchas_y_taquillas()
-    for alt in bloque_d.ALT_LISTA:
+    dt = servicios._duchas_y_taquillas()
+    for alt in servicios.ALT_LISTA:
         esc = dt["alternativas"][alt]["escenarios_grupos"]
         assert esc["ocho_actual_paso10"]["deficit_duchas_unisex"] > 0
         assert esc["ocho_sin_solape_paso8"]["deficit_duchas_unisex"] == 0
@@ -52,7 +50,7 @@ def test_reespaciado_elimina_solape_duchas_y_usa_envolvente_por_sexo():
 
 
 def test_auditoria_taquillas_concilia_nomina_y_cabe_en_230_m2():
-    aud = bloque_d._duchas_y_taquillas()["taquillas_auditoria_rd486"]
+    aud = servicios._duchas_y_taquillas()["taquillas_auditoria_rd486"]
     assert sum(aud["desglose_exacto_tripulado"].values()) == aud["demanda_tripulado"]
     dobles = aud["colectivos"]["obligatoria_doble_en_vestuario_taller"]
     simples = aud["colectivos"]["individual_obligatoria_posible_simple_si_sin_suciedad"]
@@ -63,23 +61,26 @@ def test_auditoria_taquillas_concilia_nomina_y_cabe_en_230_m2():
 
 
 def test_aparcamiento_dinamico_absorbe_retrasos_y_reporta_primer_deficit():
-    ap = bloque_d._aparcamiento()
+    ap = servicios._aparcamiento()
     assert ap["cola_duchas_incluida"]
-    assert ap["regla_estatica_dos_turnos_completos"][bloque_d.ALT_REF]["margen_273_op_085"] < 0
+    assert ap["regla_estatica_dos_turnos_completos"][servicios.ALT_REF]["margen_273_op_085"] < 0
     for cfg in ("ocho_actual_paso10", "ocho_sin_solape_paso8"):
         sens = ap["sensibilidad_retrasos_salida_14h_tripulado"][cfg]
         assert sens["0"]["demanda"]["0.85"]["margen_273_arr"] > 0
         assert sens["0"]["demanda"]["1.0"]["margen_273_arr"] > 0
-        puntas = [sens[str(d)]["punta_recinto"] for d in bloque_d.RETRASOS_SALIDA_MIN]
+        puntas = [sens[str(d)]["punta_recinto"] for d in servicios.RETRASOS_SALIDA_MIN]
         assert puntas == sorted(puntas)
         assert sens["45"]["demanda"]["0.85"]["margen_273_arr"] > 0
         assert ap["primer_retraso_deficit_273_arranque_min"][cfg]["1.0"]["retraso_min"] >= 1
         assert ap["sensibilidad_comida_post_turno_45min"][cfg]["1.0"]["margen_273_arr"] < 0
-    assert ap["primer_retraso_deficit_273_arranque_min"]["ocho_sin_solape_paso8"]["1.0"]["retraso_min"] == 1
+    assert (
+        ap["primer_retraso_deficit_273_arranque_min"]["ocho_sin_solape_paso8"]["1.0"]["retraso_min"]
+        == 1
+    )
 
 
 def test_servicios_diurnos_cubre_recepcion_dentro_de_jornada_y_anfitriones():
-    sd = bloque_d._servicios_diurnos()
+    sd = servicios._servicios_diurnos()
     rec = sd["recepcion_pb"]
     cuad = rec["cuadrante_nominal_sin_ausencia"]
     assert cuad["dias_descubiertos_sin_ausencia"] == 0

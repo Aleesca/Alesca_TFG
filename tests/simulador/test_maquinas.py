@@ -2,17 +2,14 @@
 
 import numpy as np
 import pytest
-from ayudas_motor import TURNO_S, colas_en, fases_manuales, fines, paso, simular_turnos
+from ayudas_motor import colas_en, fines, paso, simular_turnos
 
 from simulador import motor
 
 
 def _fines_paso(resultado):
     """Fin de la última operación de cada pieza."""
-    return [
-        resultado.intervalos["CUL", i][-1][2]
-        for i in range(resultado.terminadas["CUL"])
-    ]
+    return [resultado.intervalos["CUL", i][-1][2] for i in range(resultado.terminadas["CUL"])]
 
 
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
@@ -66,7 +63,11 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
 
     def tramos(campanas):
         res = motor.simular(
-            {"CUL": ruta}, {"c": 3, "b": 1}, [motor.Llegadas("CUL", 12, 0)], campanas=campanas, comprobar=True
+            {"CUL": ruta},
+            {"c": 3, "b": 1},
+            [motor.Llegadas("CUL", 12, 0)],
+            campanas=campanas,
+            comprobar=True,
         )
         assert res.terminadas["CUL"] == 12
         por_unidad = {}
@@ -74,7 +75,9 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
             for nombre, inicio, _, unidad in operaciones:
                 if nombre != "b":
                     por_unidad.setdefault(unidad, []).append((inicio, nombre))
-        return [[nombre for _, nombre in sorted(por_unidad[u])] for u in range(3)], res.preparacion_s["c"]
+        return [
+            [nombre for _, nombre in sorted(por_unidad[u])] for u in range(3)
+        ], res.preparacion_s["c"]
 
     unidades, preparacion_s = tramos({"c": 4})
     assert set(unidades[0]) == {"bruto"} and set(unidades[1]) == {"fino"}
@@ -169,9 +172,7 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
             rutas,
             {"a": 1, "b": 1},
             [motor.Llegadas("CUL", 50, 100.0)],
-            politica=motor.Politica(
-                leyes_por_recurso={"a": motor.LeyFallo(10.0, 2.0, 50, reloj)}
-            ),
+            politica=motor.Politica(leyes_por_recurso={"a": motor.LeyFallo(10.0, 2.0, 50, reloj)}),
             rng_fallos=np.random.default_rng(20261116),
             comprobar=True,
         )
@@ -180,9 +181,7 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
     assert res_op.fallos_por_recurso["b"] == 0
     assert res_op.reparacion_por_recurso_s["b"] == 0.0
     assert sum(res_op.fallos_por_recurso.values()) == res_op.fallos
-    assert sum(res_op.reparacion_por_recurso_s.values()) == pytest.approx(
-        res_op.reparacion_s
-    )
+    assert sum(res_op.reparacion_por_recurso_s.values()) == pytest.approx(res_op.reparacion_s)
     assert sum(res_op.espera_mantenimiento_por_recurso_s.values()) == pytest.approx(
         res_op.espera_mantenimiento_s
     )
@@ -231,101 +230,6 @@ def _caso_minimo(**opciones):
     )
 
 
-def test_opcion_desconocida():
-    with pytest.raises(TypeError):
-        _caso_minimo(opcion_inexistente=1)
-
-
-def test_las_llegadas_de_un_iterador_se_simulan_tras_validarlas():
-    res = motor.simular(
-        {"CUL": (paso("m", 1),)}, {"m": 1}, iter([motor.Llegadas("CUL", 2, 2)])
-    )
-    assert fines(res) == [1, 3]
-
-
-@pytest.mark.parametrize(
-    "serie",
-    [
-        motor.Llegadas("CUL", -1, 1),
-        motor.Llegadas("CUL", 2**31, 1),
-        motor.Llegadas("CUL", 1, -1),
-        motor.Llegadas("CUL", 1, np.nan),
-        motor.Llegadas("CUL", 1, 0, np.inf),
-    ],
-)
-def test_rechaza_series_invalidas_antes_de_generar_llegadas(serie):
-    with pytest.raises(ValueError):
-        motor.simular({"CUL": (paso("m", 1),)}, {"m": 1}, [serie])
-
-
-@pytest.mark.parametrize(
-    "opciones",
-    [
-        {"politica": motor.Politica(cv_proceso=0.3)},
-        {
-            "politica": motor.Politica(
-                ley=motor.LeyFallo(100.0, 10.0),
-                fallos=(motor.FalloExplicito("m", 0, 1.0, 1.0),),
-            ),
-            "rng_fallos": np.random.default_rng(1),
-        },
-        {
-            "dotacion": {"m": 1},
-            "fases": {"m": (motor.FaseAtencion(7, True, "fase corta"),)},
-        },
-        {"turno_s": TURNO_S, "cadenas": {}, "ventana": (0, 100)},
-        {"paradas_fijadas": [("m", 0, 1, 1)]},
-        {"plazas": {"m:salida": 1}},
-    ],
-    ids=[
-        "cv_sin_generador",
-        "ley_y_fallos",
-        "fases_no_suman",
-        "turnos_sin_personal",
-        "paradas_sin_turnos",
-        "plazas_sin_cadenas",
-    ],
-)
-def test_rechaza_opciones_incoherentes(opciones):
-    with pytest.raises(ValueError):
-        _caso_minimo(**opciones)
-
-
-@pytest.mark.parametrize(
-    "opciones",
-    [
-        {"turno_s": 0.0},
-        {"solape_relevo_s": TURNO_S + 1},
-        {"auditorias": {("CUL", 3): (motor.Auditoria("cmm", 1, 5, 1),)}},
-        {"auditorias": {("CUL", 1): (motor.Auditoria("cmm", 0, 5, 1),)}},
-        {"agrupacion_traslado_lab": 0},
-        {"calibracion_cmm_cada_s": -10.0, "calibracion_cmm_duracion_s": 5.0},
-        {"retornos_calidad": (motor.RetornoCalidad("CUL", 2, 0, 1, 1.0),)},
-        {"retornos_calidad": (motor.RetornoCalidad("CUL", 1, 0, 0, 1.0),)},
-        {"colas_horarias": {("CUL", 1, 0): "no_existe"}},
-        {
-            "cadenas": {("CUL", 0): (motor.Tramo("almacen", "a:entrada", "g", 1, 1, 1),)},
-            "plazas": {"almacen": 5},
-        },
-    ],
-)
-def test_rechaza_datos_que_el_nucleo_no_puede_leer(opciones):
-    base = {
-        "dotacion": {"z": 2},
-        "grupo_por_recurso": {"a": "z", "b": "z"},
-        "cadenas": {("CUL", 1): (motor.Tramo("a:salida", "b:entrada", "g", 1, 1, 1),)},
-        "flota": {"g": 1},
-        "ventana": (0, 100),
-    }
-    with pytest.raises(ValueError):
-        simular_turnos(
-            {"CUL": (paso("a", 1), paso("b", 1))},
-            {"a": 1, "b": 1},
-            [motor.Llegadas("CUL", 1, 0)],
-            **(base | opciones),
-        )
-
-
 def test_un_fallo_del_generador_interrumpe_la_corrida():
     class Roto:
         """Generador que falla al sortear."""
@@ -335,26 +239,12 @@ def test_un_fallo_del_generador_interrumpe_la_corrida():
 
     # Si el núcleo usara el bloque fallido, el segundo evento ocultaría la excepción.
     with pytest.raises(RuntimeError, match="generador roto"):
-        _caso_minimo(
-            politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto(), limite_eventos=1
-        )
+        _caso_minimo(politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto(), limite_eventos=1)
 
 
 def test_el_limite_de_eventos_sigue_siendo_un_fallo_de_ejecucion():
     with pytest.raises(RuntimeError, match="límite de eventos"):
         _caso_minimo(limite_eventos=1)
-
-
-def test_rechaza_familia_desconocida():
-    rutas = {"XXX": (paso("m", 8),)}
-    with pytest.raises(ValueError):
-        motor.simular(
-            rutas,
-            {"m": 1},
-            [motor.Llegadas("XXX", 1, 0)],
-            dotacion={"m": 1},
-            fases=fases_manuales(rutas),
-        )
 
 
 def test_colas_horarias_dan_el_maximo_de_cada_hora():

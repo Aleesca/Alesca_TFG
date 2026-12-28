@@ -6,24 +6,18 @@ No adopta capacidades ni introduce tiempos en la simulación de planta.
 
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DATA = ROOT / "data/fabricacion"
 DESCARGA_CULATA_S_HIPOTESIS = 30.0
 
 
-def read(path):
-    """Abre una entrada de la ruta relativa a la raíz del proyecto."""
-    return _datos_sqlite.load(ROOT / path)
-
-
 def main():
     """Calcula y publica los tiempos de operación, residencia y ocupación."""
-    inputs = read("data/fabricacion/operaciones-estudio.json")
-    guide = read(inputs["fuentes"]["toolguide"])["consultas"]
+    inputs = datos.load("data/fabricacion/operaciones-estudio.json")
+    guide = datos.load(inputs["fuentes"]["toolguide"])["consultas"]
 
     def guide_time(prefix):
         matches = [x for x in guide if x["operacion"].startswith(prefix)]
@@ -54,8 +48,7 @@ def main():
             cierres = [
                 x
                 for x in guide
-                if "huella" in x["operacion"].lower()
-                and "cierre" in x["operacion"].lower()
+                if "huella" in x["operacion"].lower() and "cierre" in x["operacion"].lower()
             ]
             assert cierres, "No se localizaron consultas de cierres"
             t = sum(
@@ -64,19 +57,16 @@ def main():
                 for x in cierres
             )
         elif model == "fresado_laterales":
-            lateral_toolguide = read(inputs["fuentes"]["toolguide_lateral_ra"])
+            lateral_toolguide = datos.load(inputs["fuentes"]["toolguide_lateral_ra"])
             # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)
             t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"] + 12.0
         elif model == "fresado_juntas_nominal":
-            geometry = read("data/fabricacion/interfaces-laterales-culata.json")
+            geometry = datos.load("data/fabricacion/interfaces-laterales-culata.json")
             length = abs(
-                geometry["fresado"]["centros_x_mm"][1]
-                - geometry["fresado"]["centros_x_mm"][0]
+                geometry["fresado"]["centros_x_mm"][1] - geometry["fresado"]["centros_x_mm"][0]
             )
             assert math.isclose(length, base["longitud_por_pasada_mm"])
-            assert all(
-                r["reserva_fuera_barrido_mm3"] < 1e-6 for r in geometry["resultados"]
-            )
+            assert all(r["reserva_fuera_barrido_mm3"] < 1e-6 for r in geometry["resultados"])
             t = (
                 60
                 * length
@@ -84,33 +74,26 @@ def main():
                 / (base["rpm"] * base["filos"] * base["fz_mm"])
             )
         elif model == "laterales":
-            lateral = read("data/fabricacion/cierre-geometria-proceso.json")[
-                "intencion_1"
-            ]
+            lateral = datos.load("data/fabricacion/cierre-geometria-proceso.json")["intencion_1"]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
             t = (
                 60
                 * lateral["area_barrida_centros_mm2"]
-                * (
-                    lateral["capas_desbaste"] / lateral["pasos_mm"][0]
-                    + 1 / lateral["pasos_mm"][1]
-                )
+                * (lateral["capas_desbaste"] / lateral["pasos_mm"][0] + 1 / lateral["pasos_mm"][1])
                 / lateral["avance_mm_min"]
             )
         elif model == "recorrido":
-            t = feed_time(
-                base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"]
-            )
+            t = feed_time(base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"])
         elif model == "guias":
             t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
         elif model == "cajas":
-            t = read("data/fabricacion/tiempos-cajas-preliminares.json")[
+            t = datos.load("data/fabricacion/tiempos-cajas-preliminares.json")[
                 "tiempo_corte_ocho_cajas_s"
             ]
         elif model == "lavado_culata":
             fuente = "data/fabricacion/soluciones-procesos-posteriores.json"
             puntero = "/lavado/culata/tiempos_s"
-            lavado = _datos_sqlite.load(ROOT / fuente, pointer=puntero)
+            lavado = datos.load(ROOT / fuente, pointer=puntero)
             carga = lavado["carga"]
             t = lavado["total"] - carga
             auxiliares["manipulacion"] += carga + DESCARGA_CULATA_S_HIPOTESIS
@@ -141,14 +124,11 @@ def main():
                 "ocupacion_equivalente_s_pieza": round(residence / batch, 3),
                 "preparacion_s_lote": op["preparacion_s_lote"],
                 "piezas_lote_preparacion": preparation_batch,
-                "preparacion_amortizada_s_pieza": op["preparacion_s_lote"]
-                / preparation_batch,
+                "preparacion_amortizada_s_pieza": op["preparacion_s_lote"] / preparation_batch,
             }
         )
     assert len({x["id"] for x in results}) == len(results)
-    cases = read("data/fabricacion/casos-comprobacion-amarres.json")[
-        "definicion_operativa"
-    ]
+    cases = datos.load("data/fabricacion/casos-comprobacion-amarres.json")["definicion_operativa"]
     assert all(x["caso"] in cases for x in results)
     selected = [x for x in results if x["id"].startswith("CUL")]
     totals = {
@@ -189,14 +169,7 @@ def main():
             "alcance_area": "Solo A/p de acabado plano; excluye desbaste, bordes, entradas, huecos y transiciones. No es tiempo de operación ni cota rigurosa de trayectoria.",
         },
     }
-    _datos_sqlite.save(
-        DATA / "tiempos-ruta-estudio.json",
-        output,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(DATA / "tiempos-ruta-estudio.json", output)
     print(json.dumps(totals, ensure_ascii=False, indent=2))
 
 

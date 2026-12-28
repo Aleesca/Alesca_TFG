@@ -9,11 +9,11 @@ from __future__ import annotations
 import json
 import math
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import distribucion_elegida
 import modelo_rechazo_produccion as rechazo
+import paralelo
 import piloto_integrado as piloto
 from contrastar_disponibilidad_estocastica import RECURSOS_MANUALES
 from programacion_turnos import (
@@ -111,20 +111,13 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
             cargas["puesto", recurso][f] += carga
         for i, paso in enumerate(ruta, 1):
             for sub in paso.suboperaciones:
-                manual = sum(
-                    fase.duracion_s for fase in opciones["fases"][sub.id] if fase.manual
-                )
+                manual = sum(fase.duracion_s for fase in opciones["fases"][sub.id] if fase.manual)
                 cargas["personal", grupos[paso.recurso]][f] += (
-                    manual / paso.piezas_ciclo
-                    + sub.preparacion_s / sub.lote_preparacion
+                    manual / paso.piezas_ciclo + sub.preparacion_s / sub.lote_preparacion
                 )
             for auditoria in opciones["auditorias"].get((f, i), ()):
-                cargas["laboratorio", "tecnico"][f] += (
-                    auditoria.tecnico_s / auditoria.cada
-                )
-                cargas["laboratorio", auditoria.equipo][f] += (
-                    auditoria.equipo_s / auditoria.cada
-                )
+                cargas["laboratorio", "tecnico"][f] += auditoria.tecnico_s / auditoria.cada
+                cargas["laboratorio", auditoria.equipo][f] += auditoria.equipo_s / auditoria.cada
 
     for (f, _), cadena in opciones["cadenas"].items():
         for tramo in cadena:
@@ -149,9 +142,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
         capacidad_sin_reserva = {}
         for escenario, disponibilidad in disponibilidades.items():
             if tipo == "puesto":
-                factor = (
-                    fraccion_manual if nombre in RECURSOS_MANUALES else disponibilidad
-                )
+                factor = fraccion_manual if nombre in RECURSOS_MANUALES else disponibilidad
                 factor_sin_res = 1.0 if nombre in RECURSOS_MANUALES else disponibilidad
             else:
                 factor = 1.0
@@ -166,9 +157,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                 "carga_s_por_entrada": dict(por_familia),
                 "capacidad_pz_h": capacidad,
                 "capacidad_sin_reserva_manual_pz_h": capacidad_sin_reserva,
-                "holgura_pct": {
-                    e: 100 * (c / objetivo - 1) for e, c in capacidad.items()
-                },
+                "holgura_pct": {e: 100 * (c / objetivo - 1) for e, c in capacidad.items()},
             }
         )
     restricciones.sort(key=lambda r: min(r["capacidad_pz_h"].values()))
@@ -197,10 +186,9 @@ def calcular():
     entradas = planta.entradas()
     _, _, takt, opciones = entradas
     dimensionado = datos.load(det.RECUENTO)
-    with ProcessPoolExecutor(max_workers=2) as executor:
-        nominal, reinicio = executor.map(
-            _arranque_y_vaciado, ((entradas, PIEZAS), (entradas, PIEZAS_REINICIO))
-        )
+    nominal, reinicio = paralelo.mapear(
+        _arranque_y_vaciado, ((entradas, PIEZAS), (entradas, PIEZAS_REINICIO))
+    )
     balance = balance_anual(piloto._perdida_transicion(nominal, reinicio, takt), takt)
     estatica = capacidad_estatica(
         entradas,
@@ -220,8 +208,7 @@ def calcular():
             "horas_anuales": piloto.HORAS_ANUALES,
             "buenas_objetivo_por_familia": BUENAS,
             "cupos_entradas_p_U": {
-                f: balance["por_familia"][f]["requerido"]["p_U"]["entradas"]
-                for f in det.FAMILIAS
+                f: balance["por_familia"][f]["requerido"]["p_U"]["entradas"] for f in det.FAMILIAS
             },
             "cadencia_requerida_reserva_pz_h": max(
                 familia["requerido"]["p_U"]["cadencia_necesaria_pz_h"]
@@ -236,20 +223,12 @@ def calcular():
     }
 
 
-def main(destino=None):
-    """Ejecuta el balance en cobertura continua; exige un destino distinto del registro histórico."""
-    if destino is None or destino == DESTINO:
-        raise ValueError(
-            f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
-        )
+def main():
+    """Guarda el balance anual y la cota estática."""
     informe = calcular()
-    datos.save(destino, informe, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
-    main(parser.parse_args().destino)
+    main()

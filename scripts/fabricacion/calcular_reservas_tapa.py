@@ -4,34 +4,24 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/fabricacion/calcular_re
 """
 
 import math
-from pathlib import Path
 
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
-from OCP.IFSelect import IFSelect_RetDone
-from OCP.STEPControl import STEPControl_Reader
 
 import almacen_datos as datos
+from _comun import ENTREGA_TAPA, PREFORMA_TAPA, cargar_solido_step
+from util_tap01 import ANGULO_CUNA_DEG
 
-ROOT = Path(__file__).resolve().parents[2]
-PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
-ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
+ROOT = datos.ROOT
 DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 
 DENSIDAD_KG_DM3 = 2.75
 GRAVEDAD_M_S2 = 9.80665
-ANGULO_CUNA_DEG = 8.0
 
 
 def _propiedades_step(ruta):
     """Calcula volumen, masa nominal, peso y centro de gravedad CAD y máquina de un STEP."""
-    lector = STEPControl_Reader()
-    if lector.ReadFile(str(ruta)) != IFSelect_RetDone:
-        raise RuntimeError(f"No se pudo leer {ruta}")
-    lector.SetSystemLengthUnit(1.0)
-    if not lector.TransferRoot(1):
-        raise RuntimeError(f"No se pudo transferir {ruta}")
-    forma = lector.Shape(1)
+    forma = cargar_solido_step(ruta)
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(forma, props, True, True, False)
     vol_cm3 = float(props.Mass()) / 1000.0
@@ -54,13 +44,9 @@ def _propiedades_step(ruta):
     }
 
 
-def _presupuesto_zona(
-    nominal, var_entrada, localizacion, alabeo_controlado, saneado, acabado
-):
+def _presupuesto_zona(nominal, var_entrada, localizacion, alabeo_controlado, saneado, acabado):
     """Calcula el remanente positivo tras descontar variaciones, saneado y acabado."""
-    consumo = round(
-        var_entrada + localizacion + alabeo_controlado + saneado + acabado, 6
-    )
+    consumo = round(var_entrada + localizacion + alabeo_controlado + saneado + acabado, 6)
     margen = round(nominal - consumo, 6)
     return {
         "nominal_mm": nominal,
@@ -77,8 +63,8 @@ def _presupuesto_zona(
 
 def main():
     """Calcula propiedades físicas exactas, marco ISO 8062-3:2023 y presupuesto de reservas de la tapa."""
-    preforma = _propiedades_step(PREFORMA_STEP)
-    entrega = _propiedades_step(ENTREGA_STEP)
+    preforma = _propiedades_step(PREFORMA_TAPA)
+    entrega = _propiedades_step(ENTREGA_TAPA)
     viruta_cm3 = round(preforma["volumen_cm3"] - entrega["volumen_cm3"], 4)
     viruta_kg = round(preforma["masa_kg"] - entrega["masa_kg"], 4)
 
@@ -174,14 +160,12 @@ def main():
             "pieza_entrega": entrega,
             "viruta_eliminada_cm3": viruta_cm3,
             "viruta_eliminada_kg": viruta_kg,
-            "fraccion_arranque_porcentaje": round(
-                100.0 * viruta_cm3 / preforma["volumen_cm3"], 3
-            ),
+            "fraccion_arranque_porcentaje": round(100.0 * viruta_cm3 / preforma["volumen_cm3"], 3),
         },
         "marco_normativo_iso_8062_3": iso_8062_3,
         "presupuesto_zonas_mm": presupuesto,
     }
-    datos.save(DEST, payload, ensure_ascii=False, indent=2)
+    datos.save(DEST, payload)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

@@ -28,7 +28,13 @@ def test_solo_cede_a_la_zona_termica_quien_tiene_esa_competencia():
 
 def test_el_reparto_alternativo_llega_a_cuadrante_y_relevistas_y_no_sale_del_ensayo():
     def estado():
-        puestos = Counter(p for p, _, _ in prog._subpuestos_rol("ciguenal", sum(diseno.DOTACION[z] for z in diseno.GRUPOS_CIG)) if "OP90" in p)
+        puestos = Counter(
+            p
+            for p, _, _ in prog._subpuestos_rol(
+                "ciguenal", sum(diseno.DOTACION[z] for z in diseno.GRUPOS_CIG)
+            )
+            if "OP90" in p
+        )
         grupos = rel.calcular()["grupos"]
         return len(puestos), [
             (grupos[g]["titulares_por_turno"], grupos[g]["relevistas_por_turno"])

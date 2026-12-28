@@ -11,26 +11,24 @@ import math
 
 import almacen_datos as datos
 import distribucion_elegida
+from distribucion_elegida import ENCAJE_COMERCIAL
+from programa_anual import FRACCION_MANUAL_UTILIZABLE, HORAS_ANUALES
 
 DESTINO = "data/fabricacion/resultados/metodo-humano-sup03.json"
 FASES = "data/fabricacion/resultados/fases-atencion.json"
 TIEMPOS_CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 RUTA_CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
 ABS_TOL = 1e-6
-HORAS_NOMINALES_ANUALES = 5640.0
-DISPONIBILIDAD_REF = 0.85
-HORAS_EFECTIVAS_ANUALES = HORAS_NOMINALES_ANUALES * DISPONIBILIDAD_REF
+HORAS_EFECTIVAS_ANUALES = HORAS_ANUALES * FRACCION_MANUAL_UTILIZABLE
 MARGEN_EVENTOS_LAB = 0.15
 
 
 def _desglosar_controles_culata(tiempos_cul: dict) -> dict:
     """Desglosa los 1.500 s-persona/entrada de controles de culata."""
     aux_control = {
-        op["id"]: float(op["auxiliares_s"]["control"])
-        for op in tiempos_cul["operaciones"]
+        op["id"]: float(op["auxiliares_s"]["control"]) for op in tiempos_cul["operaciones"]
     }
     esperado_total = math.fsum(aux_control.values())
     if not math.isclose(esperado_total, 1500.0, abs_tol=ABS_TOL):
@@ -185,19 +183,58 @@ def _desglosar_controles_culata(tiempos_cul: dict) -> dict:
 def _desglosar_reglajes(catalogo_fases: dict) -> dict:
     """Separa intervención humana y verificación automática en los 24 grupos de reglaje."""
     fracciones_por_recurso = {
-        "centro_culata": (0.75, "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática."),
-        "centro_tapa": (0.75, "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática."),
-        "torno_pistas_OP20": (0.75, "SMED CNC: 75 % ajuste de garras/herramienta + 25 % ciclo de prueba."),
-        "turn_mill_OP30_40_50": (0.75, "SMED CNC: 75 % cambio de plaquitas/ceros + 25 % ciclo de prueba."),
-        "centro_taladrado_OP60_110": (0.75, "SMED CNC: 75 % ajuste de útiles/brocas + 25 % ciclo de prueba."),
-        "celda_induccion_OP70": (0.75, "Ajuste de inductor y parámetros (75 % humano) + prueba en vacío (25 %)."),
-        "rectificadora_cbn_OP90": (0.75, "Reavivado/ajuste de muela CBN (75 % humano) + ciclo automático (25 %)."),
-        "torno_extremos_OP100": (0.75, "SMED CNC: 75 % ajuste de herramientas/ceros + 25 % ciclo de prueba."),
-        "equilibradora_OP130": (0.75, "Calibración con pieza patrón (75 % humano) + giro de verificación (25 %)."),
-        "lavadora_culata": (0.50, "Cambio de boquillas/cestas (50 % humano) + purga/calentamiento automático (50 %)."),
-        "lavadora_tapa": (0.50, "Cambio de cestas/filtros (50 % humano) + purga/calentamiento automático (50 %)."),
-        "horno_revenido_OP80": (0.50, "Verificación de cestas/termopares (50 % humano) + estabilización térmica (50 %)."),
-        "desbarbado_lavado_OP120": (0.50, "Cambio de filtros/boquillas alta presión (50 % humano) + purga automática (50 %)."),
+        "centro_culata": (
+            0.75,
+            "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática.",
+        ),
+        "centro_tapa": (
+            0.75,
+            "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática.",
+        ),
+        "torno_pistas_OP20": (
+            0.75,
+            "SMED CNC: 75 % ajuste de garras/herramienta + 25 % ciclo de prueba.",
+        ),
+        "turn_mill_OP30_40_50": (
+            0.75,
+            "SMED CNC: 75 % cambio de plaquitas/ceros + 25 % ciclo de prueba.",
+        ),
+        "centro_taladrado_OP60_110": (
+            0.75,
+            "SMED CNC: 75 % ajuste de útiles/brocas + 25 % ciclo de prueba.",
+        ),
+        "celda_induccion_OP70": (
+            0.75,
+            "Ajuste de inductor y parámetros (75 % humano) + prueba en vacío (25 %).",
+        ),
+        "rectificadora_cbn_OP90": (
+            0.75,
+            "Reavivado/ajuste de muela CBN (75 % humano) + ciclo automático (25 %).",
+        ),
+        "torno_extremos_OP100": (
+            0.75,
+            "SMED CNC: 75 % ajuste de herramientas/ceros + 25 % ciclo de prueba.",
+        ),
+        "equilibradora_OP130": (
+            0.75,
+            "Calibración con pieza patrón (75 % humano) + giro de verificación (25 %).",
+        ),
+        "lavadora_culata": (
+            0.50,
+            "Cambio de boquillas/cestas (50 % humano) + purga/calentamiento automático (50 %).",
+        ),
+        "lavadora_tapa": (
+            0.50,
+            "Cambio de cestas/filtros (50 % humano) + purga/calentamiento automático (50 %).",
+        ),
+        "horno_revenido_OP80": (
+            0.50,
+            "Verificación de cestas/termopares (50 % humano) + estabilización térmica (50 %).",
+        ),
+        "desbarbado_lavado_OP120": (
+            0.50,
+            "Cambio de filtros/boquillas alta presión (50 % humano) + purga automática (50 %).",
+        ),
     }
 
     grupos_out = []
@@ -334,7 +371,7 @@ def _desglosar_op20(ruta_cig: dict, encaje_comercial: dict) -> dict:
     }
 
 
-def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
+def _cargas_laboratorio(catalogo_fases: dict, recuento: dict) -> dict:
     """Completa la carga de equipo y atención humana de SUP-03 para CUL, TAP y CIG."""
     lab = catalogo_fases["laboratorio_compartido"]
     entradas = int(lab["entradas_anuales_por_familia"])
@@ -346,145 +383,127 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
     if lavadoras_cul03 != 4:
         raise ValueError(f"Se esperaban 4 lavadoras CUL-03 validadas, hay {lavadoras_cul03}")
 
-    muestras_cul_cmm = math.ceil(entradas / 20)
-    muestras_cul_ext = math.ceil(entradas / 300) + (lavadoras_cul03 - 1)
-    muestras_cig_cmm = math.ceil(entradas / 20)
-    muestras_cig_rug = math.ceil(entradas / 50)
-    muestras_cig_ext = math.ceil(entradas / 300)  # por lote, no por lavadora OP-120
-    muestras_cig_met = math.ceil(entradas / 1000)
+    muestras_cmm = math.ceil(entradas / 20)
+    muestras_ext = math.ceil(entradas / 300)
+    muestras_cul_ext = muestras_ext + (lavadoras_cul03 - 1)
+    extraccion_al = {
+        "extraccion_aclarado": 300.0,
+        "filtracion": 180.0,
+        "secado_estufa_automatico": 240.0,
+        "analisis_optico_gravimetrico": 180.0,
+    }
+    duracion_ext_al = sum(extraccion_al.values())
+    extraccion_fe = {
+        "extraccion_alta_presion_galerias": 420.0,
+        "filtracion": 180.0,
+        "secado_estufa_automatico": 300.0,
+        "analisis_optico_ferromagnetico": 300.0,
+    }
 
-    aud_tap_cmm = lab["auditorias"][0]
-    aud_tap_ext = lab["auditorias"][1]
-    tap_cmm_h = float(aud_tap_cmm["carga_equipo_h_anuales"])
-    tap_ext_h = float(aud_tap_ext["carga_equipo_h_anuales"])
+    def auditoria(
+        familia,
+        operacion,
+        equipo,
+        frecuencia,
+        muestras,
+        ocupacion_s,
+        atencion_s,
+        *,
+        desglose=None,
+        horas_catalogo=None,
+    ):
+        # La tapa usa las horas continuas del catálogo. Las otras rutas cuentan muestras enteras.
+        if horas_catalogo is None:
+            horas = muestras * ocupacion_s / 3600.0
+            humanas = muestras * atencion_s / 3600.0
+        else:
+            horas = float(horas_catalogo)
+            humanas = horas * (atencion_s / ocupacion_s)
+        return {
+            "familia": familia,
+            "operacion_origen": operacion,
+            "equipo": equipo,
+            "frecuencia": frecuencia,
+            "muestras_anuales": muestras,
+            "ocupacion_equipo_s_muestra": ocupacion_s,
+            "atencion_humana_s_muestra": atencion_s,
+            **({"desglose_s": desglose.copy()} if desglose else {}),
+            "carga_equipo_h_anuales": round(horas, 6),
+            "carga_humana_h_anuales": round(humanas, 6),
+            "no_duplica_estacion": True,
+        }
 
     filas = [
-        {
-            "familia": "TAP",
-            "operacion_origen": "TAP-04",
-            "equipo": "CMM",
-            "frecuencia": "1 cada 20 piezas (equivalente continuo 15 s/pz)",
-            "muestras_anuales": round(entradas / 20.0, 2),
-            "ocupacion_equipo_s_muestra": 300.0,
-            "atencion_humana_s_muestra": 120.0,
-            "carga_equipo_h_anuales": round(tap_cmm_h, 6),
-            "carga_humana_h_anuales": round(tap_cmm_h * (120.0 / 300.0), 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CUL",
-            "operacion_origen": "CUL-04",
-            "equipo": "CMM",
-            "frecuencia": "1 cada 20 piezas",
-            "muestras_anuales": muestras_cul_cmm,
-            "ocupacion_equipo_s_muestra": 300.0,
-            "atencion_humana_s_muestra": 120.0,
-            "carga_equipo_h_anuales": round(muestras_cul_cmm * 300.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cul_cmm * 120.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CIG",
-            "operacion_origen": "OP-110/OP-140",
-            "equipo": "CMM",
-            "frecuencia": "Brida y apoyos: 1 cada 20 piezas",
-            "muestras_anuales": muestras_cig_cmm,
-            "ocupacion_equipo_s_muestra": 240.0,
-            "atencion_humana_s_muestra": 100.0,
-            "carga_equipo_h_anuales": round(muestras_cig_cmm * 240.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cig_cmm * 100.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CUL",
-            "operacion_origen": "CUL-04",
-            "equipo": "rugosimetro",
-            "frecuencia": "1 cada 20 piezas",
-            "muestras_anuales": muestras_cul_cmm,
-            "ocupacion_equipo_s_muestra": 60.0,
-            "atencion_humana_s_muestra": 45.0,
-            "carga_equipo_h_anuales": round(muestras_cul_cmm * 60.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cul_cmm * 45.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CIG",
-            "operacion_origen": "OP-90/OP-140",
-            "equipo": "rugosimetro",
-            "frecuencia": "PC-CIG-6 auditoría Ra <= 0,25 um: 1 cada 50 piezas",
-            "muestras_anuales": muestras_cig_rug,
-            "ocupacion_equipo_s_muestra": 90.0,
-            "atencion_humana_s_muestra": 60.0,
-            "carga_equipo_h_anuales": round(muestras_cig_rug * 90.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cig_rug * 60.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "TAP",
-            "operacion_origen": "TAP-03",
-            "equipo": "extraccion_ISO_16232_Al",
-            "frecuencia": "1 cada 300 piezas (equivalente continuo 3 s/pz)",
-            "muestras_anuales": round(entradas / 300.0, 2),
-            "ocupacion_equipo_s_muestra": 900.0,
-            "atencion_humana_s_muestra": 540.0,
-            "desglose_s": {
-                "extraccion_aclarado": 300.0,
-                "filtracion": 180.0,
-                "secado_estufa_automatico": 240.0,
-                "analisis_optico_gravimetrico": 180.0,
-            },
-            "carga_equipo_h_anuales": round(tap_ext_h, 6),
-            "carga_humana_h_anuales": round(tap_ext_h * (540.0 / 900.0), 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CUL",
-            "operacion_origen": "CUL-03",
-            "equipo": "extraccion_ISO_16232_Al",
-            "frecuencia": f"1 cada 300 piezas/lavadora con {lavadoras_cul03} lavadoras vigentes (<= {muestras_cul_ext} muestras/año)",
-            "muestras_anuales": muestras_cul_ext,
-            "ocupacion_equipo_s_muestra": 900.0,
-            "atencion_humana_s_muestra": 540.0,
-            "desglose_s": {
-                "extraccion_aclarado": 300.0,
-                "filtracion": 180.0,
-                "secado_estufa_automatico": 240.0,
-                "analisis_optico_gravimetrico": 180.0,
-            },
-            "carga_equipo_h_anuales": round(muestras_cul_ext * 900.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cul_ext * 540.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CIG",
-            "operacion_origen": "OP-120",
-            "equipo": "extraccion_ISO_16232_Fe",
-            "frecuencia": "PC-CIG-7: 1 por lote de 300 piezas entre las lavadoras OP-120 (cabina segregada Fe)",
-            "muestras_anuales": muestras_cig_ext,
-            "ocupacion_equipo_s_muestra": 1200.0,
-            "atencion_humana_s_muestra": 720.0,
-            "desglose_s": {
-                "extraccion_alta_presion_galerias": 420.0,
-                "filtracion": 180.0,
-                "secado_estufa_automatico": 300.0,
-                "analisis_optico_ferromagnetico": 300.0,
-            },
-            "carga_equipo_h_anuales": round(muestras_cig_ext * 1200.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cig_ext * 720.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
-        {
-            "familia": "CIG",
-            "operacion_origen": "OP-70/OP-80",
-            "equipo": "metalografia_y_dureza",
-            "frecuencia": "Ensayo destructivo de capa templada y dureza: 1 cada 1.000 piezas",
-            "muestras_anuales": muestras_cig_met,
-            "ocupacion_equipo_s_muestra": 3600.0,
-            "atencion_humana_s_muestra": 2400.0,
-            "carga_equipo_h_anuales": round(muestras_cig_met * 3600.0 / 3600.0, 6),
-            "carga_humana_h_anuales": round(muestras_cig_met * 2400.0 / 3600.0, 6),
-            "no_duplica_estacion": True,
-        },
+        auditoria(
+            "TAP",
+            "TAP-04",
+            "CMM",
+            "1 cada 20 piezas (equivalente continuo 15 s/pz)",
+            round(entradas / 20.0, 2),
+            300.0,
+            120.0,
+            horas_catalogo=lab["auditorias"][0]["carga_equipo_h_anuales"],
+        ),
+        auditoria("CUL", "CUL-04", "CMM", "1 cada 20 piezas", muestras_cmm, 300.0, 120.0),
+        auditoria(
+            "CIG",
+            "OP-110/OP-140",
+            "CMM",
+            "Brida y apoyos: 1 cada 20 piezas",
+            muestras_cmm,
+            240.0,
+            100.0,
+        ),
+        auditoria("CUL", "CUL-04", "rugosimetro", "1 cada 20 piezas", muestras_cmm, 60.0, 45.0),
+        auditoria(
+            "CIG",
+            "OP-90/OP-140",
+            "rugosimetro",
+            "PC-CIG-6 auditoría Ra <= 0,25 um: 1 cada 50 piezas",
+            math.ceil(entradas / 50),
+            90.0,
+            60.0,
+        ),
+        auditoria(
+            "TAP",
+            "TAP-03",
+            "extraccion_ISO_16232_Al",
+            "1 cada 300 piezas (equivalente continuo 3 s/pz)",
+            round(entradas / 300.0, 2),
+            duracion_ext_al,
+            540.0,
+            desglose=extraccion_al,
+            horas_catalogo=lab["auditorias"][1]["carga_equipo_h_anuales"],
+        ),
+        auditoria(
+            "CUL",
+            "CUL-03",
+            "extraccion_ISO_16232_Al",
+            f"1 cada 300 piezas/lavadora con {lavadoras_cul03} lavadoras vigentes (<= {muestras_cul_ext} muestras/año)",
+            muestras_cul_ext,
+            duracion_ext_al,
+            540.0,
+            desglose=extraccion_al,
+        ),
+        auditoria(
+            "CIG",
+            "OP-120",
+            "extraccion_ISO_16232_Fe",
+            "PC-CIG-7: 1 por lote de 300 piezas entre las lavadoras OP-120 (cabina segregada Fe)",
+            muestras_ext,
+            sum(extraccion_fe.values()),
+            720.0,
+            desglose=extraccion_fe,
+        ),
+        auditoria(
+            "CIG",
+            "OP-70/OP-80",
+            "metalografia_y_dureza",
+            "Ensayo destructivo de capa templada y dureza: 1 cada 1.000 piezas",
+            math.ceil(entradas / 1000),
+            3600.0,
+            2400.0,
+        ),
     ]
 
     por_equipo: dict[str, dict[str, float]] = {}
@@ -507,18 +526,24 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
             "equipos_minimos": max(1, math.ceil(h_eq / HORAS_EFECTIVAS_ANUALES)),
         }
 
-    cmm_al_h = round(filas[0]["carga_equipo_h_anuales"] + filas[1]["carga_equipo_h_anuales"], 6)
-    ext_al_h = round(filas[5]["carga_equipo_h_anuales"] + filas[6]["carga_equipo_h_anuales"], 6)
+    carga_al = {
+        (f["familia"], f["equipo"]): f["carga_equipo_h_anuales"]
+        for f in filas
+        if f["familia"] in ("CUL", "TAP")
+    }
+    cmm_al_h = round(carga_al["TAP", "CMM"] + carga_al["CUL", "CMM"], 6)
+    ext_al_h = resumen_equipos["extraccion_ISO_16232_Al"]["carga_equipo_h_anuales"]
     humana_periodica_h = math.fsum(f["carga_humana_h_anuales"] for f in filas)
     humana_con_eventos_h = humana_periodica_h * (1.0 + MARGEN_EVENTOS_LAB)
     tecnicos_equivalentes = humana_con_eventos_h / HORAS_EFECTIVAS_ANUALES
+    dotacion = max(1, math.ceil(tecnicos_equivalentes))
 
     return {
         "bloque": "SUP-03",
         "calendario": {
             "regimen": "3_turnos_alineado_con_produccion",
-            "horas_nominales_anuales": HORAS_NOMINALES_ANUALES,
-            "disponibilidad_referencia": DISPONIBILIDAD_REF,
+            "horas_nominales_anuales": float(HORAS_ANUALES),
+            "disponibilidad_referencia": FRACCION_MANUAL_UTILIZABLE,
             "horas_efectivas_anuales": HORAS_EFECTIVAS_ANUALES,
         },
         "lavadoras_cul03_vigentes": lavadoras_cul03,
@@ -542,7 +567,7 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
             "extraccion_al_h_anuales": ext_al_h,
             "extraccion_al_redondeado_h": round(ext_al_h, 1),
             "muestras_extraccion_culata_max": muestras_cul_ext,
-            "carga_extraccion_culata_h_anuales": round(muestras_cul_ext * 900.0 / 3600.0, 6),
+            "carga_extraccion_culata_h_anuales": carga_al["CUL", "extraccion_ISO_16232_Al"],
         },
         "resumen_por_equipo": resumen_equipos,
         "carga_humana_total": {
@@ -550,8 +575,8 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
             "margen_blancos_arranques_calibracion_pct": round(MARGEN_EVENTOS_LAB * 100.0, 1),
             "total_h_anuales": round(humana_con_eventos_h, 3),
             "tecnicos_equivalentes_por_turno": round(tecnicos_equivalentes, 3),
-            "dotacion_recomendada_sup03_por_turno": max(1, math.ceil(tecnicos_equivalentes)),
-            "utilizacion_tecnico_sup03_pct": round(100.0 * tecnicos_equivalentes / max(1, math.ceil(tecnicos_equivalentes)), 2),
+            "dotacion_recomendada_sup03_por_turno": dotacion,
+            "utilizacion_tecnico_sup03_pct": round(100.0 * tecnicos_equivalentes / dotacion, 2),
         },
         "auditorias": filas,
     }
@@ -570,14 +595,14 @@ def calcular() -> dict:
         "controles_culata": _desglosar_controles_culata(tiempos_cul),
         "reglajes_familias": _desglosar_reglajes(catalogo_fases),
         "torno_op20": _desglosar_op20(ruta_cig, encaje_comercial),
-        "laboratorio_sup03": _calcular_sup03(catalogo_fases, recuento),
+        "laboratorio_sup03": _cargas_laboratorio(catalogo_fases, recuento),
     }
 
 
 def main() -> None:
     """Calcula el desglose humano y de SUP-03 y lo guarda en SQLite."""
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, resultado)
     sup = resultado["laboratorio_sup03"]
     print(
         f"Guardado {DESTINO} | Controles CUL humanos: "

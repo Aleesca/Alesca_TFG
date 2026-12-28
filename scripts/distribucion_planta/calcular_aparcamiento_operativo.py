@@ -14,10 +14,14 @@ import distribucion_elegida
 DESTINO = "data/distribucion-planta/resultados/aparcamiento-operativo.json"
 COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno.json"
 VALIDACION_SUP08 = "data/distribucion-planta/resultados/validacion-sup08.json"
-ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
 ALPHA_OPERATIVO = 0.85  # Polígono industrial periurbano España (DGT/IDAE): ~90 % coche, ocup. ~1,06
 ALPHA_CONSERVADOR = 1.00
+ALPHAS = (ALPHA_OPERATIVO, ALPHA_CONSERVADOR)
+# Plazas de la banda sur: trazado inicial, con la acera de SUP-08 y con la banda ampliada.
+PLAZAS_BANDA_SUR = 274
+PLAZAS_CON_ACERA = 273
+PLAZAS_BANDA_AMPLIADA = 334
 VISITAS_SERVICIOS = 20
 PLAZAS_POR_PMR_PROYECTO = 33  # Criterio conservador de diseño, DB-SUA 9 §1.2.3.2.b
 
@@ -66,8 +70,12 @@ def calcular() -> dict:
     esc_operativo = _calcular_escenario("operativo_alpha_085", n_op, diurnos, ALPHA_OPERATIVO)
     esc_op_100 = _calcular_escenario("operativo_alpha_100", n_op, diurnos, ALPHA_CONSERVADOR)
     esc_env_085 = _calcular_escenario("envolvente_sup08_alpha_085", n_env, diurnos, ALPHA_OPERATIVO)
-    esc_env_100 = _calcular_escenario("cribado_envolvente_alpha_100", n_env, diurnos, ALPHA_CONSERVADOR)
-    esc_hres_085 = _calcular_escenario("sensibilidad_H_RES_01_alpha_085", n_hres01, diurnos, ALPHA_OPERATIVO)
+    esc_env_100 = _calcular_escenario(
+        "cribado_envolvente_alpha_100", n_env, diurnos, ALPHA_CONSERVADOR
+    )
+    esc_hres_085 = _calcular_escenario(
+        "sensibilidad_H_RES_01_alpha_085", n_hres01, diurnos, ALPHA_OPERATIVO
+    )
 
     # Comprobación geométrica sobre la banda Sur existente.
     fondo_banda_m = float(caja_base["fondo_aparcamiento_sur_m"])
@@ -85,7 +93,9 @@ def calcular() -> dict:
 
     # Filas 2, 3 y 4: descontar los pasos peatonales transversales protegidos.
     largo_util_con_pasos_m = longitud_util_fila_m - 2 * 2.5
-    estandar_por_fila_234 = int(largo_util_con_pasos_m // ANCHO_PLAZA_M) - 2  # Deja holgura en cada fila.
+    estandar_por_fila_234 = (
+        int(largo_util_con_pasos_m // ANCHO_PLAZA_M) - 2
+    )  # Deja holgura en cada fila.
     estandar_ultimas_tres_filas = 3 * estandar_por_fila_234
 
     # Dimensionar la reserva PMR sobre la capacidad de la banda, usando como cota
@@ -134,8 +144,10 @@ def calcular() -> dict:
             "ancho_modulos_pmr_fila_1_m": round(largo_pmr_m, 2),
             "zonas_transferencia_fila_1": zonas_transferencia,
             "plazas_totales_trazadas": total_trazadas,
-            "margen_sobre_demanda_operativa_plazas": total_trazadas - esc_operativo["plazas_totales_requeridas"],
-            "margen_sobre_alpha_100_plazas": total_trazadas - esc_op_100["plazas_totales_requeridas"],
+            "margen_sobre_demanda_operativa_plazas": total_trazadas
+            - esc_operativo["plazas_totales_requeridas"],
+            "margen_sobre_alpha_100_plazas": total_trazadas
+            - esc_op_100["plazas_totales_requeridas"],
             "superficie_bruta_por_plaza_trazada_m2": round(superficie_banda_m2 / total_trazadas, 2),
             "itinerarios_peatonales_protegidos": (
                 "Corredor perimetral de 2,0 m junto a vial PCI Sur + acera de 2,5 m hasta acceso SUP-08 + "
@@ -158,7 +170,7 @@ def calcular() -> dict:
 def main() -> None:
     """Calcula el aparcamiento operativo y lo guarda en SQLite."""
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     op = res["escenarios_demanda"]["operativo_base"]
     geo = res["geometria_en_plano_banda_sur"]
     print(

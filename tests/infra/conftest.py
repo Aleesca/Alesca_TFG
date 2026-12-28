@@ -14,5 +14,5 @@ def store(tmp_path, monkeypatch):
     monkeypatch.setattr(datos, "SNAPSHOT", repo / "data/almacen/datos.sqlite.gz")
     monkeypatch.setattr(datos, "database_path", lambda: database)
     datos._validated.clear()
-    datos.import_repository()
+    datos.crear()
     return repo, database

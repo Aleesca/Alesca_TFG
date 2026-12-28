@@ -1,7 +1,7 @@
 import pytest
 
 import ensayar_prueba_conjunta as conjunta
-from dimensionar_ajuste_minimo import politica_nominal
+from corte_anual import politica_nominal
 from simulacion_estocastica.muestreo import flujos
 from simulador import planta
 
@@ -29,23 +29,23 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
 def _fila(**cambios):
     """Año que cumple todas las condiciones de la aceptación conjunta, salvo ``cambios``."""
     return {
-        "margen_h": conjunta.COTA_SEMANAL_H + 0.01,
+        "margen_h": conjunta.fiab.cota_semanal_h() + 0.01,
         "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
         "cabe_almacen": True,
-        "alm_ent": {"liberados_min_culata": 0, "liberados_min_tapa": 5, "ocupados_max_conjunto": 661},
+        "alm_ent": {
+            "liberados_min_culata": 0,
+            "liberados_min_tapa": 5,
+            "ocupados_max_conjunto": 661,
+        },
         **cambios,
     }
-
-
-def test_la_cota_semanal_sale_del_registro_de_paradas():
-    assert conjunta.COTA_SEMANAL_H == 17.1
 
 
 @pytest.mark.parametrize(
     ("cambios", "esperado"),
     [
         ({}, True),
-        ({"margen_h": conjunta.COTA_SEMANAL_H}, False),
+        ({"margen_h": conjunta.fiab.cota_semanal_h()}, False),
         ({"margen_h": None}, False),
         ({"deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 1}}, False),
         ({"cabe_almacen": False}, False),
@@ -69,7 +69,9 @@ def test_con_un_generador_por_rol_solo_cambian_las_bajas_de_ciguenal():
         assert any(any(t.values()) for t in propias)
         assert propias == bajas(b, "bajas_sin_polivalencia", grupos)
     # El motor usa las bajas tras las cesiones: mantenimiento no cede ni recibe a nadie.
-    assert bajas(a, "bajas_con_polivalencia", mantenimiento) == bajas(b, "bajas_con_polivalencia", mantenimiento)
+    assert bajas(a, "bajas_con_polivalencia", mantenimiento) == bajas(
+        b, "bajas_con_polivalencia", mantenimiento
+    )
     assert bajas(a, "bajas_sin_polivalencia", diseno.GRUPOS_CIG) != bajas(
         b, "bajas_sin_polivalencia", diseno.GRUPOS_CIG
     )
@@ -80,7 +82,8 @@ def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
     casos = {
         c["clave"]: {
             "caso": c,
-            "margen_h": c["semilla"] % 100 + (deltas[c["semilla"]] if c["zonas"] == [4, 3] else 0.0),
+            "margen_h": c["semilla"] % 100
+            + (deltas[c["semilla"]] if c["zonas"] == [4, 3] else 0.0),
             "acepta_conjunta": c["zonas"] == [4, 3],
         }
         for c in conjunta.casos_crn()
@@ -110,7 +113,8 @@ def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegid
             # Los años con la disponibilidad exigente no deciden, aunque todos incumplan.
             margen_h=-50.0
             if caso["a_t"] == conjunta.EXIGENTE
-            else margenes[conjunta.personal.nombre(caso["zonas"])] + (caso["semilla"] != conjunta.SEMILLAS[-1]),
+            else margenes[conjunta.personal.nombre(caso["zonas"])]
+            + (caso["semilla"] != conjunta.SEMILLAS[-1]),
         )
         for caso in conjunta.casos_base()
     ]

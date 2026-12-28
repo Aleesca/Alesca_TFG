@@ -1,30 +1,23 @@
 """Separa volumen, recursos y superficie con las mismas hipotesis por alternativa."""
 
-import hashlib
 from copy import deepcopy
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from calcular_almacenamiento_preliminar import calcular as almacenar
 from calcular_produccion_preliminar import capacity_frontier, required_fraction
 from calcular_reserva_cierre import calcular as reservar
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CONFIG = "data/emplazamiento/escenarios-produccion.json"
 
 
 def calcular(config):
     """Recalcula capacidad inversa y disposicion de almacen para cada volumen."""
 
-    def read(path):
-        return _datos_sqlite.load(ROOT / path)
-
     inputs = config["entradas"]
-    data = {key: read(path) for key, path in inputs.items()}
+    data = {key: datos.load(path) for key, path in inputs.items()}
     ids = [p["espacio_id"] for p in data["encajes"]["casos"]]
-    reference = data["cadencia"]["cadencias"][0][
-        "piezas_buenas_objetivo_anuales_por_familia"
-    ]
+    reference = data["cadencia"]["cadencias"][0]["piezas_buenas_objetivo_anuales_por_familia"]
     reserves = config["reservas_conceptuales_conservadas_m2"]
     if (
         not isinstance(reserves, list)
@@ -32,9 +25,7 @@ def calcular(config):
         or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in reserves)
         or not 0 < reserves[0] <= reserves[1]
     ):
-        raise ValueError(
-            "Las reservas conservadas tienen que ser un intervalo positivo"
-        )
+        raise ValueError("Las reservas conservadas tienen que ser un intervalo positivo")
     rows = []
     for scenario in config["escenarios"]:
         volume = scenario["piezas_anuales_por_familia"]
@@ -43,12 +34,8 @@ def calcular(config):
         cadence = deepcopy(data["cadencia"])
         for row in cadence["cadencias"]:
             row["piezas_buenas_objetivo_anuales_por_familia"] = volume
-            row["segundos_entre_piezas_buenas_objetivo"] = (
-                3600 * row["horas_nominales"] / volume
-            )
-        frontier = capacity_frontier(
-            cadence, ids, scenario["recursos_paralelos_de_estudio"]
-        )
+            row["segundos_entre_piezas_buenas_objetivo"] = 3600 * row["horas_nominales"] / volume
+        frontier = capacity_frontier(cadence, ids, scenario["recursos_paralelos_de_estudio"])
         shipping = deepcopy(data["entregas"])
         shipping["demanda_anual_por_familia"] = volume
         storage = almacenar(
@@ -91,9 +78,7 @@ def calcular(config):
                 ],
                 "almacen_referencia_m2": warehouse["superficie_m2"],
                 "almacen_lados_m": warehouse["lados_m"],
-                "politica_entrada_y_retornables": storage[
-                    "politica_entrada_y_retornables"
-                ],
+                "politica_entrada_y_retornables": storage["politica_entrada_y_retornables"],
                 "sensibilidad_niveles_misma_politica": [
                     {
                         "niveles_incluido_suelo": r["niveles_incluido_suelo"],
@@ -119,8 +104,7 @@ def calcular(config):
                     {
                         "espacio_id": p["espacio_id"],
                         "superficie_nave_m2": p["nave_m2"],
-                        "margen_escalar_sobre_extremo_holgado_m2": p["nave_m2"]
-                        - needed[1],
+                        "margen_escalar_sobre_extremo_holgado_m2": p["nave_m2"] - needed[1],
                         "encaje_geometrico_de_este_escenario": "concepto_existente_condicionado"
                         if volume == reference
                         else "pendiente_no_extrapolar_desde_V300000",
@@ -135,16 +119,9 @@ def calcular(config):
 
 def main():
     """Guarda escenarios comparables y huellas de las entradas consumidas."""
-    config = _datos_sqlite.load(ROOT / CONFIG)
+    config = datos.load(ROOT / CONFIG)
     result = calcular(config)
-    _datos_sqlite.save(
-        ROOT / "data/emplazamiento/resultados/escenarios-produccion.json",
-        result,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / "data/emplazamiento/resultados/escenarios-produccion.json", result)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,7 @@
-"""Regresión de sustitución de conductores y aforos P07."""
+"""La nómina y los aforos cuadran al sustituir a los conductores por el grupo de manutención."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(
-    0, str(Path(__file__).resolve().parents[2] / "scripts" / "distribucion_planta")
-)
-import conciliar_dotacion_p07 as conciliacion
-import valorar_dotacion_p07 as valoracion
+import conciliar_presencia_nomina as conciliacion
+import valorar_equipamiento_sup08 as valoracion
 
 
 def test_conciliacion_p05_y_limpieza():
@@ -19,8 +13,7 @@ def test_conciliacion_p05_y_limpieza():
     for caso in casos.values():
         externa, propia = caso["externa"], caso["propia"]
         assert (
-            propia["nomina_propia_incluida_oficina"]
-            - externa["nomina_propia_incluida_oficina"]
+            propia["nomina_propia_incluida_oficina"] - externa["nomina_propia_incluida_oficina"]
             == 5
         )
         assert propia["aforo_por_turno"] == externa["aforo_por_turno"]
@@ -32,5 +25,5 @@ def test_conciliacion_p05_y_limpieza():
 
 
 def test_valoracion_unitaria():
-    casos = valoracion.calcular(dict.fromkeys(valoracion.ELEMENTOS, 1))
+    casos = valoracion.calcular(dict.fromkeys(valoracion.TARIFAS, 1))
     assert [v["total_eur"] for v in casos.values()] == [120, 147]

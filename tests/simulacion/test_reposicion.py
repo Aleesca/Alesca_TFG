@@ -3,15 +3,19 @@ import pytest
 
 import comprobar_reposicion as reposicion
 from simulador import planta
+from simulador.puertas import CANTIDAD, OCUPA
 
 DIAS = 20
-TAKT = 100.0
 PAUSA = (1e9, 1e9 + 10.0)
 
 
 def _entregas(familia="culata"):
-    citas = [d * 1440 + v.cita for d in range(DIAS) for v in reposicion.muelles.citas_dia()
-             if v.flujo == "IN" and v.familia == familia]
+    citas = [
+        d * 1440 + v.cita
+        for d in range(DIAS)
+        for v in reposicion.muelles.citas_dia()
+        if v.flujo == "IN" and v.familia == familia
+    ]
     return np.array([(c, 55.0) for c in citas])
 
 
@@ -27,7 +31,7 @@ def test_el_margen_se_mide_por_la_liberacion_real_del_cupo():
         ]
     }
     margen = reposicion.margen_criterio(piezas, PAUSA, 2.0)["culata"]
-    assert margen == pytest.approx(reposicion.ajuste.HORAS - 5600.0)
+    assert margen == pytest.approx(reposicion.corte_anual.HORAS - 5600.0)
 
 
 def test_la_reposicion_para_al_recibir_el_cupo_de_preformas():
@@ -73,17 +77,23 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
     entregas = {f: _entregas(f) for f in reposicion.COLAS}
     niveles = dict.fromkeys(reposicion.COLAS, 216)
     bases = {f: reposicion.balance(e, cola, 216, aviso_h=8) for f, e in entregas.items()}
-    rapido = reposicion.cancelar(reposicion.preparar_puertas(bases, niveles), [(5 * 1440, 6 * 1440)])
+    rapido, _ = reposicion.preparar_puertas(bases, niveles).evaluar(
+        [[(5 * 1440, 6 * 1440)]], cancelados=True
+    )
     lento = [
-        int(reposicion.balance(reposicion.cancelar_entregas(e, [(5, 24)]), cola, 216, aviso_h=8)["liberados"].min())
+        int(
+            reposicion.balance(reposicion.cancelar_entregas(e, [(5, 24)]), cola, 216, aviso_h=8)[
+                "liberados"
+            ].min()
+        )
         for e in entregas.values()
     ]
-    assert rapido["liberados_min"] == lento
+    assert rapido.tolist() == [lento]
 
 
 def test_la_cola_de_alm_ent_crece_con_las_piezas_que_recepcion_no_ha_llamado():
     """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
-    piloto = reposicion.ajuste.piloto
+    piloto = reposicion.corte_anual.piloto
     entradas = planta.entradas(cadencia=2 * reposicion.diseno.CADENCIA, paradas_preventivo=False)
     _, _, resultado = piloto._correr(entradas, 180, piloto.Politica())
     hora = resultado.cola_horaria[reposicion.COLAS["tapa"]]
@@ -94,15 +104,19 @@ def _puertas():
     cola = np.zeros(DIAS * 24, dtype=int)
     niveles = {"culata": 229, "tapa": 216, "cigüeñal": 216}
     return reposicion.preparar_puertas(
-        {f: reposicion.balance(_entregas(f), cola, niveles[f], aviso_h=8) for f in reposicion.COLAS}, niveles
+        {
+            f: reposicion.balance(_entregas(f), cola, niveles[f], aviso_h=8)
+            for f in reposicion.COLAS
+        },
+        niveles,
     )
 
 
 def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
     """Regresión: un camión retenido cada 3 h por familia no cabía en dos puertas."""
     visitas = [
-        (llega, entra, entra + camion[5])
-        for llega, entra, camion, *_ in reposicion.visitas_retenidos(_puertas(), [(2 * 1440, 4 * 1440)])
+        (llega, entra, entra + camion[OCUPA])
+        for llega, entra, camion, *_ in _puertas().visitas_retenidos([(2 * 1440, 4 * 1440)])
     ]
     assert len(visitas) > 40
     assert all(entra >= llega for llega, entra, _ in visitas)
@@ -112,7 +126,7 @@ def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
 
 def test_tras_un_corte_los_llenos_caben_en_op_in_al_ritmo_de_la_retractil():
     """Regresión: la cola se descargaba al ritmo de las puertas y saturaba la retráctil de ALM-ENT."""
-    visitas = [(t, c[2]) for _, t, c, *_ in reposicion.visitas_retenidos(_puertas(), [(2880, 4320)])]
+    visitas = [(t, c[CANTIDAD]) for _, t, c, *_ in _puertas().visitas_retenidos([(2880, 4320)])]
     suelo, previo = 0.0, visitas[0][0]
     for t, cantidad in visitas:
         suelo = max(0.0, suelo - (t - previo) * reposicion.RITMO_TRAS_CORTE_DIA / 1440) + cantidad
@@ -125,17 +139,21 @@ def test_tras_un_corte_los_llenos_caben_en_op_in_al_ritmo_de_la_retractil():
 def test_llevarse_todos_los_vacios_listos_descarga_el_suelo_sin_tocar_los_llenos():
     cola = np.zeros(DIAS * 24, dtype=int)
     estricto, adelantado = (
-        reposicion.balance(_entregas(), cola, 409, aviso_h=8, adelantar_vacios=a) for a in (False, True)
+        reposicion.balance(_entregas(), cola, 409, aviso_h=8, adelantar_vacios=a)
+        for a in (False, True)
     )
     assert (estricto["llenos"] == adelantado["llenos"]).all()
     assert (adelantado["vacios"] >= 0).all()
-    assert adelantado["vacios"][5 * 1440 :].max() < estricto["vacios"][5 * 1440 :].min() + reposicion.CARGA_MAX
+    assert (
+        adelantado["vacios"][5 * 1440 :].max()
+        < estricto["vacios"][5 * 1440 :].min() + reposicion.CARGA_MAX
+    )
 
 
 def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura_y_la_espera():
     puertas = _puertas()
     minimos = [min(reposicion.barrer_cortes(puertas, h)["liberados_min"]) for h in (0, 24, 48)]
-    assert minimos[0] == min(puertas["minimo"])
+    assert minimos[0] == min(puertas.minimo)
     assert minimos[0] > minimos[1] > minimos[2]
     # Además del corte, como mucho 8 h hasta que las puertas reciben a la última familia.
     assert minimos[0] - minimos[2] <= (48 + 8) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
@@ -150,77 +168,6 @@ def test_un_segundo_corte_pegado_agota_mas_que_uno_lejano():
     assert lejano == solo
 
 
-def test_cancelar_las_citas_pierde_al_menos_lo_mismo_que_retener_los_camiones():
-    puertas = _puertas()
-    retenidos = reposicion.barrer_cortes(puertas, 24)
-    canceladas = reposicion.barrer_cortes(puertas, 24, reposicion.cancelar)
-    assert min(canceladas["liberados_min"]) <= min(retenidos["liberados_min"])
-
-
-def test_una_carga_mayor_alarga_la_descarga_en_proporcion_al_ritmo_de_s4():
-    minutos_s4 = reposicion.muelles.DESCARGA_IN_MIN * reposicion.ESTRES.factor_servicio
-    cola = np.zeros(DIAS * 24, dtype=int)
-    entregas = _entregas()
-    for carga in (22, 26):
-        base = reposicion.balance(entregas, cola, 215, aviso_h=8, inicial=0, carga_max=carga)
-        assert base["cantidades"][0] == carga
-        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * minutos_s4
-        assert base["descargas"][0] - entregas[0].sum() == pytest.approx(extra)
-
-
-def test_cancelar_entregas_quita_solo_las_citas_del_corte_y_la_reserva_se_recupera():
-    cola = np.zeros(DIAS * 24, dtype=int)
-    entregas = _entregas()
-    cancelada = reposicion.cancelar_entregas(entregas, [(5, 12)])
-    quitadas = len(entregas) - len(cancelada)
-    assert 0 < quitadas < len(entregas) // DIAS
-    assert all(not (5 * 1440 <= c < 5 * 1440 + 720) for c in cancelada[:, 0])
-    base = reposicion.balance(entregas, cola, 215, aviso_h=8)
-    con_corte = reposicion.balance(cancelada, cola, 215, aviso_h=8)
-    assert con_corte["liberados"].min() < base["liberados"].min()
-    fin = 5 * 1440 + 720
-    dias = reposicion._dias_hasta_recuperar(base, con_corte, fin)
-    assert dias > 0
-
-
-def test_los_cortes_adicionales_siguen_a_la_combinacion_con_menos_margen():
-    j30 = reposicion._tareas_cortes()
-    assert j30 and all(bajas for _, _, bajas, _ in j30)
-    margenes = {reposicion.clave_desabastecimiento(t): 15.0 for t in j30}
-    peor = j30[-2]
-    margenes[reposicion.clave_desabastecimiento(peor)] = 14.0
-    extras = reposicion._tareas_peor({k: {"margen_criterio_h": v} for k, v in margenes.items()})
-    assert extras and all(extra[:3] == peor[:3] for extra in extras)
-
-
-def test_el_resumen_toma_el_minimo_de_los_anios_con_un_corte():
-    def caso(cortes, margen, deficit=0):
-        return {
-            "cortes": cortes,
-            "margen_criterio_h": margen,
-            "margen_sobre_cierre_h": margen + 4,
-            "deficit_liberadas": {"CUL": deficit, "TAP": 0, "CIG": 0},
-        }
-
-    resumen = reposicion.resumir_cortes({
-        "a_j30_36h": caso([[30, 36]], 15.0),
-        "b_j30_36h": caso([[30, 36]], 14.0),
-        "b_j30_25h+j200_25h": caso([[30, 25], [200, 25]], -1.0, deficit=5),
-    })
-    assert list(resumen) == ["36h"]
-    assert resumen["36h"]["margen_criterio_min_h"] == 14.0
-    assert resumen["36h"]["caso_margen_criterio_min"] == "b_j30_36h"
-    assert resumen["36h"]["todas_liberan_cupos"] is True
-
-
-def test_la_comprobacion_continua_rechaza_una_trayectoria_distinta_del_registro(monkeypatch):
-    fila = {"margen_h": 10.0, "deficit_liberadas": {"CUL": 0}}
-    monkeypatch.setattr(reposicion.datos, "load", lambda *a, **k: {"c": fila})
-    reposicion._comprobar_continua({"c": dict(fila)})
-    with pytest.raises(ValueError):
-        reposicion._comprobar_continua({"c": {**fila, "margen_h": 9.0}})
-
-
 def test_el_respaldo_solo_deja_perder_el_cambio_y_lo_que_no_cubre():
     cambio = reposicion.CAMBIO_RESPALDO_H
     assert reposicion.horas_perdidas(cambio - 1, 1.0) == cambio - 1
@@ -228,3 +175,10 @@ def test_el_respaldo_solo_deja_perder_el_cambio_y_lo_que_no_cubre():
     assert reposicion.horas_perdidas(48, 0.0) == 48
     # Lavar la tapa en CUL-03 no basta por sí solo, pero reduce la pérdida.
     assert 0 < planta.lavado_tapa_en_cul03() < 1
+
+
+@pytest.mark.parametrize("cortes", [[], [(-60, 1440)]])
+def test_un_corte_vacio_o_anterior_al_ano_no_llega_al_nucleo(cortes):
+    """Regresión: el núcleo leía fuera de sus matrices."""
+    with pytest.raises(ValueError, match="corte"):
+        _puertas().visitas_retenidos(cortes)

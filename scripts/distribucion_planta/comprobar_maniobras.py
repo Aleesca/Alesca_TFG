@@ -8,7 +8,6 @@ las plazas de espera y los márgenes operativos.
 import json
 import math
 from itertools import combinations
-from pathlib import Path
 
 from shapely.geometry import box
 
@@ -19,7 +18,7 @@ from _encaje_iu_grafo import build_aisle_graph_and_distances
 from calcular_encaje_comercial import _distancia_od_layout
 from diagnosticar_maniobras_implantaciones import simulate_route
 
-RESULTADOS = Path(__file__).resolve().parents[2] / "data/distribucion-planta/resultados"
+RESULTADOS = datos.ROOT / "data/distribucion-planta/resultados"
 VEHICULO = {"geometria": "convencional"}
 FRENTES = {"OUT": (59.4, 71.4), "IN": (76.4, 88.4)}
 PLAYA = box(-32, 0, 0, 125.2)
@@ -78,14 +77,10 @@ def salidas(ds=0.1):
             "profundidad_maxima_m": round(-sweep.bounds[0], 4),
             "area_fuera_patio_m2": round(sweep.difference(PLAYA).area, 6),
             "distancia_vehiculo_atracado_m": round(sweep.distance(parked), 4),
-            "distancia_minima_esperas_m": round(
-                min(sweep.distance(w) for w in esperas), 4
-            ),
+            "distancia_minima_esperas_m": round(min(sweep.distance(w) for w in esperas), 4),
             "articulacion_maxima_deg": joints[0]["maximo_absoluto_deg"],
             "articulacion_final_deg": joints[0]["final_deg"],
-            "error_retorno_eje_m": round(
-                math.hypot(state[0] + largo_trasero, state[1] - y), 8
-            ),
+            "error_retorno_eje_m": round(math.hypot(state[0] + largo_trasero, state[1] - y), 8),
             "error_retorno_angulos_deg": [
                 round(math.degrees(motor.wrap_angle(a - math.pi)), 8) for a in state[2:]
             ],
@@ -116,10 +111,7 @@ def salidas_cuatro_muelles(ds=0.1, *, hacia_sur=False):
         for flujo, centros in centros_cuatro_muelles().items()
         for numero, y in enumerate(centros, 1)
     }
-    atracados = {
-        puerta: box(-largo, y - ancho / 2, 0, y + ancho / 2)
-        for puerta, y in ejes.items()
-    }
+    atracados = {puerta: box(-largo, y - ancho / 2, 0, y + ancho / 2) for puerta, y in ejes.items()}
     resultados = {}
     for puerta, y in ejes.items():
         es_puerta_norte = puerta.endswith("-2")
@@ -150,9 +142,7 @@ def salidas_cuatro_muelles(ds=0.1, *, hacia_sur=False):
                 ),
                 4,
             ),
-            "holgura_esperas_min_m": round(
-                min(barrido.distance(e) for e in esperas), 4
-            ),
+            "holgura_esperas_min_m": round(min(barrido.distance(e) for e in esperas), 4),
         }
     return resultados
 
@@ -183,8 +173,7 @@ def calcular():
             min(a.distance(b) for (_, a), (_, b) in pairs), 3
         ),
         "vehiculos_dentro_de_sus_plazas": all(
-            plaza.covers(vehiculo)
-            for plaza, vehiculo in zip(PLAZAS, waits, strict=True)
+            plaza.covers(vehiculo) for plaza, vehiculo in zip(PLAZAS, waits, strict=True)
         ),
         "distancia_minima_esperas_barridos_m": round(
             min(p.distance(s) for p in waits for s in sweeps.values()), 3

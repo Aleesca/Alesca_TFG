@@ -36,7 +36,10 @@ COLUMNAS_PB = (
     (
         ("vestuarios_hombres_mujeres", "Vestuarios"),
         ("duchas_hombres_mujeres_incluso_pmr", "Duchas con dotación accesible"),
-        ("aseos_hombres_mujeres_visitas_incluso_pmr", "Aseos con dotación accesible y para visitas"),
+        (
+            "aseos_hombres_mujeres_visitas_incluso_pmr",
+            "Aseos con dotación accesible y para visitas",
+        ),
     ),
     (("pasillo_distribuidor_e_instalaciones", "Pasillo distribuidor e instalaciones"),),
     (
@@ -61,7 +64,10 @@ COLUMNAS_P2 = (
         ("pasillo_distribuidor_e_instalaciones_it_p2", "Distribuidor e instalaciones informáticas"),
         NUCLEO,
         ("sala_archivos_p2", "Archivo"),
-        ("banos_hombres_mujeres_separados_y_pmr_p2", "Baños de hombres y mujeres, incluidos los accesibles"),
+        (
+            "banos_hombres_mujeres_separados_y_pmr_p2",
+            "Baños de hombres y mujeres, incluidos los accesibles",
+        ),
     ),
 )
 COLUMNAS_P3 = (
@@ -96,7 +102,7 @@ def _espacio(uso: tuple[str, str], superficies: dict, clase: str = "") -> str:
         divisiones = f'<div class="plano-social-subdivisiones">{partes}</div>'
     return (
         f'<div class="plano-social-espacio {clase}">{escape(nombre)}'
-        f'<span>{superficies[clave]:g} m²</span>{divisiones}</div>'
+        f"<span>{superficies[clave]:g} m²</span>{divisiones}</div>"
     )
 
 
@@ -105,9 +111,16 @@ def render_planos_sociales(bloque: dict, *, nota_pb: str = "") -> str:
     niveles = bloque["desglose_plantas"]
     plantas = (
         ("PB", "Planta baja · Recepción y servicios", COLUMNAS_PB),
-        ("P2_oficina_ingenieros_y_rrhh", "Segunda planta · Ingeniería y Recursos Humanos", COLUMNAS_P2),
-        ("P3_direccion_ingenieros_senior_economia_ade_finanzas",
-         "Tercera planta · Dirección, despachos y administración", COLUMNAS_P3),
+        (
+            "P2_oficina_ingenieros_y_rrhh",
+            "Segunda planta · Ingeniería y Recursos Humanos",
+            COLUMNAS_P2,
+        ),
+        (
+            "P3_direccion_ingenieros_senior_economia_ade_finanzas",
+            "Tercera planta · Dirección, despachos y administración",
+            COLUMNAS_P3,
+        ),
     )
     vistas = []
     for clave, titulo, columnas in plantas:
@@ -127,29 +140,29 @@ def render_planos_sociales(bloque: dict, *, nota_pb: str = "") -> str:
         anexos = ""
         nota = ""
         if clave == "PB":
-            resumen = f'{nivel["huella_m2"]:g} m² · Cuerpo de 36 × 20 m, comedor de 18 × 10 m y cocina de 10 × 6 m'
-            nota = '<p>Las divisiones punteadas muestran usos separados. La superficie indicada corresponde al conjunto.</p>'
+            resumen = f"{nivel['huella_m2']:g} m² · Cuerpo de 36 × 20 m, comedor de 18 × 10 m y cocina de 10 × 6 m"
+            nota = "<p>Las divisiones punteadas muestran usos separados. La superficie indicada corresponde al conjunto.</p>"
             if nota_pb:
                 nota += f"<p>{escape(nota_pb)}</p>"
             anexos = _espacio(COMEDOR, superficies, "plano-social-comedor")
             anexos += _espacio(COCINA, superficies, "plano-social-cocina")
         else:
-            resumen = f'{nivel["superficie_m2"]:g} m² · 36 × 20 m · {nivel["puestos_diseno"]} puestos de oficina'
+            resumen = f"{nivel['superficie_m2']:g} m² · 36 × 20 m · {nivel['puestos_diseno']} puestos de oficina"
 
         vistas.append(
             f'<article class="plano-social"><h3>{titulo}</h3><p>{resumen}</p>{nota}'
             f'<div class="plano-social-scroll" tabindex="0" role="region" aria-label="{titulo}">'
             '<div class="plano-social-dibujo">'
             f'<div class="plano-social-cuerpo" style="grid-template-columns:{" ".join(anchos)}">'
-            f'{"".join(columnas_html)}</div>{anexos}</div></div></article>'
+            f"{''.join(columnas_html)}</div>{anexos}</div></div></article>"
         )
 
-    total = f'{bloque["superficie_construida_total_m2"]:,.0f}'.replace(",", ".")
+    total = f"{bloque['superficie_construida_total_m2']:,.0f}".replace(",", ".")
     return (
         '<section class="planos-sociales" id="oficinas-y-servicios">'
-        '<h2>Oficinas y servicios al personal por planta</h2>'
-        f'<p>{total} m² construidos. '
-        'Los recuadros con superficie indicada se dibujan en proporción al área asignada. '
-        'La posición y las divisiones interiores son esquemáticas.</p>'
-        f'{"".join(vistas)}</section>'
+        "<h2>Oficinas y servicios al personal por planta</h2>"
+        f"<p>{total} m² construidos. "
+        "Los recuadros con superficie indicada se dibujan en proporción al área asignada. "
+        "La posición y las divisiones interiores son esquemáticas.</p>"
+        f"{''.join(vistas)}</section>"
     )

@@ -82,7 +82,7 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas y rigidez.
 | Fijaciones | Posiciones respecto de referencias, profundidades, roscas donde correspondan y aristas. | Función de cada taladro y plano de interfaces. |
 | Circuitos y entrega | Criterios de rebaba, partículas, secado y protección; estanqueidad donde se requiera. | Circuitos identificados, contaminante admisible, método y condiciones de ensayo. No se presupone una prueba ni presión de ensayo concreta. |
 
-La partición de las caras de `CUL-E-02` entre mecanizadas y conservadas en bruto, el espesor radial guía–saliente y los ligamentos mínimos están en `data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json`, generada por `scripts/definicion_piezas/registrar_cobertura_requisitos_cylinder_head.py`. Los criterios de `data/fabricacion/estudio-fabricacion.json` se reúnen en `data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json`. Ese registro no adopta `EN AC-45500` ni asigna un grado de ISO 8062-3 a `PF-CUL-J`.
+La partición de las caras de `CUL-E-02` entre mecanizadas y conservadas en bruto, el espesor radial guía–saliente y los ligamentos mínimos están en `data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json`, generada por `scripts/definicion_piezas/registrar_cobertura_requisitos_culata.py`. Los criterios de `data/fabricacion/estudio-fabricacion.json` se reúnen en `data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json`. Ese registro no adopta `EN AC-45500` ni asigna un grado de ISO 8062-3 a `PF-CUL-J`.
 
 ## Ficha de cigüeñal
 

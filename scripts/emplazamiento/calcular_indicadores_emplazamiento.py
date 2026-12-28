@@ -1,11 +1,10 @@
 """Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 ROADS = "data/emplazamiento/red-logistica.json"
 
@@ -41,21 +40,15 @@ def road_indicators(data, ids):
         """Mantiene desconocido un tiempo ausente, sin crear cobertura ficticia."""
         outbound = matrix["durations"][index[site]][j]
         inbound = matrix["durations"][j][index[site]]
-        maximum = (
-            None if outbound is None or inbound is None else max(outbound, inbound)
-        )
+        maximum = None if outbound is None or inbound is None else max(outbound, inbound)
         return {
             "nodo_entidad": entity["id"],
             "tipo_posicion": entity["tipo"],
             "ida_estimada_min": None if outbound is None else outbound / 60,
             "vuelta_estimada_min": None if inbound is None else inbound / 60,
             "maximo_ida_vuelta_estimado_min": None if maximum is None else maximum / 60,
-            "ambito_90_min_en_ambas_direcciones": None
-            if maximum is None
-            else maximum <= 5400,
-            "ambito_60_min_en_ambas_direcciones": None
-            if maximum is None
-            else maximum <= 3600,
+            "ambito_90_min_en_ambas_direcciones": None if maximum is None else maximum <= 5400,
+            "ambito_60_min_en_ambas_direcciones": None if maximum is None else maximum <= 3600,
         }
 
     rows = []
@@ -164,9 +157,9 @@ def road_indicators(data, ids):
 
 def main():
     """Guarda medidas sin alterar notas, pesos ni declarar aptitud de la planta."""
-    register = _datos_sqlite.load(ROOT / REGISTER)
+    register = datos.load(ROOT / REGISTER)
     ids = [r["id"] for r in register["inmuebles"]]
-    roads = _datos_sqlite.load(ROOT / ROADS)
+    roads = datos.load(ROOT / ROADS)
     from actualizar_indicadores_reunion import (
         humedad_media,
         humedades_activas,
@@ -196,14 +189,7 @@ def main():
         "logistica": road_indicators(roads, ids),
         "meteorologia": humidity,
     }
-    _datos_sqlite.save(
-        ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json",
-        result,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json", result)
 
 
 if __name__ == "__main__":

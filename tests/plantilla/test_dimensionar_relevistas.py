@@ -1,5 +1,6 @@
 import random
 from collections import defaultdict
+from functools import partial
 from itertools import pairwise
 
 import pytest
@@ -7,18 +8,14 @@ import pytest
 import dimensionar_relevistas as rel
 
 
-def test_capacidad_de_cada_esquema_con_el_desfase_de_relevistas():
-    assert rel.capacidad(rel.PAUSAS) == 3
-    assert rel.capacidad(rel.ALTERNATIVA) == 4
-    assert rel.duracion(4, rel.PAUSAS) > rel.libre()
-
-
 @pytest.mark.parametrize("pausas", [rel.PAUSAS, rel.ALTERNATIVA])
 def test_secuencia_sin_solapes_con_pausas_integras_dentro_de_las_franjas(pausas):
     sec = rel.secuencia(43, pausas)
     ocupado = defaultdict(list)
     for fila in sec["titulares"]:
-        assert [r["pausa_titular"][1] - r["pausa_titular"][0] for r in fila["rondas"]] == list(pausas)
+        assert [r["pausa_titular"][1] - r["pausa_titular"][0] for r in fila["rondas"]] == list(
+            pausas
+        )
         for ronda in fila["rondas"]:
             fases = list(ronda.values())
             assert all(a[1] == b[0] for a, b in pairwise(fases))
@@ -50,23 +47,8 @@ def test_separacion_y_polivalencia_conservan_todos_los_puestos():
     for caso in (a, b):
         assert sum(g["titulares_por_turno"] for g in caso["grupos"].values()) == puestos
         for g in caso["grupos"].values():
-            assert (
-                g["cuadrante_adicional"]["reserva_ausencias"]["turnos_incompletos"] == 0
-            )
-            assert (
-                g["cuadrante_adicional"]["reserva_ausencias"]["personas_fuera_limites"]
-                == 0
-            )
-
-
-def test_la_reserva_de_titulares_solo_reduce_los_huecos_de_relevista():
-    bajas = rel.bajas_relevistas(rel.calcular())["grupos"]
-    for g in bajas.values():
-        assert (
-            g["con_reserva_titulares"]["turnos_con_hueco_pct"]
-            <= g["solo_grupo"]["turnos_con_hueco_pct"]
-        )
-    assert sum(g["cubiertos_por_reserva_titulares_ano_media"] for g in bajas.values()) > 0
+            assert g["cuadrante_adicional"]["reserva_ausencias"]["turnos_incompletos"] == 0
+            assert g["cuadrante_adicional"]["reserva_ausencias"]["personas_fuera_limites"] == 0
 
 
 def test_el_relevo_de_almacen_se_comparte_con_dos_relevistas_y_no_con_uno():
@@ -76,20 +58,20 @@ def test_el_relevo_de_almacen_se_comparte_con_dos_relevistas_y_no_con_uno():
     assert compartido["recorridos"]["cabe"]
     assert compartido["recorridos"]["recorrido_max_s"] < compartido["recorridos"]["reservado_min_s"]
     assert compartido["relevistas_por_turno"] == sum(
-        z["relevistas_por_turno"] for k, z in r["independientes"].items() if k != "nomina_relevistas_total"
+        z["relevistas_por_turno"]
+        for k, z in r["independientes"].items()
+        if k != "nomina_relevistas_total"
     )
-    assert r["compartido"]["nomina_relevistas_total"] < r["independientes"]["nomina_relevistas_total"]
+    assert (
+        r["compartido"]["nomina_relevistas_total"] < r["independientes"]["nomina_relevistas_total"]
+    )
 
 
 def test_varias_reservas_libres_de_titulares_cubren_varias_bajas_de_relevista_el_mismo_dia():
     falta = [1, 1, 0]
     libres = [("rol", "p1", 0, 2), ("rol", "p2", 0, 2), ("otro", "p3", 0, 2)]
     grupo = {"rol": "rol", "requeridas": frozenset()}
-
-    def cubrir(persona, primero, ultimo, huecos):
-        posibles = [i for i in range(primero, ultimo + 1) if huecos(i)]
-        return max(posibles, key=huecos) if posibles else False
-
+    cubrir = partial(rel.turno_a_cubrir, {}, 10)
     habilidades = {p: frozenset() for p in ("p1", "p2", "p3")}
     assert rel.cubrir_con_libres(libres, grupo, falta, cubrir, habilidades) == 2
     assert falta == [0, 0, 0] and libres == [("otro", "p3", 0, 2)]

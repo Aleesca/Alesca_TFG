@@ -157,8 +157,16 @@ def nombre_zona(identificador: str) -> str:
 NOMBRES_CRUCES = {
     f"CR-{variante}-{numero:02d}": nombre
     for variante, nombres in (
-        ("I", (*CRUCES_I[:4], "Cruce de maniobras de cigüeñales", CRUCES_I[4],
-               "Paso norte de cigüeñales", CRUCES_I[5])),
+        (
+            "I",
+            (
+                *CRUCES_I[:4],
+                "Cruce de maniobras de cigüeñales",
+                CRUCES_I[4],
+                "Paso norte de cigüeñales",
+                CRUCES_I[5],
+            ),
+        ),
         ("U", CRUCES_U),
         ("I-COM", CRUCES_I),
         ("U-COM", (*CRUCES_U, "Paso este del pasillo técnico")),
@@ -167,9 +175,13 @@ NOMBRES_CRUCES = {
 }
 
 
-def ajustar_rotulo(identificador: str, nombre: str, ancho: float, alto: float) -> tuple[list[str], int, int]:
+def ajustar_rotulo(
+    identificador: str, nombre: str, ancho: float, alto: float
+) -> tuple[list[str], int, int]:
     """Ajusta palabras completas al rectángulo con márgenes y giro opcional."""
-    nombres = (nombre, ROTULOS_BREVES[identificador]) if identificador in ROTULOS_BREVES else (nombre,)
+    nombres = (
+        (nombre, ROTULOS_BREVES[identificador]) if identificador in ROTULOS_BREVES else (nombre,)
+    )
     for rotulo in nombres:
         palabra_mas_larga = max(map(len, rotulo.split()))
         for fuente in (8, 7):
@@ -177,7 +189,9 @@ def ajustar_rotulo(identificador: str, nombre: str, ancho: float, alto: float) -
                 max_caracteres = int((espacio - 2) / (0.61 * fuente))
                 if max_caracteres < palabra_mas_larga:
                     continue
-                lineas = wrap(rotulo, width=max_caracteres, break_long_words=False, break_on_hyphens=False)
+                lineas = wrap(
+                    rotulo, width=max_caracteres, break_long_words=False, break_on_hyphens=False
+                )
                 if (fuente + 1) * len(lineas) + 2 <= altura:
                     return lineas, giro, fuente
     return [], 0, 8

@@ -40,9 +40,7 @@ def test_absent_foundation_is_not_invented(store):
         "evaluaciones": [{"criterio": criterio, "nota_o_intervalo": [0, 100]}],
         "evidencia_criterios": [{"criterio": "Precio Suelo"}],
     }
-    datos.save(
-        repo / consulta.MATRIX, {"pendientes_comunes": [], "parcelas": [parcela]}
-    )
+    datos.save(repo / consulta.MATRIX, {"pendientes_comunes": [], "parcelas": [parcela]})
     result = consulta.Pilot(repo).criterion(criterio, detail=True)
     (row,) = result["parcelas"]
     assert row["fundamento"] == {"estado": "ausente"}

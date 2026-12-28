@@ -7,9 +7,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 BASE = "data/emplazamiento/"
 MATRIX = BASE + "comparacion-criterios.json"
 RULES = BASE + "criterios-usuario.json"
@@ -38,8 +38,7 @@ def project(fragment):
     fields.update(
         (k, v)
         for k, v in data.items()
-        if isinstance(v, list)
-        and all(item is None or isinstance(item, (int, float)) for item in v)
+        if isinstance(v, list) and all(item is None or isinstance(item, (int, float)) for item in v)
     )
     return {**reference(fragment), "campos": fields}
 
@@ -68,16 +67,6 @@ def walk(value, pointer=""):
     elif isinstance(value, list):
         for index, item in enumerate(value):
             yield from walk(item, child(pointer, index))
-
-
-def unique_object(pairs):
-    """Rechaza documentos cuya ubicación por clave sería ambigua."""
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Clave duplicada: {key}")
-        result[key] = value
-    return result
 
 
 def at(document, pointer):
@@ -111,9 +100,7 @@ def scalar_context(value):
 
 def selector_parts(selector):
     """Descompone únicamente las dos convenciones compuestas del piloto."""
-    if selector == (
-        "iae_ponderacion_estatal / regla_iae_exenciones / recargo_provincial_iae"
-    ):
+    if selector == ("iae_ponderacion_estatal / regla_iae_exenciones / recargo_provincial_iae"):
         return selector.split(" / ")
     if re.fullmatch(
         r"formacion_pertinente\[nodo_ruta=[\w-]+\] y "
@@ -181,9 +168,9 @@ class Pilot:
             return
         digest = None
         try:
-            digest = _datos_sqlite.digest(self.safe_path(name))
-            document = _datos_sqlite.load(
-                self.safe_path(name), object_pairs_hook=unique_object
+            digest = datos.digest(self.safe_path(name))
+            document = datos.load(
+                self.safe_path(name), object_pairs_hook=datos.sin_claves_duplicadas
             )
         except (OSError, ValueError) as error:
             self.files[name] = {
@@ -317,8 +304,7 @@ class Pilot:
                 "vista": "breve",
                 "seleccion": project(result["seleccion"]),
                 "aptitud": [
-                    {**reference(row), "estado": row["dato"]["estado"]}
-                    for row in result["aptitud"]
+                    {**reference(row), "estado": row["dato"]["estado"]} for row in result["aptitud"]
                 ],
                 "limite": "La aptitud requiere revisar los requisitos completos citados; "
                 "esta vista no acredita admisibilidad ni comprueba huellas de derivados.",
@@ -346,28 +332,18 @@ class Pilot:
             parcel = self.matches(MATRIX, "parcelas", "espacio_id", finalist)
             row, pointer = parcel["dato"], parcel["pointer"]
             valuations = [
-                i
-                for i, v in enumerate(row["evaluaciones"])
-                if v["criterio"] == criterion
+                i for i, v in enumerate(row["evaluaciones"]) if v["criterio"] == criterion
             ]
             grounds = [
-                i
-                for i, v in enumerate(row["evidencia_criterios"])
-                if v["criterio"] == criterion
+                i for i, v in enumerate(row["evidencia_criterios"]) if v["criterio"] == criterion
             ]
             if len(valuations) != 1 or len(grounds) > 1:
                 raise ValueError("Valoración ausente o fundamento múltiple")
-            ground_pointer = (
-                pointer + f"/evidencia_criterios/{grounds[0]}" if grounds else None
-            )
+            ground_pointer = pointer + f"/evidencia_criterios/{grounds[0]}" if grounds else None
             item = {
                 "identidad": scalar_context(row),
-                "criterios_pendientes": self.fragment(
-                    MATRIX, pointer + "/criterios_pendientes"
-                ),
-                "valoracion": self.fragment(
-                    MATRIX, pointer + f"/evaluaciones/{valuations[0]}"
-                ),
+                "criterios_pendientes": self.fragment(MATRIX, pointer + "/criterios_pendientes"),
+                "valoracion": self.fragment(MATRIX, pointer + f"/evaluaciones/{valuations[0]}"),
                 "fundamento": self.fragment(MATRIX, ground_pointer)
                 if ground_pointer
                 else {"estado": "ausente"},

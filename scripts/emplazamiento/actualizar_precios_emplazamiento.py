@@ -7,12 +7,11 @@ catálogo IAF archivado en el cuaderno C2 del almacén externo.
 import math
 from collections import defaultdict
 from datetime import date
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from evaluar_comparacion_emplazamientos import price_score, reference_price
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SAMPLE = "data/emplazamiento/precios-industriales-muestra-provincial.json"
 PRICES = "data/emplazamiento/precios-suelo.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
@@ -56,16 +55,14 @@ def provincial_benchmarks(sample):
         for town in municipalities:
             sub = [r for r in rows if r["municipio"] == town]
             per_town.append(
-                sum(r["importe_base_eur"] for r in sub)
-                / sum(r["superficie_m2"] for r in sub)
+                sum(r["importe_base_eur"] for r in sub) / sum(r["superficie_m2"] for r in sub)
             )
         dates = sorted(r["fecha_precio"] for r in rows)
         results[province] = {
             "usar_para_evaluacion": True,
             "uso": "industrial",
             "tipo_media": "muestra",
-            "ambito": f"Muestra publica provincial de {province}: "
-            + ", ".join(municipalities),
+            "ambito": f"Muestra publica provincial de {province}: " + ", ".join(municipalities),
             "precio_medio_eur_m2": total / area,
             "superficie_muestra_m2": area,
             "importe_base_muestra_eur": round(total, 2),
@@ -85,8 +82,8 @@ def provincial_benchmarks(sample):
 
 def main():
     """Actualiza solo precio y evidencia, conservando pesos y admisibilidad."""
-    prices = _datos_sqlite.load(ROOT / PRICES)
-    sample = _datos_sqlite.load(ROOT / SAMPLE)
+    prices = datos.load(ROOT / PRICES)
+    sample = datos.load(ROOT / SAMPLE)
     benchmarks = provincial_benchmarks(sample)
     for source in prices["inmuebles"]:
         province = source.get("provincia")
@@ -96,32 +93,17 @@ def main():
             and source.get("precio_base_publicado_eur") is None
         ):
             source["referencia_provincial_industrial"] = benchmarks[province]
-    _datos_sqlite.save(
-        ROOT / PRICES,
-        prices,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(ROOT / PRICES, prices)
     matrix_path = ROOT / MATRIX
-    matrix = _datos_sqlite.load(matrix_path)
+    matrix = datos.load(matrix_path)
     for parcel in matrix["parcelas"]:
-        source = next(
-            r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
-        )
+        source = next(r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"])
         reference = reference_price(source)
         if reference is None:
             continue
-        entry = next(
-            r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo"
-        )
-        entry.update(
-            nota_o_intervalo=price_score(reference["eur_m2"]), estado=reference["tipo"]
-        )
-        evidence = next(
-            r for r in parcel["evidencia_criterios"] if r["criterio"] == "Precio Suelo"
-        )
+        entry = next(r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo")
+        entry.update(nota_o_intervalo=price_score(reference["eur_m2"]), estado=reference["tipo"])
+        evidence = next(r for r in parcel["evidencia_criterios"] if r["criterio"] == "Precio Suelo")
         evidence.update(
             evidencia=[
                 {
@@ -135,9 +117,7 @@ def main():
         parcel["criterios_pendientes"] = [
             c for c in parcel.get("criterios_pendientes", []) if c != "Precio Suelo"
         ]
-    _datos_sqlite.save(
-        matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
-    )
+    datos.save(matrix_path, matrix)
 
 
 if __name__ == "__main__":

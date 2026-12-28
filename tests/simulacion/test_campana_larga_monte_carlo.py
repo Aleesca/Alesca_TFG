@@ -34,7 +34,6 @@ def test_precision_del_piloto_no_incorpora_las_replicas_posteriores():
                 parque,
                 intervalo_s=10,
                 piezas_por_familia=4,
-                bloque=1,
                 corte_ciclo2=2,
                 calidad_eta=0.95,
             )
@@ -44,9 +43,9 @@ def test_precision_del_piloto_no_incorpora_las_replicas_posteriores():
     assert not informe["precision"]["final"]["precision_5pct_alcanzada"]
     segundo = informe["segundo_ciclo_9000_18000"]
     assert segundo["por_familia"]["CUL"]["estancia_cohorte_media_s"]["media"] == 3
-    assert segundo["estaciones"]["CUL"]["oee_diagnostico_calidad_diseno"][
-        "media"
-    ] == pytest.approx(0.95)
+    assert segundo["estaciones"]["CUL"]["oee_diagnostico_calidad_diseno"]["media"] == pytest.approx(
+        0.95
+    )
 
 
 def test_cortes_fraccionan_ciclo_reparacion_espera_bloqueo_y_personal():

@@ -5,12 +5,12 @@ from copy import deepcopy
 import pytest
 
 import actualizar_precios_emplazamiento as M
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
 
 def sample():
     """Lee las ofertas primarias conservadas para el cálculo provincial."""
-    return _datos_sqlite.load(M.ROOT / M.SAMPLE)
+    return datos.load(M.ROOT / M.SAMPLE)
 
 
 def test_no_duplica_parcelas_ni_usa_un_unico_municipio():

@@ -7,23 +7,16 @@ El comando publica los resultados derivados en SQLite y conserva los archivos CA
 """
 
 import argparse
-import hashlib
 import json
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 from calcular_amarres_estudio import head_fixture
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 DATA = "data/fabricacion/estudio-fabricacion.json"
 SCRIPT = "scripts/fabricacion/calcular_estudio_fabricacion.py"
 OUT = "data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
-
-
-def digest(path):
-    """Calcula el SHA-256 de la representación física o lógica de una fuente."""
-    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
 def read_source(name):
@@ -31,7 +24,7 @@ def read_source(name):
     path = (ROOT / name).resolve()
     if not path.is_relative_to(ROOT):
         raise ValueError(f"Fuente fuera del repositorio: {name}")
-    return _datos_sqlite.load(path)
+    return datos.load(path)
 
 
 def require(condition, message):
@@ -136,8 +129,7 @@ def cleanliness(data):
             "limite_masa_mg": mass,
             "U_asignada_mg": uncertainty,
             "masa_corregida_max_lectura_mg": mass - uncertainty,
-            "masa_neta_max_si_eta_min_mg": (mass - uncertainty)
-            * d["recuperacion_fraccion_min"],
+            "masa_neta_max_si_eta_min_mg": (mass - uncertainty) * d["recuperacion_fraccion_min"],
             "blanco_max_mg": mass * d["blanco_fraccion_max"],
             "resultado_pieza": "no_medido",
         }
@@ -145,8 +137,7 @@ def cleanliness(data):
         "piezas": limits,
         "metalicas_tamano_medido_debe_ser_menor_um": d["metalicas_um_rechazo_desde"]
         - d["U_tamano_um"],
-        "otras_tamano_medido_debe_ser_menor_um": d["otras_um_rechazo_desde"]
-        - d["U_tamano_um"],
+        "otras_tamano_medido_debe_ser_menor_um": d["otras_um_rechazo_desde"] - d["U_tamano_um"],
         "regla_masa": d["regla_masa"],
         "regla_particulas": d["regla_particulas"],
         "recuperacion_min": d["recuperacion_fraccion_min"],
@@ -161,16 +152,14 @@ def fusion_calculations(data, confirmed_hash):
     path = data["fuentes"]["fusion"]
     require(len(confirmed_hash) == 64, "SHA256 debe tener 64 caracteres")
     require(
-        digest(ROOT / path) == confirmed_hash.lower(),
+        datos.digest(ROOT / path) == confirmed_hash.lower(),
         "Fusion cambió respecto de la huella confirmada",
     )
     fusion = read_source(path)
     scripts_posteriores = []
     codigo_fusion_historico = []
     for name, expected in fusion["huellas_sha256"].items():
-        if name == "scripts/fusion_estudio_fabricacion.py" and not _datos_sqlite.exists(
-            ROOT / name
-        ):
+        if name == "scripts/fusion_estudio_fabricacion.py" and not datos.exists(ROOT / name):
             codigo_fusion_historico.append(
                 {
                     "archivo": name,
@@ -179,7 +168,7 @@ def fusion_calculations(data, confirmed_hash):
                 }
             )
             continue
-        actual = digest(ROOT / name)
+        actual = datos.digest(ROOT / name)
         if actual != expected:
             require(
                 name.endswith(".py"),
@@ -217,13 +206,9 @@ def fusion_calculations(data, confirmed_hash):
             "preforma_kg": volumes[0] * density * 1e-6,
             "entrega_kg": volumes[1] * density * 1e-6,
             "retirado_por_booleano_kg": volumes[2] * density * 1e-6,
-            "residuo_balance_kg": (volumes[0] - volumes[1] - volumes[2])
-            * density
-            * 1e-6,
+            "residuo_balance_kg": (volumes[0] - volumes[1] - volumes[2]) * density * 1e-6,
             "densidad_hipotetica_kg_m3": density,
-            "volumenes_cm3": dict(
-                zip(["preforma", "entrega", "retirado"], volumes, strict=True)
-            ),
+            "volumenes_cm3": dict(zip(["preforma", "entrega", "retirado"], volumes, strict=True)),
             "limite": "Masa nominal V*rho de esta revisión, no máximo de lote ni masa de pieza medida.",
         }
     return {
@@ -304,28 +289,16 @@ def main():
     )
     args = parser.parse_args()
     result = calculate(
-        args.fusion_sha256
-        or digest(ROOT / _datos_sqlite.load(ROOT / DATA)["fuentes"]["fusion"])
+        args.fusion_sha256 or datos.digest(ROOT / datos.load(ROOT / DATA)["fuentes"]["fusion"])
     )
     target = ROOT / OUT
-    target.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
-        target,
-        result,
-        ensure_ascii=False,
-        indent=2,
-        allow_nan=False,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    datos.save(target, result, allow_nan=False)
     print(
         json.dumps(
             {
                 "salida": OUT,
                 "fusion": result["dependencias_fusion"]["estado"],
-                "presion_culata_max_MPa": result["util_culata"][
-                    "presion_media_max_apoyo_MPa"
-                ],
+                "presion_culata_max_MPa": result["util_culata"]["presion_media_max_apoyo_MPa"],
                 "tope_culata_cota_N": result["util_culata"]["resolucion_topes"][
                     "reaccion_resultante_por_estacion_cota_N"
                 ],

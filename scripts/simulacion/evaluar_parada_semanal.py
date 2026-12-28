@@ -9,11 +9,11 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from itertools import pairwise
 
 import almacen_datos as datos
+import paralelo
 import piloto_integrado as piloto
 import programacion_turnos as prog
 import reparto as diseno
@@ -141,21 +141,26 @@ def _trayectoria(tarea):
     return fines["CIG"]
 
 
-def contraste_des(antelacion_s):
+def contraste_simulado(antelacion_s):
     """Horas que tarda en recuperarse cada una de dos paradas seguidas de OP-70."""
     # La liberación por lotes y el reorden de colas oscilan por debajo de un lote.
     umbral = piloto.LOTE_LIBERACION["CIG"] * (3600 / diseno.CADENCIA)
     piezas = round((DES_INICIOS_H[-1] + DES_COLA_H) * diseno.CADENCIA)
-    with ProcessPoolExecutor(max_workers=2) as ex:
-        nominal, ensayado = ex.map(_trayectoria, [(a, piezas) for a in (0.0, antelacion_s)])
+    nominal, ensayado = paralelo.mapear(_trayectoria, [(a, piezas) for a in (0.0, antelacion_s)])
     desde = [h * 3600 - antelacion_s for h in DES_INICIOS_H]
     paradas_des = []
     for hora, inicio, fin in zip(DES_INICIOS_H, desde, [*desde[1:], math.inf], strict=True):
-        tardias = [b for a, b in zip(nominal, ensayado, strict=True) if inicio <= b < fin and b - a > umbral]
+        tardias = [
+            b
+            for a, b in zip(nominal, ensayado, strict=True)
+            if inicio <= b < fin and b - a > umbral
+        ]
         paradas_des.append(
             {
                 "parada_en_h": hora,
-                "recuperado_tras_reanudar_h": max(0.0, max(tardias) / 3600 - hora) if tardias else 0.0,
+                "recuperado_tras_reanudar_h": max(0.0, max(tardias) / 3600 - hora)
+                if tardias
+                else 0.0,
             }
         )
     return {
@@ -190,12 +195,12 @@ def calcular():
         },
         "revenido": op70,
         "familias": perdidas({f: entradas[0][f] for f in det.FAMILIAS}, adoptada_min),
-        "des": contraste_des(adoptada_min * 60),
+        "des": contraste_simulado(adoptada_min * 60),
     }
 
 
 def main():
-    datos.save(DESTINO, calcular(), ensure_ascii=False, indent=2)
+    datos.save(DESTINO, calcular())
     print(json.dumps(datos.load(DESTINO), ensure_ascii=False, indent=1))
 
 

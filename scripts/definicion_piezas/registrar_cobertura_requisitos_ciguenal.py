@@ -1,17 +1,11 @@
 """Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal."""
 
-from pathlib import Path
-
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 SOURCE = ROOT / "data/definicion-piezas/resultados/ciguenal-fusion.json"
-DEST_COBERTURA = (
-    ROOT / "data/definicion-piezas/resultados/cobertura-caras-ciguenal.json"
-)
-DEST_REQUISITOS = (
-    ROOT / "data/definicion-piezas/resultados/requisitos-completos-ciguenal.json"
-)
+DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-ciguenal.json"
+DEST_REQUISITOS = ROOT / "data/definicion-piezas/resultados/requisitos-completos-ciguenal.json"
 
 SUBZONAS = [
     ("CIG-1", "5 apoyos principales", "Mecanizada", [95, 111, 139, 155, 174]),
@@ -121,9 +115,7 @@ def main():
         raise ValueError(f"Se esperaban 176 caras, leídas {len(faces)}")
     assigned = [idx for _, _, _, lst in SUBZONAS for idx in lst]
     if len(assigned) != 176 or set(assigned) != set(range(176)):
-        raise ValueError(
-            "La partición de caras no cubre exactamente F000..F175 sin duplicados"
-        )
+        raise ValueError("La partición de caras no cubre exactamente F000..F175 sin duplicados")
 
     for idx in [
         96,
@@ -182,7 +174,7 @@ def main():
             "(F017/F027/F055/F065 en -Z y F029/F039/F045/F048 en +Z) se autoriza taladrado radial de corrección de equilibrado cuando sea necesario."
         ),
     }
-    datos.save(DEST_COBERTURA, cobertura, ensure_ascii=False, indent=2)
+    datos.save(DEST_COBERTURA, cobertura)
 
     requisitos = {
         "alcance": "Requisitos nominales completos de estudio del cigüeñal a 20 °C con cuotas U; hipótesis de planificación, no plano de motor aprobado.",
@@ -356,7 +348,7 @@ def main():
             },
         ],
     }
-    datos.save(DEST_REQUISITOS, requisitos, ensure_ascii=False, indent=2)
+    datos.save(DEST_REQUISITOS, requisitos)
     print(f"Guardado {DEST_COBERTURA.relative_to(ROOT).as_posix()}")
     print(f"Guardado {DEST_REQUISITOS.relative_to(ROOT).as_posix()}")
     print("Familias:", por_familia, "| Tratamientos:", por_tratamiento)

@@ -4,21 +4,25 @@ La base activa vive fuera del repositorio. Una copia SQLite cerrada y comprimida
 permite restaurar otra copia sin depender de la caché de este equipo.
 """
 
-import fnmatch
 import gzip
 import hashlib
 import io
 import json
 import os
+import pickle
 import sqlite3
 import tempfile
 import time
 from contextlib import contextmanager
+from functools import cache, lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
 VERSION = 3
+ESPERA_BLOQUEO_S = 120
+# Carpeta donde ``regenerar.py`` pide anotar qué registros lee y escribe cada cálculo.
+REGISTRO = "TFG_REGISTRO_ACCESOS"
 _validated = {}
 
 
@@ -38,9 +42,17 @@ def logical_identifier(name):
     return name
 
 
+def _desde_raiz(path):
+    """Ancla en la raíz del proyecto las rutas relativas del repositorio, sin depender del directorio actual."""
+    path = Path(path)
+    if path.parts and path.parts[0] in ("data", "Data", "results", "scripts"):
+        return ROOT / path
+    return path
+
+
 def physical_path(path):
     """Resuelve archivos físicos citados con su ruta histórica."""
-    path = Path(path)
+    path = _desde_raiz(path)
     absolute = path.resolve()
     try:
         name = absolute.relative_to(ROOT.resolve()).as_posix()
@@ -63,21 +75,7 @@ def physical_path(path):
         prefix = "data/" if name.startswith("data/") else "Data/"
         return ROOT / ("data/" + name[len(prefix) :])
     if name.startswith("scripts/") and not (ROOT / name).exists():
-        tail = name[len("scripts/") :]
-        for sub in (
-            "infra",
-            "emplazamiento",
-            "definicion_piezas",
-            "definicion_piezas/fusion",
-            "fabricacion",
-            "fabricacion/amarres",
-            "distribucion_planta",
-            "plantilla",
-            "simulacion",
-        ):
-            candidate = ROOT / "scripts" / sub / tail
-            if candidate.exists():
-                return candidate
+        return next((ROOT / "scripts").rglob(name[len("scripts/") :]), path)
     return path
 
 
@@ -89,24 +87,20 @@ def database_path():
 
 def logical_name(path):
     """Resuelve el identificador SQLite de un JSON interno o devuelve None."""
-    path = Path(path).resolve()
+    path = _desde_raiz(path).resolve()
     try:
         name = path.relative_to(ROOT.resolve()).as_posix()
     except ValueError:
         return None
     name = logical_identifier(name)
-    return (
-        name
-        if name.startswith(("data/", "results/")) and name.endswith(".json")
-        else None
-    )
+    return name if name.startswith(("data/", "results/")) and name.endswith(".json") else None
 
 
 def _connect(path):
     """Abre SQLite con claves foráneas y exige la versión de esquema admitida."""
     db = sqlite3.connect(path, timeout=60)
     db.execute("PRAGMA foreign_keys = ON")
-    if db.execute("PRAGMA user_version").fetchone()[0] not in (1, 2, VERSION):
+    if db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
         db.close()
         raise ValueError("Versión de almacén desconocida")
     return db
@@ -124,20 +118,19 @@ def _schema(db):
           pointer TEXT NOT NULL, parent TEXT, key TEXT, ordinal INTEGER NOT NULL,
           kind TEXT NOT NULL CHECK(kind IN ('dict','list','str','int','float','bool','null')),
           value TEXT, PRIMARY KEY(document, pointer)) WITHOUT ROWID;
-        PRAGMA user_version = 3;
     """)
+    db.execute(f"PRAGMA user_version = {VERSION}")
 
 
 @contextmanager
-def _writer_lock():
-    """Serializa el acceso local a la base y a su copia portable."""
-    path = database_path().with_suffix(".lock")
+def bloqueo(path, espera_s, ocupado):
+    """Exclusión entre procesos; el sistema la libera tras un cierre. Agotada la espera lanza ``ocupado``."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+b") as stream:
         if path.stat().st_size == 0:
             stream.write(b"0")
             stream.flush()
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + espera_s
         while True:
             try:
                 stream.seek(0)
@@ -152,7 +145,7 @@ def _writer_lock():
                 break
             except OSError:
                 if time.monotonic() >= deadline:
-                    raise TimeoutError("Almacén ocupado") from None
+                    raise ocupado from None
                 time.sleep(0.05)
         try:
             yield
@@ -215,47 +208,11 @@ def _ensure_locked():
 def connection():
     """Restaura la base si procede y abre una conexión bajo bloqueo."""
     # El bloqueo cubre también lectores: no se sustituye una base abierta.
-    with _writer_lock():
+    ocupado = TimeoutError("Almacén ocupado")
+    with bloqueo(database_path().with_suffix(".lock"), ESPERA_BLOQUEO_S, ocupado):
         _ensure_locked()
         db = _connect(database_path())
         try:
-            version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version in (1, 2):
-                with _mutation(db):
-                    if version == 2:
-                        db.execute("ALTER TABLE documents DROP COLUMN sha256_valores")
-                    rows = db.execute(
-                        "SELECT name,style,encoding,newline,suffix FROM documents"
-                    ).fetchall()
-                    for name, style, encoding, newline, suffix in rows:
-                        if name in {
-                            "results/definicion-piezas/vistas/procedencia.json",
-                            "results/definicion-piezas/fabricabilidad-fusion.json",
-                            "results/definicion-piezas/estudio-fabricacion-fusion.json",
-                        }:
-                            continue
-                        value = _get(db, name)
-                        if not isinstance(value, dict):
-                            continue
-                        changed = False
-                        for key in (
-                            "huellas_sha256", "fuentes_sha256", "fuentes_internas_sha256"
-                        ):
-                            if key in value:
-                                del value[key]
-                                changed = True
-                        entries = value.get("entradas_repositorio")
-                        if isinstance(entries, dict) and "sha256_fuentes" in entries:
-                            del entries["sha256_fuentes"]
-                            changed = True
-                        if changed:
-                            raw = (
-                                (json.dumps(value, **json.loads(style)) + suffix)
-                                .replace("\n", newline)
-                                .encode(encoding)
-                            )
-                            _put(db, name, value, raw, style, encoding, newline, suffix)
-                    db.execute("PRAGMA user_version = 3")
             yield db
         finally:
             db.close()
@@ -326,10 +283,7 @@ def _publish(db, expected_signature=None):
             os.fsync(output.fileno())
         with Path(temporary).open("rb") as source:
             digest = hashlib.file_digest(source, "sha256").hexdigest()
-        if (
-            expected_signature is not None
-            and _snapshot_signature() != expected_signature
-        ):
+        if expected_signature is not None and _snapshot_signature() != expected_signature:
             raise RuntimeError("La copia portable cambió durante la publicación")
         target = database_path()
         _validated.pop(str(target), None)
@@ -341,7 +295,7 @@ def _publish(db, expected_signature=None):
         backup_path.unlink(missing_ok=True)
 
 
-def _unique(pairs):
+def sin_claves_duplicadas(pairs):
     """Convierte los pares JSON en un diccionario y rechaza claves duplicadas."""
     result = {}
     for key, value in pairs:
@@ -353,29 +307,15 @@ def _unique(pairs):
 
 def _rows(name, value, pointer="", parent=None, key=None, ordinal=0):
     """Descompone un valor en filas tipadas con punteros y orden de hijos."""
-    kind = (
-        "null"
-        if value is None
-        else "bool"
-        if isinstance(value, bool)
-        else type(value).__name__
-    )
+    kind = "null" if value is None else "bool" if isinstance(value, bool) else type(value).__name__
     if kind not in {"null", "bool", "dict", "list", "str", "int", "float"}:
         raise TypeError(f"Tipo no persistible: {kind}")
-    scalar = (
-        None
-        if kind in {"null", "dict", "list"}
-        else (value if kind == "str" else repr(value))
-    )
+    scalar = None if kind in {"null", "dict", "list"} else (value if kind == "str" else repr(value))
     yield name, pointer, parent, key, ordinal, kind, scalar
-    children = (
-        value.items() if kind == "dict" else enumerate(value) if kind == "list" else ()
-    )
+    children = value.items() if kind == "dict" else enumerate(value) if kind == "list" else ()
     for position, (child_key, child) in enumerate(children):
         token = str(child_key).replace("~", "~0").replace("/", "~1")
-        yield from _rows(
-            name, child, pointer + "/" + token, pointer, str(child_key), position
-        )
+        yield from _rows(name, child, pointer + "/" + token, pointer, str(child_key), position)
 
 
 def _put(
@@ -406,45 +346,37 @@ def _put(
     db.executemany("INSERT INTO nodes VALUES (?,?,?,?,?,?,?)", _rows(name, value))
 
 
+# Valor de Python de cada fila a partir de su tipo y su texto.
+_VALORES = {
+    "dict": lambda _: {},
+    "list": lambda _: [],
+    "null": lambda _: None,
+    "bool": "True".__eq__,
+    "str": str,
+    "int": int,
+    "float": float,
+}
+
+
 def _get(db, name, pointer=""):
     """Reconstruye el subárbol de un documento a partir de sus filas ordenadas."""
     name = logical_identifier(name)
-    rows = list(
-        db.execute(
-            "SELECT pointer,parent,key,kind,value FROM nodes WHERE document=? "
-            "AND (pointer=? OR substr(pointer,1,?)=?) ORDER BY parent,ordinal",
-            (name, pointer, len(pointer) + 1, pointer + "/"),
-        )
-    )
-    values = {}
-    for ptr, _parent, _key, kind, scalar in rows:
-        value = (
-            {}
-            if kind == "dict"
-            else []
-            if kind == "list"
-            else (
-                scalar
-                if kind == "str"
-                else int(scalar)
-                if kind == "int"
-                else float(scalar)
-                if kind == "float"
-                else scalar == "True"
-                if kind == "bool"
-                else None
-            )
-        )
-        values[ptr] = value
-    for ptr, parent, key, _kind, _scalar in rows:
+    # ``0`` es el carácter siguiente a ``/``: el intervalo cubre los descendientes con el índice.
+    rows = db.execute(
+        "SELECT pointer,parent,key,kind,value FROM nodes WHERE document=? "
+        "AND (pointer=? OR (pointer>=? AND pointer<?)) ORDER BY parent,ordinal",
+        (name, pointer, pointer + "/", pointer + "0"),
+    ).fetchall()
+    values = {ptr: _VALORES[kind](scalar) for ptr, _, _, kind, scalar in rows}
+    if pointer not in values:
+        raise FileNotFoundError(f"Dato no disponible: {name}#{pointer}")
+    for ptr, parent, key, _, _ in rows:
         if ptr != pointer:
             container = values[parent]
             if isinstance(container, list):
                 container.append(values[ptr])
             else:
                 container[key] = values[ptr]
-    if pointer not in values:
-        raise FileNotFoundError(f"Dato no disponible: {name}#{pointer}")
     return values[pointer]
 
 
@@ -465,12 +397,28 @@ def load(path, *, pointer="", **options):
     """Lee valores tipados; solo los archivos externos usan el parser JSON."""
     name = logical_name(path)
     if name is None:
-        return json.loads(
-            physical_path(path).read_text(encoding="utf-8-sig"), **options
-        )
+        return json.loads(read_text(path, encoding="utf-8-sig"), **options)
+    if physical_path(ROOT / name).is_file():
+        with connection() as db:
+            check_conflict(db, name)
+    serializado = _leer(_snapshot_signature(), name, pointer)
+    if REGISTRO in os.environ:
+        _anotar("lee", name, pointer, hashlib.sha256(serializado).hexdigest())
+    return pickle.loads(serializado)
+
+
+@cache
+def _anotar(accion, name, pointer, contenido):
+    """Deja constancia de un acceso en la carpeta de ``REGISTRO``, un archivo por proceso."""
+    with (Path(os.environ[REGISTRO]) / f"{os.getpid()}.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps([accion, name, pointer, contenido]) + "\n")
+
+
+@lru_cache(maxsize=128)
+def _leer(firma, name, pointer):
+    """Valor serializado de una lectura; ``firma`` la descarta cuando cambia la copia portable."""
     with connection() as db:
-        check_conflict(db, name)
-        return _get(db, name, pointer)
+        return pickle.dumps(_get(db, name, pointer))
 
 
 def save(
@@ -484,11 +432,14 @@ def save(
 ):
     """Publica valores distintos de los ya guardados en SQLite."""
     name = logical_name(path)
+    if name and REGISTRO in os.environ:
+        _anotar("escribe", name, "", "")
+    options = {"ensure_ascii": False, "indent": 2, **options}
     text = json.dumps(value, **options) + suffix
     if name is None:
         return physical_path(path).write_text(text, encoding=encoding, newline=newline)
     # Normaliza extensiones como fechas/default antes de validar los tipos.
-    value = json.loads(text, object_pairs_hook=_unique)
+    value = json.loads(text, object_pairs_hook=sin_claves_duplicadas)
     style = {key: val for key, val in options.items() if key != "default"}
     # Tras normalizar default ya no hace falta para reconstruir los bytes.
     line_ending = "\n" if newline in (None, "") else newline
@@ -498,20 +449,28 @@ def save(
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
-        anterior = db.execute(
-            "SELECT 1 FROM documents WHERE name=?", (name,)
-        ).fetchone()
+        anterior = db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone()
         if anterior is not None:
-            canonical_options = dict(sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-            if json.dumps(_get(db, name), **canonical_options) == json.dumps(value, **canonical_options):
+            canonical_options = {"sort_keys": True, "ensure_ascii": False, "separators": (",", ":")}
+            if json.dumps(_get(db, name), **canonical_options) == json.dumps(
+                value, **canonical_options
+            ):
                 return len(text)
         with _mutation(db):
             _put(db, name, value, raw, *serializacion)
     return len(text)
 
 
+def representar(value, style, encoding, newline, suffix):
+    """Bytes de un documento a partir de sus valores y de la representación registrada."""
+    text = json.dumps(value, **json.loads(style)) + suffix
+    return text.replace("\n", newline).encode(encoding)
+
+
 def read_bytes(path):
     """Recupera los bytes originales o reconstruye la representación registrada."""
+    if REGISTRO in os.environ:
+        digest(path)  # Anota la lectura.
     name = logical_name(path)
     if name is None:
         return physical_path(path).read_bytes()
@@ -526,14 +485,11 @@ def read_bytes(path):
         original, style, encoding, newline, suffix = row
         if original is not None:
             return original
-        text = json.dumps(_get(db, name), **json.loads(style)) + suffix
-        return text.replace("\n", newline).encode(encoding)
+        return representar(_get(db, name), style, encoding, newline, suffix)
 
 
 def read_text(path, encoding="utf-8", errors=None):
     """Lee la representación como texto y normaliza los saltos de línea."""
-    if logical_name(path) is None:
-        return physical_path(path).read_text(encoding=encoding, errors=errors)
     return (
         read_bytes(path)
         .decode(encoding, errors or "strict")
@@ -550,11 +506,9 @@ def write_text(path, text, encoding="utf-8", errors=None, newline=None):
         )
     return save(
         path,
-        json.loads(text, object_pairs_hook=_unique),
+        json.loads(text, object_pairs_hook=sin_claves_duplicadas),
         encoding=encoding,
         newline=newline,
-        ensure_ascii=False,
-        indent=2,
     )
 
 
@@ -570,54 +524,30 @@ def exists(path):
         return physical_path(path).exists()
     with connection() as db:
         check_conflict(db, name)
-        return (
-            db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone()
-            is not None
-        )
+        return db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone() is not None
 
 
 def size(path):
     """Devuelve el tamaño en bytes de la representación o del archivo físico."""
-    return (
-        len(read_bytes(path))
-        if logical_name(path)
-        else physical_path(path).stat().st_size
-    )
+    return len(read_bytes(path)) if logical_name(path) else physical_path(path).stat().st_size
 
 
 def digest(path):
     """Devuelve el SHA-256 registrado en SQLite o calculado sobre el archivo."""
-    if logical_name(path) is None:
+    name = logical_name(path)
+    if name is None:
         with physical_path(path).open("rb") as stream:
-            return hashlib.file_digest(stream, "sha256").hexdigest()
-    with connection() as db:
-        check_conflict(db, logical_name(path))
-        row = db.execute(
-            "SELECT sha256 FROM documents WHERE name=?", (logical_name(path),)
-        ).fetchone()
+            huella = hashlib.file_digest(stream, "sha256").hexdigest()
+    else:
+        with connection() as db:
+            check_conflict(db, name)
+            row = db.execute("SELECT sha256 FROM documents WHERE name=?", (name,)).fetchone()
         if row is None:
             raise FileNotFoundError(str(path))
-        return row[0]
-
-
-def glob_paths(folder, pattern):
-    """Combina coincidencias físicas y registros del directorio lógico."""
-    folder = physical_path(folder)
-    paths = set(folder.glob(pattern))
-    try:
-        prefix = logical_identifier(
-            folder.resolve().relative_to(ROOT.resolve()).as_posix() + "/"
-        )
-    except ValueError:
-        return sorted(paths)
-    with connection() as db:
-        for (name,) in db.execute(
-            "SELECT name FROM documents WHERE substr(name,1,?)=?", (len(prefix), prefix)
-        ):
-            tail = name[len(prefix) :]
-            if "/" not in tail and fnmatch.fnmatchcase(tail, pattern):
-                paths.add(physical_path(ROOT / name))
-    return sorted(paths)
+        huella = row[0]
+    if REGISTRO in os.environ:
+        _anotar("lee", name or str(physical_path(path)), None, huella)
+    return huella
 
 
 def unlink(path, missing_ok=False):
@@ -631,33 +561,14 @@ def unlink(path, missing_ok=False):
             raise FileNotFoundError(name)
 
 
-def import_repository():
-    """Importación única; comprueba cada documento antes de publicar."""
-    with _writer_lock():
-        if SNAPSHOT.exists():
-            raise FileExistsError("El almacén ya está inicializado")
-        target = database_path()
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists():
-            raise FileExistsError(target)
-        db = sqlite3.connect(target)
-        try:
-            db.execute("PRAGMA foreign_keys=ON")
-            _schema(db)
-            count = 0
-            with db:
-                for area in ("data",):
-                    for path in sorted((ROOT / area).rglob("*.json")):
-                        name = logical_name(path)
-                        if name is None or path.is_symlink():
-                            raise ValueError(f"Ruta no importable: {path}")
-                        raw = path.read_bytes()
-                        value = json.loads(raw, object_pairs_hook=_unique)
-                        _put(db, name, value, raw, original=True)
-                        if _get(db, name) != value:
-                            raise ValueError(f"Importación no equivalente: {name}")
-                        count += 1
-            _publish(db)
-            return count
-        finally:
-            db.close()
+def crear():
+    """Publica un almacén vacío donde todavía no hay copia portable."""
+    if SNAPSHOT.exists():
+        raise FileExistsError("El almacén ya está inicializado")
+    database_path().parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(":memory:")
+    try:
+        _schema(db)
+        _publish(db)
+    finally:
+        db.close()

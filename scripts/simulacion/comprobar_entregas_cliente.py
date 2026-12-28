@@ -1,8 +1,9 @@
 """Entregas cita a cita: saldo de terminado, stock inicial y ocupación de ALM-PT.
 
 No simula: recorre una serie de liberadas por hora de presencia. Los años de la campaña no conservan
-esa serie, así que se acota con el mayor retraso de flujo deducido de sus registros. Los de la
-Fase 2 y las averías previas a agosto sí la guardan y fijan la reserva con el calendario del cliente.
+esa serie, así que se acota con el mayor retraso de flujo deducido de sus registros. Los de
+``ensayar_recorridos_y_preventivo.py`` y las averías previas a agosto sí la guardan y fijan la
+reserva con el calendario del cliente.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_entregas_cliente.py
@@ -18,10 +19,11 @@ from itertools import accumulate
 
 import almacen_datos as datos
 import cerrar_capacidad as cierre
-import dimensionar_ajuste_minimo as ajuste
+import corte_anual
 import modelo_rechazo_produccion as rechazo
 from comprobar_jornada_muelles import citas_dia
 from piloto_integrado import muestras_destructivas
+from programa_anual import PIEZAS_BASTIDOR
 from programacion_turnos import CALENDARIO_2025, construir_calendario_anual_2025
 
 DESTINO = "data/fabricacion/resultados/entregas-cliente.json"
@@ -34,7 +36,6 @@ ANOS_CON_SERIE = (
 RETRASO_AVERIA_H = 24
 ENTREGAS_CLIENTE = "data/emplazamiento/entregas-cliente-2025.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-comercial.json"
-PIEZAS_BASTIDOR = 12
 BUENAS = rechazo.calcular()["buenas_por_familia"]
 NOMBRES = {"CUL": "culata", "TAP": "tapa", "CIG": "cigüeñal"}
 
@@ -102,7 +103,7 @@ def comprobar_entregas(familia, liberadas_por_hora, citas, eta):
 
 def serie_desde_fines(fines_s, pausa_s, vaciado_h):
     """Liberadas por hora de presencia a partir de los fines (s) de una familia en una trayectoria."""
-    horas = [int(ajuste.horas_de_presencia(t, pausa_s, vaciado_h)) for t in fines_s]
+    horas = [int(corte_anual.horas_de_presencia(t, pausa_s, vaciado_h)) for t in fines_s]
     serie = [0] * (max(horas) + 1)
     for h in horas:
         serie[h] += 1
@@ -116,7 +117,7 @@ def serie_retardada(cupo, takt, pausa_s, vaciado_h, retraso_h):
     for k in range(cupo):
         t = k * takt
         t += fin - inicio if t >= inicio else 0.0
-        fines.append(max(0.0, ajuste.horas_de_presencia(t, pausa_s, vaciado_h) + retraso_h))
+        fines.append(max(0.0, corte_anual.horas_de_presencia(t, pausa_s, vaciado_h) + retraso_h))
     serie = [0] * (int(max(fines)) + 1)
     for h in fines:
         serie[int(h)] += 1
@@ -128,8 +129,8 @@ def retraso_maximo_acotado(caso, cupo, takt, pausa_s):
     inicio, fin = pausa_s
     t = (cupo - 1) * takt
     t += fin - inicio if t >= inicio else 0.0
-    ultima = ajuste.horas_de_presencia(t, pausa_s, caso["vaciado_agosto_h"])
-    return ajuste.HORAS - caso["holgura_sobre_retraso_maximo_h"] - ultima
+    ultima = corte_anual.horas_de_presencia(t, pausa_s, caso["vaciado_agosto_h"])
+    return corte_anual.HORAS - caso["holgura_sobre_retraso_maximo_h"] - ultima
 
 
 def dias_cliente():
@@ -150,9 +151,7 @@ def dias_cliente():
 
 def citas_anuales(familia, dias_entrega, dias_fabrica, vaciado_h):
     """Cinco citas OUT por día, en horas de presencia; la carga reparte el año en bastidores."""
-    minutos = [
-        v.cita for v in citas_dia() if v.flujo == "OUT" and v.familia == NOMBRES[familia]
-    ]
+    minutos = [v.cita for v in citas_dia() if v.flujo == "OUT" and v.familia == NOMBRES[familia]]
     total, n = BUENAS // PIEZAS_BASTIDOR, len(dias_entrega) * len(minutos)
     abiertos = set(dias_fabrica)
     citas, hechos = [], 0
@@ -185,7 +184,9 @@ def reserva_series(anos, dias, fabrica, eta, retraso_h=0):
     return {
         "anos": len(anos),
         "reserva_comun_bastidores": comun,
-        "por_familia": {f: {"reserva_bastidores": x[stock], "caso": x["caso"]} for f, x in peor.items()},
+        "por_familia": {
+            f: {"reserva_bastidores": x[stock], "caso": x["caso"]} for f, x in peor.items()
+        },
         "pico_alm_pt_con_reserva_comun_bastidores": max(
             x[pico] - x[stock] + comun for filas in familias.values() for x in filas
         ),
@@ -209,23 +210,34 @@ def calcular():
 
     critico = min(casos.values(), key=lambda c: c["margen_h"])
     retrasos = {f: retraso_maximo_acotado(critico, cupos[f], takt, pausa_s) for f in NOMBRES}
-    inferior = {c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES} for c, dias in calendarios.items()}
+    inferior = {
+        c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES}
+        for c, dias in calendarios.items()
+    }
     # Stock que exige la cota inferior de liberadas sobre las liberaciones sin retraso, que acotan la
     # ocupación (retraso de una hora negativa por el agrupado horario).
     stock, pico = "stock_inicial_minimo_bastidores", "pico_alm_pt_con_stock_inicial_bastidores"
     pico_cota = {}
     for c, dias in calendarios.items():
         superior = {f: comprobar(f, critico, -1.0, dias) for f in NOMBRES}
-        pico_cota[c] = {f: superior[f][pico] - superior[f][stock] + inferior[c][f][stock] for f in NOMBRES}
+        pico_cota[c] = {
+            f: superior[f][pico] - superior[f][stock] + inferior[c][f][stock] for f in NOMBRES
+        }
 
     def peor_ano(f):
         filas = []
         for clave, caso in casos.items():
             retraso = retraso_maximo_acotado(caso, cupos[f], takt, pausa_s)
-            filas.append(comprobar(f, caso, retraso, fabrica) | {"caso": clave, "retraso_flujo_h": retraso})
+            filas.append(
+                comprobar(f, caso, retraso, fabrica) | {"caso": clave, "retraso_flujo_h": retraso}
+            )
         return max(filas, key=lambda x: x[stock])
 
-    anos = {k: ano for destino in ANOS_CON_SERIE for k, ano in datos.load(destino, pointer="/casos").items()}
+    anos = {
+        k: ano
+        for destino in ANOS_CON_SERIE
+        for k, ano in datos.load(destino, pointer="/casos").items()
+    }
     con_serie = {
         c: {
             "simulados": reserva_series(anos, dias, fabrica, eta),
@@ -262,7 +274,7 @@ def calcular():
 def main():
     """Publica el resultado y lo muestra."""
     informe = calcular()
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, informe)
     print(json.dumps(informe, ensure_ascii=False, indent=1))
 
 

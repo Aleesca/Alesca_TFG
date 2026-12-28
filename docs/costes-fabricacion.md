@@ -549,12 +549,12 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   (`contraste-disponibilidad-estocastica-largo.json`) las averías ZF absorbían
   holgura `C4` sin añadir máquinas. La flota `AGV/AMR` y sus reservas `N+1`
   figuran en `/subactividad/maquinaria_productiva/flota_agv_amr_4_3`.
-  Las unidades de `C3` no sobran. Al
+  La inversión mantiene las unidades de `C3`. Al
   [retirar una máquina de cada etapa](criterio-modelado-evaluacion.md#una-máquina-menos-por-etapa)
-  con el personal entonces evaluado no se cumplía el plazo, así que la inversión
-  no cambia. Solo prescindir de la cuarta `OP-90` podía ahorrar, con un puesto
-  más por turno. Se conserva porque sin ella no se cubre en todos los casos un
-  corte de suministro de `36 h`.
+  el plazo se cumple sin un centro de `CUL-BRUTO` o de `CUL-CIERRES`, y sin la cuarta
+  `OP-90` si se añade un puesto por turno dedicado a `OP-100` y se anticipa la atención de
+  `OP-90`. Se conservan como reserva. Ante una avería de
+  varios días, la reserva solo se nota en `OP-90`. El ahorro no está valorado.
 - **Laboral directo.** El redondeo a nómina entera, los relevos presenciales
   directos y la imputación por rechazos y muestras destructivas, proporcional a
   las entradas, se consultan en `/subactividad/laboral_directo`. Las horas de
@@ -603,7 +603,7 @@ publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
 [refuerzo adoptado](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado).
 [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
 publica `results/costes/comparativa-refuerzo-mantenimiento-v300000.json`, de donde
-el primero toma el coste incremental de `cov4` y el traslado de `cov3_vent`. Cada
+el primero toma el coste incremental de `cov4` y el de externalizar el preventivo en turno. Cada
 resultado se [lee en el almacén](busqueda-contexto.md) con su JSON pointer; los
 siguientes son del registro de cierre salvo que se indique otro.
 
@@ -624,8 +624,7 @@ siguientes son del registro de cierre salvo que se indique otro.
 
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
-cobertura estadística ni probabilidad asignada). El plazo se cumplía en las
-trayectorias sin bajas del calendario de oleadas y se cumple, también sin bajas, en el
+cobertura estadística ni probabilidad asignada). El plazo se cumple sin bajas en el
 [contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 con cobertura continua. La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
@@ -659,7 +658,7 @@ anuales y unitarios por caso:
   `ALM-ENT`. La cola de cigüeñal se cubre con la
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
   repetida con cobertura continua.
-- El traslado de preventivo de `cov3_vent` a `50 €/h` resultaba más caro que el
+- Externalizar el preventivo en turno a `50 €/h`, con tres técnicos, resultaba más caro que el
   refuerzo interno `cov4`, sobre la nómina del reparto actual:
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
@@ -667,12 +666,10 @@ anuales y unitarios por caso:
   `/tabla_comparativa_eur_pieza_buena/1/contraste_tarifa_75_eur_h_solo_traslado_sobre_base`,
   y aplicada al bloque externo completo, en
   `/tabla_comparativa_eur_pieza_buena/1/contraste_tarifa_75_eur_h_bloque_completo_sobre_base`.
-  En el registro de la comparación, las simulaciones y las horas están en
-  `/alternativas/cov3_vent`, `/alternativas/cov4` y `/preventivo_externo`.
+  En el registro de la comparación, el plazo y las horas están en
+  `/plazo_cov4` y `/preventivo_externo`.
 
-La evidencia de plazo de `cov3_vent` procede de un reparto anterior y del caso exigente, así que en
-el reparto adoptado `cov3_vent` solo se compara económicamente. El coste del
-traslado se imputa a `comun_planta`.
+Esa alternativa solo se compara económicamente. Su coste se imputa a `comun_planta`.
 
 **Conciliaciones y límites.**
 
@@ -972,7 +969,7 @@ dos preventivos al año, pero tampoco publica precios
 
 ### Equipamiento adicional de SUP-08
 
-El [cálculo de dotación](../scripts/distribucion_planta/valorar_dotacion_p07.py)
+El [cálculo de dotación](../scripts/distribucion_planta/valorar_equipamiento_sup08.py)
 aplica `TARIFAS` al exceso de cada elemento sobre la dotación de diseño de
 [P07](distribucion-planta.md#encaje-de-la-plantilla-ampliada). Se supone que
 la partida original de nave cubre esa dotación. Una oferta que ya incluyera
@@ -1003,7 +1000,7 @@ maniobras de almacén.
 
 ### Cierre conjunto para V300000
 
-El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
+El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_conjunto.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
 alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
 y diez mandos por turno. Cada clave de `/casos` combina el almacén automático
@@ -1192,6 +1189,6 @@ abierto. El saldo parcial no acredita la rentabilidad de la automatización.
 | Consolidación y subactividad | `calcular_costes_consolidados.py` | `costes-consolidados-v300000.json` |
 | Entrega en plazo (`54,5 pz/h`, `cov4`) | `calcular_costes_cierre_plazo.py` | `costes-cierre-plazo-v300000.json` |
 | Costes complementarios | `calcular_costes_complementarios.py` | `costes-complementarios-v300000.json` |
-| Cierre conjunto P08 | `calcular_costes_cierre_p08.py` | `costes-cierre-p08-v300000.json` |
+| Cierre conjunto P08 | `calcular_costes_cierre_conjunto.py` | `costes-cierre-p08-v300000.json` |
 
 Los scripts están en [`scripts/fabricacion`](../scripts/fabricacion/).

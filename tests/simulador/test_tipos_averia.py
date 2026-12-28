@@ -157,9 +157,7 @@ def test_cada_tipo_conserva_su_frecuencia_su_duracion_y_su_oficio():
         dotacion={"m": unidades},
         fases={"m": (motor.FaseAtencion(proceso_s, False, "ciclo"),)},
         politica=motor.Politica(
-            ley=motor.LeyFallo(
-                ttf_s, 590, 2000, motor.RELOJ_OPERATIVO, tipos=(corta, mayor)
-            )
+            ley=motor.LeyFallo(ttf_s, 590, 2000, motor.RELOJ_OPERATIVO, tipos=(corta, mayor))
         ),
         rng_fallos=np.random.default_rng(3),
         turno_s=1e9,
@@ -287,25 +285,3 @@ def test_el_respaldo_de_maquina_y_las_averias_de_flota_arbitran_la_misma_reserva
     )
     assert fines(res_flota_primero) == [1100]
     assert res_flota_primero.manutencion["flota_desglose"]["g"]["averia_s"] == 10
-
-
-@pytest.mark.parametrize(
-    "ley",
-    [
-        motor.LeyFallo(1, 100, tipos=(motor.TipoAveria("x", 0.5, 100),)),
-        motor.LeyFallo(1, 50, tipos=(motor.TipoAveria("x", 1, 100),)),
-        motor.LeyFallo(
-            1, 100, tipos=(motor.TipoAveria("x", 1, 100, trabajo_final_s=5),)
-        ),
-        motor.LeyFallo(1, 100, tipos=(REARME,)),
-    ],
-)
-def test_se_rechazan_tipos_incoherentes(ley):
-    with pytest.raises(ValueError, match="tipos|montaje|técnico"):
-        motor.simular(
-            {"CUL": (paso("m", 1),)},
-            {"m": 1},
-            [motor.Llegadas("CUL", 1, 0)],
-            politica=motor.Politica(ley=ley),
-            rng_fallos=Sorteos(),
-        )

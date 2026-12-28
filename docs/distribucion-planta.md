@@ -36,8 +36,8 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Recuento de puestos | [`calcular_recuento_puestos.py`](../scripts/fabricacion/calcular_recuento_puestos.py) | `fab/recuento-puestos.json` |
 | Balance de tapa | [`calcular_balance_tapa.py`](../scripts/fabricacion/calcular_balance_tapa.py) | `fab/balance-tapa.json` |
 | Aforos, aparatos y relevo de `SUP-08` | [`validar_sup08.py`](../scripts/distribucion_planta/validar_sup08.py) | `dp/validacion-sup08.json` |
-| Comedor, duchas, taquillas y aparcamiento | [`resolver_bloque_d.py`](../scripts/distribucion_planta/resolver_bloque_d.py) | `dp/bloque-d-sup08.json` |
-| Presencia con la plantilla ampliada | [`contrastar_presencia_p07.py`](../scripts/distribucion_planta/contrastar_presencia_p07.py) y [`redistribuir_sup08_p07.py`](../scripts/distribucion_planta/redistribuir_sup08_p07.py) | Salida del script |
+| Comedor, duchas, taquillas y aparcamiento | [`dimensionar_servicios_personal.py`](../scripts/distribucion_planta/dimensionar_servicios_personal.py) | `dp/bloque-d-sup08.json` |
+| Presencia con la plantilla ampliada | [`contrastar_presencia.py`](../scripts/distribucion_planta/contrastar_presencia.py) y [`balancear_superficies_sup08.py`](../scripts/distribucion_planta/balancear_superficies_sup08.py) | Salida del script |
 | Reservas de manutención | [`comprobar_reservas.py`](../scripts/distribucion_planta/comprobar_reservas.py) | `dp/reservas.json` |
 | Muelles | [`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py) | `dp/dimensionado-muelles-des.json` |
 | Maniobras de camiones | [`comprobar_maniobras.py`](../scripts/distribucion_planta/comprobar_maniobras.py) | Salida del script |
@@ -403,8 +403,8 @@ de puestos de trabajo no acredita aforo de reunión ni evacuación.
 ##### Presencia y servicios comunes
 
 Ejecutar desde la raíz con `scripts/uv.ps1 run --locked python` seguido de
-[contrastar_presencia_p07.py](../scripts/distribucion_planta/contrastar_presencia_p07.py)
-o [redistribuir_sup08_p07.py](../scripts/distribucion_planta/redistribuir_sup08_p07.py)
+[contrastar_presencia.py](../scripts/distribucion_planta/contrastar_presencia.py)
+o [balancear_superficies_sup08.py](../scripts/distribucion_planta/balancear_superficies_sup08.py)
 con su ruta. En el primero, elegir en `casos/<mandos>/alternativas` la flota de
 [P05](costes-manutencion.md). El segundo usa `casos/<mandos>/<flota>`.
 Ambos mantienen los relevistas por zonas de P02. Se sustituye el grupo de
@@ -435,7 +435,7 @@ sanitario inferior.
 
 En `comedor`, dos servicios de 84 plazas no bastan para una comida por persona de
 taller, limpieza y oficinas, ni en operación ni en arranque. La
-[resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d.py)
+[resolución del Bloque D](../scripts/distribucion_planta/dimensionar_servicios_personal.py)
 (`data/distribucion-planta/resultados/bloque-d-sup08.json#/comedor`)
 construye la **línea temporal continua minuto a minuto (`06:00–18:00`)**
 combinando las pausas `10+20+10` de los turnos de **mañana y tarde** (sin
@@ -1279,9 +1279,8 @@ pz)** + `1` de vacías, despacho FIFO y retirada al arrancar destino
 
 ### Capacidad de CUL-01 con 44 y 45 centros
 
-El [contraste determinista](../scripts/simulacion/contrastar_flujo_culata.py) y
-VDI 3423 / DES adoptan **`45` centros dedicados (`8 + 19 + 18`)** al takt
-`66,908104 s/entrada`, que absorben las paradas `S3` en `CUL-A`.
+Se adoptan **`45` centros dedicados (`8 + 19 + 18`)** al takt
+`66,908104 s/entrada`, que absorben la [parada en `CUL-A`](#parada-puntual-en-cul-a).
 
 ### Reparto local de culata y contraste sin averías (44 y 45 centros en I-45 y U-45)
 
@@ -1295,6 +1294,12 @@ registros SQLite:
 - **Revalidación sobre `U-45-COM` compactado (`buscar_contexto.py --leer data/distribucion-planta/resultados/encaje-comercial.json --pointer /layouts/U-45/revalidacion_local_cul01`):**
   repite el ensayo con las distancias del redibujo, `comprobar=True` y `6` pares
   `(1,1,1,1)`. No hubo bloqueos y el vaciado fue completo.
+
+Son hipótesis de estudio, pendientes del útil y de la oferta del fabricante: un soporte
+de `2` piezas a cada lado del módulo, `15 s` por pieza entre la cuna y el soporte, un
+acceso único por módulo desde el pasillo más próximo a su espera y, por cuna, `15 s` en
+cada extremo llena y `10 s` vacía. El ensayo local no incluye averías ni los `+10 s` de
+sensibilidad en `CUL-A`.
 
 #### Circuito de portapiezas de CUL-01
 

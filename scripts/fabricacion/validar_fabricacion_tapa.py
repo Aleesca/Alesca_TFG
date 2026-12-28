@@ -1,12 +1,12 @@
 """Comprobaciones digitales y límites pendientes de la ruta de tapa."""
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 from calcular_almacenamiento_preliminar import disponer
+from programa_anual import BUENAS_ANUALES, PIEZAS_BASTIDOR
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 
 
 def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposicion):
@@ -15,13 +15,16 @@ def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposi
     for familia, rendimiento in rendimientos.items():
         if not 0 < rendimiento <= 1:
             raise ValueError("El rendimiento debe estar entre cero y uno")
-        preformas = math.ceil(300000 / dias_productivos * 2 / rendimiento)
+        preformas = math.ceil(BUENAS_ANUALES / dias_productivos * 2 / rendimiento)
         corrientes.extend(
             [
-                {"id": f"preformas_{familia}", "bastidores": math.ceil(preformas / 12)},
+                {
+                    "id": f"preformas_{familia}",
+                    "bastidores": math.ceil(preformas / PIEZAS_BASTIDOR),
+                },
                 {
                     "id": f"vacios_terminado_{familia}",
-                    "bastidores": math.ceil(300000 / dias_entrega * 2 / 12),
+                    "bastidores": math.ceil(BUENAS_ANUALES / dias_entrega * 2 / PIEZAS_BASTIDOR),
                 },
             ]
         )
@@ -33,9 +36,7 @@ def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposi
         "demanda_posiciones": demanda,
         "por_posicion_exclusiva": disponer(demanda, 1, 2, 4.2, disposicion),
         "posiciones_requeridas_si_columna_exclusiva": 2 * columnas,
-        "por_columna_exclusiva_sensibilidad": disponer(
-            2 * columnas, 1, 2, 4.2, disposicion
-        ),
+        "por_columna_exclusiva_sensibilidad": disponer(2 * columnas, 1, 2, 4.2, disposicion),
     }
 
 
@@ -43,9 +44,7 @@ def calcular():
     """Consolida la validación digital parcial de herramientas, stock, mecánica y cobertura de la tapa."""
     balance = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
     config = datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
-    almacen = datos.load(
-        ROOT / "data/emplazamiento/resultados/almacenamiento-preliminar.json"
-    )
+    almacen = datos.load(ROOT / "data/emplazamiento/resultados/almacenamiento-preliminar.json")
     entrada = next(
         f
         for f in almacen["politica_entrada_y_retornables"]["sensibilidades"]
@@ -59,12 +58,9 @@ def calcular():
         for e in reserva["escenarios"]
         if e["escenario"] == "ENTREGAS_CONTINUADAS"
     )
-    investigacion = datos.load(
-        ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
-    )
+    investigacion = datos.load(ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json")
     eta_plan = (
-        300000
-        / investigacion["modelo_estadistico"]["entradas_planificadas_por_familia"]
+        BUENAS_ANUALES / investigacion["modelo_estadistico"]["entradas_planificadas_por_familia"]
     )
     rendimientos = dict.fromkeys(investigacion["rendimiento_adoptado"], eta_plan)
     escenarios_stock = {
@@ -73,26 +69,18 @@ def calcular():
         )
     }
     stock = escenarios_stock["hipotesis_adoptada"]
-    stock["rendimientos_equivalentes_de_planificacion"] = stock.pop(
-        "rendimientos_hipotesis"
-    )
+    stock["rendimientos_equivalentes_de_planificacion"] = stock.pop("rendimientos_hipotesis")
     stock["calidad_estimada_por_familia"] = investigacion["rendimiento_adoptado"]
-    stock["entradas_anuales_por_familia_con_reserva"] = investigacion[
-        "modelo_estadistico"
-    ]["entradas_planificadas_por_familia"]
-    capacidad_anterior = ampliacion["entrada_y_vacios_tres_familias"][
-        "capacidad_bastidores"
+    stock["entradas_anuales_por_familia_con_reserva"] = investigacion["modelo_estadistico"][
+        "entradas_planificadas_por_familia"
     ]
+    capacidad_anterior = ampliacion["entrada_y_vacios_tres_familias"]["capacidad_bastidores"]
     modelo = "data/cad/herramientas/tapa-mandrinado.stp"
     fusion_script = "scripts/fusion_validar_fresa_tapa.py"
-    fusion_sha256_historico = (
-        "cef4b653a8897dc68e30f092920d2e824f808928e0cd8436e962d8bdf9493fab"
-    )
+    fusion_sha256_historico = "cef4b653a8897dc68e30f092920d2e824f808928e0cd8436e962d8bdf9493fab"
     fusion_presente = datos.exists(ROOT / fusion_script)
     mecanica = datos.load(ROOT / "data/fabricacion/resultados/mecanica-tapa.json")
-    cobertura = datos.load(
-        ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
-    )
+    cobertura = datos.load(ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json")
     return {
         "estado": "validacion_digital_parcial_no_liberacion_del_proceso",
         **(
@@ -128,10 +116,15 @@ def calcular():
         },
         "fresa_planeado": {
             "modelo": "Sandvik RA200-114R38-13M, catálogo; sin modelo 3D exportado",
-            "radio_envolvente_dcx_mm": balance["mecanizado_preliminar"]["corte_planeado"]["dcx_mm"] / 2,
+            "radio_envolvente_dcx_mm": balance["mecanizado_preliminar"]["corte_planeado"]["dcx_mm"]
+            / 2,
             "radio_exclusion_JI1_mm": balance["mecanizado_preliminar"]["radio_arco_mm"],
-            "holgura_envolvente_zapata_mm": balance["mecanizado_preliminar"]["holgura_ideal_fresa_zapata_mm"],
-            "margen_cobertura_junta_mm": cobertura["cobertura_malla_1mm"]["margen_radial_residual_mm"],
+            "holgura_envolvente_zapata_mm": balance["mecanizado_preliminar"][
+                "holgura_ideal_fresa_zapata_mm"
+            ],
+            "margen_cobertura_junta_mm": cobertura["cobertura_malla_1mm"][
+                "margen_radial_residual_mm"
+            ],
             "limite": "La exclusión usa el DCX de catálogo como envolvente. Sin modelo 3D no se comprueban cuerpo, retirada bajo el cuerpo, portafresa ni barrido continuo en CAM.",
         },
         "mecanica_y_cobertura_resumen": {
@@ -141,27 +134,19 @@ def calcular():
             ],
             "flecha_base_max_um": max(
                 c["sin_contrapunto_Imin_um"]
-                for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"][
-                    "casos"
-                ]
+                for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"]["casos"]
             ),
             "flecha_rediseno_estabilizado_max_um": max(
                 c["con_contrapunto_flecha_max_vano_var_um"]
-                for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"][
-                    "casos"
-                ]
+                for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"]["casos"]
             ),
             "SF_friccion_Z": [
-                mecanica["equilibrio_base_auditado"]["friccion_coulomb"][
-                    "SF_friccion_Z_mu_015"
-                ],
-                mecanica["equilibrio_base_auditado"]["friccion_coulomb"][
-                    "SF_friccion_Z_mu_025"
-                ],
+                mecanica["equilibrio_base_auditado"]["friccion_coulomb"]["SF_friccion_Z_mu_015"],
+                mecanica["equilibrio_base_auditado"]["friccion_coulomb"]["SF_friccion_Z_mu_025"],
             ],
         },
         "entrada_y_vacios_con_rechazo_hipotetico": {
-            "volumen_bueno": 300000,
+            "volumen_bueno": BUENAS_ANUALES,
             "dias_apertura": dias,
             "dias_entrega": dias_entrega,
             "cobertura_jornadas": 2,
@@ -216,12 +201,7 @@ def calcular():
 def main():
     """Ejecuta la consolidación de validación digital parcial de la tapa y guarda el JSON."""
     resultado = calcular()
-    datos.save(
-        ROOT / "data/fabricacion/resultados/validacion-tapa.json",
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-    )
+    datos.save(ROOT / "data/fabricacion/resultados/validacion-tapa.json", resultado)
     print(resultado["cabezal_C3"]["resultado"])
     print(resultado["entrada_y_vacios_con_rechazo_hipotetico"]["estado"])
 

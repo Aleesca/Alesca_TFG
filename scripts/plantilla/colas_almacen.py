@@ -4,14 +4,13 @@ import heapq
 import json
 import math
 import random
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
-import almacen_datos as datos  # noqa: E402
-import dimensionar_intralogistica as des  # noqa: E402
-import dimensionar_relevistas as rel  # noqa: E402
-import servicio_manutencion as servicio  # noqa: E402
+import almacen_datos as datos
+import dimensionar_intralogistica as des
+import dimensionar_relevistas as rel
+import paralelo
+import servicio_manutencion as servicio
+from _comun import p95
 
 DESTINO = "data/fabricacion/resultados/colas-manutencion.json"
 TURNO_S = rel.TURNO * 60
@@ -21,7 +20,7 @@ FACTORES = (1.0, 1.25, 1.5)
 CV_CICLO = 0.18
 CV_LLEGADA = 0.15
 MTTR_S = 1500.0
-# Primer relevista del grupo de almacén en el cuadrante de P05: el de muelles ocupa el índice 0.
+# Primer relevista del grupo de almacén en el cuadrante de relevistas: el de muelles ocupa el índice 0.
 PRIMER_RELEVISTA = 1
 ZONAS = ("ent", "pt")
 
@@ -33,7 +32,10 @@ def _mezcla(alm):
     """
     ent, pt = alm["alm_ent"], alm["alm_pt"]
     alta = {
-        "ent": (ent["ciclos_preformas_ano"] / 2 / ent["ciclos_efectivos_ano"], ent["ciclo_simple_este_taller_s"]),
+        "ent": (
+            ent["ciclos_preformas_ano"] / 2 / ent["ciclos_efectivos_ano"],
+            ent["ciclo_simple_este_taller_s"],
+        ),
         "pt": (0.5, pt["ciclo_simple_muelle_s"]),
     }
     mezcla = {}
@@ -86,8 +88,15 @@ def misiones(e, semilla, distribucion="gauss"):
             alta = rng_clase.random() < m["p_alta"]
             base = m["ciclo_alta_s"] if alta else m["ciclo_baja_s"]
             resultado.append(
-                (t, z, 0 if alta else 1, base, max(0.05, rng_ciclo.gauss(1, CV_CICLO)),
-                 rng_ciclo.random(), rng_ciclo.expovariate(1 / MTTR_S))
+                (
+                    t,
+                    z,
+                    0 if alta else 1,
+                    base,
+                    max(0.05, rng_ciclo.gauss(1, CV_CICLO)),
+                    rng_ciclo.random(),
+                    rng_ciclo.expovariate(1 / MTTR_S),
+                )
             )
     resultado.sort()
     return resultado
@@ -111,12 +120,22 @@ def ventanas(n, relevo, pausas=rel.PAUSAS):
 def _repetir(tramos, horizonte_s):
     """Tramos del turno repetidos en todos los turnos y recortados al horizonte."""
     bases = range(0, math.ceil(horizonte_s), int(TURNO_S))
-    return [(max(0.0, k + a), min(horizonte_s, k + b)) for k in bases for a, b in tramos if k + a < horizonte_s]
+    return [
+        (max(0.0, k + a), min(horizonte_s, k + b))
+        for k in bases
+        for a, b in tramos
+        if k + a < horizonte_s
+    ]
 
 
 def _duracion(tramos, fuera=()):
     """Tiempo cubierto por ``tramos``, sin contar dos veces los solapes ni lo que cae en ``fuera``."""
-    cambios = sorted((x, clase, s) for clase, v in enumerate((tramos, fuera)) for a, b in v for x, s in ((a, 1), (b, -1)))
+    cambios = sorted(
+        (x, clase, s)
+        for clase, v in enumerate((tramos, fuera))
+        for a, b in v
+        for x, s in ((a, 1), (b, -1))
+    )
     abiertos, total, previo = [0, 0], 0.0, 0.0
     for t, clase, s in cambios:
         if abiertos[0] and not abiertos[1]:
@@ -126,8 +145,23 @@ def _duracion(tramos, fuera=()):
     return total
 
 
-def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, averias=True,
-            prioridad=True, reserva=True, pd=True, respaldo=False, apoyo=()):
+def simular(
+    e,
+    tabla,
+    factor,
+    ent,
+    pt,
+    *,
+    pool=False,
+    relevo=True,
+    pausas=True,
+    averias=True,
+    prioridad=True,
+    reserva=True,
+    pd=True,
+    respaldo=False,
+    apoyo=(),
+):
     """Una réplica: ``ent`` + ``pt`` puestos con su retráctil; ``pool`` permite servir ambas zonas.
 
     Con ``respaldo``, si ENT se queda sin retráctil y la reserva está ocupada, el primer puesto libre de
@@ -138,7 +172,9 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     zona_de = ["ent"] * ent + ["pt"] * pt
     win = ventanas(n, relevo) if pausas else [[] for _ in range(n)]
     p_fallo = {
-        z: (1 - e["disponibilidad"]) * e["mezcla"][z]["ciclo_s"] * factor
+        z: (1 - e["disponibilidad"])
+        * e["mezcla"][z]["ciclo_s"]
+        * factor
         / (e["disponibilidad"] * MTTR_S)
         for z in ZONAS
     }
@@ -148,7 +184,9 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     if pausas:
         for k in range(int(horizonte_s // TURNO_S) + 1):
             base = k * TURNO_S
-            ev += [(base + b, 2, p) for p, v in enumerate(win) for _, b in v if base + b <= horizonte_s]
+            ev += [
+                (base + b, 2, p) for p, v in enumerate(win) for _, b in v if base + b <= horizonte_s
+            ]
     for k in range(int(horizonte_s // TURNO_S) + 1):
         ev += [(k * TURNO_S + x, 2, n - 1) for tramo in apoyo for x in tramo]
     heapq.heapify(ev)
@@ -176,9 +214,14 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     cesion_hasta, cedido = 0.0, None
     cesiones, paradas = [], [[] for _ in range(n)]
 
+    otra = dict(zip(ZONAS, reversed(ZONAS), strict=True))
+
     def en_ventana(p, t):
         tm = t % TURNO_S
-        return any(a <= tm < b for a, b in win[p])
+        for a, b in win[p]:
+            if a <= tm < b:
+                return True
+        return False
 
     def en_apoyo(p, t):
         return p == n - 1 and any(a <= t % TURNO_S < b for a, b in apoyo)
@@ -200,6 +243,8 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
         ceder = t < cesion_hasta and not (en_apoyo(n - 1, t) and libre_en[n - 1] <= t)
         if not ceder:
             terminar_cesion(t)
+        if not any(espera.values()):
+            return
         for p in range(n):
             if ocupado_puesto[p] or libre_en[p] > t or en_ventana(p, t):
                 continue
@@ -208,10 +253,11 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
                 cesiones.append([p, t, min(cesion_hasta, horizonte_s)])
                 respaldos += 1
             propia = "ent" if p == cedido or en_apoyo(p, t) else zona_de[p]
-            candidatas = [propia] + ([z for z in ZONAS if z != propia] if pool else [])
-            z = next((z for z in candidatas if espera[z]), None)
-            if z is None:
-                continue
+            z = propia
+            if not espera[z]:
+                z = otra[z]
+                if not pool or not espera[z]:
+                    continue
             _, ta, i = heapq.heappop(espera[z])
             admitir(z, t)
             _, _, clase, base, ruido, u_fallo, reparacion = tabla[i]
@@ -272,7 +318,9 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     # Solo se cede el tiempo en que el puesto podía trabajar: ni en pausa ni averiado.
     capacidad_cedida = 0.0
     for p in range(ent, n):
-        en_ent = [(a, b) for q, a, b in cesiones if q == p] + (_repetir(apoyo, horizonte_s) if p == n - 1 else [])
+        en_ent = [(a, b) for q, a, b in cesiones if q == p] + (
+            _repetir(apoyo, horizonte_s) if p == n - 1 else []
+        )
         capacidad_cedida += _duracion(en_ent, pausas_de[p] + paradas[p])
     pendientes = {z: llegadas[z] - terminadas[z] for z in ZONAS}
     trabajo_pendiente = {z: max(0.0, trabajo_ofrecido[z] - trabajo_en_horizonte[z]) for z in ZONAS}
@@ -299,11 +347,6 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     }
 
 
-def _p95(x):
-    x = sorted(x)
-    return x[min(len(x) - 1, int(0.95 * (len(x) - 1)))] if x else 0.0
-
-
 def resumir(e, replicas, ent, pt, pool):
     horizonte_s = HORIZONTE_H * 3600
     n = replicas[0]["puestos"]
@@ -320,9 +363,9 @@ def resumir(e, replicas, ent, pt, pool):
         trab_pend = sum(r["trabajo_pendiente"][z] for r in replicas) / len(replicas)
         zonas[z] = {
             "espera_media_s": round(sum(todas) / len(todas), 2) if todas else 0.0,
-            "espera_p95_s": round(_p95(todas), 2),
-            "espera_p95_alta_s": round(_p95(alta), 2),
-            "espera_p95_baja_s": round(_p95(baja), 2),
+            "espera_p95_s": round(p95(todas), 2),
+            "espera_p95_alta_s": round(p95(alta), 2),
+            "espera_p95_baja_s": round(p95(baja), 2),
             "espera_max_s": round(max(todas), 2) if todas else 0.0,
             "cola_max_misiones": max(r["cola_max"][z] for r in replicas),
             "cola_final_max_misiones": max(r["cola_final"][z] for r in replicas),
@@ -332,7 +375,9 @@ def resumir(e, replicas, ent, pt, pool):
             "trabajo_pendiente_h": round(trab_pend / 3600, 2),
             "misiones_fuera_de_pd_pct": round(
                 100 * sum(len(r["bloqueadas"][z]) for r in replicas) / len(todas), 3
-            ) if todas else 0.0,
+            )
+            if todas
+            else 0.0,
             "espera_fuera_de_pd_max_s": round(
                 max((x for r in replicas for x in r["bloqueadas"][z]), default=0.0), 2
             ),
@@ -361,16 +406,14 @@ def resumir(e, replicas, ent, pt, pool):
                 cap_z += cedida if z == "ent" else -cedida
                 ocupacion[z] = zonas[z]["trabajo_s"] / cap_z
                 ocupacion_ofrecida[z] = zonas[z]["ofrecido_s"] / cap_z
-    for z in zonas:
-        zonas[z].pop("trabajo_s")
-        zonas[z].pop("ofrecido_s")
+    for zona in zonas.values():
+        del zona["trabajo_s"], zona["ofrecido_s"]
     salida["zonas"] = zonas
     salida["ocupacion_sobre_capacidad_pct"] = {k: round(100 * v, 2) for k, v in ocupacion.items()}
     salida["ocupacion_ofrecida_pct"] = {k: round(100 * v, 2) for k, v in ocupacion_ofrecida.items()}
     salida["capacidad_perdida_pct"] = round(100 * perdida / (n * horizonte_s), 2)
-    salida["cumple_umbral"] = (
-        all(v <= e["umbral"] for v in ocupacion.values())
-        and all(v <= e["umbral"] for v in ocupacion_ofrecida.values())
+    salida["cumple_umbral"] = all(v <= e["umbral"] for v in ocupacion.values()) and all(
+        v <= e["umbral"] for v in ocupacion_ofrecida.values()
     )
     salida["averias_medias_720h"] = round(sum(r["averias"] for r in replicas) / len(replicas), 1)
     salida["reserva_usada_media_720h"] = round(
@@ -385,15 +428,19 @@ def ejecutar(e, tablas, factor, ent, pt, **opciones):
     return resumir(e, replicas, ent, pt, opciones.get("pool", False))
 
 
-def _busqueda(e, tablas):
+def _busqueda(procesos, e, tablas):
+    dotaciones = {f"{ent}+{pt}": (ent, pt, False) for ent in (1, 2, 3) for pt in (1, 2, 3)}
+    dotaciones |= {f"pool_{n}": (n - n // 2, n // 2, True) for n in (3, 4)}
+    futuros = {
+        f: {
+            k: procesos.submit(ejecutar, e, tablas, f, ent, pt, pool=pool)
+            for k, (ent, pt, pool) in dotaciones.items()
+        }
+        for f in FACTORES
+    }
     busqueda = {}
     for f in FACTORES:
-        filas = {}
-        for ent in (1, 2, 3):
-            for pt in (1, 2, 3):
-                filas[f"{ent}+{pt}"] = ejecutar(e, tablas, f, ent, pt)
-        for total in (3, 4):
-            filas[f"pool_{total}"] = ejecutar(e, tablas, f, total - total // 2, total // 2, pool=True)
+        filas = {k: futuro.result() for k, futuro in futuros[f].items()}
         minima = min(
             (k for k, r in filas.items() if r["cumple_umbral"]),
             key=lambda k: (sum(filas[k]["puestos"].values()), k),
@@ -407,8 +454,9 @@ def calcular():
     e = entradas()
     tablas = [misiones(e, s, "gauss") for s in SEMILLAS]
     tablas_poisson = [misiones(e, s, "poisson") for s in SEMILLAS]
-    busqueda = _busqueda(e, tablas)
-    sensibilidad_poisson = _busqueda(e, tablas_poisson)
+    with paralelo.abrir() as procesos:
+        busqueda = _busqueda(procesos, e, tablas)
+        sensibilidad_poisson = _busqueda(procesos, e, tablas_poisson)
     ablacion = {
         nombre: ejecutar(e, tablas, 1.0, 2, 2, **o)
         for nombre, o in {
@@ -451,5 +499,5 @@ def calcular():
 
 if __name__ == "__main__":
     resultado = calcular()
-    datos.save(DESTINO, resultado, ensure_ascii=False)
+    datos.save(DESTINO, resultado)
     print(json.dumps({f: b["minima_que_cumple"] for f, b in resultado["busqueda"].items()}))

@@ -16,12 +16,9 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
-_scripts = Path(__file__).resolve().parent
-if str(_scripts) not in sys.path:
-    sys.path.insert(0, str(_scripts))
+ROOT = datos.ROOT
 CATALOG = Path("data/fuentes/catalogo.json")
 CONFIG = Path(".local/fuentes.json")
 STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
@@ -29,7 +26,7 @@ STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
 
 def read_json(path):
     """Lee metadatos sin aceptar claves duplicadas."""
-    return _datos_sqlite.load(path, object_pairs_hook=unique_keys)
+    return datos.load(path, object_pairs_hook=unique_keys)
 
 
 def unique_keys(pairs):
@@ -44,10 +41,8 @@ def unique_keys(pairs):
 
 def write_json(path, value):
     """Reemplaza el archivo completo, sin dejar un JSON parcial al interrumpir."""
-    if _datos_sqlite.logical_name(path):
-        return _datos_sqlite.save(
-            path, value, ensure_ascii=False, indent=2, newline="\n"
-        )
+    if datos.logical_name(path):
+        return datos.save(path, value, newline="\n")
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
@@ -58,12 +53,12 @@ def write_json(path, value):
             os.fsync(stream.fileno())
         os.replace(name, path)
     finally:
-        _datos_sqlite.unlink(Path(name), missing_ok=True)
+        datos.unlink(Path(name), missing_ok=True)
 
 
 def digest(path):
     """Calcula la identidad por contenido sin cargar el PDF completo en memoria."""
-    return _datos_sqlite.digest(path)
+    return datos.digest(path)
 
 
 def slug(text):
@@ -176,47 +171,14 @@ def retired_ids(catalog):
 @contextmanager
 def catalog_lock(root):
     """Exclusión entre procesos; el sistema libera el bloqueo tras un cierre."""
-    path = root / ".local/fuentes.lock"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as stream:
-        if path.stat().st_size == 0:
-            stream.write(b"0")
-            stream.flush()
-        stream.seek(0)
-        if os.name == "nt":
-            import msvcrt
-
-            try:
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError as exc:
-                raise ValueError(
-                    "Ya hay otro proceso gestionando las fuentes."
-                ) from exc
-            try:
-                yield
-            finally:
-                stream.seek(0)
-                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-        else:
-            import fcntl
-
-            try:
-                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError as exc:
-                raise ValueError(
-                    "Ya hay otro proceso gestionando las fuentes."
-                ) from exc
-            try:
-                yield
-            finally:
-                fcntl.flock(stream, fcntl.LOCK_UN)
+    ocupado = ValueError("Ya hay otro proceso gestionando las fuentes.")
+    with datos.bloqueo(root / ".local/fuentes.lock", 0, ocupado):
+        yield
 
 
 def git(root, *args):
     """Ejecuta Git con argumentos literales y devuelve su salida binaria."""
-    return subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, check=True
-    ).stdout
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True).stdout
 
 
 class Nlm:
@@ -324,10 +286,8 @@ class Library:
         if storage.is_relative_to(self.root) or self.root.is_relative_to(storage):
             raise ValueError("El almacén debe estar fuera del repositorio.")
         config = self.root / CONFIG
-        if _datos_sqlite.exists(config) and self.storage() != storage:
-            raise ValueError(
-                "Ya hay otro almacén configurado; no se migra automáticamente."
-            )
+        if datos.exists(config) and self.storage() != storage:
+            raise ValueError("Ya hay otro almacén configurado; no se migra automáticamente.")
         folders = [f"entrada/{self.entry_folder(c)}" for c in self.catalog["cuadernos"]]
         for folder in ["pdfs", *folders]:
             if not (storage / folder).resolve().is_relative_to(storage):
@@ -340,7 +300,7 @@ class Library:
         """Localiza el original y comprueba que conserva su contenido."""
         storage = self.storage()
         path = (storage / source["archivo"]).resolve()
-        if not path.is_relative_to(storage) or not _datos_sqlite.is_file(path):
+        if not path.is_relative_to(storage) or not datos.is_file(path):
             raise ValueError(f"Original externo no disponible: {source['id']}")
         if digest(path) != source["id"]:
             raise ValueError(f"Original externo modificado: {source['id']}")
@@ -389,15 +349,13 @@ class Library:
             )
             for s in self.catalog["fuentes"]
         ):
-            raise ValueError(
-                "Posible revisión: indique --sustituye ID o cambie el título."
-            )
+            raise ValueError("Posible revisión: indique --sustituye ID o cambie el título.")
         relative = f"pdfs/{identity}--{slug(title)}.pdf"
         target = self.storage() / relative
         if not target.resolve().is_relative_to(self.storage()):
             raise ValueError("Ruta del archivo externo inválida.")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if _datos_sqlite.exists(target):
+        if datos.exists(target):
             if digest(target) != identity:
                 raise ValueError("El archivo de destino está alterado.")
         else:
@@ -406,12 +364,10 @@ class Library:
                 with os.fdopen(handle, "wb") as output, path.open("rb") as original:
                     shutil.copyfileobj(original, output)
                 if digest(Path(temporary)) != identity:
-                    raise ValueError(
-                        "El PDF cambió mientras se copiaba; vuelva a intentarlo."
-                    )
+                    raise ValueError("El PDF cambió mientras se copiaba; vuelva a intentarlo.")
                 os.replace(temporary, target)
             finally:
-                _datos_sqlite.unlink(Path(temporary), missing_ok=True)
+                datos.unlink(Path(temporary), missing_ok=True)
         self.catalog["fuentes"].append(
             {
                 "id": identity,
@@ -435,18 +391,14 @@ class Library:
         archived = {}
         incoming = self.storage() / "entrada"
         for path in sorted(incoming.rglob("*")):
-            if path.suffix.lower() != ".pdf" or not _datos_sqlite.is_file(path):
+            if path.suffix.lower() != ".pdf" or not datos.is_file(path):
                 continue
             try:
                 if not path.resolve().is_relative_to(incoming.resolve()):
-                    raise ValueError(
-                        "La entrada apunta fuera de la carpeta de recepción."
-                    )
+                    raise ValueError("La entrada apunta fuera de la carpeta de recepción.")
                 relative = path.relative_to(incoming)
                 if len(relative.parts) < 2:
-                    raise ValueError(
-                        "Coloque el PDF en una carpeta temática de entrada/."
-                    )
+                    raise ValueError("Coloque el PDF en una carpeta temática de entrada/.")
                 folder = relative.parts[0]
                 notebook = folder.split(" - ", 1)[0]
                 if notebook not in self.catalog["cuadernos"] or folder not in {
@@ -455,7 +407,7 @@ class Library:
                 }:
                     raise ValueError("Carpeta de cuaderno desconocida.")
                 sidecar = path.with_suffix(".json")
-                if not _datos_sqlite.exists(sidecar):
+                if not datos.exists(sidecar):
                     archived[folder] = archived.get(folder, 0) + 1
                     continue
                 metadata = read_json(sidecar)
@@ -493,8 +445,7 @@ class Library:
         candidates = [
             s
             for s in candidates
-            if s["id"] not in retired
-            and (identity or s["notebooklm"]["estado"] != "sincronizada")
+            if s["id"] not in retired and (identity or s["notebooklm"]["estado"] != "sincronizada")
         ]
         if simulate:
             return [
@@ -518,20 +469,14 @@ class Library:
             matches = [
                 s
                 for s in existing
-                if (
-                    s["id"] == remote["id"] if remote["id"] else s["title"] == path.name
-                )
+                if (s["id"] == remote["id"] if remote["id"] else s["title"] == path.name)
             ]
             if len(matches) > 1:
-                raise ValueError(
-                    "Varias fuentes remotas coinciden; revisión manual necesaria."
-                )
+                raise ValueError("Varias fuentes remotas coinciden; revisión manual necesaria.")
             if matches:
                 remote.update(
                     id=matches[0]["id"],
-                    estado=(
-                        "sincronizada" if matches[0]["status"] == 2 else "procesando"
-                    ),
+                    estado=("sincronizada" if matches[0]["status"] == 2 else "procesando"),
                 )
                 self.save()
             elif remote["estado"] != "pendiente":
@@ -574,10 +519,7 @@ class Library:
         client.check()
         notebook = self.catalog["cuadernos"][source["cuaderno"]]["id"]
         name = PurePosixPath(source["archivo"]).name
-        if any(
-            s["id"] == remote["id"] or s["title"] == name
-            for s in client.sources(notebook)
-        ):
+        if any(s["id"] == remote["id"] or s["title"] == name for s in client.sources(notebook)):
             raise ValueError("La fuente ya existe: use sincronizar para reconciliarla.")
         remote.update(id=None, estado="pendiente")
         self.save()
@@ -590,30 +532,18 @@ class Library:
         relevant = [s for s in self.catalog["fuentes"] if s["cuaderno"] == notebook]
         retired = retired_ids(self.catalog)
         if any(
-            s["notebooklm"]["estado"] != "sincronizada"
-            for s in relevant
-            if s["id"] not in retired
+            s["notebooklm"]["estado"] != "sincronizada" for s in relevant if s["id"] not in retired
         ):
-            raise ValueError(
-                "Resuelva las fuentes pendientes antes de consultar este cuaderno."
-            )
+            raise ValueError("Resuelva las fuentes pendientes antes de consultar este cuaderno.")
         excluded = {s["notebooklm"]["id"] for s in relevant if s["id"] in retired}
-        old_names = {
-            PurePosixPath(s["archivo"]).name for s in relevant if s["id"] in retired
-        }
+        old_names = {PurePosixPath(s["archivo"]).name for s in relevant if s["id"] in retired}
         client.check()
         nb_id = self.catalog["cuadernos"][notebook]["id"]
         sources = client.sources(nb_id)
         excluded.update(s["id"] for s in sources if s["title"] in old_names)
         available = {s["id"] for s in sources if s["status"] == 2}
-        if any(
-            s["notebooklm"]["id"] not in available
-            for s in relevant
-            if s["id"] not in retired
-        ):
-            raise ValueError(
-                "Falta una fuente vigente en NotebookLM; revise la sincronización."
-            )
+        if any(s["notebooklm"]["id"] not in available for s in relevant if s["id"] not in retired):
+            raise ValueError("Falta una fuente vigente en NotebookLM; revise la sincronización.")
         ids = sorted(available - excluded)
         if not ids:
             raise ValueError("No hay fuentes listas para consultar.")
@@ -624,9 +554,7 @@ def validate_staged(root):
     """Comprueba el índice que se va a confirmar, sin usar el catálogo de trabajo."""
     paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=A", "-z")
     added = [p.decode("utf-8") for p in paths.split(b"\0") if p]
-    changed_paths = git(
-        root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"
-    )
+    changed_paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
     changed = [p.decode("utf-8") for p in changed_paths.split(b"\0") if p]
     snapshot = "data/almacen/datos.sqlite.gz"
     has_snapshot = bool(git(root, "ls-files", "--", snapshot).strip())
@@ -637,9 +565,7 @@ def validate_staged(root):
         and p.lower().endswith(".json")
     ]
     if has_snapshot and recreated:
-        raise ValueError(
-            "JSON recreados; use el almacén SQLite: " + ", ".join(recreated)
-        )
+        raise ValueError("JSON recreados; use el almacén SQLite: " + ", ".join(recreated))
     blocked = [
         p
         for p in added
@@ -669,18 +595,11 @@ def validate_staged(root):
                 staged.write_bytes(gzip.decompress(git(root, "show", f":{snapshot}")))
                 db = sqlite3.connect(staged.resolve().as_uri() + "?mode=ro", uri=True)
                 try:
-                    if (
-                        db.execute("PRAGMA user_version").fetchone()[0]
-                        != _datos_sqlite.VERSION
-                    ):
+                    if db.execute("PRAGMA user_version").fetchone()[0] != datos.VERSION:
                         raise ValueError("Versión de almacén del índice desconocida")
                     if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                         raise ValueError("Copia portable del índice corrupta")
-                    validate(
-                        _datos_sqlite._get(
-                            db, _datos_sqlite.logical_identifier(CATALOG.as_posix())
-                        )
-                    )
+                    validate(datos._get(db, datos.logical_identifier(CATALOG.as_posix())))
                 finally:
                     db.close()
     return {"resultado": "indice_valido"}
@@ -697,25 +616,21 @@ def install_hook(root):
     if current.returncode not in {0, 1}:
         raise ValueError("No se puede leer la configuración de hooks.")
     if current.stdout.strip() not in {"", ".githooks"}:
-        raise ValueError(
-            "Ya hay otra ruta de hooks; integre la validación manualmente."
-        )
-    old = Path(
-        git(root, "rev-parse", "--git-path", "hooks/pre-commit").decode().strip()
-    )
+        raise ValueError("Ya hay otra ruta de hooks; integre la validación manualmente.")
+    old = Path(git(root, "rev-parse", "--git-path", "hooks/pre-commit").decode().strip())
     if not old.is_absolute():
         old = root / old
     if (
         not current.stdout.strip()
-        and _datos_sqlite.exists(old.parent)
+        and datos.exists(old.parent)
         and any(
-            _datos_sqlite.is_file(path) and not path.name.endswith(".sample")
+            datos.is_file(path) and not path.name.endswith(".sample")
             for path in old.parent.iterdir()
         )
     ):
         raise ValueError("Ya existe un hook local; no se sustituye su instalación.")
     hook = root / ".githooks/pre-commit"
-    if not _datos_sqlite.is_file(hook):
+    if not datos.is_file(hook):
         raise ValueError("No se encuentra .githooks/pre-commit.")
     if os.name != "nt":
         hook.chmod(hook.stat().st_mode | 0o111)
@@ -729,9 +644,7 @@ def parser():
     sub = command.add_subparsers(dest="command", required=True)
     init = sub.add_parser("iniciar", help="Configurar el almacén externo.")
     init.add_argument("--almacen", required=True, type=Path)
-    add = sub.add_parser(
-        "anadir", help="Copiar y registrar un PDF; no lo sube todavía."
-    )
+    add = sub.add_parser("anadir", help="Copiar y registrar un PDF; no lo sube todavía.")
     add.add_argument("archivo", type=Path)
     add.add_argument("--cuaderno", required=True)
     add.add_argument("--titulo", required=True)
@@ -749,21 +662,15 @@ def parser():
     retry = sub.add_parser("reintentar", help="Habilitar reenvío tras revisión manual.")
     retry.add_argument("id")
     retry.add_argument("--confirmar-ausencia", action="store_true", required=True)
-    query = sub.add_parser(
-        "consultar", help="Preguntar excluyendo revisiones sustituidas."
-    )
+    query = sub.add_parser("consultar", help="Preguntar excluyendo revisiones sustituidas.")
     query.add_argument("cuaderno")
     query.add_argument("pregunta")
     for item in (sync, retry, query):
         item.add_argument("--perfil")
-    check = sub.add_parser(
-        "validar", help="Validar catálogo, archivos o índice de Git."
-    )
+    check = sub.add_parser("validar", help="Validar catálogo, archivos o índice de Git.")
     check.add_argument("--archivos", action="store_true")
     check.add_argument("--staged", action="store_true")
-    sub.add_parser(
-        "instalar-hook", help="Activar el pre-commit local sin sustituir otro."
-    )
+    sub.add_parser("instalar-hook", help="Activar el pre-commit local sin sustituir otro.")
     return command
 
 
@@ -791,9 +698,7 @@ def main(argv=None):
                             args.sustituye,
                         )
                         if args.sincronizar:
-                            result["sincronizacion"] = library.sync(
-                                Nlm(args.perfil), result["id"]
-                            )
+                            result["sincronizacion"] = library.sync(Nlm(args.perfil), result["id"])
                     case "recibir":
                         result = library.inbox()
                         if args.sincronizar:
@@ -804,9 +709,7 @@ def main(argv=None):
                                     "duplicada",
                                 }:
                                     continue
-                                entry["sincronizacion"] = library.sync(
-                                    client, entry["id"]
-                                )
+                                entry["sincronizacion"] = library.sync(client, entry["id"])
                     case "estado":
                         result = {"almacen": str(library.storage()), **library.catalog}
                     case "validar":
@@ -823,9 +726,7 @@ def main(argv=None):
                     case "reintentar":
                         result = library.retry(args.id, Nlm(args.perfil))
                     case "consultar":
-                        result = library.query(
-                            args.cuaderno, args.pregunta, Nlm(args.perfil)
-                        )
+                        result = library.query(args.cuaderno, args.pregunta, Nlm(args.perfil))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if args.command == "recibir" and any(r["resultado"] == "error" for r in result):
             return 1

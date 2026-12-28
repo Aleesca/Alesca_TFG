@@ -1,4 +1,4 @@
-"""Comprobación reproducible de las contingencias al 98 % (punto 9) y doble avería OP-20 (punto 10).
+"""Comprobación reproducible de las contingencias al 98 % y de la doble avería de OP-20.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_contingencias_98_y_op20.py
@@ -12,15 +12,12 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import multiprocessing
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
-import dimensionar_ajuste_minimo as ajuste
 import ensayar_averias_por_tipo as tipo
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_prueba_conjunta as conjunta
+import ensayar_recorridos_y_preventivo as ensayo_anual
+import paralelo
 import planificar_respuesta_averias as resp
 from contrastar_disponibilidad_estocastica import escenario_disponibilidad
 
@@ -42,17 +39,28 @@ def _huella_cuadrante() -> str:
     return h.hexdigest()[:16]
 
 
-def _casos_punto_10() -> list[dict]:
-    # Casos distintos (sin duplicar paradas idénticas cuando el corte de admisión trunca antes de 24 h):
-    # - mitad: 24 h y 48 h completos de OP-100 torneando pistas;
-    # - preagosto_24h_antes y cierre_24h_antes: 16 h efectivas de OP-100 en pistas hasta el corte horario;
-    # - preagosto_cierre y cierre (a 8 h del corte): OP-20 pierde 8 h hasta el corte horario.
+def _casos_doble_averia() -> list[dict]:
+    """Años con OP-20 y su reserva averiadas, según el instante y lo que tarda en volver un torno.
+
+    En ``mitad`` una OP-100 tornea pistas las 24 o 48 h enteras. En los demás casos la parada acaba
+    con la admisión: 16 h de OP-100 en pistas en los de 24 h antes y ninguna en ``preagosto_cierre``.
+    """
     escenarios = (
-        ("mitad", 24, fase2.INSTANTES_H["mitad"], None),
-        ("mitad", 48, fase2.INSTANTES_H["mitad"], None),
+        ("mitad", 24, ensayo_anual.INSTANTES_H["mitad"], None),
+        ("mitad", 48, ensayo_anual.INSTANTES_H["mitad"], None),
         ("preagosto_24h_antes", 24, resp.FIN_ADMISION_AGOSTO_H - 24.0, resp.FIN_ADMISION_AGOSTO_H),
-        ("cierre_24h_antes", 24, fase2.FIN_LLEGADAS_MIN_H - 24.0, fase2.FIN_LLEGADAS_MIN_H),
-        ("preagosto_cierre", 24, resp.FIN_ADMISION_AGOSTO_H - PERDIDA_OP20_PARALELO_H, resp.FIN_ADMISION_AGOSTO_H),
+        (
+            "cierre_24h_antes",
+            24,
+            ensayo_anual.FIN_LLEGADAS_MIN_H - 24.0,
+            ensayo_anual.FIN_LLEGADAS_MIN_H,
+        ),
+        (
+            "preagosto_cierre",
+            24,
+            resp.FIN_ADMISION_AGOSTO_H - PERDIDA_OP20_PARALELO_H,
+            resp.FIN_ADMISION_AGOSTO_H,
+        ),
     )
     lista = []
     for nombre, vuelta_h, t0, corte_h in escenarios:
@@ -63,10 +71,10 @@ def _casos_punto_10() -> list[dict]:
         )
         dur_op100 = CAMBIO_OP100_H + d_pistas + CAMBIO_OP100_H
         paradas = [
-            [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
+            [ensayo_anual.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
             [resp.OP100, 1, t0 + CAMBIO_PARALELO_INICIO_H, dur_op100],
         ]
-        for semilla in fase2.SEMILLAS:
+        for semilla in ensayo_anual.SEMILLAS:
             lista.append(
                 {
                     "ensayo": "doble_averia_paralela_4h",
@@ -82,10 +90,10 @@ def _casos_punto_10() -> list[dict]:
     # Contraste sin devolución anticipada en preagosto_24h_antes (OP-100 retenida 48 h completas).
     t0 = resp.FIN_ADMISION_AGOSTO_H - 24.0
     paradas_sin = [
-        [fase2.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
+        [ensayo_anual.OP20, 0, t0, PERDIDA_OP20_PARALELO_H],
         [resp.OP100, 1, t0 + CAMBIO_PARALELO_INICIO_H, CAMBIO_OP100_H + 48.0 + CAMBIO_OP100_H],
     ]
-    for semilla in fase2.SEMILLAS:
+    for semilla in ensayo_anual.SEMILLAS:
         lista.append(
             {
                 "ensayo": "doble_averia_sin_vuelta_anticipada",
@@ -101,86 +109,15 @@ def _casos_punto_10() -> list[dict]:
     return lista
 
 
-def _simular_punto_9_semillas(semillas: tuple[int, ...]) -> dict:
-    esc = escenario_disponibilidad("A980_medidas")
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    ctx = multiprocessing.get_context("spawn")
-    afinidad = (
-        (nucleos, ctx.Array("b", [1] * len(nucleos)), ctx.Lock())
-        if nucleos
-        else (None, None, None)
-    )
-    tareas = [
-        {
-            "bloque": "E",
-            "clave": f"A980_medidas_preventivo_{fiab.REPARTO_BASE}_s{s}",
-            "reparto": fiab.REPARTO_BASE,
-            "semilla": s,
-            "escenario": esc["id"],
-            "con_flota_por_tipo": True,
-            "medir_trimestres": True,
-        }
-        for s in semillas
-    ]
-    with ProcessPoolExecutor(
-        max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
-        mp_context=ctx,
-        initializer=fiab._init_worker,
-        initargs=(*afinidad, "cov4_vent"),
-    ) as pool:
-        resultados = list(pool.map(fiab._simular_tarea_worker, tareas))
-    casos = {}
-    for s, res in zip(semillas, resultados, strict=True):
-        fila = res["fila"]
-        margen = fila["margen_h"]
-        casos[f"s{s}"] = {
-            "semilla": s,
-            "margen_h": round(margen, 3) if margen is not None else None,
-            "vaciado_agosto_h": round(fila["vaciado_agosto_h"], 3)
-            if fila.get("vaciado_agosto_h") is not None
-            else None,
-            "cumple_plazo": bool(fila["cumple"]),
-            "conserva_reserva_semanal": bool(
-                fila["cumple"] and margen is not None and margen >= conjunta.COTA_SEMANAL_H
-            ),
-        }
-    return casos
-
-
-def _simular_punto_10(casos_lista: list[dict]) -> dict:
-    nucleos = fiab._orden_nucleos_preferidos(ajuste.PROCESOS_MAX)
-    ctx = multiprocessing.get_context("spawn")
-    afinidad = (
-        (nucleos, ctx.Array("b", [1] * len(nucleos)), ctx.Lock())
-        if nucleos
-        else (None, None, None)
-    )
-    with ProcessPoolExecutor(
-        max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
-        mp_context=ctx,
-        initializer=fiab._init_worker,
-        initargs=(*afinidad, fiab.MANTENIMIENTO),
-    ) as pool:
-        filas = list(pool.map(resp.simular_doble, casos_lista))
-    salida = {}
-    for caso, fila in zip(casos_lista, filas, strict=True):
-        margen = fila["margen_h"]
-        salida[caso["clave"]] = {
-            "semilla": caso["semilla"],
-            "instante": caso["instante"],
-            "vuelta_torno_h": caso["vuelta_torno_h"],
-            "vuelta_anticipada_fin_admision": caso["vuelta_anticipada_fin_admision"],
-            "paradas_h": caso["paradas_h"],
-            "margen_h": round(margen, 3) if margen is not None else None,
-            "vaciado_agosto_h": round(fila["vaciado_agosto_h"], 3)
-            if fila.get("vaciado_agosto_h") is not None
-            else None,
-            "cumple_plazo": bool(fila["cumple"]),
-            "conserva_reserva_semanal": bool(
-                fila["cumple"] and margen is not None and margen >= conjunta.COTA_SEMANAL_H
-            ),
-        }
-    return salida
+def _resumir(fila: dict) -> dict:
+    """Margen y vaciado de un año, y si conserva las paradas semanales."""
+    margen, vaciado = fila["margen_h"], fila.get("vaciado_agosto_h")
+    return {
+        "margen_h": None if margen is None else round(margen, 3),
+        "vaciado_agosto_h": None if vaciado is None else round(vaciado, 3),
+        "cumple_plazo": fila["cumple"],
+        "conserva_reserva_semanal": fila["cumple"] and margen >= fiab.cota_semanal_h(),
+    }
 
 
 def main() -> None:
@@ -191,25 +128,47 @@ def main() -> None:
     }
     peor_clave = min(margenes_59, key=margenes_59.get)
     peor_margen = margenes_59[peor_clave]
-    deficit_semanal = max(0.0, conjunta.COTA_SEMANAL_H - peor_margen)
+    deficit_semanal = max(0.0, fiab.cota_semanal_h() - peor_margen)
     turnos_estaticos = math.ceil(deficit_semanal / 8.0)
 
-    print("Simulando punto 9 (4 peores semillas A980_medidas_preventivo con cuadrante 20 semillas)...", flush=True)
-    p9_casos = _simular_punto_9_semillas(SEMILLAS_PEORES_98)
-    print("Simulando punto 10 (doble avería OP-20 con preparación paralela a 4 h y retorno fin admisión)...", flush=True)
-    p10_casos = _simular_punto_10(_casos_punto_10())
+    print(
+        "Simulando punto 9 (4 peores semillas A980_medidas_preventivo con cuadrante 20 semillas)...",
+        flush=True,
+    )
+    esc = escenario_disponibilidad("A980_medidas")
+    with paralelo.abrir() as pool:
+        filas = tipo.lanzar(pool, esc, SEMILLAS_PEORES_98, mantenimiento="cov4_vent")
+    p9_casos = {f"s{f['semilla']}": {"semilla": f["semilla"], **_resumir(f)} for f in filas}
+    print(
+        "Simulando punto 10 (doble avería OP-20 con preparación paralela a 4 h y retorno fin admisión)...",
+        flush=True,
+    )
+    casos = _casos_doble_averia()
+    campos = (
+        "semilla",
+        "instante",
+        "vuelta_torno_h",
+        "vuelta_anticipada_fin_admision",
+        "paradas_h",
+    )
+    p10_casos = {
+        caso["clave"]: {**{k: caso[k] for k in campos}, **_resumir(fila)}
+        for caso, fila in zip(casos, paralelo.mapear(resp.simular_doble, casos), strict=True)
+    }
 
     con_vuelta = [v for v in p10_casos.values() if v["vuelta_anticipada_fin_admision"]]
     sin_vuelta = [v for v in p10_casos.values() if not v["vuelta_anticipada_fin_admision"]]
 
     documento = {
         "huella_cuadrante_20_semillas": _huella_cuadrante(),
-        "cota_reserva_semanal_h": conjunta.COTA_SEMANAL_H,
+        "cota_reserva_semanal_h": fiab.cota_semanal_h(),
         "punto_9_disponibilidad_98": {
             "balance_estatico_registro_59_anos": {
                 "fuente": "data/fabricacion/resultados/averias-por-tipo.json#/escenarios/A980_medidas_preventivo",
                 "anos_incumplen_plazo": sum(m < 0.0 for m in margenes_59.values()),
-                "anos_incumplen_reserva_semanal": sum(m < conjunta.COTA_SEMANAL_H for m in margenes_59.values()),
+                "anos_incumplen_reserva_semanal": sum(
+                    m < fiab.cota_semanal_h() for m in margenes_59.values()
+                ),
                 "peor_semilla": peor_clave,
                 "peor_margen_h": round(peor_margen, 3),
                 "deficit_frente_reserva_semanal_h": round(deficit_semanal, 3),
@@ -219,8 +178,12 @@ def main() -> None:
             "verificacion_peores_4_semillas_cuadrante_revisado": {
                 "casos": p9_casos,
                 "todas_cumplen_plazo": all(v["cumple_plazo"] for v in p9_casos.values()),
-                "todas_conservan_reserva_semanal": all(v["conserva_reserva_semanal"] for v in p9_casos.values()),
-                "margen_min_h": min(v["margen_h"] for v in p9_casos.values() if v["margen_h"] is not None),
+                "todas_conservan_reserva_semanal": all(
+                    v["conserva_reserva_semanal"] for v in p9_casos.values()
+                ),
+                "margen_min_h": min(
+                    v["margen_h"] for v in p9_casos.values() if v["margen_h"] is not None
+                ),
             },
         },
         "punto_10_doble_averia_op20": {
@@ -234,24 +197,40 @@ def main() -> None:
             "resumen_con_vuelta_anticipada": {
                 "casos_totales": len(con_vuelta),
                 "todos_cumplen_plazo": all(v["cumple_plazo"] for v in con_vuelta),
-                "todos_conservan_reserva_semanal": all(v["conserva_reserva_semanal"] for v in con_vuelta),
+                "todos_conservan_reserva_semanal": all(
+                    v["conserva_reserva_semanal"] for v in con_vuelta
+                ),
                 "margen_min_h": min(v["margen_h"] for v in con_vuelta if v["margen_h"] is not None),
             },
             "contraste_sin_vuelta_anticipada_preagosto_24h": {
                 "casos_totales": len(sin_vuelta),
-                "todos_conservan_reserva_semanal": all(v["conserva_reserva_semanal"] for v in sin_vuelta),
+                "todos_conservan_reserva_semanal": all(
+                    v["conserva_reserva_semanal"] for v in sin_vuelta
+                ),
                 "margen_min_h": min(v["margen_h"] for v in sin_vuelta if v["margen_h"] is not None),
             },
         },
         "limite": "Comprobación dirigida sobre las semillas críticas con el cuadrante de 20 semillas; no reemplaza las campañas largas de 59 años ni la matriz completa de respuesta-averias.json, cuyo relanzado queda pendiente de aprobación explícita.",
     }
-    datos.save(DESTINO, documento, ensure_ascii=False, indent=2)
-    print(json.dumps({
-        "destino": DESTINO,
-        "p9": documento["punto_9_disponibilidad_98"]["verificacion_peores_4_semillas_cuadrante_revisado"],
-        "p10_con_vuelta": documento["punto_10_doble_averia_op20"]["resumen_con_vuelta_anticipada"],
-        "p10_sin_vuelta": documento["punto_10_doble_averia_op20"]["contraste_sin_vuelta_anticipada_preagosto_24h"],
-    }, ensure_ascii=False, indent=2))
+    datos.save(DESTINO, documento)
+    print(
+        json.dumps(
+            {
+                "destino": DESTINO,
+                "p9": documento["punto_9_disponibilidad_98"][
+                    "verificacion_peores_4_semillas_cuadrante_revisado"
+                ],
+                "p10_con_vuelta": documento["punto_10_doble_averia_op20"][
+                    "resumen_con_vuelta_anticipada"
+                ],
+                "p10_sin_vuelta": documento["punto_10_doble_averia_op20"][
+                    "contraste_sin_vuelta_anticipada_preagosto_24h"
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

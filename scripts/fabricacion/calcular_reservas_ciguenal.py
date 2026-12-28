@@ -1,13 +1,9 @@
 """Presupuesta las reservas nominales completas de estudio del cigüeñal."""
 
-from pathlib import Path
-
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = (
-    ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
-)
+ROOT = datos.ROOT
+SOURCE = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
 NARIZ = ROOT / "data/definicion-piezas/resultados/reserva-nariz-ciguenal-fusion.json"
 ZONAS = ROOT / "data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json"
 TARGET = ROOT / "data/definicion-piezas/resultados/caracteristicas.json"
@@ -16,9 +12,7 @@ DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-ciguenal.json"
 
 def caso(nominal, variacion, localizacion, distorsion, saneado, acabado):
     """Calcula el remanente de una reserva tras descontar sus partidas."""
-    restante = round(
-        nominal - variacion - localizacion - distorsion - saneado - acabado, 6
-    )
+    restante = round(nominal - variacion - localizacion - distorsion - saneado - acabado, 6)
     return {
         "nominal_mm": nominal,
         "variacion_entrada_mm": variacion,
@@ -40,12 +34,8 @@ def main():
     relacion_forma = volumen / volumen_envolvente
     if not 0.16 < relacion_forma <= 0.32:
         raise ValueError("La relación de forma ha salido del intervalo S3 estudiado")
-    diametro_objetivo = datos.load(
-        TARGET, pointer="/ciguenal/main_journals/0/diameter_mm"
-    )
-    diametro_munequilla = datos.load(
-        TARGET, pointer="/ciguenal/crankpins/0/diameter_mm"
-    )
+    diametro_objetivo = datos.load(TARGET, pointer="/ciguenal/main_journals/0/diameter_mm")
+    diametro_munequilla = datos.load(TARGET, pointer="/ciguenal/crankpins/0/diameter_mm")
     diametro_preforma = 69.0
     radial = (diametro_preforma - diametro_objetivo) / 2
     if abs((65.0 - diametro_munequilla) / 2 - radial) > 1e-9:
@@ -90,9 +80,7 @@ def main():
                 **caso(2.00, 0.30, 0.20, 0.10, 0.20, 0.30),
                 "nota": "Sin inducción; 0,30 mm de acabado corresponde a pase final de torneado.",
             },
-            "extremos_F000_F002_axial_cada_uno": caso(
-                3.00, 0.10, 0.10, 0.05, 0.10, 0.10
-            ),
+            "extremos_F000_F002_axial_cada_uno": caso(3.00, 0.10, 0.10, 0.05, 0.10, 0.10),
             "cono_F067_normal": {
                 **caso(cono_normal, 0.30, 0.20, 0.10, 0.20, 0.30),
                 "nota": "Muestra de 56 puntos; si la variación de entrada sube de 0,30 a 0,62 mm, el resto normal se anula.",
@@ -116,22 +104,14 @@ def main():
             },
             "analisis_sin_centros_extremos": {
                 "reserva_axial_por_extremo_mm": 3.00,
-                "material_siempre_eliminable_antes_acabado_mm": round(
-                    3.00 - 0.10 - 0.10 - 0.05, 3
-                ),
+                "material_siempre_eliminable_antes_acabado_mm": round(3.00 - 0.10 - 0.10 - 0.05, 3),
                 "masa_preforma_kg": 30.413,
                 "conclusion": "Un taladro de centrado <= 2,75 mm no arrastra 30,4 kg y uno mayor deja resto en x=-656,7 o +70 mm; se prescinde de centros mediante tres pistas Ø64,8x20 mm.",
             },
-            "sensibilidad_axial_variacion_0_15": caso(
-                axial, 0.15, 0.10, 0.05, 0.10, 0.10
-            ),
-            "sensibilidad_axial_variacion_0_80": caso(
-                axial, 0.80, 0.10, 0.05, 0.10, 0.10
-            ),
+            "sensibilidad_axial_variacion_0_15": caso(axial, 0.15, 0.10, 0.05, 0.10, 0.10),
+            "sensibilidad_axial_variacion_0_80": caso(axial, 0.80, 0.10, 0.05, 0.10, 0.10),
             "interpretacion": "La reserva nominal se reparte en variación de entrada, localización, distorsión, saneado y acabado. El remanente radial es material disponible para desbaste; el remanente axial es margen. Los resultados requieren que las cotas de variación se cumplan en cada zona; el muestreo CAD no demuestra mínimo global.",
         },
-        ensure_ascii=False,
-        indent=2,
     )
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 

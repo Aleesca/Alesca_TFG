@@ -7,12 +7,9 @@ def sample_roads():
     """Matriz asimetrica artificial que permite detectar origen/destino invertidos."""
     ids = ["SUM-OU", "SUM-PV", "DST-ES", "DST-EU", "ESP-TEST"]
     nodes = [
-        {"id": key, "tipo": "artificial", "latitud": i, "longitud": i}
-        for i, key in enumerate(ids)
+        {"id": key, "tipo": "artificial", "latitud": i, "longitud": i} for i, key in enumerate(ids)
     ]
-    matrix = [
-        [0 if i == j else (10 * i + j) * 1000 for j in range(5)] for i in range(5)
-    ]
+    matrix = [[0 if i == j else (10 * i + j) * 1000 for j in range(5)] for i in range(5)]
     points = [{"location": [i, i], "distance": 0} for i in range(5)]
     return {
         "nodos": nodes,
@@ -40,18 +37,14 @@ def test_direccion_arcos_y_ruta_desconocida():
     result = M.road_indicators(data, ["ESP-TEST"])
     assert result["parcelas"][0]["escenarios"][0]["indice_media_tres_arcos_km"] is None
     assert (
-        result["accesibilidad_ecosistema"][0]["entidades"][0][
-            "ambito_90_min_en_ambas_direcciones"
-        ]
+        result["accesibilidad_ecosistema"][0]["entidades"][0]["ambito_90_min_en_ambas_direcciones"]
         is None
     )
 
 
 def test_formacion_no_usa_radio_de_proveedores_y_respeta_ambos_sentidos():
     data = sample_roads()
-    data["nodos"].append(
-        {"id": "FOR-TEST", "tipo": "artificial", "latitud": 5, "longitud": 5}
-    )
+    data["nodos"].append({"id": "FOR-TEST", "tipo": "artificial", "latitud": 5, "longitud": 5})
     matrix = data["matriz_osrm"]
     for key in ("distances", "durations"):
         for row in matrix[key]:
@@ -71,8 +64,6 @@ def test_formacion_no_usa_radio_de_proveedores_y_respeta_ambos_sentidos():
     matrix["durations"][5][4] = None
     result = M.road_indicators(data, ["ESP-TEST"])
     assert (
-        result["accesibilidad_formacion"][0]["centros"][0][
-            "ambito_60_min_en_ambas_direcciones"
-        ]
+        result["accesibilidad_formacion"][0]["centros"][0]["ambito_60_min_en_ambas_direcciones"]
         is None
     )

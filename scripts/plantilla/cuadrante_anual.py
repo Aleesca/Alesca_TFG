@@ -20,8 +20,10 @@ import programacion_turnos as prog
 DESTINO = "data/fabricacion/resultados/cuadrante-anual.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
 VALIDACION_SUP08 = "data/distribucion-planta/resultados/validacion-sup08.json"
+APERTURA = "/parametros_internos_nivel_1/apertura_h_anuales"
+SOLAPE_MIN = "/conciliacion_relevo/horas/relevo/solape_en_puesto_min"
 
-TURNO_H = 8.0
+TURNO_H = prog.TURNO_H
 TURNOS_DIA = 3
 # Dotación adoptada cov4: un mantenimiento polivalente más, sin entrega presencial
 REFUERZO_COV4_PUESTOS = 1
@@ -147,14 +149,17 @@ def presencial_por_rol(entrega_presencial: dict[str, int]) -> dict[str, int]:
     return presencial
 
 
-def _calcular_escenarios(laboral: dict, sup08: dict) -> tuple[dict, dict]:
-    entradas = laboral["parametros_internos_nivel_1"]
-    puestos = {**entradas["puestos_turno"]["directos"], **entradas["puestos_turno"]["indirectos"]}
-    relevo = sup08["conciliacion_relevo"]
-    presencial = presencial_por_rol(relevo["organizacion"]["entrega_presencial"])
-    apertura = entradas["apertura_h_anuales"]
-    solape_h = relevo["horas"]["relevo"]["solape_en_puesto_min"] / 60.0
-    sensibilidades = laboral["sensibilidades"]
+def calcular_escenarios() -> tuple[dict, dict]:
+    """Nómina de cada escenario de ausencia, con y sin refuerzo cov4, y relevo presencial por rol."""
+    # Solo lo que usa: los años simulados pasan por aquí y no dependen del resto de esos registros.
+    por_turno = datos.load(COSTES_LABORAL, pointer="/parametros_internos_nivel_1/puestos_turno")
+    puestos = {**por_turno["directos"], **por_turno["indirectos"]}
+    presencial = presencial_por_rol(
+        datos.load(VALIDACION_SUP08, pointer="/conciliacion_relevo/organizacion/entrega_presencial")
+    )
+    apertura = datos.load(COSTES_LABORAL, pointer=APERTURA)
+    solape_h = datos.load(VALIDACION_SUP08, pointer=SOLAPE_MIN) / 60.0
+    sensibilidades = datos.load(COSTES_LABORAL, pointer="/sensibilidades")
     jornada = sensibilidades[ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
 
     ausencias = {"base_sin_ausencias": 0.0} | {
@@ -169,7 +174,7 @@ def _calcular_escenarios(laboral: dict, sup08: dict) -> tuple[dict, dict]:
         escenario_cov4(nombre): (con_refuerzo, ausencia) for nombre, ausencia in ausencias.items()
     }
 
-    taquillas = sup08["aforos_y_recintos_pb"]["taquillas"]["diseno"]
+    taquillas = datos.load(VALIDACION_SUP08, pointer="/aforos_y_recintos_pb/taquillas/diseno")
     escenarios = {}
     for nombre, (dotacion, ausencia) in definiciones.items():
         caso = cuadrante(dotacion, presencial, apertura, solape_h, jornada, ausencia)
@@ -181,12 +186,14 @@ def _calcular_escenarios(laboral: dict, sup08: dict) -> tuple[dict, dict]:
 def _nominativo(caso: dict, calendario: dict) -> dict:
     puestos = {r: v["puestos_turno"] for r, v in caso["roles"].items()}
     nomina = {r: v["personas_nomina"] for r, v in caso["roles"].items()}
-    return prog.construir_y_verificar_cuadrante(puestos, nomina, pausa_indirectos(puestos), calendario)
+    return prog.construir_y_verificar_cuadrante(
+        puestos, nomina, pausa_indirectos(puestos), calendario
+    )
 
 
 def construir_cuadrante_escenario(nombre: str, calendario: dict) -> dict:
     """Genera asignaciones y competencias de un solo escenario del cuadrante."""
-    escenarios, _ = _calcular_escenarios(datos.load(COSTES_LABORAL), datos.load(VALIDACION_SUP08))
+    escenarios, _ = calcular_escenarios()
     return _nominativo(escenarios[nombre], calendario)
 
 
@@ -198,7 +205,7 @@ def calcular() -> dict:
     relevo = sup08["conciliacion_relevo"]["horas"]
     apertura = entradas["apertura_h_anuales"]
     solape_h = relevo["relevo"]["solape_en_puesto_min"] / 60.0
-    escenarios, presencial = _calcular_escenarios(laboral, sup08)
+    escenarios, presencial = calcular_escenarios()
     jornada = laboral["sensibilidades"][ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
     peor = escenarios[ESCENARIOS_AUSENCIA[-1]]["ausencia"]
     taquillas = sup08["aforos_y_recintos_pb"]["taquillas"]["diseno"]
@@ -230,8 +237,12 @@ def calcular() -> dict:
             "resumen_por_rol": cuad_nom["resumen_por_rol"],
         }
 
-    puestos_base = {r: v["puestos_turno"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
-    nom_base = {r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
+    puestos_base = {
+        r: v["puestos_turno"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()
+    }
+    nom_base = {
+        r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()
+    }
     nom_abs = {
         r: v["personas_nomina"]
         for r, v in escenarios["3_ausencias_ampliadas_neta_7_71pct"]["roles"].items()
@@ -278,7 +289,9 @@ def calcular() -> dict:
         "relevo_presencial_por_rol": presencial,
         "pausa_indirectos": {
             "duracion_min": pausa_min,
-            "horas_anuales_cubiertas_en_presencia": round(indirectos * pausa_min / 60.0 * turnos, 1),
+            "horas_anuales_cubiertas_en_presencia": round(
+                indirectos * pausa_min / 60.0 * turnos, 1
+            ),
             "cuadro": [
                 {"sale": sale, "cubre": cubre, "oleada": oleada}
                 for sale, cubre, oleada in pausa_indirectos(puestos_base)
@@ -334,7 +347,7 @@ def main() -> None:
     args = parser.parse_args()
 
     res = calcular()
-    datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, res)
     for nombre, caso in res["escenarios"].items():
         t = caso["total"]
         print(

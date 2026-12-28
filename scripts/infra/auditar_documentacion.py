@@ -206,9 +206,7 @@ def auditar(directorios, raiz):
     raiz = Path(raiz).resolve()
     rutas = []
     for directorio in directorios:
-        rutas.extend(
-            ruta for ruta in Path(directorio).resolve().rglob("*.py") if ruta.is_file()
-        )
+        rutas.extend(ruta for ruta in Path(directorio).resolve().rglob("*.py") if ruta.is_file())
     rutas.sort(key=lambda ruta: ruta.relative_to(raiz).as_posix())
     arboles = []
     faltas = []

@@ -5,15 +5,15 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import cerrar_capacidad
-import dimensionar_ajuste_minimo as ajuste
-import ensayar_capacidad_cobertura_bajas as cobertura_bajas
+import corte_anual
 import ensayar_capacidad_reparto as capacidad
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_parque_minimo as parque_minimo
 import ensayar_personal_ciguenal as personal
 import ensayar_prueba_conjunta as conjunta
+import ensayar_recorridos_y_preventivo as ensayo_anual
 import evaluar_parada_semanal as parada_semanal
+import paralelo
 import piloto_integrado as piloto
 import reparto
 import validar_plazo_reparto as plazo
@@ -56,29 +56,24 @@ def _planas(entradas):
     }
 
 
-def _replica_capacidad():
-    capacidad._correr_replica(SEMILLA, 1800, (16, 24))
-
-
-def _cierre():
-    cerrar_capacidad.calcular()
-
-
 SATURACION_DECLARADOS = {"cadencia", "cadenas", "colas_horarias"}
 
 ENSAYOS = {
-    "capacidad": (_replica_capacidad, SATURACION_DECLARADOS),
-    "capacidad_con_bajas": (cobertura_bajas.main, SATURACION_DECLARADOS | {"bajas_turnos"}),
-    "cierre": (_cierre, set()),
+    "capacidad": (lambda: capacidad.correr_replica(SEMILLA), SATURACION_DECLARADOS),
+    "capacidad_con_bajas": (
+        lambda: capacidad.correr_replica(SEMILLA, con_bajas=True),
+        SATURACION_DECLARADOS | {"bajas_turnos"},
+    ),
+    "cierre": (cerrar_capacidad.calcular, set()),
     "plazo": (lambda: plazo.simular((0.70, SEMILLA, False, False)), set()),
     "fiabilidad": (
-        lambda: fiab._simular_tarea_worker(
-            {"bloque": "A", "clave": "c", "reparto": 0.70, "semilla": SEMILLA}
-        ),
+        lambda: fiab.simular_ano({"reparto": 0.70, "semilla": SEMILLA}),
         {"bajas_turnos"},
     ),
     "fase2": (
-        lambda: fase2.simular_caso({"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}),
+        lambda: ensayo_anual.simular_caso(
+            {"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}
+        ),
         {"bajas_turnos"},
     ),
     "conjunta": (
@@ -87,11 +82,7 @@ ENSAYOS = {
         ),
         {"bajas_turnos"},
     ),
-    "ajuste": (
-        lambda: ajuste.simular_anual((reparto.CADENCIA, "cov4", 0.70, SEMILLA)),
-        set(),
-    ),
-    "parque_minimo": (lambda: parque_minimo._saturar((None, {}, SEMILLA)), SATURACION_DECLARADOS),
+    "parque_minimo": (lambda: parque_minimo._saturar(((), {}, SEMILLA)), SATURACION_DECLARADOS),
     "personal_ciguenal": (
         lambda: personal._replica(personal._caso(), SEMILLA),
         SATURACION_DECLARADOS,
@@ -113,9 +104,7 @@ def test_cada_ensayo_parte_de_la_planta_elegida(monkeypatch, nombre):
 
     monkeypatch.setattr(piloto, "_correr", capturar)
     # Los ensayos con procesos propios deben llegar al motor sustituido.
-    for modulo in (cobertura_bajas, cerrar_capacidad):
-        monkeypatch.setattr(modulo, "ProcessPoolExecutor", ThreadPoolExecutor)
-    monkeypatch.setattr(cobertura_bajas, "SEMILLAS", (SEMILLA,))
+    monkeypatch.setattr(paralelo, "abrir", ThreadPoolExecutor)
     with pytest.raises(_Capturado) as capturado:
         ejecutar()
 
@@ -134,7 +123,7 @@ def test_una_corrida_corta_de_la_planta_elegida_la_vacia():
     entradas = planta.entradas()
     # ``_correr`` falla si quedan piezas, transportes o plazas ocupadas.
     resumen, fines, _ = piloto._correr(
-        entradas, 1800, ajuste.politica_nominal(entradas[1]), next(flujos(SEMILLA, 1))
+        entradas, 1800, corte_anual.politica_nominal(entradas[1]), next(flujos(SEMILLA, 1))
     )
     assert {f: len(t) for f, t in fines.items()} == dict.fromkeys(fines, 1800)
     assert len(resumen["paradas_fijadas_hechas"]) == len(entradas[3]["paradas_fijadas"])

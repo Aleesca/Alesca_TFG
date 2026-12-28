@@ -5,11 +5,10 @@
 """
 
 import math
-from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 ZONAS = ROOT / "data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json"
 DEST = ROOT / "data/fabricacion/resultados/mecanica-ciguenal.json"
 
@@ -141,7 +140,7 @@ def main():
             "nota": "Solo sólido de revolución de la preforma; antes de elegir torno o rectificadora debe sumarse el voladizo radial de las garras y el útil.",
         },
     }
-    datos.save(DEST, payload, ensure_ascii=False, indent=2)
+    datos.save(DEST, payload)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

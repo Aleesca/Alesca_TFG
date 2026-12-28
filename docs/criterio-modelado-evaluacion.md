@@ -114,8 +114,8 @@ están en `data/fabricacion/resultados/`, dentro del
 | Continuidad de las tres familias | [`contrastar_continuidad_fabricacion.py`](../scripts/simulacion/contrastar_continuidad_fabricacion.py) | `contraste-continuidad-fabricacion.json` |
 | Manutención comercial | [`contrastar_manutencion_comercial_iu.py`](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) | `contraste-manutencion-comercial-iu.json` |
 | Piloto por ventanas | [`piloto_integrado.py`](../scripts/simulacion/piloto_integrado.py) | `piloto-integrado.json` |
-| Capacidad en saturación | [`ensayar_capacidad_reparto.py`](../scripts/simulacion/ensayar_capacidad_reparto.py) | `ensayo-capacidad-reparto-continua.json` y `capacidad-cobertura-continua-p08.json` |
-| Capacidad en saturación con bajas | [`ensayar_capacidad_cobertura_bajas.py`](../scripts/simulacion/ensayar_capacidad_cobertura_bajas.py) | `capacidad-cobertura-continua-bajas.json` |
+| Capacidad en saturación | [`ensayar_capacidad_reparto.py`](../scripts/simulacion/ensayar_capacidad_reparto.py) | `capacidad-cobertura-continua-p08.json` |
+| Capacidad en saturación con bajas | El mismo ensayo con `--con-bajas` | `capacidad-cobertura-continua-bajas.json` |
 | Corte anual | [`validar_plazo_cobertura_continua.py`](../scripts/simulacion/validar_plazo_cobertura_continua.py) | `plazo-cobertura-continua.json` |
 | Fiabilidad del plazo | [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | `fiabilidad-plazo-cobertura-continua.json` |
 | Averías por tipo | [`ensayar_averias_por_tipo.py`](../scripts/simulacion/ensayar_averias_por_tipo.py) | `averias-por-tipo.json` |
@@ -124,14 +124,9 @@ están en `data/fabricacion/resultados/`, dentro del
 | Una máquina menos por etapa | [`ensayar_parque_minimo.py`](../scripts/simulacion/ensayar_parque_minimo.py) | `ensayo-parque-minimo.json` |
 | Entregas al cliente | [`comprobar_entregas_cliente.py`](../scripts/simulacion/comprobar_entregas_cliente.py) | `entregas-cliente.json` |
 | Fines de semana y festivos | [`evaluar_parada_semanal.py`](../scripts/simulacion/evaluar_parada_semanal.py) | `parada-semanal.json` |
-| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
+| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
 | Tiempos límite ante una avería larga | [`planificar_respuesta_averias.py`](../scripts/simulacion/planificar_respuesta_averias.py) | `respuesta-averias.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
-
-Los registros `ensayo-capacidad-reparto.json` y `plazo-reparto.json` se conservan solo como
-antecedente congelado del calendario anterior de ocho oleadas para el contraste económico
-histórico. Los balances `cierre-capacidad.json` y `ajuste-minimo.json` son antecedentes del diseño,
-y las corridas dinámicas de `ensayo-parque-minimo.json` también usan aquel calendario.
 
 ### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
 
@@ -158,10 +153,8 @@ llenado inicial. Usa el reloj nominal y tres mantenedores. La precisión buscada
 es una semiamplitud del IC95 del 5 % en los indicadores principales.
 
 La campaña describe un horizonte finito: no acredita el año ni otra dotación de
-mantenimiento. La serie, los cortes, la precisión alcanzada y el vaciado están en
+mantenimiento. La precisión alcanzada y el vaciado están en
 `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json`.
-Para la contención de personal, consulta
-[la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia).
 
 Para estudiar la repetibilidad de tiempos, el
 [dataset de Martinez y colaboradores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
@@ -181,12 +174,7 @@ azar. La cobertura continua `H-RES-01`
 reserva personal durante todo el ciclo. El personal directo de producción (fases
 del catálogo, grupos dedicados o polivalentes, interrupción y reanudación
 `preempt-resume` ante averías y esperas separadas de `sobre_recurso`) está en el
-motor y lo usan
-[experimentos.py](../scripts/simulacion/simulacion_estocastica/experimentos.py) y en
-[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py). Sus resultados
-se guardan en `data/fabricacion/resultados/contraste-personal-estocastico.json`
-y su lectura está en
-[dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
+motor.
 El [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 incorpora la cobertura operativa por turno al flujo de las tres familias.
 
@@ -337,8 +325,7 @@ caudal sostenido y de la recuperación tras avería.
   `data/fabricacion/resultados/cribado-agv-anual.json` y se resume en
   [intralogística automatizada](intralogistica-automatizada.md). Los seis
   enlaces de `CUL-01` operan con vehículos compartidos, cunas de `2 pz` y
-  `4 pz`, plazas `ESP-*` y existencias finitas de soportes, según
-  [intralogística automatizada](intralogistica-automatizada.md#verificación-des-de-seis-enlaces-con-soportes-y-tráfico-en-8-cruces-crn).
+  `4 pz`, plazas `ESP-*` y existencias finitas de soportes.
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
   parámetros de `ESCENARIOS_DISPONIBILIDAD` con `CV = 0,05`. El modelo anual
@@ -359,12 +346,12 @@ caudal sostenido y de la recuperación tras avería.
   último. La hipótesis no fija el tamaño del lote industrial ni modela
   no conformidades, retornos o consumo de muestras destructivas.
 
-La batería `--incluir-p2` añade ensayos exploratorios de cola de `CUL-02`,
-suministro, laboratorio y averías próximas, guardados en
-`piloto-integrado.json#/riesgos_p2`. Son ventanas cortas, no un año. De ahí
-sale el sexto bastidor de `Q-TAP`: con cinco, la descarga se bloqueaba. El
-traslado de muestras sale al reunir cuatro, o antes si se bloquea una descarga
-por retención o se alcanza el corte.
+El piloto ensaya también, en ventanas cortas y no en un año, la retención de tapa con un
+bastidor menos y el laboratorio (`piloto-integrado.json#/retencion_y_laboratorio`). De ahí
+sale el sexto bastidor de `Q-TAP`, porque con cinco la descarga pasa más horas bloqueada. El
+traslado de muestras sale al reunir cuatro, o antes si se bloquea una descarga por retención o
+se alcanza el corte; se compara con llevarlas de una en una y con calibraciones, una avería y
+repeticiones en la CMM.
 
 ### Reglas de operación de la planta simulada
 
@@ -702,7 +689,7 @@ simula el calendario completo (nivel 2), también si cambian cupos, calendario
 o plazo. Recalcular costes o el cuadrante con las mismas entradas del DES no
 requiere repetir el año.
 
-Los cupos del [cierre](../scripts/simulacion/dimensionar_ajuste_minimo.py)
+Los cupos del [cierre](../scripts/simulacion/corte_anual.py)
 divididos por las horas abiertas dan un mínimo teórico por familia. No incluyen
 el tiempo de vaciado. El objetivo es aumentar las horas disponibles tras
 entregar los cupos y reservar el retraso de flujo. Las 48 h son una referencia
@@ -715,8 +702,9 @@ alimenta `36.000` piezas por familia a `62 pz/h` desde `ALM-ENT` (omitiendo la
 frontera `OP-IN -> ALM-ENT` para no inyectar descargas sintéticas de camiones a
 `62 pz/h` sobre la flota, mientras los ensayos anuales a cadencia nominal sí
 incluyen `L-01` y `L-03A`), con los buffers finitos y el mantenimiento `cov4`.
-Mide las salidas entre las horas 16 y 576 con tres semillas comunes. El mínimo
-por familia muestra si se sostiene la admisión. El 1 % adicional sobre la
+Mide las salidas entre las horas 16 y 576 con tres semillas comunes. La
+admisión se sostiene si el límite inferior del intervalo de confianza del 95 %
+de la media llega a la cadencia en las tres familias. El 1 % adicional sobre la
 cadencia se contrasta con la media y sirve para comparar la reserva, sin
 determinar por sí solo la entrega.
 
@@ -746,7 +734,7 @@ una tarea en espera bloquee a las demás antes de las pausas.
 La comprobación usa dos ciclos de `9.000` entradas por familia con un solo
 arranque y mide el segundo. La trayectoria conserva la caja de cribado. Para
 reproducir el nominal, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 18000 --nominal`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --piezas 18000 --nominal`.
 
 #### Averías con lavado dedicado
 
@@ -756,8 +744,7 @@ llenado inicial y el vaciado. La variación del material en curso (WIP) se conci
 con las entradas y liberaciones en cada corte. Los escenarios con averías incluyen
 dispersión del ciclo (`CV = 0,05`), tres mantenedores polivalentes con viaje
 ponderado y flujos aleatorios independientes por `(familia, recurso)` para ciclos
-y por `(recurso, unidad)` para averías, de modo que `--lavado base` y
-`--lavado dedicado` conservan números aleatorios comunes (CRN).
+y por `(recurso, unidad)` para averías.
 
 La producción alterna salidas individuales y por lotes, por lo que se separa el
 caudal de régimen en la ventana completa (acompañado de la
@@ -765,7 +752,7 @@ pendiente OLS del WIP sobre los cortes de turno) de la pérdida de transición d
 cierre y rearranque. Cada escenario usa doce réplicas y un intervalo t al `95 %`
 sobre las medias por réplica. La ventana no se extrapola al año completo. Se
 reproduce con
-`piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 12`.
+`piloto_integrado.py --piezas 9000 --replicas 12`.
 
 #### Recuperación de paradas aisladas
 
@@ -786,7 +773,7 @@ discreto de lotes frente al nominal, no la recuperación de la parada. Estos
 tiempos describen fallos aislados con el resto del sistema en nominal.
 
 Para reproducir las dos paradas de lavado, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --piezas 9000 --solo-paradas-lavado`.
 
 #### Vaciado y rearranque con lavado dedicado
 
@@ -804,7 +791,7 @@ En cigüeñal se descuentan además las muestras destructivas de metalografía
 Este ensayo aísla el efecto del lavado. El
 [balance anual](#margen-anual-por-familia) incorpora también las retenciones,
 los seis enlaces de culata y la agrupación de muestras. Para reproducirlo, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 0`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --piezas 9000 --replicas 0`.
 
 ### Cierre de capacidad para `V300000`
 
@@ -834,8 +821,8 @@ misma cadencia en las tres familias, sin colas, lotes ni caminatas del personal
 máquinas y `f = 0,85` a los puestos manuales. Se consulta en
 `cierre-capacidad.json#/capacidad_estatica`.
 
-El recurso más estrecho es la metrología `CUL-04`, por la reserva del 15 % del
-tiempo manual. Esa reserva es una sensibilidad de diseño. El DES ya cobra los
+El recurso más estrecho es el centro de tapa. Le siguen `CUL-A` y la metrología `CUL-04`, esta
+por la reserva del 15 % del tiempo manual. Esa reserva es una sensibilidad de diseño. El DES ya cobra los
 tiempos de operación y preparación y simula pausas, desplazamientos y espera de
 personal, así que no descuenta además un 15 % fijo.
 
@@ -847,16 +834,30 @@ de cada etapa. Primero descarta con la cota estática las etapas que no llegan a
 cadencia de los cupos (`ensayo-parque-minimo.json#/criba`) y después simula las
 restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
 
-- **`CUL-01` y `OP-130` no compensan.** Para sostener la admisión necesitarían más
-  personas, y un puesto en los tres turnos cuesta más que la máquina que se ahorra.
-- **La cuarta `OP-90` se mantiene por el suministro.** Es la única con interés
-  económico, pero con tres rectificadoras el plazo dejaba de cumplirse en parte de
-  los casos con bajas y un corte de preformas que el parque completo sí superaba
-  (`#/robustez_op90`). Prescindir de ella solo tendría sentido si se acepta no
-  cubrir ese corte.
+- **`CUL-A` y `OP-130` hacen falta.** Con una menos no se sostiene la admisión con ninguna
+  de las formas de atenderlas que se ensayan.
+- **`CUL-BRUTO` y `CUL-CIERRES` tienen una máquina de reserva.** Se puede quitar una de cualquiera
+  de los dos amarres, o una de cada uno a la vez, con el personal actual. La planta sostiene la
+  admisión, cumple el plazo en los doce años del contraste y resiste el corte de preformas de
+  `36 h` y la avería larga de otra máquina del mismo amarre igual que con el parque completo.
+- **La cuarta `OP-90` se puede cambiar por un puesto si se reorganiza la zona.** Con tres
+  rectificadoras y la plantilla actual no se cumple el plazo, y añadir una persona a la zona tal
+  como está no basta. Sí se cumple, en los doce años y con el corte, si esa persona se dedica solo
+  a `OP-100` y el operario de `OP-90` sale hacia la máquina antes de que termine el ciclo. Aquí la
+  reserva sí protege: con otra `OP-90` averiada `96 h` el margen baja más que con cuatro y, al
+  final del año, no cubre las paradas semanales.
 
-El ensayo retira una sola máquina cada vez y no incluye averías de varios días. No
-demuestra que el parque sea el más barato posible con otra organización del trabajo.
+Las averías duran `24`, `48` y `96 h`, a mitad de año, antes de agosto y al final, en el año más
+ajustado con bajas (`#/robustez/averias`; los cortes, en `#/robustez/cortes`). Hay dos límites que no
+dependen de la reserva, porque también los tiene el parque completo:
+
+- El corte de `36 h` deja un margen que no cubre además las paradas semanales.
+- Una avería de `96 h` en un centro de culata justo antes de agosto incumple el plazo. El modelo deja
+  la pieza dentro de la máquina y la línea no se vacía hasta repararla; en planta se sacaría.
+
+El parque se mantiene completo, con esas máquinas como reserva. El ensayo usa la disponibilidad
+base y no valora el ahorro ni los cambios de distribución, así que no demuestra que el parque sea
+el más barato posible.
 
 #### Corte anual con cupos exactos
 
@@ -931,7 +932,8 @@ antemano y el caso base (`fiabilidad-plazo-cobertura-continua.json`). Separa:
   peores semillas de A con el otro reparto de averías. No entra en las cotas.
 - **Bloque C robustez (`/bloque_c_robustez_y_equilibrio`):** busca en qué banda de
   `A_T`, `CV` y rendimiento cambia de signo el margen de la semilla crítica (sin interpolar raíz
-  puntual cuando la curva no es monótona; no es una cota al 95 %). Remite por enlace a los
+  puntual cuando la curva no es monótona; no es una cota al 95 %). Solo se busca con el refuerzo de
+  mantenimiento adoptado (`cov4`). Remite por enlace a los
   ensayos independientes de ausencias y cortes de suministro sin incrustar copias previas.
 - **Bloque de averías largas (`/bloque_averias_largas_59`):** repite las 59 semillas con
   `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No entra en las cotas de A.
@@ -1102,7 +1104,7 @@ Quedan como requisitos de compra y condiciones de operación sin personal:
 
 #### Recorridos, averías largas, preventivo y retrabajos
 
-[`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py)
+[`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py)
 simula años que cambian un supuesto cada vez (`fase2-huecos.json#/casos`) y,
 con `--preagosto`, otros con una avería de 24 h junto al cierre de agosto
 (`averias-preagosto.json#/casos`). Usa las tres semillas con menos margen de la
@@ -1402,8 +1404,8 @@ Calidad y Planificación.
 #### Refuerzo de mantenimiento adoptado
 
 Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
-polivalentes por turno. El [contraste de mantenimiento](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
-descartó antes trasladar el preventivo a días sin producción.
+polivalentes por turno. La [comparación de costes](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
+da más caro externalizar el preventivo en turno.
 
 La [campaña de 59 años](#decisión-sobre-una-campaña-de-fiabilidad) se ha repetido con tres técnicos,
 sin el segundo polivalente (`fiabilidad-plazo-cov3.json`, con `--mantenimiento cov3`). Las bajas de

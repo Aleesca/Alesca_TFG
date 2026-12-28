@@ -17,13 +17,15 @@ from pathlib import Path
 import almacen_datos as datos
 from simulador.motor import FAMILIAS, Llegadas, Paso, Suboperacion, simular
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = datos.ROOT
 CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 TAP = "data/fabricacion/resultados/balance-tapa.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 
 ENTRADAS_CONTRASTE = 9000
+
+
 def construir_referencia(raiz: Path | None = None):
     """Lee el parque condicionado y separa los amarres que el registro agrupa."""
     raiz = ROOT if raiz is None else raiz
@@ -34,11 +36,7 @@ def construir_referencia(raiz: Path | None = None):
     programa = ciguenal["programa"]
     if programa["horas_nominales_anuales"] != recuento["horas_nominales_comunes"]:
         raise ValueError("Los calendarios no comparten apertura")
-    intervalo = (
-        programa["horas_nominales_anuales"]
-        * 3600
-        / programa["entradas_anuales_hipotesis"]
-    )
+    intervalo = programa["horas_nominales_anuales"] * 3600 / programa["entradas_anuales_hipotesis"]
     por_id = {op["id"]: op for op in culata["operaciones"]}
     grupos = recuento["preparaciones_culata_hipotesis"]
 
@@ -74,9 +72,7 @@ def construir_referencia(raiz: Path | None = None):
             recurso, piezas = op["recurso"], op["piezas_ciclo"]
             proceso = op["ciclo_s"]
             preparacion = op["preparacion_s_campana"]
-        sub = Suboperacion(
-            identificador, proceso, preparacion, lote_tapa, f"tapa:{identificador}"
-        )
+        sub = Suboperacion(identificador, proceso, preparacion, lote_tapa, f"tapa:{identificador}")
         return Paso(recurso, piezas, (sub,))
 
     operaciones = {op["op"]: op for op in ciguenal["operaciones"]}
@@ -85,9 +81,7 @@ def construir_referencia(raiz: Path | None = None):
         ops = [operaciones[identificador] for identificador in ids]
         recurso = ops[0]["recurso"]
         piezas = ops[0]["piezas_simultaneas"]
-        if any(
-            op["recurso"] != recurso or op["piezas_simultaneas"] != piezas for op in ops
-        ):
+        if any(op["recurso"] != recurso or op["piezas_simultaneas"] != piezas for op in ops):
             raise ValueError(f"Operaciones incompatibles en un mismo paso: {ids}")
         subs = tuple(
             Suboperacion(
@@ -117,9 +111,7 @@ def construir_referencia(raiz: Path | None = None):
             culata_paso(["CUL-03"], "lavadora_culata"),
             culata_paso(["CUL-04"], "metrologia_culata"),
         ),
-        "TAP": tuple(
-            tapa_paso(op) for op in ("TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04")
-        ),
+        "TAP": tuple(tapa_paso(op) for op in ("TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04")),
         "CIG": (
             cig_paso("OP-10"),
             cig_paso("OP-20"),
@@ -148,8 +140,7 @@ def _cargas_modelo(rutas):
         for paso in ruta:
             for sub in paso.suboperaciones:
                 cargas[paso.recurso] = cargas.get(paso.recurso, 0.0) + (
-                    sub.proceso_s / paso.piezas_ciclo
-                    + sub.preparacion_s / sub.lote_preparacion
+                    sub.proceso_s / paso.piezas_ciclo + sub.preparacion_s / sub.lote_preparacion
                 )
     return cargas
 
@@ -190,9 +181,9 @@ def main():
         segundos = resultado.segundos_por_pieza(recurso, caso["piezas"])
         unidades = caso["parque"][recurso]
         estatica = carga / (unidades * caso["intervalo_s"])
-        observada = (
-            resultado.proceso_s[recurso] + resultado.preparacion_s[recurso]
-        ) / (unidades * reloj)
+        observada = (resultado.proceso_s[recurso] + resultado.preparacion_s[recurso]) / (
+            unidades * reloj
+        )
         print(
             f"{recurso} | {segundos:.6f} | {carga:.6f} | {segundos - carga:.6f} | "
             f"{observada:.2%} | {estatica:.2%}"

@@ -152,8 +152,7 @@ void Motor::programar_preventivo(double comienzo) {
 // Indica si no quedan piezas en curso ni medios de transporte en misión.
 // Con flota posicionada, las recargas o averías de vehículos no bloquean el cierre.
 bool Motor::planta_vacia() const {
-    return creadas == terminadas &&
-           std::none_of(flotas.begin(), flotas.end(), [](const Flota& f) {
+    return creadas == terminadas && std::none_of(flotas.begin(), flotas.end(), [](const Flota& f) {
                return f.con_posicion ? f.en_mision > 0 : f.ocupados > 0;
            });
 }

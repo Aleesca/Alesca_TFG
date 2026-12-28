@@ -5,7 +5,6 @@ import ast
 import hashlib
 import json
 import sys
-from pathlib import Path
 
 import almacen_datos as datos
 
@@ -30,7 +29,6 @@ def inventory():
                         "write_text",
                         "digest",
                         "exists",
-                        "glob_paths",
                         "unlink",
                     }
                 ):
@@ -62,14 +60,12 @@ def verify():
             raw = (
                 original
                 if original is not None
-                else (json.dumps(value, **json.loads(style)) + suffix)
-                .replace("\n", newline)
-                .encode(encoding)
+                else datos.representar(value, style, encoding, newline, suffix)
             )
             if hashlib.sha256(raw).hexdigest() != digest:
                 raise ValueError(f"Huella no equivalente: {name}")
             if json.dumps(
-                json.loads(raw, object_pairs_hook=datos._unique), ensure_ascii=False
+                json.loads(raw, object_pairs_hook=datos.sin_claves_duplicadas), ensure_ascii=False
             ) != json.dumps(value, ensure_ascii=False):
                 raise ValueError(f"Valores no equivalentes: {name}")
         return {"documentos": len(documents), "integridad": "ok", "huellas": "ok"}
@@ -92,7 +88,7 @@ def retire():
 
 
 def main():
-    """Despacha las operaciones de consulta, verificación y migración del almacén."""
+    """Despacha las operaciones de consulta, verificación y retirada del almacén."""
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -116,9 +112,7 @@ def main():
             result = {
                 "base": str(datos.database_path()),
                 "copia_portable": str(datos.SNAPSHOT),
-                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[
-                    0
-                ],
+                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[0],
             }
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

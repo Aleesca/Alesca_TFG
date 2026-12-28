@@ -6,7 +6,10 @@ from itertools import pairwise
 import almacen_datos as datos
 from _comun import ROOT
 
-TOOLGUIDE = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json"
+TOOLGUIDE = (
+    ROOT
+    / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json"
+)
 # CoroMill 200 RA200-114R38-13M con 10 plaquitas redondas RCKT 13 04 00-WM H10F.
 DC_MM, DCX_MM, PLAQUITAS = 114.3, 127.0, 10
 AP_MM = 1.5
@@ -39,11 +42,23 @@ def corte_planeado():
     potencia = tg["potencia_corte_pc_kW"] * q / tg["tasa_arranque_Q_cm3_min"]
     par = potencia * 1000 / (2 * math.pi * n / 60)
     return {
-        "fresa": "RA200-114R38-13M", "dc_mm": DC_MM, "dcx_mm": DCX_MM, "ic_mm": ic,
-        "plaquitas": PLAQUITAS, "ap_mm": AP_MM, "dcap_mm": dcap,
-        "vc_m_min": vc, "hex_mm": tg["espesor_viruta_hex_mm"], "fz_mm": fz,
-        "n_rpm": n, "vf_mm_min": vf, "ae_mm": ae, "q_cm3_min": q,
-        "potencia_kw": potencia, "par_nm": par, "fuerza_tangencial_n": par / (dcap / 2000),
+        "fresa": "RA200-114R38-13M",
+        "dc_mm": DC_MM,
+        "dcx_mm": DCX_MM,
+        "ic_mm": ic,
+        "plaquitas": PLAQUITAS,
+        "ap_mm": AP_MM,
+        "dcap_mm": dcap,
+        "vc_m_min": vc,
+        "hex_mm": tg["espesor_viruta_hex_mm"],
+        "fz_mm": fz,
+        "n_rpm": n,
+        "vf_mm_min": vf,
+        "ae_mm": ae,
+        "q_cm3_min": q,
+        "potencia_kw": potencia,
+        "par_nm": par,
+        "fuerza_tangencial_n": par / (dcap / 2000),
     }
 
 
@@ -110,9 +125,7 @@ def calcular():
         "cambio_a_fresa": 30.0,
         "retorno_barra_y_reglaje_a_8": 60.0,
         "verificacion_referencias_manual": 24.0,
-        "mandrinado": sum(
-            7 * 12.5 / ((200000 / (math.pi * d)) * 0.05) * 60 for d in (8, 9.6, 10)
-        ),
+        "mandrinado": sum(7 * 12.5 / ((200000 / (math.pi * d)) * 0.05) * 60 for d in (8, 9.6, 10)),
         "avance_planeado": largo_avance / corte["vf_mm_min"] * 60,
         "rapidos_incluido_punto_acceso": (rapido_taladros + rapido_fresa) / 40000 * 60,
         "reserva_aceleracion_y_husillo": 25.0,
@@ -158,7 +171,9 @@ def calcular():
     }
 
 
-def calcular_arco_abierto(radio_exclusion_mm=80.0, extension_tras_ji1_mm=10.0, avance_residual_desde_y_mm=85.0):
+def calcular_arco_abierto(
+    radio_exclusion_mm=80.0, extension_tras_ji1_mm=10.0, avance_residual_desde_y_mm=85.0
+):
     """Recalcula el ciclo de tapa con semicircunferencia superior (0..180°) compatible con brazo lateral en JI1.
 
     Elimina la entrada por -Y y acorta la pasada residual perpendicular para dejar el cuerpo de JI1 fuera de la fresa.
@@ -183,16 +198,16 @@ def calcular_arco_abierto(radio_exclusion_mm=80.0, extension_tras_ji1_mm=10.0, a
         (j1[0] + extension_tras_ji1_mm * uy, j1[1] - extension_tras_ji1_mm * ux),
     )
     largo_avance = (
-        sum(distancia(a, b) for a, b in lineas)
-        + math.pi * radio_exclusion_mm
-        + distancia(*huella)
+        sum(distancia(a, b) for a, b in lineas) + math.pi * radio_exclusion_mm + distancia(*huella)
     )
     plano_rapido, plano_corte = 55.641, 82.141
     p = (0, 0, 0)
     largo_taladros = base["longitud_ruta_abierta_mm"]
     rapido_taladros = 3 * largo_taladros + 21 * (24.5 + 37.0)
     for inicio, fin in ((ejes[0], ejes[-1]), (ejes[-1], ejes[0]), (ejes[0], ejes[-1])):
-        rapido_taladros += distancia(p, (*inicio, plano_rapido)) + distancia((*fin, plano_rapido), p)
+        rapido_taladros += distancia(p, (*inicio, plano_rapido)) + distancia(
+            (*fin, plano_rapido), p
+        )
     arco_ini = (j1[0] + radio_exclusion_mm, j1[1])
     arco_fin = (j1[0] - radio_exclusion_mm, j1[1])
     recorridos = lineas + [(arco_ini, arco_fin), huella]
@@ -213,7 +228,9 @@ def calcular_arco_abierto(radio_exclusion_mm=80.0, extension_tras_ji1_mm=10.0, a
         "radio_arco_mm": radio_exclusion_mm,
         "angulo_arco_deg": [0, 180],
         "extension_residual_tras_ji1_mm": extension_tras_ji1_mm,
-        "ancho_maximo_brazo_JI1_teorico_mm": round(2 * (radio_exclusion_mm - DCX_MM / 2 - MARGEN_ZAPATA_MM), 2),
+        "ancho_maximo_brazo_JI1_teorico_mm": round(
+            2 * (radio_exclusion_mm - DCX_MM / 2 - MARGEN_ZAPATA_MM), 2
+        ),
         "lineas_planeado_xy_mm": lineas,
         "segmento_tras_traslado_xy_mm": huella,
         "longitud_avance_planeado_mm": round(largo_avance, 3),

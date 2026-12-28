@@ -12,7 +12,7 @@ from simulacion_determinista import simulacion_determinista as det
 def _crear_simulador_base(piezas=20, cap_soporte_local=2):
     encaje = ad.load(srl.ROOT / srl.ENCAJE_PATH)
     ref = det.construir_referencia()
-    geom = srl.extraer_geometria_local("I-45", parque_49=False, encaje=encaje)
+    geom = srl.extraer_geometria_local("I-45", encaje=encaje)
     return srl._SimuladorRepartoLocal(
         geom,
         ref,

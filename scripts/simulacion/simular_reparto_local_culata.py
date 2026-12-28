@@ -14,7 +14,6 @@ averías ni la sensibilidad ``+10 s`` en ``CUL-A``.
 
 from __future__ import annotations
 
-import argparse
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from functools import cache, partial
@@ -26,6 +25,7 @@ from typing import NamedTuple
 
 import almacen_datos as ad
 import contrastar_flujo_culata as cfc
+import paralelo
 from _encaje_iu_grafo import (
     _aisle_centerline,
     _build_aisle_crossings,
@@ -41,17 +41,11 @@ from simulacion_determinista import simulacion_determinista as det
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/distribucion-planta/resultados/reparto-local-culata.json"
 ENCAJE_PATH = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
-FASES_PATH = "data/fabricacion/resultados/fases-atencion.json"
-PERSONAL_ESTOCASTICO_PATH = (
-    "data/fabricacion/resultados/contraste-personal-estocastico.json"
-)
-RUTA_CULATA_PATH = "data/fabricacion/tiempos-ruta-estudio.json"
-RECUENTO_PATH = "data/fabricacion/resultados/recuento-puestos.json"
 
 PIEZAS_SERIE = 9_000
 VENTANA_DEFECTO = (1_000, 8_000)
 SERIE_LARGA = {"piezas": 36_000, "ventana": (2_000, 34_000)}
-PIEZAS_CUNA = 4
+PIEZAS_CUNA = cfc.PIEZAS_CUNA
 VELOCIDAD_REF_M_S = 1.5
 T_PIEZA_LOCAL_S = 15.0
 CAP_SOPORTE_LOCAL = 2
@@ -69,10 +63,8 @@ MANIOBRAS_ESP_S = {
     "deposito_vacia": 10.0,
 }
 
-SUBCONJUNTO_44 = {
-    "I-45": ("CUL-A-D2_0_0",),
-    "U-45": ("CUL-A-S_4_0",),
-}
+# Puesto de CUL-A que se quita en cada implantación para comparar con 44 centros.
+PUESTO_RETIRADO_44 = {"I-45": "CUL-A-D2_0_0", "U-45": "CUL-A-S_4_0"}
 
 GRUPOS_CUL01 = ("CUL-BRUTO", "CUL-A", "CUL-CIERRES")
 ENLACES = ("L1_BRUTO_A", "L2_A_CIERRES")
@@ -163,18 +155,14 @@ def _calcular_distancias(
         for dst, (_, pt_d, w_d) in puerto.items():
             eje = desde[pt_d]
             dist_eje[src, dst] = _r2(eje)
-            dist_borde[src, dst] = (
-                0.0 if src == dst else _r2(eje + w_s / 2.0 + w_d / 2.0)
-            )
+            dist_borde[src, dst] = 0.0 if src == dst else _r2(eje + w_s / 2.0 + w_d / 2.0)
     for (u, v), val in dist_borde.items():
         if abs(val - dist_borde[v, u]) > 1e-9:
             raise AssertionError(f"Distancia asimétrica en {layout_id}: {u} <-> {v}")
     return dist_borde, dist_eje
 
 
-def _validar_distancias_traspaso(
-    dist_traspaso: dict, dist_borde: dict, dist_eje: dict
-) -> None:
+def _validar_distancias_traspaso(dist_traspaso: dict, dist_borde: dict, dist_eje: dict) -> None:
     """Contrasta las distancias calculadas con las publicadas en encaje-espacial-iu."""
     for enlace in ENLACES:
         publicado = dist_traspaso[enlace]
@@ -190,33 +178,22 @@ def _validar_distancias_traspaso(
 
 
 def extraer_geometria_local(
-    layout_id: str,
-    parque_49: bool = False,
-    encaje: dict | None = None,
-    drop_override: tuple[str, ...] | None = None,
+    layout_id: str, retirados: tuple[str, ...] = (), encaje: dict | None = None
 ) -> dict:
     """Extrae módulos 8×8 m, puerto frontal único por módulo y distancias eje/borde."""
-    if layout_id not in SUBCONJUNTO_44:
-        raise ValueError(f"Implantación no admitida: {layout_id}")
     if encaje is None:
         encaje = ad.load(ROOT / ENCAJE_PATH)
     sol = encaje["solucion_cul01_dedicado_45"]
     elementos = sol["layouts"][layout_id]["elementos"]
-    if drop_override is None:
-        drop_override = SUBCONJUNTO_44[layout_id] if parque_49 else ()
-    drop = set(drop_override)
+    drop = set(retirados)
 
     lineas = [
         (a["id"], _aisle_centerline(a), a)
         for a in elementos
         if a["categoria"] == "aisle" and min(a["ancho_m"], a["alto_m"]) >= 4.19
     ]
-    puertos_esp = {
-        e["id"]: _puertos(e, lineas) for e in elementos if e["id"] in STAGING_IDS
-    }
-    modulos = {
-        cid: _modulos_grupo(elementos, cid, lineas, drop) for cid in GRUPOS_CANONICOS
-    }
+    puertos_esp = {e["id"]: _puertos(e, lineas) for e in elementos if e["id"] in STAGING_IDS}
+    modulos = {cid: _modulos_grupo(elementos, cid, lineas, drop) for cid in GRUPOS_CANONICOS}
     puntos = {aid: set() for aid, _, _ in lineas}
     cruces = _build_aisle_crossings(lineas, puntos)
     for puertos in (
@@ -229,9 +206,7 @@ def extraer_geometria_local(
 
     # Cada módulo opera siempre por el puerto más próximo a su(s) espera(s).
     puerto = {eid: puertos_esp[eid][0] for eid in STAGING_IDS}
-    desde_espera = {
-        eid: _dijkstra_from_ports(graph, [puerto[eid][1]]) for eid in STAGING_IDS
-    }
+    desde_espera = {eid: _dijkstra_from_ports(graph, [puerto[eid][1]]) for eid in STAGING_IDS}
     slots_meta: dict[str, list[dict]] = {}
     for cid, grupo in modulos.items():
         slots_meta[cid] = []
@@ -279,7 +254,7 @@ def extraer_geometria_local(
             }
     return {
         "layout_id": layout_id,
-        "parque_49": parque_49,
+        "parque_49": bool(drop),
         "parque_total": sum(len(v) for v in slots.values()),
         "centros": tuple(len(v) for v in slots.values()),
         "slots_retirados_49": sorted(drop),
@@ -325,12 +300,8 @@ def _tiempos_enlace_desde_distancias(
     tiempos_vacia = []
     for key in ENLACES:
         b = distancias_traspaso[key]["borde_a_borde_m"]
-        t_toma = round(
-            b["acceso"] / velocidad_m_s + MANIOBRAS_ESP_S["recogida_llena"], 2
-        )
-        t_ent = round(
-            t_toma + b["ida"] / velocidad_m_s + MANIOBRAS_ESP_S["entrega_llena"], 2
-        )
+        t_toma = round(b["acceso"] / velocidad_m_s + MANIOBRAS_ESP_S["recogida_llena"], 2)
+        t_ent = round(t_toma + b["ida"] / velocidad_m_s + MANIOBRAS_ESP_S["entrega_llena"], 2)
         tiempos_full.append((t_toma, t_ent))
         tiempos_vacia.append(
             (
@@ -342,77 +313,6 @@ def _tiempos_enlace_desde_distancias(
             )
         )
     return tuple(tiempos_full), tuple(tiempos_vacia)
-
-
-def recuperar_referencia_entre_esperas(encaje: dict | None = None) -> dict:
-    """Reproduce y verifica los 4 casos de referencia entre esperas con cunas cerradas."""
-    if encaje is None:
-        encaje = ad.load(ROOT / ENCAJE_PATH)
-    analisis = encaje["solucion_cul01_dedicado_45"]["analisis"]
-    ref = det.construir_referencia()
-    objetivo = VENTANA_DEFECTO[1] - VENTANA_DEFECTO[0]
-    casos = {}
-    for layout_id in ("I-45", "U-45"):
-        for centros in ((8, 19, 18), (8, 18, 18)):
-            r = cfc.simular_cunas_cerradas(
-                ref,
-                centros,
-                PIEZAS_SERIE,
-                PLAZAS_EXTREMO,
-                CUNAS_POR_ENLACE,
-                *_tiempos_enlace_desde_distancias(
-                    analisis[layout_id]["distancias_traspaso"]
-                ),
-                plazas_vacias_extremo=PLAZAS_VACIAS_EXTREMO,
-                compartido=False,
-                ventana=VENTANA_DEFECTO,
-                comprobar=True,
-            )
-            publicado = next(
-                row
-                for row in analisis[layout_id]["verificacion_cunas_cerradas_des"]
-                if row["velocidad_m_s"] == VELOCIDAD_REF_M_S
-                and row["parque"] == sum(centros)
-                and row["cunas_por_enlace"] == CUNAS_POR_ENLACE
-                and not row["compartido"]
-            )
-
-            caso = {
-                "layout_id": layout_id,
-                "parque": sum(centros),
-                "centros": list(centros),
-                "entradas": r["entradas"],
-                "salidas": r["salidas"],
-                "deficit": max(0, r["entradas"] - r["salidas"]),
-                "variacion_wip": r["variacion_wip"],
-                "terminadas": r["terminadas"],
-                "vaciado_s": _r3(r["vaciado_s"]),
-                "bloqueo_s_por_entrada": [_r3(x / objetivo) for x in r["bloqueo_s"]],
-                "hambre_s_por_entrada": [_r3(x / objetivo) for x in r["hambre_s"]],
-            }
-            for clave in (
-                "viajes_llenas",
-                "viajes_vacia_acoplado",
-                "viajes_vacia_independiente",
-                "viajes_vacia_independiente_ventana",
-                "viajes_reserva_base",
-                "pico_orig_plazas",
-                "pico_orig_total",
-                "pico_dest_plazas",
-                "pico_dest_total",
-                "pico_dest_vacias",
-                "pico_base_vacias",
-            ):
-                caso[clave] = list(r[clave])
-            # El bloqueo por entrada se publica allí con menos decimales.
-            distintos = {
-                k
-                for k in caso.keys() & publicado.keys() - {"bloqueo_s_por_entrada"}
-                if caso[k] != publicado[k]
-            }
-            assert not distintos, (layout_id, centros, distintos)
-            casos[f"{layout_id}_{sum(centros)}"] = caso
-    return casos
 
 
 LIBRE, PREPARACION, PROCESO, ESPERA_PERSONAL, BLOQUEADA, PARADA = range(6)
@@ -602,12 +502,7 @@ class _Enlace:
 
     def total_piezas(self) -> int:
         """Devuelve las piezas en soportes, esperas o tránsito dentro del enlace."""
-        total = (
-            self.soporte_salida
-            + self.soporte_entrada
-            + self.viaje_llena
-            + self.piezas_en_ruta
-        )
+        total = self.soporte_salida + self.soporte_entrada + self.viaje_llena + self.piezas_en_ruta
         for cunas in (self.orig_cunas, self.dest_cunas):
             for piezas, _ in cunas:
                 total += piezas
@@ -615,10 +510,7 @@ class _Enlace:
 
     def promover_vacias(self) -> None:
         """Pasa cunas vacías retenidas a la plaza de intercambio si queda libre."""
-        while (
-            self.dest_cero
-            and self.dest_vacias + self.res_dest_vacia < PLAZAS_VACIAS_EXTREMO
-        ):
+        while self.dest_cero and self.dest_vacias + self.res_dest_vacia < PLAZAS_VACIAS_EXTREMO:
             self.dest_cero -= 1
             self.dest_vacias += 1
 
@@ -649,15 +541,11 @@ class _SimuladorRepartoLocal:
     ) -> None:
         """Inicializa máquinas, enlaces, personal, calendarios de corte y cola de eventos."""
         if piezas < 1 or cap_soporte_local < 1 or min(n_medios_local) < 1:
-            raise ValueError(
-                "Se requieren piezas, capacidad local y medios locales positivos"
-            )
+            raise ValueError("Se requieren piezas, capacidad local y medios locales positivos")
         if n_operarios is not None and n_operarios < 1:
             raise ValueError("La dotación de operarios debe ser positiva o None")
         if velocidad_m_s <= 0 or t_pieza_local_s < 0:
-            raise ValueError(
-                "Velocidad positiva y tiempo por pieza no negativo obligatorios"
-            )
+            raise ValueError("Velocidad positiva y tiempo por pieza no negativo obligatorios")
 
         self.geometria = geometria
         self.dist_borde = geometria["dist_borde"]
@@ -677,9 +565,7 @@ class _SimuladorRepartoLocal:
 
         self.inicio_med, self.fin_med = (k * self.intervalo for k in ventana)
         self.dur_win = self.fin_med - self.inicio_med
-        self.cul_subs = tuple(
-            paso.suboperaciones[0] for paso in referencia["rutas"]["CUL"][1:4]
-        )
+        self.cul_subs = tuple(paso.suboperaciones[0] for paso in referencia["rutas"]["CUL"][1:4])
         self.fases_grupo = [
             [(f.duracion_s, f.manual and f.duracion_s > 0, PROCESO) for f in fases]
             for fases in (fases_cul01[sub.id] for sub in self.cul_subs)
@@ -688,9 +574,7 @@ class _SimuladorRepartoLocal:
             [_CNC(idx, sid, g) for idx, sid in enumerate(geometria["slots"][cid])]
             for g, cid in enumerate(GRUPOS_CANONICOS)
         ]
-        tiempos = _tiempos_enlace_desde_distancias(
-            geometria["distancias_traspaso"], velocidad_m_s
-        )
+        tiempos = _tiempos_enlace_desde_distancias(geometria["distancias_traspaso"], velocidad_m_s)
         self.enlaces = [
             _Enlace(
                 g,
@@ -887,17 +771,13 @@ class _SimuladorRepartoLocal:
                     lk.soporte_entrada -= 1
                     llegada = m.entrada_ts.popleft()
                     if self.midiendo:
-                        lk.muestras["espera_tras_entrega_cnc_s"].append(
-                            self.ahora - llegada
-                        )
+                        lk.muestras["espera_tras_entrega_cnc_s"].append(self.ahora - llegada)
                     self._iniciar_cnc(m)
 
     def _parar_cul_a(self, m: _CNC, duracion_s: float) -> None:
         """Conserva la pieza y el trabajo automático pendiente durante la parada."""
         if m.estado != PROCESO or m.fase[1] or m.fin_fase_s <= self.ahora:
-            raise ValueError(
-                f"La parada requiere una fase automática activa en {m.slot_id}"
-            )
+            raise ValueError(f"La parada requiere una fase automática activa en {m.slot_id}")
         restante_s = m.fin_fase_s - self.ahora
         m.fin_fase_s = None
         m.fin_est_s += duracion_s
@@ -987,11 +867,7 @@ class _SimuladorRepartoLocal:
             self._contar(lk, "acopio_desde_base")
         acceso = lk.esp_out, inicio
         t, dist_borde, dist_eje = self._recorrer(
-            t_ini
-            + (
-                self.dist_borde[acceso] / self.velocidad
-                + MANIOBRAS_ESP_S["recogida_vacia"]
-            ),
+            t_ini + (self.dist_borde[acceso] / self.velocidad + MANIOBRAS_ESP_S["recogida_vacia"]),
             inicio,
             lk.esp_out,
             {
@@ -1024,9 +900,7 @@ class _SimuladorRepartoLocal:
         lk.muestras[medio, "borde"].append(_r2(dist_borde))
         lk.muestras[medio, "eje"].append(_r2(dist_eje))
 
-    def _recoger_en_cnc(
-        self, lk: _Enlace, m: _CNC, llegadas: list[float], t_ini: float
-    ) -> None:
+    def _recoger_en_cnc(self, lk: _Enlace, m: _CNC, llegadas: list[float], t_ini: float) -> None:
         """Retira piezas del soporte de salida y desbloquea la CNC si procede."""
         m.salida -= len(llegadas)
         lk.soporte_salida -= len(llegadas)
@@ -1051,16 +925,12 @@ class _SimuladorRepartoLocal:
             if not lk.libres["inter"]:
                 # Se descuenta la cuna que el viaje en curso aún no ha recogido.
                 pendientes = len(lk.orig_cunas) - (lk.res_dest - (lk.viaje_llena > 0))
-                self._diferir(
-                    lk, "inter", "inter_vehiculo_ocupado" if pendientes > 0 else None
-                )
+                self._diferir(lk, "inter", "inter_vehiculo_ocupado" if pendientes > 0 else None)
             elif lk.orig_cunas and lk.llenas_dest() < PLAZAS_EXTREMO:
                 self._diferir(lk, "inter", None)
                 self._programar_inter_llena(lk)
             else:
-                self._diferir(
-                    lk, "inter", "inter_esp_in_lleno" if lk.orig_cunas else None
-                )
+                self._diferir(lk, "inter", "inter_esp_in_lleno" if lk.orig_cunas else None)
                 self._programar_retorno_independiente(lk)
 
     def _programar_inter_llena(self, lk: _Enlace) -> None:
@@ -1069,9 +939,7 @@ class _SimuladorRepartoLocal:
         lk.res_dest += 1
         self._contar(lk, "inter")
         if self.midiendo:
-            lk.muestras["espera_hasta_despacho_s"].append(
-                self.ahora - lk.orig_cunas[0][1]
-            )
+            lk.muestras["espera_hasta_despacho_s"].append(self.ahora - lk.orig_cunas[0][1])
         lleva_vacia = not lk.orig_vacias and lk.base_vacias > 0
         t_extra = 0.0
         if lleva_vacia:
@@ -1087,9 +955,7 @@ class _SimuladorRepartoLocal:
             lleva_vacia,
             self.ahora,
         )
-        self._prog(
-            self.ahora + t_entrega + t_extra, self._entregar_llena, lk, self.ahora
-        )
+        self._prog(self.ahora + t_entrega + t_extra, self._entregar_llena, lk, self.ahora)
 
     def _recoger_llena(self, lk: _Enlace, lleva_vacia: bool, t_ini: float) -> None:
         """Toma la cuna llena de ESP-OUT y deposita allí la vacía de base si la traía."""
@@ -1109,9 +975,7 @@ class _SimuladorRepartoLocal:
             t_toma, t_ida, t_deposito, _, _ = lk.t_vacia
             self._retornar_vacia(lk, t_toma + t_ida + t_deposito, t_ini)
         else:
-            self._prog(
-                self.ahora + lk.t_vacia[4], self._liberar_medio, lk, "inter", t_ini
-            )
+            self._prog(self.ahora + lk.t_vacia[4], self._liberar_medio, lk, "inter", t_ini)
 
     def _programar_retorno_independiente(self, lk: _Enlace) -> None:
         """Programa un viaje de vacía si falta en origen o si bloquea el destino."""
@@ -1121,9 +985,7 @@ class _SimuladorRepartoLocal:
             vaciado_final = self.procesadas[lk.g] == self.piezas and not (
                 lk.orig_cunas or lk.res_orig or lk.viaje_llena
             )
-            if not lk.dest_cero or (
-                lk.llenas_dest() < PLAZAS_EXTREMO and not vaciado_final
-            ):
+            if not lk.dest_cero or (lk.llenas_dest() < PLAZAS_EXTREMO and not vaciado_final):
                 return
         self._diferir(lk, "inter", None)
         lk.libres["inter"] -= 1
@@ -1195,9 +1057,7 @@ class _SimuladorRepartoLocal:
             huecos.append((prioridad, m, self.cap_local - carga))
         return sorted(huecos)
 
-    def _programar_reparto(
-        self, lk: _Enlace, huecos: list[tuple[tuple, _CNC, int]]
-    ) -> None:
+    def _programar_reparto(self, lk: _Enlace, huecos: list[tuple[tuple, _CNC, int]]) -> None:
         """Reserva huecos y programa el tour óptimo de reparto desde ESP-IN."""
         t_ini = self.ahora
         piezas, llegada = lk.dest_cunas.popleft()
@@ -1264,9 +1124,7 @@ class _SimuladorRepartoLocal:
         if self._en_ventana(t_ini):
             self._anotar_distancia(lk, "reparto", dist_borde, dist_eje)
 
-    def _depositar_vacia_destino(
-        self, lk: _Enlace, en_intercambio: bool, t_ini: float
-    ) -> None:
+    def _depositar_vacia_destino(self, lk: _Enlace, en_intercambio: bool, t_ini: float) -> None:
         """Deposita la cuna vacía en la plaza reservada de ESP-IN y libera el medio."""
         lk.cunas_en_ruta -= 1
         if en_intercambio:
@@ -1311,9 +1169,7 @@ class _SimuladorRepartoLocal:
             if g > 0 and entrada != self.enlaces[g - 1].soporte_entrada:
                 raise AssertionError(f"Descuadre de soportes de entrada en grupo {g}")
         if total != self.admitidas:
-            raise AssertionError(
-                f"No se conservan las piezas: {total} != {self.admitidas}"
-            )
+            raise AssertionError(f"No se conservan las piezas: {total} != {self.admitidas}")
 
     def _registrar_cortes(self, t: float) -> None:
         """Anota WIP y cola en los cortes de la ventana alcanzados hasta ``t``."""
@@ -1337,13 +1193,9 @@ class _SimuladorRepartoLocal:
         self.cola_area_s += self.cola_entrada * dt
         self.pers_area_s += (self.pers_total - self.pers_libres) * dt
         for g, cnt in enumerate(self.estado_cnt):
-            self.estado_s[g] = [
-                s + n * dt for s, n in zip(self.estado_s[g], cnt, strict=True)
-            ]
+            self.estado_s[g] = [s + n * dt for s, n in zip(self.estado_s[g], cnt, strict=True)]
         for lk in self.enlaces:
-            lk.area_s = [
-                a + n * dt for a, n in zip(lk.area_s, lk.ocupacion, strict=True)
-            ]
+            lk.area_s = [a + n * dt for a, n in zip(lk.area_s, lk.ocupacion, strict=True)]
 
     def _programar_parada(self, parada: ParadaCULA) -> None:
         """Valida y programa la parada de una máquina de CUL-A."""
@@ -1352,12 +1204,9 @@ class _SimuladorRepartoLocal:
             raise ValueError(f"El puesto {parada.slot_id} no pertenece a CUL-A")
         fin_s = parada.inicio_s + parada.duracion_s
         if not (
-            isfinite(parada.duracion_s)
-            and self.inicio_med < parada.inicio_s < fin_s < self.fin_med
+            isfinite(parada.duracion_s) and self.inicio_med < parada.inicio_s < fin_s < self.fin_med
         ):
-            raise ValueError(
-                "La parada debe empezar y terminar dentro de la ventana de medida"
-            )
+            raise ValueError("La parada debe empezar y terminar dentro de la ventana de medida")
         self._prog(parada.inicio_s, self._parar_cul_a, m, parada.duracion_s)
 
     def _verificar_vaciado_final(self) -> None:
@@ -1409,9 +1258,7 @@ class _SimuladorRepartoLocal:
             suma = prep + proceso + espera + bloqueo + hambre + parada
             esperado = len(self.cncs[g]) * self.dur_win
             if abs(suma - esperado) > 1e-4:
-                raise AssertionError(
-                    f"Identidad temporal rota en {nombre}: {suma} != {esperado}"
-                )
+                raise AssertionError(f"Identidad temporal rota en {nombre}: {suma} != {esperado}")
             if abs(espera - self.pers_espera_grupo_s[g]) > 1e-4:
                 raise AssertionError(f"Descuadre de espera personal en {nombre}")
             sub = self.cul_subs[g]
@@ -1424,16 +1271,12 @@ class _SimuladorRepartoLocal:
                 "bloqueo_s_por_entrada": _r3(bloqueo / n_win),
                 "hambre_s_por_entrada": _r3(hambre / n_win),
                 "suma_estados_s_por_entrada": _r3(suma / n_win),
-                "margen_estatico_s_por_entrada": _r3(
-                    len(self.cncs[g]) * self.intervalo - carga
-                ),
+                "margen_estatico_s_por_entrada": _r3(len(self.cncs[g]) * self.intervalo - carga),
                 "utilizacion_activa_pct": _r2(100.0 * (prep + proceso) / esperado),
             }
             if g == 1 and self.parada:
                 if abs(parada - self.parada.duracion_s) > 1e-7:
-                    raise AssertionError(
-                        "La parada de CUL-A no se registró íntegramente"
-                    )
+                    raise AssertionError("La parada de CUL-A no se registró íntegramente")
                 grupos[nombre]["parada_s"] = _r3(parada)
         return grupos
 
@@ -1445,21 +1288,15 @@ class _SimuladorRepartoLocal:
             "pico_simultaneo_serie": self.pers_pico,
             "pico_simultaneo_ventana": self.pers_pico_ventana,
             "utilizacion_ventana_pct": (
-                None
-                if n is None
-                else _r2(100.0 * self.pers_area_s / (n * self.dur_win))
+                None if n is None else _r2(100.0 * self.pers_area_s / (n * self.dur_win))
             ),
             "horas_persona_equivalentes_ventana": _r3(self.pers_area_s / 3600.0),
             "peticiones_demoradas_ventana": self.pers_demoras,
             "espera_total_ventana_s": _r3(self.pers_espera_s),
-            "espera_media_peticion_demorada_s": _r3(
-                self.pers_espera_s / max(1, self.pers_demoras)
-            ),
+            "espera_media_peticion_demorada_s": _r3(self.pers_espera_s / max(1, self.pers_demoras)),
             "espera_por_grupo_s_entrada": {
                 nombre: _r3(espera / n_win)
-                for nombre, espera in zip(
-                    GRUPOS_CUL01, self.pers_espera_grupo_s, strict=True
-                )
+                for nombre, espera in zip(GRUPOS_CUL01, self.pers_espera_grupo_s, strict=True)
             },
         }
 
@@ -1511,9 +1348,7 @@ class _SimuladorRepartoLocal:
         duraciones = lk.muestras[medio, "duracion"]
         return {
             "dotacion": dotacion,
-            "utilizacion_ventana_pct": _r2(
-                100.0 * lk.ocupado_s[medio] / (dotacion * self.dur_win)
-            ),
+            "utilizacion_ventana_pct": _r2(100.0 * lk.ocupado_s[medio] / (dotacion * self.dur_win)),
             "misiones_serie": lk.serie[medio],
             "misiones_ventana": lk.ventana[medio],
             **recorrido,
@@ -1532,13 +1367,9 @@ class _SimuladorRepartoLocal:
             bloques[min(bloque, len(bloques) - 1)] += 1
         variacion_wip = self.entradas_med - len(salidas)
         if self.wip_cortes[cierre] - self.wip_cortes[inicio] != variacion_wip:
-            raise AssertionError(
-                "Descuadre entre cortes WIP y entradas-salidas de ventana"
-            )
+            raise AssertionError("Descuadre entre cortes WIP y entradas-salidas de ventana")
 
-        esperas, soportes, demoras, inter, locales, retornos, cunas = (
-            {} for _ in range(7)
-        )
+        esperas, soportes, demoras, inter, locales, retornos, cunas = ({} for _ in range(7))
         tramos = iter(TRAMOS_LOCALES)
         for lk, enlace in zip(self.enlaces, ENLACES, strict=True):
             tramo_out, tramo_in = next(tramos), next(tramos)
@@ -1639,13 +1470,9 @@ class _SimuladorRepartoLocal:
         return resultado
 
 
-def simular_reparto_local(
-    geometria: dict, referencia: dict, fases_cul01: dict, **opciones
-) -> dict:
+def simular_reparto_local(geometria: dict, referencia: dict, fases_cul01: dict, **opciones) -> dict:
     """Ejecuta una corrida completa del reparto local en CUL-01 y resume sus métricas."""
-    return _SimuladorRepartoLocal(
-        geometria, referencia, fases_cul01, **opciones
-    ).correr()
+    return _SimuladorRepartoLocal(geometria, referencia, fases_cul01, **opciones).correr()
 
 
 def _cargar_fases_cul01(referencia: dict) -> dict:
@@ -1655,125 +1482,49 @@ def _cargar_fases_cul01(referencia: dict) -> dict:
     return {sid: fases[sid] for sid in ids}
 
 
-def _especificacion_parametros() -> dict:
-    """Documenta el origen, clasificación y reglas operativas del reparto local."""
-    return {
-        "datos_y_referencias_vigentes": {
-            "ciclos_y_reglajes_cul01": {
-                "clase": "dato_registrado_y_hipotesis_diseno_heredada",
-                "fuente": f"{RUTA_CULATA_PATH}#/operaciones/1..6 + {RECUENTO_PATH}#/preparaciones_culata_hipotesis",
-                "detalle": "Mecanizado (dato_registrado) y tramos/reglajes (hipotesis_diseno): CUL-BRUTO 410,708 s + prep 900 s/20; CUL-A 1090,726 s + prep 900 s/20; CUL-CIERRES 1033,440 s + prep 1200 s/20; contador de lote por grupo de amarre heredado de simulacion_determinista.py.",
-            },
-            "fases_atencion_directa": {
-                "clase": "hipotesis_diseno_y_catalogo_vigente",
-                "fuente": f"{FASES_PATH}#/operaciones/1..6",
-                "detalle": "Carga y amarre 45 s, controles reservados íntegros por operación (90 s en CUL-BRUTO, 270 s en CUL-A, 360 s en CUL-CIERRES) y desamarre/descarga 45 s al final del amarre; tramos automáticos liberan operario.",
-            },
-            "dotacion_comun_cul01": {
-                "clase": "referencia_verificada",
-                "fuente": f"{PERSONAL_ESTOCASTICO_PATH}#/perfiles/dedicado_96 + docs/dimensionado-plantilla.md",
-                "detalle": "26 operarios directos en grupo común habilitado en los tres amarres con desplazamiento nulo al operar contra soporte local.",
-            },
-            "geometria_enlaces_esp_y_base": {
-                "clase": "referencia_verificada",
-                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_45",
-                "detalle": "I-45 y U-45 con los mismos pasillos, 4 esperas ESP-CUL-* de 3+1 plazas (4 cunas máx.), BASE-MAN-CUL, 8 cunas/enlace (16 totales) de 4 piezas y 2 pares dedicados inter-esperas a 1,5 m/s. Sensibilidad de 44 en CUL-A: CUL-A-D2_0_0 en I-45 y extremo este CUL-A-S_4_0 en U-45 (con sensibilidad de extremo oeste CUL-A-S_0_0).",
-            },
-            "criterio_soporte_local_8x8": {
-                "clase": "referencia_verificada",
-                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_45/frontera_atencion_operario_y_acopio_local",
-                "detalle": "Cuna/soporte local en cada módulo 8×8 m (<= 1 m del puesto frente a 8–86 m por pasillo; INSST Guía MMC 2024 y RD 487/1997 para 14,2–15,6 kg/culata).",
-            },
-            "maniobras_cuna_en_suelo": {
-                "clase": "referencia_verificada_y_hipotesis_conservada",
-                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_45/decisiones_operativas_cerradas",
-                "detalle": "15 s recogida llena / 15 s entrega llena (REF-FREE-LOGISTICS en suelo); 10 s recogida vacía / 10 s depósito vacía (hipótesis conservada de encaje-espacial-iu.json); +20 s en reposición desde base; velocidad 1,5 m/s bajo techo INSST NTP 714 <= 10 km/h.",
-            },
-        },
-        "hipotesis_de_estudio_reparto_local": {
-            "capacidad_soporte_local": {
-                "clase": "hipotesis_de_estudio",
-                "valor": CAP_SOPORTE_LOCAL,
-                "unidad": "piezas_por_soporte",
-                "justificacion": "2 piezas por soporte (~0,7×0,6 m = 0,42 m² dentro de la banda frontal de 2,0 m del módulo 8×8 m): soporte de salida en CUL-BRUTO, soportes de entrada y salida en CUL-A, soporte de entrada en CUL-CIERRES. Contraste de sensibilidad con capacidad 1.",
-            },
-            "dotacion_medios_locales": {
-                "clase": "hipotesis_de_estudio",
-                "valor": list(MEDIOS_LOCALES_BASE),
-                "unidad": "pares_medio_conductor_por_interfaz",
-                "justificacion": "4 pares dedicados locales (1 por interfaz: B->ESP-B-OUT, ESP-A-IN->A, A->ESP-A-OUT, ESP-C-IN->C), que junto a los 2 pares inter-esperas suman 6 pares en CUL-01. Sensibilidades (1, 2, 2, 1) en CUL-A y (1, 1, 1, 2) en CUL-CIERRES incluidas.",
-            },
-            "tiempo_transferencia_pieza_local": {
-                "clase": "hipotesis_de_estudio",
-                "valor": T_PIEZA_LOCAL_S,
-                "unidad": "s_por_pieza",
-                "justificacion": "15 s de manipulación asistida pieza a pieza entre carro/cuna de 4 piezas y soporte local frente al módulo 8×8 m (alineado con 15 s por maniobra en suelo; una cuna de 4 piezas suma 60 s en paradas frente a 45 s de carga/descarga de CNC).",
-            },
-            "metrica_distancia_e_itinerario": {
-                "clase": "hipotesis_de_estudio",
-                "valor": "puerto_fijo_por_modulo_y_tsp_exacto",
-                "justificacion": "Cada módulo 8×8 m y cada espera opera a través de un único puerto frontal fijo sobre su pasillo vehicular óptimo hacia su espera de servicio (peso semiancho_pasillo hasta el borde), evitando cruzar módulos de esquina entre caras; recorrido multiparada exacto (TSP <= 4 paradas) minimizando distancia borde-a-borde y conservando el orden de prioridad del despacho en empates exactos.",
-            },
-        },
-        "reglas_operativas": {
-            "entrada_cul_bruto": "Asignación a la CNC libre con mayor tiempo ocioso (desempate por índice espacial).",
-            "inicio_cnc_aguas_abajo": "Al quedar libre con in_buf > 0, la CNC toma 1 pieza de su soporte de entrada (liberando esa plaza inmediatamente para admitir la pieza en la máquina antes de reglaje o espera de operario) y solicita operario FCFS.",
-            "liberacion_maquina": "Al finalizar desamarre_y_descarga, CUL-CIERRES descarga libre; CUL-BRUTO y CUL-A transfieren al soporte de salida si out_buf < cap_soporte_local, o quedan BLOQUEADA reteniendo máquina hasta que el recolector retire una pieza.",
-            "acopio_local": "Despacho con >= 4 piezas no reservadas (o remanente al vaciado incluso con CNC BLOQUEADA), hueco en ESP-OUT (< 3) y cuna vacía en ESP-OUT o en BASE-MAN-CUL. Prioridad pieza a pieza: CNC BLOQUEADA en cabecera primero y FIFO global estricto por instante de disponibilidad; espera_despacho_s mide desde t_4 = max(ts lote) hasta el despacho.",
-            "enlace_entre_esperas": "Misma política cerrada 3+1 de simular_cunas_cerradas (retorno independiente solo si orig_vacias == 0, más rescate de emergencia si una cuna de 0 piezas retenida bloquea ESP-IN lleno a 3 o al vaciado final); cuando ESP-OUT está lleno, la cuna vacía pasa a BASE-MAN-CUL tras recorrer el retorno hasta base (+t_ret_o).",
-            "reparto_local": "Despacho con cuna llena en ESP-IN y >= qty huecos en soportes de entrada. Prioridad: CNC LIBRE vacía primero, luego menor ocupación y menor fin estimado al arranque, 1 pieza por máquina antes de segunda pasada. La cuna ocupa plaza en ESP-IN durante los 15 s de toma; al volver vacía, reserva y deposita en 10 s si ESP-IN < 4 o desvía directo a BASE-MAN-CUL.",
-        },
-    }
-
-
 def calcular() -> dict:
-    """Ejecuta referencia entre esperas, 4 casos principales y sensibilidades de reparto local."""
+    """Ejecuta los cuatro casos principales y las sensibilidades del reparto local."""
     encaje = ad.load(ROOT / ENCAJE_PATH)
     referencia = det.construir_referencia()
     fases_cul01 = _cargar_fases_cul01(referencia)
     geometrias = {
-        f"{lid}_{44 if p44 else 45}": extraer_geometria_local(
-            lid, parque_49=p44, encaje=encaje
-        )
-        for lid in ("I-45", "U-45")
-        for p44 in (False, True)
+        f"{lid}_{parque}": extraer_geometria_local(lid, retirados, encaje)
+        for lid, retirado in PUESTO_RETIRADO_44.items()
+        for parque, retirados in ((45, ()), (44, (retirado,)))
     }
     casos = tuple(geometrias)
-    geometrias["U-45_44_oeste"] = extraer_geometria_local(
-        "U-45", parque_49=True, encaje=encaje, drop_override=("CUL-A-S_0_0",)
-    )
+    geometrias["U-45_44_oeste"] = extraer_geometria_local("U-45", ("CUL-A-S_0_0",), encaje)
 
-    def simular(claves=casos, *, comprobar: bool = False, **opciones) -> dict:
-        """Simula cada geometría indicada con las mismas opciones."""
-        return {
-            clave: simular_reparto_local(
-                geometrias[clave],
-                referencia,
-                fases_cul01,
-                comprobar=comprobar,
-                **opciones,
-            )
-            for clave in claves
+    with paralelo.abrir() as pool:
+
+        def simular(claves=casos, *, comprobar: bool = False, **opciones) -> dict:
+            """Lanza cada geometría indicada con las mismas opciones."""
+            return {
+                clave: pool.submit(
+                    simular_reparto_local,
+                    geometrias[clave],
+                    referencia,
+                    fases_cul01,
+                    comprobar=comprobar,
+                    **opciones,
+                )
+                for clave in claves
+            }
+
+        principales = simular(comprobar=True)
+        sensibilidades = {
+            "personal_ilimitado": simular(n_operarios=None),
+            "soporte_local_1_pieza": simular(cap_soporte_local=1),
+            "dotacion_local_cul_a_2_pares": simular(n_medios_local=(1, 2, 2, 1)),
+            "dotacion_local_cul_cierres_2_pares": simular(n_medios_local=(1, 1, 1, 2)),
+            "poda_u45_44_extremo_oeste": simular(("U-45_44_oeste",)),
+            "estabilidad_36000_entradas": simular(**SERIE_LARGA),
+            "estabilidad_36000_u45_cul_cierres_2_pares": simular(
+                ("U-45_45", "U-45_44"), n_medios_local=(1, 1, 1, 2), **SERIE_LARGA
+            ),
         }
 
     return {
-        "estado": "contraste_reparto_local_culata_sin_averias_verificado",
-        "alcance": (
-            "Ensayo aislado determinista de CUL-01 (CUL-BRUTO -> CUL-A -> CUL-CIERRES con descarga libre), "
-            f"9.000 llegadas al takt nominal de {referencia['intervalo_s']:.6f} s y medida en [1.000, 8.000), comparando 44 (8+18+18) "
-            "y 45 (8+19+18) centros en I-45 y U-45 con reparto local, soportes finitos, 26 operarios en grupo común "
-            "y retorno cerrado de cunas vacías. Excluye averías, sensibilidad +10 s en CUL-A, resto de la planta y nómina."
-        ),
-        "programa_ensayo": {
-            "intervalo_nominal_s": referencia["intervalo_s"],
-            "cadencia_objetivo_piezas_h_nominal": round(
-                3600.0 / referencia["intervalo_s"], 6
-            ),
-            "piezas_serie": PIEZAS_SERIE,
-            "ventana_medida": list(VENTANA_DEFECTO),
-            "objetivo_salidas_ventana": VENTANA_DEFECTO[1] - VENTANA_DEFECTO[0],
-        },
-        "especificacion_reparto_local": _especificacion_parametros(),
         "geometria_modulos_y_distancias": {
             clave: {
                 "layout_id": geom["layout_id"],
@@ -1785,55 +1536,18 @@ def calcular() -> dict:
             }
             for clave, geom in geometrias.items()
         },
-        "referencia_entre_esperas": recuperar_referencia_entre_esperas(encaje),
-        "casos_reparto_local": simular(comprobar=True),
+        "casos_reparto_local": {clave: caso.result() for clave, caso in principales.items()},
         "sensibilidades_diagnosticas": {
-            "personal_ilimitado": simular(n_operarios=None),
-            "soporte_local_1_pieza": simular(cap_soporte_local=1),
-            "dotacion_local_cul_a_2_pares": simular(n_medios_local=(1, 2, 2, 1)),
-            "dotacion_local_cul_cierres_2_pares": simular(n_medios_local=(1, 1, 1, 2)),
-            "poda_u45_44_extremo_oeste": simular(("U-45_44_oeste",)),
-            "estabilidad_36000_entradas": simular(**SERIE_LARGA),
-            "estabilidad_36000_u45_cul_cierres_2_pares": simular(
-                ("U-45_45", "U-45_44"), n_medios_local=(1, 1, 1, 2), **SERIE_LARGA
-            ),
+            nombre: {clave: caso.result() for clave, caso in casos_sens.items()}
+            for nombre, casos_sens in sensibilidades.items()
         },
-        "limites_abiertos": [
-            "No incluye averías ni medición de retorno de ritmo / absorción de atraso tras fallo (corrida de referencia previa a esa fase).",
-            "No ejecuta la sensibilidad de +10 s/entrada en CUL-A con reparto local ni el caso de 1 par compartido inter-esperas en I-45.",
-            "El reglaje sigue el contador por grupo de simulacion_determinista.py.",
-            "La capacidad de soporte local (2 piezas), 15 s/pieza en parada de reparto/acopio, 4 pares locales dedicados y el acceso frontal único por módulo 8×8 m son hipótesis de estudio sujetas a detalle de útil y oferta OEM.",
-            "No sustituye la nómina oficial de dimensionado-plantilla.md; no edita TFG_Memoria/*.tex.",
-        ],
     }
 
 
 def main() -> None:
     """Ejecuta la simulación de reparto local, guarda el resultado en SQLite e imprime resumen."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--salida", type=Path, default=ROOT / DESTINO)
-    args = parser.parse_args()
-
     resultado = calcular()
-    ad.save(
-        args.salida,
-        resultado,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
-
-    print("Referencia entre esperas (v=1,5 m/s, 8 cunas/enlace, 3+1 plazas):")
-    for clave, r in resultado["referencia_entre_esperas"].items():
-        print(
-            f"  {clave}: salidas={r['salidas']} dWIP={r['variacion_wip']:+d} "
-            f"bloq={r['bloqueo_s_por_entrada']} vac_ind={r['viajes_vacia_independiente_ventana']}"
-        )
-
-    print(
-        "\nCuatro casos con reparto local (cap=2, medios loc=(1,1,1,1), 26 operarios):"
-    )
+    ad.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
     for clave, r in resultado["casos_reparto_local"].items():
         cw = r["caudal_y_wip"]
         bloq, hamb, pers = (
@@ -1845,7 +1559,7 @@ def main() -> None:
             for medios in r["medios_manutencion"].values()
         )
         print(
-            f"  {clave:8s} | sal={cw['salidas']} dWIP={cw['variacion_wip']:+d} colaPk={cw['cola_entrada']['pico_ventana']} "
+            f"{clave:8s} | sal={cw['salidas']} dWIP={cw['variacion_wip']:+d} colaPk={cw['cola_entrada']['pico_ventana']} "
             f"| bloq={bloq} hamb={hamb} pers={pers} | u_int={u_int} u_loc={u_loc}"
         )
 

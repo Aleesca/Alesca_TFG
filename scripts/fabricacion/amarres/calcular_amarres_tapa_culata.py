@@ -7,7 +7,6 @@ escribe el STEP.
 """
 
 import math
-from pathlib import Path
 
 import numpy as np
 from OCP.BRepAdaptor import BRepAdaptor_Surface
@@ -18,17 +17,15 @@ from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.GeomAbs import GeomAbs_Plane
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 from OCP.GProp import GProp_GProps
-from OCP.IFSelect import IFSelect_RetDone
-from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED, TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
+from _comun import PREFORMA_TAPA, cargar_solido_step
 from calcular_amarres_estudio import separating_translations, wrench
 
-RAIZ = Path(__file__).resolve().parents[3]
-STEP = RAIZ / "data" / "cad" / "estudio" / "preforma-tapa-culata-estudio.step"
+RAIZ = datos.ROOT
 MEDIDO = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-medicion-2026-11-07.json"
 SALIDA = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-2026-11-07.json"
 VOLUMEN_ESPERADO_CM3 = 2102.6328871559917
@@ -81,14 +78,7 @@ def unitario(a):
 
 def cargar_solido():
     """Importa el único sólido del STEP de entrada, en milímetros."""
-    lector = STEPControl_Reader()
-    if lector.ReadFile(str(STEP)) != IFSelect_RetDone:
-        raise RuntimeError("No se pudo leer el STEP de la preforma")
-    lector.SetSystemLengthUnit(1.0)
-    if not lector.TransferRoot(1):
-        raise RuntimeError("No se pudo transferir el STEP de la preforma")
-    forma = lector.Shape(1)
-    explorador = TopExp_Explorer(forma, TopAbs_SOLID)
+    explorador = TopExp_Explorer(cargar_solido_step(PREFORMA_TAPA), TopAbs_SOLID)
     solidos = []
     while explorador.More():
         solidos.append(TopoDS.Solid(explorador.Current()))
@@ -176,13 +166,9 @@ def comprobar_huella(solido, caras, punto, ejes, radio=RADIO_HUELLA_MM):
     if hallada is None:
         raise RuntimeError(f"La huella no cae en una cara plana: {punto}")
     cara, normal, distancia = hallada
-    if not all(
-        en_cara(cara, candidato) for candidato in puntos_disco(punto, normal, radio)
-    ):
+    if not all(en_cara(cara, candidato) for candidato in puntos_disco(punto, normal, radio)):
         raise RuntimeError(f"El disco de radio {radio} mm no cabe en la cara: {punto}")
-    distancias = [
-        distancia_eje(punto, eje["punto_eje_mm"], eje["direccion_eje"]) for eje in ejes
-    ]
+    distancias = [distancia_eje(punto, eje["punto_eje_mm"], eje["direccion_eje"]) for eje in ejes]
     if min(distancias) <= 15.0:
         raise RuntimeError(f"La huella queda a 15 mm o menos de un eje Ø7: {punto}")
     eje = gp_Ax2(gp_Pnt(*punto), gp_Dir(*normal))
@@ -237,8 +223,7 @@ def equilibrio(contactos, aprietes):
     if float(np.max(presiones)) > LIMITE_MPA:
         raise RuntimeError(f"Una presión de apoyo supera {LIMITE_MPA} MPa")
     presion_apriete = max(
-        apriete["fuerza_N"] / (math.pi * apriete["radio_huella_mm"] ** 2)
-        for apriete in aprietes
+        apriete["fuerza_N"] / (math.pi * apriete["radio_huella_mm"] ** 2) for apriete in aprietes
     )
     if presion_apriete > LIMITE_MPA:
         raise RuntimeError(f"Una presión de apriete supera {LIMITE_MPA} MPa")
@@ -273,7 +258,7 @@ def huella(nombre, punto, normal, fuerza, radio=RADIO_HUELLA_MM):
 
 def main():
     """Calcula las huellas y el equilibrio base del amarre de la tapa."""
-    medido = _datos_sqlite.load(MEDIDO)
+    medido = datos.load(MEDIDO)
     ejes = medido["censo_ejes_cilindros_7mm"]["cilindros"]
     solido = cargar_solido()
     caras, recuento = caras_planas(solido)
@@ -331,9 +316,7 @@ def main():
         )
     )
     comprobadas = [
-        comprobar_huella(
-            solido, caras, item["punto_mm"], ejes, item["radio_huella_mm"]
-        )
+        comprobar_huella(solido, caras, item["punto_mm"], ejes, item["radio_huella_mm"])
         for item in [*apoyos, *aprietes_taladros]
     ]
     for punto in interior:
@@ -343,9 +326,7 @@ def main():
     }
     for indice, punto in enumerate(interior, start=1):
         apriete = huella("JI", punto, escala(NORMAL_A, -1.0), 7500.0)
-        resto = [
-            item for item in aprietes_taladros if not item["nombre"].startswith("JA")
-        ]
+        resto = [item for item in aprietes_taladros if not item["nombre"].startswith("JA")]
         estados[f"junta_{indice}"] = equilibrio(apoyos, [apriete, *resto])
     if not all(estado["cierre_de_traslacion"] for estado in estados.values()):
         raise RuntimeError("Queda una traslación de separación")
@@ -393,9 +374,7 @@ def main():
             "estado_base": "requiere_revision_estabilizada_por_colision_zapata_y_flexion_JI",
         },
     }
-    _datos_sqlite.save(
-        SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
-    )
+    datos.save(SALIDA, resultado)
 
 
 if __name__ == "__main__":

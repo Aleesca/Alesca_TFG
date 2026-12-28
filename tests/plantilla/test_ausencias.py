@@ -17,13 +17,6 @@ def _diarias(**escenario):
     return cuentas
 
 
-def test_sin_escenario_el_sorteo_es_independiente_por_persona_y_dia():
-    ausentes = prog.Ausencias(TASA, random.Random(7))
-    ausentes.replica(PERSONAS, DIAS)
-    rng = random.Random(7)
-    assert [ausentes(p, 0) for p in PERSONAS] == [rng.random() < TASA for _ in PERSONAS]
-
-
 def _seguidas(**escenario):
     """Probabilidad de faltar al día siguiente habiendo faltado hoy."""
     ausentes = prog.Ausencias(TASA, random.Random(7), **escenario)

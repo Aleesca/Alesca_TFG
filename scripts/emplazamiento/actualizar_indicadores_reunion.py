@@ -1,15 +1,13 @@
 """Aplica las rubricas de humedad, seguridad provincial y apoyo a implantacion."""
 
 import gzip
-import hashlib
 import json
 import math
 from datetime import date, timedelta
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 HUMIDITY = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
 SECURITY = "data/emplazamiento/seguridad-provincial.json"
 GOVERNMENT = "data/emplazamiento/facilidad-gubernamental.json"
@@ -26,9 +24,7 @@ GOV_NAME = "Facilidad gubernamental para la implantación industrial"
 def humedad_media(response):
     """Exige todos los dias y la misma unidad; nunca completa huecos con medias."""
     first, last = date(1991, 1, 1), date(2020, 12, 31)
-    expected = [
-        (first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)
-    ]
+    expected = [(first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)]
     daily = response["daily"]
     values = daily["relative_humidity_2m_mean"]
     if daily["time"] != expected or len(values) != len(expected):
@@ -63,8 +59,7 @@ def tasa_robos(casos, poblacion):
 def servicios_publicos(dimensiones):
     """Acreditado suma 25; desconocido conserva [0,25]; ausencia probada suma 0."""
     if len(dimensiones) != 4 or any(
-        d["estado"] not in {"confirmado", "desconocido", "ausencia_probada"}
-        for d in dimensiones
+        d["estado"] not in {"confirmado", "desconocido", "ausencia_probada"} for d in dimensiones
     ):
         raise ValueError("Se requieren cuatro dimensiones y estados validos")
     if any(d["estado"] == "confirmado" and not d.get("fuentes") for d in dimensiones):
@@ -89,9 +84,7 @@ def humedades_activas(identities):
             or len(metadata["requested_points"]) != len(weather["responses"])
         ):
             raise ValueError("Modelo o cobertura de humedad distintos")
-        for point, response in zip(
-            metadata["requested_points"], weather["responses"], strict=True
-        ):
+        for point, response in zip(metadata["requested_points"], weather["responses"], strict=True):
             if response["requested_point"] != point:
                 raise ValueError("Punto distinto de la consulta de humedad")
             identity = point.get("espacio_id") or POINT_IDENTITIES[point["name"]]
@@ -100,9 +93,7 @@ def humedades_activas(identities):
             records[identity] = (path, metadata, response)
     if set(identities) - records.keys():
         raise ValueError("Falta una serie propia de humedad para la candidatura")
-    register = _datos_sqlite.load(
-        ROOT / "data/emplazamiento/identificacion-inmuebles.json"
-    )
+    register = datos.load(ROOT / "data/emplazamiento/identificacion-inmuebles.json")
     parcels = {row["id"]: row for row in register["inmuebles"]}
     for identity in identities:
         point = records[identity][2]["requested_point"]
@@ -120,12 +111,9 @@ def humedades_activas(identities):
 def main():
     """Recalcula las notas nuevas y enlaza evidencia resoluble de cada parcela."""
 
-    def read(path):
-        return _datos_sqlite.load(ROOT / path)
-
-    security, government, waste = read(SECURITY), read(GOVERNMENT), read(WASTE)
-    matrix = read("data/emplazamiento/comparacion-criterios.json")
-    identities = read("data/emplazamiento/preseleccion.json")["finalistas"]
+    security, government, waste = datos.load(SECURITY), datos.load(GOVERNMENT), datos.load(WASTE)
+    matrix = datos.load("data/emplazamiento/comparacion-criterios.json")
+    identities = datos.load("data/emplazamiento/preseleccion.json")["finalistas"]
     if len(matrix["parcelas"]) != len(identities) or {
         p["espacio_id"] for p in matrix["parcelas"]
     } != set(identities):
@@ -194,9 +182,7 @@ def main():
                 nota_o_intervalo=value,
                 estado="indicador_actualizado_rubrica_propuesta_revisable",
             )
-            evidence = next(
-                e for e in p["evidencia_criterios"] if e["criterio"] == name
-            )
+            evidence = next(e for e in p["evidencia_criterios"] if e["criterio"] == name)
             category = {
                 "Meteorología": "humedad",
                 "Seguridad": "seguridad",
@@ -215,32 +201,19 @@ def main():
                 pendiente=limit,
             )
         residual = next(
-            (
-                r
-                for r in waste["gestion_residuos_por_inmueble"]
-                if r["inmueble_id"] == site
-            ),
+            (r for r in waste["gestion_residuos_por_inmueble"] if r["inmueble_id"] == site),
             None,
         )
         if residual is not None:
             evidence = next(
-                e
-                for e in p["evidencia_criterios"]
-                if e["criterio"] == "Gestión de residuos"
+                e for e in p["evidencia_criterios"] if e["criterio"] == "Gestión de residuos"
             )
             evidence["medida"] = residual
     for path, value in (
         ("data/emplazamiento/resultados/indicadores-reunion.json", result),
         ("data/emplazamiento/comparacion-criterios.json", matrix),
     ):
-        _datos_sqlite.save(
-            ROOT / path,
-            value,
-            ensure_ascii=False,
-            indent=2,
-            encoding="utf-8",
-            suffix="\n",
-        )
+        datos.save(ROOT / path, value)
 
 
 if __name__ == "__main__":

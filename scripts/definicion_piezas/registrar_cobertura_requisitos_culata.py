@@ -1,6 +1,6 @@
 """Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata.
 
-Ejecutar con: scripts/uv.ps1 run --locked python scripts/definicion_piezas/registrar_cobertura_requisitos_cylinder_head.py
+Ejecutar con: scripts/uv.ps1 run --locked python scripts/definicion_piezas/registrar_cobertura_requisitos_culata.py
 """
 
 import math
@@ -34,12 +34,8 @@ JUNTA_ADM_STEP = ROOT / "data/cad/estudio/junta-admision-estudio.step"
 JUNTA_ESC_STEP = ROOT / "data/cad/CAD - Piezas/Junta Colector.step"
 ESTUDIO_PATH = ROOT / "data/fabricacion/estudio-fabricacion.json"
 LONGITUDES_PATH = ROOT / "data/definicion-piezas/resultados/longitudes-cule02.json"
-DEST_COBERTURA = (
-    ROOT / "data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json"
-)
-DEST_REQUISITOS = (
-    ROOT / "data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json"
-)
+DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json"
+DEST_REQUISITOS = ROOT / "data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json"
 
 
 def _es_cilindro_interior(cara, surf):
@@ -83,9 +79,7 @@ def _aristas_unicas_mm(caras):
 
 def _distancia_a_caras(cara, lista_caras):
     """Devuelve la distancia euclídea mínima desde una cara a una lista de caras."""
-    return min(
-        float(BRepExtrema_DistShapeShape(cara, otra).Value()) for otra in lista_caras
-    )
+    return min(float(BRepExtrema_DistShapeShape(cara, otra).Value()) for otra in lista_caras)
 
 
 def _medir_stock_normal(preforma, punto, normal):
@@ -98,7 +92,7 @@ def _medir_stock_normal(preforma, punto, normal):
     return round(15.0 - dist, 3)
 
 
-def _medir_herramientas_y_accesos(entrega, preforma, longitudes_data):
+def _medir_herramientas_y_accesos(entrega, longitudes_data):
     """Comprueba holguras geométricas OCCT de útiles, cuellos y fresas/perfiladores en CUL-01."""
     # Puntos de zapatas en CUL-CIERRES (apoyos/contrapuntos sobre cierres)
     zapatas_cierres = [
@@ -151,9 +145,7 @@ def _medir_herramientas_y_accesos(entrega, preforma, longitudes_data):
         zap = BRepPrimAPI_MakeCylinder(
             gp_Ax2(gp_Pnt(*map(float, pt)), gp_Dir(*map(float, nm))), 10.0, 30.0
         ).Shape()
-        d_cam = min(
-            float(BRepExtrema_DistShapeShape(zap, fc).Value()) for fc in caras_cam
-        )
+        d_cam = min(float(BRepExtrema_DistShapeShape(zap, fc).Value()) for fc in caras_cam)
         dist_min_zapatas_cam = min(dist_min_zapatas_cam, d_cam)
 
     # 3. CUL-01.4 (fresa esférica Ø5 + pinza Ø12 a +20 mm sobre punta) en los 14 tramos CUL-4 (z_nadir = 75.059)
@@ -174,9 +166,7 @@ def _medir_herramientas_y_accesos(entrega, preforma, longitudes_data):
         cil_pinza_g = BRepPrimAPI_MakeCylinder(
             gp_Ax2(gp_Pnt(*map(float, p_pinza)), gp_Dir(*map(float, -ax))), 6.0, 40.0
         ).Shape()
-        d_pinza_g_entrega = float(
-            BRepExtrema_DistShapeShape(cil_pinza_g, entrega).Value()
-        )
+        d_pinza_g_entrega = float(BRepExtrema_DistShapeShape(cil_pinza_g, entrega).Value())
         ejes_check.append(
             {
                 "eje": ej["eje"],
@@ -192,18 +182,12 @@ def _medir_herramientas_y_accesos(entrega, preforma, longitudes_data):
         ).Shape()
         for _, pt, nm in zapatas_cierres
     ]
-    d_p31_zapatas = min(
-        float(BRepExtrema_DistShapeShape(p31, z).Value()) for z in zap_union
-    )
-    d_p35_zapatas = min(
-        float(BRepExtrema_DistShapeShape(p35, z).Value()) for z in zap_union
-    )
+    d_p31_zapatas = min(float(BRepExtrema_DistShapeShape(p31, z).Value()) for z in zap_union)
+    d_p35_zapatas = min(float(BRepExtrema_DistShapeShape(p35, z).Value()) for z in zap_union)
 
     return {
         "CUL_01_1_inferior_D25_holgura_al_cuerpo_mm": round(d_inf_pieza, 3),
-        "CUL_01_2_cierres_holgura_min_zapatas_a_CUL4_mm": round(
-            dist_min_zapatas_cam, 3
-        ),
+        "CUL_01_2_cierres_holgura_min_zapatas_a_CUL4_mm": round(dist_min_zapatas_cam, 3),
         "CUL_01_3_laterales_D63": {
             "fuente": "data/fabricacion/interfaces-laterales-culata.json",
             "colisiones_cabeza_cuello_porta_husillo_mm3": 0.0,
@@ -233,9 +217,7 @@ def main():
         exp.Next()
 
     if len(caras) != 817:
-        raise RuntimeError(
-            f"Se esperaban 817 caras en CUL-E-02, obtenidas {len(caras)}"
-        )
+        raise RuntimeError(f"Se esperaban 817 caras en CUL-E-02, obtenidas {len(caras)}")
 
     conteo_tipos = {"Plane": 0, "Cylinder": 0, "Cone": 0, "Torus": 0, "Otras": 0}
     cul1_inf, cul1_cierres = [], []
@@ -246,9 +228,7 @@ def main():
     cul5_taladros = []
     cul6_resto = []
 
-    ejes_valvula = [
-        np.asarray(e["punto_fondo_mm"], dtype=float) for e in longitudes["ejes"]
-    ]
+    ejes_valvula = [np.asarray(e["punto_fondo_mm"], dtype=float) for e in longitudes["ejes"]]
 
     for idx, f in enumerate(caras):
         surf = BRepAdaptor_Surface(f)
@@ -284,10 +264,7 @@ def main():
                             0.5 * (mn.Z() + mx.Z()),
                         ]
                     )
-                    if (
-                        min(float(np.linalg.norm(ctr - ev)) for ev in ejes_valvula)
-                        < 5.0
-                    ):
+                    if min(float(np.linalg.norm(ctr - ev)) for ev in ejes_valvula) < 5.0:
                         cul2_fondos.append(idx)
                     else:
                         cul6_resto.append(idx)
@@ -443,18 +420,13 @@ def main():
                 "cara": f"F{idx_c:03d}",
                 "diametro_nominal_mm": diam,
                 "ligamento_entre_cajas_mm": round(_distancia_a_caras(fc, otras), 3),
-                "ligamento_a_plano_inferior_z0_mm": round(
-                    _distancia_a_caras(fc, caras_inf), 3
-                ),
-                "distancia_a_distribucion_CUL4_mm": round(
-                    _distancia_a_caras(fc, caras_cam), 3
-                ),
+                "ligamento_a_plano_inferior_z0_mm": round(_distancia_a_caras(fc, caras_inf), 3),
+                "distancia_a_distribucion_CUL4_mm": round(_distancia_a_caras(fc, caras_cam), 3),
             }
         )
 
     espesores_saliente_guia = [
-        round(_distancia_a_caras(caras[idx_g], caras_boss_ext), 3)
-        for idx_g in cul2_guias
+        round(_distancia_a_caras(caras[idx_g], caras_boss_ext), 3) for idx_g in cul2_guias
     ]
 
     # Medición de aristas únicas mecanizadas para CUL-02
@@ -471,18 +443,14 @@ def main():
 
     # Muestreo de stock PF-CUL-J vs CUL-E-02 en puntos clave
     stock_pf = {
-        "inferior_z0_mm": _medir_stock_normal(
-            preforma, [-319.3, 0.7, 0.0], [0.0, 0.0, -1.0]
-        ),
+        "inferior_z0_mm": _medir_stock_normal(preforma, [-319.3, 0.7, 0.0], [0.0, 0.0, -1.0]),
         "cierre_F303_z80_559_mm": _medir_stock_normal(
             preforma, [-323.8, -76.2, 80.559146], [0.0, 0.0, 1.0]
         ),
         "cierre_F306_z80_559_mm": _medir_stock_normal(
             preforma, [-350.0, 80.0, 80.559146], [0.0, 0.0, 1.0]
         ),
-        "lateral_pad_masY_mm": _medir_stock_normal(
-            preforma, [-320.0, 90.0, 30.0], [0.0, 1.0, 0.0]
-        ),
+        "lateral_pad_masY_mm": _medir_stock_normal(preforma, [-320.0, 90.0, 30.0], [0.0, 1.0, 0.0]),
         "lateral_pad_menosY_mm": _medir_stock_normal(
             preforma, [-320.0, -90.0, 30.0], [0.0, -1.0, 0.0]
         ),
@@ -521,7 +489,7 @@ def main():
             }
         )
 
-    holguras_herramientas = _medir_herramientas_y_accesos(entrega, preforma, longitudes)
+    holguras_herramientas = _medir_herramientas_y_accesos(entrega, longitudes)
 
     cobertura = {
         "alcance": "Partición exhaustiva 817/817 caras F000–F816 de CUL-E-02 (culata-radios-estudio.step), ligamentos, stock PF-CUL-J, aristas de desbarbado y holguras OCCT de herramientas.",
@@ -538,13 +506,7 @@ def main():
             + len(cul4_cam),
             "Mecanizada_parcial_juntas_laterales": len(cul3_lat),
             "Conservada_bruto_total": 817
-            - (
-                len(cul1_inf)
-                + len(cul1_cierres)
-                + len(cul2_mec)
-                + len(cul4_cam)
-                + len(cul3_lat)
-            ),
+            - (len(cul1_inf) + len(cul1_cierres) + len(cul2_mec) + len(cul4_cam) + len(cul3_lat)),
         },
         "subzonas": [
             {
@@ -563,9 +525,7 @@ def main():
             "espesor_radial_pared_guia_a_saliente_D12_mm": min(espesores_saliente_guia),
             "espesores_8_guias_mm": espesores_saliente_guia,
             "cajas_asiento": ligamentos_cajas,
-            "minimo_entre_cajas_mm": min(
-                x["ligamento_entre_cajas_mm"] for x in ligamentos_cajas
-            ),
+            "minimo_entre_cajas_mm": min(x["ligamento_entre_cajas_mm"] for x in ligamentos_cajas),
             "minimo_caja_a_plano_inferior_mm": min(
                 x["ligamento_a_plano_inferior_z0_mm"] for x in ligamentos_cajas
             ),
@@ -604,11 +564,9 @@ def main():
         },
         "holguras_herramientas_OCCT": holguras_herramientas,
     }
-    datos.save(DEST_COBERTURA, cobertura, ensure_ascii=False, indent=2)
+    datos.save(DEST_COBERTURA, cobertura)
 
-    criterios_culata = [
-        c for c in estudio["aceptacion"]["criterios"] if c["id"].startswith("CUL_")
-    ]
+    criterios_culata = [c for c in estudio["aceptacion"]["criterios"] if c["id"].startswith("CUL_")]
     requisitos = {
         "alcance": "Matriz completa de requisitos geométricos, dimensionales, superficiales, de aristas y limpieza de la culata (estudio cerrado sin homologación física).",
         "fuente_estudio": ESTUDIO_PATH.relative_to(ROOT).as_posix(),
@@ -640,7 +598,7 @@ def main():
             "CUL_6": "665 superficies de circuito de refrigeración, galería de aceite y envuelta exterior.",
         },
     }
-    datos.save(DEST_REQUISITOS, requisitos, ensure_ascii=False, indent=2)
+    datos.save(DEST_REQUISITOS, requisitos)
     print(
         f"Guardado {DEST_COBERTURA.relative_to(ROOT).as_posix()} (817/817 caras) y {DEST_REQUISITOS.relative_to(ROOT).as_posix()}"
     )

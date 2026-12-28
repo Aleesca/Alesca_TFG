@@ -39,7 +39,6 @@ def calcular():
         raise ValueError("El parque de partida ya no tiene un torno en OP-20")
     intervalo = TAKT_NOMINAL_ENTRADAS_S
     piezas = det.ENTRADAS_CONTRASTE
-    cortes = list(range(continuidad.INICIO_MEDIDA, piezas + 1, continuidad.BLOQUE))
     llegadas = [det.Llegadas(familia, piezas, intervalo) for familia in det.FAMILIAS]
     duracion = fallo_centro_culata(caso).reparacion_s
     origen = continuidad.INICIO_FALLO * intervalo
@@ -71,7 +70,7 @@ def calcular():
             nominal,
             con_fallo,
             intervalo=intervalo,
-            cortes=cortes,
+            cortes=continuidad.CORTES,
             inicio_fallo=origen,
             fin_reparacion=origen + duracion,
         )
@@ -104,7 +103,7 @@ def calcular():
 def main():
     """Publica la sensibilidad de uno y dos tornos."""
     resultado = calcular()
-    datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
+    datos.save(ROOT / DESTINO, resultado)
     for tornos, rec in resultado["recuperacion"].items():
         print(
             tornos,

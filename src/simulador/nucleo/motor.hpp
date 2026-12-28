@@ -417,14 +417,13 @@ struct Flota {
     double cambio_reserva = 0.0;
     int averiados = 0;
     double averiados_desde = 0.0;
+    int libres_pos = 0;
     vector<Vehiculo> vehiculos;
     vector<vector<double>> t_vacio;  // ``[nodo_fisico_a][nodo_fisico_b]``.
     vector<int> conteo_vacio;        // ``[a * n_fis + b]`` dentro de la ventana.
     int disponibles() const {
         if (!con_posicion) return medios < 0 ? 1 : std::max(0, medios - ocupados - averiados);
-        int n = 0;
-        for (const Vehiculo& v : vehiculos) n += v.disponible();
-        return n;
+        return libres_pos;
     }
 };
 
@@ -548,7 +547,6 @@ private:
     void leer_averias(Lector& caso);
     void leer_ley(Lector& caso, Ley& ley);
     void leer_flujos_averia(Lector& caso, SorteoAverias& s);
-    void comprobar_flujos(const Ley& ley, const SorteoAverias& s) const;
     void leer_manutencion(Lector& caso);
     void leer_cadenas(Lector& caso);
     void leer_laboratorio(Lector& caso);
@@ -859,6 +857,7 @@ private:
     double contado_hasta = 0.0;
     vector<std::pair<int, int>> esperas_en_curso;  // ``(cola, falta)``.
     vector<Situacion> situaciones;
+    vector<char> sin_medio_buf;
     vector<RegistroCola> registros;
 
     double caminata = 0.0;

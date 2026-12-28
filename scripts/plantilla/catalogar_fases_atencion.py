@@ -13,9 +13,7 @@ ABS_TOL_S = 1e-6
 AUDITORIA_TAPA = f"{TAP}#/auditoria_compartida_hipotesis"
 OPERACIONES_CULATA = "data/fabricacion/operaciones-estudio.json"
 FUENTE_CUL04 = f"{OPERACIONES_CULATA}#/operaciones/9"
-FICHAS_CIG = (
-    "docs/rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140"
-)
+FICHAS_CIG = "docs/rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140"
 
 REGISTRO = "dato_registrado"
 DERIVACION = "derivacion"
@@ -69,9 +67,7 @@ def cronograma_culata(op, origen, lavado):
             "drenaje",
             "secado",
         ):
-            fases.append(
-                fase(tarea, lavado[tarea], False, REGISTRO, f"{fuente}/{tarea}")
-            )
+            fases.append(fase(tarea, lavado[tarea], False, REGISTRO, f"{fuente}/{tarea}"))
         fases.append(
             fase(
                 "descarga",
@@ -100,9 +96,7 @@ def cronograma_culata(op, origen, lavado):
                 )
             )
         else:
-            fases.append(
-                fase("manipulacion", manipulacion, True, REGISTRO, fuente_manipulacion)
-            )
+            fases.append(fase("manipulacion", manipulacion, True, REGISTRO, fuente_manipulacion))
     if auxiliares.get("relevo_bridas"):
         fases.append(
             fase(
@@ -137,9 +131,7 @@ def cronograma_culata(op, origen, lavado):
             )
         )
     if auxiliares["control"]:
-        control = reserva(
-            "control", auxiliares["control"], f"{origen}/auxiliares_s/control"
-        )
+        control = reserva("control", auxiliares["control"], f"{origen}/auxiliares_s/control")
         if identificador == "CUL-04":
             control["imputacion_laboratorio"] = "CUL-04"
         fases.append(control)
@@ -271,8 +263,7 @@ def cronograma_tap01(tapa, escenario):
         / (mecanizado["longitud_avance_planeado_mm"])
     )
     factor = 1 + (
-        bloques["rapidos_incluido_punto_acceso"]
-        + bloques["reserva_aceleracion_y_husillo"]
+        bloques["rapidos_incluido_punto_acceso"] + bloques["reserva_aceleracion_y_husillo"]
     ) / (mandrinado + planeado)
     diametros = (8, 9.6, 10)
     pasadas = [
@@ -332,19 +323,11 @@ def cronograma_tap01(tapa, escenario):
         ]
     )
     if escenario == 0:
-        fases.append(
-            manual(
-                "retorno_barra_y_reglaje_a_8", retorno, "retorno_barra_y_reglaje_a_8"
-            )
-        )
+        fases.append(manual("retorno_barra_y_reglaje_a_8", retorno, "retorno_barra_y_reglaje_a_8"))
         ciclo = mecanizado["ciclo_s"]
     else:
         fases.append(atc("ATC_a_8"))
-        ciclo = (
-            mecanizado["ciclo_s"]
-            - (2 * maniobra + ajuste + cambio + retorno)
-            + 4 * 12.0
-        )
+        ciclo = mecanizado["ciclo_s"] - (2 * maniobra + ajuste + cambio + retorno) + 4 * 12.0
     return fases, ciclo
 
 
@@ -558,9 +541,7 @@ def operacion(
     return resultado
 
 
-def auditoria_tapa(
-    datos_auditoria, entradas_anuales, equipo, campo_duracion, campo_frecuencia
-):
+def auditoria_tapa(datos_auditoria, entradas_anuales, equipo, campo_duracion, campo_frecuencia):
     """Convierte duración y frecuencia de muestreo en carga equivalente de equipo."""
     duracion = datos_auditoria[campo_duracion]
     frecuencia = datos_auditoria[campo_frecuencia]
@@ -585,9 +566,7 @@ def deslindar_laboratorio(tapa):
     presupuesto = tapa["auditoria_compartida_hipotesis"]
     entradas = tapa["escenarios"][0]["entradas_anuales"]
     auditorias = [
-        auditoria_tapa(
-            presupuesto, entradas, "CMM", "cmm_s_por_muestra", "frecuencia_cmm_piezas"
-        ),
+        auditoria_tapa(presupuesto, entradas, "CMM", "cmm_s_por_muestra", "frecuencia_cmm_piezas"),
         auditoria_tapa(
             presupuesto,
             entradas,
@@ -663,9 +642,7 @@ def deslindar_laboratorio(tapa):
     auditorias[1]["operacion_origen"] = "TAP-03"
     subtotal = math.fsum(fila["carga_equipo_h_anuales"] for fila in auditorias[:2])
     if round(subtotal, 1) != presupuesto["total_laboratorio_horas_anuales"]:
-        raise ValueError(
-            "El subtotal de carga de equipo de tapa no concilia con su balance"
-        )
+        raise ValueError("El subtotal de carga de equipo de tapa no concilia con su balance")
     return {
         "bloque": "SUP-03",
         "entradas_anuales_por_familia": entradas,
@@ -719,12 +696,8 @@ def validar(catalogo):
             raise ValueError(f"El ciclo redondeado no concilia para {clave}")
         manual = op["atencion_publicada_s_pieza"]
         if manual is not None:
-            atencion = math.fsum(
-                tramo["duracion_s"] for tramo in fases if tramo["manual"]
-            )
-            if not math.isclose(
-                atencion / op["piezas_base"], manual, rel_tol=0, abs_tol=ABS_TOL_S
-            ):
+            atencion = math.fsum(tramo["duracion_s"] for tramo in fases if tramo["manual"])
+            if not math.isclose(atencion / op["piezas_base"], manual, rel_tol=0, abs_tol=ABS_TOL_S):
                 raise ValueError(f"La atención no concilia para {clave}: {atencion}")
     for preparacion in catalogo["preparaciones"]:
         ocupacion = math.fsum(tramo["duracion_s"] for tramo in preparacion["fases"])
@@ -733,9 +706,7 @@ def validar(catalogo):
         ):
             raise ValueError(f"Preparación incoherente: {preparacion['grupo']}")
     laboratorio = catalogo["laboratorio_compartido"]
-    esperadas = {
-        op: info["fase"] for op, info in laboratorio["imputaciones_en_estacion"].items()
-    }
+    esperadas = {op: info["fase"] for op, info in laboratorio["imputaciones_en_estacion"].items()}
     if imputaciones != esperadas:
         raise ValueError("Las imputaciones de laboratorio no concilian con sus fases")
     horas = []
@@ -744,12 +715,8 @@ def validar(catalogo):
         if carga is None:
             continue
         if fila["estado_imputacion"] != "fuera_del_ciclo_de_estacion":
-            raise ValueError(
-                "La carga adicional de laboratorio duplicaría un ciclo de estación"
-            )
-        equivalente = (
-            fila["ocupacion_equipo_s_muestra"] / fila["frecuencia_piezas_por_muestra"]
-        )
+            raise ValueError("La carga adicional de laboratorio duplicaría un ciclo de estación")
+        equivalente = fila["ocupacion_equipo_s_muestra"] / fila["frecuencia_piezas_por_muestra"]
         anual = equivalente * laboratorio["entradas_anuales_por_familia"] / 3600
         if not (
             math.isclose(
@@ -773,9 +740,7 @@ def validar(catalogo):
 
 def calcular():
     """Construye y valida el catálogo con las duraciones y las huellas de entrada."""
-    culata, tapa, ciguenal, recuento = (
-        datos.load(ruta) for ruta in (CUL, TAP, CIG, RECUENTO)
-    )
+    culata, tapa, ciguenal, recuento = (datos.load(ruta) for ruta in (CUL, TAP, CIG, RECUENTO))
     lavado = datos.load(LAVADO, pointer="/lavado/culata/tiempos_s")
     brida = datos.load(BRIDA, pointer="/auxiliares_hipotesis")
 
@@ -905,7 +870,7 @@ def leer_catalogo():
 def main():
     """Genera el catálogo y publica en SQLite sus fases y preparaciones."""
     catalogo = calcular()
-    datos.save(DESTINO, catalogo, ensure_ascii=False, indent=2)
+    datos.save(DESTINO, catalogo)
     print(
         f"{len(catalogo['operaciones'])} cronogramas y {len(catalogo['preparaciones'])} preparaciones en {DESTINO}"
     )

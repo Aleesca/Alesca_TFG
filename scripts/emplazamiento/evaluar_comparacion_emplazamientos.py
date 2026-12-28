@@ -1,11 +1,10 @@
 """Balance de quince criterios de puntuación directa con incertidumbre conservada."""
 
 import math
-from pathlib import Path
 
-import almacen_datos as _datos_sqlite
+import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = datos.ROOT
 CRITERIA = "data/emplazamiento/criterios-usuario.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
 PRICES = "data/emplazamiento/precios-suelo.json"
@@ -93,16 +92,12 @@ def evaluate(criteria, matrix):
         aptitude = parcel["aptitud_fisica_y_legal"]
         requirements = aptitude.get("requisitos", {})
         if set(requirements) != {f"A-{i:02}" for i in range(1, 8)}:
-            raise ValueError(
-                "Se requieren las siete comprobaciones previas A-01 a A-07"
-            )
+            raise ValueError("Se requieren las siete comprobaciones previas A-01 a A-07")
         states = [item["estado"] for item in requirements.values()]
         if any(state not in {"cumple", "inconcluso", "incumple"} for state in states):
             raise ValueError("Estado de admisibilidad desconocido")
         if "incumple" in states:
-            raise ValueError(
-                "Una candidatura incompatible debe retirarse antes de puntuar"
-            )
+            raise ValueError("Una candidatura incompatible debe retirarse antes de puntuar")
         if any(
             not item.get("evidencia")
             for item in requirements.values()
@@ -128,9 +123,7 @@ def evaluate(criteria, matrix):
         detail = []
         for name, weight in weights.items():
             entry = entries.get(name)
-            if entry is not None and not math.isclose(
-                entry["peso"], weight, abs_tol=1e-9
-            ):
+            if entry is not None and not math.isclose(entry["peso"], weight, abs_tol=1e-9):
                 raise ValueError("Peso de evaluacion distinto de la prioridad vigente")
             lo, hi = bounds(entry["nota_o_intervalo"] if entry else None)
             widths[name].append(weight * (hi - lo))
@@ -140,9 +133,7 @@ def evaluate(criteria, matrix):
                     "peso": weight,
                     "nota_o_intervalo": [lo, hi],
                     "aportacion_puntos": [weight * lo, weight * hi],
-                    "estado": entry["estado"]
-                    if entry
-                    else "sin_evaluacion_documentada",
+                    "estado": entry["estado"] if entry else "sin_evaluacion_documentada",
                 }
             )
         rows.append(
@@ -235,9 +226,7 @@ def reference_price(parcel):
                 raise ValueError("La media adoptada requiere uso industrial y fuente")
             year = str(ref.get("fecha_dato", ""))[:4]
             if not year.isdigit() or int(year) < 2023:
-                raise ValueError(
-                    "La referencia industrial requiere datos de 2023 en adelante"
-                )
+                raise ValueError("La referencia industrial requiere datos de 2023 en adelante")
             if ref.get("tipo_media") == "muestra":
                 kind = "media_muestra_provincial_industrial"
             result = {
@@ -272,11 +261,7 @@ def price_score(unit):
     ):
         raise ValueError("Precio de suelo positivo finito requerido")
     return next(
-        (
-            score
-            for limit, score in ((25, 100), (50, 75), (100, 50), (150, 25))
-            if unit <= limit
-        ),
+        (score for limit, score in ((25, 100), (50, 75), (100, 50), (150, 25)) if unit <= limit),
         0,
     )
 
@@ -286,9 +271,7 @@ def acquisition_contrast(prices):
     rows = []
     for parcel in prices["inmuebles"]:
         current = parcel.get("contraste_2026_10_21", {})
-        total = current.get(
-            "importe_base_publicado_eur", parcel.get("precio_base_publicado_eur")
-        )
+        total = current.get("importe_base_publicado_eur", parcel.get("precio_base_publicado_eur"))
         reference = reference_price(parcel)
         proxy = reference is not None and reference["tipo"].startswith("media_")
         area = parcel.get("superficie_comercial_publicada_m2")
@@ -312,13 +295,9 @@ def acquisition_contrast(prices):
                 "coste_formalizacion_particion_eur": parcel.get(
                     "coste_formalizacion_particion_eur"
                 ),
-                "responsable_coste_formalizacion": parcel.get(
-                    "responsable_coste_formalizacion"
-                ),
+                "responsable_coste_formalizacion": parcel.get("responsable_coste_formalizacion"),
                 "condicion_transmision": parcel.get("condicion_transmision"),
-                "tipo_dato": reference["tipo"]
-                if reference
-                else "sin_referencia_de_precio",
+                "tipo_dato": reference["tipo"] if reference else "sin_referencia_de_precio",
                 "ampliacion_util_comprobada_m2": None,
             }
         )
@@ -342,9 +321,7 @@ def incorporar_decision(result, decision, concepts):
         raise ValueError("La decisión del TFG requiere el modo académico explícito")
     resolution = result.get("resolucion_de_notas")
     if resolution and resolution["candidaturas_pendientes"]:
-        raise ValueError(
-            "La elección requiere notas globales con amplitud máxima de 3 puntos"
-        )
+        raise ValueError("La elección requiere notas globales con amplitud máxima de 3 puntos")
     chosen = decision["espacio_id"]
     rows = [r for r in result["parcelas"] if r["espacio_id"] == chosen]
     layouts = [r for r in concepts["casos"] if r["espacio_id"] == chosen]
@@ -356,16 +333,13 @@ def incorporar_decision(result, decision, concepts):
     ):
         raise ValueError("El encaje elegido tiene una comprobación geométrica fallida")
     if decision.get("requiere_ampliacion_conceptual") and not (
-        layout.get("ampliacion_ilustrada_m2", 0)
-        and layout["ampliacion_ilustrada_m2"] > 0
+        layout.get("ampliacion_ilustrada_m2", 0) and layout["ampliacion_ilustrada_m2"] > 0
     ):
         raise ValueError("La decisión requiere una ampliación conceptual identificada")
     if decision.get("tipo_decision") != "juicio_tecnico_academico" or not all(
         decision.get(k) for k in ("fundamentos", "contrapartidas", "condiciones")
     ):
-        raise ValueError(
-            "La decisión requiere fundamentos, contrapartidas y condiciones"
-        )
+        raise ValueError("La decisión requiere fundamentos, contrapartidas y condiciones")
     result["emplazamiento_elegido"] = chosen
     result["decision_adoptada"] = decision
     result["estado"] = "emplazamiento_adoptado_para_el_tfg_con_condiciones"
@@ -380,7 +354,7 @@ def incorporar_decision(result, decision, concepts):
 
 def main():
     """Guarda la comparación con el alcance y modo declarados en la entrada."""
-    criteria = _datos_sqlite.load(ROOT / CRITERIA)
+    criteria = datos.load(ROOT / CRITERIA)
     if criteria.get("ponderacion", {}).get("metodo") != DIRECT_METHOD:
         raise ValueError("El balance vigente requiere ponderación directa")
     weights = direct_weights(criteria)
@@ -389,25 +363,18 @@ def main():
         for r in criteria["criterios"]
     ):
         raise ValueError("Pesos desfasados respecto de las prioridades directas")
-    matrix = _datos_sqlite.load(ROOT / MATRIX)
+    matrix = datos.load(ROOT / MATRIX)
     result = evaluate(criteria, matrix)
-    prices = _datos_sqlite.load(ROOT / PRICES)
+    prices = datos.load(ROOT / PRICES)
     for parcel in matrix["parcelas"]:
-        source = next(
-            r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
-        )
+        source = next(r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"])
         reference = reference_price(source)
-        entry = next(
-            r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo"
-        )
+        entry = next(r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo")
         if (
             reference is not None
-            and bounds(entry["nota_o_intervalo"])
-            != [price_score(reference["eur_m2"])] * 2
+            and bounds(entry["nota_o_intervalo"]) != [price_score(reference["eur_m2"])] * 2
         ):
-            raise ValueError(
-                "Nota de suelo desfasada respecto del precio de referencia"
-            )
+            raise ValueError("Nota de suelo desfasada respecto del precio de referencia")
     result["ponderacion"] = {**criteria["ponderacion"], "pesos": weights}
     result["resolucion_de_notas"] = score_resolution(result["parcelas"])
     result["escenario_produccion"] = matrix["escenario_produccion"]
@@ -415,34 +382,24 @@ def main():
         {
             "inmuebles": [
                 row
-                for row in _datos_sqlite.load(ROOT / PRICES)["inmuebles"]
+                for row in datos.load(ROOT / PRICES)["inmuebles"]
                 if row["espacio_id"] in {p["espacio_id"] for p in matrix["parcelas"]}
             ]
         }
     )
     if not result["parcelas"]:
         result["estado"] = "sin_candidaturas_con_admisibilidad_resuelta"
-    concepts = _datos_sqlite.load(ROOT / CONCEPTS)
-    decision = _datos_sqlite.load(ROOT / SELECTION)
+    concepts = datos.load(ROOT / CONCEPTS)
+    decision = datos.load(ROOT / SELECTION)
     incorporar_decision(result, decision, concepts)
     if result["resolucion_de_notas"]["candidaturas_pendientes"]:
         result["estado"] = "pendiente_de_resolucion_para_seleccion"
     expansion_by_site = {
-        case["espacio_id"]: case["ampliacion_ilustrada_m2"]
-        for case in concepts["casos"]
+        case["espacio_id"]: case["ampliacion_ilustrada_m2"] for case in concepts["casos"]
     }
     for row in result["contraste_adquisicion"]["parcelas"]:
-        row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(
-            row["espacio_id"]
-        )
-    _datos_sqlite.save(
-        ROOT / "data/emplazamiento/resultados/balance-criterios.json",
-        result,
-        indent=2,
-        ensure_ascii=False,
-        encoding="utf-8",
-        suffix="\n",
-    )
+        row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(row["espacio_id"])
+    datos.save(ROOT / "data/emplazamiento/resultados/balance-criterios.json", result)
 
 
 if __name__ == "__main__":
