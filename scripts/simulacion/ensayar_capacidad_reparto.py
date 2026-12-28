@@ -25,8 +25,7 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
 DESTINO_CON_BAJAS = "data/fabricacion/resultados/capacidad-cobertura-continua-bajas.json"
 CADENCIA_ENTRADA = 62.0
-SEMILLAS = corte_anual.SEMILLAS
-SEMILLAS_BAJAS = tuple(20261130 + i for i in range(20))
+SEMILLAS = tuple(20261130 + i for i in range(20))
 PIEZAS = 36_000
 RESERVA_COMPARACION = 0.01
 

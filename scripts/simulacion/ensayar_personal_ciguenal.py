@@ -91,7 +91,7 @@ def caudales(pool):
     for caso in (c for b in bloques.values() for c in b.values()):
         if caso not in distintos:
             distintos.append(caso)
-    futuros = [[pool.submit(_replica, c, s) for s in ensayo.SEMILLAS_BAJAS] for c in distintos]
+    futuros = [[pool.submit(_replica, c, s) for s in ensayo.SEMILLAS] for c in distintos]
     filas = []
     for i, (caso, grupo) in enumerate(zip(distintos, futuros, strict=True), 1):
         replicas = [f.result() for f in grupo]
@@ -232,7 +232,7 @@ def main():
                     "piezas_por_familia": ensayo.PIEZAS,
                     "cadencia_entrada_saturada_pz_h": ensayo.CADENCIA_ENTRADA,
                     "ventana_evaluacion_h": ensayo.ventana_h(),
-                    "semillas": list(ensayo.SEMILLAS_BAJAS),
+                    "semillas": list(ensayo.SEMILLAS),
                     "criterio_admision": "ic95_inf_media >= cadencia",
                     "disponibilidad_maquinas": fiab.A_T_NOMINAL,
                     "bajas_aluminio": f"{prog.ENSAYO_AUSENCIAS}#/casos",
