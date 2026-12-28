@@ -27,7 +27,8 @@ export function situacion(ruta, historial, t, actual) {
   else if (DESCARGA.test(nombre)) presente = f < 0.5;
   else if (fase) {
     const descarga = Object.values(ruta).some(
-      (op) => op.recurso === recurso && op.fases.some((x) => DESCARGA.test(x.nombre)),
+      (op) =>
+        op.recurso === recurso && op.fases.some((x) => DESCARGA.test(x.nombre)),
     );
     // Sin descarga propia, la pieza sale del puesto al acabar la última fase o el bloqueo.
     presente = descarga
@@ -56,13 +57,28 @@ export function situacion(ruta, historial, t, actual) {
 // Matriz por columnas del movimiento acumulado.
 function mover(movimientos, s) {
   let m = IDENTIDAD;
-  for (const { mando, entre, desplaza_mm, eje, centro_mm, vueltas, giro_grados } of movimientos) {
-    const u = entre ? limitar((s[mando] - entre[0]) / (entre[1] - entre[0])) : s[mando];
+  for (const {
+    mando,
+    entre,
+    desplaza_mm,
+    eje,
+    centro_mm,
+    vueltas,
+    giro_grados,
+  } of movimientos) {
+    const u = entre
+      ? limitar((s[mando] - entre[0]) / (entre[1] - entre[0]))
+      : s[mando];
     if (!u) continue;
     m = producto(
       desplaza_mm
         ? [...IDENTIDAD.slice(0, 12), ...desplaza_mm.map((v) => v * u), 1]
-        : girar(eje, centro_mm, (vueltas ? vueltas * 2 * Math.PI : (giro_grados * Math.PI) / 180) * u),
+        : girar(
+            eje,
+            centro_mm,
+            (vueltas ? vueltas * 2 * Math.PI : (giro_grados * Math.PI) / 180) *
+              u,
+          ),
       m,
     );
   }
@@ -71,7 +87,8 @@ function mover(movimientos, s) {
 function producto(a, b) {
   return b.map((_, i) => {
     let v = 0;
-    for (let k = 0; k < 4; k++) v += a[(i % 4) + 4 * k] * b[4 * Math.floor(i / 4) + k];
+    for (let k = 0; k < 4; k++)
+      v += a[(i % 4) + 4 * k] * b[4 * Math.floor(i / 4) + k];
     return v;
   });
 }
@@ -84,11 +101,28 @@ function girar([x, y, z], c, angulo) {
     [k * x * y - sen * z, k * y * y + cos, k * y * z + sen * x],
     [k * x * z + sen * y, k * y * z - sen * x, k * z * z + cos],
   ];
-  const t = c.map((v, i) => v - r[0][i] * c[0] - r[1][i] * c[1] - r[2][i] * c[2]);
+  const t = c.map(
+    (v, i) => v - r[0][i] * c[0] - r[1][i] * c[1] - r[2][i] * c[2],
+  );
   return [...r[0], 0, ...r[1], 0, ...r[2], 0, ...t, 1];
 }
 
-const compatible = (x, operaciones) => !x.operaciones || x.operaciones.some((op) => operaciones.includes(op));
+// Posición de un útil cuyo origen no es el de la máquina.
+const situar = (lugar) =>
+  lugar
+    ? [
+        ...girar(
+          [0, 0, 1],
+          [0, 0, 0],
+          (lugar.giro_grados * Math.PI) / 180,
+        ).slice(0, 12),
+        ...lugar.desplaza_mm,
+        1,
+      ]
+    : IDENTIDAD;
+
+const compatible = (x, operaciones) =>
+  !x.operaciones || x.operaciones.some((op) => operaciones.includes(op));
 export const amarres = (ficha, operaciones) =>
   (ficha.amarres ?? []).filter((a) => compatible(a, operaciones));
 
@@ -113,17 +147,25 @@ export function poses(fichas, modelo, operaciones, s) {
   const nodos = {};
   for (const nodo of (ficha.movimientos ?? []).flatMap((m) => m.nodos))
     if (nodo !== "amarre") nodos[nodo] ??= pose(nodo);
-  for (const d of ficha.dotacion ?? []) if (!compatible(d, operaciones)) nodos[d.nodo] = null;
-  for (const [nodo, visible] of piezas(ficha, s)) nodos[nodo] = visible ? (nodos[nodo] ?? IDENTIDAD) : null;
+  for (const d of ficha.dotacion ?? [])
+    if (!compatible(d, operaciones)) nodos[d.nodo] = null;
+  for (const [nodo, visible] of piezas(ficha, s))
+    nodos[nodo] = visible ? (nodos[nodo] ?? IDENTIDAD) : null;
   return [
     { modelo, base: IDENTIDAD, nodos },
     ...amarres(ficha, operaciones).map((a) => {
-      const montado = (!a.desde || s.pasada(a.desde)) && (!a.hasta || !s.pasada(a.hasta));
+      const montado =
+        (!a.desde || s.pasada(a.desde)) &&
+        (!a.hasta || !s.pasada(a.hasta)) &&
+        (!a.con_pieza || s.presente);
       return {
         modelo: a.modelo,
-        base: montado ? pose("amarre") : null,
+        base: montado ? producto(pose("amarre"), situar(a.lugar)) : null,
         nodos: Object.fromEntries(
-          piezas(fichas[a.modelo], s).map(([nodo, visible]) => [nodo, visible ? IDENTIDAD : null]),
+          piezas(fichas[a.modelo], s).map(([nodo, visible]) => [
+            nodo,
+            visible ? IDENTIDAD : null,
+          ]),
         ),
       };
     }),

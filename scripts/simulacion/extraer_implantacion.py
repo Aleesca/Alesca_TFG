@@ -20,6 +20,19 @@ VARIANTES = {
     "banco-recepcion-ciguenal": "banco-ciguenal",
     "banco-control-ciguenal": "banco-ciguenal",
 }
+# El plano no dibuja las plumas de cambio de fresa. Van en el pasillo entre cada par de
+# fresadoras, con el brazo recogido hacia el sur y 0,66 m al norte de su línea media,
+# como pide docs/distribucion-planta.md para no invadir el troncal.
+PLUMAS = [
+    {
+        "bloque": "OP-30-50",
+        "modelo": "vetter-ps-250",
+        "x_m": x_m,
+        "y_m": 106.5,
+        "giro_grados": 270,
+    }
+    for x_m in (88.9, 108.5)
+]
 
 
 def exportar_dxf(consola, carpeta):
@@ -74,7 +87,7 @@ def main():
         if z["categoria"] in {"prod", "reserve"}
     ]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as carpeta:
-        filas = maquinas(exportar_dxf(args.consola, Path(carpeta).resolve()), zonas)
+        filas = maquinas(exportar_dxf(args.consola, Path(carpeta).resolve()), zonas) + PLUMAS
     texto = ",\n".join("  " + json.dumps(f, ensure_ascii=False) for f in filas)
     DESTINO.write_text(f"[\n{texto}\n]\n", encoding="utf-8", newline="\n")
     print(len(filas), "máquinas")

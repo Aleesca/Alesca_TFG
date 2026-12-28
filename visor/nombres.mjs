@@ -46,6 +46,7 @@ const MODELOS = {
   "noyen-compact-800": "NOYEN Compact 800, reconstrucción",
   "cemb-zbk200-ta": "CEMB ZBK200-TA, reconstrucción",
   "lpw-powerjet-1400": "LPW PowerJet 1400 T2, reconstrucción",
+  "vetter-ps-250": "Vetter PRAKTIKUS PS, reconstrucción",
   "banco-recepcion": "Banco de recepción, diseño propio",
   "banco-rebabado": "Banco de rebabado, diseño propio",
   "banco-control-final": "Banco de control, diseño propio",

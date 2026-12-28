@@ -115,5 +115,7 @@
   {"bloque": "OP-20-1", "modelo": "haas-st-30l", "x_m": 64.1, "y_m": 103.5, "giro_grados": 0},
   {"bloque": "OP-20-RES", "modelo": "haas-st-30l", "x_m": 72.5, "y_m": 103.5, "giro_grados": 0},
   {"bloque": "OP-100", "modelo": "haas-st-30l", "x_m": 108.5, "y_m": 88.8055, "giro_grados": 90.0},
-  {"bloque": "OP-100", "modelo": "haas-st-30l", "x_m": 114.0, "y_m": 88.8055, "giro_grados": 90.0}
+  {"bloque": "OP-100", "modelo": "haas-st-30l", "x_m": 114.0, "y_m": 88.8055, "giro_grados": 90.0},
+  {"bloque": "OP-30-50", "modelo": "vetter-ps-250", "x_m": 88.9, "y_m": 106.5, "giro_grados": 270},
+  {"bloque": "OP-30-50", "modelo": "vetter-ps-250", "x_m": 108.5, "y_m": 106.5, "giro_grados": 270}
 ]

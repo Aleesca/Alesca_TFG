@@ -888,7 +888,8 @@
       },
       {
         "nodos": [
-          "14 Carro · fuera de cuerpo"
+          "14 Carro · fuera de cuerpo",
+          "amarre"
         ],
         "mando": "cierre",
         "desplaza_mm": [
@@ -902,6 +903,77 @@
         ],
         "fuente": "Posición de presentación, sin cota de Nabertherm"
       }
+    ],
+    "amarres": [
+      {
+        "modelo": "cesta-revenido",
+        "operaciones": [
+          "OP-80"
+        ],
+        "con_pieza": true,
+        "lugar": {
+          "desplaza_mm": [
+            1135,
+            -1135,
+            640
+          ],
+          "giro_grados": 90
+        }
+      }
+    ]
+  },
+  "pudu-mp2000": {
+    "movimientos": [
+      {
+        "nodos": [
+          "09 Horquillas · elevación 120"
+        ],
+        "mando": "elevacion",
+        "desplaza_mm": [
+          0,
+          0,
+          120
+        ],
+        "fuente": "Pudu, altura de horquillas de 80 a 200 mm"
+      }
+    ]
+  },
+  "pudu-t300": {
+    "movimientos": [
+      {
+        "nodos": [
+          "06 Plataforma elevable · elevación 60"
+        ],
+        "mando": "elevacion",
+        "desplaza_mm": [
+          0,
+          0,
+          60
+        ],
+        "fuente": "Pudu, elevación de 60 mm"
+      },
+      {
+        "nodos": [
+          "08 Rack de elevación · fuera de cuerpo"
+        ],
+        "mando": "elevacion",
+        "desplaza_mm": [
+          0,
+          0,
+          25
+        ],
+        "entre": [
+          0.5833,
+          1
+        ],
+        "fuente": "Geometría del modelo"
+      }
+    ]
+  },
+  "cesta-revenido": {},
+  "vetter-ps-250": {
+    "ocultar": [
+      "07 Alcance del gancho en el suelo · fuera de cuerpo"
     ]
   }
 }

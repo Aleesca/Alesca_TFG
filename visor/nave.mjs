@@ -97,6 +97,24 @@ function colocar(mallas, i, puesto, pose, paso) {
   }
 }
 
+// Vehículo de cada subflota y sitio de su carga, en metros respecto al vehículo elevado.
+// La carga genérica es ilustrativa. La cesta entra girada, con las horquillas por su lado largo.
+const VEHICULOS = {
+  Al: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0] },
+  Fe: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0] },
+  termico: {
+    modelo: "pudu-mp2000",
+    cesta: new T.Matrix4()
+      .makeRotationY(Math.PI / 2)
+      .setPosition(-0.16, 0.1, 0),
+  },
+  CUL01_CELDA: {
+    modelo: "pudu-t300",
+    carga: [-0.1, 0.333, 0],
+    escala: [0.68, 0.35, 0.61],
+  },
+};
+
 // Oscurece el suelo junto a la máquina, donde la luz ambiente no llega.
 function contacto(cantidad) {
   const n = 64,
@@ -256,7 +274,9 @@ export function nave(
         .makeTranslation(centro.x, y, centro.z)
         .scale(new T.Vector3(tam.x + margen, alto, tam.z + margen))
         .premultiply(base);
-    sombras.setMatrixAt(j, huella(0.9, 1, 0.045));
+    // Un equipo auxiliar no tiene puesto de operario ni ocupa toda su envolvente en el suelo.
+    const auxiliar = !fichas[m.modelo].operario_mm;
+    sombras.setMatrixAt(j, auxiliar ? NADA : huella(0.9, 1, 0.045));
     const partes = poses(fichas, m.modelo, operaciones[j] ?? [], vacio).map(
       ({ modelo }) => {
         const l = lotes.get(modelo),
@@ -270,7 +290,7 @@ export function nave(
       baldosas.setMatrixAt(j, huella(0.8, 0.045, 0.018));
       volumenes.setMatrixAt(j, huella(0, tam.y, tam.y / 2));
     }
-    const [x, y] = fichas[m.modelo].operario_mm;
+    const [x, y] = fichas[m.modelo].operario_mm ?? [0, 0];
     return {
       base,
       partes,
@@ -310,9 +330,28 @@ export function nave(
   const operario = plantilla("operario");
   const personas = serie(grupo, operario.children, unidades.length);
   const n = Object.values(flota).reduce((a, b) => a + b);
-  const coches = serie(grupo, plantilla("agv").children, n),
-    cargas = serie(grupo, plantilla("carga").children, n);
-  const moviles = [...personas, ...coches, ...cargas];
+  const cargas = serie(grupo, plantilla("carga").children, n);
+  const parque = Map.groupBy(Object.keys(flota), (f) => VEHICULOS[f].modelo);
+  const vehiculos = Object.fromEntries(
+    [...parque].map(([id, flotas]) => [
+      id,
+      lote(
+        grupo,
+        maquinas[id],
+        flotas.reduce((s, f) => s + flota[f], 0),
+      ),
+    ]),
+  );
+  const cestas = lote(grupo, maquinas["cesta-revenido"], flota.termico);
+  const rodantes = [...Object.values(vehiculos), cestas];
+  const moviles = [...personas, ...cargas];
+  function rodar(l, donde, nodos = {}) {
+    for (const [nodo, mallas] of l.nodos) {
+      colocar(mallas, l.n, donde, nodos[nodo] ?? QUIETA, l.paso);
+      for (const m of mallas) m.count = l.n + 1;
+    }
+    l.n++;
+  }
   const base = new T.Matrix4(),
     punto = new T.Vector3();
   return {
@@ -322,9 +361,13 @@ export function nave(
     pisos,
     actualizar(historiales, ocupadas, viajes, t, seleccion) {
       let presentes = 0,
-        v = 0,
         c = 0;
       for (const m of moviles) m.count = 0;
+      for (const l of rodantes) {
+        l.n = 0;
+        for (const mallas of l.nodos.values())
+          for (const m of mallas) m.count = 0;
+      }
       unidades.forEach((u, j) => {
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
@@ -377,9 +420,18 @@ export function nave(
         base
           .makeRotationY(Math.atan2(-d.z, d.x) + (vuelta ? Math.PI : 0))
           .setPosition(punto);
-        desplazar(coches, v++, base);
-        if (!vuelta && t >= e.recogida_s) {
-          base.elements[13] += 0.57;
+        const { modelo, carga, escala, cesta } = VEHICULOS[e.flota],
+          cargado = !vuelta && t >= e.recogida_s;
+        rodar(
+          vehiculos[modelo],
+          base,
+          poses(fichas, modelo, [], { elevacion: Number(cargado) })[0].nodos,
+        );
+        if (!cargado) continue;
+        if (cesta) rodar(cestas, base.multiply(cesta));
+        else {
+          base.multiply(giro.makeTranslation(...carga));
+          if (escala) base.scale(punto.set(...escala));
           desplazar(cargas, c++, base);
         }
       }

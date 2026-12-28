@@ -27,7 +27,7 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
   assert.equal(new Set(puestos).size, 116);
   assert.deepEqual(
     reserva.map((m) => m.bloque),
-    ["OP-20-RES"],
+    ["OP-30-50", "OP-30-50", "OP-20-RES"],
   );
   assert.equal(new Set(puestos.map((m) => m.modelo)).size, 15);
   const cajas = {};
@@ -175,6 +175,22 @@ test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
   );
   // La hoja abierta mira hacia el operario y cerrada cruza la boca hacia la izquierda.
   assert.ok(m[0] * 2200 + m[4] * -1200 + m[12] < 700);
+});
+
+test("la cesta entra en el horno con el carro y solo está mientras hay piezas", () => {
+  const cesta = (presente, cierre) =>
+    poses(fichas, "nabertherm-w2200", ["OP-80"], {
+      presente,
+      cierre,
+      operacion: "OP-80",
+    })[1].base;
+  assert.equal(cesta(false, 0), null);
+  const fuera = cesta(true, 0),
+    dentro = cesta(true, 1);
+  assert.deepEqual(fuera.slice(12, 15), [1135, -1135, 640]);
+  assert.deepEqual(dentro.slice(12, 15), [1135, 1445, 640]);
+  // El lado largo de la cesta sigue el fondo del horno.
+  assert.ok(Math.abs(dentro[1] - 1) < 1e-12);
 });
 
 test("cada misión tiene un recorrido entre accesos", () => {
