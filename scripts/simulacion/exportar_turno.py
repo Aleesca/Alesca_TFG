@@ -9,8 +9,10 @@ from collections import Counter, defaultdict
 from datetime import UTC, datetime
 
 import almacen_datos as datos
+import calcular_ciclo_tapa as ciclo
 import distribucion_elegida
 import piloto_integrado as piloto
+import util_tap01
 from _encaje_iu_grafo import construir_red
 from dimensionar_intralogistica import _trazar_ruta_corta
 from simulador import motor, planta
@@ -30,20 +32,19 @@ def receta_tapa():
     carpeta = datos.ROOT / "data/fabricacion/resultados"
     balance = datos.load(carpeta / "balance-tapa.json")
     base = balance["mecanizado_preliminar"]
-    arco = balance["mecanizado_arco_abierto_R80"]
     material = datos.load(
         carpeta / "presupuesto-reservas-tapa.json", pointer="/propiedades_fisicas_AC46000"
     )
     return {
-        "rectas": arco["lineas_planeado_xy_mm"],
-        "radio": arco["radio_arco_mm"],
-        "centro": base["centro_arco_xy_mm"],
-        "angulos": arco["angulo_arco_deg"],
-        "residual": arco["segmento_tras_traslado_xy_mm"],
+        "recorrido": ciclo.recorrido_tap01(),
+        "rapido_mm_min": ciclo.RAPIDO_MM_MIN,
+        "junta_z_mm": ciclo.PLANO_CORTE,
+        "diametros_mm": ciclo.DIAMETROS_MANDRINADO_MM,
         "ejes": base["ejes_xy_mm"],
         "fresa": base["corte_planeado"],
-        "avance_s": arco["bloques_s"]["avance_planeado"],
-        "densidad": material["densidad_nominal_kg_dm3"],
+        "avance_s": balance["mecanizado_arco_abierto_R80"]["bloques_s"]["avance_planeado"],
+        "brazos": util_tap01.brazos(),
+        "carrera_mm": util_tap01.CARRERA_RETIRADA_MM,
         "volumen_step_cm3": material["preforma_entrada"]["volumen_cm3"]
         - material["pieza_entrega"]["volumen_cm3"],
     }

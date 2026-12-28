@@ -3,9 +3,13 @@ export function exigir(ok, motivo) {
   if (!ok) throw Error(motivo);
 }
 
-export async function leer(bytes) {
+export async function inflar(bytes) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const datos = new Uint8Array(await new Response(stream).arrayBuffer());
+  return new Response(stream).arrayBuffer();
+}
+
+export async function leer(bytes) {
+  const datos = new Uint8Array(await inflar(bytes));
   const salto = datos.indexOf(10);
   const dec = new TextDecoder();
   const meta = JSON.parse(dec.decode(datos.subarray(0, salto)));
@@ -151,32 +155,85 @@ function agrupar(mapa, k, e) {
 }
 export const clave = (e) => e.recurso + "/" + e.unidad;
 
-const recta = ([a, b]) => ({
-  l: Math.hypot(a[0] - b[0], a[1] - b[1]),
-  xy: (u) => a.map((v, i) => v + (b[i] - v) * u),
-});
-export function recorrido(r) {
-  const [a, b] = r.angulos.map((v) => (v * Math.PI) / 180);
-  const arco = {
-    l: r.radio * Math.abs(b - a),
-    xy: (u) => [Math.cos, Math.sin].map((f, i) => r.centro[i] + r.radio * f(a + (b - a) * u)),
-  };
-  const pasos = [...r.rectas.map(recta), arco, recta(r.residual)];
-  let fin = 0;
-  for (const p of pasos) {
-    p.inicio = fin;
-    fin += (p.l * 60) / r.fresa.vf_mm_min;
-    p.fin = fin;
-  }
-  exigir(Math.abs(fin - r.avance_s) < 1e-5, "La trayectoria no concuerda con la receta");
+// Última fase empezada en el puesto y lo hecho de ella, aunque una avería la haya partido.
+export function faseEn(historial, t) {
+  const e = historial.findLast((x) => x.tipo === "fases" && x.fase && x.inicio_s <= t);
+  if (!e) return null;
+  let hecho = 0,
+    total = 0;
+  for (const x of historial)
+    if (x.tipo === "fases" && x.ciclo === e.ciclo && x.operacion === e.operacion && x.fase === e.fase) {
+      total += x.fin_s - x.inicio_s;
+      hecho += Math.max(0, Math.min(x.fin_s, t) - x.inicio_s);
+    }
+  return { e, hecho, total };
+}
+
+// Suboperación en curso, su fracción de corte y las operaciones ya hechas a la pieza.
+export function avanceEn(ruta, { e, hecho, total }) {
+  const corta = ruta[e.operacion].fases.map((f) => /^(mecanizado|proceso_de_estacion)$/.test(f.nombre));
+  const subs = e.operacion.split("+");
+  const previas = corta.slice(0, e.fase - 1).filter(Boolean).length;
+  const acabada = previas === subs.length;
+  const k = acabada ? previas - 1 : previas;
+  const anteriores = Object.keys(ruta).filter((op) => ruta[op].familia === e.familia);
   return {
-    pasos,
-    fin,
-    pose(t) {
-      const p = pasos.find((tramo) => t < tramo.fin) ?? pasos.at(-1);
-      return { i: pasos.indexOf(p), xy: p.xy((Math.min(t, fin) - p.inicio) / (p.fin - p.inicio)) };
-    },
+    op: subs[k],
+    f: acabada ? 1 : corta[e.fase - 1] ? hecho / total : 0,
+    hechas: new Set([
+      ...anteriores.slice(0, anteriores.indexOf(e.operacion)).flatMap((op) => op.split("+")),
+      ...subs.slice(0, k),
+    ]),
   };
+}
+
+// Movimientos de TAP-01 con su duración. El tiempo de junta solo corre a cota de corte.
+export function recorrido(r, fases) {
+  const tramos = fases.map(({ nombre }) => {
+    let a = [0, 0, 0],
+      fin = 0;
+    return (r.recorrido[nombre] ?? []).map(([x, y, z, avance, cx, cy]) => {
+      const p = { a, b: [x, y, z], avance, centro: cx === undefined ? null : [cx, cy], inicio: fin };
+      const cuerda = Math.hypot(...p.b.map((v, i) => v - a[i]));
+      const largo = p.centro ? (cuerda * Math.PI) / 2 : cuerda;
+      p.dura = (largo * 60) / (avance || r.rapido_mm_min);
+      p.planea = avance > 0 && a[2] === r.junta_z_mm && z === r.junta_z_mm;
+      p.taladra = avance > 0 && nombre.startsWith("mandrinado");
+      a = p.b;
+      fin += p.dura;
+      return p;
+    });
+  });
+  const junta = tramos.flat().reduce((s, p) => s + (p.planea ? p.dura : 0), 0);
+  exigir(Math.abs(junta - r.avance_s) < 1e-5, "La trayectoria no concuerda con la receta");
+  const indice = ({ b }) => r.ejes.findIndex(([x, y]) => x === b[0] && y === b[1]);
+
+  // La fase dura más que sus movimientos. La herramienta espera esa reserva en el punto de cambio.
+  return (n, hecho, total) => {
+    const estado = { corte_s: 0, taladros: r.diametros_mm.map(() => r.ejes.map(() => 0)), pose: null };
+    let broca = 0;
+    tramos.slice(0, n).forEach((pasos, j) => {
+      const s =
+        j < n - 1 ? Infinity : hecho - total + (pasos.at(-1)?.inicio ?? 0) + (pasos.at(-1)?.dura ?? 0);
+      for (const p of pasos) {
+        const u = p.dura ? Math.min(1, Math.max(0, (s - p.inicio) / p.dura)) : 1;
+        if (p.planea) estado.corte_s += u * p.dura;
+        if (p.taladra) estado.taladros[broca][indice(p)] = u;
+        if (j === n - 1 && (u > 0 || !estado.pose))
+          estado.pose = { xyz: posicion(p, u), avance: u ? p.avance : 0 };
+      }
+      if (pasos[0] && !pasos.some((p) => p.planea)) broca++;
+    });
+    return estado;
+  };
+}
+
+function posicion({ a, b, centro }, u) {
+  if (!centro) return a.map((v, i) => v + (b[i] - v) * u);
+  // Media vuelta antihoraria.
+  const [dx, dy] = [a[0] - centro[0], a[1] - centro[1]];
+  const [c, s] = [Math.cos(Math.PI * u), Math.sin(Math.PI * u)];
+  return [centro[0] + dx * c - dy * s, centro[1] + dx * s + dy * c, a[2]];
 }
 
 export function pendientes(caras, t) {

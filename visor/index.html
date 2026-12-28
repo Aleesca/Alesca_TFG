@@ -27,7 +27,6 @@ footer{border-top:1px solid #d5dfe6}#barra{width:100%;accent-color:#007668;curso
 #lista button{display:block;width:100%;text-align:left;margin-bottom:4px;font-size:12px;font-weight:500}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:5px 0;border-bottom:1px solid #e6eaed}td:first-child,th:first-child{text-align:left}
 #dato{background:#eef4f7;padding:12px;border-radius:6px;white-space:pre-line}
-#demo{width:100%;margin:12px 0 6px}
 @media(max-width:850px){main{display:block;height:auto}article{min-height:68dvh}header,nav,footer,.leyenda{padding:10px}aside{border:0}header small{display:none}#etiqueta{font-size:11px;top:5px;left:5px}button,select{padding:7px;font-size:12px}}
 header button{background:#087969;border-color:#339687}header button:hover{background:#085a56;color:white}
 dialog{border:none;border-radius:12px;width:420px;color:inherit;padding:26px}dialog::backdrop{background:#122c41aa}
@@ -36,6 +35,7 @@ dialog input{padding:9px;border:1px solid #aebfcc;border-radius:5px;font:inherit
 dialog fieldset{border:0;padding:0;margin:0}dialog h2{margin-top:0;font-size:21px}
 #estado{font-weight:600;color:#05695e;margin:12px 0}
 #run{font-variant-numeric:tabular-nums}#dato{overflow-wrap:anywhere}
+#nota{display:block;margin-top:8px}
 #pista{height:13px;width:100%;margin:0 6px -9px;border-radius:3px;cursor:crosshair}
 #progreso{width:100%;height:8px;display:block;margin:8px 0 2px;accent-color:#008578}
 #visor{overflow:hidden}#visor span{position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:#142c42e3;color:#fff;padding:1px 5px;border-radius:3px;font:600 10px/1.6 system-ui}
@@ -55,20 +55,19 @@ dialog fieldset{border:0;padding:0;margin:0}dialog h2{margin-top:0;font-size:21p
 <div class="fila"><button type="button" id="cerrar">Cancelar</button><button class="activo push" id="ejecutar">Ejecutar</button></div>
 </form></dialog>
 <main><article>
-<nav><button id="planta">Planta 3D</button><button id="plano">Cenital</button><button id="foco">Ver puesto</button><button id="tapa">TAP-01</button>
+<nav><button id="planta">Planta 3D</button><button id="plano">Cenital</button><button id="foco">Ver puesto</button><button id="pieza">Ver pieza</button>
 <select id="oficinas" aria-label="Edificio de oficinas"><option value="" disabled selected>Oficinas</option><option value="baja">PB · Servicios</option><option value="oficina2">P2 · Oficinas</option><option value="oficina3">P3 · Oficinas</option></select>
 <button class="push" id="captura">PNG</button><button id="video">Grabar</button><button id="csv">CSV</button></nav>
 <div id="visor"><canvas aria-label="Planta y detalle de mecanizado"></canvas><div id="etiqueta"></div></div>
 <div class="leyenda" id="leyenda"></div>
 <footer><div id="pista" title="Actividad del puesto durante el turno"></div><input type="range" id="barra" step="any" aria-label="Instante">
-<button id="play">Reproducir</button><select id="vel" aria-label="Velocidad"></select><output id="hora"></output><small id="limite"></small>
+<button id="play">Reproducir</button><select id="vel" aria-label="Velocidad"></select><output id="hora"></output><small>de 08:00 a 16:00 · tiempo simulado</small>
 <button class="push" id="guardar">Guardar turno</button><button id="abrir">Abrir turno</button><input id="archivo" type="file" accept=".gz" hidden>
 <div id="mensaje" role="alert"></div></footer></article>
 <aside>
 <h3 id="titulo">Producción acumulada</h3><div id="kpi"></div><div id="personal"></div>
 <h3>Puesto · índice del motor</h3><select id="puesto" aria-label="Puesto"></select>
 <h2 id="op"></h2><div id="dato"></div><progress id="progreso" max="1"></progress><small id="resto"></small>
-<button id="demo">Ensayar planeado R80</button>
 <small id="nota"></small>
 <h3 id="sub"></h3><div id="lista"></div>
 </aside></main>

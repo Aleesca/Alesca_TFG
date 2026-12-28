@@ -1,6 +1,7 @@
-import { leer, clave, recorrido, exigir } from "./turno.mjs";
+import { avanceEn, clave, exigir, faseEn, inflar, leer, recorrido } from "./turno.mjs";
 import { escena } from "./escena.mjs";
 import { colores, estado } from "./nave.mjs";
+import { COLOR } from "./pieza.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = document.querySelector("canvas");
@@ -12,6 +13,17 @@ const nombres = {
   incidentes: "Parada",
   bloqueos: "Bloqueo",
 };
+const COLORES_PIEZA = [
+  ["En curso", COLOR.ahora],
+  ["Bruto", COLOR.bruto],
+  ["Semiacabado", COLOR.semi],
+  ["Acabado", COLOR.final],
+];
+const COLORES_TAPA = [
+  ["Sobrematerial de junta", 0x138787],
+  ["Sobremedida de los alojamientos", 0xf19a18],
+  ["Aprietes", 0x365d9b],
+];
 const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const hora = (t) => new Date(t * 1000).toISOString().slice(11, 23);
 async function recurso(ruta) {
@@ -22,11 +34,9 @@ async function recurso(ruta) {
 let turno, graficos, ruta, bytes, seleccion, t, ancla, instante, grabacion, ultimo;
 let modo = "planta",
   pausa = true,
-  guardado,
   velocidad,
   cuadro;
-const ensayo = () => modo === "demo";
-const celda = () => ensayo() || modo === "tapa";
+const celda = () => modo === "pieza";
 const unidad = () => turno.modelo.unidades[seleccion];
 const fallo = (e) => ($("mensaje").textContent = e.message);
 const nombre = (e) =>
@@ -46,7 +56,7 @@ function seleccionar(i) {
   seleccion = i;
   $("puesto").selectedIndex = i;
   ultimo = null;
-  if (celda() && unidad().recurso !== "centro_tapa") vista("planta");
+  if (celda()) vista("pieza");
   else if (modo === "foco" || $("oficinas").value) vista("foco");
   else actualizar();
 }
@@ -83,64 +93,46 @@ function fotograma() {
 
 function vista(destino) {
   sincronizar();
-  const anterior = ensayo(),
-    cambio = celda() !== ["demo", "tapa"].includes(destino);
-  if (destino === "demo" && !anterior) {
-    guardado = { t, modo, vel: $("vel").value };
-    reproducir(false);
-  }
+  const cambio = celda() !== (destino === "pieza");
   modo = destino;
-  if (anterior && !ensayo()) {
-    pausa = true;
-    t = guardado.t;
-    $("play").textContent = "Reproducir";
-  }
-  if (celda() && unidad().recurso !== "centro_tapa")
-    seleccion = turno.modelo.unidades.findIndex((u) => u.recurso === "centro_tapa");
-  $("puesto").selectedIndex = seleccion;
-  $("puesto").disabled = ensayo();
-  for (const id of ["planta", "plano", "foco", "tapa", "demo"]) $(id).classList.toggle("activo", modo === id);
+  for (const id of ["planta", "plano", "foco", "pieza"]) $(id).classList.toggle("activo", modo === id);
   $("oficinas").value = ["baja", "oficina2", "oficina3"].includes(modo) ? modo : "";
-  $("demo").textContent = ensayo() ? "Volver al turno" : "Ensayar planeado R80";
-  $("demo").hidden = unidad().recurso !== "centro_tapa";
-  $("barra").min = ensayo() ? 0 : turno.config.inicio_s;
-  $("barra").max = ensayo() ? ruta.fin : turno.config.fin_s;
-  $("limite").textContent = ensayo() ? "s de avance · turno en pausa" : "de 08:00 a 16:00 · tiempo simulado";
-  if (cambio || !$("vel").length || anterior || ensayo()) {
+  if (cambio || !$("vel").length) {
     $("vel").replaceChildren(
       ...(celda() ? [0.25, 1, 4, 10] : [1, 10, 30, 60, 120]).map((v) => new Option(v + "×", v)),
     );
-    $("vel").value = anterior && destino === guardado.modo ? guardado.vel : celda() ? 1 : 60;
+    $("vel").value = celda() ? 1 : 60;
   }
+  const tapa = celda() && unidad().recurso === "centro_tapa";
   $("leyenda").replaceChildren();
   if ($("oficinas").value)
     $("leyenda").textContent =
       modo === "baja"
         ? "SUP-08 · Vestuarios, aseos, recepción, comedor y cocina"
         : "SUP-08 · Puestos de trabajo y sala de reuniones · Ocupación ilustrativa";
-  else if (celda())
-    $("leyenda").textContent = ensayo()
-      ? "Turquesa · sobrematerial de junta   /   Dorado · plaquitas de la fresa"
-      : "Tapa terminada · siete ejes de mandrinado en naranja · sin trayectoria atribuida a E1";
-  else
-    for (const [k, v] of Object.entries(nombres)) {
+  else {
+    const claves = tapa
+      ? COLORES_TAPA
+      : celda()
+        ? COLORES_PIEZA
+        : Object.entries(nombres).map(([k, v]) => [v, colores[k]]);
+    for (const [texto, tono] of claves) {
       const s = document.createElement("span"),
         i = document.createElement("i");
-      i.style.background = "#" + colores[k].toString(16).padStart(6, "0");
-      s.append(i, v);
+      i.style.background = "#" + tono.toString(16).padStart(6, "0");
+      s.append(i, texto);
       $("leyenda").append(s);
     }
-  $("nota").textContent = ensayo()
-    ? "Estudio de Blender. Solo avance, sin enlaces ni rápidos. La fresa cambia de posición entre tramos. Sin verificación CAM."
+  }
+  $("nota").textContent = tapa
+    ? "Trayectorias de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. La apertura de los aprietes es ilustrativa."
     : celda()
-      ? "Los tiempos corresponden a E1. R80 se reproduce aparte porque faltan enlaces y tiempos de amarre conciliados."
+      ? "Superficies del CAD agrupadas por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor."
       : "Usa Ver puesto para acercarte. Los operarios aparecen durante su intervención. Los gestos y la circulación por pasillos son ilustrativos.";
   $("personal").hidden = celda();
-  $("pista").hidden = ensayo();
-  $("titulo").textContent = ensayo() ? "Planeado · estudio R80" : "Producción acumulada";
   ultimo = null;
   graficos.vista(modo, seleccion);
-  mover(ensayo() ? 0 : t);
+  mover(t);
 }
 
 function lista(filas, actual, texto) {
@@ -151,49 +143,44 @@ function lista(filas, actual, texto) {
       boton.classList.toggle("activo", actual === f);
       boton.addEventListener("click", () => {
         reproducir(false);
-        mover(f.inicio_s ?? f.inicio);
+        mover(f.inicio_s);
       });
       return boton;
     }),
   );
 }
-function detalle() {
-  const { i, xy } = ruta.pose(t);
-  const v = graficos.detalle(t, { xy });
-  const r = turno.modelo.tapa;
-  $("etiqueta").textContent = "R80 · ensayo independiente";
-  $("op").textContent = "Tramo " + (i + 1) + " de 7";
-  $("kpi").textContent = formato(v) + " cm³ retirados · " + formato(v * r.densidad) + " g";
-  $("dato").textContent = [
-    r.fresa.fresa,
-    formato(r.fresa.vf_mm_min) + " mm/min",
-    formato(r.fresa.n_rpm) + " rpm",
-    "X " + formato(xy[0]) + " · Y " + formato(xy[1]) + " mm",
-  ].join("\n");
-  if (ultimo !== i) {
-    ultimo = i;
-    $("sub").textContent = "Avance acumulado";
-    lista(
-      ruta.pasos,
-      ruta.pasos[i],
-      (p) =>
-        hora(p.inicio).slice(6) +
-        " s  ·  " +
-        (p === ruta.pasos[5] ? "Arco R80" : p === ruta.pasos[6] ? "Residual" : "Recta") +
-        " · " +
-        formato(p.l) +
-        " mm",
-    );
+const milimetros = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function detalle(ahora) {
+  const fase = faseEn(turno.porPuesto.get(clave(unidad())) ?? [], ahora);
+  if (!fase) {
+    graficos.vacio();
+    return "sin pieza todavía";
   }
+  const { e, hecho, total } = fase;
+  if (e.operacion === "TAP-01") {
+    const { pose, corte_s, taladros } = ruta(e.fase, hecho, total);
+    const v = graficos.tapa(e.fase + Math.min(0.9999, hecho / total), pose, corte_s, taladros);
+    const partes = [nombre(e)];
+    if (pose) {
+      partes.push(["X", "Y", "Z"].map((eje, i) => eje + " " + milimetros(pose.xyz[i])).join("  "));
+      partes.push(pose.avance && ahora < e.fin_s ? formato(pose.avance) + " mm/min" : "sin corte");
+    }
+    if (corte_s) partes.push(milimetros(v) + " cm³ de junta");
+    return partes.join("  ·  ");
+  }
+  const { op, f, hechas } = avanceEn(turno.modelo.ruta, fase);
+  const pasada = graficos.pieza(e.familia, op, f, hechas, ahora);
+  const corta = pasada && f > 0 && f < 1;
+  return op + " · " + (corta ? "superficie " + pasada.join(" de ") : nombre(e));
 }
 
 function panel(e, ahora) {
   const u = unidad(),
     k = clave(u);
-  $("demo").hidden = u.recurso !== "centro_tapa";
-  $("etiqueta").textContent = $("oficinas").value
-    ? $("oficinas").selectedOptions[0].text
-    : u.bloque + " · U" + u.unidad + "  /  " + nombres[estado(e)];
+  if (!celda())
+    $("etiqueta").textContent = $("oficinas").value
+      ? $("oficinas").selectedOptions[0].text
+      : u.bloque + " · U" + u.unidad + "  /  " + nombres[estado(e)];
   $("op").textContent = e?.operacion ?? nombres[estado(e)];
   const historial = turno.porPuesto.get(k) ?? [];
   const siguientes = historial.filter((p) => p.inicio_s > ahora);
@@ -217,11 +204,8 @@ function panel(e, ahora) {
   );
 }
 function actividad(e) {
-  const tramo = ensayo() ? ruta.pasos[ultimo] : e;
-  const a = ensayo() ? tramo.inicio : tramo?.inicio_s,
-    b = ensayo() ? tramo.fin : tramo?.fin_s;
-  $("progreso").value = tramo ? (t - a) / (b - a) : 0;
-  $("resto").textContent = tramo ? formato(Math.max(0, b - t)) + " s restantes" : "Sin tarea asignada";
+  $("progreso").value = e ? (t - e.inicio_s) / (e.fin_s - e.inicio_s) : 0;
+  $("resto").textContent = e ? formato(Math.max(0, e.fin_s - t)) + " s restantes" : "Sin tarea asignada";
 }
 const color = (e) => "#" + colores[estado(e)].toString(16).padStart(6, "0");
 function pista() {
@@ -239,13 +223,8 @@ function pista() {
     tramos.length > 1 ? "linear-gradient(90deg," + tramos.join(",") + ")" : tramos[0].split(" ")[0];
 }
 function actualizar() {
-  $("hora").textContent = ensayo() ? t.toFixed(3) + " s" : hora(t);
+  $("hora").textContent = hora(t);
   $("barra").value = t;
-  if (ensayo()) {
-    detalle();
-    actividad();
-    return;
-  }
   const ahora = t;
   const activas = turno.activos(ahora),
     ocupadas = new Map(),
@@ -260,11 +239,13 @@ function actualizar() {
   if (ultimo === null) pista();
   actividad(actual);
   if (ultimo !== actual) {
-    if (celda()) graficos.detalle(0, null);
     panel(actual, ahora);
     ultimo = actual;
   }
-  if (!celda()) {
+  if (celda()) {
+    const u = unidad();
+    $("etiqueta").textContent = u.bloque + " · U" + u.unidad + "  /  " + detalle(ahora);
+  } else {
     const personas = graficos.planta(ocupadas, viajes, ahora, seleccion);
     $("personal").textContent = personas + " operarios en intervención";
   }
@@ -288,21 +269,19 @@ async function cargar(b) {
       JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo),
       "El modelo no coincide con esta escena",
     );
-  const camino = recorrido(nuevo.modelo.tapa);
+  const camino = recorrido(nuevo.modelo.tapa, nuevo.modelo.ruta["TAP-01"].fases);
   if (!graficos) {
-    const [glb, caras, nave, vias] = await Promise.all(
-      ["tapa.glb", "junta.bin", "nave.glb.gz", "pasillos.json"].map(recurso),
-    );
-    const catalogo = await new Response(
-      new Blob([nave]).stream().pipeThrough(new DecompressionStream("gzip")),
-    ).arrayBuffer();
+    const [glb, caras, catalogo, piezas, caminos] = await Promise.all([
+      recurso("tapa.glb"),
+      recurso("junta.bin").then((b) => new Float32Array(b)),
+      recurso("nave.glb.gz").then(inflar),
+      recurso("piezas.bin.gz").then(inflar),
+      fetch("pasillos.json").then((r) => r.json()),
+    ]);
     graficos = await escena(
       canvas,
       nuevo.modelo,
-      glb,
-      new Float32Array(caras),
-      catalogo,
-      JSON.parse(new TextDecoder().decode(vias)),
+      { glb, caras, catalogo, piezas: new Uint8Array(piezas), caminos },
       seleccionar,
     );
   }
@@ -319,6 +298,8 @@ async function cargar(b) {
     );
     t = incidente.inicio_s;
   }
+  $("barra").min = turno.config.inicio_s;
+  $("barra").max = turno.config.fin_s;
   $("run").textContent =
     (incidente ? "Avería TAP-01 · " + hora(t).slice(0, 8) : "Referencia") + "  /  " + turno.meta.runId;
   $("mensaje").textContent = "";
@@ -338,7 +319,7 @@ function simulador() {
   $("nuevo").disabled = false;
   $("nuevo").addEventListener("click", () => {
     reproducir(false);
-    $("cuando").value = hora(Math.min(turno.config.fin_s - 1, ensayo() ? guardado.t : t)).slice(0, 8);
+    $("cuando").value = hora(Math.min(turno.config.fin_s - 1, t)).slice(0, 8);
     $("centro").value = unidad().recurso === "centro_tapa" ? unidad().unidad : 0;
     $("estado").textContent = "";
     $("dialogo").showModal();
@@ -377,8 +358,7 @@ async function iniciar() {
   await cargar(await recurso("turno.jsonl.gz"));
   simulador();
   $("oficinas").addEventListener("change", (e) => vista(e.target.value));
-  for (const m of ["planta", "plano", "foco", "tapa"]) $(m).addEventListener("click", () => vista(m));
-  $("demo").addEventListener("click", () => vista(ensayo() ? guardado.modo : "demo"));
+  for (const m of ["planta", "plano", "foco", "pieza"]) $(m).addEventListener("click", () => vista(m));
   $("puesto").addEventListener("change", (e) => seleccionar(e.target.selectedIndex));
   $("play").addEventListener("click", () => reproducir(pausa));
   $("pista").addEventListener("click", (e) =>

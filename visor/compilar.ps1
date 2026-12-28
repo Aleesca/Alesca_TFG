@@ -22,7 +22,7 @@ try {
     & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs
     if ($LASTEXITCODE) { throw 'Fallo al compilar la aplicación' }
 
-    Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,data/cad/estudio/nave.glb.gz $ui
+    Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,data/cad/estudio/nave.glb.gz $ui
     $three = 'visor/node_modules/three'
     Copy-Item "$three/build/three.module.js","$three/build/three.core.js","$three/LICENSE" $ui
     foreach ($grupo in 'controls/OrbitControls','loaders/GLTFLoader','utils/BufferGeometryUtils','utils/SkeletonUtils') {
@@ -32,6 +32,8 @@ try {
     }
     ./scripts/uv.ps1 run --locked $Blender --background data/cad/estudio/TAP-01-R80.blend --python-exit-code 1 --python visor/blender.py
     if ($LASTEXITCODE) { throw 'Fallo al extraer el detalle de Blender' }
+    ./scripts/uv.ps1 run --locked --extra cad --group geometria python scripts/simulacion/exportar_piezas.py
+    if ($LASTEXITCODE) { throw 'Fallo al teselar las piezas' }
     ./scripts/uv.ps1 run --locked python scripts/simulacion/exportar_turno.py
     if ($LASTEXITCODE) { throw 'Fallo al simular el turno' }
     pnpm --dir visor test
