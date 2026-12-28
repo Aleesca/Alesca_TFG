@@ -550,8 +550,11 @@ de `500 l`.
 
 **Reglas de planta adoptadas.** El motor, por sí solo, dejaba la pieza dentro de la máquina toda la
 reparación y paraba el cigüeñal entero si fallaba un centro de `OP-60/110`. En planta lo evita el mando de
-turno. Las usan los escenarios de este apartado. `A996_base` no las lleva, porque casi ninguna de sus
-averías pasa de un turno:
+turno. La primera vale en todos los escenarios con averías aleatorias, también cuando la avería no se
+clasifica por tipo (`A996_base`, `A996_largas` y `A980_ZF`): si la reparación pasa de las `8 h` que
+trabaja el técnico, se reparte igual que una mayor. Sin ella, una sola pieza dentro de un centro
+averiado al cerrar en agosto retenía a toda la plantilla. La segunda solo la usan los escenarios de
+este apartado:
 
 - *La pieza de una avería mayor sale* cuando el técnico acaba de desmontar. Es dudosa, como la de un ciclo
   cortado: pasa apartada los mismos `30 min` y repite la operación en otra máquina igual. En `OP-20` y
@@ -707,7 +710,7 @@ alimenta `36.000` piezas por familia a `62 pz/h` desde `ALM-ENT` (omitiendo la
 frontera `OP-IN -> ALM-ENT` para no inyectar descargas sintéticas de camiones a
 `62 pz/h` sobre la flota, mientras los ensayos anuales a cadencia nominal sí
 incluyen `L-01` y `L-03A`), con los buffers finitos y el mantenimiento `cov4`.
-Mide las salidas entre las horas 16 y 576 con tres semillas comunes. La
+Mide las salidas entre las horas 16 y 576 con veinte semillas comunes. La
 admisión se sostiene si el límite inferior del intervalo de confianza del 95 %
 de la media llega a la cadencia en las tres familias. El 1 % adicional sobre la
 cadencia se contrasta con la media y sirve para comparar la reserva, sin
@@ -849,8 +852,8 @@ restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
   rectificadoras y la plantilla actual no se cumple el plazo, y añadir una persona a la zona tal
   como está no basta. Sí se cumple, en los doce años y con el corte, si esa persona se dedica solo
   a `OP-100` y el operario de `OP-90` sale hacia la máquina antes de que termine el ciclo. Aquí la
-  reserva sí protege: con otra `OP-90` averiada `96 h` el margen baja más que con cuatro y, al
-  final del año, no cubre las paradas semanales.
+  reserva sí protege: con otra `OP-90` averiada `96 h` el margen baja más que con cuatro. Al
+  final del año no cubre las paradas semanales y justo antes de agosto puede incumplir el plazo.
 
 Las averías duran `24`, `48` y `96 h`, a mitad de año, antes de agosto y al final, en el año más
 ajustado con bajas (`#/robustez/averias`; los cortes, en `#/robustez/cortes`). Hay dos límites que no
@@ -891,13 +894,6 @@ en menos paradas y `A980_ZF` (`98,0 %`, `4 h`, `σ = 1,0`, planta peor). Los tre
 una sola vez en `ESCENARIOS_DISPONIBILIDAD` de
 [`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py).
 
-**En revisión.** Esta decisión y la holgura del plazo se tomaron con los recorridos anteriores. Con
-los [caminos reales](dimensionado-plantilla.md#recorridos-y-salida-al-aseo), la culata atendida en común no
-sostenía la admisión y se ha repartido en
-[cuadrillas](dimensionado-plantilla.md#recorridos-y-salida-al-aseo). Queda pendiente
-[repetir las campañas](../plans/intenciones-tiempos-a-pie.md). Hasta entonces no
-valen las conclusiones sobre plazo, tolerancia a bajas, máquinas de reserva y colas en `ALM-ENT`.
-
 **Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4`, cobertura continua, reparto `4+2`
 y calendario sin abrir fines de semana ni el 31 de diciembre. La decisión de plazo se apoya en
 `plazo-cobertura-continua.json`, la [campaña](#decisión-sobre-una-campaña-de-fiabilidad) y el
@@ -908,12 +904,11 @@ adoptada (`averias-por-tipo.json#/planta_adoptada/decision` y
 (`fiabilidad-plazo-cobertura-continua.json` frente a `fiabilidad-plazo-cov3.json`) se justifica
 por la reducción de la espera de mantenimiento y la contención de daños ante degradación, no por
 incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
-averías largas (`A996_largas`) todas las semillas liberan los cupos y cubren la reserva semanal,
-`ALM-PT` y el colchón operativo de un turno (`8 h` netas). Es una sensibilidad: no entra en las
-cotas de la base. El balance dinámico de `ALM-ENT` con esas averías
+averías largas (`A996_largas`) todas las semillas liberan los cupos, caben en `ALM-PT` y cubren la
+reserva semanal y el colchón de un turno (`8 h` netas), porque la pieza sale de la máquina averiada
+y sigue en otra igual. Es una sensibilidad: no entra en las cotas de la base. El balance dinámico de `ALM-ENT` con esas averías
 (`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro.
-Con las existencias adicionales y dos cortes de `48 h`, solo pierde admisión en el peor instante con
-envíos firmes cancelados, y esa pérdida cabe en su margen. En planta peor (`A980_ZF`) la planta no
+Con las existencias adicionales y dos cortes de `48 h`, tampoco pierde admisión. En planta peor (`A980_ZF`) la planta no
 sostiene el plazo con ninguna de las dos dotaciones, tampoco con los
 [respaldos](#averías-largas-en-op-20-y-tap-03) de `OP-20` y `TAP-03`, que todos estos casos activan; los colapsos adicionales observados en `cov3` están condicionados por la
 congelación de la plantilla del último turno fuera del horizonte nominal en
@@ -1176,7 +1171,7 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   nominales y no el almacén durante el desabastecimiento. El tiempo admisible para
   cambiar herramientas gastadas es el que sobra sobre la cota semanal.
 
-Con la base se aceptan los tres repartos, así que se elige el primero, `4+2`
+Con la base se aceptan `4+2` y `4+3`, y `3+3` no cumple el plazo, así que se elige `4+2`
 (`#/eleccion`); el contraste emparejado CRN da a `4+3` una ganancia de margen pequeña
 que no justifica contratar un puesto más por turno, porque `4+2` ya cumple en todas las semillas.
 En planta peor (`A980_ZF`, `98 %`, `4 h`), ningún reparto (`4+2`, `3+3` ni `4+3`) cumple el

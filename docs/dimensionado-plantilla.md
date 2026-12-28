@@ -492,12 +492,12 @@ reparten así ([`reparto.py`](../scripts/plantilla/reparto.py)):
   aunque [pueda ir donde haga falta](https://www.mmsonline.com/articles/a-production-line-takes-shape). El
   [ensayo emparejado](../scripts/simulacion/ensayar_cargadores_puestos_fijos.py)
   (`cargadores-puestos-fijos.json#/resumen` y `#/detalle`) mantiene el plazo con las mismas
-  personas, con menos camino y menos espera de las máquinas. La planta base del modelo ya las
-  atiende así.
+  personas y con mucho menos camino. A cambio, `OP-90` espera más a su operario y `OP-100` menos.
+  La planta base del modelo ya las atiende así.
 - **Qué se pierde con el puesto fijo.** Con la línea saturada, dos personas en común sacan algo más
   de caudal que cada una en su máquina (`cargadores-puestos-fijos.json#/plena_carga_cig_pz_h`). La
-  planta elegida sigue por encima de la admisión, pero con una baja en `OP-20/60/110` la holgura
-  es estrecha.
+  planta elegida sigue por encima de la admisión, pero con una baja sin cubrir en `OP-20/60/110`
+  ninguna de las dos formas la alcanza. De eso se encargan las cesiones y el relevista.
 - **Con retraso, se ayudan y luego cada una vuelve a su máquina.** Es la ayuda mutua que describe
   Ohno en Toyota ([*Toyota Production System*](https://doi.org/10.4324/9780429273018), 1988,
   p. 25). La señal es la cola de piezas ante una de las dos máquinas: un estudio de
