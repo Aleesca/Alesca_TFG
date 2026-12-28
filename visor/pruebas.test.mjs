@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { equipo } from "./nave.mjs";
+import { Box3, Vector3 } from "three";
+import { repartir } from "./nave.mjs";
+import { poses, situacion } from "./poses.mjs";
 import { piezas } from "./pieza.mjs";
 import { avanceEn, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 
@@ -12,18 +14,106 @@ const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
 const { inicio_s, fin_s } = turno.config;
 
-test("el catálogo cubre el parque y cada misión tiene un recorrido entre accesos", async () => {
-  const glb = gunzipSync(readFileSync(archivos + "nave.glb.gz"));
-  const { scene } = await new GLTFLoader().parseAsync(
-    glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length),
-    "",
+const json = (nombre) => JSON.parse(readFileSync(archivos + nombre));
+const fichas = json("maquinas.json");
+
+test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha", async () => {
+  const { puestos, reserva } = repartir(turno.modelo.unidades, json("implantacion.json"));
+  assert.equal(new Set(puestos).size, 116);
+  assert.deepEqual(
+    reserva.map((m) => m.bloque),
+    ["OP-20-RES"],
   );
-  for (const { bloque } of turno.modelo.unidades)
-    assert.ok(
-      scene.getObjectByName(equipo(bloque))?.children.some((m) => m.userData.parte === "faro"),
-      bloque,
+  assert.equal(new Set(puestos.map((m) => m.modelo)).size, 15);
+  const cajas = {};
+  for (const id of Object.keys(fichas)) {
+    const glb = gunzipSync(readFileSync(archivos + "maquinas/" + id + ".glb.gz"));
+    const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(glb).buffer, "");
+    cajas[id] = new Box3().setFromObject(scene).getSize(new Vector3()).toArray();
+    const nodos = new Set(scene.getObjectByName("maquina").children.map((n) => n.userData.name));
+    const { movimientos = [], piezas: montadas = [], dotacion = [] } = fichas[id];
+    const citados = [
+      ...movimientos.flatMap((m) => m.nodos),
+      ...[...montadas, ...dotacion].map((x) => x.nodo),
+    ];
+    assert.deepEqual(
+      citados.filter((n) => n !== "amarre" && !nodos.has(n)),
+      [],
+      id,
     );
-  const vias = JSON.parse(readFileSync(archivos + "pasillos.json"));
+  }
+  // Envolvente de la ficha de Lagun: ancho, alto y fondo.
+  cajas["lagun-l2000"].forEach((v, i) => assert.ok(Math.abs(v - [4.8, 3.385, 3.19][i]) < 0.02, String(v)));
+});
+
+test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () => {
+  const { ruta } = turno.modelo;
+  const op = "CUL-01.2+CUL-01.3+CUL-01.4",
+    puerta = "08 Puerta izquierda · abierta",
+    culata = { cierres: "Culata con el plano inferior terminado", laterales: "Culata girada 90 grados" };
+  let t = 0;
+  const historial = ruta[op].fases.map(({ s }, j) => ({
+    tipo: "fases",
+    operacion: op,
+    ciclo: 1,
+    fase: j + 1,
+    inicio_s: t,
+    fin_s: (t += s),
+  }));
+  const ver = (instante) => {
+    const [maquina, cierres, laterales] = poses(
+      fichas,
+      "lagun-l2000",
+      [op],
+      situacion(ruta, historial, instante),
+    );
+    return [
+      Math.round(maquina.nodos[puerta][12]),
+      cierres.base ? cierres.nodos[culata.cierres] !== null : null,
+      laterales.base ? laterales.nodos[culata.laterales] !== null : null,
+    ];
+  };
+  const mitad = (nombre, u) => {
+    const e = historial.findLast((x) => ruta[op].fases[x.fase - 1].nombre === nombre);
+    return e.inicio_s + u * (e.fin_s - e.inicio_s);
+  };
+  // La puerta se guarda abierta: 983 mm es cerrada. El amarre cambia durante el relevo.
+  const esperado = [
+    [mitad("carga_y_amarre", 0), [983, false, null]],
+    [mitad("carga_y_amarre", 0.4), [0, false, null]],
+    [mitad("carga_y_amarre", 0.6), [0, true, null]],
+    [mitad("relevo_bridas", 0.4), [0, true, null]],
+    [mitad("relevo_bridas", 0.6), [0, null, true]],
+    [mitad("mecanizado", 0.5), [983, null, true]],
+    [mitad("desamarre_y_descarga", 0.4), [0, null, true]],
+    [mitad("desamarre_y_descarga", 0.6), [0, false, null]],
+    [t + 100, [983, false, null]],
+  ];
+  // En orden inverso para comprobar que el resultado no depende de lo mostrado antes.
+  for (const [instante, estado] of esperado.toReversed())
+    assert.deepEqual(ver(instante), estado, String(instante));
+});
+
+test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
+  const { ruta } = turno.modelo;
+  const fase = { tipo: "fases", operacion: "OP-10", ciclo: 1, fase: 2, inicio_s: 0, fin_s: 10 };
+  assert.equal(situacion(ruta, [fase], 20).presente, false);
+  assert.equal(situacion(ruta, [fase], 20, { tipo: "bloqueos" }).presente, true);
+  const [horno] = poses(fichas, "nabertherm-w2200", [], { cierre: 1 });
+  const m = horno.nodos["13 Puerta batiente · fuera de cuerpo"];
+  const bisagra = [1948, 190, 0];
+  [0, 1, 2].forEach((i) =>
+    assert.ok(
+      Math.abs(m[i] * bisagra[0] + m[4 + i] * bisagra[1] + m[8 + i] * bisagra[2] + m[12 + i] - bisagra[i]) <
+        1e-9,
+    ),
+  );
+  // La hoja abierta mira hacia el operario y cerrada cruza la boca hacia la izquierda.
+  assert.ok(m[0] * 2200 + m[4] * -1200 + m[12] < 700);
+});
+
+test("cada misión tiene un recorrido entre accesos", () => {
+  const vias = json("pasillos.json");
   const [campos, ...filas] = JSON.parse(gunzipSync(base).toString().split("\n")[1]).eventos.misiones;
   for (const fila of filas) {
     const k = fila[campos.indexOf("origen")] + "/" + fila[campos.indexOf("destino")];

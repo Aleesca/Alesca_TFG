@@ -24,10 +24,12 @@ try {
     & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs build\u45\version.cs
     if ($LASTEXITCODE) { throw 'Fallo al compilar la aplicación' }
 
-    Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,data/cad/estudio/nave.glb.gz $ui
+    Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,visor/poses.mjs,visor/maquinas.json,visor/implantacion.json,data/cad/estudio/nave.glb.gz $ui
+    New-Item -ItemType Directory -Force "$ui/maquinas" | Out-Null
+    Copy-Item data/maquinaria-3d/glb/*.glb.gz "$ui/maquinas"
     $three = 'visor/node_modules/three'
     Copy-Item "$three/build/three.module.js","$three/build/three.core.js","$three/LICENSE" $ui
-    foreach ($grupo in 'controls/OrbitControls','loaders/GLTFLoader','utils/BufferGeometryUtils','utils/SkeletonUtils') {
+    foreach ($grupo in 'controls/OrbitControls','loaders/GLTFLoader','environments/RoomEnvironment','utils/BufferGeometryUtils','utils/SkeletonUtils') {
         $carpeta = Split-Path $grupo
         New-Item -ItemType Directory -Force "$ui/$carpeta" | Out-Null
         Copy-Item "$three/examples/jsm/$grupo.js" "$ui/$carpeta"

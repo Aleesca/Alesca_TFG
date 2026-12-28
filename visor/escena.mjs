@@ -1,24 +1,32 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { nave } from "./nave.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 
-export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, caminos }, elegir) {
+export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...planos }, elegir) {
   const render = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   render.setPixelRatio(Math.min(1.5, devicePixelRatio));
   const mundo = new T.Scene(),
     planta = new T.Group(),
     suelta = new T.Group();
   mundo.background = new T.Color(0xe4ebef);
-  const luz = new T.DirectionalLight(0xfff9ed, 2.6);
-  const lateral = new T.DirectionalLight(0xcce7ff, 1.2);
+  const luz = new T.DirectionalLight(0xfff9ed, 1.7);
+  const lateral = new T.DirectionalLight(0xcce7ff, 0.4);
   lateral.position.set(6, 3, -4);
   const loader = new GLTFLoader();
   const [{ scene: tapa }, { scene: modelos }] = await Promise.all(
     [glb, catalogo].map((b) => loader.parseAsync(b, "")),
   );
+  const ids = Object.keys(planos.maquinas);
+  const escenas = await Promise.all(ids.map((id) => loader.parseAsync(planos.maquinas[id], "")));
+  const maquinas = Object.fromEntries(ids.map((id, i) => [id, escenas[i].scene]));
+  const pmrem = new T.PMREMGenerator(render);
+  mundo.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  mundo.environmentIntensity = 0.5;
+  pmrem.dispose();
   render.shadowMap.enabled = true;
   render.shadowMap.autoUpdate = false;
   luz.castShadow = true;
@@ -26,9 +34,11 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, cam
   luz.shadow.normalBias = 0.035;
   luz.shadow.bias = -0.00015;
   mundo.add(luz.target);
-  mundo.add(planta, tapa, suelta, luz, lateral, new T.HemisphereLight(0xffffff, 0xadc2db, 1.25));
-  const mapa = nave(planta, modelo, modelos, caminos, canvas.parentElement);
-  const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 1000);
+  mundo.add(planta, tapa, suelta, luz, lateral, new T.HemisphereLight(0xffffff, 0xadc2db, 0.35));
+  const mapa = nave(planta, modelo, modelos, { ...planos, maquinas }, canvas.parentElement);
+  const orto = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 1000),
+    perspectiva = new T.PerspectiveCamera(35, 1, 0.1, 400);
+  let cam = orto;
   const control = new OrbitControls(cam, canvas);
   control.maxPolarAngle = Math.PI / 2;
   const pintar = () => render.render(mundo, cam);
@@ -54,10 +64,11 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, cam
       h = canvas.clientHeight,
       aspecto = w / h;
     render.setSize(w, h, false);
-    cam.top = Math.max(escala, ancho / aspecto);
-    cam.bottom = -cam.top;
-    cam.right = cam.top * aspecto;
-    cam.left = -cam.right;
+    orto.top = Math.max(escala, ancho / aspecto);
+    orto.bottom = -orto.top;
+    orto.right = orto.top * aspecto;
+    orto.left = -orto.right;
+    perspectiva.aspect = aspecto;
     cam.updateProjectionMatrix();
     proyectar();
   }
@@ -68,15 +79,19 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, cam
     planta.visible = !detalle;
     const piso = ["baja", "oficina2", "oficina3"].indexOf(modo);
     mapa.pisos.forEach((g, i) => (g.visible = piso < 0 || i <= piso));
-    cerca = modo === "foco" || piso >= 0;
+    const foco = modo === "foco";
+    cerca = foco || piso >= 0;
+    cam = control.object = foco ? perspectiva : orto;
     const p = mapa.posiciones[j];
     const objetivo = control.target;
     objetivo.set(0, 0, 0);
     [escala, ancho] = [75, 109];
-    if (modo === "foco") {
-      objetivo.set(p.a, 1.65, p.z + 0.5);
-      escala = Math.max(2.6, p.dx * 0.47);
-      ancho = escala * 1.35;
+    // De frente y algo por encima, a la distancia que encuadra la máquina entera.
+    const vuelta = new T.Vector3(-0.45, 0.4, 1).normalize();
+    if (foco) {
+      objetivo.copy(p.centro);
+      ancho = Math.hypot(p.tam.x, p.tam.y, p.tam.z) / 2;
+      vuelta.transformDirection(p.base).multiplyScalar(ancho * 3.1);
     } else if (piso >= 0) {
       objetivo.set(72, piso * 3.55, piso ? 36.6 : 44.6);
       escala = piso ? 13 : 19;
@@ -89,8 +104,8 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, cam
           ? [0, 240, 0.001]
           : detalle
             ? [-2, 7, 5]
-            : modo === "foco"
-              ? [2, 4, 10]
+            : foco
+              ? vuelta.toArray()
               : piso >= 0
                 ? [4, 38, 25]
                 : [30, 230, 127]),
@@ -127,13 +142,14 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, cam
       { x: (2 * (e.clientX - r.left)) / r.width - 1, y: 1 - (2 * (e.clientY - r.top)) / r.height },
       cam,
     );
-    const hit = ray.intersectObject(mapa.baldosas)[0];
+    const hit = ray.intersectObject(mapa.volumenes)[0];
     if (hit) elegir(hit.instanceId);
   });
   return {
     vista,
     planta(...args) {
       const personal = mapa.actualizar(...args);
+      render.shadowMap.needsUpdate ||= cerca;
       pintar();
       return personal;
     },

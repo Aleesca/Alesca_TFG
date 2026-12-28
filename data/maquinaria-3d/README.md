@@ -6,7 +6,9 @@ variantes de proceso comparten el original del fabricante. Las piezas y los
 
 Cada conjunto se guarda solo en el formato de Fusion (`.f3d`), que conserva los
 nombres, los colores y los componentes. Si otro programa necesita la geometría,
-se exporta desde Fusion a STEP u otro formato en ese momento.
+se exporta desde Fusion a STEP u otro formato en ese momento. La excepción es
+`glb/`, con las mallas simplificadas que usa el
+[simulador](../../visor/README.md#modelos-de-máquina). No sirven para medir.
 
 | Fabricante y modelo | Operación y unidades | Archivos |
 | --- | --- | --- |
@@ -41,7 +43,8 @@ no elige equipo.
 El [plano de implantación](planta-maquinaria.dwg) coloca los 116 puestos base y
 el torno de reserva. El modelo está en metros y con el norte de proyecto hacia
 arriba; los rótulos, la leyenda y el cajetín están en la presentación `Planta`,
-en A0 y a escala 1:200.
+en A0 y a escala 1:200. El simulador toma de él la
+[posición y el giro](../../visor/implantacion.json) de cada máquina.
 
 Las zonas salen de
 `data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
