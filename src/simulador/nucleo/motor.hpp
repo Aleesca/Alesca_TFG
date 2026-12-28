@@ -174,8 +174,9 @@ struct Pieza {
     double fin = NADA;
     double sobre_recurso = 0.0, formacion = 0.0, espera_personal = 0.0, averia = 0.0;
     int nodo_entrada = -1;  // Plaza retenida hasta empezar el proceso.
-    int auditorias = 0;     // Lotes de auditoría sin resultado.
-    int revision = 0;       // Última comprobación que la encontró en la planta.
+    double inicio_retencion = 0;
+    int auditorias = 0;  // Lotes de auditoría sin resultado.
+    int revision = 0;    // Última comprobación que la encontró en la planta.
 };
 
 struct Operacion {
@@ -786,7 +787,7 @@ private:
     bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;
     int ciclos = 0;
     Escritor fases_ejecutadas, misiones, incidentes, bloqueos, colas_pieza, retenciones,
-        esperas_transporte;
+        esperas_transporte, laboratorio;
     bool con_personal, con_manutencion, con_turnos;
     vector<Familia> familias;
     vector<Recurso> recursos;

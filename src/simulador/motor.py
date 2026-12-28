@@ -783,7 +783,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 15
+_VERSION_FORMATO = 16
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -1468,6 +1468,7 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
                     "vehiculo": None if vehiculo < 0 else vehiculo,
                     "recogida_s": recogida,
                     "entrega_s": entrega,
+                    "listo_s": entrega + t.espera_destino_s,
                     "retorno_s": retorno,
                 }
             else:
@@ -1533,6 +1534,10 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
                 "origen": caso.cadenas[familia, paso][i].origen,
             }
         )
+    eventos["laboratorio"] = [
+        {"familia": caso.familias[int(f)], "piezas": [int(i)], "inicio_s": a, "fin_s": b}
+        for f, i, a, b in batched(lector.lista(), 4, strict=True)
+    ]
     return eventos if caso.o.registrar_eventos else {}
 
 

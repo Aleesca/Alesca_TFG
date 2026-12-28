@@ -128,6 +128,7 @@ void Motor::terminar_ensayo(int auditoria, int ordinal) {
     Familia& f = familias[a.familia];
     for (int id : std::exchange(lote.piezas, {})) {
         if (--f.piezas[id].auditorias || !f.retenidas.erase(id)) continue;
+        if (registrar_eventos) laboratorio(a.familia, id, f.piezas[id].inicio_retencion, ahora);
         ++f.liberadas_retencion;
         salir(a.familia, id);
     }

@@ -341,6 +341,7 @@ void Motor::escribir(Escritor& e) {
     e.lista(colas_pieza.datos);
     e.lista(retenciones.datos);
     e.lista(esperas_transporte.datos);
+    e.lista(laboratorio.datos);
     escribir_manutencion(e);
     e(capturas);
     e.datos.insert(e.datos.end(), capturado.datos.begin(), capturado.datos.end());
