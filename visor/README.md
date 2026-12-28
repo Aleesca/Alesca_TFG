@@ -59,3 +59,23 @@ node visor/aligerar.mjs
 ```
 
 Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_implantacion.py) vuelve a leerlo con la consola de AutoCAD 2027.
+
+## Omniverse
+
+[`omniverse.ps1`](omniverse.ps1) lleva el turno ya compilado a Omniverse y graba un vídeo. Es una salida aparte para imágenes y vídeo, y `U45.exe` no la necesita. Hacen falta una tarjeta RTX, ffmpeg, la aplicación de Kit en `C:\Omniverse\kit-app-template` (o su ruta en `-Kit`) y unos 15 GB libres para los fotogramas, que se borran al terminar.
+
+```powershell
+./visor/omniverse.ps1
+```
+
+1. [`exportar_usd.mjs`](exportar_usd.mjs) escribe `build/u45/omniverse/turno/turno.usda` con los GLB, las poses, los vehículos y los estados de la aplicación. El movimiento va grabado en `timeSamples` y cada código de tiempo es un fotograma del vídeo. La escena está en metros con Y hacia arriba. Dentro de cada máquina las cotas siguen en milímetros con Z hacia arriba.
+2. [`render_omniverse.py`](../scripts/simulacion/render_omniverse.py) abre la escena en Kit sin ventana, mide los nodos móviles y dibuja los fotogramas.
+3. [`contrastar_usd.mjs`](contrastar_usd.mjs) compara lo medido con la aplicación compilada en 31 instantes del tramo. Mira la posición de cada máquina, sus puertas, ejes, amarres y piezas, y las cotas de cada modelo. Si algo difiere más de 0,01 mm, el proceso se detiene antes de grabar.
+
+El turno pasa a 120 veces su velocidad, con la hora, los colores de estado y el aviso sobre los movimientos ilustrativos en el propio vídeo. Entre dos fotogramas pasan 4 s, así que una puerta puede abrirse de golpe. Para ver una carga a velocidad real, graba un solo puesto con su índice en `modelo.unidades` y un tramo en segundos del día
+
+```powershell
+./visor/omniverse.ps1 -Nombre lagun -Velocidad 1 -Camara /U45/_Puestos/_Mecanizado_de_tapa_1/Camara -Tramo '--puesto','29','--desde','29040','--hasta','29062'
+```
+
+`-SinVideo` se queda en la comprobación. La escena se abre también en la aplicación USD Composer de Kit, con una cámara por puesto, la vista de planta y la del recorrido. El contraste cubre los puestos. Los vehículos y los operarios usan las mismas funciones que la aplicación, pero no se miden aparte. No se exportan los rótulos de bloque ni la vista **Pieza**. El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
