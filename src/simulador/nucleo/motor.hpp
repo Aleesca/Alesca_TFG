@@ -614,6 +614,7 @@ private:
     void avanzar_fases(Unidad& u);
     void iniciar_segmento(Unidad& u);
     void cerrar_visita(Unidad& u);
+    bool puede_atender(const Grupo& g, int persona, int recurso) const;
     void solicitar(Unidad& u);
     bool elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const;
     void despachar_personal(int grupo);

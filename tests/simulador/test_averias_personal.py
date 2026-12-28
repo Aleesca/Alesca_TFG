@@ -315,6 +315,30 @@ def test_la_pausa_sin_relevo_quita_a_la_persona_solo_mientras_dura():
     assert correr(2) == [2510]
 
 
+def test_quien_cubre_un_puesto_fijo_ajeno_no_carga_otra_pieza_al_volver_su_titular():
+    # El titular de ``b`` falta de 500 a 1500 s. Quien lo cubre acaba de descargar en 1510 y vuelve
+    # a ``a``, que pide desde 1505, aunque en ``b`` espere otra pieza.
+    rutas = {"CUL": (paso("a", 10),), "TAP": (paso("b", 60),)}
+    ciclo = tuple(
+        motor.FaseAtencion(s, manual, "fase") for s, manual in ((10, True), (20, False), (30, True))
+    )
+    res = simular_turnos(
+        rutas,
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0, inicio_s=1505), motor.Llegadas("TAP", 2, 0, inicio_s=1450)],
+        dotacion={"z": 2},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        puestos_fijos={"z": ("a", "b")},
+        fases={**fases_manuales(rutas), rutas["TAP"][0].suboperaciones[0].id: ciclo},
+        bajas_turnos=[{}],
+        pausas_sin_relevo=[{"z": 1}],
+        pausa_sin_relevo_s=1000,
+        ventana=(0, TURNO_S),
+    )
+    assert fines(res) == [1520]
+    assert fines(res, "TAP") == [1510, 1570]
+
+
 def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
     res = simular_turnos(
         {"CUL": (paso("a", 10), paso("b", 10))},
