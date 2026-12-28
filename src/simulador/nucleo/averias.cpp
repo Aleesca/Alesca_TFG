@@ -123,9 +123,15 @@ bool Motor::sondar_fallo(Unidad& u, int token) {
     return true;
 }
 
-// Clase de la avería en curso, o nulo en las paradas y en los fallos fijados por el escenario.
+// Clase de la avería en curso, o nulo en los preventivos, en el corte eléctrico y en los fallos
+// fijados por el escenario. Una parada fijada es una avería mayor si la ley las distingue.
 TipoAveria* Motor::tipo_de(const Unidad& u) {
-    return u.en_parada || u.tipo < 0 ? nullptr : &recursos[u.recurso].ley.tipos[u.tipo];
+    vector<TipoAveria>& tipos = recursos[u.recurso].ley.tipos;
+    if (!u.en_parada) return u.tipo < 0 ? nullptr : &tipos[u.tipo];
+    if (u.parada_preventiva || u.parada_pedida == corte_electrico_inicio) return nullptr;
+    for (TipoAveria& t : tipos)
+        if (hay(t.apartado)) return &t;
+    return nullptr;
 }
 
 void Motor::fallar(Unidad& u, double reparacion, int tipo) {
@@ -529,7 +535,7 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
     // Se cierra antes de soltar la unidad, que puede empezar en este instante un preventivo.
-    anotar_parada(u, duracion);
+    anotar_parada(u, ahora - u.primera_reparacion);
     if (!u.paradas_en_espera.empty()) {
         encadenar_parada(u);
         return;

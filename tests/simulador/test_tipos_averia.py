@@ -110,6 +110,27 @@ def test_la_pieza_de_una_averia_mayor_repite_el_paso_en_otra_maquina():
     assert res.reparacion_por_recurso_s["a"] == 5000
 
 
+def test_una_parada_fijada_larga_suelta_la_pieza_y_al_tecnico():
+    mayor = replace(MAYOR, apartado_s=7)
+    res = simular_turnos(
+        {"CUL": (paso("a", 1000),), "TAP": (paso("b", 1000),)},
+        {"a": 2, "b": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 1, 0)],
+        politica=motor.Politica(leyes_por_recurso={"a": _ley(mayor), "b": _ley(CORTA)}),
+        rng_fallos_por_unidad={
+            ("a", 0): Sorteos(),
+            ("a", 1): Sorteos(),
+            ("b", 0): Sorteos(15, 10),
+        },
+        paradas_fijadas=(("a", 0, 10, 5000, False),),
+        ventana=(0, 10000),
+    )
+    # La pieza sale con el técnico a los 30 s y repite el paso en la otra máquina.
+    assert fines(res) == [1037]
+    assert fines(res, "TAP") == [1025]
+    assert res.reparacion_por_recurso_s["a"] == 5000
+
+
 def test_una_reparacion_mas_corta_que_las_visitas_deja_la_pieza_y_al_tecnico_en_la_maquina():
     corta = replace(MAYOR, media_reparacion_s=30.0, apartado_s=7)
     res = motor.simular(
