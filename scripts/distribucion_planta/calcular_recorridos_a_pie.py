@@ -27,6 +27,8 @@ FICHAS = datos.ROOT / "visor/maquinas.json"
 # Máquinas instaladas que solo trabajan en los ensayos que las añaden al parque.
 RESERVAS = {"torno_pistas_OP20": "OP-20-RES"}
 ANCHO_PASO_M = 1.0
+# Separación con que el plano dibuja bloques contiguos: es suelo, no un muro.
+HOLGURA_DIBUJO_M = 0.2
 # Semiplano delante de una máquina sin girar, mayor que cualquier bloque.
 FRENTE = shapely.box(-1000, -1000, 1000, 0)
 
@@ -87,7 +89,9 @@ def suelo_transitable(elementos, implantacion, filas):
             zona &= en_planta(FRENTE, implantacion[fila["maquina"]])
         transitable.append(zona)
     maquinas = [shapely.box(*c) for m in implantacion for c in m["contornos_m"]]
-    suelo = shapely.union_all(transitable) - shapely.union_all(maquinas)
+    cierre = HOLGURA_DIBUJO_M / 2 + 1e-3
+    unido = shapely.union_all(transitable).buffer(cierre, join_style="mitre")
+    suelo = unido.buffer(-cierre, join_style="mitre") - shapely.union_all(maquinas)
     margen = ANCHO_PASO_M / 2 - 1e-3  # Un paso de la anchura justa también vale.
     return suelo.buffer(-margen, join_style="mitre").buffer(margen, join_style="mitre")
 

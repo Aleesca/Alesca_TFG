@@ -418,7 +418,8 @@ las dos máquinas, a `1,2 m/s`
 
 **Por dónde se anda.** Por los pasillos, entre los bancos de un bloque y por el frente de las máquinas,
 rodeando máquinas y bloques y con `1 m` de paso, la anchura mínima de un pasillo según el
-[RD 486/1997](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669), anexo I.A.5. El suelo libre que
+[RD 486/1997](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669), anexo I.A.5. Cuando el plano
+separa dos bloques contiguos `0,2 m` o menos, es holgura de dibujo y se cruza. El suelo libre que
 el plano no rotula no cuenta como paso, aunque acorte. Entre `CUL-04` y `CUL-01` lo ocupa un cargador de
 vehículos. La norma no prohíbe pisar suelo sin marcar, pero en planta se anda por rutas marcadas y no
 se cruzan zonas de acopio
@@ -514,7 +515,8 @@ espera ahí, la persona la carga en la misma visita aunque haya una petición m�
 al llevar varias máquinas: el servicio de cada una es
 [descargar y cargar al acabar el ciclo, y luego se anda a la siguiente](https://kaizen-ju.com/storage/images/files/file_17263202405g9Vt.pdf)
 (Groover, *Work Systems*, «Machine clusters»). En los bancos manuales las peticiones van por orden,
-porque ahí la fuente no se aplica. Nadie deja su puesto fijo. La regla alarga la espera de las demás
+porque ahí la fuente no se aplica. Nadie deja su puesto fijo, y quien cubría uno ajeno
+vuelve al suyo al terminar la descarga si ya ha vuelto su titular. La regla alarga la espera de las demás
 máquinas de la zona, así que en `OP-70/80` se vigila la más larga: una pieza templada tiene
 [plazo para el revenido](rutas-fabricacion.md).
 

@@ -891,6 +891,12 @@ en menos paradas y `A980_ZF` (`98,0 %`, `4 h`, `σ = 1,0`, planta peor). Los tre
 una sola vez en `ESCENARIOS_DISPONIBILIDAD` de
 [`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py).
 
+**En revisión.** Esta decisión y la holgura del plazo se tomaron con los recorridos anteriores. Con
+los [caminos reales](dimensionado-plantilla.md#recorridos-y-salida-al-aseo), la dotación de culata ya no
+sostiene la admisión en el ensayo de ausencias. Queda pendiente su
+[reparto de personal](../plans/intenciones-tiempos-a-pie.md) y repetir las campañas. Hasta entonces no
+valen las conclusiones sobre plazo, tolerancia a bajas, máquinas de reserva y colas en `ALM-ENT`.
+
 **Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4`, cobertura continua, reparto `4+2`
 y calendario sin abrir fines de semana ni el 31 de diciembre. La decisión de plazo se apoya en
 `plazo-cobertura-continua.json`, la [campaña](#decisión-sobre-una-campaña-de-fiabilidad) y el
