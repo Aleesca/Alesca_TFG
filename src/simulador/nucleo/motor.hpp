@@ -158,8 +158,9 @@ struct Paso {
     int recurso = -1, piezas_ciclo = 1, flujo_ciclos = -1;
     int amarre = 0;  // Sin campañas todos los pasos comparten la misma cola.
     double traslado = 0.0;
-    int cola = -1;              // Primer tramo de la cadena que llega a este paso.
-    int registro_maquina = -1;  // Registro horario que suma lo que espera ante la máquina.
+    int cola = -1;                  // Primer tramo de la cadena que llega a este paso.
+    int registro_maquina = -1;      // Registro horario que suma lo que espera ante la máquina.
+    bool ciclo_automatico = false;  // La máquina trabaja sola alguna fase.
     vector<Suboperacion> subs;
     vector<int> auditorias, retornos;
     // Estado.
@@ -216,7 +217,7 @@ struct SorteoAverias {
 };
 
 struct Unidad : SorteoAverias {
-    int id, recurso, indice;
+    int id, recurso, indice, grupo;
     Estado estado = LIBRE;
     // Trabajo en máquina. ``retenida`` conserva el lote ya contabilizado que no cabe en destino.
     bool con_trabajo = false, retenida = false;
@@ -328,7 +329,7 @@ struct Acumulados {
 };
 
 struct Recurso : Acumulados {
-    int unidades = 0, grupo = -1, primera_unidad = 0;
+    int unidades = 0, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     int campana = -1;
@@ -612,6 +613,8 @@ private:
     void suboperacion(Unidad& u);
     void avanzar_fases(Unidad& u);
     void iniciar_segmento(Unidad& u);
+    void cerrar_visita(Unidad& u);
+    bool puede_atender(const Grupo& g, int persona, int recurso) const;
     void solicitar(Unidad& u);
     bool elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const;
     void despachar_personal(int grupo);
@@ -793,7 +796,7 @@ private:
     vector<Recurso> recursos;
     vector<int> orden_alfabetico;
     vector<Grupo> grupos;
-    vector<vector<double>> viaje_entre;  // Tiempo a pie ``[destino][origen]``.
+    vector<vector<double>> viaje_entre;  // Tiempo a pie entre máquinas ``[destino][origen]``.
     vector<double> cortes;
     int mantenedores = 1;
     vector<FalloExplicito> fallos_explicitos;

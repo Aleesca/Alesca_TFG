@@ -19,7 +19,7 @@ from itertools import pairwise
 
 import almacen_datos as datos
 import distribucion_elegida
-from _comun import p95
+from _comun import media, p95
 from _encaje_iu_grafo import construir_red
 from replantear_op_in import BANDA_PEATONAL_M
 
@@ -29,6 +29,7 @@ import contrastar_manutencion_comercial_iu as man
 import dimensionar_intralogistica as des
 import dimensionar_relevistas as rel
 import replantear_op_in as op_in
+from simulador import planta
 
 DESTINO = "data/distribucion-planta/resultados/trafico-dinamico.json"
 INTRA = "data/fabricacion/resultados/intralogistica-automatizada.json"
@@ -289,13 +290,13 @@ def peatones_cruce(red):
         TRONCAL_CRUCE
     ]
     y_norte = elemento["y_m"] + elemento["alto_m"]
-    centroides = sim._extraer_centroides(datos.load(sim.ENCAJE_COMERCIAL))
+    puestos = datos.load(planta.RECORRIDOS_A_PIE, pointer="/puestos")
     personas, paseos = 0, []
     for g in rel.calcular()["grupos"].values():
         norte = 0
         for fila in g["secuencia_min_desde_inicio"]:
             zona = rel.RECURSOS_ZONA.get(fila["puesto"].rsplit("-", 1)[0].upper())
-            if zona and all(centroides[z][1] > y_norte for z in zona):
+            if zona and media([p["y_m"] for p in puestos if p["recurso"] in zona]) > y_norte:
                 norte += 1
                 paseos += [r[f] for r in fila["rondas"] for f in ("ida_titular", "vuelta_titular")]
         if norte:

@@ -20,9 +20,9 @@ retráctiles tripuladas) y los propios mandos; su mando funcional se trata apart
 Los subordinados se distribuyen sin duplicaciones entre culata y lavado,
 recepción común, tapa y cigüeñal. El reparto y los recuentos salen de
 [`reparto.py`](../scripts/plantilla/reparto.py) y
-[`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py). La
-división interna de cada grupo de culata es provisional: el reparto no asigna sus
-titulares a bahías concretas.
+[`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py). Los
+operarios de culata trabajan en [cuatro cuadrillas](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
+Los ámbitos de sus mandos son otra división, provisional, que no coincide con ellas.
 
 | Opción | Culata y lavado | Recepción común | Tapa | Cigüeñal | Mandos nuevos |
 | --- | --- | --- | --- | --- | --- |
@@ -44,8 +44,8 @@ competencias, incluida la térmica; agrupar su supervisión no las fusiona como
 puestos ni autoriza a cualquier persona a cubrirlas. La opción por zonas reduce
 mandos pero concentra incidencias y desplazamientos, especialmente en cigüeñal
 y culata. La opción por personas mejora la disponibilidad local, pero multiplica
-interfaces. Por ejemplo, los [62 m entre torno y centros](dimensionado-plantilla.md#recorridos-y-salida-al-aseo)
-ya separan puestos dentro de una sola zona. No se asigna un tiempo de llegada
+interfaces. Por ejemplo, el [camino entre el torno y los centros](dimensionado-plantilla.md#recorridos-y-salida-al-aseo)
+ya separa puestos dentro de una sola zona. No se asigna un tiempo de llegada
 uniforme al resto de la nave. Con avisos simultáneos en bruto y A sur, cinco
 responsables de culata permiten iniciar dos intervenciones locales si ambos
 están disponibles. Con tres, el mismo mando debe pedir apoyo a jefatura o

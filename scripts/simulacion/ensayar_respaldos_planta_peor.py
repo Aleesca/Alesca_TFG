@@ -1,8 +1,7 @@
-"""Planta peor (``A980_ZF``) sin respaldos, con respaldos más lentos y con reparaciones más cortas.
+"""Planta peor (``A980_ZF``) con reparaciones más cortas.
 
 ``planta_elegida`` es el caso ya guardado por la campaña de fiabilidad. Las averías llegan con la misma
-frecuencia en todas las variantes, así que al acortar la reparación sube la disponibilidad. No se cuentan
-la ``OP-100`` ni el lavado externo.
+frecuencia en todas las variantes, así que al acortar la reparación sube la disponibilidad.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_respaldos_planta_peor.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_respaldos_planta_peor.py --anos 8
@@ -13,7 +12,6 @@ from __future__ import annotations
 import argparse
 
 import almacen_datos as datos
-import comprobar_reposicion as reposicion
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import paralelo
 import piloto_integrado as piloto
@@ -23,17 +21,8 @@ DESTINO = "data/fabricacion/resultados/respaldos-planta-peor.json"
 PEOR = piloto.CASO_EXIGENTE
 MTTR_H = PEOR["mttr_s"] / 3600
 REFERENCIA = "planta_elegida"
-CONSIGNA_H = planta.CAMBIO_RESPALDO_S / 3600
-# Nombre: horas hasta que entra el respaldo (sin él si es ``None``) y reparación media en horas.
-VARIANTES = {
-    REFERENCIA: (CONSIGNA_H, MTTR_H),
-    "sin_respaldos": (None, MTTR_H),
-    "respaldos_en_el_limite": (reposicion.CAMBIO_RESPALDO_H, MTTR_H),
-    "reparacion_3h": (CONSIGNA_H, 3),
-    "reparacion_2h": (CONSIGNA_H, 2),
-    "sin_respaldos_reparacion_2h": (None, 2),
-    "reparacion_1h": (CONSIGNA_H, 1),
-}
+# Reparación media de cada variante, en horas.
+VARIANTES = {REFERENCIA: MTTR_H, "reparacion_2h": 2, "reparacion_1h": 1}
 
 
 def disponibilidad(mttr_h):
@@ -41,16 +30,12 @@ def disponibilidad(mttr_h):
 
 
 def _tarea(variante, semilla):
-    cambio_h, mttr_h = VARIANTES[variante]
-    respaldos = (
-        {} if cambio_h is None else planta.respaldos(planta.entradas()[1], cambio_h * 3600.0)
-    )
+    mttr_h = VARIANTES[variante]
     # Sin tocar la frecuencia de averías, reparar antes sube la disponibilidad.
     averias = {"disponibilidad_objetivo": disponibilidad(mttr_h), "mttr_s": mttr_h * 3600}
     return {
         "reparto": fiab.REPARTO_BASE,
         "semilla": semilla,
-        "opciones": {"respaldos": respaldos},
         "escenario": PEOR["id"],
         "averias": None if mttr_h == MTTR_H else averias,
     }
@@ -59,7 +44,7 @@ def _tarea(variante, semilla):
 def _resumir(variante, filas):
     margenes = [f["margen_h"] for f in filas if f["margen_h"] is not None]
     return {
-        "disponibilidad": disponibilidad(VARIANTES[variante][1]),
+        "disponibilidad": disponibilidad(VARIANTES[variante]),
         "anos": len(filas),
         "cumplen_plazo": sum(f["cumple"] for f in filas),
         "cumplen_con_paradas_semanales": sum(
@@ -86,17 +71,16 @@ CAMPOS = (
 )
 
 
-def _referencia(semillas):
+def _referencia():
     campana = datos.load(fiab.DESTINO, pointer="/bloque_d_caso_exigente/casos")
-    filas = {f["semilla"]: f for f in campana.values()}
-    if any(f["huella_planta"] != planta.huella() for f in filas.values()):
+    if any(f["huella_planta"] != planta.huella() for f in campana.values()):
         raise SystemExit("La campaña de fiabilidad es de otra planta: repítala antes.")
-    return [filas[s] for s in semillas]
+    return list(campana.values())
 
 
 def calcular(anos):
     semillas = fiab.SEMILLAS[:anos]
-    por_variante = {REFERENCIA: _referencia(semillas)}
+    por_variante = {REFERENCIA: _referencia()}
     nuevas = [v for v in VARIANTES if v != REFERENCIA]
     tareas = [(v, s) for v in nuevas for s in semillas]
     filas = paralelo.mapear(fiab.simular_ano, [_tarea(*t) for t in tareas])
@@ -104,10 +88,7 @@ def calcular(anos):
         por_variante.setdefault(variante, []).append(fila)
     return {
         "huella_planta": planta.huella(),
-        "variantes": {
-            v: {"cambio_respaldo_h": cambio, "reparacion_media_h": mttr}
-            for v, (cambio, mttr) in VARIANTES.items()
-        },
+        "reparacion_media_h": VARIANTES,
         "respaldos_s_y_parte": planta.entradas()[3]["respaldos"],
         "resumen": {v: _resumir(v, f) for v, f in por_variante.items()},
         "casos": {v: [{c: f.get(c) for c in CAMPOS} for f in fs] for v, fs in por_variante.items()},

@@ -15,8 +15,8 @@ import math
 
 import almacen_datos as datos
 import ensayar_averias_por_tipo as tipo
+import ensayar_averias_y_preventivo as ensayo_anual
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_recorridos_y_preventivo as ensayo_anual
 import paralelo
 import planificar_respuesta_averias as resp
 from contrastar_disponibilidad_estocastica import escenario_disponibilidad

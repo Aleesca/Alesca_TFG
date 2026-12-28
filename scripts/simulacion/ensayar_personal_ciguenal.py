@@ -1,4 +1,4 @@
-"""Personal de cigüeñal: recorridos enteros, repartos 4+2, 3+3 y 4+3, bajas y relevos.
+"""Personal de cigüeñal: repartos 4+2, 3+3 y 4+3, bajas y relevos.
 
 Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-90/100``: el elegido (``4+2``), el
 mismo número de personas y una más. El ensayo no cambia el de ``reparto``.
@@ -19,14 +19,13 @@ from unittest.mock import patch
 import almacen_datos as datos
 import cuadrante_anual as cuadrante
 import dimensionar_relevistas as rel
+import ensayar_averias_y_preventivo as ensayo_anual
 import ensayar_capacidad_reparto as ensayo
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_recorridos_y_preventivo as ensayo_anual
 import paralelo
 import programacion_turnos as prog
 import reparto as diseno
 import validar_plazo_reparto as plazo
-from simulador import planta
 
 DESTINO = prog.PERSONAL_CIGUENAL
 ZONAS = prog.CEDENTES_CIG
@@ -35,29 +34,11 @@ MATRIZ = (ELEGIDO, (3, 3), (4, 3))
 RESTO_CIG = tuple(g for g in diseno.GRUPOS_CIG if g not in ZONAS)
 
 
-def recorridos(modo):
-    """``entera`` es la planta elegida; ``media`` es el antecedente y
-    ``entera_sin_desagregar`` dobla su matriz tal cual."""
-    if modo == "entera":
-        return planta.recorridos_enteros()
-    base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos")
-    if modo == "media":
-        return base
-    return {
-        **base,
-        "distancias_entre_recursos_m": {
-            a: {b: m if a == b else 2 * m for b, m in fila.items()}
-            for a, fila in base["distancias_entre_recursos_m"].items()
-        },
-    }
-
-
-def _caso(zonas=ELEGIDO, *, tornos=1, distancia="entera", **resto):
+def _caso(zonas=ELEGIDO, *, tornos=1, **resto):
     """Configuración de un caso; ``resto`` cambia la dotación de otras zonas."""
     return {
         "dotacion": {**diseno.DOTACION, **dict(zip(ZONAS, zonas, strict=True)), **resto},
         "tornos": tornos,
-        "distancia": distancia,
     }
 
 
@@ -82,7 +63,6 @@ def bajas_ensayadas(zonas):
 def casos():
     """Bloques del registro: clave -> configuración."""
     return {
-        "recorridos": {d: _caso(distancia=d) for d in ("media", "entera_sin_desagregar", "entera")},
         "matriz": {f"{nombre(z)}/{t}_tornos": _caso(z, tornos=t) for z in MATRIZ for t in (1, 2)},
         "bajas": {
             clave_baja(z, b): _caso(
@@ -100,7 +80,6 @@ def _replica(caso, semilla):
         semilla,
         dotacion=caso["dotacion"],
         parque_extra={ensayo_anual.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
-        desplazamientos=recorridos(caso["distancia"]),
     )
     return {f: v["caudal_pz_h"] for f, v in familias.items()}
 
@@ -112,7 +91,7 @@ def caudales(pool):
     for caso in (c for b in bloques.values() for c in b.values()):
         if caso not in distintos:
             distintos.append(caso)
-    futuros = [[pool.submit(_replica, c, s) for s in ensayo.SEMILLAS_BAJAS] for c in distintos]
+    futuros = [[pool.submit(_replica, c, s) for s in ensayo.SEMILLAS] for c in distintos]
     filas = []
     for i, (caso, grupo) in enumerate(zip(distintos, futuros, strict=True), 1):
         replicas = [f.result() for f in grupo]
@@ -140,20 +119,6 @@ def caudales(pool):
     return {
         b: {k: filas[distintos.index(c)] for k, c in contenido.items()}
         for b, contenido in bloques.items()
-    }
-
-
-def contraste_recorridos(filas):
-    """Caudal de cigüeñal con cada matriz de recorridos y el efecto de desagregar ``CUL-01``."""
-    cig = {k: f["caudal_pz_h"]["CIG"] for k, f in filas.items()}
-    entera, sin_desagregar = cig["entera"], cig["entera_sin_desagregar"]
-    return {
-        "ciguenal_pz_h": {
-            k: {m: round(v[m], 2) for m in ("media", "minimo")} for k, v in cig.items()
-        },
-        "efecto_de_desagregar_cul01": {
-            k: round(entera[k] - sin_desagregar[k], 3) for k in ("media", "minimo")
-        },
     }
 
 
@@ -267,7 +232,7 @@ def main():
                     "piezas_por_familia": ensayo.PIEZAS,
                     "cadencia_entrada_saturada_pz_h": ensayo.CADENCIA_ENTRADA,
                     "ventana_evaluacion_h": ensayo.ventana_h(),
-                    "semillas": list(ensayo.SEMILLAS_BAJAS),
+                    "semillas": list(ensayo.SEMILLAS),
                     "criterio_admision": "ic95_inf_media >= cadencia",
                     "disponibilidad_maquinas": fiab.A_T_NOMINAL,
                     "bajas_aluminio": f"{prog.ENSAYO_AUSENCIAS}#/casos",
@@ -275,14 +240,12 @@ def main():
                 "caudales": caudales(pool),
             }
             datos.save(DESTINO, informe)
-        informe["contraste_recorridos"] = contraste_recorridos(informe["caudales"]["recorridos"])
         tareas = [
             (z, termica, informe["caudales"])
             for z, termica in ((ELEGIDO, False), *((z, True) for z in MATRIZ))
         ]
         informe["bajas_y_relevos"] = dict(pool.map(bajas_y_relevos, tareas))
     datos.save(DESTINO, informe)
-    print(informe["contraste_recorridos"], flush=True)
     for clave, fila in informe["bajas_y_relevos"].items():
         print(clave, fila["relevistas_por_turno"], fila["turnos_pct"], flush=True)
 

@@ -24,10 +24,45 @@ def test_se_prefiere_el_primer_puesto_sin_desplazamiento():
         [motor.Llegadas("CUL", 1, 0)],
         dotacion={"z": 3},
         grupo_por_recurso={"a": "z", "b": "z"},
-        tiempos_a_pie_s={("a", "b"): 10, ("b", "a"): 10},
+        tiempos_a_pie_s={(("a", 0), ("b", 0)): 10, (("b", 0), ("a", 0)): 10},
     )
     assert [t["persona"] for t in res.traza_personal] == [0, 1, 0]
     assert res.caminata_s == 0
+
+
+def test_entre_dos_personas_en_un_mismo_recurso_acude_la_mas_cercana():
+    res = _con_personal(
+        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
+        {"a": 2, "b": 1},
+        [motor.Llegadas("CUL", 2, 0), motor.Llegadas("TAP", 1, 0, 100)],
+        dotacion={"z": 2},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        tiempos_a_pie_s={(("a", 0), ("b", 0)): 40, (("a", 1), ("b", 0)): 30},
+    )
+    assert [t["persona"] for t in res.traza_personal] == [0, 1, 1]
+    assert res.caminata_s == 30
+    assert fines(res, "TAP") == [140]
+
+
+@pytest.mark.parametrize(("corte_s", "pide_b", "empieza_b"), [(10, 17, 25), (0, 8, 10)])
+def test_quien_descarga_carga_antes_de_atender_otra_maquina(corte_s, pide_b, empieza_b):
+    # ``b`` pide mientras se descarga ``a``. Sin ciclo automático, las peticiones van por orden.
+    ciclo = (
+        motor.FaseAtencion(5, True, "carga"),
+        motor.FaseAtencion(corte_s, False, "corte"),
+        motor.FaseAtencion(5, True, "descarga"),
+    )
+    rutas = {"CUL": (paso("a", 10 + corte_s),), "TAP": (paso("b", 1),)}
+    res = _con_personal(
+        rutas,
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 2, 0), motor.Llegadas("TAP", 1, 0, pide_b)],
+        dotacion={"z": 1},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        fases={**fases_manuales(rutas), rutas["CUL"][0].suboperaciones[0].id: ciclo},
+    )
+    (en_b,) = [t["inicio_s"] for t in res.traza_personal if t["recurso"] == "b"]
+    assert en_b == empieza_b
 
 
 @pytest.mark.parametrize(
@@ -78,7 +113,7 @@ def test_interrupcion_antes_o_al_inicio_del_trabajo_manual(fallo, instante):
         turno_s=TURNO_S,
         cadenas={},
         ventana=(0, 100),
-        tiempos_a_pie_s={("a", "m"): 10},
+        tiempos_a_pie_s={(("a", 0), ("m", 0)): 10},
         politica=_fallos(*([("m", 0, 1 + instante, 10)] if fallo else [])),
         horizonte_s=1 + instante + int(fallo),
     )
@@ -280,6 +315,30 @@ def test_la_pausa_sin_relevo_quita_a_la_persona_solo_mientras_dura():
     assert correr(2) == [2510]
 
 
+def test_quien_cubre_un_puesto_fijo_ajeno_no_carga_otra_pieza_al_volver_su_titular():
+    # El titular de ``b`` falta de 500 a 1500 s. Quien lo cubre acaba de descargar en 1510 y vuelve
+    # a ``a``, que pide desde 1505, aunque en ``b`` espere otra pieza.
+    rutas = {"CUL": (paso("a", 10),), "TAP": (paso("b", 60),)}
+    ciclo = tuple(
+        motor.FaseAtencion(s, manual, "fase") for s, manual in ((10, True), (20, False), (30, True))
+    )
+    res = simular_turnos(
+        rutas,
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0, inicio_s=1505), motor.Llegadas("TAP", 2, 0, inicio_s=1450)],
+        dotacion={"z": 2},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        puestos_fijos={"z": ("a", "b")},
+        fases={**fases_manuales(rutas), rutas["TAP"][0].suboperaciones[0].id: ciclo},
+        bajas_turnos=[{}],
+        pausas_sin_relevo=[{"z": 1}],
+        pausa_sin_relevo_s=1000,
+        ventana=(0, TURNO_S),
+    )
+    assert fines(res) == [1520]
+    assert fines(res, "TAP") == [1510, 1570]
+
+
 def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
     res = simular_turnos(
         {"CUL": (paso("a", 10), paso("b", 10))},
@@ -288,7 +347,7 @@ def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
         dotacion={"CUL": 1},
         grupo_por_recurso={"a": "CUL", "b": "CUL"},
         politica=_fallos(("b", 0, 12, 4)),
-        tiempos_a_pie_s={("a", "b"): 10},
+        tiempos_a_pie_s={(("a", 0), ("b", 0)): 10},
         desplazamiento_mantenedor_s=5,
         ventana=(0, 60),
     )
@@ -787,3 +846,25 @@ def test_reparacion_lognormal_conserva_media_sigma_y_disponibilidad(mttr_s, sigm
     assert np.log(duraciones).std(ddof=1) == pytest.approx(sigma, abs=0.03)
     a_t_obs = res.proceso_s["m"] / (res.proceso_s["m"] + res.reparacion_por_recurso_s["m"])
     assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)
+
+
+@pytest.mark.parametrize(
+    "bajas, de_x, de_y", [(0, {0, 1}, {2, 3}), (1, {0}, {2, 3}), (2, {0}, {2})]
+)
+def test_cada_cuadrilla_atiende_su_tramo_y_las_bajas_se_reparten_entre_ellas(bajas, de_x, de_y):
+    res = simular_turnos(
+        {"CUL": (paso("m", 100),)},
+        {"m": 4},
+        [motor.Llegadas("CUL", 40, 0)],
+        dotacion={"g": 4},
+        grupo_por_recurso={"m": "g"},
+        cuadrillas={
+            "g": motor.Cuadrillas({"x": 2, "y": 2}, ("x", "y"), {"m": ((0, "x"), (2, "y"))})
+        },
+        bajas_turnos=[{"g": bajas}],
+        ventana=(0, 28_800),
+    )
+    assert res.terminadas["CUL"] == 40
+    atienden = {(f["unidad"], f["persona"]) for f in res.traza_personal}
+    assert {p for u, p in atienden if u < 2} == de_x
+    assert {p for u, p in atienden if u >= 2} == de_y

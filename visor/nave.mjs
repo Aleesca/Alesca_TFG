@@ -143,10 +143,9 @@ function contacto(cantidad) {
 
 // Cada unidad del motor ocupa, por orden, una máquina de su bloque en el plano de implantación.
 export function repartir(unidades, implantacion) {
-  const libres = Map.groupBy(implantacion, (m) => m.bloque);
-  const puestos = unidades.map((u) => libres.get(u.bloque)?.shift());
+  const puestos = unidades.map((u) => implantacion[u.maquina]);
   exigir(puestos.every(Boolean), "Faltan máquinas en el plano de implantación");
-  return { puestos, reserva: [...libres.values()].flat() };
+  return { puestos, reserva: implantacion.filter((m) => !puestos.includes(m)) };
 }
 
 // Vista de un puesto de frente y algo por encima, a la distancia que encuadra la máquina entera.

@@ -2,7 +2,7 @@
 
 No simula: recorre una serie de liberadas por hora de presencia. Los años de la campaña no conservan
 esa serie, así que se acota con el mayor retraso de flujo deducido de sus registros. Los de
-``ensayar_recorridos_y_preventivo.py`` y las averías previas a agosto sí la guardan y fijan la
+``ensayar_averias_y_preventivo.py`` y las averías previas a agosto sí la guardan y fijan la
 reserva con el calendario del cliente.
 
 Ejecutar con:

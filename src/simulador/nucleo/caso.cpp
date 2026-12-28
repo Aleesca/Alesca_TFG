@@ -15,8 +15,8 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 14;
-constexpr int FORMATO_EVENTOS = 15;
+constexpr int VERSION_FORMATO = 16;
+constexpr int FORMATO_EVENTOS = 17;
 
 class Lector {
     std::span<const double> datos;
@@ -119,7 +119,6 @@ void Motor::leer_plantilla(Lector& c) {
     sin_medio_buf.assign(recursos.size(), false);
     for (Recurso& r : recursos) {
         r.unidades = r.libres = c.entero(1);
-        r.grupo = c.indice(grupos.size(), con_personal ? 0 : -1);
         r.cola_max = c.entero(-1);
         r.campana = c.entero(-1);
         r.cuna_cambio = c.entero();
@@ -129,15 +128,16 @@ void Motor::leer_plantilla(Lector& c) {
             u.id = static_cast<int>(unidades.size());
             u.recurso = static_cast<int>(&r - recursos.data());
             u.indice = i;
+            u.grupo = c.indice(grupos.size(), con_personal ? 0 : -1);
             leer_flujos_averia(c, u);
             unidades.push_back(std::move(u));
         }
         if (con_manutencion) r.inact_libres = r.libres;
     }
     if (con_personal) {
-        viaje_entre.resize(recursos.size());
+        viaje_entre.resize(unidades.size());
         for (auto& fila : viaje_entre) {
-            fila.resize(recursos.size());
+            fila.resize(unidades.size());
             for (double& viaje : fila) viaje = c.real();
         }
         for (Grupo& g : grupos) {
@@ -181,6 +181,7 @@ void Motor::leer_rutas(Lector& c) {
                     fase.duracion = c.real();
                     fase.manual = c.logico();
                     fase.es_prep = false;
+                    p.ciclo_automatico |= !fase.manual && fase.duracion > 0;
                 }
             }
         }

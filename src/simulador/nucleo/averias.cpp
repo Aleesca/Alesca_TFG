@@ -123,9 +123,15 @@ bool Motor::sondar_fallo(Unidad& u, int token) {
     return true;
 }
 
-// Clase de la avería en curso, o nulo en las paradas y en los fallos fijados por el escenario.
+// Clase de la avería en curso, o nulo en los preventivos, en el corte eléctrico y en los fallos
+// fijados por el escenario. Una parada fijada es una avería mayor si la ley las distingue.
 TipoAveria* Motor::tipo_de(const Unidad& u) {
-    return u.en_parada || u.tipo < 0 ? nullptr : &recursos[u.recurso].ley.tipos[u.tipo];
+    vector<TipoAveria>& tipos = recursos[u.recurso].ley.tipos;
+    if (!u.en_parada) return u.tipo < 0 ? nullptr : &tipos[u.tipo];
+    if (u.parada_preventiva || u.parada_pedida == corte_electrico_inicio) return nullptr;
+    for (TipoAveria& t : tipos)
+        if (hay(t.apartado)) return &t;
+    return nullptr;
 }
 
 void Motor::fallar(Unidad& u, double reparacion, int tipo) {
@@ -330,9 +336,6 @@ void Motor::iniciar_reparacion(Unidad& u) {
         double minimo = desplazamiento_mantenedor;
         if (u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
             minimo += recursos[u.recurso].verificacion;
-        if (con_espera)
-            minimo =
-                std::max(minimo, tipo->trabajo_inicial + tipo->trabajo_final + tipo->rearranque);
         u.reparacion_prevista = std::max(u.reparacion_prevista, minimo);
     }
     ++mantenedores_ocupados;
@@ -361,7 +364,8 @@ void Motor::iniciar_reparacion(Unidad& u) {
                        u.indice, u.id, 0, 0, u.reparacion_prevista);
 }
 
-// Reparte la duración total de la avería entre las visitas del técnico y lo que pasa sin él.
+// Reparte la duración total de la avería entre las visitas del técnico y lo que pasa sin él. Si no
+// da para las dos visitas, el técnico está toda la reparación y la pieza sigue en la máquina.
 int Motor::abrir_obra(const TipoAveria* tipo, double duracion) {
     int obra;
     if (obras_libres.empty()) {
@@ -378,12 +382,8 @@ int Motor::abrir_obra(const TipoAveria* tipo, double duracion) {
     if (!tipo || !hay(tipo->trabajo_inicial)) return obra;
     const double sin_tecnico =
         duracion - tipo->trabajo_inicial - tipo->trabajo_final - tipo->rearranque;
+    if (sin_tecnico <= 0.0) return obra;
     o.rearranque = tipo->rearranque;
-    o.trabajo = tipo->trabajo_inicial + tipo->trabajo_final;
-    if (sin_tecnico <= 0.0) {
-        o.fin_previsto = ahora + o.trabajo + o.rearranque;
-        return obra;
-    }
     o.espera = sin_tecnico;
     o.trabajo = tipo->trabajo_inicial;
     o.trabajo_final = tipo->trabajo_final;
@@ -535,7 +535,7 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
     // Se cierra antes de soltar la unidad, que puede empezar en este instante un preventivo.
-    anotar_parada(u, duracion);
+    anotar_parada(u, ahora - u.primera_reparacion);
     if (!u.paradas_en_espera.empty()) {
         encadenar_parada(u);
         return;

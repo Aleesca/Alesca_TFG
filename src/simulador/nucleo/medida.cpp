@@ -81,7 +81,7 @@ void Motor::comprobar_personal() const {
             atendible == (u.fase != SIN_FASE) && (u.persona >= 0) == (u.fase == EJECUTANDO_MANUAL),
             "Estado de atención incoherente");
         if (u.fase == SIN_FASE) continue;
-        const int grupo = recursos[u.recurso].grupo;
+        const int grupo = u.grupo;
         if (u.persona >= 0)
             exigir(!std::exchange(asignada[grupo][u.persona], true),
                    "Persona asignada a dos fases");

@@ -2,9 +2,8 @@
 
 Simula años de la planta base con una parada de duración creciente en las semillas críticas y se queda
 con la mayor que conserva el margen reservado a las paradas semanales. Con esa pérdida admisible calcula
-cuándo debe producir el respaldo y cuándo hay que pedir el lavado externo. Repite el ensayo con un
-técnico de mantenimiento menos por turno, en ``/cov3``. En ``/doble_op20`` se averían los dos tornos de
-pistas y una de las ``OP-100`` hace su trabajo.
+cuándo debe producir el respaldo y cuándo hay que pedir el lavado externo. En ``/doble_op20``
+se averían los dos tornos de pistas y una de las ``OP-100`` hace su trabajo.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/planificar_respuesta_averias.py
@@ -12,14 +11,17 @@ Ejecutar con:
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
+import ensayar_averias_y_preventivo as ensayo_anual
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_recorridos_y_preventivo as ensayo_anual
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/respuesta-averias.json"
 PERDIDAS_H = tuple(range(8, 37, 4))
 # Antes de agosto la parada acaba con la admisión en OP-20 y empieza una hora antes en TAP-03.
-FIN_ADMISION_AGOSTO_H = 3464
+FIN_ADMISION_AGOSTO_H = (
+    ensayo_anual.corte_anual.cierre._calendario_anual()["horas_pre_agosto"]
+    - planta.ANTELACION_CIERRE_S / 3600
+)
 # Plazo habitual que publica un taller de lavado, con la fábrica abierta las 24 h.
 PLAZO_LAVADO_EXTERNO_H = 48
 # Plazo que se exige en el contrato, para no depender de CUL-03.
@@ -144,12 +146,10 @@ def resumir(filas):
 
 if __name__ == "__main__":
     ensayo_anual.ejecutar(casos(), DESTINO)
-    ensayo_anual.ejecutar(casos(), DESTINO, bloque="cov3", mantenimiento="cov3")
     ensayo_anual.ejecutar(casos_doble(), DESTINO, simular_doble, bloque="doble_op20")
     documento = datos.load(DESTINO)
-    for registro in (documento, documento["cov3"]):
-        registro["respuesta"] = resumir(registro["casos"].values())
-        print(registro["respuesta"])
+    documento["respuesta"] = resumir(documento["casos"].values())
+    print(documento["respuesta"])
     doble = documento["doble_op20"]
     doble["respuesta"] = {
         "cambio_op100_h": CAMBIO_OP100_H,

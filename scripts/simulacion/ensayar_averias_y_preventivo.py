@@ -1,12 +1,12 @@
-"""Recorridos, averías largas, preventivo y retrabajo: lista cerrada de 27 años simulados.
+"""Averías largas, preventivo y retrabajo: lista cerrada de 21 años simulados.
 
 Parte de la planta elegida, con bajas, y usa el margen de la campaña de fiabilidad. ``referencia`` es la base emparejada de las 3 semillas (para contrastar el
 resto de ensayos y guardar series horarias y colas por familia); los demás casos cambian una
-cosa: recorridos, una avería larga, el preventivo o la tasa de retrabajo. Sin opciones solo
+cosa: una avería larga, el preventivo o la tasa de retrabajo. Sin opciones solo
 lista los casos.
 
-    ... ensayar_recorridos_y_preventivo.py            # lista los casos, no simula
-    ... ensayar_recorridos_y_preventivo.py --lanzar   # años completos; reanuda los que falten
+    ... ensayar_averias_y_preventivo.py            # lista los casos, no simula
+    ... ensayar_averias_y_preventivo.py --lanzar   # años completos; reanuda los que falten
 
 Con ``--preagosto`` lista (o lanza) aparte los dos años de avería de 24 h junto al cierre de agosto.
 Con ``--cierre``, los cinco que confirman ``OP-20-RES`` y la cola real en ALM-ENT.
@@ -19,7 +19,6 @@ import hashlib
 import json
 import math
 from concurrent.futures import as_completed
-from functools import partial
 
 import almacen_datos as datos
 import comprobar_entregas_cliente as entregas
@@ -37,7 +36,6 @@ SEMILLAS = entregas.peores_semillas(3)
 CRITICA = SEMILLAS[0]
 
 OP20 = "torno_pistas_OP20"
-OP60_110 = "centro_taladrado_OP60_110"
 MAQUINAS_AVERIA = {"OP20": OP20, "TAP03": "lavadora_tapa"}
 DURACIONES_H = (8, 24, 48)
 # Instantes en horas productivas (reloj previo a la pausa de agosto). Las entradas de la primera
@@ -62,13 +60,8 @@ RETRABAJOS = (0.0, 0.005, 0.01)
 
 
 def casos() -> list[dict]:
-    """Los 27 casos, en orden de ejecución."""
+    """Los 21 casos, en orden de ejecución."""
     lista = [{"ensayo": "referencia", "clave": f"referencia_s{s}", "semilla": s} for s in SEMILLAS]
-    lista += [
-        {"ensayo": "recorridos", "clave": f"recorridos_{a}_s{s}", "semilla": s, "alcance": a}
-        for a in ("media", "op20_op60")
-        for s in SEMILLAS
-    ]
     lista += [
         {
             "ensayo": "averia",
@@ -99,7 +92,7 @@ def casos() -> list[dict]:
 
 
 def casos_preagosto() -> list[dict]:
-    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 27 de ``casos``."""
+    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 21 de ``casos``."""
     return [
         {
             "ensayo": "averia",
@@ -128,28 +121,11 @@ def casos_cierre() -> list[dict]:
     ]
 
 
-def recorridos_op20_op60(desplazamientos: dict) -> dict:
-    """Antecedente con enteros solo los recorridos entre ``OP-20`` y ``OP-60/110``."""
-    par = {OP20, OP60_110}
-    return {
-        **desplazamientos,
-        "distancias_entre_recursos_m": {
-            a: {b: 2 * m if a != b and {a, b} == par else m for b, m in fila.items()}
-            for a, fila in desplazamientos["distancias_entre_recursos_m"].items()
-        },
-    }
-
-
 def cambios_caso(caso: dict) -> dict:
     """Cambios del caso sobre ``planta.entradas``; ``referencia`` no cambia nada."""
     ensayo = caso["ensayo"]
     cambios = {}
-    if ensayo == "recorridos":
-        media = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos")
-        cambios["desplazamientos"] = (
-            media if caso["alcance"] == "media" else recorridos_op20_op60(media)
-        )
-    elif ensayo == "averia":
+    if ensayo == "averia":
         horas = caso["inicio_h"] if "inicio_h" in caso else INSTANTES_H[caso["instante"]]
         pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
         cambios["paradas_extra"] = (
@@ -180,11 +156,10 @@ def tiempo_parado_s(hechas) -> float:
     return math.fsum(tramos)
 
 
-def huella_ensayo(mantenimiento: str = "cov4") -> str:
+def huella_ensayo() -> str:
     """SHA-256 de la campaña y de los parámetros propios de estos ensayos."""
     configuracion = {
-        "campana": fiab.huella_configuracion(mantenimiento),
-        "desplazamientos": datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos"),
+        "campana": fiab.huella_configuracion(),
         "maquinas_averia": MAQUINAS_AVERIA,
         "duraciones_h": DURACIONES_H,
         "instantes_h": INSTANTES_H,
@@ -237,13 +212,12 @@ def ejecutar(
     simular=simular_caso,
     huella: str | None = None,
     bloque: str | None = None,
-    mantenimiento: str = "cov4",
 ) -> None:
     """Simula los casos de ``lista`` que falten en ``destino`` y los guarda, también si se interrumpe.
 
     Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
     """
-    huella = huella or huella_ensayo(mantenimiento)
+    huella = huella or huella_ensayo()
     documento = datos.load(destino) if datos.exists(destino) else {}
     registro = documento.setdefault(bloque, {}) if bloque else documento
     registro.setdefault("casos", {})
@@ -265,8 +239,6 @@ def ejecutar(
     errores = []
     try:
         with paralelo.abrir() as pool:
-            if mantenimiento != "cov4":
-                simular = partial(simular, mantenimiento=mantenimiento)
             futuros = {pool.submit(simular, c): c for c in pendientes}
             for futuro in as_completed(futuros):
                 caso = futuros[futuro]

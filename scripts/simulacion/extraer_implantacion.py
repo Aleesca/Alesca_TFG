@@ -1,4 +1,4 @@
-"""Lee del plano de implantación la posición y el giro de cada máquina."""
+"""Lee del plano de implantación la posición, el giro y los contornos de cada máquina."""
 
 import argparse
 import json
@@ -20,6 +20,8 @@ VARIANTES = {
     "banco-recepcion-ciguenal": "banco-ciguenal",
     "banco-control-ciguenal": "banco-ciguenal",
 }
+# Capas con el contorno de la máquina y de sus periféricos.
+CONTORNOS = {"MAQUINA-CONTORNO", "PERIFERICOS-CONTORNO"}
 # El plano no dibuja las plumas de cambio de fresa. Van en el pasillo entre cada par de
 # fresadoras, con el brazo recogido hacia el sur y 0,66 m al norte de su línea media,
 # como pide docs/distribucion-planta.md para no invadir el troncal.
@@ -30,6 +32,7 @@ PLUMAS = [
         "x_m": x_m,
         "y_m": 106.5,
         "giro_grados": 270,
+        "contornos_m": [],
     }
     for x_m in (88.9, 108.5)
 ]
@@ -46,6 +49,12 @@ def exportar_dxf(consola, carpeta):
         stdout=subprocess.DEVNULL,
     )
     return dxf
+
+
+def contornos(insercion):
+    """Rectángulos ``[x0, y0, x1, y1]`` que ocupa la máquina en la planta."""
+    cajas = [bbox.extents([e]) for e in insercion.virtual_entities() if e.dxf.layer in CONTORNOS]
+    return [[round(v, 3) for v in (*c.extmin.vec2, *c.extmax.vec2)] for c in cajas]
 
 
 def maquinas(dxf, zonas):
@@ -72,6 +81,7 @@ def maquinas(dxf, zonas):
                 "x_m": round(insercion.dxf.insert.x, 4),
                 "y_m": round(insercion.dxf.insert.y, 4),
                 "giro_grados": round(insercion.dxf.rotation, 3) % 360,
+                "contornos_m": contornos(insercion),
             }
         )
     return filas

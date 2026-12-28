@@ -114,13 +114,9 @@ def _cambios(retiradas, atencion):
         cambios["parque_extra"] = dict.fromkeys(retiradas, -1)
     if anticipada := atencion.get("marcha_anticipada"):
         # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
-        marchas = planta.recorridos_enteros()
-        cambios["desplazamientos"] = {
-            **marchas,
-            "tiempos_intra_celda_s": {
-                **marchas["tiempos_intra_celda_s"],
-                **dict.fromkeys(anticipada, 0.0),
-            },
+        cambios["tiempos_a_pie_s"] = {
+            (a, b): 0.0 if a[0] == b[0] and a[0] in anticipada else s
+            for (a, b), s in planta.tiempos_a_pie_s().items()
         }
     return cambios
 
@@ -209,16 +205,16 @@ def ejecutar():
     ]
     with paralelo.abrir() as pool:
         anual = pool.map(_anual, anuales)
-        caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in ensayo.SEMILLAS])
+        caudales = pool.map(_saturar, [(*caso, s) for caso in casos for s in corte_anual.SEMILLAS])
         saturacion = []
         for retiradas, atencion in casos:
-            por_semilla = [next(caudales) for _ in ensayo.SEMILLAS]
+            por_semilla = [next(caudales) for _ in corte_anual.SEMILLAS]
             minimo = {f: min(x[f] for x in por_semilla) for f in det.FAMILIAS}
             saturacion.append(
                 {
                     "retiradas": retiradas,
                     "atencion": atencion,
-                    "caudal_pz_h": dict(zip(ensayo.SEMILLAS, por_semilla, strict=True)),
+                    "caudal_pz_h": dict(zip(corte_anual.SEMILLAS, por_semilla, strict=True)),
                     "minimo_pz_h": minimo,
                     "sostiene_admision": min(minimo.values()) >= diseno.CADENCIA,
                 }

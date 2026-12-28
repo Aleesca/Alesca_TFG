@@ -24,6 +24,7 @@ from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_POR_TIPO,
     LEYES_AVERIA,
     RECURSOS_MANUALES,
+    TRABAJO_MAYOR,
     TRAER_CONJUNTO_H,
     escenario_disponibilidad,
 )
@@ -58,22 +59,13 @@ LIMITE_MAYOR_H = 8.0  # Una avería mayor para la máquina más de un turno.
 SIN_MAYORES = frozenset({"control_final_OP140"})
 MAYOR_ELECTRICA = frozenset({"celda_induccion_OP70"})  # El generador.
 
-# Trabajo del técnico en una avería mayor, en horas: antes y después de esperar el repuesto. En el
-# horno se añade una hora de enfriado y después hay que calentarlo. Mientras tanto la pieza sale y,
-# tras el mismo apartado que un ciclo cortado, repite la operación en otra máquina.
-APARTADO_H = planta.CUARENTENA_S / 3600
+# En el horno se añade una hora de enfriado y después hay que calentarlo.
 ENFRIADO_HORNO_H = 1.0
-TRABAJO_MAYOR = {
-    "trabajo_inicial_h": 3.0,
-    "trabajo_final_h": 5.0,
-    "rearranque_h": 0.0,
-    "apartado_h": APARTADO_H,
-}
 TRABAJO_MAYOR_HORNO = {
     "trabajo_inicial_h": 0.5,
     "trabajo_final_h": 5.0,
     "rearranque_h": 1.5,
-    "apartado_h": APARTADO_H,
+    "apartado_h": TRABAJO_MAYOR["apartado_h"],
 }
 
 # Vehículos: pesos relativos por subsistema, minutos de reparación rutinaria y si la hace un

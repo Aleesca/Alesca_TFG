@@ -155,6 +155,7 @@ Almacenamiento preliminar, envolvente, encajes espaciales I/U y comercial, aparc
 | [`_encaje_iu_html.py`](distribucion_planta/_encaje_iu_html.py) | Generación SVG y HTML interactivo para el esquema general I/U y I-45/U-45. |
 | [`calcular_almacenamiento_preliminar.py`](distribucion_planta/calcular_almacenamiento_preliminar.py) | Construye disposiciones selectivas de la reserva, sin certificar el encaje. |
 | [`calcular_aparcamiento_operativo.py`](distribucion_planta/calcular_aparcamiento_operativo.py) | Demanda de aparcamiento, plazas PMR, itinerarios peatonales y recuento de plazas en plano. |
+| [`calcular_recorridos_a_pie.py`](distribucion_planta/calcular_recorridos_a_pie.py) | Sitio del operario de cada máquina y camino a pie más corto entre todos. |
 | [`calcular_encaje_comercial.py`](distribucion_planta/calcular_encaje_comercial.py) | Redibujo comercial compactado en paridad de I-45-COM y U-45-COM sobre el programa común 5N/5N. |
 | [`calcular_encaje_espacial_iu.py`](distribucion_planta/calcular_encaje_espacial_iu.py) | Programa espacial de tres familias, contraste geométrico I/U y distancias O-D. |
 | [`calcular_envolvente_planta_preliminar.py`](distribucion_planta/calcular_envolvente_planta_preliminar.py) | Suma reservas conceptuales por función sin convertirlas en aptitud acreditada. |
@@ -186,7 +187,7 @@ Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertur
 | [`contrastar_fases_atencion.py`](plantilla/contrastar_fases_atencion.py) | Contraste determinista de la atención del catálogo frente a H-RES-01. |
 | [`dimensionar_cobertura.py`](plantilla/dimensionar_cobertura.py) | Publica una cobertura conservadora ejecutable, separada de carga humana. |
 | [`dimensionar_plantilla.py`](plantilla/dimensionar_plantilla.py) | Calcula cotas de carga humana y una entrada incompleta, nunca una dotación. |
-| [`cobertura_turno.py`](plantilla/cobertura_turno.py) | Dotación por turno del reparto e indirectos, recorridos medios y plan de preventivo. |
+| [`cobertura_turno.py`](plantilla/cobertura_turno.py) | Dotación por turno del reparto e indirectos, viaje medio de los mantenedores y plan de preventivo. |
 | [`colas_almacen.py`](plantilla/colas_almacen.py) | DES de las retráctiles tripuladas de ENT y PT con pausas, relevos, averías, prioridades y buffer P&D. |
 | [`comprobar_mandos.py`](plantilla/comprobar_mandos.py) | Contraste anual orientativo de mandos sobre el calendario de referencia. |
 | [`conciliar_estructura.py`](plantilla/conciliar_estructura.py) | Concilia relevistas, mandos y estructura; emite JSON sin guardar resultados. |
@@ -235,11 +236,11 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`ensayar_capacidad_reparto.py`](simulacion/ensayar_capacidad_reparto.py) | Capacidad del taller saturado con el reparto adoptado, con y sin bajas. |
 | [`ensayar_cargadores_puestos_fijos.py`](simulacion/ensayar_cargadores_puestos_fijos.py) | Cargadores por subflota y una persona fija en `OP-90` y en `OP-100`, por separado y juntos. |
 | [`ensayar_intralogistica_agv_anual.py`](simulacion/ensayar_intralogistica_agv_anual.py) | Flota de aluminio y sensibilidades de intralogística AGV/AMR en el motor anual. |
-| [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: recorridos enteros, repartos 4+2, 3+3 y 4+3, bajas y relevos. |
+| [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: repartos 4+2, 3+3 y 4+3, bajas y relevos. |
 | [`ensayar_plazo_ausencias.py`](simulacion/ensayar_plazo_ausencias.py) | Repite el plazo anual con bajas largas o de causa común. |
 | [`ensayar_prueba_conjunta.py`](simulacion/ensayar_prueba_conjunta.py) | Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados. |
-| [`ensayar_recorridos_y_preventivo.py`](simulacion/ensayar_recorridos_y_preventivo.py) | Recorridos, averías largas, preventivo y retrabajo: lista cerrada de 27 años simulados. |
-| [`ensayar_respaldos_planta_peor.py`](simulacion/ensayar_respaldos_planta_peor.py) | Planta peor (`A980_ZF`) sin respaldos, con respaldos más lentos y con reparaciones más cortas. |
+| [`ensayar_averias_y_preventivo.py`](simulacion/ensayar_averias_y_preventivo.py) | Averías largas, preventivo y retrabajo: lista cerrada de 21 años simulados. |
+| [`ensayar_respaldos_planta_peor.py`](simulacion/ensayar_respaldos_planta_peor.py) | Planta peor (`A980_ZF`) con reparaciones más cortas. |
 | [`evaluar_parada_semanal.py`](simulacion/evaluar_parada_semanal.py) | Coste de las paradas de fin de semana y festivos (antelación de OP-70 y límite). |
 | [`evaluar_traslado_vacios_alm_pt.py`](simulacion/evaluar_traslado_vacios_alm_pt.py) | Traslado de los vacíos de terminado de ALM-ENT a ALM-PT: preformas, inmovilizado y retráctiles. |
 | [`planificar_respuesta_averias.py`](simulacion/planificar_respuesta_averias.py) | Horas que puede perder `OP-20` o `TAP-03` en una avería y tiempos límite de cada respaldo. |

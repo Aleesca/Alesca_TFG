@@ -85,7 +85,7 @@ def test_retirar_las_paradas_de_preventivo_deja_sus_horas_a_los_tecnicos():
 
 
 def test_el_tiempo_parado_no_cuenta_dos_veces_las_paradas_encadenadas():
-    from ensayar_recorridos_y_preventivo import tiempo_parado_s
+    from ensayar_averias_y_preventivo import tiempo_parado_s
 
     # Pedidas en 20 y 25 s; la segunda espera a que la primera acabe en 80 s.
     assert tiempo_parado_s([("a", 0, 20, 80, 30, False), ("a", 0, 25, 110, 30, False)]) == 90
