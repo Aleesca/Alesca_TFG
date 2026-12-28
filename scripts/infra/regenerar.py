@@ -77,7 +77,6 @@ plantilla/dimensionar_relevistas.py
 distribucion_planta/dimensionar_servicios_personal.py
 simulacion/ensayar_capacidad_reparto.py --con-bajas
 simulacion/validar_plazo_cobertura_continua.py
-simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py --mantenimiento cov3
 plantilla/cubrir_huecos_relevistas.py
 simulacion/ensayar_plazo_ausencias.py
 simulacion/ensayar_averias_por_tipo.py
@@ -86,7 +85,7 @@ simulacion/ensayar_averias_y_preventivo.py --lanzar --preagosto
 simulacion/ensayar_averias_y_preventivo.py --lanzar --cierre
 simulacion/comprobar_reposicion.py --rehacer
 simulacion/comprobar_reposicion.py --criticas
-simulacion/ensayar_prueba_conjunta.py --lanzar && simulacion/ensayar_prueba_conjunta.py --contraste-crn
+simulacion/ensayar_prueba_conjunta.py --lanzar
 simulacion/ensayar_intralogistica_agv_anual.py
 simulacion/ensayar_cargadores_puestos_fijos.py
 simulacion/ensayar_respaldos_planta_peor.py

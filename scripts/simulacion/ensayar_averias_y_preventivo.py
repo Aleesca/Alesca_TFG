@@ -19,7 +19,6 @@ import hashlib
 import json
 import math
 from concurrent.futures import as_completed
-from functools import partial
 
 import almacen_datos as datos
 import comprobar_entregas_cliente as entregas
@@ -157,10 +156,10 @@ def tiempo_parado_s(hechas) -> float:
     return math.fsum(tramos)
 
 
-def huella_ensayo(mantenimiento: str = "cov4") -> str:
+def huella_ensayo() -> str:
     """SHA-256 de la campaña y de los parámetros propios de estos ensayos."""
     configuracion = {
-        "campana": fiab.huella_configuracion(mantenimiento),
+        "campana": fiab.huella_configuracion(),
         "maquinas_averia": MAQUINAS_AVERIA,
         "duraciones_h": DURACIONES_H,
         "instantes_h": INSTANTES_H,
@@ -213,13 +212,12 @@ def ejecutar(
     simular=simular_caso,
     huella: str | None = None,
     bloque: str | None = None,
-    mantenimiento: str = "cov4",
 ) -> None:
     """Simula los casos de ``lista`` que falten en ``destino`` y los guarda, también si se interrumpe.
 
     Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
     """
-    huella = huella or huella_ensayo(mantenimiento)
+    huella = huella or huella_ensayo()
     documento = datos.load(destino) if datos.exists(destino) else {}
     registro = documento.setdefault(bloque, {}) if bloque else documento
     registro.setdefault("casos", {})
@@ -241,8 +239,6 @@ def ejecutar(
     errores = []
     try:
         with paralelo.abrir() as pool:
-            if mantenimiento != "cov4":
-                simular = partial(simular, mantenimiento=mantenimiento)
             futuros = {pool.submit(simular, c): c for c in pendientes}
             for futuro in as_completed(futuros):
                 caso = futuros[futuro]

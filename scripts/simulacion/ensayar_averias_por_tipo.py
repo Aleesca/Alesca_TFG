@@ -2,10 +2,9 @@
 
 Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py`` y la
 misma flota de vehículos (con kit crítico en planta y arbitraje de la reserva de aluminio): la
-escala homogénea de la planta adoptada al 99,6 % (con ``cov4``, Bloque B y ``cov3``), al 99,0 % y
-al 98,0 % (con preventivo en turno y con la palanca de preventivo fuera de turno ``cov4_vent``),
-más la prueba de estrés de averías largas ``A980_ZF`` con vehículos. Registra además las 10
-ventanas móviles trimestrales de disponibilidad por año (ZF §1.5.3.2).
+escala homogénea de la planta adoptada al 99,6 % (con Bloque B), al 99,0 % y
+al 98,0 % (con preventivo en turno y con la palanca de preventivo fuera de turno ``cov4_vent``).
+Registra además las 10 ventanas móviles trimestrales de disponibilidad por año (ZF §1.5.3.2).
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py --anos 8
@@ -33,8 +32,6 @@ from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/averias-por-tipo.json"
 BAJO_HOMOGENEO = escenario_disponibilidad("A980_medidas")
-PEOR_CON_FLOTA = escenario_disponibilidad("A980_ZF")
-ESCENARIOS_CAMPANA = (*ESCENARIOS_POR_TIPO, PEOR_CON_FLOTA)
 
 
 def _media_por_ano(filas, campo):
@@ -131,13 +128,12 @@ def calcular(anos=None):
     semillas = fiab.SEMILLAS[:anos]
     # Un hilo por escenario: así ningún proceso espera a que acabe el escenario anterior.
     with paralelo.abrir() as pool, ThreadPoolExecutor() as hilos:
-        lotes = {e["id"]: hilos.submit(lanzar, pool, e, semillas) for e in ESCENARIOS_CAMPANA}
+        lotes = {e["id"]: hilos.submit(lanzar, pool, e, semillas) for e in ESCENARIOS_POR_TIPO}
         lote_bajo = hilos.submit(lanzar, pool, BAJO_HOMOGENEO, semillas, mantenimiento="cov4_vent")
-        lote_cov3 = hilos.submit(lanzar, pool, PLANTA_ADOPTADA, semillas, mantenimiento="cov3")
         decision = _decidir(pool, lotes[PLANTA_ADOPTADA["id"]].result(), semillas)
         filas = {clave: lote.result() for clave, lote in lotes.items()}
-        bajo_preventivo, cov3 = lote_bajo.result(), lote_cov3.result()
-    escenarios = {e["id"]: _resumir(filas[e["id"]], e) for e in ESCENARIOS_CAMPANA}
+        bajo_preventivo = lote_bajo.result()
+    escenarios = {e["id"]: _resumir(filas[e["id"]], e) for e in ESCENARIOS_POR_TIPO}
     escenarios["A980_medidas_preventivo"] = _resumir(
         bajo_preventivo,
         {**BAJO_HOMOGENEO, "id": "A980_medidas_preventivo", "mantenimiento": "cov4_vent"},
@@ -146,7 +142,7 @@ def calcular(anos=None):
         "huella_planta": planta.huella(),
         "leyes": datos.load(LEYES_AVERIA),
         "escenarios": escenarios,
-        "planta_adoptada": decision | {"cov3": _resumir(cov3, PLANTA_ADOPTADA)},
+        "planta_adoptada": decision,
     }
 
 

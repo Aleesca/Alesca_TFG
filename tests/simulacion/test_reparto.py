@@ -26,20 +26,9 @@ def test_retirar_una_maquina_retira_sus_soportes():
         }
 
 
-def test_otro_equipo_de_mantenimiento_conserva_las_bajas_de_produccion():
+def test_trasladar_el_preventivo_conserva_las_bajas_y_no_para_maquinas():
     import validar_plazo_reparto as plazo
 
-    def separar(turnos):
-        bajas = [t["bajas_con_polivalencia"] for t in turnos]
-        return (
-            [{g: n for g, n in b.items() if not g.startswith("mant_")} for b in bajas],
-            [sum(n for g, n in b.items() if g.startswith("mant_")) for b in bajas],
-        )
-
-    produccion, tecnicos = separar(plazo.bajas_turnos(20263001))
-    produccion_cov3, tecnicos_cov3 = separar(plazo.bajas_turnos(20263001, "cov3"))
-    assert produccion_cov3 == produccion
-    assert tecnicos_cov3 != tecnicos and max(tecnicos_cov3) <= 3
     assert plazo.bajas_turnos(20263001, "cov4_vent") == plazo.bajas_turnos(20263001, "cov4")
     _, _, _, opciones = planta.entradas(mantenimiento="cov4_vent")
     assert opciones["cobertura_mantenimiento"]["preventivo_lv_h"] == 0.0

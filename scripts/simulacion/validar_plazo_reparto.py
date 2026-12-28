@@ -16,7 +16,6 @@ from simulador import planta
 
 # Cuadrante con las bajas ampliadas de cada equipo de mantenimiento; ``cov4`` es el adoptado.
 ESCENARIOS = {
-    "cov3": cuadrante.ESCENARIOS_AUSENCIA[-1],
     "cov4": cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1]),
     "cov4_vent": cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1]),
 }

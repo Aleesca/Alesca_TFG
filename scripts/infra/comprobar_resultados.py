@@ -153,7 +153,7 @@ def campanas_desfasadas():
 
     resultados = "data/fabricacion/resultados"
     comprobaciones = [
-        ("averias-por-tipo", "/escenarios/A980_ZF/casos", "huella_planta", planta.huella()),
+        ("averias-por-tipo", "/escenarios/A996_medidas/casos", "huella_planta", planta.huella()),
         ("respuesta-averias", "/doble_op20/casos", "huella_config", averias.huella_ensayo()),
         ("prueba-conjunta", "/casos", "huella_config", conjunta.huella()),
     ]
@@ -161,11 +161,9 @@ def campanas_desfasadas():
         casos = datos.load(f"{resultados}/{nombre}.json", pointer=puntero)
         if any(caso[campo] != actual for caso in casos.values()):
             yield f"{nombre}: {campo}"
-    for nombre, mantenimiento in (("cobertura-continua", "cov4"), ("cov3", "cov3")):
-        documento = f"{resultados}/fiabilidad-plazo-{nombre}.json"
-        guardada = datos.load(documento, pointer="/meta/huella_config")
-        if guardada != fiabilidad.huella_configuracion(mantenimiento):
-            yield f"fiabilidad-plazo-{nombre}: huella_config"
+    guardada = datos.load(fiabilidad.DESTINO, pointer="/meta/huella_config")
+    if guardada != fiabilidad.huella_configuracion():
+        yield "fiabilidad-plazo-cobertura-continua: huella_config"
 
 
 def main():

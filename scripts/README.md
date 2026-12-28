@@ -240,7 +240,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`ensayar_plazo_ausencias.py`](simulacion/ensayar_plazo_ausencias.py) | Repite el plazo anual con bajas largas o de causa común. |
 | [`ensayar_prueba_conjunta.py`](simulacion/ensayar_prueba_conjunta.py) | Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados. |
 | [`ensayar_averias_y_preventivo.py`](simulacion/ensayar_averias_y_preventivo.py) | Averías largas, preventivo y retrabajo: lista cerrada de 21 años simulados. |
-| [`ensayar_respaldos_planta_peor.py`](simulacion/ensayar_respaldos_planta_peor.py) | Planta peor (`A980_ZF`) sin respaldos, con respaldos más lentos y con reparaciones más cortas. |
+| [`ensayar_respaldos_planta_peor.py`](simulacion/ensayar_respaldos_planta_peor.py) | Planta peor (`A980_ZF`) con reparaciones más cortas. |
 | [`evaluar_parada_semanal.py`](simulacion/evaluar_parada_semanal.py) | Coste de las paradas de fin de semana y festivos (antelación de OP-70 y límite). |
 | [`evaluar_traslado_vacios_alm_pt.py`](simulacion/evaluar_traslado_vacios_alm_pt.py) | Traslado de los vacíos de terminado de ALM-ENT a ALM-PT: preformas, inmovilizado y retráctiles. |
 | [`planificar_respuesta_averias.py`](simulacion/planificar_respuesta_averias.py) | Horas que puede perder `OP-20` o `TAP-03` en una avería y tiempos límite de cada respaldo. |

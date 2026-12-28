@@ -2,9 +2,8 @@
 
 Simula años de la planta base con una parada de duración creciente en las semillas críticas y se queda
 con la mayor que conserva el margen reservado a las paradas semanales. Con esa pérdida admisible calcula
-cuándo debe producir el respaldo y cuándo hay que pedir el lavado externo. Repite el ensayo con un
-técnico de mantenimiento menos por turno, en ``/cov3``. En ``/doble_op20`` se averían los dos tornos de
-pistas y una de las ``OP-100`` hace su trabajo.
+cuándo debe producir el respaldo y cuándo hay que pedir el lavado externo. En ``/doble_op20``
+se averían los dos tornos de pistas y una de las ``OP-100`` hace su trabajo.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/planificar_respuesta_averias.py
@@ -147,12 +146,10 @@ def resumir(filas):
 
 if __name__ == "__main__":
     ensayo_anual.ejecutar(casos(), DESTINO)
-    ensayo_anual.ejecutar(casos(), DESTINO, bloque="cov3", mantenimiento="cov3")
     ensayo_anual.ejecutar(casos_doble(), DESTINO, simular_doble, bloque="doble_op20")
     documento = datos.load(DESTINO)
-    for registro in (documento, documento["cov3"]):
-        registro["respuesta"] = resumir(registro["casos"].values())
-        print(registro["respuesta"])
+    documento["respuesta"] = resumir(documento["casos"].values())
+    print(documento["respuesta"])
     doble = documento["doble_op20"]
     doble["respuesta"] = {
         "cambio_op100_h": CAMBIO_OP100_H,

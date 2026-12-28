@@ -12,8 +12,7 @@ Ejecuta los bloques de la validación nominal 95 % / 95 % y sus sensibilidades:
 - Bloque D: las 59 semillas del Bloque A en el caso exigente, solo como sensibilidad.
 - Bloque E: averías largas (``A996_largas``), solo como sensibilidad.
 
-Con ``--nivel0`` simula un año corto, sin guardar; con ``--mantenimiento cov3`` repite la campaña con un técnico menos por turno, en un registro
-aparte y con las mismas bajas de producción.
+Con ``--nivel0`` simula un año corto, sin guardar.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py
@@ -48,7 +47,6 @@ from simulador import motor, planta
 from simulador.motor import MAX_CV
 
 DESTINO = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
-DESTINO_COV3 = "data/fabricacion/resultados/fiabilidad-plazo-cov3.json"
 DESTINO_PARADA_SEMANAL = "data/fabricacion/resultados/parada-semanal.json"
 
 SEMILLA_INICIAL = 20263001
@@ -661,8 +659,9 @@ def buscar_equilibrios(pool, semilla: int, margen_nominal_h: float, mantenimient
     return resultado
 
 
-def ejecutar_campana(mantenimiento: str) -> dict:
+def ejecutar_campana() -> dict:
     """Simula todos los bloques y devuelve el registro de la campaña."""
+    mantenimiento = "cov4"
     escenario_e, escenario_d = piloto.CASO_AVERIAS_LARGAS, piloto.CASO_EXIGENTE
 
     def tareas(semillas, reparto=REPARTO_BASE, escenario=piloto.CASO_BASE):
@@ -696,8 +695,7 @@ def ejecutar_campana(mantenimiento: str) -> dict:
         )
         critica = bloque_a["semilla_critica"]
         equilibrios = barrido = None
-        # Con cov3 no se busca: ninguna decisión lo usa.
-        if mantenimiento == "cov4" and math.isfinite(margen_a[critica]):
+        if math.isfinite(margen_a[critica]):
             equilibrios = buscar_equilibrios(pool, critica, margen_a[critica], mantenimiento)
             barrido = barrer_disponibilidad_reparaciones_largas(pool, critica, mantenimiento)
         casos_d = _simular_lote(pool, "D", tareas(SEMILLAS, escenario=escenario_d))
@@ -758,16 +756,14 @@ def ejecutar_campana(mantenimiento: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nivel0", action="store_true", help="un año corto, sin guardar")
-    parser.add_argument("--mantenimiento", choices=sorted(plazo.ESCENARIOS), default="cov4")
     args = parser.parse_args()
-    destino = DESTINO if args.mantenimiento == "cov4" else DESTINO_COV3
     if args.nivel0:
         tarea = {"reparto": REPARTO_BASE, "semilla": SEMILLA_INICIAL, "nivel0": True}
-        print(simular_ano({**tarea, "mantenimiento": args.mantenimiento}))
+        print(simular_ano(tarea))
         return
-    registro = ejecutar_campana(args.mantenimiento)
+    registro = ejecutar_campana()
     print(registro["decision_predeclarada"])
-    datos.save(destino, registro)
+    datos.save(DESTINO, registro)
 
 
 if __name__ == "__main__":

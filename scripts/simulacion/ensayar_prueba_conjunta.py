@@ -7,10 +7,6 @@ como personas en ``OP-20/60/110`` + ``OP-90/100``.
     ... ensayar_prueba_conjunta.py            # lista los 18 casos y la evaluación guardada
     ... ensayar_prueba_conjunta.py --nivel0   # recorre todas las variantes con pocas piezas, sin guardar
     ... ensayar_prueba_conjunta.py --lanzar   # 18 años, elección y 4 emergencias; reanuda los que falten
-    ... ensayar_prueba_conjunta.py --contraste-crn   # 12 años emparejados de 4+2 y 4+3, en /contraste_crn
-
-En ``--contraste-crn`` cada rol sortea sus bajas con su propio generador, así que los dos repartos
-comparten las de todos los roles menos cigüeñal, cuya nómina cambia.
 """
 
 from __future__ import annotations
@@ -32,7 +28,6 @@ import paralelo
 import piloto_integrado as piloto
 import programacion_turnos as prog
 import reparto as diseno
-from simulacion_estocastica.resultados import estimar
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
@@ -45,43 +40,23 @@ REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.
 CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]
 AVERIA_TAP03_H = 48
 CORTE_ELECTRICO_H = 1
-REPARTOS_CRN = (personal.ELEGIDO, (4, 3))
-BLOQUE_CRN = "contraste_crn"
 EMERGENCIAS = ("TAP03_48h_con_CUL03", "OP20_cambio_8h", "preformas_2x48h", "corte_electrico_1h")
-
-
-def _casos(ensayo, repartos, disponibilidades, semillas, **extra) -> list[dict]:
-    return [
-        {
-            "ensayo": ensayo,
-            "clave": f"{personal.nombre(z)}_a{round(1000 * a)}_s{s}",
-            "zonas": list(z),
-            "a_t": a,
-            "semilla": s,
-            **extra,
-        }
-        for z in repartos
-        for a in disponibilidades
-        for s in semillas
-    ]
 
 
 def casos_base() -> list[dict]:
     """Los 18 años: reparto, disponibilidad y semilla."""
-    return _casos("conjunta", REPARTOS, DISPONIBILIDADES, SEMILLAS)
-
-
-def casos_crn(semillas=SEMILLAS, disponibilidades=DISPONIBILIDADES) -> list[dict]:
-    """Años del contraste emparejado 4+2 frente a 4+3 con un generador de bajas por rol."""
-    return _casos(BLOQUE_CRN, REPARTOS_CRN, disponibilidades, semillas, crn_por_rol=True)
-
-
-def semillas_crn(parejas: int) -> tuple[int, ...]:
-    """Selecciona ``parejas`` semillas distintas empezando por las críticas de la prueba conjunta."""
-    todas = tuple(dict.fromkeys((*SEMILLAS, *fiab.SEMILLAS)))
-    if not 1 <= parejas <= len(todas):
-        raise ValueError(f"parejas debe estar entre 1 y {len(todas)}")
-    return todas[:parejas]
+    return [
+        {
+            "ensayo": "conjunta",
+            "clave": f"{personal.nombre(z)}_a{round(1000 * a)}_s{s}",
+            "zonas": list(z),
+            "a_t": a,
+            "semilla": s,
+        }
+        for z in REPARTOS
+        for a in DISPONIBILIDADES
+        for s in SEMILLAS
+    ]
 
 
 def casos_emergencia(zonas, semilla) -> list[dict]:
@@ -104,68 +79,22 @@ def ensayo_ausencias(zonas) -> dict:
     return personal.ensayo_ausencias(zonas, datos.load(personal.DESTINO, pointer="/caudales"))
 
 
-def bajas_turnos(zonas, semilla, *, crn_por_rol=False) -> list[dict]:
-    """Bajas por turno con el cuadrante, la nómina y las cesiones por competencia del reparto.
-
-    Con ``crn_por_rol`` cada rol tiene un generador propio que solo depende de la semilla y su nombre.
-    """
+def bajas_turnos(zonas, semilla) -> list[dict]:
+    """Bajas por turno con el cuadrante, la nómina y las cesiones por competencia del reparto."""
     with personal.reparto(zonas):
         titulares, ausencia = personal.cuadrante_titulares()
         ensayo = ensayo_ausencias(zonas)
         generar = prog._preparar_generador(
             titulares, prog.construir_calendario_anual_2025(), ensayo, exigir_termica=True
         )
-        rng = (
-            {rol: random.Random(f"{semilla}:{rol}") for rol in prog.DESGLOSE_PUESTOS_ROL}
-            if crn_por_rol
-            else random.Random(semilla)
-        )
         return list(
             relevistas.cubrir_puestos_ciguenal(
-                generar(ausencia, rng),
+                generar(ausencia, random.Random(semilla)),
                 ensayo["tolerancia_individual_bajas"],
                 ausencia,
                 random.Random(f"{semilla}:relevistas"),
             )
         )
-
-
-def comprobar_emparejamiento(semilla) -> dict:
-    """Exige las mismas bajas en los dos repartos del contraste, turno a turno, fuera de cigüeñal.
-
-    Antes de las cesiones coinciden todos los roles. Después puede cambiar ``CUL``, que cede personas
-    a cigüeñal según las bajas de este: es una respuesta al reparto y no una diferencia del sorteo.
-    """
-    a, b = (bajas_turnos(z, semilla, crn_por_rol=True) for z in REPARTOS_CRN)
-
-    def distintos(clave, excluidos):
-        return sum(
-            any(
-                x[clave].get(g, 0) != y[clave].get(g, 0)
-                for g in {*x[clave], *y[clave]} - {*excluidos}
-            )
-            for x, y in zip(a, b, strict=True)
-        )
-
-    cig = diseno.GRUPOS_CIG
-    if distintos("bajas_sin_polivalencia", cig) or distintos(
-        "bajas_con_polivalencia", (*cig, "CUL")
-    ):
-        raise RuntimeError(f"Semilla {semilla}: las bajas ajenas a cigüeñal no están emparejadas")
-    return {
-        "turnos": len(a),
-        "turnos_con_bajas_por_grupo": {
-            g: sum(g in t["bajas_sin_polivalencia"] for t in a)
-            for g in (
-                *diseno.GRUPOS_AL,
-                *(r for r in prog.DESGLOSE_PUESTOS_ROL if r not in diseno.PUESTOS_DIRECTOS),
-            )
-        },
-        "turnos_con_bajas_mantenimiento": sum(
-            any(r in t["bajas_con_polivalencia"] for r in prog.ROLES_MANTENIMIENTO) for t in a
-        ),
-        "turnos_con_distinta_cesion_de_CUL": distintos("bajas_con_polivalencia", cig),
-    }
 
 
 def paradas_emergencia(emergencia, parque) -> dict:
@@ -196,7 +125,7 @@ def simular(caso: dict, **tarea) -> dict:
     fiab.huella_configuracion()  # La de la planta elegida: se guarda antes de cambiar el reparto.
     zonas, emergencia = tuple(caso["zonas"]), caso.get("emergencia")
     cambios = paradas_emergencia(emergencia, planta.entradas()[1]) if emergencia else {}
-    bajas = bajas_turnos(zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False))
+    bajas = bajas_turnos(zonas, caso["semilla"])
     cortes = tuple(
         (j * 24 * 3600.0, h * 3600.0)
         for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
@@ -309,69 +238,6 @@ def evaluar() -> dict:
     return registro
 
 
-def comparar_crn(casos) -> dict:
-    """Diferencia de margen de ``4+3`` menos ``4+2`` por semilla y su intervalo t al 95 % por disponibilidad."""
-    filas = {
-        (tuple(f["caso"]["zonas"]), f["caso"]["a_t"], f["caso"]["semilla"]): f
-        for f in casos.values()
-    }
-    resultado = {}
-    for a in sorted({a for _, a, _ in filas}, reverse=True):
-        base, ampliado = (
-            {s: f for (z, at, s), f in filas.items() if (z, at) == (reparto, a)}
-            for reparto in REPARTOS_CRN
-        )
-        margenes = {s: (base[s]["margen_h"], ampliado[s]["margen_h"]) for s in base}
-        deltas = {str(s): m1 - m0 for s, (m0, m1) in margenes.items() if None not in (m0, m1)}
-        ic = estimar(list(deltas.values())) if len(deltas) >= 2 else None
-        parejas = {
-            personal.nombre(z): f.values()
-            for z, f in zip(REPARTOS_CRN, (base, ampliado), strict=True)
-        }
-        resultado[f"a{round(1000 * a)}"] = {
-            "n_parejas": len(base),
-            "n_parejas_validas": len(deltas),
-            "delta_margen_h_por_semilla": deltas,
-            "media_h": ic and ic.media,
-            "desviacion_h": ic and ic.desviacion,
-            "ic95_h": ic and [ic.ic95_inf, ic.ic95_sup],
-            "colapsos": {n: sum(f["margen_h"] is None for f in fs) for n, fs in parejas.items()},
-            "aceptados": {n: sum(f["acepta_conjunta"] for f in fs) for n, fs in parejas.items()},
-        }
-    return resultado
-
-
-def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
-    """Simula los años emparejados (``parejas`` semillas) y guarda el contraste sin tocar ``/casos``."""
-    sems = semillas_crn(parejas)
-    disps = DISPONIBILIDADES if incluir_exigente else (BASE,)
-    emparejamiento = {str(s): comprobar_emparejamiento(s) for s in sems}
-    firma = hashlib.sha256(f"{huella()}:{BLOQUE_CRN}".encode()).hexdigest()
-    if datos.exists(DESTINO):
-        doc = datos.load(DESTINO)
-        prev = (doc.get(BLOQUE_CRN) or {}).get("casos") or {}
-        if prev and any(f.get("huella_config") != firma for f in prev.values()):
-            doc[BLOQUE_CRN] = {"casos": {}}
-            datos.save(DESTINO, doc)
-    ensayo_anual.ejecutar(casos_crn(sems, disps), DESTINO, simular, firma, BLOQUE_CRN)
-    registro = datos.load(DESTINO)
-    bloque = registro[BLOQUE_CRN]
-    for clave, fila in bloque["casos"].items():
-        esperado = emparejamiento.get(str(fila["caso"]["semilla"]))
-        clave_bajas = "turnos_con_bajas_mantenimiento"
-        if esperado and fila[clave_bajas] != esperado[clave_bajas]:
-            raise RuntimeError(f"{clave}: el año no usó las bajas emparejadas")
-    evaluar_casos(bloque["casos"])
-    bloque["semillas"] = list(sems)
-    bloque["emparejamiento"] = emparejamiento
-    bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"])
-    datos.save(DESTINO, registro)
-    mostrar_casos(bloque["casos"])
-    print(
-        json.dumps({k: v for k, v in bloque.items() if k != "casos"}, ensure_ascii=False, indent=1)
-    )
-
-
 def mostrar_casos(casos) -> None:
     for clave, f in casos.items():
         if f["margen_h"] is None:
@@ -422,19 +288,8 @@ def main() -> None:
         "--nivel0", action="store_true", help="comprueba las variantes con pocas piezas"
     )
     grupo.add_argument("--lanzar", action="store_true", help="simula los años completos que falten")
-    grupo.add_argument(
-        "--contraste-crn", action="store_true", help="simula 4+2 y 4+3 con bajas emparejadas"
-    )
-    parser.add_argument(
-        "--parejas", type=int, default=15, help="número de parejas de semillas para --contraste-crn"
-    )
-    parser.add_argument(
-        "--incluir-exigente", action="store_true", help="incluye también A980_ZF en --contraste-crn"
-    )
     args = parser.parse_args()
-    if args.contraste_crn:
-        lanzar_crn(parejas=args.parejas, incluir_exigente=args.incluir_exigente)
-    elif args.nivel0:
+    if args.nivel0:
         nivel0()
     elif args.lanzar:
         lanzar()
