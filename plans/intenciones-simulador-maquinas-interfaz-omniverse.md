@@ -72,7 +72,8 @@ Comprobado en una prueba previa con la Lagun, que ocupa 50 puestos:
 - Las puertas están guardadas abiertas. Cada hoja se cierra 983 mm hacia el centro, según la geometría del
   modelo.
 
-Empezar por la Lagun y seguir con las demás solo si va fluida. Medir pronto el Haas, que es el archivo más
+La versión sale con los 15 modelos de máquina, no solo con la Lagun: mezclar máquinas reales y simplificadas
+quedaría a medias. Se empieza por la Lagun para comprobar el método y la fluidez, y después van las demás. Medir pronto el Haas, que es el archivo más
 pesado. Falta encontrar cómo leer las posiciones del DWG: el primer intento de exportarlo a DXF no funcionó.
 
 **Se cierra** cuando los 116 puestos usan su modelo a escala 1, las puertas se abren en la carga y la descarga, la
@@ -119,10 +120,6 @@ las cotas coinciden y hay un vídeo del turno.
 - [realvirtual-WEB](https://github.com/game4automation/realvirtual-WEB): movimientos descritos como datos. Es AGPL:
   se toman ideas, no código.
 - [haasvf2-web](https://github.com/neka-nat/haasvf2-web): control CNC separado de la escena, con licencia MIT.
-
-## Por decidir al empezar
-
-Si la 0.2.0 espera a los 15 modelos de máquina o sale antes con la Lagun y el resto sin cambiar.
 
 Cada versión pasa lo suyo al [README del visor](../visor/README.md) y se borra de aquí. Al cerrar la 0.4.0 se
 retira este archivo.
