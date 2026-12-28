@@ -106,9 +106,9 @@ CUNA_CAMBIO = {"centro_taladrado_OP60_110": PIEZAS_CUNA}
 # OP-70 deja de templar. La cesta sale incompleta si su primera pieza agota la espera.
 PLAZAS_TEMPLADAS = {"WIP-CIG-2A": 36, "OP-80:entrada": 36}
 ESPERA_CESTA_S = 2700.0
-# La admisión para dos turnos antes del cierre de agosto y la línea se vacía con la plantilla
-# presente.
-ANTELACION_CIERRE_S = 16 * 3600.0
+# Admisión parada antes del cierre de agosto: lo que tarda en salir la última pieza de cigüeñal,
+# la línea más larga, y algo de reserva.
+ANTELACION_CIERRE_S = 10 * 3600.0
 # Piezas entre reglajes, iguales en las tres familias.
 LOTE_REGLAJE = 1000
 # Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
