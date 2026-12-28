@@ -783,7 +783,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 17
+_VERSION_FORMATO = 14
+_FORMATO_EVENTOS = 15  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -834,13 +835,12 @@ class _Caso:
             cuerpo += self._laboratorio() + self._calendario()
         politica = o.politica
         self.datos = [
-            _VERSION_FORMATO,
+            _FORMATO_EVENTOS if o.registrar_eventos else _VERSION_FORMATO,
             math.inf if o.horizonte_s is None else o.horizonte_s,
             o.limite_eventos,
             o.comprobar,
             o.conservar_intervalos,
             o.registrar_traza,
-            o.registrar_eventos,
             o.dotacion is not None,
             o.cadenas is not None,
             o.turno_s is not None,
@@ -1208,8 +1208,8 @@ def _tiempo(media: float, cv: float) -> tuple[float, float, float]:
 class _Lector:
     """Recorre el resultado en el orden en que lo escribe ``medida.cpp``."""
 
-    def __init__(self, datos: list[float]):
-        if not datos or datos[0] != _VERSION_FORMATO:
+    def __init__(self, datos: list[float], formato: int):
+        if not datos or datos[0] != formato:
             raise RuntimeError("Versión incompatible del resultado")
         self.datos, self.leidos = datos, 1
 
@@ -1253,7 +1253,7 @@ def _presentes(tabla: dict, minimo: int = 1) -> dict:
 
 def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     """Devuelve los nombres al resultado del núcleo."""
-    e, r = _Lector(datos), {}
+    e, r = _Lector(datos, caso.datos[0]), {}
     pendiente = _leer_totales(e, r)
     _leer_recursos(e, caso, r)
     _leer_laboratorio(e, caso, o, r)
