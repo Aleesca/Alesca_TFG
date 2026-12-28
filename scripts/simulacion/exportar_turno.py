@@ -1,5 +1,6 @@
 """Exporta el segundo turno del piloto U-45-COM tras vaciar las tres líneas."""
 
+import argparse
 import gzip
 import hashlib
 import json
@@ -12,7 +13,7 @@ import distribucion_elegida
 import piloto_integrado as piloto
 from simulador import motor, planta
 
-DESTINO = datos.ROOT / "build" / "u45"
+DESTINO = datos.ROOT / "build" / "u45" / "app" / "ui"
 N = 1080
 A, B = piloto.TURNO_S, 2 * piloto.TURNO_S
 # Los demás recursos se identifican por su única operación o por el nombre de la celda.
@@ -21,6 +22,29 @@ COMPARTIDOS = {
     "turn_mill_OP30_40_50": "OP-30-50",
     "centro_taladrado_OP60_110": "OP-60-110",
 }
+
+
+def receta_tapa():
+    carpeta = datos.ROOT / "data/fabricacion/resultados"
+    balance = datos.load(carpeta / "balance-tapa.json")
+    base = balance["mecanizado_preliminar"]
+    arco = balance["mecanizado_arco_abierto_R80"]
+    material = datos.load(
+        carpeta / "presupuesto-reservas-tapa.json", pointer="/propiedades_fisicas_AC46000"
+    )
+    return {
+        "rectas": arco["lineas_planeado_xy_mm"],
+        "radio": arco["radio_arco_mm"],
+        "centro": base["centro_arco_xy_mm"],
+        "angulos": arco["angulo_arco_deg"],
+        "residual": arco["segmento_tras_traslado_xy_mm"],
+        "ejes": base["ejes_xy_mm"],
+        "fresa": base["corte_planeado"],
+        "avance_s": arco["bloques_s"]["avance_planeado"],
+        "densidad": material["densidad_nominal_kg_dm3"],
+        "volumen_step_cm3": material["preforma_entrada"]["volumen_cm3"]
+        - material["pieza_entrega"]["volumen_cm3"],
+    }
 
 
 def modelo(rutas, parque, opciones):
@@ -62,6 +86,7 @@ def modelo(rutas, parque, opciones):
             raise ValueError(f"{recurso}: {indice} puestos en plano y {cantidad} en el motor")
     return {
         "plano": plano,
+        "tapa": receta_tapa(),
         "unidades": unidades,
         "ruta": ruta,
         "dotacion": opciones["dotacion"],
@@ -187,7 +212,7 @@ def conciliar_recorridos(salidas, eventos):
         raise ValueError("Hay piezas sin salida")
 
 
-def calcular():
+def calcular(fallo=None):
     rutas, parque, takt, opciones = planta.entradas()
     fin = N * takt
     if fin <= B:
@@ -206,10 +231,12 @@ def calcular():
         rutas,
         parque,
         [motor.Llegadas(f, N, takt) for f in rutas],
-        politica=motor.Politica(),
+        politica=motor.Politica(fallos=(fallo,) if fallo else ()),
         limite_eventos=5_000_000,
         **kw,
     )
+    if fallo and not any(not i["parada"] for i in res.eventos["incidentes"]):
+        raise ValueError("El centro ya estaba parado. Elige otro instante para la avería.")
     estatico = modelo(rutas, parque, opciones)
     piezas, balance = piezas_turno(res)
     return {
@@ -223,7 +250,7 @@ def calcular():
             "intervalo_s": takt,
             "n": N,
             "semilla_lab": piloto.SEMILLA + 77,
-            "politica": "Politica()",
+            "fallo": vars(fallo) if fallo else None,
             "origen": "planta.entradas",
         },
     }
@@ -250,11 +277,22 @@ def guardar(turno, destino):
         ).strip(),
     }
     destino.mkdir(parents=True, exist_ok=True)
-    with gzip.open(destino / "turno.jsonl.gz", "wb", compresslevel=3) as archivo:
+    ruta = destino / ("averia.jsonl.gz" if turno["config"]["fallo"] else "turno.jsonl.gz")
+    temporal = ruta.with_suffix(".tmp")
+    with gzip.open(temporal, "wb", compresslevel=3) as archivo:
         archivo.write(json.dumps(paquete).encode() + b"\n")
         archivo.write(contenido)
+    temporal.replace(ruta)
     print(paquete["runId"], turno["balance"])
 
 
 if __name__ == "__main__":
-    guardar(calcular(), DESTINO)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(
+        "--fallo", nargs=3, type=int, metavar=("UNIDAD_TAP01", "INICIO_S", "REPARACION_S")
+    )
+    args = cli.parse_args()
+    fallo = motor.FalloExplicito("centro_tapa", *args.fallo) if args.fallo else None
+    if fallo and not A <= fallo.inicio_s < B:
+        cli.error("El fallo debe empezar dentro del turno")
+    guardar(calcular(fallo), DESTINO)

@@ -1,4 +1,4 @@
-"""Aceptación del turno completo y del caso mínimo de la especificación U-45."""
+"""Aceptación del recorte interior y del caso mínimo de la especificación U-45."""
 
 from collections import Counter
 
@@ -6,7 +6,11 @@ import exportar_turno as exportar
 from simulador import motor, planta
 
 
-def test_turno_interior_conserva_visitas_y_ocupacion():
+def test_recorte_interior_conserva_visitas_y_ocupacion(monkeypatch):
+    # Cuatro horas bastan para cruzar una repetición de cesta. El visor prueba el turno completo.
+    monkeypatch.setattr(exportar, "N", 360)
+    monkeypatch.setattr(exportar, "A", 7200)
+    monkeypatch.setattr(exportar, "B", 21600)
     turno = exportar.calcular()
     modelo = turno["modelo"]
     assert len(modelo["unidades"]) == 116

@@ -9,43 +9,55 @@ from simulador import motor
 
 
 @pytest.mark.parametrize(
-    ("fallo", "decision", "fin"), [(620, "reanudar", 830), (650, "repetir", 2680)]
+    ("indice", "cantidad", "fallo", "reparacion", "decision", "fin"),
+    [
+        (3, 4, 620, 20, "reanudar", 830),
+        (3, 4, 650, 20, "repetir", 2680),
+        (1, 1, 1400, 1800, "reanudar", 3312.858),
+    ],
 )
-def test_cesta_interrumpida(fallo, decision, fin):
+def test_ciclo_interrumpido(indice, cantidad, fallo, reparacion, decision, fin):
     from simulador import planta
 
     rutas = planta.rutas_dedicadas(planta.det.construir_referencia())
     fases = planta.adaptar_fases(planta.leer_catalogo(), rutas)
-    maquina = "lavadora_tapa"
+    etapa = rutas["TAP"][indice]
+    maquina = etapa.recurso
+    op = etapa.suboperaciones[0].id
 
     def ejecutar(eventos):
         return motor.simular(
-            {"TAP": (rutas["TAP"][3],)},
+            {"TAP": (etapa,)},
             {maquina: 1},
-            [motor.Llegadas("TAP", 4, 0)],
-            politica=motor.Politica(fallos=(motor.FalloExplicito(maquina, 0, fallo, 20),)),
+            [motor.Llegadas("TAP", cantidad, 0)],
+            politica=motor.Politica(fallos=(motor.FalloExplicito(maquina, 0, fallo, reparacion),)),
             turno_s=28800,
             solape_relevo_s=600,
             cadenas={},
             ventana=(0, 5000),
             comprobar=True,
             dotacion={maquina: 1},
-            fases={"TAP-03": fases["TAP-03"]},
-            cuarentena_interrumpidos_s={maquina: planta.CUARENTENA_S},
+            fases={op: fases[op]},
+            cuarentena_interrumpidos_s={"lavadora_tapa": planta.CUARENTENA_S}
+            if indice == 3
+            else {},
             registrar_eventos=eventos,
         )
 
     r = ejecutar(True)
     assert replace(r, eventos={}) == ejecutar(False)
     (incidente,) = r.eventos["incidentes"]
-    assert incidente["piezas"] == list(range(4))
+    assert incidente["piezas"] == list(range(cantidad))
     assert incidente["decision"] == decision
     assert (incidente["inicio_s"], incidente["reparacion_s"], incidente["fin_s"]) == (
         fallo,
         fallo,
-        fallo + 20,
+        fallo + reparacion,
     )
     assert {t for _, _, t in r.salidas_piezas["TAP"]} == {fin}
+    if op == "TAP-01":
+        antes, despues = [f for f in r.eventos["fases"] if f["fase"] == 10]
+        assert (antes["fin_s"], despues["inicio_s"]) == (fallo, fallo + reparacion)
     assert len({f["ciclo"] for f in r.eventos["fases"]}) == (2 if decision == "repetir" else 1)
 
 
