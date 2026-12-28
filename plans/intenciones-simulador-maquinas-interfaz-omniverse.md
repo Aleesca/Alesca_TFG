@@ -1,12 +1,12 @@
-# Intenciones para llevar el simulador a máquinas reales, interfaz nueva y Omniverse
+# Intenciones para la interfaz nueva del simulador y Omniverse
 
-Quiero que el [simulador de Windows](../visor/README.md) enseñe las máquinas que ya tengo modeladas en
-Fusion, que su interfaz deje de parecer genérica y que el mismo turno se pueda renderizar en Omniverse.
-También quiero publicarlo por versiones. **Nada de esto está empezado.** Se empieza cuando yo lo diga.
+Quiero que la interfaz del [simulador de Windows](../visor/README.md) deje de parecer genérica y que el mismo
+turno se pueda renderizar en Omniverse. También quiero publicarlo por versiones. La 0.2.0, con las máquinas de
+Fusion, está en el README del visor. **Lo demás no está empezado.** Se empieza cuando yo lo diga.
 
 ## Base y límites
 
-- Parto de `main`, con la versión `simulador-v0.1.0` ya integrada.
+- Parto de `main`, con la versión `simulador-v0.2.0` ya integrada.
 - `U45.exe` sigue siendo la aplicación interactiva, con Three.js. Omniverse es una segunda salida para
   imágenes y vídeo. No se incrusta en la aplicación: obligaría a usar un PC con RTX y a mantener dos motores.
 - El motor de simulación y sus resultados no cambian. Las decisiones de operación quedan fuera.
@@ -26,7 +26,6 @@ También quiero publicarlo por versiones. **Nada de esto está empezado.** Se em
 
 | Versión | Rama | Qué puedo enseñar |
 | --- | --- | --- |
-| `simulador-v0.2.0` | `feat/simulador-maquinas-reales` | Mis máquinas de Fusion, a escala y en su sitio |
 | `simulador-v0.3.0` | `feat/simulador-interfaz` | La interfaz nueva |
 | `simulador-v0.4.0` | `feat/simulador-omniverse` | El turno en Omniverse y un vídeo |
 | `simulador-v1.0.0` | — | La versión que lleve a la defensa |
@@ -38,47 +37,6 @@ También quiero publicarlo por versiones. **Nada de esto está empezado.** Se em
   turnos; **Nueva simulación** necesita el repositorio.
 - El número de versión se cambia en `visor/package.json`.
 - `push`, PR, fusión y publicación necesitan mi visto bueno.
-
-## 0.2.0 · Máquinas reales
-
-Quiero sustituir las máquinas simplificadas del catálogo por las de
-[`data/maquinaria-3d`](../data/maquinaria-3d/README.md), que cubren los 116 puestos.
-
-```text
-Motor → turno ───────────────────┐
-Fusion → STEP → GLB por máquina ─┼→ poses en el instante t ─┬→ U45.exe
-Ficha de partes móviles ─────────┘                          └→ USD → Omniverse (0.4.0)
-```
-
-- **Geometría.** Fusion exporta a STEP y OCP, que ya está en el proyecto, lo pasa a GLB. Se guarda el GLB
-  comprimido para compilar sin Fusion, y el script que lo genera.
-- **Ficha por máquina.** Dice qué componente se mueve, en qué eje, cuánto y si la carrera tiene fuente. Sustituye
-  a las reglas escritas dentro de `animar`, en [`nave.mjs`](../visor/nave.mjs).
-- **Un solo cálculo de poses**, en un módulo sin gráficos que después reutiliza la salida a Omniverse.
-- **Escala y sitio reales.** Ahora la aplicación encoge las máquinas para que quepan en una cuadrícula. La
-  posición y el giro salen del [plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg) y pasan a ser
-  un dato del proyecto.
-- **Pieza y amarre.** Los cinco amarres de la Lagun usan el mismo origen que la máquina: enseñan la culata o la
-  tapa montada en su sitio.
-- **Imagen.** Iluminación de entorno, sombras de contacto y cámara en perspectiva en **Ver puesto**, con lo que
-  ya incluye Three.js 0.187.
-
-Comprobado en una prueba previa con la Lagun, que ocupa 50 puestos:
-
-- El STEP conserva sus once componentes con nombre y los colores. Puertas, mesa, carro y cabezal son
-  componentes separados.
-- A detalle completo son unos 25.000 triángulos, 1,25 millones entre las 50. De entrada no hacen falta dos
-  niveles de detalle.
-- Las puertas están guardadas abiertas. Cada hoja se cierra 983 mm hacia el centro, según la geometría del
-  modelo.
-
-La versión sale con los 15 modelos de máquina, no solo con la Lagun: mezclar máquinas reales y simplificadas
-quedaría a medias. Se empieza por la Lagun para comprobar el método y la fluidez, y después van las demás. Medir pronto el Haas, que es el archivo más
-pesado. Falta encontrar cómo leer las posiciones del DWG: el primer intento de exportarlo a DXF no funcionó.
-
-**Se cierra** cuando los 116 puestos usan su modelo a escala 1, las puertas se abren en la carga y la descarga, la
-pieza solo aparece cuando la hay, retroceder en el tiempo repite la misma vista y se retiran las máquinas antiguas
-del catálogo.
 
 ## 0.3.0 · Interfaz
 

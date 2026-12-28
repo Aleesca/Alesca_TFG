@@ -26,6 +26,7 @@ const COLORES_TAPA = [
 ];
 const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const hora = (t) => new Date(t * 1000).toISOString().slice(11, 23);
+const json = async (archivo) => (await fetch(archivo)).json();
 async function recurso(ruta) {
   const respuesta = await fetch(ruta, { cache: "no-store" });
   exigir(respuesta.ok, "No se pudo leer " + ruta);
@@ -128,7 +129,7 @@ function vista(destino) {
     ? "Trayectorias de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. La apertura de los aprietes es ilustrativa."
     : celda()
       ? "Superficies del CAD agrupadas por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor."
-      : "Usa Ver puesto para acercarte. Los operarios aparecen durante su intervención. Los gestos y la circulación por pasillos son ilustrativos.";
+      : "Usa Ver puesto para acercarte. Los operarios aparecen durante su intervención. Las carreras de las máquinas, los gestos y la circulación por pasillos son ilustrativos.";
   $("personal").hidden = celda();
   ultimo = null;
   graficos.vista(modo, seleccion);
@@ -246,7 +247,7 @@ function actualizar() {
     const u = unidad();
     $("etiqueta").textContent = u.bloque + " · U" + u.unidad + "  /  " + detalle(ahora);
   } else {
-    const personas = graficos.planta(ocupadas, viajes, ahora, seleccion);
+    const personas = graficos.planta(turno.porPuesto, ocupadas, viajes, ahora, seleccion);
     $("personal").textContent = personas + " operarios en intervención";
   }
   const datos = turno.indicadores(ahora);
@@ -271,17 +272,27 @@ async function cargar(b) {
     );
   const camino = recorrido(nuevo.modelo.tapa, nuevo.modelo.ruta["TAP-01"].fases);
   if (!graficos) {
-    const [glb, caras, catalogo, piezas, caminos] = await Promise.all([
+    const [glb, caras, catalogo, piezas, caminos, fichas, implantacion] = await Promise.all([
       recurso("tapa.glb"),
       recurso("junta.bin").then((b) => new Float32Array(b)),
       recurso("nave.glb.gz").then(inflar),
       recurso("piezas.bin.gz").then(inflar),
-      fetch("pasillos.json").then((r) => r.json()),
+      json("pasillos.json"),
+      json("maquinas.json"),
+      json("implantacion.json"),
     ]);
+    const maquinas = Object.fromEntries(
+      await Promise.all(
+        Object.keys(fichas).map(async (id) => [
+          id,
+          await inflar(await recurso("maquinas/" + id + ".glb.gz")),
+        ]),
+      ),
+    );
     graficos = await escena(
       canvas,
       nuevo.modelo,
-      { glb, caras, catalogo, piezas: new Uint8Array(piezas), caminos },
+      { glb, caras, catalogo, piezas: new Uint8Array(piezas), caminos, fichas, implantacion, maquinas },
       seleccionar,
     );
   }

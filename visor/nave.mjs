@@ -1,5 +1,6 @@
 import * as T from "three";
-import { clave } from "./turno.mjs";
+import { amarres, poses, situacion } from "./poses.mjs";
+import { clave, exigir } from "./turno.mjs";
 
 export const colores = {
   libre: 0x8191a0,
@@ -23,14 +24,13 @@ function girar(base, [x, y, z], angulo) {
     .multiply(giro.makeTranslation(-x, -y, -z));
 }
 
-// Una llamada de dibujo por parte móvil y modelo, también para todo el personal.
-function serie(grupo, modelo, cantidad) {
-  return modelo.children.map(({ geometry, material, userData }) => {
+// Una llamada de dibujo por parte y modelo, también para todo el personal.
+function serie(grupo, partes, cantidad) {
+  return partes.map(({ geometry, material, userData }) => {
     const m = new T.InstancedMesh(geometry, material, cantidad);
     m.name = userData.parte;
     m.frustumCulled = false;
-    m.castShadow =
-      m.name === "base" && !material.transparent && !["operario", "agv", "carga"].includes(modelo.name);
+    m.castShadow = m.receiveShadow = false;
     grupo.add(m);
     return m;
   });
@@ -42,49 +42,69 @@ function desplazar(lotes, i, base, gesto) {
     m.instanceMatrix.needsUpdate = true;
   }
 }
-export function equipo(bloque) {
-  return bloque
-    .replace(/^TAP-01-.*/, "TAP-01")
-    .replace(/^CUL-(BRUTO|CIERRES|A)-.*/, "CUL-$1")
-    .replace(/^REC-AL-.*/, "REC-AL");
-}
 
-function animar(p, e, fase, t) {
-  const { tipo, apertura, centro } = p.datos;
-  const f = e ? (t - e.inicio_s) / (e.fin_s - e.inicio_s) : 0;
-  const carga = fase.startsWith("carga"),
-    descarga = fase.includes("descarga");
-  const acceso = carga ? 1 - f : descarga ? f : 0;
-  const corte = /^(mandrinado|planeado|mecanizado|proceso_de_estacion)/.test(fase);
-  const horno = tipo === "oven";
-  for (const m of p.partes) {
-    const a = matriz.copy(p.base);
-    if (m.name === "faro" || m.name === "boca") {
-      m.setColorAt(
-        p.i,
-        tono.setHex(m.name === "faro" ? colores[estado(e)] : fase.startsWith("subida") ? 0xff7928 : 0x493933),
-      );
-      m.instanceColor.needsUpdate = true;
-      continue;
+// De milímetros con Z hacia arriba a metros con Y hacia arriba.
+const METROS = new T.Matrix4().set(0.001, 0, 0, 0, 0, 0, 0.001, 0, 0, -0.001, 0, 0, 0, 0, 0, 1);
+const QUIETA = new T.Matrix4().toArray();
+const NADA = new T.Matrix4().makeScale(0, 0, 0);
+
+// Mallas de un modelo instaladas en todos sus puestos, agrupadas por nodo de Fusion.
+function lote(grupo, escena, cantidad) {
+  const raiz = escena.getObjectByName("maquina");
+  const paso = new T.Matrix4().makeScale(...Array(3).fill(raiz.scale.x * 1000));
+  const nodos = new Map();
+  for (const nodo of raiz.children) {
+    const mallas = serie(grupo, nodo.isMesh ? [nodo] : nodo.children, cantidad);
+    for (const m of mallas) {
+      m.castShadow = !m.material.transparent;
+      m.receiveShadow = true;
     }
-    if (m.name === "izq" || m.name === "der")
-      a.elements[12] += (m.name === "izq" ? -1 : 1) * acceso * apertura * p.escala;
-    if (m.name === "cabezal" && corte) {
-      a.elements[12] += Math.sin(f * Math.PI * 2) * 0.38 * p.escala;
-      if (tipo !== "induction") a.elements[13] -= 0.2 * p.escala;
-    }
-    if (m.name === "pieza") {
-      if (!e || e.tipo === "esperas_personal" || fase.startsWith("ATC_a_8")) a.makeScale(0, 0, 0);
-      else if (horno) a.elements[14] -= 3.8 * (1 - acceso) * p.escala;
-      else if (corte && ["turnmill", "cbn", "induction", "balancer"].includes(tipo))
-        girar(p.base, centro, f * 12 * Math.PI);
-    }
-    m.setMatrixAt(p.i, a);
+    nodos.set(nodo.userData.name, mallas);
+  }
+  return { nodos, paso, caja: new T.Box3().setFromObject(escena), n: 0 };
+}
+function colocar(mallas, i, puesto, pose, paso) {
+  if (pose) matriz.fromArray(pose).premultiply(METROS).premultiply(puesto).multiply(paso);
+  for (const m of mallas) {
+    m.setMatrixAt(i, pose ? matriz : NADA);
     m.instanceMatrix.needsUpdate = true;
   }
 }
 
-export function nave(grupo, { plano, unidades, flota, ruta }, modelos, caminos, contenedor) {
+// Oscurece el suelo junto a la máquina, donde la luz ambiente no llega.
+function contacto(cantidad) {
+  const n = 64,
+    datos = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const [u, v] = [i % n, Math.floor(i / n)].map((k) => Math.min(1, Math.min(k, n - 1 - k) / (n * 0.2)));
+    datos[4 * i + 3] = 150 * (u * v) ** 1.5;
+  }
+  const textura = new T.DataTexture(datos, n, n);
+  textura.magFilter = T.LinearFilter;
+  textura.needsUpdate = true;
+  const plano = new T.PlaneGeometry().rotateX(-Math.PI / 2);
+  return new T.InstancedMesh(
+    plano,
+    new T.MeshBasicMaterial({ map: textura, transparent: true, depthWrite: false }),
+    cantidad,
+  );
+}
+
+// Cada unidad del motor ocupa, por orden, una máquina de su bloque en el plano de implantación.
+export function repartir(unidades, implantacion) {
+  const libres = Map.groupBy(implantacion, (m) => m.bloque);
+  const puestos = unidades.map((u) => libres.get(u.bloque)?.shift());
+  exigir(puestos.every(Boolean), "Faltan máquinas en el plano de implantación");
+  return { puestos, reserva: [...libres.values()].flat() };
+}
+
+export function nave(
+  grupo,
+  { plano, unidades, flota, ruta },
+  modelos,
+  { caminos, fichas, implantacion, maquinas },
+  contenedor,
+) {
   const plantilla = (id) => modelos.getObjectByName(id);
   const pisos = ["baja", "oficina2", "oficina3"].map(plantilla);
   grupo.add(...pisos, plantilla("almacen"));
@@ -104,9 +124,7 @@ export function nave(grupo, { plano, unidades, flota, ruta }, modelos, caminos, 
       return [k, camino];
     }),
   );
-  const rotulos = [],
-    posiciones = [],
-    tipos = new Map();
+  const rotulos = [];
   const paleta = {
     prod: 0xc9d2d4,
     aisle: 0x718493,
@@ -118,10 +136,21 @@ export function nave(grupo, { plano, unidades, flota, ruta }, modelos, caminos, 
   const suelo = new T.InstancedMesh(caja, new T.MeshStandardMaterial(), plano.elementos.length * 3);
   suelo.receiveShadow = true;
   suelo.count = 0;
+  const { puestos, reserva } = repartir(unidades, implantacion);
+  const instaladas = [...puestos, ...reserva];
   const baldosas = new T.InstancedMesh(caja, new T.MeshStandardMaterial(), unidades.length);
   baldosas.receiveShadow = true;
+  const balizas = new T.InstancedMesh(
+    new T.CylinderGeometry(0.09, 0.09, 0.32, 16),
+    new T.MeshBasicMaterial(),
+    unidades.length,
+  );
+  const sombras = contacto(instaladas.length);
+  // Solo recibe el puntero: la máquina entera sirve para elegir su puesto.
+  const volumenes = new T.InstancedMesh(caja, undefined, unidades.length);
+  volumenes.visible = false;
   const marca = new T.Mesh(caja, new T.MeshBasicMaterial({ color: 0xffae25 }));
-  grupo.add(suelo, baldosas, marca);
+  grupo.add(suelo, baldosas, balizas, sombras, volumenes, marca);
   function losa(x, z, w, h, color, y = -0.16) {
     suelo.setMatrixAt(suelo.count, matriz.makeScale(w, 0.3, h).setPosition(x, y, z));
     suelo.setColorAt(suelo.count++, tono.setHex(color));
@@ -149,57 +178,79 @@ export function nave(grupo, { plano, unidades, flota, ruta }, modelos, caminos, 
       contenedor.append(label);
       rotulos.push({ p: p.clone().setY(b.id === "SUP-08-PB" ? 11 : 4), label, ancho: w });
     }
-    if (!ids.length) continue;
-    const id = equipo(b.id),
-      modelo = plantilla(id);
-    if (!tipos.has(id)) {
-      const n = unidades.filter((u) => equipo(u.bloque) === id).length;
-      tipos.set(id, {
-        partes: serie(grupo, modelo, n),
-        tam: new T.Box3().setFromObject(modelo).getSize(new T.Vector3()),
-        n: 0,
-      });
+  }
+  const operaciones = unidades.map((u) => Object.keys(ruta).filter((op) => ruta[op].recurso === u.recurso));
+  const usos = new Map();
+  instaladas.forEach((m, j) => {
+    const montados = amarres(fichas[m.modelo], operaciones[j] ?? []).map((a) => a.modelo);
+    for (const id of [m.modelo, ...montados]) usos.set(id, (usos.get(id) ?? 0) + 1);
+  });
+  const lotes = new Map([...usos].map(([id, n]) => [id, lote(grupo, maquinas[id], n)]));
+  const vacio = situacion(ruta, [], 0);
+  const posiciones = instaladas.map((m, j) => {
+    const { caja: c } = lotes.get(m.modelo);
+    const base = new T.Matrix4()
+      .makeRotationY((m.giro_grados * Math.PI) / 180)
+      .setPosition(origen(m.x_m, m.y_m));
+    const tam = c.getSize(new T.Vector3()),
+      centro = c.getCenter(new T.Vector3());
+    const huella = (margen, alto, y) =>
+      new T.Matrix4()
+        .makeTranslation(centro.x, y, centro.z)
+        .scale(new T.Vector3(tam.x + margen, alto, tam.z + margen))
+        .premultiply(base);
+    sombras.setMatrixAt(j, huella(0.9, 1, 0.045));
+    const partes = poses(fichas, m.modelo, operaciones[j] ?? [], vacio).map(({ modelo }) => {
+      const l = lotes.get(modelo),
+        i = l.n++;
+      for (const mallas of l.nodos.values()) colocar(mallas, i, base, QUIETA, l.paso);
+      return { ...l, i };
+    });
+    if (j < unidades.length) {
+      baldosas.setMatrixAt(j, huella(0.8, 0.045, 0.018));
+      volumenes.setMatrixAt(j, huella(0, tam.y, tam.y / 2));
+      balizas.setMatrixAt(j, matriz.makeTranslation(centro.x, tam.y + 0.3, centro.z).premultiply(base));
     }
-    const tipo = tipos.get(id);
-    const nx = Math.max(1, Math.min(ids.length, Math.round(Math.sqrt((ids.length * w) / h))));
-    const dx = w / nx,
-      dz = h / Math.ceil(ids.length / nx);
-    const escala = Math.min(1, (dx - 0.25) / tipo.tam.x, (dz - 0.9) / tipo.tam.z);
-    ids.forEach((j, k) => {
-      const a = p.x - w / 2 + dx * (0.5 + (k % nx)),
-        z = p.z + h / 2 - dz * (0.5 + Math.floor(k / nx)) - 0.4;
-      const base = new T.Matrix4().makeScale(escala, escala, escala).setPosition(a, 0, z);
-      const i = tipo.n++;
-      for (const m of tipo.partes) m.setMatrixAt(i, base);
-      posiciones[j] = {
-        base,
-        escala,
-        i,
-        datos: modelo.userData,
-        partes: tipo.partes.filter((m) => m.name !== "base"),
-        a,
-        z,
-        dx,
-        dz,
-        frente: (tipo.tam.z * escala) / 2,
-      };
-      baldosas.setMatrixAt(j, matriz.makeScale(dx - 0.32, 0.045, dz - 0.32).setPosition(a, 0.018, z + 0.4));
+    const [x, y] = fichas[m.modelo].operario_mm;
+    return {
+      base,
+      partes,
+      tam,
+      centro: centro.clone().applyMatrix4(base),
+      marca: huella(1, 0.02, 0.006),
+      operario: new T.Matrix4()
+        .makeRotationY(Math.PI)
+        .setPosition(x / 1000, 0.05, -y / 1000)
+        .premultiply(base),
+    };
+  });
+  function animar(j, s) {
+    const p = posiciones[j];
+    poses(fichas, instaladas[j].modelo, operaciones[j] ?? [], s).forEach(({ base, nodos }, k) => {
+      const { nodos: mallas, paso, i } = p.partes[k];
+      // El amarre se mueve entero con la mesa. En la máquina solo cambian los nodos de su ficha.
+      if (k)
+        for (const [nodo, m] of mallas)
+          colocar(m, i, p.base, base && (nodo in nodos ? nodos[nodo] && base : base), paso);
+      else for (const nodo in nodos) colocar(mallas.get(nodo), i, p.base, nodos[nodo], paso);
     });
   }
+  reserva.forEach((_, k) => animar(unidades.length + k, vacio));
+  marca.matrixAutoUpdate = false;
   const operario = plantilla("operario");
-  const personas = serie(grupo, operario, unidades.length);
+  const personas = serie(grupo, operario.children, unidades.length);
   const n = Object.values(flota).reduce((a, b) => a + b);
-  const coches = serie(grupo, plantilla("agv"), n),
-    cargas = serie(grupo, plantilla("carga"), n);
+  const coches = serie(grupo, plantilla("agv").children, n),
+    cargas = serie(grupo, plantilla("carga").children, n);
   const moviles = [...personas, ...coches, ...cargas];
   const base = new T.Matrix4(),
     punto = new T.Vector3();
   return {
     rotulos,
-    baldosas,
+    volumenes,
     posiciones,
     pisos,
-    actualizar(ocupadas, viajes, t, seleccion) {
+    actualizar(historiales, ocupadas, viajes, t, seleccion) {
       let presentes = 0,
         v = 0,
         c = 0;
@@ -207,21 +258,24 @@ export function nave(grupo, { plano, unidades, flota, ruta }, modelos, caminos, 
       unidades.forEach((u, j) => {
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
-        const fase = e?.tipo === "fases" && e.fase ? ruta[e.operacion].fases[e.fase - 1].nombre : "";
-        animar(p, e, fase, t);
-        baldosas.setColorAt(j, tono.setHex(colores[estado(e)]));
+        animar(j, situacion(ruta, historiales.get(clave(u)) ?? [], t, e));
+        tono.setHex(colores[estado(e)]);
+        baldosas.setColorAt(j, tono);
+        balizas.setColorAt(j, tono);
         if (e?.persona != null) {
-          base
-            .makeRotationY(Math.PI)
-            .setPosition(p.a + (p.datos.tipo === "cnc" ? 2.36 : 0), 0.05, p.z + p.frente + 0.38);
-          const brazo = girar(base, operario.userData.hombro, -0.9 + 0.3 * Math.cos(4 * (t - e.inicio_s)));
-          desplazar(personas, presentes++, base, brazo);
+          const brazo = girar(
+            p.operario,
+            operario.userData.hombro,
+            -0.9 + 0.3 * Math.cos(4 * (t - e.inicio_s)),
+          );
+          desplazar(personas, presentes++, p.operario, brazo);
         }
         if (j === seleccion) {
-          marca.scale.set(p.dx - 0.06, 0.02, p.dz - 0.06);
-          marca.position.set(p.a, 0.006, p.z + 0.4);
+          marca.matrix.copy(p.marca);
+          marca.matrixWorldNeedsUpdate = true;
         }
       });
+      balizas.instanceColor.needsUpdate = true;
       baldosas.instanceColor.needsUpdate = true;
       for (const e of viajes) {
         const via = vias.get(e.origen + "/" + e.destino);

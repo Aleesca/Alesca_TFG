@@ -2,9 +2,23 @@
 
 Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y Three.js para dibujar la planta. **Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
 
-Selecciona un puesto en el plano o en la lista. La franja de color muestra sus estados durante el turno. Pulsa una fase para ir a su inicio. La numeración de las unidades dentro de cada bloque sigue el orden del [plano comercial](../src/distribucion_elegida.py). **Ver puesto** acerca la cámara a la unidad seleccionada. El color del suelo y la baliza indican su estado. Los operarios aparecen durante las intervenciones registradas. El selector **Oficinas** permite recorrer la planta baja de SUP-08 y las oficinas de P2 y P3. Las figuras administrativas son decorativas y quedan fuera del recuento de operarios.
+Selecciona un puesto en el plano o en la lista. La franja de color muestra sus estados durante el turno. Pulsa una fase para ir a su inicio. La numeración de las unidades dentro de cada bloque sigue el orden del [plano comercial](../src/distribucion_elegida.py). También puedes pulsar cualquier máquina. **Ver puesto** la enseña de frente y en perspectiva. El color del suelo y el cilindro que flota sobre la máquina indican su estado. Los operarios aparecen durante las intervenciones registradas. El selector **Oficinas** permite recorrer la planta baja de SUP-08 y las oficinas de P2 y P3. Las figuras administrativas son decorativas y quedan fuera del recuento de operarios.
 
-El [catálogo 3D](../data/cad/estudio/nave.glb.gz) reúne mallas del prototipo local de motorización. Proceden de `buildFactory.ts` y de los modelos de maquinaria, mobiliario, personal, vehículos y piezas de `src/scene/models`. Las unidades comparten geometría y se ajustan a las bahías del plano. Los gestos, los movimientos internos de las máquinas y la ocupación de los almacenes son ilustrativos. Los vehículos recorren un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión. La vista no resuelve el tráfico ni la posición dentro de la bahía. Las flotas sin identificador individual conservan la identidad de la misión. La exportación requiere que todas las piezas hayan salido y que el escenario no tenga desechos sin identificar.
+## Máquinas
+
+Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/README.md) a escala 1, más el torno de reserva, que se dibuja parado. Solo el Haas ST-30L parte de CAD del fabricante. Las demás son reconstrucciones, y la WIDMA es una referencia geométrica, no la máquina elegida.
+
+- [`implantacion.json`](implantacion.json) guarda la posición y el giro de cada máquina, leídos del [plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg). La unidad del motor toma la máquina de su bloque según el orden del plano.
+- [`maquinas.json`](maquinas.json) es la ficha de cada modelo. Dice qué nodo se mueve, en qué eje, cuánto y qué lo manda. También indica la pieza, la dotación y el amarre de cada operación. Las cotas están en milímetros con Z hacia arriba, como en Fusion.
+- [`poses.mjs`](poses.mjs) calcula la posición de cada parte en un instante a partir del historial del puesto, sin gráficos. El mismo instante da siempre la misma vista.
+
+El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null`, la carrera es ilustrativa: ocurre con los ejes durante el corte, los giros de pieza y tambor y la puerta de la MecWash. Las puertas abren durante la carga, la descarga, el relevo de bridas y la atención de la LPW. La pieza aparece a mitad de la carga y desaparece a mitad de la descarga. La vista no acredita holguras ni colisiones.
+
+La pieza es la preforma o el estado que trae cada modelo, no el que corresponde a la operación. Para verlo está **Ver pieza**. El horno se ve vacío porque su cesta está sin diseñar. La LPW enseña un solo cigüeñal, que es el lote del motor.
+
+El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, las oficinas, el almacén, el personal y los vehículos del prototipo local de motorización. Proceden de `buildFactory.ts` y de `src/scene/models`. La ocupación de los almacenes es ilustrativa. Los vehículos recorren un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión. La vista no resuelve el tráfico. Las flotas sin identificador individual conservan la identidad de la misión. La exportación requiere que todas las piezas hayan salido y que el escenario no tenga desechos sin identificar.
+
+## Pieza
 
 **Ver pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
 
@@ -21,3 +35,18 @@ Cierra la aplicación. Desde la raíz, con Windows x64, WebView2, .NET Framework
 ```
 
 El script ejecuta las pruebas del visor con pnpm. El número de versión se cambia en `package.json` y aparece en el título de la ventana. Usa `-Blender` para indicar otra ruta al ejecutable. La primera compilación descarga Three.js y el SDK de WebView2. El ejecutable necesita la carpeta `ui` y sus DLL. Para recalcular necesita además el repositorio, uv y el almacén local. La compilación genera las mallas y el turno en `build/`. El paquete comprimido contiene dos líneas JSON, una con los metadatos y otra con el modelo y los eventos en segundos absolutos. Cada tabla empieza por sus nombres de columna. El CSV resume el turno completo y la captura y el vídeo recogen la vista 3D.
+
+### Modelos de máquina
+
+`compilar.ps1` usa los GLB guardados en `data/maquinaria-3d/glb` y no necesita Fusion ni AutoCAD. Si cambia un modelo o el campo `separar` de su ficha
+
+1. ejecuta [`exportar_step_fusion.py`](../scripts/simulacion/exportar_step_fusion.py) dentro de Fusion
+2. convierte los STEP con [`exportar_maquinas.py`](../scripts/simulacion/exportar_maquinas.py)
+3. simplifica las mallas con [`aligerar.mjs`](aligerar.mjs), que admite 6 mm de error y retira la tornillería menor
+
+```powershell
+./scripts/uv.ps1 run --locked --extra cad --group geometria python scripts/simulacion/exportar_maquinas.py (Get-ChildItem build/maquinas/step/*.step)
+node visor/aligerar.mjs
+```
+
+Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_implantacion.py) vuelve a leerlo con la consola de AutoCAD 2027.
