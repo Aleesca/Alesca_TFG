@@ -2,7 +2,16 @@
 
 Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y Three.js para dibujar la planta. **Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
 
-Selecciona un puesto en el plano o en la lista. La franja de color muestra sus estados durante el turno. Pulsa una fase para ir a su inicio. La numeración de las unidades dentro de cada bloque sigue el orden del [plano comercial](../src/distribucion_elegida.py). También puedes pulsar cualquier máquina. **Ver puesto** la enseña de frente y en perspectiva. El color del suelo y el cilindro que flota sobre la máquina indican su estado. Los operarios aparecen durante las intervenciones registradas. El selector **Oficinas** permite recorrer la planta baja de SUP-08 y las oficinas de P2 y P3. Las figuras administrativas son decorativas y quedan fuera del recuento de operarios.
+## Manejo
+
+- **Puestos.** La lista de la izquierda reúne los 116 por línea. El buscador admite el nombre o el código de bloque, y **Solo alertas** deja los puestos en parada, bloqueo o espera de personal. También puedes pulsar una máquina en la planta. El número de cada puesto es la unidad del motor más uno y sigue el orden del [plano comercial](../src/distribucion_elegida.py).
+- **Vistas.** **Puesto** acerca la máquina y **Pieza** enseña lo que se trabaja en ella. **Oficinas** recorre las tres plantas de SUP-08. Las figuras administrativas son decorativas y quedan fuera del recuento de operarios.
+- **Estados.** Cada uno tiene color y forma. El suelo y la baliza de la máquina repiten el color, y la baliza crece en las alertas.
+- **Tiempo.** La pista muestra el turno del puesto elegido. Los triángulos marcan las averías de toda la planta, y **Avería anterior** y **Avería siguiente** saltan a ellas y eligen su puesto. Pulsa una fase de la derecha para ir a su inicio.
+- **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
+- **Menú.** Abre y guarda turnos, exporta la imagen, el vídeo y el balance, y copia el código de ejecución.
+
+Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
 
 ## Máquinas
 
@@ -14,13 +23,13 @@ Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/REA
 
 El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null`, la carrera es ilustrativa: ocurre con los ejes durante el corte, los giros de pieza y tambor y la puerta de la MecWash. Las puertas abren durante la carga, la descarga, el relevo de bridas y la atención de la LPW. La pieza aparece a mitad de la carga y desaparece a mitad de la descarga. La vista no acredita holguras ni colisiones.
 
-La pieza es la preforma o el estado que trae cada modelo, no el que corresponde a la operación. Para verlo está **Ver pieza**. El horno se ve vacío porque su cesta está sin diseñar. La LPW enseña un solo cigüeñal, que es el lote del motor.
+La pieza es la preforma o el estado que trae cada modelo, no el que corresponde a la operación. Para verlo está **Pieza**. El horno se ve vacío porque su cesta está sin diseñar. La LPW enseña un solo cigüeñal, que es el lote del motor.
 
 El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, las oficinas, el almacén, el personal y los vehículos del prototipo local de motorización. Proceden de `buildFactory.ts` y de `src/scene/models`. La ocupación de los almacenes es ilustrativa. Los vehículos recorren un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión. La vista no resuelve el tráfico. Las flotas sin identificador individual conservan la identidad de la misión. La exportación requiere que todas las piezas hayan salido y que el escenario no tenga desechos sin identificar.
 
 ## Pieza
 
-**Ver pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
+**Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
 
 En TAP-01 se reproduce el ciclo completo, con los tres mandrinados, los cambios de herramienta, los relevos de aprietes y el planeado con arco R80. Las trayectorias salen de `recorrido_tap01` en el [cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py). El [programa de Fusion Manufacture](../scripts/definicion_piezas/fusion/generar_cam_tap01.py) las genera como operaciones CAM y contrasta el NC con ellas. Cada fase del motor dura más que sus movimientos. La herramienta espera esa diferencia en el punto de cambio. La retirada del sobrematerial se aproxima por celdas de 0,8 mm a partir de la [escena de Blender](../data/cad/estudio/TAP-01-R80.blend). Si cambia el planeado, hay que actualizar la escena y su mapa de contactos. Las posiciones de los aprietes proceden del [útil de estudio](../scripts/fabricacion/amarres/util_tap01.py) y su apertura es ilustrativa.
 

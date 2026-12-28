@@ -1,75 +1,76 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><title>U-45 · Simulación de planta</title>
-<style>
-*{box-sizing:border-box}body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;margin:0;background:#f6f8fa;color:#192f43;font:14px/1.45 system-ui,sans-serif}
-header,nav,footer,.fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{background:#102638;color:white;padding:14px 22px}header b{font-size:19px;letter-spacing:-.4px}
-small,.nota{color:#516678;font-size:12px}header small{color:#b6cbd6} .push{margin-left:auto}
-button,select{cursor:pointer;background:white;border:1px solid #c6d1d9;padding:8px 12px;border-radius:6px;color:inherit;font:inherit;font-weight:550}
-button:hover{border-color:#008578;color:#006457}button:disabled{opacity:.5;cursor:default}
-button.activo,#play{background:#006c61;color:white;border-color:#006c61}
-main{display:grid;grid-template-columns:1fr 320px;min-height:0}
-article{min-width:0;display:grid;grid-template-rows:auto 1fr auto auto}
-nav,footer,aside,.leyenda{padding:14px 20px;background:white}
-nav{border-bottom:1px solid #d5dfe6}
-aside{border-left:1px solid #d5dfe6;overflow:auto}
-aside select{width:100%;margin-bottom:6px}
-h2{font-size:17px;margin:12px 0 6px}
-h3{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;margin:16px 0 6px;color:#516678}
-#visor{position:relative;min-height:240px}canvas{position:absolute;width:100%;height:100%;touch-action:none}
-#etiqueta{position:absolute;top:15px;left:18px;pointer-events:none;background:#fffef0ed;padding:7px 12px;border-left:4px solid #ed9900;border-radius:4px;font-weight:600}
-.leyenda{font-size:12px;display:flex;flex-wrap:wrap;gap:10px 15px}
-i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-footer{border-top:1px solid #d5dfe6}#barra{width:100%;accent-color:#007668;cursor:pointer}
-#hora{font:600 19px monospace}#play{min-width:93px}
-#mensaje{color:#af3021;font-weight:600}
-#lista button{display:block;width:100%;text-align:left;margin-bottom:4px;font-size:12px;font-weight:500}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:5px 0;border-bottom:1px solid #e6eaed}td:first-child,th:first-child{text-align:left}
-#dato{background:#eef4f7;padding:12px;border-radius:6px;white-space:pre-line}
-@media(max-width:850px){main{display:block;height:auto}article{min-height:68dvh}header,nav,footer,.leyenda{padding:10px}aside{border:0}header small{display:none}#etiqueta{font-size:11px;top:5px;left:5px}button,select{padding:7px;font-size:12px}}
-header button{background:#087969;border-color:#339687}header button:hover{background:#085a56;color:white}
-dialog{border:none;border-radius:12px;width:420px;color:inherit;padding:26px}dialog::backdrop{background:#122c41aa}
-dialog label{display:grid;gap:6px;margin:12px 0}
-dialog input{padding:9px;border:1px solid #aebfcc;border-radius:5px;font:inherit}
-dialog fieldset{border:0;padding:0;margin:0}dialog h2{margin-top:0;font-size:21px}
-#estado{font-weight:600;color:#05695e;margin:12px 0}
-#run{font-variant-numeric:tabular-nums}#dato{overflow-wrap:anywhere}
-#nota{display:block;margin-top:8px}
-#pista{height:13px;width:100%;margin:0 6px -9px;border-radius:3px;cursor:crosshair}
-#progreso{width:100%;height:8px;display:block;margin:8px 0 2px;accent-color:#008578}
-#visor{overflow:hidden}#visor span{position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:#142c42e3;color:#fff;padding:1px 5px;border-radius:3px;font:600 10px/1.6 system-ui}
-#etiqueta{z-index:1}#kpi td:not(:first-child){font-weight:600}
-#kpi table{margin-bottom:6px}#sub{border-top:1px solid #d5dfe6;padding-top:12px}
-</style>
-<header><b>U-45 / Tarancón</b><small>Simulación de planta</small><small class="push" id="run">Cargando el turno…</small><button id="nuevo" disabled>Nueva simulación</button></header>
-<dialog id="dialogo"><form id="caso"><h2>Simular el segundo turno</h2>
-<p>Se calcularán las tres líneas hasta la salida de la última pieza. La vista cubre de 08:00 a 16:00.</p>
-<label>Escenario<select id="tipo"><option value="base">Planta de referencia</option><option value="fallo">Avería de TAP-01</option></select></label>
-<fieldset id="incidencia" hidden>
-<label>Centro CNC<select id="centro"></select></label>
-<label>Hora del fallo<input id="cuando" type="time" min="08:00:00" max="15:59:59" step="1" required></label>
-<label>Reparación solicitada (s)<input id="duracion" type="number" min="1" max="28800" value="1800" required></label>
-<small>La espera de mantenimiento y las condiciones del puesto pueden prolongar la parada.</small></fieldset>
-<div id="estado" role="status"></div>
-<div class="fila"><button type="button" id="cerrar">Cancelar</button><button class="activo push" id="ejecutar">Ejecutar</button></div>
-</form></dialog>
-<main><article>
-<nav><button id="planta">Planta 3D</button><button id="plano">Cenital</button><button id="foco">Ver puesto</button><button id="pieza">Ver pieza</button>
-<select id="oficinas" aria-label="Edificio de oficinas"><option value="" disabled selected>Oficinas</option><option value="baja">PB · Servicios</option><option value="oficina2">P2 · Oficinas</option><option value="oficina3">P3 · Oficinas</option></select>
-<button class="push" id="captura">PNG</button><button id="video">Grabar</button><button id="csv">CSV</button></nav>
-<div id="visor"><canvas aria-label="Planta y detalle de mecanizado"></canvas><div id="etiqueta"></div></div>
-<div class="leyenda" id="leyenda"></div>
-<footer><div id="pista" title="Actividad del puesto durante el turno"></div><input type="range" id="barra" step="any" aria-label="Instante">
-<button id="play">Reproducir</button><select id="vel" aria-label="Velocidad"></select><output id="hora"></output><small>de 08:00 a 16:00 · tiempo simulado</small>
-<button class="push" id="guardar">Guardar turno</button><button id="abrir">Abrir turno</button><input id="archivo" type="file" accept=".gz" hidden>
-<div id="mensaje" role="alert"></div></footer></article>
-<aside>
-<h3 id="titulo">Producción acumulada</h3><div id="kpi"></div><div id="personal"></div>
-<h3>Puesto · índice del motor</h3><select id="puesto" aria-label="Puesto"></select>
-<h2 id="op"></h2><div id="dato"></div><progress id="progreso" max="1"></progress><small id="resto"></small>
-<small id="nota"></small>
-<h3 id="sub"></h3><div id="lista"></div>
-</aside></main>
+<link rel="stylesheet" href="estilo.css">
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./"}}</script>
-<script type="module" src="app.mjs"></script></html>
+<script type="module" src="app.mjs"></script></head>
+<body class="cargando">
+<header>
+<h1>Planta de Tarancón</h1>
+<p id="run"></p>
+<dl id="produccion"></dl>
+<button id="nuevo" disabled>Nueva simulación</button>
+<button id="abrir_menu" popovertarget="menu">Menú</button>
+<div id="menu" popover>
+<button id="abrir">Abrir turno</button>
+<button id="guardar">Guardar turno</button>
+<button id="csv">Guardar balance en CSV</button>
+<hr>
+<button id="captura">Guardar imagen PNG</button>
+<button id="video">Grabar vídeo</button>
+<hr>
+<button id="codigo"><span>Copiar código de ejecución</span><small></small></button>
+</div>
+<input id="archivo" type="file" accept=".gz" hidden>
+</header>
+
+<nav aria-label="Puestos">
+<input id="buscador" type="search" placeholder="Buscar puesto" aria-label="Buscar puesto" aria-keyshortcuts="/" autocomplete="off">
+<label class="filtro"><input id="alertas" type="checkbox">Solo alertas<output id="n_alertas"></output></label>
+<div id="grupos"></div>
+<p id="vacio" hidden></p>
+</nav>
+
+<main>
+<canvas id="escena" aria-label="Vista 3D de la planta"></canvas>
+<div id="vistas">
+<div class="tramos" role="group" aria-label="Vista"><button id="planta">Planta</button><button id="plano">Cenital</button><button id="foco">Puesto</button><button id="pieza">Pieza</button><button id="oficinas">Oficinas</button></div>
+<div class="tramos" role="group" aria-label="Planta de oficinas" id="pisos" hidden><button id="baja">Baja</button><button id="oficina2">Segunda</button><button id="oficina3">Tercera</button></div>
+<button id="detener" hidden>Detener grabación</button>
+</div>
+<div id="leyenda"></div>
+<p id="lectura"></p>
+</main>
+
+<aside aria-label="Puesto seleccionado">
+<h2 id="nombre"></h2>
+<p id="equipo"></p>
+<div id="actividad"><p id="ahora"><i class="forma"></i><b></b><span id="resto"></span></p><progress id="progreso" max="1"></progress></div>
+<dl id="dato"></dl>
+<h3 id="sub"></h3>
+<div id="lista"></div>
+<details><summary>Notas técnicas</summary><p id="nota"></p><p id="ciclo"></p></details>
+</aside>
+
+<footer>
+<button id="play" aria-keyshortcuts="Space">Reproducir</button>
+<output id="hora"></output>
+<select id="vel" aria-label="Velocidad"></select>
+<div class="tramos"><button id="anterior">Avería anterior</button><button id="siguiente">Avería siguiente</button></div>
+<div id="linea"><div id="marcas"></div><canvas id="pista"></canvas><input type="range" id="barra" step="any" aria-label="Instante"><div id="horas"></div></div>
+</footer>
+
+<dialog id="dialogo"><form id="caso"><h2>Simular el segundo turno</h2>
+<label>Escenario<select id="tipo"><option value="base">Planta de referencia</option><option value="fallo">Avería en mecanizado de tapa</option></select></label>
+<fieldset id="incidencia" disabled>
+<label>Centro<select id="centro"></select></label>
+<label>Hora del fallo<input id="cuando" type="time" min="08:00:00" max="15:59:59" step="1" required></label>
+<label>Reparación en segundos<input id="duracion" type="number" min="1" max="28800" value="1800" required></label>
+</fieldset>
+<p id="estado" role="status"></p>
+<div class="acciones"><button type="button" id="cerrar">Cancelar</button><button class="principal" id="ejecutar">Simular</button></div>
+</form></dialog>
+
+<div id="aviso" role="alert" popover="manual"><span></span><button aria-label="Cerrar aviso">Cerrar</button></div>
+<div id="carga" role="status" aria-label="Cargando el turno"><div></div><div></div><div></div><div></div><div></div></div>
+</body></html>
