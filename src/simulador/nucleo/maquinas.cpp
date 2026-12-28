@@ -393,6 +393,11 @@ void Motor::ocupar(Unidad& u) {
         const int nodo = std::exchange(f.piezas[e.id].nodo_entrada, -1);
         if (nodo >= 0) liberar(nodo, 1);
     }
+    if (registrar_eventos) {
+        u.ciclo = ++ciclos;
+        for (const EnLote& e : u.piezas)
+            if (e.desde < ahora) colas_pieza(u.id, u.familia, e.id, u.ciclo, e.desde, ahora);
+    }
     u.pendientes.clear();
     u.siguiente_sub = 0;
     u.tramos.clear();
@@ -569,6 +574,10 @@ void Motor::soltar_bloqueos(int recurso) {
 }
 
 double Motor::imputar_bloqueo(Unidad& u) {
+    if (registrar_eventos) {
+        bloqueos(u.id, u.familia, u.ciclo, u.bloqueo_desde, ahora);
+        bloqueos.lista(ids_de(u.piezas));
+    }
     const double espera = ahora - u.bloqueo_desde;
     recursos[u.recurso].bloqueo += espera;
     imputar_piezas(u, espera);

@@ -102,7 +102,8 @@ struct Escritor {
     void operator()(T... x) {
         (datos.push_back(static_cast<double>(x)), ...);
     }
-    void lista(const vector<double>& v) {
+    template <class T>
+    void lista(const vector<T>& v) {
         (*this)(v.size());
         datos.insert(datos.end(), v.begin(), v.end());
     }
@@ -265,6 +266,8 @@ struct Unidad : SorteoAverias {
     Fase fase = SIN_FASE;
     double fase_inicio = 0.0, fase_fin = 0.0, solicitud_desde = 0.0, asignada_desde = 0.0;
     int persona = -1, traza = -1;
+    int ciclo = 0, ordinal_fase = 0;
+    double aviso = 0, peticion = 0, primera_reparacion = 0;
 };
 
 struct Lote {
@@ -780,7 +783,10 @@ private:
     PedirSorteos pedir_sorteos;
     Exponencial exponencial;
     double horizonte, limite_eventos;
-    bool comprobar, conservar_operaciones, registrar_traza;
+    bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;
+    int ciclos = 0;
+    Escritor fases_ejecutadas, misiones, incidentes, bloqueos, colas_pieza, retenciones,
+        esperas_transporte;
     bool con_personal, con_manutencion, con_turnos;
     vector<Familia> familias;
     vector<Recurso> recursos;

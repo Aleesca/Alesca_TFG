@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 14;
+constexpr int VERSION_FORMATO = 15;
 
 class Lector {
     std::span<const double> datos;
@@ -91,6 +91,7 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     comprobar = c.logico();
     conservar_operaciones = c.logico();
     registrar_traza = c.logico();
+    registrar_eventos = c.logico();
     con_personal = c.logico();
     con_manutencion = c.logico();
     con_turnos = c.logico();

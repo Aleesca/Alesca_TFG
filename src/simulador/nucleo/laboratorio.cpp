@@ -190,6 +190,10 @@ void Motor::poner_en_cuarentena(int retorno, vector<int> ids) {
 
 void Motor::apartar(int familia, int paso_destino, double demora, vector<int> ids) {
     for (int id : ids) en_cuarentena += familias[familia].cuarentena.insert(id).second;
+    if (registrar_eventos) {
+        retenciones(familia, paso_destino, ahora, ahora + demora);
+        retenciones.lista(ids);
+    }
     pico_cuarentena = std::max(pico_cuarentena, en_cuarentena);
     programar(ahora + demora, LLEGADA, familia, ids.front(), paso_destino,
               Accion::SALIR_DE_CUARENTENA, static_cast<int>(cuarentenas.size()));

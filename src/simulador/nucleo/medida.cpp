@@ -334,6 +334,13 @@ void Motor::escribir(Escritor& e) {
         if (!t.anulada)
             e(t.recurso, t.unidad, t.grupo, t.persona, t.nombre, t.es_prep, t.solicitud, t.inicio,
               t.fin);
+    e.lista(fases_ejecutadas.datos);
+    e.lista(misiones.datos);
+    e.lista(incidentes.datos);
+    e.lista(bloqueos.datos);
+    e.lista(colas_pieza.datos);
+    e.lista(retenciones.datos);
+    e.lista(esperas_transporte.datos);
     escribir_manutencion(e);
     e(capturas);
     e.datos.insert(e.datos.end(), capturado.datos.begin(), capturado.datos.end());
