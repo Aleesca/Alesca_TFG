@@ -15,10 +15,11 @@ import math
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
-from itertools import batched, pairwise, product
+from itertools import batched, cycle, islice, pairwise, product
 from pathlib import Path
 
 import numpy as np
@@ -95,6 +96,29 @@ class FaseAtencion:
     duracion_s: float
     manual: bool
     fundamento: str
+
+
+@dataclass(frozen=True, slots=True)
+class Cuadrillas:
+    """Reparto de un grupo en cuadrillas, cada una con su tramo de máquinas.
+
+    ``personas`` son las de cada cuadrilla con el grupo completo. Por cada una que falte (o sobre)
+    en el turno, pierde (o gana) una la siguiente de ``ajuste``, que se recorre en círculo.
+    ``maquinas`` da por recurso la cuadrilla que atiende a partir de cada unidad.
+    """
+
+    personas: Mapping[str, int]
+    ajuste: Sequence[str]
+    maquinas: Mapping[str, Sequence[tuple[int, str]]]
+
+    def repartir(self, presentes: int) -> dict[str, int]:
+        diferencia = presentes - sum(self.personas.values())
+        cambios = Counter(islice(cycle(self.ajuste), abs(diferencia)))
+        signo = 1 if diferencia > 0 else -1
+        return {c: n + signo * cambios[c] for c, n in self.personas.items()}
+
+    def de(self, recurso: str, unidad: int) -> str:
+        return next(c for desde, c in reversed(self.maquinas[recurso]) if desde <= unidad)
 
 
 # Variación y averías.
@@ -248,6 +272,8 @@ class Opciones:
     grupo_por_recurso: Mapping[str, str] | None = None
     # Recurso que atiende cada persona del grupo mientras no falta nadie; el resto se reparte.
     puestos_fijos: Mapping[str, Sequence[str]] = field(default_factory=dict)
+    # Grupos cuyas personas solo atienden el tramo de su cuadrilla; el resto trabaja en común.
+    cuadrillas: Mapping[str, Cuadrillas] = field(default_factory=dict)
     registrar_traza: bool = True
     registrar_eventos: bool = False  # Detalle para reproducir corridas completas.
     # Demora fija hacia cada ``(familia, paso)``, sin medios de transporte.
@@ -679,6 +705,13 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
             and set(puestos) == {r for r, g in grupos.items() if g == grupo},
             "puestos fijos que no cubren los recursos del grupo",
         )
+    for grupo, cuadrillas in o.cuadrillas.items():
+        _exigir(
+            grupo not in o.puestos_fijos
+            and set(cuadrillas.maquinas) == {r for r, g in grupos.items() if g == grupo}
+            and not any(pausas.get(grupo) for pausas in o.pausas_sin_relevo),
+            "cuadrillas que no cubren los recursos del grupo o con pausas sin relevo",
+        )
     for sub in (s for r in rutas.values() for p in r for s in p.suboperaciones):
         total = sum(f.duracion_s for f in o.fases[sub.id])
         _exigir(
@@ -786,8 +819,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 14
-_FORMATO_EVENTOS = 15  # Mismo caso, resultado ampliado solo para reproducción.
+_VERSION_FORMATO = 16
+_FORMATO_EVENTOS = 17  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -816,7 +849,14 @@ class _Caso:
         for nombre, n in parque.items():
             self.primera_unidad[nombre] = len(self.unidades)
             self.unidades += [(nombre, i) for i in range(n)]
-        self.grupo = {nombre: i for i, nombre in enumerate(o.dotacion or ())}
+        # El núcleo trata cada cuadrilla como un grupo; las personas se numeran seguidas.
+        dotacion = self._por_cuadrilla(o.dotacion or {})
+        self.grupo = {clave: i for i, clave in enumerate(dotacion)}
+        self.dotacion = list(dotacion.values())
+        self.primera_persona = [
+            sum(n for (h, _), n in list(dotacion.items())[:i] if h == g)
+            for i, (g, _) in enumerate(dotacion)
+        ]
         self.operaciones: list[str] = []
         self.sorteos: list[Callable] = []
         self._flujos: dict[tuple[int, str], int] = {}
@@ -853,6 +893,22 @@ class _Caso:
             *cuerpo,
         ]
 
+    def _por_cuadrilla(self, personas: Mapping[str, int]) -> dict[tuple[str, str | None], int]:
+        """Personas de cada ``(grupo, cuadrilla)``, sin cuadrilla en los grupos comunes."""
+        return {
+            (g, c): m
+            for g, n in personas.items()
+            for c, m in (
+                self.o.cuadrillas[g].repartir(n) if g in self.o.cuadrillas else {None: n}
+            ).items()
+        }
+
+    def grupo_de(self, recurso: str, unidad: int) -> int:
+        """Índice en el núcleo del grupo que atiende la máquina, o -1 sin personal."""
+        g = self.grupos.get(recurso)
+        cuadrillas = self.o.cuadrillas.get(g)
+        return self.grupo.get((g, cuadrillas and cuadrillas.de(recurso, unidad)), -1)
+
     def _flujo(self, generador, distribucion: str) -> int:
         """Numera el flujo de sorteos de un generador, o -1 si no hay."""
         if generador is None:
@@ -881,14 +937,11 @@ class _Caso:
     def _plantilla(self) -> list:
         """Grupos de personal, recursos con sus unidades y tiempos a pie."""
         o = self.o
-        datos = [len(self.grupo)]
-        for g in self.grupo:
-            datos.append(o.dotacion[g])
+        datos = _lista(self.dotacion)
         datos.append(len(self.parque))
         for nombre, n in self.parque.items():
             datos += [
                 n,
-                self.grupo.get(self.grupos.get(nombre), -1),
                 _entero((o.cola_max or {}).get(nombre)),
                 _entero(o.campanas.get(nombre)),
                 o.cuna_cambio.get(nombre, 0),
@@ -899,6 +952,7 @@ class _Caso:
                     if o.rng_fallos_por_unidad is None
                     else o.rng_fallos_por_unidad.get((nombre, i))
                 )
+                datos.append(self.grupo_de(nombre, i))
                 datos += self._flujos_averia(generador, self.ley(nombre))
         if self.grupo:
             unidades = [(nombre, i) for nombre, n in self.parque.items() for i in range(n)]
@@ -908,7 +962,7 @@ class _Caso:
                 for origen in unidades
             ]
             recursos = list(self.parque)
-            for g in self.grupo:
+            for g, _ in self.grupo:
                 puestos = o.puestos_fijos.get(g, ())
                 datos += [len(puestos), *map(recursos.index, puestos)]
         return datos
@@ -1133,9 +1187,12 @@ class _Caso:
         for bajas, pausas in zip(
             o.bajas_turnos, o.pausas_sin_relevo or [{}] * len(o.bajas_turnos), strict=True
         ):
-            datos += _lista(bajas.get(g, 0) for g in self.grupo)
+            presentes = self._por_cuadrilla({g: n - bajas.get(g, 0) for g, n in o.dotacion.items()})
+            datos += _lista(
+                n - presentes[c] for c, n in zip(self.grupo, self.dotacion, strict=True)
+            )
             datos += _lista(bajas.get(t, 0) for t in TECNICOS)
-            datos += _lista(pausas.get(g, 0) for g in self.grupo)
+            datos += _lista(pausas.get(g, 0) for g, _ in self.grupo)
         datos.append(len(o.paradas_fijadas))
         for recurso, unidad, inicio_s, parada_s, *preventiva in o.paradas_fijadas:
             datos += [
@@ -1276,7 +1333,7 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
             (*caso.unidades[int(unidad)], pedida, fin, dur, bool(preventiva))
         )
     _leer_familias(e, caso, r)
-    recursos, grupos = list(caso.parque), list(caso.grupo)
+    recursos, grupos = list(caso.parque), [g for g, _ in caso.grupo]
     r["traza_personal"] = tuple(_leer_traza(e, caso, recursos, grupos) for _ in range(e.cantidad()))
     r["eventos"] = _leer_eventos(e, caso) if o.registrar_eventos else {}
     medios = _leer_manutencion(e, caso, o, r)
@@ -1360,8 +1417,12 @@ def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
     leyes = {recurso: caso.ley(recurso) for recurso in recursos}
     por_tipo = {recurso: _leer_tipos(e, ley) for recurso, ley in leyes.items() if ley}
     r["fallos_por_tipo"] = {q: n for q, n in por_tipo.items() if leyes[q].tipos}
-    r["caminata_por_grupo_s"], pico_personal = e.tabla(caso.grupo, 2, e.reales)
-    r["pico_cola_personal"] = {g: int(n) for g, n in _presentes(pico_personal, minimo=0).items()}
+    caminata, pico = e.tabla(caso.grupo, 2, e.reales)
+    r["caminata_por_grupo_s"], r["pico_cola_personal"] = {}, {}
+    for (g, c), s in caminata.items():
+        r["caminata_por_grupo_s"][g] = r["caminata_por_grupo_s"].get(g, 0.0) + s
+        # Entre cuadrillas cuenta la cola más larga.
+        r["pico_cola_personal"][g] = max(r["pico_cola_personal"].get(g, 0), int(pico[g, c]))
     esperas, averias = e.tabla(ORDEN_TECNICOS, 2, e.reales)
     r["espera_mant_por_especialidad_s"] = _presentes(esperas, minimo=0)
     r["fallos_por_especialidad"] = {t: int(n) for t, n in _presentes(averias).items()}
@@ -1443,7 +1504,7 @@ def _leer_traza(e: _Lector, caso: _Caso, recursos, grupos) -> dict:
     return {
         "recurso": recursos[recurso],
         "grupo": grupos[grupo],
-        "persona": persona,
+        "persona": caso.primera_persona[grupo] + persona,
         "unidad": unidad,
         "operacion": caso.operaciones[operacion] + (":prep" if es_prep else ""),
         "solicitud_s": solicitud,
@@ -1485,7 +1546,9 @@ def _leer_puesto(lector, caso, tipo):
             operacion=caso.operaciones[op],
             fase=fase,
             solicitud_s=solicitud,
-            persona=None if persona < 0 else persona,
+            persona=None
+            if persona < 0
+            else caso.primera_persona[caso.grupo_de(recurso, u)] + persona,
         )
     elif tipo == "incidentes":
         op, parada = lector.enteros(2)
@@ -1643,7 +1706,9 @@ def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
         creadas[f], terminadas[f] = e.enteros(2)
     acumulados = _leer_acumulados(e, caso)
     fallos_recurso, demoradas, esperando = e.tabla(recursos, 3, e.enteros)
-    peticiones = dict(zip(caso.grupo, e.enteros(len(caso.grupo)), strict=True))
+    peticiones = dict.fromkeys(o.dotacion or (), 0)
+    for (g, _), n in zip(caso.grupo, e.enteros(len(caso.grupo)), strict=True):
+        peticiones[g] += n
     reservado = dict(zip(caso.nodos, e.enteros(len(caso.nodos)), strict=True))
     wip = {f: _leer_wip(e, caso.rutas[f]) for f in caso.familias}
     return InstantaneaCorte(

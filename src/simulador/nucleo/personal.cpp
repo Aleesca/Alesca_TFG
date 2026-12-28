@@ -29,7 +29,7 @@ void Motor::suboperacion(Unidad& u) {
 // salvo que el relevo haya reducido su grupo o que solo estuviera cubriendo un puesto fijo ajeno.
 void Motor::cerrar_visita(Unidad& u) {
     const bool sigue = paso_de(u.familia, u.paso).ciclo_automatico && u.persona >= 0 &&
-                       puede_atender(grupos[recursos[u.recurso].grupo], u.persona, u.recurso);
+                       puede_atender(grupos[u.grupo], u.persona, u.recurso);
     if (!sigue) soltar_persona(u);
     terminar(u);
     if (u.fase != EJECUTANDO_MANUAL) soltar_persona(u);
@@ -57,7 +57,7 @@ void Motor::avanzar_fases(Unidad& u) {
 // otra máquina, salvo que el relevo haya reducido su grupo.
 void Motor::iniciar_segmento(Unidad& u) {
     const bool manual = u.segmento.manual && u.duracion_segmento > 0;
-    if (!manual || u.persona >= grupos[recursos[u.recurso].grupo].presentes) soltar_persona(u);
+    if (!manual || u.persona >= grupos[u.grupo].presentes) soltar_persona(u);
     if (manual && u.persona < 0) {
         solicitar(u);
         return;
@@ -74,7 +74,7 @@ void Motor::iniciar_segmento(Unidad& u) {
 }
 
 void Motor::solicitar(Unidad& u) {
-    const int grupo = recursos[u.recurso].grupo;
+    const int grupo = u.grupo;
     Grupo& g = grupos[grupo];
     u.fase = ESPERANDO_PERSONAL;
     u.solicitud_desde = ahora;
@@ -146,8 +146,8 @@ void Motor::empezar_manual(Unidad& u, double viaje) {
     programar_fin(u, u.fase_fin, Accion::TERMINAR_SEGMENTO);
     if (registrar_traza) {
         u.traza = static_cast<int>(trazas.size());
-        trazas.push_back({u.recurso, u.indice, recursos[u.recurso].grupo, u.persona, u.sub_actual,
-                          u.segmento.es_prep, u.solicitud_desde, u.fase_inicio, u.fase_fin});
+        trazas.push_back({u.recurso, u.indice, u.grupo, u.persona, u.sub_actual, u.segmento.es_prep,
+                          u.solicitud_desde, u.fase_inicio, u.fase_fin});
     }
 }
 
@@ -181,7 +181,7 @@ void Motor::imputar_segmento(Unidad& u, double hecho) {
             t.fin = ahora;
         u.traza = -1;
     }
-    Grupo& g = grupos[r.grupo];
+    Grupo& g = grupos[u.grupo];
     const double viaje = std::min(ahora, u.fase_inicio) - u.asignada_desde;
     caminata += viaje;
     g.caminata += viaje;
@@ -192,7 +192,7 @@ void Motor::imputar_segmento(Unidad& u, double hecho) {
 // Deja libre a la persona, si la hay, y atiende la cola de su grupo.
 void Motor::soltar_persona(Unidad& u) {
     if (u.persona < 0) return;
-    const int grupo = recursos[u.recurso].grupo;
+    const int grupo = u.grupo;
     grupos[grupo].personas[u.persona].libre = true;
     ++grupos[grupo].libres;
     u.persona = -1;
@@ -211,7 +211,7 @@ void Motor::terminar_segmento(Unidad& u) {
 }
 
 void Motor::abandonar_peticion(Unidad& u, bool despachar) {
-    const int grupo = recursos[u.recurso].grupo;
+    const int grupo = u.grupo;
     std::erase(grupos[grupo].peticiones, u.id);
     if (despachar) despachar_personal(grupo);
     imputar_espera_personal(u, ahora - u.solicitud_desde);
@@ -255,7 +255,7 @@ void Motor::iniciar_solape() {
     for (Grupo& g : grupos)
         for (Persona& p : g.personas) p.entrante = p.ubicacion;
     for (const Unidad& u : unidades)
-        if (u.persona >= 0) grupos[recursos[u.recurso].grupo].personas[u.persona].entrante = u.id;
+        if (u.persona >= 0) grupos[u.grupo].personas[u.persona].entrante = u.id;
 }
 
 }  // namespace simulador

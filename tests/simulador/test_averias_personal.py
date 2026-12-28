@@ -846,3 +846,25 @@ def test_reparacion_lognormal_conserva_media_sigma_y_disponibilidad(mttr_s, sigm
     assert np.log(duraciones).std(ddof=1) == pytest.approx(sigma, abs=0.03)
     a_t_obs = res.proceso_s["m"] / (res.proceso_s["m"] + res.reparacion_por_recurso_s["m"])
     assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)
+
+
+@pytest.mark.parametrize(
+    "bajas, de_x, de_y", [(0, {0, 1}, {2, 3}), (1, {0}, {2, 3}), (2, {0}, {2})]
+)
+def test_cada_cuadrilla_atiende_su_tramo_y_las_bajas_se_reparten_entre_ellas(bajas, de_x, de_y):
+    res = simular_turnos(
+        {"CUL": (paso("m", 100),)},
+        {"m": 4},
+        [motor.Llegadas("CUL", 40, 0)],
+        dotacion={"g": 4},
+        grupo_por_recurso={"m": "g"},
+        cuadrillas={
+            "g": motor.Cuadrillas({"x": 2, "y": 2}, ("x", "y"), {"m": ((0, "x"), (2, "y"))})
+        },
+        bajas_turnos=[{"g": bajas}],
+        ventana=(0, 28_800),
+    )
+    assert res.terminadas["CUL"] == 40
+    atienden = {(f["unidad"], f["persona"]) for f in res.traza_personal}
+    assert {p for u, p in atienden if u < 2} == de_x
+    assert {p for u, p in atienden if u >= 2} == de_y

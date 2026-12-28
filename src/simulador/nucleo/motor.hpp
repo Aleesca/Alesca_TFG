@@ -217,7 +217,7 @@ struct SorteoAverias {
 };
 
 struct Unidad : SorteoAverias {
-    int id, recurso, indice;
+    int id, recurso, indice, grupo;
     Estado estado = LIBRE;
     // Trabajo en máquina. ``retenida`` conserva el lote ya contabilizado que no cabe en destino.
     bool con_trabajo = false, retenida = false;
@@ -329,7 +329,7 @@ struct Acumulados {
 };
 
 struct Recurso : Acumulados {
-    int unidades = 0, grupo = -1, primera_unidad = 0;
+    int unidades = 0, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     int campana = -1;
