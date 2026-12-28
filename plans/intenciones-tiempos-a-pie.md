@@ -6,15 +6,9 @@ quiero saber si la planta aguanta con la gente que tiene y, si no, cómo reparti
 
 ## Fase 1 · Decidir el personal
 
-El estudio previo señala dos zonas. Se vuelven a medir con el motor corregido, también con una baja.
+La culata ya está repartida en [cuatro cuadrillas](../docs/dimensionado-plantilla.md#recorridos-y-salida-al-aseo). Falta ver
+si aguanta el año entero.
 
-- **Culata.** Hoy las 41 personas del grupo atienden en común el mecanizado, el rebabado y el control. Cargar la siguiente pieza
-  antes de irse no le basta. La primera opción es la de una planta real: repartir a la gente por máquinas contiguas. La
-  plantilla ya recoge que en las plantas de mecanizado cada persona tiene sus máquinas y la célula se dispone para andar poco.
-  Antes de proponer un reparto se buscan fuentes del sector.
-  Tres revisiones independientes apoyan empezar por aquí. En una prueba corta, repartir las mismas 41 personas en cuatro
-  zonas (`BRUTO` con `A` norte, `A` sur, `CIERRES`, y bancos con control) supera la admisión. Es frágil: con una persona menos
-  en bancos y control se hunde. Hay que definir el apoyo entre zonas vecinas y ensayarlo con una y dos bajas.
 - **`OP-30–50`.** Una persona sola lleva cuatro máquinas. Con descargar y cargar en la misma visita puede bastar. Si no, hay que
   reforzarla o reorganizarla.
 - Añadir personal o mover máquinas queda como último recurso.
@@ -24,8 +18,8 @@ Se me enseña el resultado y decido yo. Si la planta aguanta, se mantienen el pe
 ## Fase 2 · Repetir los resultados y cerrar
 
 [`comprobar_resultados.py`](../scripts/infra/comprobar_resultados.py) falla en la CI si un resultado guardado no corresponde a
-la planta actual. [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) se detiene mientras la dotación completa de culata no
-sostenga la admisión, y sin su tabla las cesiones entre zonas de la campaña no valen. Va antes que las campañas. Hay que volver a guardar los productores que usan el motor y repetir cuatro grupos de campañas
+la planta actual. [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) va antes que las
+campañas, porque su tabla decide las cesiones entre zonas. Hay que volver a guardar los productores que usan el motor y repetir cuatro grupos de campañas
 anuales: fiabilidad del plazo, averías por tipo, respuesta a averías y prueba conjunta. La PR no se puede cerrar sin eso.
 
 Se hace una sola vez, con el motor y el personal ya decididos. Se me avisa antes con la lista y lo que tardan, y se lanzan

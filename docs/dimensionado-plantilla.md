@@ -431,6 +431,31 @@ persona y turno según las
 [rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller), sin tiempo
 de uso (`validacion-sup08.json#/cobertura_salidas_aseo`).
 
+**Decisión en culata: cuatro cuadrillas de máquinas contiguas.** Las `41` personas de culata se
+reparten así ([`reparto.py`](../scripts/plantilla/reparto.py)):
+
+| Cuadrilla | Máquinas | Personas |
+| --- | --- | ---: |
+| Norte | `CUL-01-BRUTO` y los cinco centros de `CUL-01-A` más próximos | 7 |
+| Sur | Los otros catorce centros de `CUL-01-A` | 8 |
+| Cierres | `CUL-01-CIERRES` | 9 |
+| Acabado | Bancos `CUL-02` y control `CUL-04` | 17 |
+
+- **Por qué se dividen.** Si las `41` atienden en común todas las máquinas, cruzan la línea entera de
+  una petición a otra y ese camino impide sostener la admisión. Con las mismas personas y un tramo
+  corto para cada una, sí se sostiene. En las plantas de mecanizado consultadas cada persona tiene
+  [sus máquinas asignadas y la célula se dispone para andar poco](https://www.mmsonline.com/articles/evolving-the-surface-grinder).
+- **Por qué no tramos menores.** Al partir una cuadrilla en dos, la línea no rinde más y una baja
+  pesa más en el tramo pequeño.
+- **Si falta alguien, el coordinador reequilibra al empezar el turno.** La primera persona que falte
+  sale de Cierres, la segunda de Acabado, la tercera de Norte y la cuarta de Sur, y vuelta a empezar.
+  Es el orden en que menos se resiente la línea. Vale también para quien se cede a cigüeñal, a lavado
+  o a recepción. Por eso las `41` siguen habilitadas en todas las máquinas de culata, como en la
+  [ayuda entre zonas solapadas](https://doi.org/10.1287/mnsc.1030.0166), y el cuadrante las sigue
+  contando como un solo grupo.
+- **Lo que no recoge el modelo.** Dentro del turno nadie cambia de cuadrilla, aunque otra acumule
+  cola, así que el modelo es prudente en eso.
+
 **Decisión en cigüeñal: cinco zonas y tornos alternados.** Los `16` puestos se reparten así:
 
 | Zona | Personas |

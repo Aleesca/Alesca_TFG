@@ -18,8 +18,20 @@ ZONAS_CIG = {
 }
 
 ZONA_POR_RECURSO = {r: g for g, (_, recursos) in ZONAS_CIG.items() for r in recursos}
+# Cuadrillas de la culata, cada una con máquinas contiguas: personas y, por recurso, la cuadrilla
+# que atiende a partir de cada unidad.
+CUADRILLAS_CUL = {"norte": 7, "sur": 8, "cierres": 9, "acabado": 17}
+MAQUINAS_CUADRILLA_CUL = {
+    "CUL-01-BRUTO": ((0, "norte"),),
+    "CUL-01-A": ((0, "sur"), (14, "norte")),
+    "CUL-01-CIERRES": ((0, "cierres"),),
+    "banco_culata": ((0, "acabado"),),
+    "metrologia_culata": ((0, "acabado"),),
+}
+# De dónde sale cada persona que falta en la culata: primero, de donde menos se nota.
+AJUSTE_CUADRILLAS_CUL = ("cierres", "acabado", "norte", "sur")
 DOTACION = {
-    "CUL": 41,
+    "CUL": sum(CUADRILLAS_CUL.values()),
     "TAP": 13,
     "recepcion_comun": 8,
     "lavado_culata": 2,

@@ -20,9 +20,9 @@ retráctiles tripuladas) y los propios mandos; su mando funcional se trata apart
 Los subordinados se distribuyen sin duplicaciones entre culata y lavado,
 recepción común, tapa y cigüeñal. El reparto y los recuentos salen de
 [`reparto.py`](../scripts/plantilla/reparto.py) y
-[`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py). La
-división interna de cada grupo de culata es provisional: el reparto no asigna sus
-titulares a bahías concretas.
+[`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py). Los
+operarios de culata trabajan en [cuatro cuadrillas](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
+Los ámbitos de sus mandos son otra división, provisional, que no coincide con ellas.
 
 | Opción | Culata y lavado | Recepción común | Tapa | Cigüeñal | Mandos nuevos |
 | --- | --- | --- | --- | --- | --- |

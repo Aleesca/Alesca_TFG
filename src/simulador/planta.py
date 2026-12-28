@@ -33,7 +33,7 @@ from contrastar_fases_atencion import adaptar_fases
 from programa_anual import HORAS_ANUALES
 from programacion_turnos import calendario_con_agosto, construir_calendario_anual_2025
 from simulacion_determinista import simulacion_determinista as det
-from simulador.motor import Auditoria, RetornoCalidad, Tramo, aplicar_pausa
+from simulador.motor import Auditoria, Cuadrillas, RetornoCalidad, Tramo, aplicar_pausa
 from simular_reparto_local_culata import (
     PIEZAS_CUNA,
     PLAZAS_EXTREMO,
@@ -360,6 +360,13 @@ def entradas(
         {
             "dotacion": dotacion,
             "puestos_fijos": puestos_fijos,
+            "cuadrillas": {
+                "CUL": Cuadrillas(
+                    diseno.CUADRILLAS_CUL,
+                    diseno.AJUSTE_CUADRILLAS_CUL,
+                    diseno.MAQUINAS_CUADRILLA_CUL,
+                )
+            },
             "fases": fases,
             "grupo_por_recurso": grupos,
             "tiempos_a_pie_s": tiempos_a_pie_s(),
