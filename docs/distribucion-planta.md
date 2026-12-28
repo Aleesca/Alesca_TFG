@@ -39,6 +39,7 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Comedor, duchas, taquillas y aparcamiento | [`dimensionar_servicios_personal.py`](../scripts/distribucion_planta/dimensionar_servicios_personal.py) | `dp/bloque-d-sup08.json` |
 | Presencia con la plantilla ampliada | [`contrastar_presencia.py`](../scripts/distribucion_planta/contrastar_presencia.py) y [`balancear_superficies_sup08.py`](../scripts/distribucion_planta/balancear_superficies_sup08.py) | Salida del script |
 | Reservas de manutención | [`comprobar_reservas.py`](../scripts/distribucion_planta/comprobar_reservas.py) | `dp/reservas.json` |
+| Carga de los hornos de revenido | [`comprobar_carga_horno.py`](../scripts/distribucion_planta/comprobar_carga_horno.py) | `dp/carga-horno.json` |
 | Muelles | [`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py) | `dp/dimensionado-muelles-des.json` |
 | Maniobras de camiones | [`comprobar_maniobras.py`](../scripts/distribucion_planta/comprobar_maniobras.py) | Salida del script |
 | Reposición de preformas | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `fab/reposicion-consumo-real.json` y `fab/reposicion-colas-criticas.json` |

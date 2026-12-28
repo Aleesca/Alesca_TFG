@@ -47,7 +47,7 @@ célula local:
 | **`ALM_5N_RETRACTIL`** *(candidato condicionado)* | `ALM-ENT` y `ALM-PT`, con huecos sobre el mínimo del inventario | Pasillos `3,60 m` (`Ast <= 3,40 m`, `UNE-EN 15620:2022`), `h23 = 7,20 m` (`8,70 m` coronación); placa residual `>= 1.000 kg @ 600 mm` a plena altura sin deducir nominal sin ficha. **No transferible** con suelo | Interfaz muelle (`24,80 m` `ENT` / `46,35 m` `PT` vía paso `2,0 m`) e interfaz Este taller (`28,30 m` `ENT` / `48,15 m` `PT` hacia `TRUNK-MID1/2`); `P&D` en nivel `1` (`4` huecos/almacén <= margen `29/39`) sin invadir pasillos |
 | **`TALLER_AL_HORIZ`** | `L-01, L-02, L-04, L-05, C-01..C-05, T-01..T-05` | **Sin segregación por `y`** (`Al` sube a `y = 102,6 m`): comparte `TRUNK-SEP-FE`, `TRUNK-MID1/2` y fondo de saco `TRUNK-DIV-W` (`42,4 m`). Bandejas `4` pz (`22–63 kg` netos) y bastidor `12` pz (`<= 1.000 kg` brutos de diseño `@ 600 mm` con placa residual) | `P&D` `ALM-ENT`/`ALM-PT`, `OP-IN` (`L-01`), `REC-AL`, mesas/buffers `CUL-02/03/04` y `TAP-01..04` |
 | **`TALLER_FE_HORIZ`** | `L-03A, L-03B, L-06, G-02..G-06A, G-09..G-15` | **Sin segregación por `y`** (`Fe` baja a `y = 29,7 m` en `G-15` y `73,9 m` en `L-03A`): comparte `TRUNK-MID1/2`, `TRUNK-SEP-FE` y `TRUNK-DIV-W`. Cuna no abrasiva tras `OP-90` (`111–122 kg` netos) y bastidor `<= 1.000 kg` brutos (`@ 600 mm` con placa residual) | `OP-10`, `P&D` `ALM-ENT`/`ALM-PT`, `WIP-CIG-1` (`48` pz), `OP-20..OP-140` y `WIP-CIG-3` (`24` pz) |
-| **`TERMICO_OP80`** | `G-06B, G-07, G-08` | Cesta de `36` pz: **`1.094,87 kg` netos** (`36 × 30,413 kg`) + **tara `<= 405,13 kg`**, bruto horno `<= 1.500 kg` (`Nabertherm W 2200/.. A` o equiv., cámara `1,00 × 2,25 × 1,00 m`, `180 °C`). Capacidad residual `>= 1.500 kg` al centro de carga real (sin deducir nominal); tiempo transferencia supuesto `15 s + 15 s` | Eje térmico `WIP-CIG-2A -> OP-80 -> WIP-CIG-2B` (`60 min`, `3` cestas / `40 m²`) `-> OP-90` por `TRUNK-CIG-M` (`6,0 m`) y `TRUNK-SEP-FE` (`5,0 m`) |
+| **`TERMICO_OP80`** | `G-06B, G-07, G-08` | Cesta de `36` pz: **`1.094,87 kg` netos** (`36 × 30,413 kg`) + **tara `<= 405,13 kg`**, bruto horno `<= 1.500 kg` (`Nabertherm W 2200/.. A` o equiv., cámara `1,00 × 2,25 × 1,00 m`, `180 °C`). Capacidad residual `>= 1.500 kg` al centro de carga real (sin deducir nominal); tiempo transferencia supuesto `15 s + 15 s`. Vehículo: [contrapesada autónoma con mástil](#carga-del-carro-de-op-80) | Eje térmico `WIP-CIG-2A -> OP-80 -> WIP-CIG-2B` (`60 min`, `3` cestas / `40 m²`) `-> OP-90` por `TRUNK-CIG-M` (`6,0 m`) y `TRUNK-SEP-FE` (`5,0 m`) |
 | **`CUL01_CELDA`** | `4` enlaces bahía + `2` inter-esperas | Pasillos `BR-AL1N..4` de `4,2 m` (`8 × 8 m`); tiempos estimados con vehículos dedicados, **no prueban** pool ni interfaz `4` vs `2` piezas (`0,7 × 0,6 m`). **No aparcar toda la subflota en `BASE-MAN-CUL` (`24 m²`)**: carga distribuida condicionada al detalle | Soporte local `2` pz (`0,7 × 0,6 m` en banda frontal `2,0 m`) y `16` cunas cerradas (`ESP-CUL-*` y `BASE-MAN-CUL`, donde `8` cunas vacías ocupan `9,60 m²` netos) |
 
 ### Gestión común de tráfico, contenedores protegidos y opción `OP-IN` Este
@@ -100,14 +100,55 @@ y los llenos se siguen tomando desde `TRUNK-DIV-W`.
 - **Térmico `OP-80`:** la masa de carga es `1.094,87 kg` netos más tara de cesta
   (`<= 405,13 kg`, bruto horno `<= 1.500 kg`); su selección exige placa de
   capacidad residual al centro de carga real en el eje de toma térmico y
-  verificación de los `15 s + 15 s` supuestos frente al cargador real (un
-  activo seguía holgado incluso a `60 s + 60 s`).
+  verificación de los `15 s + 15 s` supuestos frente a la entrega real en el
+  [carro del horno](#carga-del-carro-de-op-80) (un activo seguía holgado incluso
+  a `60 s + 60 s`).
 - **`CUL-01`:** la planta simulada comparte los seis vehículos entre los seis
   enlaces, con las plazas `ESP-*` y los soportes finitos de cada etapa. Quedan fuera del
   alcance digital (sin consulta a integradores ni ensayo físico) la selección de
   la transferencia motorizada `4` vs `2` piezas, la distribución de carga de
   oportunidad fuera de `BASE-MAN-CUL` (`24 m²`) y la simulación física en
   pasillo de `4,2 m`.
+
+### Carga del carro de `OP-80`
+
+La cesta se deja con una **contrapesada autónoma de mástil** sobre el carro
+extraído. La referencia es la [Oceaneering MaxMover CB D 2000](https://www.oceaneering.com/maxmover-cb-d-2000/), y
+sustituye al MP2000 solo en `TERMICO_OP80`; la flota no cambia. Nabertherm indica
+que el carro se carga fuera del horno con grúa o carretilla
+([catálogo, p. 5](https://nabertherm.com/sites/default/files/2023-05/thermalprocesstechnology_english.pdf)).
+
+- El MP2000 eleva hasta 200 mm y la chapa del carro queda más alta. Los apiladores
+  con brazos bajo las horquillas, como el Linde L-MATIC HD, tampoco sirven: los
+  brazos chocan con el carro y sus raíles.
+- Se descarta una mesa elevadora por horno, porque añade un equipo fijo y otra
+  transferencia, y la carretilla ya alcanza la altura. El puente grúa también
+  aparece en la industria, pero no hay ninguno previsto sobre `OP-80`.
+- La carretilla entra por el oeste, porque la puerta abierta queda al este. Después
+  retrocede hasta librar el carro y gira hacia `TRUNK-CIG-M`. Los tres hornos se
+  han desplazado 1 m al este dentro de su zona para que el giro no ocupe
+  `WIP-CIG-2A`.
+- Entradas de la ficha: 2.000 kg a 500 mm, 3.350 × 1.250 mm, horquillas de
+  1.024 mm con otras longitudes opcionales, giro de 1.718 mm y precisión de
+  ± 10 mm y ± 1°. Se supone una horquilla de 1.200 mm, porque el carro sobresale
+  por los lados de la cesta y aleja el talón.
+
+La [comprobación](../scripts/distribucion_planta/comprobar_carga_horno.py)
+(`data/distribucion-planta/resultados/carga-horno.json`) calcula el centro de
+carga real, la capacidad por vuelco y el barrido de la retirada en cada horno.
+
+Condiciones para la compra:
+
+- La placa residual debe cubrir el bruto de la cesta a su centro de carga real. El
+  cálculo por vuelco no cubre el límite de 1.500 kg del horno, así que la cesta debe
+  respetar `tara_maxima_por_vuelco_kg`.
+- El operario debe estar fuera de la franja del carro durante el intercambio y
+  nadie puede cruzar el tramo de troncal que ocupa el giro.
+- La cesta sale muy cerca del frente del horno. Conviene pedir más recorrido de
+  carro o guías de centrado.
+- El fabricante debe confirmar la cota del carro y de los raíles, que salen de un
+  modelo propio, y la toma de la cesta recién salida del horno. El barrido no
+  incluye los campos de protección.
 
 ## Implantación y aceptación de las alternativas de P05
 
@@ -124,7 +165,7 @@ viruta. Se propone el siguiente alcance para comprobar el encaje y pedir
 | ENT y PT automáticos | Levantar los pasillos con estantes llenos y vacíos. Comparar contornos estables con reflectores en posiciones protegidas y visibles durante el giro y la elevación. Reservar en cabecera, fuera de la maniobra, espera y autocarga. Probar centrado, detección de hueco y placa residual en el último nivel. [Toyota](https://toyota-forklifts.eu/automated-solutions/step-by-step-automation/) describe ambas navegaciones y la conexión al almacén. |
 | ENT y PT tripulados | Mantener P&D de muelle y taller con indicación de lado habilitado, identificación del soporte y confirmación del conductor. Impedir acceso simultáneo por ambas caras. Prever acceso peatonal protegido al puesto, aparcamiento de la reserva común y carga según batería. Para la referencia de plomo, estudiar local ventilado y protegido junto a almacenes. Se suprimen mapa y autocarga de las retráctiles. |
 | Taller Al y Fe | Probar localización por contornos fijos, excluyendo del mapa bastidores móviles. Instalar referencias de aproximación donde la precisión de las mesas lo exija. Estudiar apartaderos de espera y carga en los extremos de las ramas de cada familia, fuera de los troncales. [STILL](https://www.still.de/en-DE/intralogistics-systems/automation-intralogistics/automated-guided-vehicle.html) describe el guiado por láser y contornos. |
-| OP-80 | En el eje de cestas, exigir centrado mecánico, señal de puerta abierta, inmovilización durante intercambio y protección frente a la carga caliente. Situar espera y recarga del lado frío, fuera de WIP-CIG-2A/2B. La [referencia comercial MP2000](https://brimerx.com/products/mp2000-al-native-pallet-handling-robot) requiere demostrar compatibilidad térmica y de transferencia. |
+| OP-80 | En el eje de cestas, exigir centrado mecánico, señal de puerta abierta, inmovilización durante intercambio y protección frente a la carga caliente. Situar espera y recarga del lado frío, fuera de WIP-CIG-2A/2B. La [contrapesada autónoma](#carga-del-carro-de-op-80) requiere demostrar compatibilidad térmica y placa residual. |
 | CUL-01 | Ensayar SLAM visual y láser del [T300](https://www.pudurobotics.com/en/products/pudut300) con las bahías ocupadas. Distribuir acoplamientos junto a las esperas, sin consumir cunas ni banda de intercambio. Dejar la reserva fuera de BASE-MAN-CUL hasta acreditar el hueco. |
 
 En un circuito estable como el de célula cabe estudiar una banda magnética
