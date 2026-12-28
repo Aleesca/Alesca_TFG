@@ -76,9 +76,9 @@ resultados están en `data/fabricacion/resultados/`, dentro del
 | Cargas y plantilla de entrada | [`dimensionar_plantilla.py`](../scripts/plantilla/dimensionar_plantilla.py) | `dimensionado-plantilla.json` |
 | Dotación por turno y plan de preventivo | [`cobertura_turno.py`](../scripts/plantilla/cobertura_turno.py) | `cobertura-turno.json` |
 | Ausencias por competencia | [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) | `ensayo-ausencias.json` |
-| Personal y recorridos de cigüeñal | [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py) | `personal-ciguenal.json` |
+| Personal de cigüeñal | [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py) | `personal-ciguenal.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
-| Años con recorridos y preventivo | [`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
+| Años con averías largas y preventivo | [`ensayar_averias_y_preventivo.py`](../scripts/simulacion/ensayar_averias_y_preventivo.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
 | Conductores residuales | [`contrastar_conductores_residuales.py`](../scripts/plantilla/contrastar_conductores_residuales.py) | `conductores-residuales.json` |
 | Cuadrante y polivalencia | [`cuadrante_anual.py`](../scripts/plantilla/cuadrante_anual.py) | `cuadrante-anual.json` |
 | Relevistas de pausa | [`dimensionar_relevistas.py`](../scripts/plantilla/dimensionar_relevistas.py) | `relevistas-pausa.json` |
@@ -410,16 +410,25 @@ ven potencial en formar por zonas solapadas. No tratan bajas ni esta planta.
 
 #### Recorridos y salida al aseo
 
-La planta simulada hace recorrer a cada persona la distancia entera entre centroides de
-recursos. Para la salida al aseo se supone un trayecto por
+En la planta simulada, cada viaje cuesta el camino a pie más corto entre los sitios del operario de
+las dos máquinas, a `1,2 m/s`
+([`calcular_recorridos_a_pie.py`](../scripts/distribucion_planta/calcular_recorridos_a_pie.py),
+`recorridos-a-pie.json`). El sitio de cada máquina sale del plano de implantación, el mismo que usa el
+[visor](../visor/README.md). El viaje de los mantenedores sigue siendo uno medio desde `SUP-01`.
+
+**Por dónde se anda.** Por los pasillos, entre los bancos de un bloque y por el frente de las máquinas,
+rodeando máquinas y bloques y con `1 m` de paso, la anchura mínima de un pasillo según el
+[RD 486/1997](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669), anexo I.A.5. El suelo libre que
+el plano no rotula no cuenta como paso, aunque acorte. Entre `CUL-04` y `CUL-01` lo ocupa un cargador de
+vehículos. La norma no prohíbe pisar suelo sin marcar, pero en planta se anda por rutas marcadas y no
+se cruzan zonas de acopio
+([protocolo de GM](https://www.gm.com/content/dam/company/img/us/en/gmcom/facility/Visitor_Protocol_Guide.pdf),
+que se dirige a visitas). No se modelan esperas ni cruces con vehículos.
+
+Para la salida al aseo se supone un trayecto por
 persona y turno según las
 [rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller), sin tiempo
 de uso (`validacion-sup08.json#/cobertura_salidas_aseo`).
-
-La zona unida obliga a recorrer unos `62 m` entre el torno y los centros. El supuesto anterior
-era la mitad de la distancia, y el efecto del cambio se mide con
-[`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py)
-(`personal-ciguenal.json#/contraste_recorridos` y `#/caudales`).
 
 **Decisión en cigüeñal: cinco zonas y tornos alternados.** Los `16` puestos se reparten así:
 
@@ -564,7 +573,7 @@ En automoción lo habitual es llevar esas paradas al fin de semana o a turnos si
 trasladan más horas de las que ya van fuera de turno: con la planta base, no parar las máquinas en
 turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
 `referencia_*`) y habría que pagar más contrata. Esa comparación
-[conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
+[conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#averías-largas-preventivo-y-retrabajos).
 Sigue siendo la primera palanca si la disponibilidad medida baja del `99 %`
 ([revisión mensual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado) y
 [caso medio al `99 %`](criterio-modelado-evaluacion.md#averías-por-tipo)), y su respuesta en el
@@ -967,8 +976,8 @@ y dos de retorno del sustituto. La marcha del titular se toma del
 [relevo escalonado](distribucion-planta.md#relevo-escalonado). El recorrido
 local y ambas entregas son hipótesis. En `grupos/<grupo>/recorridos` se
 compara el mayor trayecto entre dos titulares de un mismo relevista con los
-cuatro minutos de viaje y su holgura. Se usa la distancia completa entre
-centroides de las zonas del modelo, sin el factor de subzona contigua, y en
+cuatro minutos de viaje y su holgura. Se usa el camino a pie más largo entre
+las máquinas de sus zonas y, en los almacenes, la distancia entre centros. En
 ningún grupo supera lo reservado. Se comprueba lote, estado de ciclo,
 alarmas y retenciones antes de autorizar la salida. Si una maniobra no se
 puede transferir, el titular sigue hasta dejarla en condición segura.
@@ -1044,7 +1053,7 @@ están en `#/objetivos/{10.0,1.0}`. Son resultados de una búsqueda heurística
 conjunta y retira de una en una), no un mínimo global demostrado. La propuesta
 **no está incorporada** a la reserva de relevistas ni al cierre P08.
 
-Con el reparto vigente, recorridos enteros y competencia térmica,
+Con el reparto vigente y competencia térmica,
 las cesiones entre zonas y los huecos de relevista en los grupos implicados están
 en `personal-ciguenal.json#/bajas_y_relevos/4+2` y en
 `cesion_con_hueco_en_grupo_implicado_pct` (`#/base/totales` y
@@ -1121,7 +1130,7 @@ de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
 ## Integración especificada y ensayo controlado
 
 `/integracion_motor_productivo` está integrado en el [motor](../src/simulador/motor.py).
-La planta simulada lo usa con los recorridos entre centroides y los relevistas de
+La planta simulada lo usa con los recorridos entre máquinas y los relevistas de
 pausa. Se aplican cuatro reglas contractuales:
 
 1. Descomponer cada suboperación en fases ordenadas y conciliarlas con ciclo y

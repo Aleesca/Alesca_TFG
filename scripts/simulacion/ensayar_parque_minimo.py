@@ -114,13 +114,9 @@ def _cambios(retiradas, atencion):
         cambios["parque_extra"] = dict.fromkeys(retiradas, -1)
     if anticipada := atencion.get("marcha_anticipada"):
         # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
-        marchas = planta.recorridos_enteros()
-        cambios["desplazamientos"] = {
-            **marchas,
-            "tiempos_intra_celda_s": {
-                **marchas["tiempos_intra_celda_s"],
-                **dict.fromkeys(anticipada, 0.0),
-            },
+        cambios["tiempos_a_pie_s"] = {
+            (a, b): 0.0 if a[0] == b[0] and a[0] in anticipada else s
+            for (a, b), s in planta.tiempos_a_pie_s().items()
         }
     return cambios
 

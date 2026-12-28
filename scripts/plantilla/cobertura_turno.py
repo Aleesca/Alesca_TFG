@@ -25,10 +25,11 @@ SOLAPE_RELEVO_S = 10 * 60.0  # relevo en puesto
 PAUSAS_TURNO_MIN = (10, 20, 10)
 
 
-# Mapeo recurso DES -> prefijos/ids de bloque en encaje-comercial
-MAPEO_BLOQUE = {
+# Bloques del encaje comercial (``canonical_id``) con las máquinas de cada recurso. Las estaciones
+# de ``CUL-01`` y los recursos que no figuran se llaman como su bloque.
+BLOQUES = {
     "recepcion": ("REC-AL",),
-    "centro_culata": ("CUL-01",),
+    "centro_culata": ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES"),
     "banco_culata": ("CUL-02",),
     "lavadora_culata": ("CUL-03",),
     "metrologia_culata": ("CUL-04",),
@@ -37,9 +38,9 @@ MAPEO_BLOQUE = {
     "lavadora_tapa": ("TAP-03",),
     "control_tapa": ("TAP-04",),
     "recepcion_ciguenal": ("OP-10",),
-    "torno_pistas_OP20": ("OP-20-1",),
-    "turn_mill_OP30_40_50": ("OP-30", "OP-40", "OP-50"),
-    "centro_taladrado_OP60_110": ("OP-60", "OP-110"),
+    "torno_pistas_OP20": ("OP-20",),
+    "turn_mill_OP30_40_50": ("OP-30-50",),
+    "centro_taladrado_OP60_110": ("OP-60-110",),
     "celda_induccion_OP70": ("OP-70",),
     "horno_revenido_OP80": ("OP-80",),
     "rectificadora_cbn_OP90": ("OP-90",),
@@ -50,88 +51,45 @@ MAPEO_BLOQUE = {
 }
 
 
+def bloques_de(recurso: str) -> tuple[str, ...]:
+    """``canonical_id`` de los bloques donde está un recurso."""
+    return BLOQUES.get(recurso, (recurso,))
+
+
+def _centro_medio(elementos: list[dict]) -> tuple[float, float]:
+    return (
+        sum(e["x_m"] + e["ancho_m"] / 2.0 for e in elementos) / len(elementos),
+        sum(e["y_m"] + e["alto_m"] / 2.0 for e in elementos) / len(elementos),
+    )
+
+
 def _extraer_centroides(encaje_comercial: dict) -> dict[str, tuple[float, float]]:
     """Calcula el centroide medio (x, y) para cada recurso productivo y SUP-01."""
     elementos = distribucion_elegida.cargar(encaje_comercial)["layout"]["elementos"]
-    centroides: dict[str, tuple[float, float]] = {}
-    for recurso, prefijos in MAPEO_BLOQUE.items():
-        pts = [
-            (e["x_m"] + e["ancho_m"] / 2.0, e["y_m"] + e["alto_m"] / 2.0)
-            for e in elementos
-            if any(
-                e["id"].startswith(p) or e.get("canonical_id", "").startswith(p) for p in prefijos
-            )
-            and not e["id"].endswith("-RES")
-        ]
-        if not pts:
+    centroides = {}
+    for recurso, bloques in BLOQUES.items():
+        propios = [e for e in elementos if e["canonical_id"] in bloques]
+        if not propios:
             raise ValueError(f"No se encontraron bloques para {recurso}")
-        centroides[recurso] = (
-            sum(p[0] for p in pts) / len(pts),
-            sum(p[1] for p in pts) / len(pts),
-        )
-    sup01_pts = [
-        (e["x_m"] + e["ancho_m"] / 2.0, e["y_m"] + e["alto_m"] / 2.0)
-        for e in elementos
-        if e["id"].startswith("SUP-01")
-    ]
-    centroides["SUP-01"] = (
-        sum(p[0] for p in sup01_pts) / len(sup01_pts),
-        sum(p[1] for p in sup01_pts) / len(sup01_pts),
-    )
+        centroides[recurso] = _centro_medio(propios)
+    centroides["SUP-01"] = _centro_medio([e for e in elementos if e["id"].startswith("SUP-01")])
     return centroides
 
 
-def _matriz_desplazamientos_s(
-    centroides: dict[str, tuple[float, float]],
-    parque: dict[str, int],
-    factor_subzona: float = 0.5,
-) -> dict:
-    """Calcula tiempos de desplazamiento peatonal (Manhattan / 1,2 m/s)."""
-    # Distancia media entre máquinas adyacentes de una misma celda/recurso (m)
-    dist_intra_m = {
-        "centro_culata": 8.0,
-        "metrologia_culata": 6.0,
-        "banco_culata": 5.0,
-        "lavadora_culata": 6.0,
-        "centro_tapa": 7.0,
-        "rectificadora_cbn_OP90": 7.0,
-    }
-    tiempos_intra = {
-        r: round(dist_intra_m.get(r, 4.5) / VELOCIDAD_PEATON_M_S, 3) for r in MAPEO_BLOQUE
-    }
-
-    # Distancias Manhattan entre centroides de recursos dentro de la misma familia
-    inter_m: dict[str, dict[str, float]] = {}
-    for r1 in MAPEO_BLOQUE:
-        inter_m[r1] = {}
-        x1, y1 = centroides[r1]
-        for r2 in MAPEO_BLOQUE:
-            x2, y2 = centroides[r2]
-            if r1 == r2:
-                inter_m[r1][r2] = dist_intra_m.get(r1, 4.5)
-            else:
-                # Factor 0,5 porque en polivalencia cada operario se asigna a subzona contigua
-                inter_m[r1][r2] = round(factor_subzona * (abs(x1 - x2) + abs(y1 - y2)), 2)
-
-    # Distancia media de mantenimiento desde SUP-01 ponderada por las 79 máquinas electromecánicas
+def _viaje_mantenedor(
+    centroides: dict[str, tuple[float, float]], parque: dict[str, int]
+) -> dict[str, float]:
+    """Trayecto medio desde SUP-01, ponderado por las máquinas electromecánicas."""
     x0, y0 = centroides["SUP-01"]
-    recursos_elec = [r for r in MAPEO_BLOQUE if r not in RECURSOS_MANUALES]
-    total_maquinas_elec = sum(parque[r] for r in recursos_elec)
-    dist_media_mant_m = (
-        sum(
-            (abs(centroides[r][0] - x0) + abs(centroides[r][1] - y0)) * parque[r]
-            for r in recursos_elec
-        )
-        / total_maquinas_elec
-    )
-
+    recursos_elec = [r for r in BLOQUES if r not in RECURSOS_MANUALES]
+    media_m = sum(
+        (abs(centroides[r][0] - x0) + abs(centroides[r][1] - y0)) * parque[r] for r in recursos_elec
+    ) / sum(parque[r] for r in recursos_elec)
     return {
         "velocidad_peaton_m_s": VELOCIDAD_PEATON_M_S,
-        "tiempos_intra_celda_s": tiempos_intra,
-        "distancias_entre_recursos_m": inter_m,
-        "distancia_media_sup01_a_maquinas_m": round(dist_media_mant_m, 2),
+        "distancia_media_sup01_a_maquinas_m": round(media_m, 2),
         "tiempo_desplazamiento_mantenedor_ida_vuelta_s": round(
-            2.0 * dist_media_mant_m / VELOCIDAD_PEATON_M_S, 1
+            2.0 * media_m / VELOCIDAD_PEATON_M_S, 1
         ),
     }
 
@@ -196,13 +154,14 @@ def _construir_plan_preventivo(medios_agv: int, medios_tripulados: int) -> dict:
 
 
 def calcular() -> dict:
-    """Reúne la dotación por turno, los recorridos medios y el plan de preventivo."""
+    """Reúne la dotación por turno, el viaje medio de los mantenedores y el plan de preventivo."""
     encaje_comercial = datos.load(ENCAJE_COMERCIAL)
     metodo_sup03 = datos.load(METODO_SUP03)
     intra_auto = datos.load(INTRALOGISTICA_AUTO)
 
-    centroides = _extraer_centroides(encaje_comercial)
-    desplazamientos = _matriz_desplazamientos_s(centroides, det.construir_referencia()["parque"])
+    desplazamientos = _viaje_mantenedor(
+        _extraer_centroides(encaje_comercial), det.construir_referencia()["parque"]
+    )
 
     # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs tripulados previos)
     resumen_auto = intra_auto["resumen_parque_unico_3_turnos"]

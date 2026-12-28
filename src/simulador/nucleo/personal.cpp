@@ -85,9 +85,7 @@ bool Motor::elegir_persona(const Grupo& g, const Unidad& u, int& persona, double
             i == static_cast<int>(g.personas.size()) ? Persona{} : g.personas[i];
         if (!candidata.libre || (fijos && g.puestos[i] != u.recurso)) continue;
         const int junto_a = candidata.ubicacion;
-        const double tarda = junto_a < 0 || junto_a == u.id
-                                 ? 0.0
-                                 : viaje_entre[u.recurso][unidades[junto_a].recurso];
+        const double tarda = junto_a < 0 || junto_a == u.id ? 0.0 : viaje_entre[u.id][junto_a];
         if (persona < 0 || tarda < viaje) {
             persona = i;
             viaje = tarda;

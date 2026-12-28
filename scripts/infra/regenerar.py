@@ -45,6 +45,7 @@ definicion_piezas/derivar_definicion_piezas.py | fabricacion/calcular_reservas_t
 fabricacion/calcular_reservas_ciguenal.py | fabricacion/amarres/calcular_amarres_tapa_culata.py | fabricacion/calcular_ruta_completa.py | emplazamiento/calcular_sensibilidad_ahp.py
 fabricacion/amarres/calcular_mecanica_tapa.py | fabricacion/calcular_balance_tapa.py
 fabricacion/validar_fabricacion_tapa.py | fabricacion/calcular_ruta_ciguenal.py | fabricacion/calcular_recuento_puestos.py | fabricacion/calcular_escenarios_produccion.py
+distribucion_planta/calcular_recorridos_a_pie.py
 plantilla/catalogar_fases_atencion.py
 plantilla/contrastar_fases_atencion.py
 simulacion/simular_reparto_local_culata.py
@@ -80,9 +81,9 @@ simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py --mantenimiento cov3
 plantilla/cubrir_huecos_relevistas.py
 simulacion/ensayar_plazo_ausencias.py
 simulacion/ensayar_averias_por_tipo.py
-simulacion/ensayar_recorridos_y_preventivo.py --lanzar
-simulacion/ensayar_recorridos_y_preventivo.py --lanzar --preagosto
-simulacion/ensayar_recorridos_y_preventivo.py --lanzar --cierre
+simulacion/ensayar_averias_y_preventivo.py --lanzar
+simulacion/ensayar_averias_y_preventivo.py --lanzar --preagosto
+simulacion/ensayar_averias_y_preventivo.py --lanzar --cierre
 simulacion/comprobar_reposicion.py --rehacer
 simulacion/comprobar_reposicion.py --criticas
 simulacion/ensayar_prueba_conjunta.py --lanzar && simulacion/ensayar_prueba_conjunta.py --contraste-crn
@@ -109,11 +110,11 @@ fabricacion/calcular_costes_cierre_conjunto.py
 # Estos solo simulan los años que falten en su registro: para repetirlos hay que retirarlo antes.
 RESULTADOS = "results/fabricacion"
 REANUDAN = {
-    "simulacion/ensayar_recorridos_y_preventivo.py --lanzar": f"{RESULTADOS}/fase2-huecos.json",
-    "simulacion/ensayar_recorridos_y_preventivo.py --lanzar --preagosto": (
+    "simulacion/ensayar_averias_y_preventivo.py --lanzar": f"{RESULTADOS}/fase2-huecos.json",
+    "simulacion/ensayar_averias_y_preventivo.py --lanzar --preagosto": (
         f"{RESULTADOS}/averias-preagosto.json"
     ),
-    "simulacion/ensayar_recorridos_y_preventivo.py --lanzar --cierre": (
+    "simulacion/ensayar_averias_y_preventivo.py --lanzar --cierre": (
         f"{RESULTADOS}/cierre-limitaciones.json"
     ),
     "simulacion/ensayar_prueba_conjunta.py --lanzar": f"{RESULTADOS}/prueba-conjunta.json",

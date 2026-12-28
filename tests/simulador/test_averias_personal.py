@@ -24,10 +24,24 @@ def test_se_prefiere_el_primer_puesto_sin_desplazamiento():
         [motor.Llegadas("CUL", 1, 0)],
         dotacion={"z": 3},
         grupo_por_recurso={"a": "z", "b": "z"},
-        tiempos_a_pie_s={("a", "b"): 10, ("b", "a"): 10},
+        tiempos_a_pie_s={(("a", 0), ("b", 0)): 10, (("b", 0), ("a", 0)): 10},
     )
     assert [t["persona"] for t in res.traza_personal] == [0, 1, 0]
     assert res.caminata_s == 0
+
+
+def test_entre_dos_personas_en_un_mismo_recurso_acude_la_mas_cercana():
+    res = _con_personal(
+        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
+        {"a": 2, "b": 1},
+        [motor.Llegadas("CUL", 2, 0), motor.Llegadas("TAP", 1, 0, 100)],
+        dotacion={"z": 2},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        tiempos_a_pie_s={(("a", 0), ("b", 0)): 40, (("a", 1), ("b", 0)): 30},
+    )
+    assert [t["persona"] for t in res.traza_personal] == [0, 1, 1]
+    assert res.caminata_s == 30
+    assert fines(res, "TAP") == [140]
 
 
 @pytest.mark.parametrize(
@@ -78,7 +92,7 @@ def test_interrupcion_antes_o_al_inicio_del_trabajo_manual(fallo, instante):
         turno_s=TURNO_S,
         cadenas={},
         ventana=(0, 100),
-        tiempos_a_pie_s={("a", "m"): 10},
+        tiempos_a_pie_s={(("a", 0), ("m", 0)): 10},
         politica=_fallos(*([("m", 0, 1 + instante, 10)] if fallo else [])),
         horizonte_s=1 + instante + int(fallo),
     )
@@ -288,7 +302,7 @@ def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
         dotacion={"CUL": 1},
         grupo_por_recurso={"a": "CUL", "b": "CUL"},
         politica=_fallos(("b", 0, 12, 4)),
-        tiempos_a_pie_s={("a", "b"): 10},
+        tiempos_a_pie_s={(("a", 0), ("b", 0)): 10},
         desplazamiento_mantenedor_s=5,
         ventana=(0, 60),
     )

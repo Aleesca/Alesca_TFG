@@ -27,6 +27,7 @@ PRODUCTORES = (
     "definicion_piezas/registrar_cobertura_requisitos_tapa.py",
     "distribucion_planta/calcular_aparcamiento_operativo.py",
     "distribucion_planta/calcular_encaje_comercial.py",
+    "distribucion_planta/calcular_recorridos_a_pie.py",
     "distribucion_planta/comprobar_reservas.py",
     "distribucion_planta/dimensionar_servicios_personal.py",
     "distribucion_planta/medir_giros_pci.py",
@@ -145,15 +146,15 @@ def comprobar(orden):
 
 def campanas_desfasadas():
     """Campañas guardadas con una planta o unos parámetros distintos de los actuales."""
+    import ensayar_averias_y_preventivo as averias
     import ensayar_fiabilidad_plazo_cobertura_continua as fiabilidad
     import ensayar_prueba_conjunta as conjunta
-    import ensayar_recorridos_y_preventivo as recorridos
     from simulador import planta
 
     resultados = "data/fabricacion/resultados"
     comprobaciones = [
         ("averias-por-tipo", "/escenarios/A980_ZF/casos", "huella_planta", planta.huella()),
-        ("respuesta-averias", "/doble_op20/casos", "huella_config", recorridos.huella_ensayo()),
+        ("respuesta-averias", "/doble_op20/casos", "huella_config", averias.huella_ensayo()),
         ("prueba-conjunta", "/casos", "huella_config", conjunta.huella()),
     ]
     for nombre, puntero, campo, actual in comprobaciones:

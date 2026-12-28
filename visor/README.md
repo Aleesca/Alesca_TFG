@@ -17,7 +17,7 @@ Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), la lista en [`
 
 Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/README.md) a escala 1, más el torno de reserva y las dos plumas de las fresadoras, que se dibujan parados. Solo el Haas ST-30L parte de CAD del fabricante. Las demás son reconstrucciones, y la WIDMA es una referencia geométrica, no la máquina elegida.
 
-- [`implantacion.json`](implantacion.json) guarda la posición y el giro de cada máquina, leídos del [plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg). Las plumas no están en ese plano y su sitio sale de la [distribución en planta](../docs/distribucion-planta.md). La unidad del motor toma la máquina de su bloque según el orden del plano.
+- [`implantacion.json`](implantacion.json) guarda la posición, el giro y el contorno de cada máquina, leídos del [plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg). Las plumas no están en ese plano y su sitio sale de la [distribución en planta](../docs/distribucion-planta.md). Qué máquina corresponde a cada unidad del motor lo fija [`calcular_recorridos_a_pie.py`](../scripts/distribucion_planta/calcular_recorridos_a_pie.py).
 - [`maquinas.json`](maquinas.json) es la ficha de cada modelo. Dice qué nodo se mueve, en qué eje, cuánto y qué lo manda. También indica la pieza, la dotación y el amarre de cada operación. Las cotas están en milímetros con Z hacia arriba, como en Fusion.
 - [`poses.mjs`](poses.mjs) calcula la posición de cada parte en un instante a partir del historial del puesto, sin gráficos. El mismo instante da siempre la misma vista.
 
@@ -58,7 +58,7 @@ El script ejecuta las pruebas del visor con pnpm. El número de versión se camb
 node visor/aligerar.mjs
 ```
 
-Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_implantacion.py) vuelve a leerlo con la consola de AutoCAD 2027.
+Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_implantacion.py) vuelve a leerlo con la consola de AutoCAD 2027. Después hay que repetir `calcular_recorridos_a_pie.py`.
 
 ## Omniverse
 

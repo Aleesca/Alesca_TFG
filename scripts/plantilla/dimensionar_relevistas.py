@@ -15,6 +15,7 @@ import distribucion_elegida
 import programacion_turnos as prog
 import reparto as diseno
 import validar_sup08 as sup
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/relevistas-pausa.json"
 PAUSAS = sim.PAUSAS_TURNO_MIN
@@ -86,7 +87,7 @@ ZONAS_ALMACEN = {"almacen_ent": ("ENT",), "almacen_pt": ("PT",), "almacen_ent_pt
 RECURSOS_ZONA = {
     "ALM_ENT": ("almacen_ent",),
     "ALM_PT": ("almacen_pt",),
-    "CUL": ("centro_culata", "banco_culata", "metrologia_culata"),
+    "CUL": (*planta.ESTACIONES_CUL01, "banco_culata", "metrologia_culata"),
     "LAV": ("lavadora_culata",),
     "REC": ("recepcion",),
     "RECEPCION_AL": ("recepcion",),
@@ -117,36 +118,36 @@ def _almacenes_y_sup08():
     )
 
 
-@cache
-def distancias_m():
-    """Manhattan completa entre centroides (sin factor de subzona contigua).
-
-    Incluye los almacenes: entre centroides y, dentro de uno, su diagonal Manhattan.
-    """
-    centroides = sim._extraer_centroides(datos.load(sim.ENCAJE_COMERCIAL))
-    d = sim._matriz_desplazamientos_s(
-        centroides, dict.fromkeys(sim.MAPEO_BLOQUE, 1), factor_subzona=1.0
-    )["distancias_entre_recursos_m"]
+def distancias_almacenes_m():
+    """Manhattan entre los centros de ALM-ENT y ALM-PT y, dentro de cada uno, su diagonal."""
     almacenes, _ = _almacenes_y_sup08()
-    centros = {k: c for k, c in centroides.items() if k in d} | {
-        k: _centro(e) for k, e in almacenes.items()
+    return {
+        (a, b): round(
+            e["ancho_m"] + e["alto_m"]
+            if a == b
+            else sum(abs(p - q) for p, q in zip(_centro(e), _centro(f), strict=True)),
+            2,
+        )
+        for a, e in almacenes.items()
+        for b, f in almacenes.items()
     }
-    for a, (xa, ya) in centros.items():
-        d.setdefault(a, {})
-        for b, (xb, yb) in centros.items():
-            if a in almacenes or b in almacenes:
-                d[a][b] = round(abs(xa - xb) + abs(ya - yb), 2)
-        if a in almacenes:
-            d[a][a] = round(almacenes[a]["ancho_m"] + almacenes[a]["alto_m"], 2)
-    return d
+
+
+@cache
+def trayectos_s():
+    """Lo más que se tarda a pie entre las máquinas de dos recursos, o entre almacenes."""
+    trayectos = {k: m / sim.VELOCIDAD_PEATON_M_S for k, m in distancias_almacenes_m().items()}
+    for ((a, _), (b, _)), segundos in planta.tiempos_a_pie_s().items():
+        trayectos[a, b] = max(segundos, trayectos.get((a, b), 0.0))
+    return trayectos
 
 
 def recorridos(titulares, holguras):
     """Mayor trayecto entre titulares consecutivos de cada relevista (cíclico) frente a lo reservado.
 
-    Peor caso: mayor distancia entre cualquier recurso de la zona de un puesto y de la siguiente.
+    Peor caso: mayor trayecto entre cualquier máquina de la zona de un puesto y de la siguiente.
     """
-    d = distancias_m()
+    trayectos = trayectos_s()
     zonas = {}
     for f in titulares:
         z = RECURSOS_ZONA.get(f["puesto"].rsplit("-", 1)[0].upper())
@@ -156,10 +157,8 @@ def recorridos(titulares, holguras):
     recorrido = [
         round(
             max(
-                (d[a][b] for x, y in zip(z, z[1:] + z[:1], strict=True) for a in x for b in y),
-                default=0,
-            )
-            / sim.VELOCIDAD_PEATON_M_S,
+                trayectos[a, b] for x, y in zip(z, z[1:] + z[:1], strict=True) for a in x for b in y
+            ),
             1,
         )
         if len(z) > 1
@@ -517,7 +516,7 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
 def relevo_almacenes():
     """Relevo de las retráctiles de ENT y PT: pool de 4 titulares frente a un grupo por almacén."""
     almacenes, sup08 = _almacenes_y_sup08()
-    d = distancias_m()
+    d = distancias_almacenes_m()
     velocidad = sim.VELOCIDAD_PEATON_M_S
     esquinas = lambda e: [
         (x, y)
@@ -560,12 +559,12 @@ def relevo_almacenes():
             "capacidad_titulares_por_relevista": capacidad(PAUSAS),
         },
         "trayecto_ent_pt": {
-            "centroides_m": d["almacen_ent"]["almacen_pt"],
-            "centroides_s": round(d["almacen_ent"]["almacen_pt"] / velocidad, 1),
+            "centroides_m": d["almacen_ent", "almacen_pt"],
+            "centroides_s": round(d["almacen_ent", "almacen_pt"] / velocidad, 1),
             "esquinas_peor_caso_m": peor_esquinas_m,
             "esquinas_peor_caso_s": round(peor_esquinas_m / velocidad, 1),
-            "diagonal_dentro_ent_m": d["almacen_ent"]["almacen_ent"],
-            "diagonal_dentro_pt_m": d["almacen_pt"]["almacen_pt"],
+            "diagonal_dentro_ent_m": d["almacen_ent", "almacen_ent"],
+            "diagonal_dentro_pt_m": d["almacen_pt", "almacen_pt"],
             "reservado_minimo_s": 60 * 2 * VIAJE,
         },
         "marcha_titular_a_sup08_s": {

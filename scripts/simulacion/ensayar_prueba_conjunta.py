@@ -25,9 +25,9 @@ import almacen_datos as datos
 import comprobar_reposicion as reposicion
 import corte_anual
 import dimensionar_relevistas as relevistas
+import ensayar_averias_y_preventivo as ensayo_anual
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_personal_ciguenal as personal
-import ensayar_recorridos_y_preventivo as ensayo_anual
 import paralelo
 import piloto_integrado as piloto
 import programacion_turnos as prog

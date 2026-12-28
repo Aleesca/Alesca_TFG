@@ -135,9 +135,9 @@ void Motor::leer_plantilla(Lector& c) {
         if (con_manutencion) r.inact_libres = r.libres;
     }
     if (con_personal) {
-        viaje_entre.resize(recursos.size());
+        viaje_entre.resize(unidades.size());
         for (auto& fila : viaje_entre) {
-            fila.resize(recursos.size());
+            fila.resize(unidades.size());
             for (double& viaje : fila) viaje = c.real();
         }
         for (Grupo& g : grupos) {

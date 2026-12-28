@@ -6,12 +6,12 @@ import pytest
 
 import cerrar_capacidad
 import corte_anual
+import ensayar_averias_y_preventivo as ensayo_anual
 import ensayar_capacidad_reparto as capacidad
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_parque_minimo as parque_minimo
 import ensayar_personal_ciguenal as personal
 import ensayar_prueba_conjunta as conjunta
-import ensayar_recorridos_y_preventivo as ensayo_anual
 import evaluar_parada_semanal as parada_semanal
 import paralelo
 import piloto_integrado as piloto

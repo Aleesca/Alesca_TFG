@@ -20,12 +20,6 @@ from simulador import motor, planta
 DESTINO = datos.ROOT / "build" / "u45" / "app" / "ui"
 N = 1080
 A, B = piloto.TURNO_S, 2 * piloto.TURNO_S
-# Los demás recursos se identifican por su única operación o por el nombre de la celda.
-COMPARTIDOS = {
-    "recepcion": "REC-AL",
-    "turn_mill_OP30_40_50": "OP-30-50",
-    "centro_taladrado_OP60_110": "OP-60-110",
-}
 
 
 def receta_tapa():
@@ -53,40 +47,26 @@ def receta_tapa():
 def modelo(rutas, parque, opciones):
     plano = distribucion_elegida.cargar()["layout"]
     ruta = {}
-    nombres = {}
     for familia, pasos in rutas.items():
         for paso in pasos:
             for sub in paso.suboperaciones:
-                r = paso.recurso
-                nombres[r] = COMPARTIDOS.get(r, r if r.startswith("CUL-01-") else sub.id)
                 ruta[sub.id] = {
                     "familia": familia,
-                    "recurso": r,
+                    "recurso": paso.recurso,
                     "capacidad": paso.piezas_ciclo,
                     "fases": [
                         {"nombre": f.fundamento, "manual": f.manual, "s": f.duracion_s}
                         for f in opciones["fases"][sub.id]
                     ],
                 }
-    # Asignación visual estable dentro del bloque, en el orden de subbloques del plano.
-    unidades = []
-    for recurso, cantidad in parque.items():
-        indice = 0
-        for b in plano["elementos"]:
-            if b["categoria"] != "prod" or b["canonical_id"] != nombres[recurso]:
-                continue
-            for _ in range(b["unidades_subbloque"] or cantidad):
-                unidades.append(
-                    {
-                        "recurso": recurso,
-                        "unidad": indice,
-                        "bloque": b["id"],
-                        "grupo": opciones["grupo_por_recurso"][recurso],
-                    }
-                )
-                indice += 1
-        if indice != cantidad:
-            raise ValueError(f"{recurso}: {indice} puestos en plano y {cantidad} en el motor")
+    unidades = [
+        {
+            **{k: p[k] for k in ("recurso", "unidad", "bloque", "maquina")},
+            "grupo": opciones["grupo_por_recurso"][p["recurso"]],
+        }
+        for p in datos.load(planta.RECORRIDOS_A_PIE, pointer="/puestos")
+        if p["unidad"] < parque[p["recurso"]]
+    ]
     return {
         "plano": plano,
         "tapa": receta_tapa(),
@@ -221,7 +201,6 @@ def calcular(fallo=None):
     if fin <= B:
         raise ValueError("El turno debe ser interior a las llegadas")
     kw = piloto._opciones_motor(
-        parque,
         ventana=(0, fin),
         cortes_s=[A, B],
         conservar_intervalos=False,

@@ -124,7 +124,7 @@ están en `data/fabricacion/resultados/`, dentro del
 | Una máquina menos por etapa | [`ensayar_parque_minimo.py`](../scripts/simulacion/ensayar_parque_minimo.py) | `ensayo-parque-minimo.json` |
 | Entregas al cliente | [`comprobar_entregas_cliente.py`](../scripts/simulacion/comprobar_entregas_cliente.py) | `entregas-cliente.json` |
 | Fines de semana y festivos | [`evaluar_parada_semanal.py`](../scripts/simulacion/evaluar_parada_semanal.py) | `parada-semanal.json` |
-| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
+| Averías largas, preventivo y retrabajos | [`ensayar_averias_y_preventivo.py`](../scripts/simulacion/ensayar_averias_y_preventivo.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
 | Tiempos límite ante una avería larga | [`planificar_respuesta_averias.py`](../scripts/simulacion/planificar_respuesta_averias.py) | `respuesta-averias.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
 
@@ -985,7 +985,7 @@ de fábrica, sin expedición en agosto (`entregas-cliente.json`). Los años
 que no guardan la hora de cada liberación se acotan con el
 mayor retraso de flujo de la semilla crítica. Es una cota desfavorable, no un
 saldo medido. Los
-[ensayos de sensibilidad](#recorridos-averías-largas-preventivo-y-retrabajos) sí
+[ensayos de sensibilidad](#averías-largas-preventivo-y-retrabajos) sí
 guardan la serie horaria (`#/reserva_con_series_simuladas`).
 
 **Manda el calendario del cliente.** Las entregas siguen los días laborables de
@@ -1102,17 +1102,15 @@ Quedan como requisitos de compra y condiciones de operación sin personal:
    designada de guardia (o a la garita 24 h con escalado inmediato al técnico
    de guardia).
 
-#### Recorridos, averías largas, preventivo y retrabajos
+#### Averías largas, preventivo y retrabajos
 
-[`ensayar_recorridos_y_preventivo.py`](../scripts/simulacion/ensayar_recorridos_y_preventivo.py)
+[`ensayar_averias_y_preventivo.py`](../scripts/simulacion/ensayar_averias_y_preventivo.py)
 simula años que cambian un supuesto cada vez (`fase2-huecos.json#/casos`) y,
 con `--preagosto`, otros con una avería de 24 h junto al cierre de agosto
 (`averias-preagosto.json#/casos`). Usa las tres semillas con menos margen de la
 campaña, así que sirve para buscar fallos y no da una probabilidad. Los casos
 `referencia_*` repiten esas semillas sin cambios y son la base de comparación.
 
-- *Recorridos enteros* (`recorridos_*`). La regla de trabajo, y la
-  alternativa descartada, están en la [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
 - *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma como
   parada todas las horas de turno de las máquinas de proceso. Estos casos quitan la parada y
   conservan las horas de técnico, repartidas en bloques generales de última prioridad, y la ley de
@@ -1134,7 +1132,7 @@ La combinación simultánea de estos supuestos se evalúa en la
 #### Prueba conjunta
 
 [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py)
-combina en años completos los recorridos enteros (`"planta"`), las bajas del `7,71 %`
+combina en años completos los recorridos a pie, las bajas del `7,71 %`
 con exigencia de competencia térmica, el preventivo que para la máquina y el
 retrabajo del `2 %` en cada puerta, con un solo torno `OP-20` produciendo
 (`prueba-conjunta.json`). El criterio de aceptación exige liberar los tres cupos,

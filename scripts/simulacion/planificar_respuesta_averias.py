@@ -12,8 +12,8 @@ Ejecutar con:
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
+import ensayar_averias_y_preventivo as ensayo_anual
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
-import ensayar_recorridos_y_preventivo as ensayo_anual
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/respuesta-averias.json"

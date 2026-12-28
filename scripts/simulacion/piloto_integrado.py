@@ -22,7 +22,6 @@ from _comun import media
 from cobertura_turno import (
     SOLAPE_RELEVO_S,
     TURNO_S,
-    VELOCIDAD_PEATON_M_S,
 )
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
@@ -209,38 +208,19 @@ def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, hor
 
 
 def _opciones_motor(
-    parque,
     *,
-    desplazamientos,
     cobertura_mantenimiento=None,
     bajas_turnos=(),
     rng_lab=None,
     **opciones,
 ):
-    """Traduce a las opciones del motor los recorridos, el mantenimiento y las bajas del caso."""
-    distancias = desplazamientos.get("distancias_entre_recursos_m", {})
-    intra = desplazamientos.get("tiempos_intra_celda_s", {})
-
-    def zona(nombre):
-        """Las estaciones de CUL-01 comparten zona si los recorridos no las separan."""
-        if nombre not in distancias and nombre.startswith("CUL-01-"):
-            return "centro_culata"
-        return nombre
-
-    def viaje(origen, destino):
-        a, b = zona(origen), zona(destino)
-        if origen == destino:
-            comun = "centro_culata" if destino.startswith("CUL-01-") else b
-            return intra.get(b, intra.get(comun, 0.0))
-        return distancias.get(a, {}).get(b, 0.0) / VELOCIDAD_PEATON_M_S
-
+    """Traduce a las opciones del motor el mantenimiento y las bajas del caso."""
     traducidas = {
         **opciones,
         "turno_s": TURNO_S,
         "solape_relevo_s": SOLAPE_RELEVO_S,
         "nodos_medidos": NODOS_CULATA,
         "registrar_traza": False,
-        "tiempos_a_pie_s": {(a, b): viaje(a, b) for a in parque for b in parque},
         "bajas_turnos": [
             {ROL_TECNICO.get(g, g): n for g, n in t["bajas_con_polivalencia"].items()}
             for t in bajas_turnos
@@ -250,11 +230,6 @@ def _opciones_motor(
         "rng_lab": rng_lab or np.random.default_rng(SEMILLA + 77),
     }
     cobertura = cobertura_mantenimiento or {}
-    traducidas["desplazamiento_mantenedor_s"] = (
-        0.0
-        if cobertura.get("incluir_desp_en_mttr")
-        else desplazamientos.get("tiempo_desplazamiento_mantenedor_ida_vuelta_s", 0.0)
-    )
     if not cobertura:
         return traducidas
     preventivo_s = cobertura.get("preventivo_lv_h", 0.0) * 3600.0
@@ -317,7 +292,6 @@ def _correr(
     if limite_eventos is None:
         limite_eventos = max(MAX_EVENTOS, 120 * sum(piezas.values()))
     opciones_motor = _opciones_motor(
-        parque,
         ventana=(0, corte_s),
         cortes_s=cortes_s,
         conservar_intervalos=False,

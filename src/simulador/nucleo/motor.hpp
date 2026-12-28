@@ -793,7 +793,7 @@ private:
     vector<Recurso> recursos;
     vector<int> orden_alfabetico;
     vector<Grupo> grupos;
-    vector<vector<double>> viaje_entre;  // Tiempo a pie ``[destino][origen]``.
+    vector<vector<double>> viaje_entre;  // Tiempo a pie entre máquinas ``[destino][origen]``.
     vector<double> cortes;
     int mantenedores = 1;
     vector<FalloExplicito> fallos_explicitos;

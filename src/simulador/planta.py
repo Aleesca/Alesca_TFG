@@ -24,7 +24,7 @@ from cobertura_turno import (
     CONTRASTE_MANUT,
     ENCAJE_COMERCIAL,
     METODO_SUP03,
-    _extraer_centroides,
+    VELOCIDAD_PEATON_M_S,
 )
 from cobertura_turno import (
     DESTINO as COBERTURA_TURNO,
@@ -40,6 +40,7 @@ from simular_reparto_local_culata import (
     _tiempos_enlace_desde_distancias,
 )
 
+RECORRIDOS_A_PIE = "data/distribucion-planta/resultados/recorridos-a-pie.json"
 ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada.json"
 
 # Subflota adoptada que hace los tramos de cada grupo del motor.
@@ -361,7 +362,11 @@ def entradas(
             "puestos_fijos": puestos_fijos,
             "fases": fases,
             "grupo_por_recurso": grupos,
-            "desplazamientos": recorridos_enteros(),
+            "tiempos_a_pie_s": tiempos_a_pie_s(),
+            "desplazamiento_mantenedor_s": datos.load(
+                COBERTURA_TURNO,
+                pointer="/desplazamientos/tiempo_desplazamiento_mantenedor_ida_vuelta_s",
+            ),
             "cadenas": cadenas,
             "flota": flota,
             "plazas": plazas,
@@ -554,61 +559,15 @@ def huella() -> str:
     return hashlib.sha256(repr(entradas()).encode("utf-8")).hexdigest()
 
 
-def recorridos_enteros() -> dict:
-    """Recorridos a pie de toda la planta, enteros y con las tres bahías de ``CUL-01`` separadas.
-
-    La matriz guardada anda la mitad entre recursos y reúne ``CUL-01`` en ``centro_culata``.
-    Aquí las distancias a cada bahía son Manhattan desde el encaje, sin factor 0,5, y dentro de
-    una bahía se mantiene la diagonal de ``centro_culata``.
-    """
-    desplazamientos = datos.load(COBERTURA_TURNO, pointer="/desplazamientos")
-    base = desplazamientos["distancias_entre_recursos_m"]
-    centroides = _centroides_recorridos()
-    diagonal = base["centro_culata"]["centro_culata"]
-    recursos = [*(r for r in base if r != "centro_culata"), *ESTACIONES_CUL01]
-    distancias = {}
-    for a in recursos:
-        fila = distancias[a] = {}
-        for b in recursos:
-            if a not in ESTACIONES_CUL01 and b not in ESTACIONES_CUL01:
-                fila[b] = base[a][b] if a == b else 2 * base[a][b]
-            elif a == b:
-                fila[b] = diagonal
-            else:
-                (xa, ya), (xb, yb) = centroides[a], centroides[b]
-                fila[b] = round(abs(xa - xb) + abs(ya - yb), 2)
-    intra = dict(desplazamientos["tiempos_intra_celda_s"])
-    intra.update(dict.fromkeys(ESTACIONES_CUL01, intra["centro_culata"]))
+def tiempos_a_pie_s() -> dict[tuple[tuple[str, int], tuple[str, int]], float]:
+    """Lo que se tarda en ir de cada máquina a otra, como ``(recurso, unidad)``."""
+    recorridos = datos.load(RECORRIDOS_A_PIE)
+    unidades = [(p["recurso"], p["unidad"]) for p in recorridos["puestos"]]
     return {
-        **desplazamientos,
-        "tiempos_intra_celda_s": intra,
-        "distancias_entre_recursos_m": distancias,
+        (origen, destino): float(metros) / VELOCIDAD_PEATON_M_S
+        for origen, fila in zip(unidades, recorridos["distancias_m"], strict=True)
+        for destino, metros in zip(unidades, fila.split(), strict=True)
     }
-
-
-def _centroides_recorridos() -> dict[str, tuple[float, float]]:
-    """Centroides reales desagregando ``centro_culata`` en sus tres bahías.
-
-    Para cada bahía ``CUL-01-*`` pondera los bloques por área (equivalente al centroide
-    exacto de las 8, 19 y 18 máquinas de 8x8 m en ``geometria_local_cul01.slots_meta``).
-    """
-    encaje = datos.load(ENCAJE_COMERCIAL)
-    centroides = _extraer_centroides(encaje)
-    elementos = distribucion_elegida.cargar(encaje)["layout"]["elementos"]
-    for bahia in ESTACIONES_CUL01:
-        bloques = [
-            e for e in elementos if e.get("canonical_id") == bahia and not e["id"].endswith("-RES")
-        ]
-        if not bloques:
-            raise ValueError(f"No se encontraron bloques para {bahia}")
-        area = sum(e["ancho_m"] * e["alto_m"] for e in bloques)
-        centroides[bahia] = (
-            sum((e["x_m"] + e["ancho_m"] / 2.0) * e["ancho_m"] * e["alto_m"] for e in bloques)
-            / area,
-            sum((e["y_m"] + e["alto_m"] / 2.0) * e["ancho_m"] * e["alto_m"] for e in bloques)
-            / area,
-        )
-    return centroides
 
 
 def _paradas_preventivo(parque, instalado, plan):

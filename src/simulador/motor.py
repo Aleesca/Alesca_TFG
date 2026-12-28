@@ -293,7 +293,10 @@ class Opciones:
     # Calendario por turnos, si se da su duración. Exige personal y manutención.
     turno_s: float | None = None
     solape_relevo_s: float = 0.0
-    tiempos_a_pie_s: Mapping[tuple[str, str], float] = field(default_factory=dict)
+    # Entre cada dos máquinas, dadas como ``(recurso, unidad)``.
+    tiempos_a_pie_s: Mapping[tuple[tuple[str, int], tuple[str, int]], float] = field(
+        default_factory=dict
+    )
     # Bajas de cada turno por grupo de personal o por técnico.
     bajas_turnos: Sequence[Mapping[str, int]] = ()
     # Personas por grupo y turno sin nadie que les releve en la pausa: faltan de una en una,
@@ -898,10 +901,11 @@ class _Caso:
                 )
                 datos += self._flujos_averia(generador, self.ley(nombre))
         if self.grupo:
+            unidades = [(nombre, i) for nombre, n in self.parque.items() for i in range(n)]
             datos += [
                 o.tiempos_a_pie_s.get((origen, destino), 0.0)
-                for destino in self.parque
-                for origen in self.parque
+                for destino in unidades
+                for origen in unidades
             ]
             recursos = list(self.parque)
             for g in self.grupo:

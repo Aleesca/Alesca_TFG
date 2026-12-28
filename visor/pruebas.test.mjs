@@ -27,7 +27,7 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
   assert.equal(new Set(puestos).size, 116);
   assert.deepEqual(
     reserva.map((m) => m.bloque),
-    ["OP-30-50", "OP-30-50", "OP-20-RES"],
+    ["OP-20-RES", "OP-30-50", "OP-30-50"],
   );
   assert.equal(new Set(puestos.map((m) => m.modelo)).size, 15);
   const cajas = {};

@@ -40,7 +40,7 @@ def test_relevo_conserva_la_fase_activa_y_la_dotacion():
         {"m": 2},
         [motor.Llegadas("CUL", 2, 0, TURNO_S - 5)],
         dotacion={"m": 1},
-        tiempos_a_pie_s={("m", "m"): 1},
+        tiempos_a_pie_s={(("m", 0), ("m", 1)): 1},
         ventana=(0, TURNO_S + 30),
         cortes_s=(TURNO_S + 1,),
     )
