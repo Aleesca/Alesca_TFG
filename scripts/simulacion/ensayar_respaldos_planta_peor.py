@@ -23,6 +23,8 @@ DESTINO = "data/fabricacion/resultados/respaldos-planta-peor.json"
 PEOR = piloto.CASO_EXIGENTE
 MTTR_H = PEOR["mttr_s"] / 3600
 REFERENCIA = "planta_elegida"
+# Es una sensibilidad: no hacen falta los 59 años de la campaña que decide el plazo.
+ANOS = 20
 CONSIGNA_H = planta.CAMBIO_RESPALDO_S / 3600
 # Nombre: horas hasta que entra el respaldo (sin él si es ``None``) y reparación media en horas.
 VARIANTES = {
@@ -118,7 +120,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anos", type=int, help="solo los primeros años, sin guardar")
     args = parser.parse_args()
-    registro = calcular(args.anos)
+    registro = calcular(args.anos or ANOS)
     for variante, fila in registro["resumen"].items():
         print(variante, fila)
     if args.anos is None:
