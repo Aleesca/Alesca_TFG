@@ -449,8 +449,8 @@ reparten así ([`reparto.py`](../scripts/plantilla/reparto.py)):
   pesa más en el tramo pequeño.
 - **Si falta alguien, el coordinador reequilibra al empezar el turno.** La primera persona que falte
   sale de Cierres, la segunda de Acabado, la tercera de Norte y la cuarta de Sur, y vuelta a empezar.
-  Es el orden en que menos se resiente la línea. Vale también para quien se cede a cigüeñal, a lavado
-  o a recepción. Por eso las `41` siguen habilitadas en todas las máquinas de culata, como en la
+  Se deja para el final Sur, que es donde más se nota una falta. Vale también para quien se cede a
+  cigüeñal, a lavado o a recepción. Por eso las `41` siguen habilitadas en todas las máquinas de culata, como en la
   [ayuda entre zonas solapadas](https://doi.org/10.1287/mnsc.1030.0166), y el cuadrante las sigue
   contando como un solo grupo.
 - **Lo que no recoge el modelo.** Dentro del turno nadie cambia de cuadrilla, aunque otra acumule
