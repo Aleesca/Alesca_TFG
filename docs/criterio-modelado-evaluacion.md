@@ -326,6 +326,11 @@ caudal sostenido y de la recuperación tras avería.
   [intralogística automatizada](intralogistica-automatizada.md). Los seis
   enlaces de `CUL-01` operan con vehículos compartidos, cunas de `2 pz` y
   `4 pz`, plazas `ESP-*` y existencias finitas de soportes.
+- **Máquina que recibe la pieza.** Entre varias máquinas iguales libres, la de menor número. Es un
+  supuesto: es el desempate habitual al programar máquinas paralelas
+  ([Schutten, 1996](https://ris.utwente.nl/ws/files/6852374/Schutten96list.pdf), apdo. 2) y no se ha
+  encontrado cómo se elige en planta. Carga más las primeras máquinas de cada recurso y, donde están
+  alejadas, influye en lo que se anda.
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
   parámetros de `ESCENARIOS_DISPONIBILIDAD` con `CV = 0,05`. El modelo anual

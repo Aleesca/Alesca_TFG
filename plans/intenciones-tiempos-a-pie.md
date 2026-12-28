@@ -1,6 +1,6 @@
 # Intenciones para decidir el personal con los tiempos a pie corregidos
 
-Va después de [corregir el motor](intenciones-motor-distancias-reales.md) y no se empieza antes. Con las distancias reales
+El motor ya cobra las [distancias reales](../docs/dimensionado-plantilla.md#recorridos-y-salida-al-aseo). Con ellas
 quiero saber si la planta aguanta con la gente que tiene y, si no, cómo repartirla. Misma rama y misma PR,
 `fix/simulacion-tiempos-a-pie`.
 
@@ -12,8 +12,8 @@ El estudio previo señala dos zonas. Se vuelven a medir con el motor corregido, 
   antes de irse no le basta. La primera opción es la de una planta real: repartir a la gente por máquinas contiguas. La
   plantilla ya recoge que en las plantas de mecanizado cada persona tiene sus máquinas y la célula se dispone para andar poco.
   Antes de proponer un reparto se buscan fuentes del sector.
-- **`OP-30–50`.** Una persona sola lleva cuatro máquinas. Si se aprueba descargar y cargar en la misma visita, puede bastar. Si
-  no, hay que reforzarla o reorganizarla.
+- **`OP-30–50`.** Una persona sola lleva cuatro máquinas. Con descargar y cargar en la misma visita puede bastar. Si no, hay que
+  reforzarla o reorganizarla.
 - Añadir personal o mover máquinas queda como último recurso.
 
 Se me enseña el resultado y decido yo. Si la planta aguanta, se mantienen el personal y las reglas.

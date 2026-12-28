@@ -181,6 +181,7 @@ void Motor::leer_rutas(Lector& c) {
                     fase.duracion = c.real();
                     fase.manual = c.logico();
                     fase.es_prep = false;
+                    p.ciclo_automatico |= !fase.manual && fase.duracion > 0;
                 }
             }
         }

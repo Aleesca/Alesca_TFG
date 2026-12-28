@@ -44,6 +44,27 @@ def test_entre_dos_personas_en_un_mismo_recurso_acude_la_mas_cercana():
     assert fines(res, "TAP") == [140]
 
 
+@pytest.mark.parametrize(("corte_s", "pide_b", "empieza_b"), [(10, 17, 25), (0, 8, 10)])
+def test_quien_descarga_carga_antes_de_atender_otra_maquina(corte_s, pide_b, empieza_b):
+    # ``b`` pide mientras se descarga ``a``. Sin ciclo automático, las peticiones van por orden.
+    ciclo = (
+        motor.FaseAtencion(5, True, "carga"),
+        motor.FaseAtencion(corte_s, False, "corte"),
+        motor.FaseAtencion(5, True, "descarga"),
+    )
+    rutas = {"CUL": (paso("a", 10 + corte_s),), "TAP": (paso("b", 1),)}
+    res = _con_personal(
+        rutas,
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 2, 0), motor.Llegadas("TAP", 1, 0, pide_b)],
+        dotacion={"z": 1},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        fases={**fases_manuales(rutas), rutas["CUL"][0].suboperaciones[0].id: ciclo},
+    )
+    (en_b,) = [t["inicio_s"] for t in res.traza_personal if t["recurso"] == "b"]
+    assert en_b == empieza_b
+
+
 @pytest.mark.parametrize(
     ("respaldo", "fallos", "esperado"),
     [

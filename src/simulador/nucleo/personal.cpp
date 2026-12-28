@@ -8,8 +8,7 @@ namespace simulador {
 // Avanza a la siguiente suboperación o cierra el paso si no quedan.
 void Motor::suboperacion(Unidad& u) {
     if (u.siguiente_sub == u.pendientes.size()) {
-        soltar_persona(u);
-        terminar(u);
+        cerrar_visita(u);
         return;
     }
     const Pendiente& p = u.pendientes[u.siguiente_sub++];
@@ -24,6 +23,16 @@ void Motor::suboperacion(Unidad& u) {
     if (p.cobro > 0) u.segmentos.push_back({p.cobro, true, true});
     u.segmentos.insert(u.segmentos.end(), p.sub->fases.begin(), p.sub->fases.end());
     avanzar_fases(u);
+}
+
+// En una máquina de ciclo automático, quien descarga carga antes de irse la pieza que ya espera,
+// salvo que el relevo haya reducido su grupo.
+void Motor::cerrar_visita(Unidad& u) {
+    const bool sigue = paso_de(u.familia, u.paso).ciclo_automatico &&
+                       u.persona < grupos[recursos[u.recurso].grupo].presentes;
+    if (!sigue) soltar_persona(u);
+    terminar(u);
+    if (u.fase != EJECUTANDO_MANUAL) soltar_persona(u);
 }
 
 void Motor::avanzar_fases(Unidad& u) {

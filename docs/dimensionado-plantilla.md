@@ -509,6 +509,15 @@ persona se queda donde termina. Es la regla de todas las zonas salvo `OP-90/100`
 persona tiene su puesto. Quien empieza las fases manuales seguidas de una pieza las acaba antes de
 atender otra máquina.
 
+**Quien descarga carga antes de irse.** En las máquinas de ciclo automático, si la pieza siguiente ya
+espera ahí, la persona la carga en la misma visita aunque haya una petición más antigua. Así se trabaja
+al llevar varias máquinas: el servicio de cada una es
+[descargar y cargar al acabar el ciclo, y luego se anda a la siguiente](https://kaizen-ju.com/storage/images/files/file_17263202405g9Vt.pdf)
+(Groover, *Work Systems*, «Machine clusters»). En los bancos manuales las peticiones van por orden,
+porque ahí la fuente no se aplica. Nadie deja su puesto fijo. La regla alarga la espera de las demás
+máquinas de la zona, así que en `OP-70/80` se vigila la más larga: una pieza templada tiene
+[plazo para el revenido](rutas-fabricacion.md).
+
 La zona se organiza así:
 
 - Todas las personas de una zona están habilitadas en todos sus puestos y la regla consta en su

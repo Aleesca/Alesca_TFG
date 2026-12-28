@@ -158,8 +158,9 @@ struct Paso {
     int recurso = -1, piezas_ciclo = 1, flujo_ciclos = -1;
     int amarre = 0;  // Sin campañas todos los pasos comparten la misma cola.
     double traslado = 0.0;
-    int cola = -1;              // Primer tramo de la cadena que llega a este paso.
-    int registro_maquina = -1;  // Registro horario que suma lo que espera ante la máquina.
+    int cola = -1;                  // Primer tramo de la cadena que llega a este paso.
+    int registro_maquina = -1;      // Registro horario que suma lo que espera ante la máquina.
+    bool ciclo_automatico = false;  // La máquina trabaja sola alguna fase.
     vector<Suboperacion> subs;
     vector<int> auditorias, retornos;
     // Estado.
@@ -612,6 +613,7 @@ private:
     void suboperacion(Unidad& u);
     void avanzar_fases(Unidad& u);
     void iniciar_segmento(Unidad& u);
+    void cerrar_visita(Unidad& u);
     void solicitar(Unidad& u);
     bool elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const;
     void despachar_personal(int grupo);
