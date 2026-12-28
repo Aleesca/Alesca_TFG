@@ -1,4 +1,4 @@
-# PUDU MP2000 · AGV de taller y de horno
+# PUDU MP2000 · AGV de taller
 
 Abrir [pudu-mp2000.f3d](fusion/pudu-mp2000.f3d) para editar la transpaleta
 autónoma, versión MPID01-M. La [vista general](fusion/conjunto.png) la muestra
@@ -24,6 +24,5 @@ biela que los une a la horquilla. No hay solapes entre sólidos con las horquill
 bajas ni altas. El panel del mástil lleva la cara que aparece en las fotos. No
 representa una pantalla de mando.
 
-Faltan el plano del fabricante, el centro de carga, el eje de giro y la
-resistencia a la temperatura del entorno del horno. El modelo no sirve para
+Faltan el plano del fabricante, el centro de carga y el eje de giro. El modelo no sirve para
 acreditar holguras.

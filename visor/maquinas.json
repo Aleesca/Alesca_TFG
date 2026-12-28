@@ -938,6 +938,22 @@
       }
     ]
   },
+  "maxmover-cb-d-2000": {
+    "movimientos": [
+      {
+        "nodos": [
+          "09 Horquillas y carro · elevación"
+        ],
+        "mando": "elevacion",
+        "desplaza_mm": [
+          0,
+          0,
+          100
+        ],
+        "fuente": "Altura de marcha supuesta; la máquina eleva más"
+      }
+    ]
+  },
   "pudu-t300": {
     "movimientos": [
       {

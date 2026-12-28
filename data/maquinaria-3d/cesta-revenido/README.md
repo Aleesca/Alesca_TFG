@@ -6,7 +6,8 @@ Abrir [cesta-revenido.f3d](fusion/cesta-revenido.f3d) para editar la cesta. La
 Es una **propuesta geométrica propia**, no un útil validado ni un producto
 comercial. No se ha encontrado plano público de una cesta para cigüeñales. Está
 pensada para el [Nabertherm W 2200/60 A](../nabertherm-w2200/README.md) y para
-tomarla por debajo con el [PUDU MP2000](../pudu-mp2000/README.md).
+tomarla por debajo con una
+[contrapesada autónoma](../maxmover-cb-d-2000/README.md).
 
 | Geometría | Procedencia |
 | --- | --- |
@@ -38,13 +39,11 @@ está en el componente `06 Cigüeñales`, que se puede ocultar.
 
 ## Limitaciones
 
-- **El MP2000 no puede dejarla en el carro.** La chapa de apoyo del carro está a
-  640 mm en el modelo del horno, cota reconstruida, y las horquillas llegan a
-  200 mm. Con 100 mm de paso bajo la cesta, el MP2000 la levanta unos 100 mm.
-  Hace falta una mesa elevadora, una estación de transferencia u otro equipo de
-  elevación, sin elegir.
-- No hay cálculo resistente ni de vuelco. El MP2000 la toma por el centro y los
-  extremos quedan en voladizo.
+- La chapa de apoyo del carro está a 640 mm en el modelo del horno, cota
+  reconstruida. La [comprobación de la carga](../../../docs/intralogistica-automatizada.md#carga-del-carro-de-op-80)
+  depende de ella y de la tara de este modelo.
+- No hay cálculo resistente. Las horquillas la toman por el centro y los extremos
+  quedan en voladizo.
 - Faltan el reparto de la carga sobre el carro, el flujo de aire, la uniformidad
   de temperatura y el efecto del apoyo en V sobre las pistas templadas.
 - Faltan los puntos de izado de las bandejas y el medio para cargarlas.

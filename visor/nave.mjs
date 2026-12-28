@@ -98,15 +98,16 @@ function colocar(mallas, i, puesto, pose, paso) {
 }
 
 // Vehículo de cada subflota y sitio de su carga, en metros respecto al vehículo elevado.
-// La carga genérica es ilustrativa. La cesta entra girada, con las horquillas por su lado largo.
+// La carga genérica es ilustrativa. Las horquillas toman la cesta por su lado largo,
+// separada del talón lo que sobresale el carro del horno.
 const VEHICULOS = {
   Al: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0] },
   Fe: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0] },
   termico: {
-    modelo: "pudu-mp2000",
+    modelo: "maxmover-cb-d-2000",
     cesta: new T.Matrix4()
       .makeRotationY(Math.PI / 2)
-      .setPosition(-0.16, 0.1, 0),
+      .setPosition(-1.838, 0.09, 0),
   },
   CUL01_CELDA: {
     modelo: "pudu-t300",
