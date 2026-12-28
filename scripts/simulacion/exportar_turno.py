@@ -1,5 +1,6 @@
 """Exporta el segundo turno del piloto U-45-COM tras vaciar las tres líneas."""
 
+import gzip
 import hashlib
 import json
 import subprocess
@@ -195,12 +196,12 @@ def calcular():
         parque,
         ventana=(0, fin),
         cortes_s=[A, B],
-        conservar_intervalos=True,
+        conservar_intervalos=False,
         rng_ciclos=None,
         rng_fallos=None,
         **opciones,
     )
-    kw.update(registrar_eventos=True, registrar_traza=True)
+    kw["registrar_eventos"] = True
     res = motor.simular(
         rutas,
         parque,
@@ -229,8 +230,15 @@ def calcular():
 
 
 def guardar(turno, destino):
-    contenido = json.dumps(turno, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    huella = hashlib.sha256(contenido.encode()).hexdigest()
+    # Cada tabla lleva sus columnas una sola vez. Las marcas conservan la precisión del motor.
+    tablas = {
+        k: [list(v[0]), *[list(e.values()) for e in v]] if v else [[]]
+        for k, v in turno["eventos"].items()
+    }
+    contenido = json.dumps(
+        {**turno, "eventos": tablas}, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    ).encode()
+    huella = hashlib.sha256(contenido).hexdigest()
     paquete = {
         "schemaVersion": 1,
         "runId": huella[:16],
@@ -240,10 +248,11 @@ def guardar(turno, destino):
         "revision": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=datos.ROOT, text=True
         ).strip(),
-        "contenido": contenido,
     }
     destino.mkdir(parents=True, exist_ok=True)
-    (destino / "turno.json").write_text(json.dumps(paquete, ensure_ascii=False), encoding="utf8")
+    with gzip.open(destino / "turno.jsonl.gz", "wb", compresslevel=3) as archivo:
+        archivo.write(json.dumps(paquete).encode() + b"\n")
+        archivo.write(contenido)
     print(paquete["runId"], turno["balance"])
 
 

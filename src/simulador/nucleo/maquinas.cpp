@@ -397,7 +397,7 @@ void Motor::ocupar(Unidad& u) {
     if (registrar_eventos) {
         u.ciclo = ++ciclos;
         for (const EnLote& e : u.piezas)
-            if (e.desde < ahora) colas_pieza(u.id, u.familia, e.id, u.ciclo, e.desde, ahora);
+            if (e.desde < ahora) colas_pieza(u.id, u.familia, u.ciclo, e.desde, ahora, 1, e.id);
     }
     u.pendientes.clear();
     u.siguiente_sub = 0;

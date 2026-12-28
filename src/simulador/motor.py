@@ -783,7 +783,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 16
+_VERSION_FORMATO = 17
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -1274,7 +1274,7 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     _leer_familias(e, caso, r)
     recursos, grupos = list(caso.parque), list(caso.grupo)
     r["traza_personal"] = tuple(_leer_traza(e, caso, recursos, grupos) for _ in range(e.cantidad()))
-    r["eventos"] = _leer_eventos(e, caso)
+    r["eventos"] = _leer_eventos(e, caso) if o.registrar_eventos else {}
     medios = _leer_manutencion(e, caso, o, r)
     r["instantaneas_cortes"] = tuple(_leer_corte(e, caso, o) for _ in range(e.cantidad()))
     r["pendiente"] = {"en curso": r["en_curso"], "medios": medios, **pendiente}
@@ -1448,6 +1448,57 @@ def _leer_traza(e: _Lector, caso: _Caso, recursos, grupos) -> dict:
     }
 
 
+def _leer_mision(lector, caso):
+    cola, vehiculo = lector.enteros(2)
+    familia, paso, i = caso.colas[cola]
+    t = caso.cadenas[familia, paso][i]
+    a, recogida, entrega, retorno, b = lector.reales(5)
+    fila = {
+        "tramo": (familia, paso, i),
+        "flota": t.grupo,
+        "origen": t.origen,
+        "destino": t.destino,
+        "vehiculo": None if vehiculo < 0 else vehiculo,
+        "recogida_s": recogida,
+        "entrega_s": entrega,
+        "listo_s": entrega + t.espera_destino_s,
+        "retorno_s": retorno,
+    }
+    return fila, familia, a, b
+
+
+def _leer_puesto(lector, caso, tipo):
+    unidad, f = lector.enteros(2)
+    recurso, u = caso.unidades[unidad]
+    familia = caso.familias[f] if f >= 0 else None
+    fila = {"recurso": recurso, "unidad": u}
+    (ciclo,) = lector.enteros(1)
+    fila["ciclo"] = ciclo if ciclo >= 0 else None
+    if tipo == "fases":
+        op, fase, persona = lector.enteros(3)
+        (solicitud,) = lector.reales(1)
+        fila.update(
+            operacion=caso.operaciones[op],
+            fase=fase,
+            solicitud_s=solicitud,
+            persona=None if persona < 0 else persona,
+        )
+    elif tipo == "incidentes":
+        op, parada = lector.enteros(2)
+        aviso, a, reparacion, b, retencion, repetir = lector.reales(6)
+        fila.update(
+            operacion=caso.operaciones[op] if op >= 0 else None,
+            parada=bool(parada),
+            aviso_s=aviso,
+            reparacion_s=reparacion,
+            retencion_s=retencion,
+            decision="repetir" if repetir else "reanudar" if familia else "liberar",
+        )
+    if tipo != "incidentes":
+        a, b = lector.reales(2)
+    return fila, familia, a, b
+
+
 def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
     """Decodifica registros de longitud variable, uno por lote, salvo la espera individual."""
     eventos = {}
@@ -1456,53 +1507,10 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
         fin = lector.cantidad() + lector.leidos
         while lector.leidos < fin:
             if tipo == "misiones":
-                cola, vehiculo = lector.enteros(2)
-                familia, paso, i = caso.colas[cola]
-                t = caso.cadenas[familia, paso][i]
-                a, recogida, entrega, retorno, b = lector.reales(5)
-                fila = {
-                    "tramo": (familia, paso, i),
-                    "flota": t.grupo,
-                    "origen": t.origen,
-                    "destino": t.destino,
-                    "vehiculo": None if vehiculo < 0 else vehiculo,
-                    "recogida_s": recogida,
-                    "entrega_s": entrega,
-                    "listo_s": entrega + t.espera_destino_s,
-                    "retorno_s": retorno,
-                }
+                fila, familia, a, b = _leer_mision(lector, caso)
             else:
-                unidad, f = lector.enteros(2)
-                recurso, u = caso.unidades[unidad]
-                familia = caso.familias[f] if f >= 0 else None
-                fila = {"recurso": recurso, "unidad": u}
-                if tipo == "colas":
-                    (pieza,) = lector.enteros(1)
-                (ciclo,) = lector.enteros(1)
-                fila["ciclo"] = ciclo if ciclo >= 0 else None
-                if tipo == "fases":
-                    op, fase, persona = lector.enteros(3)
-                    (solicitud,) = lector.reales(1)
-                    fila.update(
-                        operacion=caso.operaciones[op],
-                        fase=fase,
-                        solicitud_s=solicitud,
-                        persona=None if persona < 0 else persona,
-                    )
-                elif tipo == "incidentes":
-                    op, parada = lector.enteros(2)
-                    aviso, a, reparacion, b, retencion, repetir = lector.reales(6)
-                    fila.update(
-                        operacion=caso.operaciones[op] if op >= 0 else None,
-                        parada=bool(parada),
-                        aviso_s=aviso,
-                        reparacion_s=reparacion,
-                        retencion_s=retencion,
-                        decision="repetir" if repetir else "reanudar" if familia else "liberar",
-                    )
-                if tipo != "incidentes":
-                    a, b = lector.reales(2)
-            ids = [pieza] if tipo == "colas" else lector.enteros(lector.cantidad())
+                fila, familia, a, b = _leer_puesto(lector, caso, tipo)
+            ids = lector.enteros(lector.cantidad())
             filas.append(
                 dict(fila, id=len(filas), familia=familia, piezas=ids, inicio_s=a, fin_s=b)
             )
@@ -1538,7 +1546,7 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
         {"familia": caso.familias[int(f)], "piezas": [int(i)], "inicio_s": a, "fin_s": b}
         for f, i, a, b in batched(lector.lista(), 4, strict=True)
     ]
-    return eventos if caso.o.registrar_eventos else {}
+    return eventos
 
 
 def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
