@@ -16,6 +16,7 @@ namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
 constexpr int VERSION_FORMATO = 14;
+constexpr int FORMATO_EVENTOS = 15;
 
 class Lector {
     std::span<const double> datos;
@@ -85,7 +86,10 @@ public:
 
 Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     : pedir_sorteos(pedir), exponencial(exponencial_) {
-    if (c.entero() != VERSION_FORMATO) throw std::invalid_argument("Versión incompatible del caso");
+    const int version = c.entero();
+    registrar_eventos = version == FORMATO_EVENTOS;
+    if (!registrar_eventos && version != VERSION_FORMATO)
+        throw std::invalid_argument("Versión incompatible del caso");
     horizonte = c.real();
     limite_eventos = c.entero(1);
     comprobar = c.logico();
@@ -426,7 +430,7 @@ EXPORTAR int simular(const double* caso, size_t n, simulador::PedirSorteos pedir
         const auto motor = std::make_unique<simulador::Motor>(lector, pedir, exponencial);
         motor->correr();
         simulador::Escritor salida;
-        salida(simulador::VERSION_FORMATO);
+        salida(caso[0]);
         motor->escribir(salida);
         *n_salida = salida.datos.size();
         *resultado = new double[salida.datos.size()];

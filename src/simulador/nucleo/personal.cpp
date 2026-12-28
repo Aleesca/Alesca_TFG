@@ -19,6 +19,7 @@ void Motor::suboperacion(Unidad& u) {
     u.sub_anotada = false;
     u.segmentos.clear();
     u.siguiente_segmento = 0;
+    u.ordinal_fase = 0;
     if (u.caliente_desde > ahora) u.segmentos.push_back({u.caliente_desde - ahora, false, true});
     if (p.cobro > 0) u.segmentos.push_back({p.cobro, true, true});
     u.segmentos.insert(u.segmentos.end(), p.sub->fases.begin(), p.sub->fases.end());
@@ -37,6 +38,7 @@ void Motor::avanzar_fases(Unidad& u) {
         return;
     }
     u.segmento = u.segmentos[u.siguiente_segmento++];
+    if (!u.segmento.es_prep) ++u.ordinal_fase;
     u.con_segmento = true;
     u.duracion_segmento = u.segmento.es_prep ? u.segmento.duracion : u.segmento.duracion * u.escala;
     iniciar_segmento(u);
@@ -150,6 +152,12 @@ void Motor::imputar_segmento(Unidad& u, double hecho) {
     (u.segmento.es_prep ? r.preparacion : r.proceso) += hecho;
     imputar_piezas(u, hecho);
     const bool manual = u.fase == EJECUTANDO_MANUAL;
+    if (registrar_eventos && hecho > 0) {
+        fases_ejecutadas(u.id, u.familia, u.ciclo, u.sub_actual,
+                         u.segmento.es_prep ? 0 : u.ordinal_fase, manual ? u.persona : -1,
+                         manual ? u.solicitud_desde : u.fase_inicio, u.fase_inicio, ahora);
+        fases_ejecutadas.lista(ids_de(u.piezas));
+    }
     u.fase = SIN_FASE;
     if (!manual) return;
     r.reserva_personal += hecho;

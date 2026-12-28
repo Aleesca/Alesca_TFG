@@ -17,11 +17,22 @@ AP_MM = 1.5
 RADIO_ZAPATA_MM, MARGEN_ZAPATA_MM = 6.0, 4.0
 # Ordenadas de las pasadas elegidas para cubrir la junta con el radio DC/2.
 PASADAS_Y_MM = (-50.0, 0.0, 115.0)
+# Cotas Z de la punta: plano rápido, inicio y fin del avance de mandrinado y junta acabada.
+PLANO_RAPIDO, MANDRINADO_Z, PLANO_CORTE = 55.641, (80.141, 92.641), 82.141
+RAPIDO_MM_MIN = 40000.0
+# Último tramo de bajada de la fresa, a avance. Lo cubre la reserva dinámica del ciclo.
+ENTRADA_AVANCE_MM = 2.0
+DIAMETROS_MANDRINADO_MM = (8, 9.6, 10)
 
 
 def distancia(a, b):
     """Mide la longitud recta entre dos puntos de trayectoria."""
     return math.dist(a, b)
+
+
+def avance_mandrinado(d):
+    """Avance en mm/min a 200 m/min y 0,05 mm/rev."""
+    return (200000 / (math.pi * d)) * 0.05
 
 
 def corte_planeado():
@@ -105,18 +116,17 @@ def calcular():
     )
     # Cada recorrido parte y vuelve al punto de acceso/cambio P=(0,0,0).
     # Es una hipótesis funcional que se debe trasladar al sistema real de máquina.
-    plano_rapido, plano_corte = 55.641, 82.141
     p = (0, 0, 0)
     rapido_taladros = 3 * largo_taladros + 21 * (24.5 + 37.0)
     for inicio, fin in ((ejes[0], ejes[-1]), (ejes[-1], ejes[0]), (ejes[0], ejes[-1])):
-        rapido_taladros += distancia(p, (*inicio, plano_rapido)) + distancia(
-            (*fin, plano_rapido), p
+        rapido_taladros += distancia(p, (*inicio, PLANO_RAPIDO)) + distancia(
+            (*fin, PLANO_RAPIDO), p
         )
     recorridos = lineas + [(entrada_arco, entrada_arco), huella]
     rapido_fresa = sum(
-        distancia(p, (*a, plano_rapido))
-        + distancia((*b, plano_rapido), p)
-        + 2 * (plano_corte - plano_rapido)
+        distancia(p, (*a, PLANO_RAPIDO))
+        + distancia((*b, PLANO_RAPIDO), p)
+        + 2 * (PLANO_CORTE - PLANO_RAPIDO)
         for a, b in recorridos
     )
     bloques = {
@@ -125,9 +135,9 @@ def calcular():
         "cambio_a_fresa": 30.0,
         "retorno_barra_y_reglaje_a_8": 60.0,
         "verificacion_referencias_manual": 24.0,
-        "mandrinado": sum(7 * 12.5 / ((200000 / (math.pi * d)) * 0.05) * 60 for d in (8, 9.6, 10)),
+        "mandrinado": sum(7 * 12.5 / avance_mandrinado(d) * 60 for d in DIAMETROS_MANDRINADO_MM),
         "avance_planeado": largo_avance / corte["vf_mm_min"] * 60,
-        "rapidos_incluido_punto_acceso": (rapido_taladros + rapido_fresa) / 40000 * 60,
+        "rapidos_incluido_punto_acceso": (rapido_taladros + rapido_fresa) / RAPIDO_MM_MIN * 60,
         "reserva_aceleracion_y_husillo": 25.0,
     }
     return {
@@ -190,7 +200,8 @@ def calcular_arco_abierto(
     for y in PASADAS_Y_MM:
         if abs(y - j1[1]) < radio_exclusion_mm:
             dx = math.sqrt(radio_exclusion_mm**2 - (y - j1[1]) ** 2)
-            lineas += [((x_inicio, y), (j1[0] - dx, y)), ((j1[0] + dx, y), (x_fin, y))]
+            # Las dos entran desde fuera: el rápido de bajada no toca la reserva.
+            lineas += [((x_inicio, y), (j1[0] - dx, y)), ((x_fin, y), (j1[0] + dx, y))]
         else:
             lineas.append(((x_inicio, y), (x_fin, y)))
     huella = (
@@ -200,26 +211,25 @@ def calcular_arco_abierto(
     largo_avance = (
         sum(distancia(a, b) for a, b in lineas) + math.pi * radio_exclusion_mm + distancia(*huella)
     )
-    plano_rapido, plano_corte = 55.641, 82.141
     p = (0, 0, 0)
     largo_taladros = base["longitud_ruta_abierta_mm"]
     rapido_taladros = 3 * largo_taladros + 21 * (24.5 + 37.0)
     for inicio, fin in ((ejes[0], ejes[-1]), (ejes[-1], ejes[0]), (ejes[0], ejes[-1])):
-        rapido_taladros += distancia(p, (*inicio, plano_rapido)) + distancia(
-            (*fin, plano_rapido), p
+        rapido_taladros += distancia(p, (*inicio, PLANO_RAPIDO)) + distancia(
+            (*fin, PLANO_RAPIDO), p
         )
     arco_ini = (j1[0] + radio_exclusion_mm, j1[1])
     arco_fin = (j1[0] - radio_exclusion_mm, j1[1])
     recorridos = lineas + [(arco_ini, arco_fin), huella]
     rapido_fresa = sum(
-        distancia(p, (*a, plano_rapido))
-        + distancia((*b, plano_rapido), p)
-        + 2 * (plano_corte - plano_rapido)
+        distancia(p, (*a, PLANO_RAPIDO))
+        + distancia((*b, PLANO_RAPIDO), p)
+        + 2 * (PLANO_CORTE - PLANO_RAPIDO)
         for a, b in recorridos
     )
     bloques = dict(base["bloques_s"])
     bloques["avance_planeado"] = largo_avance / corte["vf_mm_min"] * 60
-    bloques["rapidos_incluido_punto_acceso"] = (rapido_taladros + rapido_fresa) / 40000 * 60
+    bloques["rapidos_incluido_punto_acceso"] = (rapido_taladros + rapido_fresa) / RAPIDO_MM_MIN * 60
     ciclo_e0 = sum(bloques.values())
     ciclo_e1 = round(ciclo_e0 - 180.0 + 48.0, 3)
     manual_e1 = round(base["manual_s"] - 180.0, 3)
@@ -240,3 +250,40 @@ def calcular_arco_abierto(
         "ciclo_e1_s": ciclo_e1,
         "manual_e1_s": manual_e1,
     }
+
+
+def recorrido_tap01():
+    """Movimientos de cada fase desde P, como ``(x, y, z, avance)`` y, en el arco, su centro.
+
+    El avance es nulo en rápido. La longitud total es la que presupuesta el ciclo.
+    """
+    base, arco = calcular(), calcular_arco_abierto()
+    vf = base["corte_planeado"]["vf_mm_min"]
+    p = (0.0, 0.0, 0.0, 0.0)
+
+    def mandrinar(ejes, avance):
+        z0, z1 = MANDRINADO_Z
+        pasos = [((x, y, PLANO_RAPIDO, 0.0), (x, y, z0, 0.0), (x, y, z1, avance)) for x, y in ejes]
+        return [m for (alto, *corte) in pasos for m in (alto, *corte, alto)] + [p]
+
+    def planear(a, b, centro=()):
+        return [
+            (*a, PLANO_RAPIDO, 0.0),
+            (*a, PLANO_CORTE - ENTRADA_AVANCE_MM, 0.0),
+            (*a, PLANO_CORTE, vf),
+            (*b, PLANO_CORTE, vf, *centro),
+            (*b, PLANO_RAPIDO, 0.0),
+            p,
+        ]
+
+    ejes = base["ejes_xy_mm"]
+    fases = {
+        f"mandrinado_{d:g}": mandrinar(orden, avance_mandrinado(d))
+        for d, orden in zip(DIAMETROS_MANDRINADO_MM, (ejes, ejes[::-1], ejes), strict=True)
+    }
+    j1, radio = base["centro_arco_xy_mm"], arco["radio_arco_mm"]
+    fases["planeado_con_JI1"] = [
+        m for a, b in arco["lineas_planeado_xy_mm"] for m in planear(a, b)
+    ] + planear((j1[0] + radio, j1[1]), (j1[0] - radio, j1[1]), j1)
+    fases["planeado_residual_con_JI2"] = planear(*arco["segmento_tras_traslado_xy_mm"])
+    return fases

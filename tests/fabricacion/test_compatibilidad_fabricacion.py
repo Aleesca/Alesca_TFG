@@ -4,10 +4,19 @@ import math
 from itertools import pairwise
 
 import numpy as np
+import pytest
 
 from calcular_balance_tapa import evaluar_capacidad_tap01
+from calcular_ciclo_tapa import (
+    AP_MM,
+    DC_MM,
+    DCX_MM,
+    MANDRINADO_Z,
+    PLANO_CORTE,
+    calcular_arco_abierto,
+    recorrido_tap01,
+)
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
-from calcular_ciclo_tapa import calcular_arco_abierto
 from comprobar_compatibilidad_fabricacion import corredores_libres, encaje_en_recinto
 from util_tap01 import CARRERA_RETIRADA_MM, brazos
 from verificar_suministro_preformas import sensibilidad_probeta_op10
@@ -82,3 +91,41 @@ def test_probeta_propia_solo_resta_entregas_si_no_se_repone():
         < sin["sin_reposicion"]["margen_entregables_esperado"]
     )
     assert con["sin_reposicion"]["probabilidad_p_U"] < sin["sin_reposicion"]["probabilidad_p_U"]
+
+
+def test_el_recorrido_de_tap01_suma_el_presupuesto_y_baja_fuera_de_la_reserva():
+    abierto = calcular_arco_abierto()
+    radio_dc, radio_plaquita = DC_MM / 2, (DCX_MM - DC_MM) / 2
+    x, y = np.meshgrid(np.arange(-376.0, 194.0, 2.0), np.arange(-103.0, 169.0, 2.0))
+    reserva = np.full(x.shape, AP_MM)
+    largo = 0.0
+
+    def fondo(xy):
+        """Altura de la plaquita redonda sobre la junta acabada con el eje en ``xy``."""
+        fuera = np.maximum(np.hypot(x - xy[0], y - xy[1]) - radio_dc, 0.0)
+        return radio_plaquita - np.sqrt(np.maximum(radio_plaquita**2 - fuera**2, 0.0))
+
+    for fase, movimientos in recorrido_tap01().items():
+        previo = (0.0, 0.0, 0.0)
+        for *punto, avance, cx, cy in ([*m, None, None][:6] for m in movimientos):
+            tramo = np.linspace(previo[:2], punto[:2], 400)
+            if cx is None:
+                largo += math.dist(previo, punto)
+            else:
+                radio = math.dist(previo[:2], (cx, cy))
+                a = np.linspace(0.0, math.pi, 400)
+                tramo = np.column_stack((cx + radio * np.cos(a), cy + radio * np.sin(a)))
+                largo += math.pi * radio
+            if fase.startswith("planeado") and punto[2] == PLANO_CORTE:
+                assert avance, "La fresa llega a la junta en rápido"
+                if previo[2] != PLANO_CORTE:
+                    # Al bajar solo roza el filo que deja el cambio de recta a arco.
+                    huella = np.hypot(x - punto[0], y - punto[1]) < DCX_MM / 2
+                    tocada = np.count_nonzero(huella & (reserva - fondo(punto) > 0.05)) * 4.0
+                    assert tocada < 0.05 * math.pi * (DCX_MM / 2) ** 2, punto
+                for xy in tramo:
+                    reserva = np.minimum(reserva, fondo(xy))
+            previo = punto
+    mandrinado = 21 * (MANDRINADO_Z[1] - MANDRINADO_Z[0])
+    presupuesto = abierto["longitud_rapida_mm"] + abierto["longitud_avance_planeado_mm"]
+    assert largo == pytest.approx(presupuesto + mandrinado, abs=0.002)

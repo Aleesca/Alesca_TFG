@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>U-45 · Simulación de planta</title>
+<style>
+*{box-sizing:border-box}body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;margin:0;background:#f6f8fa;color:#192f43;font:14px/1.45 system-ui,sans-serif}
+header,nav,footer,.fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#102638;color:white;padding:14px 22px}header b{font-size:19px;letter-spacing:-.4px}
+small,.nota{color:#516678;font-size:12px}header small{color:#b6cbd6} .push{margin-left:auto}
+button,select{cursor:pointer;background:white;border:1px solid #c6d1d9;padding:8px 12px;border-radius:6px;color:inherit;font:inherit;font-weight:550}
+button:hover{border-color:#008578;color:#006457}button:disabled{opacity:.5;cursor:default}
+button.activo,#play{background:#006c61;color:white;border-color:#006c61}
+main{display:grid;grid-template-columns:1fr 320px;min-height:0}
+article{min-width:0;display:grid;grid-template-rows:auto 1fr auto auto}
+nav,footer,aside,.leyenda{padding:14px 20px;background:white}
+nav{border-bottom:1px solid #d5dfe6}
+aside{border-left:1px solid #d5dfe6;overflow:auto}
+aside select{width:100%;margin-bottom:6px}
+h2{font-size:17px;margin:12px 0 6px}
+h3{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;margin:16px 0 6px;color:#516678}
+#visor{position:relative;min-height:240px}canvas{position:absolute;width:100%;height:100%;touch-action:none}
+#etiqueta{position:absolute;top:15px;left:18px;pointer-events:none;background:#fffef0ed;padding:7px 12px;border-left:4px solid #ed9900;border-radius:4px;font-weight:600}
+.leyenda{font-size:12px;display:flex;flex-wrap:wrap;gap:10px 15px}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+footer{border-top:1px solid #d5dfe6}#barra{width:100%;accent-color:#007668;cursor:pointer}
+#hora{font:600 19px monospace}#play{min-width:93px}
+#mensaje{color:#af3021;font-weight:600}
+#lista button{display:block;width:100%;text-align:left;margin-bottom:4px;font-size:12px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:5px 0;border-bottom:1px solid #e6eaed}td:first-child,th:first-child{text-align:left}
+#dato{background:#eef4f7;padding:12px;border-radius:6px;white-space:pre-line}
+@media(max-width:850px){main{display:block;height:auto}article{min-height:68dvh}header,nav,footer,.leyenda{padding:10px}aside{border:0}header small{display:none}#etiqueta{font-size:11px;top:5px;left:5px}button,select{padding:7px;font-size:12px}}
+header button{background:#087969;border-color:#339687}header button:hover{background:#085a56;color:white}
+dialog{border:none;border-radius:12px;width:420px;color:inherit;padding:26px}dialog::backdrop{background:#122c41aa}
+dialog label{display:grid;gap:6px;margin:12px 0}
+dialog input{padding:9px;border:1px solid #aebfcc;border-radius:5px;font:inherit}
+dialog fieldset{border:0;padding:0;margin:0}dialog h2{margin-top:0;font-size:21px}
+#estado{font-weight:600;color:#05695e;margin:12px 0}
+#run{font-variant-numeric:tabular-nums}#dato{overflow-wrap:anywhere}
+#nota{display:block;margin-top:8px}
+#pista{height:13px;width:100%;margin:0 6px -9px;border-radius:3px;cursor:crosshair}
+#progreso{width:100%;height:8px;display:block;margin:8px 0 2px;accent-color:#008578}
+#visor{overflow:hidden}#visor span{position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:#142c42e3;color:#fff;padding:1px 5px;border-radius:3px;font:600 10px/1.6 system-ui}
+#etiqueta{z-index:1}#kpi td:not(:first-child){font-weight:600}
+#kpi table{margin-bottom:6px}#sub{border-top:1px solid #d5dfe6;padding-top:12px}
+</style>
+<header><b>U-45 / Tarancón</b><small>Simulación de planta</small><small class="push" id="run">Cargando el turno…</small><button id="nuevo" disabled>Nueva simulación</button></header>
+<dialog id="dialogo"><form id="caso"><h2>Simular el segundo turno</h2>
+<p>Se calcularán las tres líneas hasta la salida de la última pieza. La vista cubre de 08:00 a 16:00.</p>
+<label>Escenario<select id="tipo"><option value="base">Planta de referencia</option><option value="fallo">Avería de TAP-01</option></select></label>
+<fieldset id="incidencia" hidden>
+<label>Centro CNC<select id="centro"></select></label>
+<label>Hora del fallo<input id="cuando" type="time" min="08:00:00" max="15:59:59" step="1" required></label>
+<label>Reparación solicitada (s)<input id="duracion" type="number" min="1" max="28800" value="1800" required></label>
+<small>La espera de mantenimiento y las condiciones del puesto pueden prolongar la parada.</small></fieldset>
+<div id="estado" role="status"></div>
+<div class="fila"><button type="button" id="cerrar">Cancelar</button><button class="activo push" id="ejecutar">Ejecutar</button></div>
+</form></dialog>
+<main><article>
+<nav><button id="planta">Planta 3D</button><button id="plano">Cenital</button><button id="foco">Ver puesto</button><button id="pieza">Ver pieza</button>
+<select id="oficinas" aria-label="Edificio de oficinas"><option value="" disabled selected>Oficinas</option><option value="baja">PB · Servicios</option><option value="oficina2">P2 · Oficinas</option><option value="oficina3">P3 · Oficinas</option></select>
+<button class="push" id="captura">PNG</button><button id="video">Grabar</button><button id="csv">CSV</button></nav>
+<div id="visor"><canvas aria-label="Planta y detalle de mecanizado"></canvas><div id="etiqueta"></div></div>
+<div class="leyenda" id="leyenda"></div>
+<footer><div id="pista" title="Actividad del puesto durante el turno"></div><input type="range" id="barra" step="any" aria-label="Instante">
+<button id="play">Reproducir</button><select id="vel" aria-label="Velocidad"></select><output id="hora"></output><small>de 08:00 a 16:00 · tiempo simulado</small>
+<button class="push" id="guardar">Guardar turno</button><button id="abrir">Abrir turno</button><input id="archivo" type="file" accept=".gz" hidden>
+<div id="mensaje" role="alert"></div></footer></article>
+<aside>
+<h3 id="titulo">Producción acumulada</h3><div id="kpi"></div><div id="personal"></div>
+<h3>Puesto · índice del motor</h3><select id="puesto" aria-label="Puesto"></select>
+<h2 id="op"></h2><div id="dato"></div><progress id="progreso" max="1"></progress><small id="resto"></small>
+<small id="nota"></small>
+<h3 id="sub"></h3><div id="lista"></div>
+</aside></main>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./"}}</script>
+<script type="module" src="app.mjs"></script></html>

@@ -249,6 +249,7 @@ class Opciones:
     # Recurso que atiende cada persona del grupo mientras no falta nadie; el resto se reparte.
     puestos_fijos: Mapping[str, Sequence[str]] = field(default_factory=dict)
     registrar_traza: bool = True
+    registrar_eventos: bool = False  # Detalle para reproducir corridas completas.
     # Demora fija hacia cada ``(familia, paso)``, sin medios de transporte.
     traslados: Mapping[tuple[str, int], float] | None = None
 
@@ -471,6 +472,7 @@ class Resultado:
     reserva_personal_s: dict[str, float]
     peticiones_demoradas: dict[str, int]
     traza_personal: tuple[dict, ...]
+    eventos: dict[str, list[dict]]
     pico_cola_personal: dict[str, int]
     caminata_s: float
     caminata_por_grupo_s: dict[str, float]
@@ -782,6 +784,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
 _VERSION_FORMATO = 14
+_FORMATO_EVENTOS = 15  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -832,7 +835,7 @@ class _Caso:
             cuerpo += self._laboratorio() + self._calendario()
         politica = o.politica
         self.datos = [
-            _VERSION_FORMATO,
+            _FORMATO_EVENTOS if o.registrar_eventos else _VERSION_FORMATO,
             math.inf if o.horizonte_s is None else o.horizonte_s,
             o.limite_eventos,
             o.comprobar,
@@ -1205,8 +1208,8 @@ def _tiempo(media: float, cv: float) -> tuple[float, float, float]:
 class _Lector:
     """Recorre el resultado en el orden en que lo escribe ``medida.cpp``."""
 
-    def __init__(self, datos: list[float]):
-        if not datos or datos[0] != _VERSION_FORMATO:
+    def __init__(self, datos: list[float], formato: int):
+        if not datos or datos[0] != formato:
             raise RuntimeError("Versión incompatible del resultado")
         self.datos, self.leidos = datos, 1
 
@@ -1250,7 +1253,7 @@ def _presentes(tabla: dict, minimo: int = 1) -> dict:
 
 def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     """Devuelve los nombres al resultado del núcleo."""
-    e, r = _Lector(datos), {}
+    e, r = _Lector(datos, caso.datos[0]), {}
     pendiente = _leer_totales(e, r)
     _leer_recursos(e, caso, r)
     _leer_laboratorio(e, caso, o, r)
@@ -1271,6 +1274,7 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     _leer_familias(e, caso, r)
     recursos, grupos = list(caso.parque), list(caso.grupo)
     r["traza_personal"] = tuple(_leer_traza(e, caso, recursos, grupos) for _ in range(e.cantidad()))
+    r["eventos"] = _leer_eventos(e, caso) if o.registrar_eventos else {}
     medios = _leer_manutencion(e, caso, o, r)
     r["instantaneas_cortes"] = tuple(_leer_corte(e, caso, o) for _ in range(e.cantidad()))
     r["pendiente"] = {"en curso": r["en_curso"], "medios": medios, **pendiente}
@@ -1442,6 +1446,107 @@ def _leer_traza(e: _Lector, caso: _Caso, recursos, grupos) -> dict:
         "inicio_s": inicio,
         "fin_s": fin,
     }
+
+
+def _leer_mision(lector, caso):
+    cola, vehiculo = lector.enteros(2)
+    familia, paso, i = caso.colas[cola]
+    t = caso.cadenas[familia, paso][i]
+    a, recogida, entrega, retorno, b = lector.reales(5)
+    fila = {
+        "tramo": (familia, paso, i),
+        "flota": t.grupo,
+        "origen": t.origen,
+        "destino": t.destino,
+        "vehiculo": None if vehiculo < 0 else vehiculo,
+        "recogida_s": recogida,
+        "entrega_s": entrega,
+        "listo_s": entrega + t.espera_destino_s,
+        "retorno_s": retorno,
+    }
+    return fila, familia, a, b
+
+
+def _leer_puesto(lector, caso, tipo):
+    unidad, f = lector.enteros(2)
+    recurso, u = caso.unidades[unidad]
+    familia = caso.familias[f] if f >= 0 else None
+    fila = {"recurso": recurso, "unidad": u}
+    (ciclo,) = lector.enteros(1)
+    fila["ciclo"] = ciclo if ciclo >= 0 else None
+    if tipo == "fases":
+        op, fase, persona = lector.enteros(3)
+        (solicitud,) = lector.reales(1)
+        fila.update(
+            operacion=caso.operaciones[op],
+            fase=fase,
+            solicitud_s=solicitud,
+            persona=None if persona < 0 else persona,
+        )
+    elif tipo == "incidentes":
+        op, parada = lector.enteros(2)
+        aviso, a, reparacion, b, retencion, repetir = lector.reales(6)
+        fila.update(
+            operacion=caso.operaciones[op] if op >= 0 else None,
+            parada=bool(parada),
+            aviso_s=aviso,
+            reparacion_s=reparacion,
+            retencion_s=retencion,
+            decision="repetir" if repetir else "reanudar" if familia else "liberar",
+        )
+    if tipo != "incidentes":
+        a, b = lector.reales(2)
+    return fila, familia, a, b
+
+
+def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
+    """Decodifica registros de longitud variable, uno por lote, salvo la espera individual."""
+    eventos = {}
+    for tipo in ("fases", "misiones", "incidentes", "bloqueos", "colas"):
+        filas = eventos[tipo] = []
+        fin = lector.cantidad() + lector.leidos
+        while lector.leidos < fin:
+            if tipo == "misiones":
+                fila, familia, a, b = _leer_mision(lector, caso)
+            else:
+                fila, familia, a, b = _leer_puesto(lector, caso, tipo)
+            ids = lector.enteros(lector.cantidad())
+            filas.append(
+                dict(fila, id=len(filas), familia=familia, piezas=ids, inicio_s=a, fin_s=b)
+            )
+        if lector.leidos != fin:
+            raise RuntimeError(f"Registro incompleto de {tipo}")
+    retenciones = eventos["retenciones"] = []
+    fin = lector.cantidad() + lector.leidos
+    while lector.leidos < fin:
+        f, paso = lector.enteros(2)
+        a, b = lector.reales(2)
+        retenciones.append(
+            {
+                "familia": caso.familias[f],
+                "paso": paso,
+                "inicio_s": a,
+                "fin_s": b,
+                "piezas": lector.enteros(lector.cantidad()),
+            }
+        )
+    esperas = eventos["esperas_transporte"] = []
+    for cola, pieza, a, b in batched(lector.lista(), 4, strict=True):
+        familia, paso, i = caso.colas[int(cola)]
+        esperas.append(
+            {
+                "familia": familia,
+                "piezas": [int(pieza)],
+                "inicio_s": a,
+                "fin_s": b,
+                "origen": caso.cadenas[familia, paso][i].origen,
+            }
+        )
+    eventos["laboratorio"] = [
+        {"familia": caso.familias[int(f)], "piezas": [int(i)], "inicio_s": a, "fin_s": b}
+        for f, i, a, b in batched(lector.lista(), 4, strict=True)
+    ]
+    return eventos
 
 
 def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:

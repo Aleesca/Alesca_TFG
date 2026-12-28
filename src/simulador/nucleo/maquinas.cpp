@@ -212,6 +212,7 @@ void Motor::entrar(int familia, int id, int paso, double desde) {
     if (paso == f.pasos) {
         f.fines_proceso.push_back(ahora);
         if (f.piezas[id].auditorias > 0) {
+            f.piezas[id].inicio_retencion = ahora;
             f.retenidas.insert(id);
             f.pico_retencion = std::max(f.pico_retencion, static_cast<int>(f.retenidas.size()));
             return;
@@ -393,6 +394,11 @@ void Motor::ocupar(Unidad& u) {
         const int nodo = std::exchange(f.piezas[e.id].nodo_entrada, -1);
         if (nodo >= 0) liberar(nodo, 1);
     }
+    if (registrar_eventos) {
+        u.ciclo = ++ciclos;
+        for (const EnLote& e : u.piezas)
+            if (e.desde < ahora) colas_pieza(u.id, u.familia, u.ciclo, e.desde, ahora, 1, e.id);
+    }
     u.pendientes.clear();
     u.siguiente_sub = 0;
     u.tramos.clear();
@@ -569,6 +575,10 @@ void Motor::soltar_bloqueos(int recurso) {
 }
 
 double Motor::imputar_bloqueo(Unidad& u) {
+    if (registrar_eventos) {
+        bloqueos(u.id, u.familia, u.ciclo, u.bloqueo_desde, ahora);
+        bloqueos.lista(ids_de(u.piezas));
+    }
     const double espera = ahora - u.bloqueo_desde;
     recursos[u.recurso].bloqueo += espera;
     imputar_piezas(u, espera);

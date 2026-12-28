@@ -280,6 +280,8 @@ int Motor::abrir_viaje(int cola, int carga) {
     v.ids.clear();
     deque<EnLote>& piezas = colas[cola].piezas;
     for (int i = 0; i < carga; ++i) {
+        if (registrar_eventos && piezas.front().desde < ahora)
+            esperas_transporte(cola, piezas.front().id, piezas.front().desde, ahora);
         v.ids.push_back(piezas.front().id);
         piezas.pop_front();
     }
@@ -317,6 +319,11 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     Viaje& v = viajes[viaje];
     cambiar_ocupados(f, 1);
     if (ventana_inicio <= ahora && ahora < ventana_fin) ++q.viajes;
+    auto anotar_mision = [&](double recogida, double entrega, double retorno, double libre) {
+        if (!registrar_eventos) return;
+        misiones(cola, f.con_posicion ? vehiculo : -1, ahora, recogida, entrega, retorno, libre);
+        misiones.lista(v.ids);
+    };
     if (!f.con_posicion) {
         v.trabajo_vehiculo = q.recogida + q.ida + q.deposito + q.retorno;
         const double recarga = recargar(f, v.trabajo_vehiculo);
@@ -327,6 +334,7 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
         f.tiempo_aproximacion_vacia += en_ventana(llegada, fin_mision);
         programar_viaje(recogida, FIN, Accion::RECOGER, viaje);
         programar_viaje(llegada, FIN, Accion::ENTREGAR, viaje);
+        anotar_mision(recogida, llegada, fin_mision, fin_mision + recarga);
         programar_viaje(fin_mision + recarga, FIN, Accion::RETORNAR, viaje);
         anotar_cola(q.registro, antes);
         return;
@@ -353,6 +361,7 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     v.trabajo_vehiculo = t_aprox + q.recogida + q.ida + q.deposito + t_dev;
     programar_viaje(recogida, FIN, Accion::RECOGER, viaje);
     programar_viaje(llegada, FIN, Accion::ENTREGAR, viaje);
+    anotar_mision(recogida, llegada, fin_mision, fin_mision);
     programar_viaje(fin_mision, FIN, Accion::RETORNAR, viaje);
     anotar_cola(q.registro, antes);
 }

@@ -141,6 +141,7 @@ void Motor::fallar(Unidad& u, double reparacion, int tipo) {
 
 // Para la unidad ya, con su pieza dentro si la tiene, o al soltarla si está bloqueada.
 void Motor::detener(Unidad& u, double reparacion) {
+    u.aviso = ahora;
     u.reparacion_prevista = reparacion;
     if (u.estado == LIBRE)
         averiar_vacia(u);
@@ -319,6 +320,8 @@ void Motor::despachar_mantenedores() {
 }
 
 void Motor::iniciar_reparacion(Unidad& u) {
+    u.peticion = u.espera_desde;
+    u.primera_reparacion = ahora;
     if (con_cobertura && u.especialidad >= 0)
         sumar(espera_especialidad[u.especialidad], ahora - u.espera_desde);
     const TipoAveria* tipo = tipo_de(u);
@@ -511,6 +514,18 @@ bool Motor::imputar_averia_pieza(Unidad& u) {
 void Motor::terminar_reparacion(Unidad& u, double duracion) {
     if (!std::exchange(u.tecnico_aparte, false)) soltar_mantenedor(u.tecnico);
     u.tecnico = -1;
+    if (registrar_eventos) {
+        const bool retenida = hay(u.interrumpida_desde);
+        const int op = !retenida ? -1 : con_personal ? u.sub_actual : u.tramos.front().nombre;
+        incidentes(u.id, retenida ? u.familia : -1, retenida ? u.ciclo : -1, op, u.en_parada,
+                   u.en_parada ? u.parada_pedida : u.aviso, u.peticion, u.primera_reparacion, ahora,
+                   u.ciclo_cortado ? recursos[u.recurso].cuarentena_interrumpidos : 0,
+                   u.ciclo_cortado);
+        if (retenida)
+            incidentes.lista(ids_de(u.piezas));
+        else
+            incidentes(0);
+    }
     cerrar_reparacion(u, duracion);
     // Tras una parada fijada no preventiva se verifica la primera pieza; en averías ya entra
     // en la duración de reparación.
