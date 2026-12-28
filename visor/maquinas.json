@@ -1,0 +1,907 @@
+{
+  "lagun-l2000": {
+    "operario_mm": [
+      2400,
+      -450
+    ],
+    "movimientos": [
+      {
+        "nodos": [
+          "08 Puerta izquierda · abierta"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          983,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Puerta derecha · abierta"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          -983,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "05 Cabezal BBT40 · nariz a 820 de la mesa"
+        ],
+        "mando": "acercamiento",
+        "desplaza_mm": [
+          0,
+          0,
+          -120
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "03 Mesa 2100 x 800 · referencia 1120",
+          "amarre"
+        ],
+        "mando": "vaiven",
+        "desplaza_mm": [
+          150,
+          0,
+          0
+        ],
+        "fuente": null
+      }
+    ],
+    "amarres": [
+      {
+        "modelo": "amarre-culata-base",
+        "operaciones": [
+          "CUL-01.1"
+        ]
+      },
+      {
+        "modelo": "amarre-culata-cierres",
+        "operaciones": [
+          "CUL-01.2+CUL-01.3+CUL-01.4"
+        ],
+        "hasta": "relevo_bridas"
+      },
+      {
+        "modelo": "amarre-culata-laterales",
+        "operaciones": [
+          "CUL-01.2+CUL-01.3+CUL-01.4"
+        ],
+        "desde": "relevo_bridas"
+      },
+      {
+        "modelo": "amarre-culata-guias",
+        "operaciones": [
+          "CUL-01.5G+CUL-01.5C"
+        ]
+      },
+      {
+        "modelo": "amarre-tapa",
+        "operaciones": [
+          "TAP-01"
+        ]
+      }
+    ]
+  },
+  "amarre-culata-base": {
+    "piezas": [
+      {
+        "nodo": "Culata en bruto · plano inferior arriba"
+      }
+    ]
+  },
+  "amarre-culata-cierres": {
+    "piezas": [
+      {
+        "nodo": "Culata con el plano inferior terminado"
+      }
+    ]
+  },
+  "amarre-culata-laterales": {
+    "piezas": [
+      {
+        "nodo": "Culata girada 90 grados"
+      }
+    ]
+  },
+  "amarre-culata-guias": {
+    "piezas": [
+      {
+        "nodo": "Culata · plano inferior arriba"
+      }
+    ]
+  },
+  "amarre-tapa": {
+    "piezas": [
+      {
+        "nodo": "Tapa de culata · junta arriba"
+      }
+    ]
+  },
+  "haas-st-30l": {
+    "operario_mm": [
+      2300,
+      -400
+    ],
+    "movimientos": [
+      {
+        "nodos": [
+          "Puerta izquierda - 673 mm"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          673,
+          0,
+          0
+        ],
+        "fuente": "Hoja del STEP de Haas"
+      },
+      {
+        "nodos": [
+          "Puerta derecha - 857 mm"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          -857,
+          0,
+          0
+        ],
+        "fuente": "Hoja del STEP de Haas"
+      },
+      {
+        "nodos": [
+          "X Axis ST-30(Y)-35(Y) (Both Y & Non-Y)",
+          "BOT Turret ST30-35"
+        ],
+        "mando": "acercamiento",
+        "desplaza_mm": [
+          -700,
+          0,
+          0
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "X Axis ST-30(Y)-35(Y) (Both Y & Non-Y)",
+          "BOT Turret ST30-35"
+        ],
+        "mando": "vaiven",
+        "desplaza_mm": [
+          150,
+          0,
+          0
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "Preforma del cigüeñal · presentación sin amarre",
+          "10in [254mm] Chuck [ST30 Standard]_RETRACT"
+        ],
+        "mando": "giro",
+        "vueltas": 20,
+        "eje": [
+          1,
+          0,
+          0
+        ],
+        "centro_mm": [
+          0,
+          559,
+          1027
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "Preforma del cigüeñal · presentación sin amarre"
+      }
+    ]
+  },
+  "banco-recepcion": {
+    "operario_mm": [
+      1000,
+      -350
+    ],
+    "piezas": [
+      {
+        "nodo": "Pieza · preforma de culata",
+        "operaciones": [
+          "CUL-R"
+        ]
+      },
+      {
+        "nodo": "Pieza · preforma de tapa",
+        "operaciones": [
+          "TAP-R"
+        ]
+      }
+    ],
+    "dotacion": [
+      {
+        "nodo": "09 Dotación para culata",
+        "operaciones": [
+          "CUL-R"
+        ]
+      },
+      {
+        "nodo": "10 Dotación para tapa",
+        "operaciones": [
+          "TAP-R"
+        ]
+      }
+    ]
+  },
+  "banco-rebabado": {
+    "operario_mm": [
+      1000,
+      -350
+    ],
+    "piezas": [
+      {
+        "nodo": "Pieza · culata mecanizada",
+        "operaciones": [
+          "CUL-02"
+        ]
+      },
+      {
+        "nodo": "Pieza · tapa mecanizada",
+        "operaciones": [
+          "TAP-02"
+        ]
+      }
+    ]
+  },
+  "banco-control-final": {
+    "operario_mm": [
+      1000,
+      -350
+    ],
+    "piezas": [
+      {
+        "nodo": "Pieza · culata mecanizada",
+        "operaciones": [
+          "CUL-04"
+        ]
+      },
+      {
+        "nodo": "Pieza · tapa mecanizada",
+        "operaciones": [
+          "TAP-04"
+        ]
+      }
+    ],
+    "dotacion": [
+      {
+        "nodo": "09 Dotación para culata",
+        "operaciones": [
+          "CUL-04"
+        ]
+      },
+      {
+        "nodo": "10 Dotación para tapa",
+        "operaciones": [
+          "TAP-04"
+        ]
+      }
+    ]
+  },
+  "banco-ciguenal": {
+    "operario_mm": [
+      1000,
+      -350
+    ],
+    "piezas": [
+      {
+        "nodo": "Pieza · preforma de cigüeñal"
+      }
+    ],
+    "dotacion": [
+      {
+        "nodo": "09 Dotación para recepción de forja",
+        "operaciones": [
+          "OP-10"
+        ]
+      },
+      {
+        "nodo": "10 Dotación para control final",
+        "operaciones": [
+          "OP-140"
+        ]
+      }
+    ]
+  },
+  "junker-jucrank-3s": {
+    "operario_mm": [
+      1600,
+      -450
+    ],
+    "separar": {
+      "05 Puerta corredera · posición abierta": {
+        "hoja": [
+          "Hoja",
+          "Marco",
+          "Vidrio",
+          "Tirador",
+          "Carro"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "05 Puerta corredera · posición abierta / hoja"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          -891,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN"
+        ],
+        "mando": "acercamiento",
+        "desplaza_mm": [
+          0,
+          -165,
+          0
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN"
+        ],
+        "mando": "vaiven",
+        "desplaza_mm": [
+          250,
+          0,
+          0
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "17 Preforma del cigüeñal · presentación"
+        ],
+        "mando": "giro",
+        "vueltas": 20,
+        "eje": [
+          1,
+          0,
+          0
+        ],
+        "centro_mm": [
+          0,
+          560,
+          1080
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "17 Preforma del cigüeñal · presentación"
+      }
+    ]
+  },
+  "komatsu-gpm320": {
+    "operario_mm": [
+      3280,
+      -450
+    ],
+    "separar": {
+      "11 Puerta corredera abierta": {
+        "hoja": [
+          "Hoja",
+          "Junta de la ventana",
+          "Vidrio",
+          "Tirador",
+          "Carro",
+          "Patín"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "11 Puerta corredera abierta / hoja"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          1355,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "05 Unidad de fresado interior izquierda"
+        ],
+        "mando": "vaiven",
+        "desplaza_mm": [
+          60,
+          0,
+          0
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Unidad de fresado interior derecha"
+        ],
+        "mando": "vaiven",
+        "desplaza_mm": [
+          60,
+          0,
+          0
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "09 Preforma de cigüeñal"
+      }
+    ]
+  },
+  "widma-oh900": {
+    "operario_mm": [
+      1400,
+      -450
+    ],
+    "separar": {
+      "04 Puertas correderas abiertas": {
+        "hoja derecha": [
+          "Hoja derecha",
+          "Marco de vidrio derecha",
+          "Vidrio derecha",
+          "Tirador derecha",
+          "Pletina de enclavamiento derecha",
+          "Colgador derecha",
+          "Rueda derecha"
+        ],
+        "hoja izquierda": [
+          "Hoja izquierda",
+          "Marco de vidrio izquierda",
+          "Vidrio izquierda",
+          "Tirador izquierda",
+          "Pletina de enclavamiento izquierda",
+          "Colgador izquierda",
+          "Rueda izquierda"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "04 Puertas correderas abiertas / hoja izquierda"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          505,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "04 Puertas correderas abiertas / hoja derecha"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          -505,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "16 Preforma del cigüeñal"
+        ],
+        "mando": "giro",
+        "vueltas": 1,
+        "eje": [
+          1,
+          0,
+          0
+        ],
+        "centro_mm": [
+          0,
+          1080,
+          1120
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "16 Preforma del cigüeñal"
+      }
+    ]
+  },
+  "cemb-zbk200-ta": {
+    "operario_mm": [
+      1300,
+      -450
+    ],
+    "separar": {
+      "04 Capó corredero superior": {
+        "hoja": [
+          "Travesaño",
+          "Patín",
+          "Tapa",
+          "Nervio",
+          "Puente",
+          "Barra",
+          "Soporte de la barra",
+          "Tornillo del puente",
+          "Vástago",
+          "Horquilla"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "04 Capó corredero superior / hoja"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          0,
+          -700,
+          0
+        ],
+        "fuente": "Plano de implantación de CEMB"
+      },
+      {
+        "nodos": [
+          "16 Preforma del cigüeñal (presentación)"
+        ],
+        "mando": "giro",
+        "vueltas": 20,
+        "eje": [
+          1,
+          0,
+          0
+        ],
+        "centro_mm": [
+          0,
+          500,
+          1050
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "16 Preforma del cigüeñal (presentación)"
+      }
+    ]
+  },
+  "noyen-compact-800": {
+    "operario_mm": [
+      1000,
+      -450
+    ],
+    "separar": {
+      "04 Puerta de carga y elevación": {
+        "hoja": [
+          "Hoja",
+          "Frente",
+          "Marco",
+          "Vidrio",
+          "Arrastre",
+          "Tope"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "04 Puerta de carga y elevación / hoja"
+        ],
+        "mando": "apertura",
+        "desplaza_mm": [
+          0,
+          0,
+          780
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "08 Rotor portacesta y servomotor",
+          "09 Cesta de 800 × 800 × 600",
+          "17 Cuna para cuatro tapas · propuesta",
+          "18 Tapa de culata 1",
+          "18 Tapa de culata 2",
+          "18 Tapa de culata 3",
+          "18 Tapa de culata 4"
+        ],
+        "mando": "lavado",
+        "vueltas": 8,
+        "eje": [
+          0,
+          1,
+          0
+        ],
+        "centro_mm": [
+          1773,
+          0,
+          1410
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "18 Tapa de culata 1"
+      },
+      {
+        "nodo": "18 Tapa de culata 2"
+      },
+      {
+        "nodo": "18 Tapa de culata 3"
+      },
+      {
+        "nodo": "18 Tapa de culata 4"
+      }
+    ]
+  },
+  "lpw-powerjet-1400": {
+    "operario_mm": [
+      4100,
+      -450
+    ],
+    "ocultar": [
+      "17 Barrido de puertas en el suelo · fuera de cuerpo",
+      "19 Cigüeñales en la cámara · preforma de presentación",
+      "21 Cigüeñales en el puesto de carga · preforma de presentación"
+    ],
+    "separar": {
+      "05 Compuerta de guillotina · levantada": {
+        "hoja": [
+          "Hoja",
+          "Nervio",
+          "Junta de cierre",
+          "Patín"
+        ]
+      },
+      "19 Cigüeñales en la cámara · preforma de presentación": {
+        "cigüeñal": [
+          "Cigüeñal 1"
+        ]
+      },
+      "21 Cigüeñales en el puesto de carga · preforma de presentación": {
+        "cigüeñal": [
+          "Cigüeñal 1"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "05 Compuerta de guillotina · levantada / hoja"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          0,
+          0,
+          -1500
+        ],
+        "fuente": "Geometría del modelo"
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal",
+        "hasta": "tramo_sin_reserva_de_persona",
+        "en": 0
+      },
+      {
+        "nodo": "19 Cigüeñales en la cámara · preforma de presentación / cigüeñal",
+        "desde": "tramo_sin_reserva_de_persona",
+        "en": 0
+      }
+    ]
+  },
+  "inductoheat-crankpro": {
+    "operario_mm": [
+      1700,
+      -450
+    ],
+    "separar": {
+      "03 Puertas correderas": {
+        "puerta 1": [
+          "Puerta 1 · chapa",
+          "Puerta 1 · bastidor",
+          "Puerta 1 · junta",
+          "Puerta 1 · vidrio",
+          "Puerta 1 · placa",
+          "Puerta 1 · tirador",
+          "Puerta 1 · franja",
+          "Puerta 1 · rótulo",
+          "Puerta 1 · tornillos",
+          "Puerta 1 · patines"
+        ],
+        "puerta 2": [
+          "Puerta 2 · chapa",
+          "Puerta 2 · bastidor",
+          "Puerta 2 · junta",
+          "Puerta 2 · vidrio",
+          "Puerta 2 · placa",
+          "Puerta 2 · tirador",
+          "Puerta 2 · franja",
+          "Puerta 2 · rótulo",
+          "Puerta 2 · tornillos",
+          "Puerta 2 · patines"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "03 Puertas correderas / puerta 1"
+        ],
+        "mando": "apertura_carga",
+        "desplaza_mm": [
+          1988,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "03 Puertas correderas / puerta 2"
+        ],
+        "mando": "apertura_descarga",
+        "desplaza_mm": [
+          -1988,
+          0,
+          0
+        ],
+        "fuente": "Geometría del modelo"
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "12 Cigüeñal en la estación 1",
+        "hasta": "proceso_de_estacion"
+      },
+      {
+        "nodo": "13 Cigüeñal en la estación 2",
+        "desde": "proceso_de_estacion"
+      }
+    ]
+  },
+  "mecwash-mwx600": {
+    "operario_mm": [
+      2755,
+      -1450
+    ],
+    "movimientos": [
+      {
+        "nodos": [
+          "04 Puerta de proceso"
+        ],
+        "mando": "apertura",
+        "desplaza_mm": [
+          0,
+          -90,
+          0
+        ],
+        "entre": [
+          0,
+          0.2
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "04 Puerta de proceso"
+        ],
+        "mando": "apertura",
+        "desplaza_mm": [
+          -1000,
+          0,
+          0
+        ],
+        "entre": [
+          0.2,
+          1
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Tambor giratorio y accionamiento",
+          "07 Cesta de 600 × 600 × 800",
+          "16 Cuna de presentación · sin diseñar",
+          "17 Culata del proyecto · presentación"
+        ],
+        "mando": "lavado",
+        "vueltas": 8,
+        "eje": [
+          0,
+          1,
+          0
+        ],
+        "centro_mm": [
+          2755,
+          0,
+          1240
+        ],
+        "fuente": null
+      }
+    ],
+    "piezas": [
+      {
+        "nodo": "17 Culata del proyecto · presentación"
+      }
+    ]
+  },
+  "nabertherm-w2200": {
+    "operario_mm": [
+      160,
+      -450
+    ],
+    "movimientos": [
+      {
+        "nodos": [
+          "13 Puerta batiente · fuera de cuerpo"
+        ],
+        "mando": "cierre",
+        "giro_grados": -100,
+        "eje": [
+          0,
+          0,
+          1
+        ],
+        "centro_mm": [
+          1948,
+          190,
+          0
+        ],
+        "entre": [
+          0.5,
+          1
+        ],
+        "fuente": "Posición de presentación, sin cota de Nabertherm"
+      },
+      {
+        "nodos": [
+          "14 Carro · fuera de cuerpo"
+        ],
+        "mando": "cierre",
+        "desplaza_mm": [
+          0,
+          2580,
+          0
+        ],
+        "entre": [
+          0,
+          0.5
+        ],
+        "fuente": "Posición de presentación, sin cota de Nabertherm"
+      }
+    ]
+  }
+}
