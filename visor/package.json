@@ -1,0 +1,12 @@
+{
+  "name": "u45-reproductor",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test pruebas.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}
