@@ -113,6 +113,15 @@ ESCENARIOS_DISPONIBILIDAD = (
 )
 
 
+# Trabajo del técnico en una avería de más de un turno, en horas: antes y después de esperar el
+# repuesto. Mientras tanto la pieza sale y, tras el mismo apartado que un ciclo cortado, repite la
+# operación en otra máquina.
+TRABAJO_MAYOR = {
+    "trabajo_inicial_h": 3.0,
+    "trabajo_final_h": 5.0,
+    "rearranque_h": 0.0,
+    "apartado_h": planta.CUARENTENA_S / 3600,
+}
 # Lo que se espera el conjunto de una avería mayor: el plazo de entrega contratado o, en las
 # máquinas que lo tienen en planta, lo que se tarda en traerlo del almacén.
 ENTREGA_CONTRATADA_H = 24.0
@@ -176,13 +185,13 @@ def escenario_disponibilidad(esc_id: str) -> dict:
     raise KeyError(esc_id)
 
 
-def _ley_por_tipos(fila: dict) -> LeyFallo:
-    """Ley del motor a partir de un registro de ``LEYES_AVERIA``."""
+def _ley_por_tipos(fila: dict, max_fallos: int = MAX_FALLOS_POR_UNIDAD) -> LeyFallo:
+    """Ley del motor a partir de una fila con la forma de ``LEYES_AVERIA``."""
     tipos = fila["tipos"]
     return LeyFallo(
         media_ttf_s=fila["media_ttf_h"] * 3600,
         media_reparacion_s=sum(t["peso"] * t["media_h"] for t in tipos.values()) * 3600,
-        max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
+        max_fallos_por_unidad=max_fallos,
         reloj=RELOJ_OPERATIVO,
         tipos=tuple(
             TipoAveria(
@@ -281,13 +290,14 @@ def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
         )
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
-    ley = LeyFallo(
-        media_ttf_s=esc["mttf_op_s"],
-        media_reparacion_s=esc["mttr_s"],
-        max_fallos_por_unidad=MAX_FALLOS_CAMPANA_LARGA,
-        reloj=RELOJ_OPERATIVO,
-        sigma_reparacion=esc.get("sigma_reparacion"),
-    )
+    averia = {
+        "peso": 1.0,
+        "media_h": esc["mttr_s"] / 3600,
+        "sigma": esc["sigma_reparacion"],
+        **TRABAJO_MAYOR,
+    }
+    fila = {"media_ttf_h": esc["mttf_op_s"] / 3600, "tipos": {"avería": averia}}
+    ley = _ley_por_tipos(fila, MAX_FALLOS_CAMPANA_LARGA)
     leyes = {recurso: ley for recurso in parque if recurso not in RECURSOS_MANUALES}
     return Politica(
         cv_proceso=esc["cv_proceso"],

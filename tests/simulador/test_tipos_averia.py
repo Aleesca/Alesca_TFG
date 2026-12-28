@@ -110,6 +110,20 @@ def test_la_pieza_de_una_averia_mayor_repite_el_paso_en_otra_maquina():
     assert res.reparacion_por_recurso_s["a"] == 5000
 
 
+def test_una_reparacion_mas_corta_que_las_visitas_deja_la_pieza_y_al_tecnico_en_la_maquina():
+    corta = replace(MAYOR, media_reparacion_s=30.0, apartado_s=7)
+    res = motor.simular(
+        {"CUL": (paso("a", 1000),)},
+        {"a": 2},
+        [motor.Llegadas("CUL", 1, 0)],
+        politica=motor.Politica(leyes_por_recurso={"a": _ley(corta)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(10, 1), ("a", 1): Sorteos()},
+        comprobar=True,
+    )
+    assert fines(res) == [1030]
+    assert res.reparacion_por_recurso_s["a"] == 30
+
+
 def test_el_respaldo_no_vuelve_hasta_que_acaba_la_reparacion_que_cubre():
     # El respaldo cubre 'a' desde t=25. Su montaje se pide en t=95, pero el técnico sigue con 'b'
     # hasta t=290. Cuando 'a' vuelve a fallar en t=125, el respaldo aún es la máquina que produce.
@@ -190,8 +204,8 @@ CON_TECNICO = motor.TipoAveria("avería", 1.0, 100.0)
         (CON_TECNICO, None, 0, lambda averia: 100),
         (CON_TECNICO, (1, 30), 0, lambda averia: 30),
         (CON_TECNICO, (1, 150), 0, lambda averia: 100),
-        # Salen 10 s, pero los trabajos y el rearranque suman 35: la reserva llega antes.
-        (replace(MAYOR, media_reparacion_s=10), (1, 30), 0, lambda averia: 30),
+        # No da para las dos visitas: dura los 10 s sorteados y acaba antes de que llegue la reserva.
+        (replace(MAYOR, media_reparacion_s=10), (1, 30), 0, lambda averia: 10),
         (CON_TECNICO, None, 500, lambda averia: 500 - averia + 100),
         (REARME, None, 500, lambda averia: 100),
     ],
