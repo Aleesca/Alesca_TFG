@@ -33,6 +33,9 @@ se exporta desde Fusion a STEP u otro formato en ese momento. La excepción es
 | [ZEISS CONTURA 7/10/6](zeiss-contura-7106/README.md) | Medición por coordenadas en el laboratorio; unidades sin fijar | [Conjunto en Fusion](zeiss-contura-7106/fusion/zeiss-contura-7106.f3d) |
 | [Pall PCCL](pall-pccl/README.md) | Extracción de partículas de la pieza en el laboratorio; unidades sin fijar | [Conjunto en Fusion](pall-pccl/fusion/pall-pccl.f3d) |
 | [KNOLL CA 100](knoll-ca-100/README.md) | Limpieza de fluidos de corte y rectificado; equipo de ejemplo, unidades sin fijar | [Conjunto en Fusion](knoll-ca-100/fusion/knoll-ca-100.f3d) |
+| [PUDU MP2000](pudu-mp2000/README.md) | AGV de taller y de horno; flota en [intralogística](../../docs/intralogistica-automatizada.md) | [Conjunto en Fusion](pudu-mp2000/fusion/pudu-mp2000.f3d) |
+| [PUDU T300](pudu-t300/README.md) | Robot de célula, versión con elevación; flota en [intralogística](../../docs/intralogistica-automatizada.md) | [Conjunto en Fusion](pudu-t300/fusion/pudu-t300.f3d) |
+| [Cesta de revenido](cesta-revenido/README.md) | Carga de 36 cigüeñales en el horno; propuesta propia sin validar, unidades sin fijar | [Conjunto en Fusion](cesta-revenido/fusion/cesta-revenido.f3d) |
 
 La extracción de nieblas, los depósitos de fluidos y el transporte de virutas no se
 han modelado porque el [inventario](../../docs/inventario-equipos-comerciales.md)

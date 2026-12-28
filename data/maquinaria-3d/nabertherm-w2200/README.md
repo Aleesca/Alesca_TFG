@@ -30,4 +30,6 @@ y la puerta abierta, a 1,40 m, además de sobresalir 0,42 m por la derecha. No
 usar estas medidas ni las partes reconstruidas para acreditar holguras: el
 fabricante debe confirmar la carrera, los raíles y el giro de la puerta.
 
-Queda por añadir la cesta de 36 cigüeñales, que está sin diseñar.
+La [cesta de 36 cigüeñales](../cesta-revenido/README.md) es una propuesta propia en un
+modelo aparte. Cabe en el espacio útil, pero el MP2000 no alcanza la altura del
+carro y falta elegir cómo transferirla.
