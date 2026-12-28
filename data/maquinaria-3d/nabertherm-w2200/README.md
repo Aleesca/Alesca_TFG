@@ -31,5 +31,6 @@ usar estas medidas ni las partes reconstruidas para acreditar holguras: el
 fabricante debe confirmar la carrera, los raíles y el giro de la puerta.
 
 La [cesta de 36 cigüeñales](../cesta-revenido/README.md) es una propuesta propia en un
-modelo aparte. Cabe en el espacio útil, pero el MP2000 no alcanza la altura del
-carro y falta elegir cómo transferirla.
+modelo aparte. Cabe en el espacio útil. La deja en el carro una
+[contrapesada autónoma](../../../docs/intralogistica-automatizada.md#carga-del-carro-de-op-80)
+que entra por la izquierda.

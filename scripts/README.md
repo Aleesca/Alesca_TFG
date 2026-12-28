@@ -159,6 +159,7 @@ Almacenamiento preliminar, envolvente, encajes espaciales I/U y comercial, aparc
 | [`calcular_encaje_espacial_iu.py`](distribucion_planta/calcular_encaje_espacial_iu.py) | Programa espacial de tres familias, contraste geométrico I/U y distancias O-D. |
 | [`calcular_envolvente_planta_preliminar.py`](distribucion_planta/calcular_envolvente_planta_preliminar.py) | Suma reservas conceptuales por función sin convertirlas en aptitud acreditada. |
 | [`comprobar_jornada_muelles.py`](distribucion_planta/comprobar_jornada_muelles.py) | Contrasta las citas y la espera del día punta. |
+| [`comprobar_carga_horno.py`](distribucion_planta/comprobar_carga_horno.py) | Encaje de la contrapesada que carga el carro de los hornos de revenido. |
 | [`comprobar_maniobras.py`](distribucion_planta/comprobar_maniobras.py) | Comprobación parcial de maniobras y esperas. |
 | [`etiquetas_planos_planta.py`](distribucion_planta/etiquetas_planos_planta.py) | Nombres de uso para los planos de distribución de planta. |
 | [`medir_giros_pci.py`](distribucion_planta/medir_giros_pci.py) | Mide el vial PCI dibujado con las esperas ocupadas. |
