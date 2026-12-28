@@ -20,7 +20,7 @@ class Planta : Form {
 
     public Planta() {
         AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "U-45  ·  Simulador de mecanizado";
+        Text = "U-45  ·  Simulador de mecanizado  ·  " + Application.ProductVersion;
         Width = 1480;
         Height = 940;
         MinimumSize = new System.Drawing.Size(960, 680);

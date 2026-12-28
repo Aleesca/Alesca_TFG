@@ -19,7 +19,9 @@ try {
     }
     Expand-Archive $zip $sdk -Force
     Copy-Item "$sdk/lib/net462/Microsoft.Web.WebView2.Core.dll","$sdk/lib/net462/Microsoft.Web.WebView2.WinForms.dll","$sdk/build/native/x64/WebView2Loader.dll","$sdk/LICENSE.txt","$sdk/NOTICE.txt" $out
-    & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs
+    $numero = (Get-Content visor/package.json -Raw | ConvertFrom-Json).version
+    Set-Content build/u45/version.cs "[assembly: System.Reflection.AssemblyInformationalVersion(`"$numero`")]"
+    & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs build\u45\version.cs
     if ($LASTEXITCODE) { throw 'Fallo al compilar la aplicación' }
 
     Copy-Item visor/index.html,visor/app.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,data/cad/estudio/nave.glb.gz $ui

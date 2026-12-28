@@ -298,6 +298,7 @@ async function cargar(b) {
     );
     t = incidente.inicio_s;
   }
+  $("puesto").selectedIndex = seleccion;
   $("barra").min = turno.config.inicio_s;
   $("barra").max = turno.config.fin_s;
   $("run").textContent =
