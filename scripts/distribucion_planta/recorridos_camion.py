@@ -34,7 +34,7 @@ MANIOBRAS = {
     "retroceso/2": ((4.0, 0), (10.05, 0.0666), (12.26, 0.0672), (2.25, 0.0348), (15.0, 0)),
     "salida/1": ((0.02, 0), (16.5, 0.0554), (11.5, 0.0511), (3.76, 0.0103), (9.14, 0)),
     "salida/2": ((2.93, 0), (16.5, 0.0547), (12.0, 0.0521), (2.87, 0.0043), (9.65, 0)),
-    "entrada": ((9.5, 0), (0.66, -0.1029), (11.5, -0.0557), (8.77, 0)),
+    "entrada": ((9.5, 0), (0.66, -0.1029), (11.5, -0.0557), (7.37, 0)),
     "fuera": ((0.36, 0), (7.04, -0.1343), (6.5, -0.0163), (5.3, 0)),
     "fuera/4": ((0.16, 0), (6.66, -0.1247), (0.5, 0.0918), (9.54, 0)),
 }
@@ -170,7 +170,10 @@ def hasta_muelle(origen, puerta, directriz):
     """Enlace hasta la pose previa del plano y retroceso."""
     atras = retroceso(puerta)
     previa = list(atras[0][:4])
-    return ajustar(seguir(origen, directriz(previa), previa), previa) + atras
+    ida = ajustar(seguir(origen, directriz(previa), previa), previa)
+    # La maniobra del plano puede contar los rumbos con alguna vuelta de más.
+    vueltas = [math.tau * round((a - b) / math.tau) for a, b in zip(ida[-1], previa, strict=False)]
+    return ida + [(*f[:2], f[2] + vueltas[2], f[3] + vueltas[3], *f[4:]) for f in atras[1:]]
 
 
 def salida(puerta):
@@ -193,9 +196,9 @@ def calcular():
         x, y, rumbo = INICIO_ENTRADA[0] + paso[0], INICIO_ENTRADA[1] + paso[1], INICIO_ENTRADA[2]
         inicio = [x, y, rumbo, rumbo]
         cruce = (carril, y - (carril - x) * abs(math.tan(rumbo)))
-        ida = ajustar(seguir(parada, [cruce], inicio), inicio) + tramos(inicio, "entrada")
-        legs[f"espera/{k}"] = ida
-        fuera = tramos(list(ida[-1][:4]), "fuera/4" if k == 4 else "fuera")
+        entrada = ajustar(tramos(inicio, "entrada"), plaza)
+        legs[f"espera/{k}"] = ajustar(seguir(parada, [cruce], inicio), inicio) + entrada
+        fuera = tramos(plaza, "fuera/4" if k == 4 else "fuera")
         fin = list(fuera[-1][:4])
         for puerta in puertas():
 

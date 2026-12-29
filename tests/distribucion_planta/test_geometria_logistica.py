@@ -1,5 +1,6 @@
 """Los sitios caben en la implantación y los camiones siguen las maniobras del plano de I-12."""
 
+import itertools
 import math
 
 import pytest
@@ -58,6 +59,24 @@ def test_maniobras_reproducen_los_barridos_del_plano(rutas):
             filas = rutas[nombre][: round(metros / recorridos.PASO_M) + 1]
         diferencia = _barrido(filas).symmetric_difference(plano[nombre]).area
         assert diferencia < 0.06 * plano[nombre].area, nombre
+
+
+def test_esperas_dentro_de_su_plaza_y_salida_como_en_el_plano(rutas):
+    plano = recorridos.patio()
+    plazas = sorted(plano["esperas"], key=lambda p: min(y for _, y in p))
+    for k, plaza in enumerate(plazas, 1):
+        parado = unary_union(recorridos.cuerpos(rutas[f"espera/{k}"][-1]))
+        assert parado.difference(Polygon(plaza)).area < 0.05
+        metros = sum(m for m, _ in recorridos.MANIOBRAS["fuera/4" if k == 4 else "fuera"])
+        filas = rutas[f"espera/{k}/IN-1"][: round(metros / recorridos.PASO_M)]
+        dibujado = Polygon(plano["barridos"][f"fuera/{k}"])
+        assert _barrido(filas).symmetric_difference(dibujado).area < 0.06 * dibujado.area
+
+
+def test_los_rumbos_no_dan_vueltas_de_mas(rutas):
+    for nombre, filas in rutas.items():
+        for a, b in itertools.pairwise(filas):
+            assert max(abs(a[i] - b[i]) for i in (2, 3)) < math.radians(5), nombre
 
 
 def test_recorridos_libran_la_nave_y_los_camiones_parados(rutas):
