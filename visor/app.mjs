@@ -21,8 +21,8 @@ import { clave, exigir, inflar, leer } from "./turno.mjs";
 import { escena } from "./escena.mjs";
 import { linea } from "./linea.mjs";
 import { lista } from "./lista.mjs";
-import { colores, repartir } from "./nave.mjs";
-import { ALERTAS, ESTADOS, LINEAS, modelo, puesto } from "./nombres.mjs";
+import { repartir } from "./nave.mjs";
+import { colores, ALERTAS, ESTADOS, LINEAS, modelo, puesto } from "./nombres.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("escena");

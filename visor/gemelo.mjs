@@ -32,8 +32,8 @@ import {
   verPlanta,
 } from "./informe.mjs";
 import { averias, tramos } from "./linea.mjs";
-import { camara, colores, nave, visibilidad } from "./nave.mjs";
-import { ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
+import { camara, nave, visibilidad } from "./nave.mjs";
+import { colores, ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";

@@ -1,9 +1,21 @@
+import type { Milimetros, Paso, Segundos } from "./datos.mjs";
+type Mandos = Record<string, number | undefined>;
+interface Postura {
+  haz?: string; en: string | null; mira: string | null; izq: string; der: string;
+  util: string | null; pinza: string; pluma: string; inclina: number; cual: number;
+  mandos: Mandos; piezas: (string | null)[]; apoyos: (string | null)[];
+  repite?: { mm: Milimetros[]; s: Segundos } | null;
+}
+interface Accion extends Partial<Postura> { s?: Segundos; mueve?: Mandos; pieza?: string; ciclo?: Accion[] }
+interface FichaTareas { tareas: Record<string, Record<string, string>>; puesto: { llega?: string } }
+interface Gesto { a: Postura; b: Postura; inicio: Segundos; dura: Segundos; espera?: boolean }
+
 // Gestos de cada tarea. El método y los segundos son una propuesta sin cronometrar que cabe en la fase del motor.
 // Una acción cambia lo que nombra y deja lo demás como estaba. Las que no tienen `s` ocupan por igual el tiempo que
 // sobra, quietas o repitiendo su `ciclo`. Si la fase dura menos que las acciones fijas, se comprimen todas a la vez.
 
-const acotar = (u) => Math.max(0, Math.min(1, u));
-const suave = (u) => u * u * (3 - 2 * u);
+const acotar = (u: number) => Math.max(0, Math.min(1, u));
+const suave = (u: number) => u * u * (3 - 2 * u);
 
 export const UTILES = ["Pistola de soplado", "Comparador", "Lima neumática", "Sonda"];
 const SUELTA = { izq: "reposo", der: "reposo" };
@@ -25,12 +37,12 @@ const MARCHA = [
   { haz: "Va al panel", s: 2, en: "panel", izq: "reposo", der: "marcha", mira: "pantalla", util: null, inclina: 0 },
   { haz: "Da marcha", s: 1, der: "reposo", mueve: { acceso: 0 } },
 ];
-const soplar = (s, haz = "Sopla el útil") => [
+const soplar = (s: Segundos, haz = "Sopla el útil") => [
   { haz, s: 0.8, der: "soplado", util: "Pistola de soplado", mira: "soplado" },
   { s: s - 1.4, repite: { mm: [170, 0, 0], s: 1.2 } },
   { s: 0.6, der: "reposo", util: null },
 ];
-const cargar = (la) => [
+const cargar = (la: string) => [
   { haz: `Toma ${la}`, s: 2, en: "soporte", ...PIEZA },
   { haz: `Acerca ${la}`, s: 0.8, pieza: "brazos" },
   { s: 2.2, en: "boca", pieza: "umbral" },
@@ -38,7 +50,7 @@ const cargar = (la) => [
   { s: 1.4, pieza: "asiento" },
   { haz: "Retira las manos", s: 1.5, ...SUELTA },
 ];
-const descargar = (la) => [
+const descargar = (la: string) => [
   { haz: `Toma ${la}`, s: 1.5, ...PIEZA },
   { haz: `Retira ${la}`, s: 1.2, pieza: "sobre" },
   { s: 1.3, pieza: "umbral" },
@@ -51,11 +63,11 @@ const descargar = (la) => [
   ...MARCHA,
 ];
 // Pulsa la válvula del útil y cambia los aprietes que diga `mueve`.
-const apretar = (haz, mueve) => [
+const apretar = (haz: string, mueve?: Mandos) => [
   { haz, s: 1.5, der: "valvula", mira: "valvula", util: null },
   { s: 2, mueve },
 ];
-const relevoTapa = (nuevo, primero, segundo) => [
+const relevoTapa = (nuevo: string, primero: string, segundo: string) => [
   ...ABRIR,
   ...soplar(4),
   ...apretar(primero, { [nuevo]: 1 }),
@@ -67,7 +79,7 @@ const relevoTapa = (nuevo, primero, segundo) => [
 ];
 
 // Al medir está quieta, lee y apunta el valor.
-const medir = (apunta) => ({
+const medir = (apunta: { vuelve?: Accion; pasos: Accion[] }) => ({
   ciclo: [1, 2, 3].flatMap((k) => [
     { haz: "Coloca el comparador", s: 1.3, der: `medida_${k}`, util: "Comparador", mira: `medida_${k}`, inclina: 14, ...apunta.vuelve },
     { haz: "Lee la medida", s: 4.5 },
@@ -106,7 +118,7 @@ const MIRAR = {
   ],
 };
 // Movimiento corto y repetido sobre cada zona.
-const limar = (zona, n, s, mm, haz) => ({
+const limar = (zona: string, n: number, s: Segundos, mm: Milimetros[], haz: string) => ({
   ciclo: Array.from({ length: n }, (_, k) => [
     { haz, s: 0.6, en: "banco", izq: "sujeta", der: `${zona}_${k + 1}`, util: "Lima neumática", mira: `${zona}_${k + 1}`, inclina: 14 },
     { s: s - 0.6, repite: { mm, s: 0.5 } },
@@ -131,7 +143,7 @@ const ENTREGAR = [
 // El pórtico mete la forja sin nadie en el puesto. `sube` y `cruza` son los segundos de cada tramo, y `amarra`, los que
 // tardan en abrirse o cerrarse las garras y los `apoyos`, que son la luneta y los brazos de medición. Los apoyos se cierran
 // cuando la pinza ya ha salido.
-const entrar = (sube, cruza, amarra = 0) => [
+const entrar = (sube: Segundos, cruza: Segundos, amarra = 0) => [
   { s: Math.max(0.6, amarra), en: null, mueve: { puerta: 1, garras: 1, apoyos: 1 }, pinza: "cuna" },
   { s: sube, pieza: "sobre_cuna", pinza: "pieza" },
   { s: cruza, pieza: "sobre_asiento" },
@@ -149,7 +161,7 @@ const ENTRAR_CENITAL = [
   { s: CENITAL.cruza, pinza: "sobre_cuna", mueve: { puerta: 0 } },
   {},
 ];
-const extraer = (sube, cruza, amarra = 0) => [
+const extraer = (sube: Segundos, cruza: Segundos, amarra = 0) => [
   { haz: "Espera la pieza", s: Math.max(0.5, amarra), ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1, apoyos: 1 } },
   { s: cruza, pinza: "sobre_asiento_s" },
   { s: sube, pinza: "asiento_s" },
@@ -186,7 +198,7 @@ const CAMBIAR_ESTACION = [
   { s: 1.5, mueve: { bobinas_s: 1, puerta_s: 0 } },
 ];
 const ABRIR_BOBINAS = [{ s: 1.5, mueve: { bobinas_s: 0 } }];
-const suma = (acciones) => acciones.reduce((t, x) => t + (x.s ?? 0), 0);
+const suma = (acciones: Accion[]) => acciones.reduce((t, x) => t + (x.s ?? 0), 0);
 /** Segundos de la célula de inducción sin calentar. */
 export const INDUCCION = { antes_s: suma(CERRAR_BOBINAS), entre_s: suma(CAMBIAR_ESTACION), despues_s: suma(ABRIR_BOBINAS) };
 // Forja en la mesa del banco con el polipasto.
@@ -226,7 +238,7 @@ const METER_CESTA = [
 const TAPAS = [0, 1, 2, 3];
 const ABATIBLES = [1, 2, 3, 4, 5, 6, 7];
 
-const PLANTILLAS = {
+const PLANTILLAS: Record<string, Accion[]> = {
   tapa_carga: [
     ...ABRIR,
     ...soplar(2.5),
@@ -489,7 +501,7 @@ const PLANTILLAS = {
 // Sitios de la pieza que la llevan en las manos. Sin nadie en el puesto vuelve a su último apoyo.
 const EN_MANOS = new Set(["brazos", "umbral", "sobre"]);
 
-const reposo = (llega) => ({
+const reposo = (llega: string | null) => ({
   ...SUELTA,
   en: null,
   mira: null,
@@ -502,7 +514,7 @@ const reposo = (llega) => ({
   util: null,
   mandos: { acceso: 1 },
 });
-function siguiente(estado, { haz = estado.haz, mueve, pieza, repite = null, ...cambios }) {
+function siguiente(estado: Postura, { haz = estado.haz, mueve, pieza, repite = null, ...cambios }: Accion) {
   const nuevo = { ...estado, ...cambios, haz, repite, mandos: { ...estado.mandos, ...mueve } };
   if (pieza !== undefined) {
     nuevo.piezas = estado.piezas.with(nuevo.cual, pieza);
@@ -512,7 +524,7 @@ function siguiente(estado, { haz = estado.haz, mueve, pieza, repite = null, ...c
 }
 
 // Acciones de la fase con su duración. El tiempo que sobra lo llenan por igual las acciones sin `s`.
-function repartir(acciones, total) {
+function repartir(acciones: Accion[], total: Segundos): { x: Accion; dura: Segundos; espera?: boolean }[] {
   const fijo = suma(acciones),
     resto = Math.max(0, total - fijo) / (acciones.filter((x) => x.s === undefined).length || 1),
     escala = Math.min(1, total / fijo);
@@ -522,22 +534,22 @@ function repartir(acciones, total) {
     const n = resto && Math.max(1, Math.round(resto / suma(ciclo)));
     return Array.from({ length: n }, () => ciclo)
       .flat()
-      .map(({ s: suyos, ...y }) => ({ x: { ...x, ...y }, dura: (suyos * resto) / (n * suma(ciclo)) }));
+      .map(({ s: suyos, ...y }) => ({ x: { ...x, ...y }, dura: (suyos! * resto) / (n * suma(ciclo)) }));
   });
 }
 
-const guardadas = new WeakMap();
+const guardadas = new WeakMap<FichaTareas, Map<string, Gesto[]>>();
 // Pasos de la fase `n` con su estado de partida y de llegada.
-function secuencia(ficha, op, fases, n, total) {
+function secuencia(ficha: FichaTareas, op: string, fases: Paso[], n: number, total: Segundos): Gesto[] {
   if (!guardadas.has(ficha)) guardadas.set(ficha, new Map());
-  const mapa = guardadas.get(ficha),
+  const mapa = guardadas.get(ficha)!,
     k = [op, n, total].join();
-  if (mapa.has(k)) return mapa.get(k);
+  if (mapa.has(k)) return mapa.get(k)!;
   const acciones = PLANTILLAS[ficha.tareas[op][fases[n - 1].nombre]];
   const cargada = ficha.tareas[op][fases[0].nombre];
-  let estado =
+  let estado: Postura =
     n > 1
-      ? secuencia(ficha, op, fases, n - 1, fases[n - 2].s).at(-1).b
+      ? secuencia(ficha, op, fases, n - 1, fases[n - 2].s).at(-1)!.b
       : reposo(cargada ? (ficha.puesto.llega ?? null) : "asiento");
   const pasos = [];
   if (acciones) {
@@ -560,25 +572,25 @@ function secuencia(ficha, op, fases, n, total) {
 
 const PREPARA = { ...siguiente(reposo(null), { haz: "Prepara la máquina", en: "panel", der: "marcha", mira: "pantalla" }), mandos: {} };
 /** Gesto de la preparación entre dos ciclos, que no es una fase de la ruta. El operario acude al panel y se queda. */
-export const preparacion = (hecho) => ({ a: PREPARA, b: PREPARA, u: suave(acotar(hecho / 1.5)), empieza: true });
+export const preparacion = (hecho: Segundos) => ({ a: PREPARA, b: PREPARA, u: suave(acotar(hecho / 1.5)), empieza: true });
 
 /**
  * Lo que hace el puesto en un instante de la fase `n`. Devuelve el estado de partida `a`, el de llegada `b` y la
  * parte hecha `u` entre los dos. Todo lo que se toca se mueve con la misma `u`, así que la mano no se separa.
  */
-export function gesto(ficha, op, fases, n, hecho, total) {
+export function gesto(ficha: FichaTareas, op: string, fases: Paso[], n: number, hecho: Segundos, total: Segundos) {
   const pasos = secuencia(ficha, op, fases, n, total);
-  const { a, b, inicio, dura, espera } = pasos.findLast((p) => p.inicio <= hecho && p.dura) ?? pasos.at(-1);
+  const { a, b, inicio, dura, espera } = pasos.findLast((p) => p.inicio <= hecho && p.dura) ?? pasos.at(-1)!;
   const pasado = Math.min(dura, hecho - inicio);
   const u = dura ? pasado / dura : 1;
   const { mm, s } = b.repite ?? {};
-  const onda = mm && Math.sin(2 * Math.PI * u * Math.max(1, Math.round(dura / s)));
+  const onda = mm && Math.sin(2 * Math.PI * u * Math.max(1, Math.round(dura / s!)));
   // La acción que llena la fase se coloca pronto y luego espera.
   return {
     a,
     b,
     u: suave(espera ? acotar(pasado / 0.8) : u),
-    vaiven: mm?.map((v) => v * onda),
+    vaiven: mm?.map((v) => v * onda!),
     empieza: inicio === 0,
   };
 }

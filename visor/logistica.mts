@@ -1,3 +1,5 @@
+import type { Bastidor, Cambio, Logistica, Segundos, Tabla } from "./datos.mjs";
+interface Inventario { sitios: string[]; piezas: number[]; estados: string[] }
 // Dónde está cada bastidor en un instante. El exportador guarda la apertura y los cambios de sitio, de piezas y de
 // estado en su orden. Aquí se aplican desde el corte más cercano, así que retroceder da lo mismo que avanzar.
 import { cuantos, exigir } from "./turno.mjs";
@@ -6,19 +8,21 @@ const CADA = 400; // cambios entre dos cortes guardados
 const LLENO = 12;
 
 /** Filas de una tabla con sus columnas en la primera. */
-export const filas = ([campos, ...valores]) =>
+export const filas = ([campos, ...valores]: Tabla) =>
   valores.map((v) => Object.fromEntries(campos.map((k, i) => [k, v[i]])));
 
 /** Un lugar en movimiento no es un hueco: `CAMION/id/k`, o el medio que lleva la carga y su unidad. */
-export function historia({ bastidores, apertura, cambios }) {
+export function historia({ bastidores, apertura, cambios }: Logistica) {
   const n = bastidores.length;
   exigir(apertura.length === n, "Falta la apertura de algún bastidor");
-  const corte = ({ sitios, piezas, estados }) => ({ sitios: [...sitios], piezas: [...piezas], estados: [...estados] });
-  const [sitios, piezas, estados] = [0, 1, 2].map((k) => apertura.map((a) => a[k]));
+  const corte = ({ sitios, piezas, estados }: Inventario) => ({ sitios: [...sitios], piezas: [...piezas], estados: [...estados] });
+  const sitios = apertura.map(([sitio]) => sitio);
+  const piezas = apertura.map(([, cantidad]) => cantidad);
+  const estados = apertura.map(([, , estado]) => estado);
   let i = 0,
     ahora = { sitios, piezas, estados };
   const cortes = [corte(ahora)];
-  const aplicar = ([, b, sitio, cantidad, estado]) => {
+  const aplicar = ([, b, sitio, cantidad, estado]: Cambio) => {
     ahora.sitios[b] = sitio;
     ahora.piezas[b] = cantidad;
     ahora.estados[b] = estado;
@@ -28,7 +32,7 @@ export function historia({ bastidores, apertura, cambios }) {
     if (i % CADA === 0) cortes.push(corte(ahora));
   }
   /** Estado tras los cambios anteriores o simultáneos a `t`. No hay que modificarlo. */
-  return (t) => {
+  return (t: Segundos) => {
     const hasta = cuantos(cambios, (c) => c[0] <= t);
     const k = Math.floor(hasta / CADA);
     if (hasta < i || k * CADA > i) {
@@ -41,4 +45,4 @@ export function historia({ bastidores, apertura, cambios }) {
 }
 
 /** Modelo con el que se dibuja un bastidor. Los que llevan lo mismo comparten geometría. */
-export const clase = ([, circuito, familia], piezas) => `${circuito}-${familia}-${Math.min(piezas, LLENO)}`;
+export const clase = ([, circuito, familia]: Bastidor, piezas: number) => `${circuito}-${familia}-${Math.min(piezas, LLENO)}`;

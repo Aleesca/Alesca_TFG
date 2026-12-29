@@ -4,13 +4,7 @@ import { aplicar, giroX, indexado, posesDe, sobreAmarre } from "./poses.mjs";
 import { UTILES, apuntar, procesoEn, rasgosDe, separacion, trabajados } from "./proceso.mjs";
 import { avanceEn } from "./turno.mjs";
 
-export const COLOR = {
-  bruto: 0x8b8a86,
-  semi: 0xaeb6bc,
-  final: 0xdde4e8,
-  ahora: 0x12a594,
-  caliente: 0xff6a1c,
-};
+import { COLOR } from "./nombres.mjs";
 const ARRIBA = new T.Vector3(0, 1, 0);
 const LARGO = new T.Vector3(1, 0, 0);
 const CALIENTE = new T.Color(COLOR.caliente);

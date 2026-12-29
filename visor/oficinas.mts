@@ -1,3 +1,5 @@
+import type { Segundos } from "./datos.mjs";
+type Acto = { manos: number[][]; mira: number[] };
 // Figuras decorativas de SUP-08. No salen del motor ni cuentan como operarios. Su postura solo depende del instante.
 import { delCuerpo, pasoCorto, pisar } from "./personas.mjs";
 
@@ -33,20 +35,20 @@ const ACTOS = {
   escucha: { manos: [[190, 470, 850], [-190, 470, 850]] },
   habla: { manos: [[230, 420, 960], [-230, 440, 1010]] },
 };
-const A_SOLAS = ["teclea", "lee", "teclea", "para"];
-const azar = (i, n) => Math.floor(1e4 * Math.abs(Math.sin(12.9898 * i + 78.233 * n))) % 97;
+const A_SOLAS = ["teclea", "lee", "teclea", "para"] as const;
+const azar = (i: number, n: number) => Math.floor(1e4 * Math.abs(Math.sin(12.9898 * i + 78.233 * n))) % 97;
 
 // Acto en curso y el anterior, con la parte hecha del cambio entre los dos. Cada figura lleva su ritmo.
-function turno(t, dura_s, desfase_s) {
+function turno(t: Segundos, dura_s: Segundos, desfase_s: Segundos) {
   const x = (t + desfase_s) / dura_s,
     n = Math.floor(x),
     u = Math.min(1, ((x - n) * dura_s) / 1.8);
   return { n, u: u * u * (3 - 2 * u) };
 }
-function sentada([piso, x, z, giro], a, b, u, mueve) {
+function sentada([piso, x, z, giro]: number[], a: Acto, b: Acto, u: number, mueve: number[][]) {
   const sitio = [0, 0, giro];
-  const punto = (p) => delCuerpo(sitio, p);
-  const mano = (k) => pasoCorto(a.manos[k], b.manos[k], u).map((v, i) => v + (mueve?.[k][i] ?? 0));
+  const punto = (p: number[]) => delCuerpo(sitio, p);
+  const mano = (k: number) => pasoCorto(a.manos[k], b.manos[k], u).map((v, i) => v + (mueve?.[k][i] ?? 0));
   return {
     piso,
     lugar: [x, PISOS_M[piso], z],
@@ -62,26 +64,26 @@ function sentada([piso, x, z, giro], a, b, u, mueve) {
 }
 
 /** Figuras de las oficinas en el instante t. Sin `detalle` conservan la postura, con las manos quietas. */
-export function oficinistas(t, detalle = true) {
+export function oficinistas(t: Segundos, detalle = true) {
   const solas = SILLAS.map((silla, i) => {
     const { n, u } = turno(t, 70 + 13 * (i % 5), 37 * i);
     const [a, b] = [n - 1, n].map((k) => A_SOLAS[azar(i, k) % A_SOLAS.length]);
-    const pulsa = (k) => [0, 0, b === "teclea" && detalle ? 9 * u * Math.max(0, Math.sin(16 * t + 2.3 * i + 2 * k)) : 0];
+    const pulsa = (k: number) => [0, 0, b === "teclea" && detalle ? 9 * u * Math.max(0, Math.sin(16 * t + 2.3 * i + 2 * k)) : 0];
     return sentada(silla, ACTOS[a], ACTOS[b], u, [pulsa(0), pulsa(1)]);
   });
   // En la reunión habla una persona y las demás la miran.
   const { n, u } = turno(t, 34, 0);
   const [antes, ahora] = [n - 1, n].map((k) => azar(5, k) % REUNION.length);
-  const cara = (i, j) => {
+  const cara = (i: number, j: number) => {
     const [, x, z, giro] = REUNION[i],
       [, x2, z2] = REUNION[j],
       s = giro ? -1 : 1;
     return [-s * 1000 * (x2 - x), s * 1000 * (z - z2), 1180];
   };
   const reunidas = REUNION.map((silla, i) => {
-    const acto = (habla) =>
+    const acto = (habla: number) =>
       i === habla ? { ...ACTOS.habla, mira: cara(i, (i + 2) % 4) } : { ...ACTOS.escucha, mira: cara(i, habla) };
-    const gesto = (k) =>
+    const gesto = (k: number) =>
       i === ahora && detalle ? [30, 25, 45].map((mm, e) => mm * u * Math.sin(2.1 * t + 1.7 * k + e)) : [0, 0, 0];
     return sentada(silla, acto(antes), acto(ahora), u, [gesto(0), gesto(1)]);
   });

@@ -1,10 +1,14 @@
+import type { Modelo } from "./datos.mjs";
+interface Controles { grupos: HTMLElement; buscador: HTMLInputElement; alertas: HTMLInputElement; vacio: HTMLElement }
+type Estado = keyof typeof ESTADOS;
+interface Fila { fila: HTMLButtonElement; forma: HTMLElement; dato: HTMLElement; bloque: string; texto: string; estado?: Estado }
 import { ALERTAS, ESTADOS, lineas, puesto } from "./nombres.mjs";
 
-const normal = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const normal = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 // Puestos agrupados por línea. Solo se toca una fila cuando cambia su estado.
-export function lista({ grupos, buscador, alertas, vacio }, modelo, elegir) {
-  const filas = [];
+export function lista({ grupos, buscador, alertas, vacio }: Controles, modelo: Modelo, elegir: (i: number) => void) {
+  const filas: Fila[] = [];
   const secciones = [...lineas(modelo)].map(([linea, indices]) => {
     const seccion = document.createElement("section"),
       titulo = document.createElement("h2");
@@ -42,8 +46,8 @@ export function lista({ grupos, buscador, alertas, vacio }, modelo, elegir) {
       for (const f of s.filas) {
         f.fila.hidden =
           !palabras.every((p) => f.texto.includes(p)) ||
-          (alertas.checked && !ALERTAS.has(f.estado));
-        n += !f.fila.hidden;
+          (alertas.checked && !ALERTAS.has(f.estado ?? ""));
+        if (!f.fila.hidden) n++;
       }
       s.seccion.hidden = !n;
       visibles += n;
@@ -68,7 +72,7 @@ export function lista({ grupos, buscador, alertas, vacio }, modelo, elegir) {
     }
   });
   return {
-    estados(nuevos) {
+    estados(nuevos: Estado[]) {
       let cambio = false;
       nuevos.forEach((estado, i) => {
         const f = filas[i];
@@ -82,9 +86,9 @@ export function lista({ grupos, buscador, alertas, vacio }, modelo, elegir) {
       });
       if (cambio && alertas.checked) filtrar();
     },
-    elegida(i) {
+    elegida(i: number) {
       filas.forEach(({ fila }, j) =>
-        fila.setAttribute("aria-current", i === j),
+        fila.setAttribute("aria-current", String(i === j)),
       );
       filas[i].fila.scrollIntoView({ block: "nearest" });
     },

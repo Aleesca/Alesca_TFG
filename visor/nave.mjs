@@ -8,17 +8,7 @@ import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
 import { trafico } from "./vehiculos.mjs";
 
-export const colores = {
-  libre: 0x8191a0,
-  fases: 0x008578,
-  manual: 0x2274c9,
-  esperas_personal: 0xf2ae35,
-  bloqueos: 0xed673b,
-  incidentes: 0xb33961,
-};
-export const estado = (e) =>
-  !e ? "libre" : e.tipo === "fases" && e.persona != null ? "manual" : e.tipo;
-
+import { colores, estado } from "./nombres.mjs";
 const AVISOS = [...ALERTAS];
 
 const caja = new T.BoxGeometry(),

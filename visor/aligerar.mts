@@ -11,15 +11,22 @@ const PASO_MM = 0.25,
   PESO_NORMAL = 0.25;
 const TIPOS = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array };
 
-function aligerar(archivo) {
+interface Glb {
+  accessors: { bufferView: number; componentType: keyof typeof TIPOS; count: number; min?: number[]; max?: number[] }[];
+  bufferViews: { byteOffset: number; byteLength: number }[];
+  meshes: { primitives: { indices: number; attributes: Record<string, number> }[] }[];
+  buffers: { byteLength: number }[];
+}
+
+function aligerar(archivo: Buffer<ArrayBuffer>) {
   const longitud = archivo.readUInt32LE(12),
-    glb = JSON.parse(archivo.subarray(20, 20 + longitud)),
+    glb: Glb = JSON.parse(archivo.subarray(20, 20 + longitud).toString()),
     datos = archivo.subarray(28 + longitud);
-  const partes = [];
+  const partes: Buffer[] = [];
   let bytes = 0,
     antes = 0,
     despues = 0;
-  const leer = (i) => {
+  const leer = (i: number) => {
     const { bufferView, componentType, count } = glb.accessors[i];
     const { byteOffset, byteLength } = glb.bufferViews[bufferView];
     const copia = datos.buffer.slice(
@@ -29,7 +36,7 @@ function aligerar(archivo) {
     const valores = new TIPOS[componentType](copia);
     return { valores, ancho: valores.length / count };
   };
-  const guardar = (i, valores, count) => {
+  const guardar = (i: number, valores: NodeJS.TypedArray, count: number) => {
     const parte = Buffer.from(valores.buffer, valores.byteOffset, valores.byteLength),
       relleno = Buffer.alloc(-parte.length & 3),
       vista = glb.bufferViews[glb.accessors[i].bufferView];
@@ -66,16 +73,16 @@ function aligerar(archivo) {
       );
       antes += indices.length / 3;
       despues += menos.length / 3;
-      const orden = new Map();
+      const orden = new Map<number, number>();
       for (const i of menos) if (!orden.has(i)) orden.set(i, orden.size);
       const usados = [...orden.keys()];
       for (const i of Object.values(p.attributes)) {
         const { valores, ancho } = leer(i);
-        const nuevos = new valores.constructor(usados.length * ancho);
+        const nuevos = new TIPOS[glb.accessors[i].componentType](usados.length * ancho);
         usados.forEach((v, k) => nuevos.set(valores.subarray(v * ancho, (v + 1) * ancho), k * ancho));
         guardar(i, nuevos, usados.length);
         if (i === p.attributes.POSITION)
-          for (const extremo of ["min", "max"])
+          for (const extremo of ["min", "max"] as const)
             glb.accessors[i][extremo] = [0, 1, 2].map((k) =>
               usados.reduce((m, _, v) => Math[extremo](m, nuevos[v * ancho + k]), nuevos[k]),
             );
@@ -84,7 +91,7 @@ function aligerar(archivo) {
       glb.accessors[p.indices].componentType = corto ? 5123 : 5125;
       guardar(
         p.indices,
-        (corto ? Uint16Array : Uint32Array).from(menos, (i) => orden.get(i)),
+        new (corto ? Uint16Array : Uint32Array)(menos.map((i) => orden.get(i)!)),
         menos.length,
       );
     }

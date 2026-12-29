@@ -1,20 +1,26 @@
+import type { Evento, Fase, Familia, Mision, Ocupacion, Paquete, Paso, Puesto, Receta, Ruta, Segundos, XYZmm } from "./datos.mjs";
+
+export type Turno = Awaited<ReturnType<typeof leer>>;
+export interface Avance { e: Fase; hecho: Segundos; total: Segundos }
+interface Tramo { a: XYZmm; b: XYZmm; centro: number[] | null }
+
 // Las marcas son segundos absolutos. Las ventanas son semiabiertas.
 // Duración de cada versión del paquete: un turno de 8 h o una jornada con su logística.
 const VENTANA_S = { 1: 28800, 2: 86400 };
-export function exigir(ok, motivo) {
+export function exigir(ok: unknown, motivo: string): asserts ok {
   if (!ok) throw Error(motivo);
 }
 
-export async function inflar(bytes) {
+export async function inflar(bytes: BlobPart) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Response(stream).arrayBuffer();
 }
 
-export async function leer(bytes) {
+export async function leer(bytes: BlobPart) {
   const datos = new Uint8Array(await inflar(bytes));
   const salto = datos.indexOf(10);
   const dec = new TextDecoder();
-  const meta = JSON.parse(dec.decode(datos.subarray(0, salto)));
+  const meta: { schemaVersion: 1 | 2; units: string[]; sha256: string; runId: string } = JSON.parse(dec.decode(datos.subarray(0, salto)));
   exigir(meta.schemaVersion in VENTANA_S && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
   const cuerpo = datos.subarray(salto + 1);
   const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", cuerpo));
@@ -22,7 +28,7 @@ export async function leer(bytes) {
     sha.toHex() === meta.sha256 && meta.runId === meta.sha256.slice(0, 16),
     "Huella de ejecución incorrecta",
   );
-  const { modelo, config, balance, piezas, eventos, logistica } = JSON.parse(dec.decode(cuerpo));
+  const { modelo, config, balance, piezas, eventos, logistica }: Paquete = JSON.parse(dec.decode(cuerpo));
   const { inicio_s: a, fin_s: b } = config;
   const bloques = new Set(modelo.plano.elementos.map((e) => e.id));
   const puestos = new Map(modelo.unidades.map((u) => [clave(u), u]));
@@ -36,7 +42,7 @@ export async function leer(bytes) {
     "Familias o piezas incorrectas",
   );
   exigir(
-    [
+    ([
       "fases",
       "incidentes",
       "misiones",
@@ -47,7 +53,7 @@ export async function leer(bytes) {
       "esperas_personal",
       "esperas_destino",
       "laboratorio",
-    ].every((tipo) => Array.isArray(eventos[tipo])),
+    ] as Evento["tipo"][]).every((tipo) => Array.isArray(eventos[tipo])),
     "Faltan tablas del turno",
   );
   if (config.fallo)
@@ -55,36 +61,37 @@ export async function leer(bytes) {
       puestos.has(clave(config.fallo)) && config.fallo.inicio_s >= a && config.fallo.inicio_s < b,
       "Fallo fuera del turno",
     );
-  const minutos = Array.from({ length: Math.ceil((b - a) / 60) }, () => []);
-  const ciclos = new Map();
-  const porPuesto = new Map();
-  const misiones = [];
+  const minutos = Array.from({ length: Math.ceil((b - a) / 60) }, (): Evento[] => []);
+  const ciclos = new Map<number, Ocupacion[]>();
+  const porPuesto = new Map<string, Ocupacion[]>();
+  const misiones: Mision[] = [];
   for (const [tipo, tabla] of Object.entries(eventos)) {
     const campos = tabla[0];
     for (let i = 1; i < tabla.length; i++) {
       const valores = tabla[i];
       exigir(valores.length === campos.length, "Fila incompleta en " + tipo);
-      const e = { tipo };
-      for (let j = 0; j < campos.length; j++) e[campos[j]] = valores[j];
+      const fila: Record<string, unknown> = { tipo };
+      for (let j = 0; j < campos.length; j++) fila[campos[j]] = valores[j];
+      const e = fila as unknown as Evento;
       exigir(
         Number.isFinite(e.inicio_s) && Number.isFinite(e.fin_s) && e.fin_s >= e.inicio_s,
         "Intervalo inválido",
       );
-      if (e.recurso) exigir(puestos.has(clave(e)), "Unidad desconocida");
-      if (e.operacion) {
+      if ("recurso" in e) exigir(puestos.has(clave(e)), "Unidad desconocida");
+      if ("operacion" in e && e.operacion) {
         const op = modelo.ruta[e.operacion];
         exigir(
           op?.recurso === e.recurso && (!e.fase || op.fases[e.fase - 1]),
           "Operación o fase desconocida",
         );
       }
-      if (tipo !== "misiones" || e.entrega_s > a)
+      if (e.tipo !== "misiones" || e.entrega_s > a)
         exigir(
-          e.piezas.every((id) => ids.has(e.familia + id)),
+          e.piezas.every((id) => ids.has(String(e.familia) + id)),
           "Pieza desconocida",
         );
-      if (tipo === "misiones") misiones.push(e);
-      if (e.recurso && tipo !== "colas") {
+      if (e.tipo === "misiones") misiones.push(e);
+      if ("recurso" in e && e.tipo !== "colas") {
         agrupar(porPuesto, clave(e), e);
         if (e.ciclo) agrupar(ciclos, e.ciclo, e);
       }
@@ -109,13 +116,13 @@ export async function leer(bytes) {
     "Faltan datos de planta",
   );
   // En el cierre se consulta el límite por la izquierda, sin restar una tolerancia.
-  const hasta = (x, t) => (t === b ? x < t : x <= t);
-  const indices = Object.keys(balance).map((f) => {
+  const hasta = (x: Segundos, t: Segundos) => (t === b ? x < t : x <= t);
+  const indices = (Object.keys(balance) as Familia[]).map((f) => {
     const idsFamilia = piezas.filter((p) => p.familia === f);
-    const ordenar = (k) => idsFamilia.map((p) => p[k]).toSorted((x, y) => x - y);
-    return [f, ordenar("inicio_s"), ordenar("fin_s")];
+    const ordenar = (k: "inicio_s" | "fin_s") => idsFamilia.map((p) => p[k]).toSorted((x, y) => x - y);
+    return [f, ordenar("inicio_s"), ordenar("fin_s")] as const;
   });
-  const contar = (lista, t) => cuantos(lista, (x) => hasta(x, t));
+  const contar = (lista: number[], t: Segundos) => cuantos(lista, (x) => hasta(x, t));
   for (const [f, inicios, fines] of indices) {
     const v = balance[f];
     exigir(
@@ -139,26 +146,26 @@ export async function leer(bytes) {
     origen_s: config.calendario ? Date.parse(config.calendario.inicio + "Z") / 1000 - a : 0,
     // Misiones cuya carga es un bastidor con nombre y lo dibuja la logística.
     identificadas: new Set([...(logistica?.vias ?? []), ...(logistica?.vueltas ?? [])].map(([id]) => id)),
-    indicadores: (t) =>
+    indicadores: (t: Segundos) =>
       indices.map(([f, entradas, salidas]) => {
         const n = contar(salidas, t);
-        return [f, contar(entradas, t) - n, n];
+        return [f, contar(entradas, t) - n, n] as const;
       }),
-    activos: (t) =>
+    activos: (t: Segundos) =>
       minutos[Math.min(minutos.length - 1, Math.floor((t - a) / 60))].filter(
         (e) => hasta(e.inicio_s, t) && !hasta(e.fin_s, t),
       ),
   };
 }
 
-function agrupar(mapa, k, e) {
+function agrupar<K, V>(mapa: Map<K, V[]>, k: K, e: V) {
   if (!mapa.has(k)) mapa.set(k, []);
-  mapa.get(k).push(e);
+  mapa.get(k)!.push(e);
 }
-export const clave = (e) => e.recurso + "/" + e.unidad;
+export const clave = (e: Puesto) => e.recurso + "/" + e.unidad;
 
 // Número de elementos de una lista ordenada que cumplen la condición, que solo falla a partir de uno.
-export function cuantos(lista, cumple) {
+export function cuantos<T>(lista: readonly T[], cumple: (elemento: T) => boolean) {
   let lo = 0,
     hi = lista.length;
   while (lo < hi) {
@@ -170,13 +177,13 @@ export function cuantos(lista, cumple) {
 }
 
 // Última fase empezada en el puesto y lo hecho de ella, aunque una avería la haya partido.
-export function faseEn(historial, t) {
-  const esFase = (x) => x.tipo === "fases" && x.fase;
+export function faseEn(historial: Ocupacion[], t: Segundos) {
+  const esFase = (x: Ocupacion) => x.tipo === "fases" && x.fase;
   let i = cuantos(historial, (x) => x.inicio_s <= t) - 1;
   while (i >= 0 && !esFase(historial[i])) i--;
   if (i < 0) return null;
-  const e = historial[i];
-  const misma = (x) => x.ciclo === e.ciclo && x.operacion === e.operacion && x.fase === e.fase;
+  const e = historial[i] as Fase;
+  const misma = (x: Ocupacion) => x.ciclo === e.ciclo && x.operacion === e.operacion && x.fase === e.fase;
   let hecho = 0,
     total = 0;
   // Los tramos de una fase partida solo están separados por paradas y esperas.
@@ -192,7 +199,7 @@ export function faseEn(historial, t) {
 }
 
 // Suboperación en curso, su fracción de corte y las operaciones ya hechas a la pieza.
-export function avanceEn(ruta, { e, hecho, total }) {
+export function avanceEn(ruta: Ruta, { e, hecho, total }: Avance) {
   const corta = ruta[e.operacion].fases.map((f) => /^(mecanizado|proceso_de_estacion)$/.test(f.nombre));
   const subs = e.operacion.split("+");
   const previas = corta.slice(0, e.fase - 1).filter(Boolean).length;
@@ -210,29 +217,31 @@ export function avanceEn(ruta, { e, hecho, total }) {
 }
 
 // Movimientos de TAP-01 con su duración. El tiempo de junta solo corre a cota de corte.
-export function recorrido(r, fases) {
+export function recorrido(r: Receta, fases: Paso[]) {
   const tramos = fases.map(({ nombre }) => {
-    let a = [0, 0, 0],
+    let a: XYZmm = [0, 0, 0],
       fin = 0;
     return (r.recorrido[nombre] ?? []).map(([x, y, z, avance, cx, cy]) => {
-      const p = { a, b: [x, y, z], avance, centro: cx === undefined ? null : [cx, cy], inicio: fin };
-      const cuerda = Math.hypot(...p.b.map((v, i) => v - a[i]));
-      const largo = p.centro ? (cuerda * Math.PI) / 2 : cuerda;
-      p.dura = (largo * 60) / (avance || r.rapido_mm_min);
-      p.planea = avance > 0 && a[2] === r.junta_z_mm && z === r.junta_z_mm;
-      p.taladra = avance > 0 && nombre.startsWith("mandrinado");
-      a = p.b;
-      fin += p.dura;
+      const b: XYZmm = [x, y, z];
+      const centro = cx === undefined ? null : [cx, cy!];
+      const cuerda = Math.hypot(...b.map((v, i) => v - a[i]));
+      const largo = centro ? (cuerda * Math.PI) / 2 : cuerda;
+      const dura = (largo * 60) / (avance || r.rapido_mm_min);
+      const planea = avance > 0 && a[2] === r.junta_z_mm && z === r.junta_z_mm;
+      const taladra = avance > 0 && nombre.startsWith("mandrinado");
+      const p = { a, b, centro, avance, inicio: fin, dura, planea, taladra };
+      a = b;
+      fin += dura;
       return p;
     });
   });
   const junta = tramos.flat().reduce((s, p) => s + (p.planea ? p.dura : 0), 0);
   exigir(Math.abs(junta - r.avance_s) < 1e-5, "La trayectoria no concuerda con la receta");
-  const indice = ({ b }) => r.ejes.findIndex(([x, y]) => x === b[0] && y === b[1]);
+  const indice = ({ b }: Tramo) => r.ejes.findIndex(([x, y]) => x === b[0] && y === b[1]);
 
   // La fase dura más que sus movimientos. La herramienta espera esa reserva en el punto de cambio.
-  return (n, hecho, total) => {
-    const estado = { corte_s: 0, taladros: r.diametros_mm.map(() => r.ejes.map(() => 0)), pose: null };
+  return (n: number, hecho: Segundos, total: Segundos) => {
+    const estado = { corte_s: 0, taladros: r.diametros_mm.map(() => r.ejes.map(() => 0)), pose: null as { xyz: number[]; avance: number } | null };
     let broca = 0;
     tramos.slice(0, n).forEach((pasos, j) => {
       const s =
@@ -250,7 +259,7 @@ export function recorrido(r, fases) {
   };
 }
 
-function posicion({ a, b, centro }, u) {
+function posicion({ a, b, centro }: Tramo, u: number) {
   if (!centro) return a.map((v, i) => v + (b[i] - v) * u);
   // Media vuelta antihoraria.
   const [dx, dy] = [a[0] - centro[0], a[1] - centro[1]];
@@ -258,7 +267,7 @@ function posicion({ a, b, centro }, u) {
   return [centro[0] + dx * c - dy * s, centro[1] + dx * s + dy * c, a[2]];
 }
 
-export function pendientes(caras, t) {
+export function pendientes(caras: Float32Array, t: Segundos) {
   let a = 0,
     b = caras.length / 4;
   while (a < b) {

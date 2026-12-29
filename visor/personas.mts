@@ -1,3 +1,10 @@
+import type { Milimetros, Metros } from "./datos.mjs";
+export interface Postura {
+  sitio: number[]; pies: number[][]; manos: Milimetros[][]; mira: Milimetros[];
+  alto?: Milimetros; inclina?: number;
+}
+interface Ropa { pantalon: number; camisa: number; manos: number; calzado: number; manga?: number; chaleco?: number; gorra?: number; pelo?: number }
+type Acabado = [color: number, posicion?: number[], escala?: number[]];
 // Figura articulada en trece partes rígidas. La postura sale de dónde están los pies y las manos, sin animación grabada.
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -39,24 +46,24 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const X = V(1, 0, 0),
   Y = V(0, 1, 0);
 // De milímetros del puesto, con Z hacia arriba, a metros con Y hacia arriba.
-const enMetros = ([x, y, z = 0]) => V(x / 1000, z / 1000, -y / 1000);
-const acotar = (v, a, b) => Math.min(b, Math.max(a, v));
+const enMetros = ([x, y, z = 0]: Milimetros[]) => V(x / 1000, z / 1000, -y / 1000);
+const acotar = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 // Punto fijo al cuerpo: izquierda, frente y altura en mm. `giro` es 0 cuando mira hacia +Y.
-export function delCuerpo([x, y, giro], [izquierda, frente, z]) {
+export function delCuerpo([x, y, giro]: number[], [izquierda, frente, z]: Milimetros[]) {
   const g = (giro * Math.PI) / 180,
     [c, s] = [Math.cos(g), Math.sin(g)];
   return [x - izquierda * c - frente * s, y - izquierda * s + frente * c, z];
 }
 
-export const pisar = (sitio, lado) => [
+export const pisar = (sitio: number[], lado: number) => [
   ...delCuerpo(sitio, [lado * 110, 0, 0]),
   sitio[2],
 ];
-export const pasoCorto = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+export const pasoCorto = (a: number[], b: number[], u: number) => a.map((v, i) => v + (b[i] - v) * u);
 
 // Pies al pasar de un sitio a otro. Cada pie se queda clavado entre dos apoyos y nunca resbala.
-export function pasos(a, b, u) {
+export function pasos(a: number[], b: number[], u: number) {
   const largo = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const n = Math.ceil(
     Math.max(largo / PASO_CORTO_MM, Math.abs(b[2] - a[2]) / 60),
@@ -67,10 +74,10 @@ export function pasos(a, b, u) {
   );
 }
 // Reparte `n` pasos alternos sobre un recorrido. `huella` da el apoyo de cada pie en una fracción.
-export function apoyos(n, u, huella) {
+export function apoyos(n: number, u: number, huella: (f: number, lado: number) => number[]) {
   const k = Math.min(n - 1, Math.floor(u * n)),
     f = u * n - k;
-  const cae = (j) => (j <= 0 ? 0 : Math.min(1, (j + 0.5) / (n - 0.5)));
+  const cae = (j: number) => (j <= 0 ? 0 : Math.min(1, (j + 0.5) / (n - 0.5)));
   return LADOS.map((lado, i) => {
     // El pie derecho sale primero. `ultimo` es el paso con el que pisó donde está.
     const mueve = k % 2 !== i;
@@ -85,13 +92,13 @@ export function apoyos(n, u, huella) {
 }
 
 // Matriz de un hueso que cuelga de `a` y acaba en `b`. `lateral` fija hacia dónde mira.
-function hueso(a, b, lateral) {
+function hueso(a: T.Vector3, b: T.Vector3, lateral: T.Vector3) {
   const y = a.clone().sub(b).normalize();
   const z = lateral.clone().cross(y).normalize();
   return new T.Matrix4().makeBasis(y.clone().cross(z), y, z).setPosition(a);
 }
 // Codo o rodilla por trigonometría. `guia` es el lado hacia el que se dobla.
-function articular(a, meta, largo1, largo2, guia, signo) {
+function articular(a: T.Vector3, meta: T.Vector3, largo1: Metros, largo2: Metros, guia: T.Vector3, signo: number) {
   const linea = meta.clone().sub(a);
   const d = acotar(linea.length(), 0.12, (largo1 + largo2) * 0.9999);
   linea.normalize();
@@ -112,7 +119,7 @@ function articular(a, meta, largo1, largo2, guia, signo) {
  * `sitio` es [x, y, giro]; `pies`, dos apoyos [x, y, z, giro]; `manos` y `mira`, puntos del puesto en mm.
  * `alto` baja la cadera para sentarse e `inclina` es la inclinación mínima del tronco en grados.
  */
-export function esqueleto({ sitio, pies, manos, mira, alto, inclina = 0 }) {
+export function esqueleto({ sitio, pies, manos, mira, alto, inclina = 0 }: Postura) {
   const rumbo = Math.PI + (sitio[2] * Math.PI) / 180;
   const cuerpo = new T.Quaternion().setFromAxisAngle(Y, rumbo);
   const frente = V(0, 0, 1).applyQuaternion(cuerpo);
@@ -136,7 +143,7 @@ export function esqueleto({ sitio, pies, manos, mira, alto, inclina = 0 }) {
   const medio = metas[0].clone().add(metas[1]).multiplyScalar(0.5).sub(suelo);
   medio.applyQuaternion(cuerpo.clone().invert());
   const vuelta = acotar(Math.atan2(medio.x, Math.abs(medio.z) + 0.35), -0.6, 0.6);
-  const tronco = (angulo) => {
+  const tronco = (angulo: number) => {
     const giro = cuerpo
       .clone()
       .multiply(new T.Quaternion().setFromAxisAngle(Y, vuelta))
@@ -214,7 +221,7 @@ export function esqueleto({ sitio, pies, manos, mira, alto, inclina = 0 }) {
 }
 
 // Centro del agarre de cada mano, para comprobar el contacto con lo que toca.
-export const agarres = (matrices) =>
+export const agarres = (matrices: T.Matrix4[]) =>
   [4, 6].map((i) => V(0, -ANTEBRAZO).applyMatrix4(matrices[i]));
 
 const PIEL = 0xd9a981;
@@ -231,9 +238,9 @@ export const OFICINA = { pantalon: 0x334155, camisa: 0xffffff, manga: PIEL, mano
 // Partes que llevan el color de la camisa.
 export const CAMISA = new Set(["torso", "brazo_i", "brazo_d"]);
 /** Geometría de cada parte con su color por vértice. Sin gorra lleva pelo, y sin chaleco, camisa. */
-export function cuerpo(ropa = TALLER) {
+export function cuerpo(ropa: Ropa = TALLER) {
   const tono = new T.Color();
-  function forma(geo, color, [x = 0, y = 0, z = 0] = [], [ex = 1, ey = 1, ez = 1] = []) {
+  function forma(geo: T.BufferGeometry, color: number, [x = 0, y = 0, z = 0]: number[] = [], [ex = 1, ey = 1, ez = 1]: number[] = []) {
     geo.scale(ex, ey, ez).translate(x, y, z);
     geo.deleteAttribute("uv");
     tono.setHex(color);
@@ -244,14 +251,14 @@ export function cuerpo(ropa = TALLER) {
     );
     return geo;
   }
-  const tubo = (arriba, abajo, largo, color) =>
+  const tubo = (arriba: number, abajo: number, largo: number, color: number) =>
     forma(new T.CylinderGeometry(arriba, abajo, largo, 12), color, [0, -largo / 2]);
-  const bola = (r, ...resto) => forma(new T.SphereGeometry(r, 14, 10), ...resto);
-  const caja = (medidas, ...resto) => forma(new T.BoxGeometry(...medidas), ...resto);
+  const bola = (r: number, ...resto: Acabado) => forma(new T.SphereGeometry(r, 14, 10), ...resto);
+  const caja = (medidas: number[], ...resto: Acabado) => forma(new T.BoxGeometry(...medidas), ...resto);
   const { pantalon, camisa, manga = camisa, manos, calzado, chaleco, gorra, pelo = 0x2d241e } = ropa;
-  const busto = (radio, alto, y, color, fondo = 0.64) =>
+  const busto = (radio: number, alto: number, y: number, color: number, fondo = 0.64) =>
     forma(new T.CylinderGeometry(radio, radio * 0.86, alto, 18), color, [0, y], [1, 1, fondo]);
-  const partes = {
+  const partes: Record<string, T.BufferGeometry[]> = {
     pelvis: [
       bola(0.17, pantalon, [0, 0.015], [1, 0.72, 0.7]),
       forma(new T.CylinderGeometry(0.152, 0.158, 0.04, 16), 0x1f1916, [0, 0.095], [1, 1, 0.68]),

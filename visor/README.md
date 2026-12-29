@@ -13,7 +13,7 @@ Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y
 - **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
 - **Menú.** Abre y guarda turnos, exporta la imagen, el vídeo y el balance, y copia el código de ejecución.
 
-Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), los de cada puesto y los colores de estado en [`informe.mjs`](informe.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
+Los textos de la interfaz están en [`nombres.mts`](nombres.mts), los de cada puesto y los colores de estado en [`informe.mts`](informe.mts), la lista en [`lista.mts`](lista.mts) y la línea de tiempo en [`linea.mts`](linea.mts).
 
 ## Máquinas
 
@@ -22,9 +22,9 @@ Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/REA
 - [`implantacion.json`](implantacion.json) guarda la posición, el giro y el contorno de cada máquina, leídos del [plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg). Las plumas de cambio de fresa no están en ese plano como equipo y su sitio sale de la [distribución en planta](../docs/distribucion-planta.md). Qué máquina corresponde a cada unidad del motor lo fija [`calcular_recorridos_a_pie.py`](../scripts/distribucion_planta/calcular_recorridos_a_pie.py).
 - [`maquinas.json`](maquinas.json) es la ficha de cada modelo. Dice qué nodo se mueve, en qué eje, cuánto y qué lo manda. También indica la pieza, la dotación y el amarre de cada operación. Las cotas están en milímetros con Z hacia arriba, como en Fusion.
 - [`poses.mjs`](poses.mjs) calcula la posición de cada parte y la postura de quien atiende el puesto a partir del historial, sin gráficos. El mismo instante da siempre la misma vista.
-- [`tareas.mjs`](tareas.mjs) reparte cada fase en gestos con su duración. Un solo reparto mueve a la persona, la puerta, el amarre, la pieza y el equipo de elevación. La ficha asigna un gesto a cada fase en `tareas` y guarda los sitios y los puntos de contacto en `puesto`.
-- [`oficinas.mjs`](oficinas.mjs) sienta a las figuras de oficina, cada una con su ritmo.
-- [`proceso.mjs`](proceso.mjs) dice qué superficie se trabaja en cada instante, dónde está el útil y cuánto ha girado la pieza en la culata y el cigüeñal. **Pieza** y las máquinas lo leen de ahí. [`ejes.mjs`](ejes.mjs) guarda el ciclo de TAP-01 y el lavado, y [`esquemas.mjs`](esquemas.mjs) dibuja el equipo sin CAD.
+- [`tareas.mts`](tareas.mts) reparte cada fase en gestos con su duración. Un solo reparto mueve a la persona, la puerta, el amarre, la pieza y el equipo de elevación. La ficha asigna un gesto a cada fase en `tareas` y guarda los sitios y los puntos de contacto en `puesto`.
+- [`oficinas.mts`](oficinas.mts) sienta a las figuras de oficina, cada una con su ritmo.
+- [`proceso.mjs`](proceso.mjs) dice qué superficie se trabaja en cada instante, dónde está el útil y cuánto ha girado la pieza en la culata y el cigüeñal. **Pieza** y las máquinas lo leen de ahí. [`ejes.mts`](ejes.mts) guarda el ciclo de TAP-01 y el lavado, y [`esquemas.mjs`](esquemas.mjs) dibuja el equipo sin CAD.
 
 El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null`, la carrera es ilustrativa: ocurre con los ejes durante el corte, los giros de pieza y tambor y la puerta de la MecWash. Los giros arrancan y paran con rampa. El campo `utiles` da el punto de corte de cada carro, `radio_mm` si es redondo y `alcance_mm` si comparte guías con otro. `estorba_mm` es la zona de trabajo en la que se retira una luneta fija, y `carcasa`, los nodos que **Ver interior** vuelve translúcidos. `step_grados` es el giro de la pieza montada respecto a su STEP. La vista no acredita holguras ni colisiones.
 
@@ -42,7 +42,7 @@ Las flotas sin identificador individual conservan la identidad de la misión. La
 
 ## Personas
 
-El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mjs`](personas.mjs) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
+El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mts`](personas.mts) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
 
 Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos pasa la pieza del apoyo libre al de trabajo, mide o rebaba y la devuelve. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro. Si el motor cobra una preparación entre dos ciclos, la persona la hace en el panel.
 
@@ -85,6 +85,8 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 
 ## Reconstrucción
 
+Para recompilar los módulos TypeScript sin regenerar los modelos, ejecuta `pnpm --dir visor install --frozen-lockfile` y `pnpm --dir visor build`. El compilador escribe los módulos `.mjs` junto a los fuentes `.mts`. Con `pnpm --dir visor test` se compila y se ejecutan las pruebas sobre los recursos guardados.
+
 Las dos aplicaciones comparten los modelos y el turno de `build/u45/recursos`. Los prepara este comando, que necesita Git, uv, Node 26, pnpm y Blender 5.3 y termina con las pruebas del visor
 
 ```powershell
@@ -105,10 +107,11 @@ Para compilar además `U45.exe`, con Windows x64, WebView2 y .NET Framework 4.8,
 
 1. ejecuta [`exportar_step_fusion.py`](../scripts/simulacion/exportar_step_fusion.py) dentro de Fusion
 2. convierte los STEP con [`exportar_maquinas.py`](../scripts/simulacion/exportar_maquinas.py)
-3. simplifica las mallas con [`aligerar.mjs`](aligerar.mjs), que admite 6 mm de error y retira la tornillería menor
+3. simplifica las mallas con [`aligerar.mts`](aligerar.mts), que admite 6 mm de error y retira la tornillería menor
 
 ```powershell
 ./scripts/uv.ps1 run --locked --extra cad --group geometria python scripts/simulacion/exportar_maquinas.py (Get-ChildItem build/maquinas/step/*.step)
+pnpm --dir visor build
 node visor/aligerar.mjs
 ```
 
@@ -143,7 +146,7 @@ Las poses, los estados y los textos salen de los mismos módulos que usa `U45.ex
 
 - [`gemelo.mjs`](gemelo.mjs) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
 - [`espejo.mjs`](espejo.mjs) compara la escena con la anterior y envía solo lo que ha cambiado.
-- [`logistica3d.mjs`](logistica3d.mjs) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mjs`](logistica.mjs) guarda dónde está cada bastidor, [`carretillas.mjs`](carretillas.mjs) mueve las de almacén y muelle y [`patio.mjs`](patio.mjs), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
+- [`logistica3d.mjs`](logistica3d.mjs) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mjs`](carretillas.mjs) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
 - [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 
 ### Jornada
@@ -209,4 +212,4 @@ A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de gol
 ./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Archivo build/u45/recursos/turno.jsonl.gz -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
 ```
 
-El vídeo lleva la hora y los colores de estado. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
+El vídeo lleva la hora y los colores de estado. El recorrido de la cámara está en [`recorrido.mts`](recorrido.mts). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.

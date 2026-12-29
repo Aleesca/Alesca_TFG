@@ -21,6 +21,9 @@ foreach ($programa in @('node') + $(if ($Video) { 'ffmpeg' })) {
 if (!(Test-Path "$raiz/build/u45/recursos/jornada.jsonl.gz")) { throw 'Prepara antes los recursos con visor/recursos.ps1' }
 New-Item -ItemType Directory -Force $carpeta | Out-Null
 
+pnpm --dir $PSScriptRoot build
+if ($LASTEXITCODE) { throw 'Fallo al compilar el simulador' }
+
 $orden = @("$PSScriptRoot/kit/u45.kit")
 $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-folder', "$Kit/$_" }
 if ($Archivo) { $orden += "--/u45/archivo=$((Resolve-Path $Archivo).Path)" }
