@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
 import { aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
+import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { agarres, apoyos, delCuerpo, esqueleto } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
@@ -550,4 +551,26 @@ test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indic
     (x) => x.nombre === viaje.nombre,
   );
   assert.deepEqual([postura, destino], [null, viaje.destino]);
+});
+
+test("las figuras de oficina siguen sentadas en su silla y mueven las manos sin saltos", () => {
+  const instantes = Array.from({ length: 1500 }, (_, i) => inicio_s + i * 0.1);
+  const vistos = new Map(
+    instantes.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b)).map((t) => [t, oficinistas(t)]),
+  );
+  const actos = new Set();
+  instantes.slice(1).forEach((t, i) =>
+    vistos.get(t).forEach(({ nombre, lugar, postura }, k) => {
+      const antes = vistos.get(instantes[i])[k];
+      assert.deepEqual([lugar, postura.sitio], [antes.lugar, antes.postura.sitio]);
+      const manos = agarres(esqueleto(postura)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]);
+      manos.forEach((m, lado) => {
+        assert.ok(distancia(m, postura.manos[lado]) < 0.1, `${nombre} no llega en ${t}`);
+        assert.ok(distancia(m, antes.postura.manos[lado]) < 80, `${nombre} da un tirón en ${t}`);
+      });
+      actos.add(k + ":" + Math.round(postura.manos[0][2] / 100));
+    }),
+  );
+  // Cada figura cambia de postura a lo largo de un par de minutos.
+  assert.ok(actos.size > 14);
 });

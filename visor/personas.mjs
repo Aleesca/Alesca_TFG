@@ -226,6 +226,10 @@ const TALLER = {
   chaleco: 0xffae14,
   gorra: 0x17365c,
 };
+// La camisa va en blanco para darle a cada figura la suya. Lleva las mangas subidas.
+export const OFICINA = { pantalon: 0x334155, camisa: 0xffffff, manga: PIEL, manos: PIEL, calzado: 0x1f2937 };
+// Partes que llevan el color de la camisa.
+export const CAMISA = new Set(["torso", "brazo_i", "brazo_d"]);
 /** Geometría de cada parte con su color por vértice. Sin gorra lleva pelo, y sin chaleco, camisa. */
 export function cuerpo(ropa = TALLER) {
   const tono = new T.Color();
@@ -244,7 +248,7 @@ export function cuerpo(ropa = TALLER) {
     forma(new T.CylinderGeometry(arriba, abajo, largo, 12), color, [0, -largo / 2]);
   const bola = (r, ...resto) => forma(new T.SphereGeometry(r, 14, 10), ...resto);
   const caja = (medidas, ...resto) => forma(new T.BoxGeometry(...medidas), ...resto);
-  const { pantalon, camisa, manos, calzado, chaleco, gorra, pelo = 0x2d241e } = ropa;
+  const { pantalon, camisa, manga = camisa, manos, calzado, chaleco, gorra, pelo = 0x2d241e } = ropa;
   const busto = (radio, alto, y, color, fondo = 0.64) =>
     forma(new T.CylinderGeometry(radio, radio * 0.86, alto, 18), color, [0, y], [1, 1, fondo]);
   const partes = {
@@ -271,7 +275,7 @@ export function cuerpo(ropa = TALLER) {
       bola(0.045, camisa, [0, -BRAZO]),
     ],
     antebrazo: [
-      tubo(0.043, 0.032, 0.25, camisa),
+      tubo(0.043, 0.032, 0.25, manga),
       forma(new T.CylinderGeometry(0.038, 0.036, 0.05, 12), manos, [0, -0.255]),
       bola(0.05, manos, [0, -0.315, 0.004], [0.62, 1, 0.9]),
       bola(0.04, manos, [0, -0.365, 0.014], [0.55, 1.05, 0.95]),
