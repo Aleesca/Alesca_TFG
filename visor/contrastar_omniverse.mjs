@@ -110,11 +110,10 @@ function contrastarLogistica(t, medidos, ocupados) {
   const rodando = vehiculos(turno.activos(t).filter((e) => e.tipo === "misiones"), t);
   const dibujados = Object.entries(medidos).filter(([k]) => /^Vehículos\/(?!Carga|cesta)/.test(k));
   for (const v of rodando) {
-    if (v.viaje && turno.identificadas.has(v.viaje.id)) {
+    if (v.viaje && (v.vuelta || turno.identificadas.has(v.viaje.id))) {
       const a = (v.giro * Math.PI) / 180;
       const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
-      soportes.set("mision/" + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
-      soportes.set("agv/" + v.viaje.id, { x, y, z: ELEVA_AGV_M, giro: v.giro - 90 });
+      soportes.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
     }
     if (v.apoyada) continue;
     const [x, z] = [v.xy[0] - plano.largo_m / 2, plano.ancho_m / 2 - v.xy[1]];

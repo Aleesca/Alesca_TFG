@@ -142,25 +142,30 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
   const salir = (q, f) => q.alcanzar(0).andar([f.acceso]);
   const alto = (f) => Math.max(f.z + HOLGURA_M, VIAJE_M);
 
-  /** Cuenta cuántas muestras de `plan` ejecutado desde `t0` con escala `escala` se acercan demasiado a `otras`. */
-  function choques(plan, t0, escala, otras) {
+  /** Cuenta cuántas muestras interpoladas de `plan` desde `pose0` en `t0` con escala `escala` se acercan demasiado a `otras`. */
+  function choques(plan, pose0, t0, escala, otras) {
     if (!otras.length) return 0;
-    let n = 0;
-    let t = t0;
+    let n = 0,
+      t = t0,
+      prev = pose0;
     for (const seg of plan.lista) {
       const dt = seg.dura * escala;
       const pasos = Math.max(1, Math.ceil(dt / 2));
       for (let i = 1; i <= pasos; i++) {
+        const u = suave(i / pasos);
+        const x = prev.x + (seg.x - prev.x) * u,
+          y = prev.y + (seg.y - prev.y) * u;
         const ti = t + (dt * i) / pasos;
         for (const otra of otras) {
           const o = enLinea(otra, ti);
-          if (Math.hypot(seg.x - o.x, seg.y - o.y) < MARGEN_PASO_M) {
+          if (Math.hypot(x - o.x, y - o.y) < MARGEN_PASO_M) {
             n++;
             break;
           }
         }
       }
       t += dt;
+      prev = seg;
     }
     return n;
   }
@@ -192,7 +197,18 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         .girar(plaza.giro)
         .fin();
     const apartar = (p, f, espera = esperaCorta(f)) => salir(pasos(medio, p), f).elevar(0).andar(espera ? [espera] : []).fin();
-    const linea = [{ t: movimientos[0].toma_s - 60, ...pose }];
+    const elegirVia = (construir, pose0, t0, duraMax, cabe = false) => {
+      const p0 = construir(0);
+      if (medio !== "retractil" || !otras.length) return p0;
+      const e0 = cabe ? 1 : duraMax / p0.dura;
+      const c0 = choques(p0, pose0, cabe ? t0 - p0.dura : t0, e0, otras);
+      if (c0 === 0) return p0;
+      const p1 = construir(1);
+      if (cabe && p1.dura > duraMax) return p0;
+      const e1 = cabe ? 1 : duraMax / p1.dura;
+      return choques(p1, pose0, cabe ? t0 - p1.dura : t0, e1, otras) < c0 ? p1 : p0;
+    };
+    const linea = [];
     function poner({ lista, pose: final, dura }, a, b, cabe, tInicio = null) {
       // Con tiempo de sobra espera antes de moverse. Si no llega, abrevia.
       const escala = cabe ? 1 : (b - a) / dura;
@@ -208,6 +224,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         const plan = plaza
           ? acercar(pasos(medio, pose).andar([plaza.acceso, ...entre(medio, plaza, de)]))
           : acercar(pasos(medio, pose));
+        linea.push({ t: m.toma_s - Math.max(60, plan.dura + 1), ...pose });
         poner(plan, m.toma_s - plan.dura, m.toma_s, true);
       } else {
         // Sale del sitio en cuanto suelta la carga y, si le da tiempo, vuelve a su plaza propia o espera apartada.
@@ -223,11 +240,13 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
           const t0 = libre_s + fuera.dura,
             t1 = m.toma_s - resto.dura;
           if (t1 <= t0 + 0.1) return true;
-          for (const ti of [t0, (t0 + t1) / 2, t1])
+          for (let ti = t0; ti <= t1 + 1e-6; ti += 5) {
+            const tc = Math.min(ti, t1);
             for (const otra of otras) {
-              const o = enLinea(otra, ti);
+              const o = enLinea(otra, tc);
               if (o.espera_s > 0 && Math.hypot(fuera.pose.x - o.x, fuera.pose.y - o.y) < MARGEN_PASO_M) return false;
             }
+          }
           return true;
         };
         const elegida = opciones.find(([fuera, desde]) => {
@@ -236,49 +255,34 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         });
         if (elegida) {
           const [fuera, desde] = elegida;
-          let resto = desde(fuera, 0);
-          if (medio === "retractil" && otras.length && choques(resto, m.toma_s - resto.dura, 1, otras) > 0) {
-            const altResto = desde(fuera, 1);
-            if (
-              fuera.dura + altResto.dura <= m.toma_s - libre_s &&
-              choques(altResto, m.toma_s - altResto.dura, 1, otras) < choques(resto, m.toma_s - resto.dura, 1, otras)
-            )
-              resto = altResto;
-          }
+          const resto = elegirVia((alt) => desde(fuera, alt), fuera.pose, m.toma_s, m.toma_s - libre_s - fuera.dura, true);
           poner(fuera, libre_s, libre_s + fuera.dura, true, libre_s);
           poner(resto, libre_s + fuera.dura, m.toma_s, true);
         } else {
           const directo = (alt) => acercar(salir(pasos(medio, pose), anterior).elevar(0).andar(entre(medio, anterior, de, alt)));
-          let plan = directo(0);
-          if (medio === "retractil" && otras.length && choques(plan, libre_s, (m.toma_s - libre_s) / plan.dura, otras) > 0) {
-            const altPlan = directo(1);
-            if (choques(altPlan, libre_s, (m.toma_s - libre_s) / altPlan.dura, otras) < choques(plan, libre_s, (m.toma_s - libre_s) / plan.dura, otras))
-              plan = altPlan;
-          }
-          poner(plan, libre_s, m.toma_s, false);
+          poner(elegirVia(directo, pose, libre_s, m.toma_s - libre_s), libre_s, m.toma_s, false);
         }
       }
       linea.push({ ...linea.at(-1), t: m.toma_s });
-      const dOrig = corto180(de.giro - de.mira);
-      const dDest = corto180(a.giro - a.mira);
+      const dOrig = Math.round(corto180(de.giro - de.mira) / 90) * 90;
+      const dDest = Math.round(corto180(a.giro - a.mira) / 90) * 90;
       const cambiaCara = medio === "contrapesada" && Math.abs(corto180(dOrig - dDest)) > 1;
       const armarCarga = (alt) => {
         const lleva = pasos(medio, { ...pose, desfase: dOrig, suelto: null }).elevar(alto(de));
         salir(lleva, de).elevar(VIAJE_M);
         if (cambiaCara) {
-          // Bastidor de 4 entradas (remolque de 26 plazas): se apoya en el pasillo y se retoma por la cara perpendicular.
+          // Bastidor de 4 entradas (remolque de 26 plazas): se apoya en la banda norte libre y se retoma por la cara perpendicular.
           const c = EQUIPO.contrapesada.carga;
-          const pSuelo = [DENTRO_PUERTA_M + 3.0, eje[a.nave]];
-          const r0 = de.mira === 180 ? 0 : 90;
-          const r1 = r0 + corto180(dOrig - dDest);
+          const pSuelo = a.nave === "IN" ? [10.0, 83.4] : [35.0, eje.OUT];
+          const [r0, r1] = de.mira === 180 ? [0, -90] : [-90, 180];
           const enCara = (ang, dist) => [pSuelo[0] - dist * Math.cos((ang * Math.PI) / 180), pSuelo[1] - dist * Math.sin((ang * Math.PI) / 180)];
           const apoyo = { x: pSuelo[0], y: pSuelo[1], z: 0, giro: r0 + dOrig };
           lleva
-            .andar([[de.acceso[0], eje[de.nave]], enCara(r0, c)])
+            .andar([[de.acceso[0], eje[de.nave]], [enCara(r0, c)[0], eje[de.nave]], enCara(r0, c)])
             .girar(r0)
             .elevar(0)
             .carga(dOrig, apoyo)
-            .andar([enCara(r0, c + SEPARA_M), enCara(r1, c + SEPARA_M)])
+            .andar([enCara(r0, c + SEPARA_M), [enCara(r1, c + SEPARA_M)[0], enCara(r0, c + SEPARA_M)[1]], enCara(r1, c + SEPARA_M)])
             .girar(r1)
             .andar([enCara(r1, c)])
             .carga(dDest, null)
@@ -294,13 +298,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         else lleva.andar([a.dentro]);
         return lleva.elevar(a.z).fin();
       };
-      let llevaPlan = armarCarga(0);
-      const disp = m.deja_s - m.toma_s;
-      if (medio === "retractil" && otras.length && choques(llevaPlan, m.toma_s, disp / llevaPlan.dura, otras) > 0) {
-        const altPlan = armarCarga(1);
-        if (choques(altPlan, m.toma_s, disp / altPlan.dura, otras) < choques(llevaPlan, m.toma_s, disp / llevaPlan.dura, otras))
-          llevaPlan = altPlan;
-      }
+      const llevaPlan = elegirVia(armarCarga, pose, m.toma_s, m.deja_s - m.toma_s);
       poner(llevaPlan, m.toma_s, m.deja_s, false);
       linea.at(-1).t = m.deja_s;
       libre_s = m.deja_s;

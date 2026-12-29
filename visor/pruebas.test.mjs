@@ -814,7 +814,7 @@ test("cada bastidor pasa de su apoyo a las horquillas y de ellas al destino sin 
     return almacenes.donde(["bastidor", m.bastidor]);
   };
   let vistos = 0;
-  for (const m of movimientos.filter((x) => x.medio !== "agv" && dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 23 === 0))
+  for (const m of movimientos.filter((x) => dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 23 === 0))
     for (const t of [m.toma_s, m.deja_s]) {
       const [antes, despues] = [en(m, t - 0.01), en(m, t + 0.01)];
       if (!antes || !despues) continue; // empieza o acaba en un puesto del taller
@@ -985,9 +985,11 @@ test("una carretilla con dos encargos muy seguidos no retrocede en el tiempo", (
     const linea = equipo.agenda("retractil", [
       { origen: hueco(1), destino: hueco(2), toma_s: 1000, deja_s: 1040 },
       { origen: hueco(2), destino: hueco(3), toma_s: 1040 + pausa, deja_s: 1080 + pausa },
-    ]);
+    ], "ENT-1");
     assert.ok(linea.every((p, i) => !i || p.t >= linea[i - 1].t - 1e-9), `${pausa} s`);
   }
+  const larga = equipo.agenda("retractil", [{ origen: "PT/10/S/50/5", destino: "PT/10/S/27/1", toma_s: 1000, deja_s: 1080 }], "PT-1");
+  assert.ok(larga.every((p, i) => !i || p.t >= larga[i - 1].t - 1e-9), "primera aproximación larga");
 });
 
 test("ninguna carretilla espera parada dentro de otra", () => {
@@ -1004,7 +1006,7 @@ test("ninguna carretilla espera parada dentro de otra", () => {
   }
 });
 
-test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no giran la carga sobre la horquilla", () => {
+test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no giran la carga ni invaden LLENOS", () => {
   const almacenes = logistica(new Group(), recinto);
   const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
   const en = (t) => {
@@ -1013,9 +1015,14 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
   };
   const vueltas = movimientos.filter((m) => m.medio === "agv" && dentro(m.toma_s) && dentro(m.deja_s));
   assert.ok(vueltas.length > 50);
-  for (const m of vueltas.filter((_, i) => i % 25 === 0)) {
-    const sitio = en((m.toma_s + m.deja_s) / 2).get(m.bastidor);
-    assert.ok(sitio && sitio.z > 0.05, `vacío ${m.bastidor} no se dibuja sobre el AGV ${m.ref}`);
+  for (const m of vueltas) {
+    const mid = en((m.toma_s + m.deja_s) / 2).get(m.bastidor);
+    assert.ok(mid && mid.z > 0.05, `vacío ${m.bastidor} no se dibuja sobre el AGV ${m.ref}`);
+    for (const t of [m.toma_s, m.deja_s]) {
+      const a = en(t - 0.01).get(m.bastidor),
+        b = en(t + 0.01).get(m.bastidor);
+      if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.15, `agv ${m.ref} (${m.origen}->${m.destino}) salta`);
+    }
   }
   const camiones26 = new Set(jornada.logistica.camiones.filter((c) => c.plazas === 26).map((c) => c.id));
   const de26 = movimientos.filter(
@@ -1027,13 +1034,21 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
   );
   assert.ok(de26.length > 20);
   const saltoGiro = (a, b) => Math.abs(((((b - a) % 180) + 270) % 180) - 90);
-  for (const m of de26.filter((_, i) => i % 10 === 0)) {
-    for (const t of [m.toma_s, m.deja_s]) {
-      const antes = en(t - 0.01).get(m.bastidor);
-      const despues = en(t + 0.01).get(m.bastidor);
-      assert.ok(antes && despues);
-      assert.ok(Math.hypot(antes.x - despues.x, antes.y - despues.y) < 0.15, `${m.origen}->${m.destino} salta posición`);
-      assert.ok(saltoGiro(antes.giro, despues.giro) < 2, `${m.origen}->${m.destino} salta giro (${antes.giro} -> ${despues.giro})`);
+  const { agendas, equipo } = almacenes.de(jornada);
+  const porUnidad = new Map(agendas.map((a) => [a.unidad, a.linea]));
+  const llenosNorte = Math.max(...Object.entries(recinto.sitios).filter(([k]) => k.startsWith("LLENOS/")).map(([, s]) => s[1])) + 0.6;
+  for (const m of de26.filter((_, i) => i % 5 === 0)) {
+    let prev = en(m.toma_s - 0.01).get(m.bastidor);
+    for (let t = m.toma_s + 0.01; t <= m.deja_s + 0.01; t += 0.2) {
+      const act = en(t).get(m.bastidor);
+      assert.ok(prev && act);
+      assert.ok(Math.hypot(prev.x - act.x, prev.y - act.y) < 0.9, `${m.origen}->${m.destino} salta posición en ${t}`);
+      assert.ok(saltoGiro(prev.giro, act.giro) < 25, `${m.origen}->${m.destino} salta giro en ${t}`);
+      if (m.origen.startsWith("VACIOS/") && t > m.toma_s + 2 && t < m.deja_s - 2) {
+        const p = equipo.enLinea(porUnidad.get(String(m.unidad)), t);
+        if (p.x > 3.5 && p.x < 21.5) assert.ok(p.y - 1.05 > llenosNorte, `contrapesada invade LLENOS en ${t} (y=${p.y.toFixed(2)})`);
+      }
+      prev = act;
     }
   }
 });

@@ -311,7 +311,7 @@ class Jornada:
         self.cola, self.orden = [], count()
         self.bastidores, self.inicial = [], []
         self.cambios, self.movimientos, self.avisos = [], [], []
-        self.vias = {}
+        self.vias, self.vias_vuelta = {}, {}
         self.sitios = geometria.huecos() | geometria.suelo()
         self.ocupa = {}  # sitio: bastidor que está en él o que va hacia él
         self.fuera = defaultdict(deque)
@@ -717,6 +717,22 @@ class Jornada:
 
         self.por_mision(m, b, "TALLER/" + m["destino"].split(":")[0], dejar)
 
+    def via_vuelta(self, m, origen, destino):
+        """Camino ilustrativo de vuelta con un vacío, desde su sitio real hasta su destino."""
+        nodos = [tuple(p) for p in self.caminos[f"{m['origen']}/{m['destino']}"][::-1]]
+        if origen in self.sitios:
+            pts = self._desde_troncal(nodos, origen)
+        else:
+            x1, y1 = self.sitios[destino][:2]
+            # Entrada al carril de vacíos por la cabecera Este desde TRUNK-MID1 (x = 44.9 m).
+            troncal_x = 44.9
+            pts = [*nodos, (troncal_x, nodos[-1][1]), (troncal_x, y1), (x1, y1)]
+        limpios = [pts[0]]
+        for p in pts[1:]:
+            if math.hypot(p[0] - limpios[-1][0], p[1] - limpios[-1][1]) > 1e-3:
+                limpios.append(p)
+        return limpios
+
     def por_vuelta(self, b, m, destino, hasta, cola=None):
         """Vuelta de una misión con un vacío. El motor solo registra cuándo queda libre el vehículo, así que se hace
         a marcha nominal y, si el vacío estaba listo a tiempo, no acaba más tarde."""
@@ -726,6 +742,7 @@ class Jornada:
         fin = t + anda + MANEJO_AGV_S
         if m["retorno_s"] > t:
             fin = min(fin, m["retorno_s"])
+        self.vias_vuelta[m["id"]] = (t, fin, m["flota"], self.via_vuelta(m, b.sitio, destino))
         al_dejar = None if cola is None else cola.append
         self.mover(b, t, fin, destino, "agv", str(m["id"]), m["id"], al_dejar)
 
@@ -977,12 +994,14 @@ def tablas(jornada, inicio_s, fin_s, dura):
             cambios.append([t, k, *estado])
     movimientos = [m for m in jornada.movimientos if m[1] < fin_s and m[2] > inicio_s]
     en_mision = {int(m[8]) for m in movimientos if m[5] == "mision"}
+    en_agv = {int(m[8]) for m in movimientos if m[5] == "agv"}
     return {
         "bastidores": [[b.id, b.circuito, b.familia] for b in jornada.bastidores],
         "apertura": apertura,
         "movimientos": [list(COLUMNAS), *map(list, movimientos)],
         "cambios": cambios,
         "vias": [[i, via] for i, via in jornada.vias.items() if i in en_mision],
+        "vueltas": [[i, *datos_v] for i, datos_v in jornada.vias_vuelta.items() if i in en_agv],
         "camiones": [
             {
                 "id": v.id,
