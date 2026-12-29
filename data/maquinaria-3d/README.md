@@ -49,6 +49,8 @@ el torno de reserva. El modelo está en metros y con el norte de proyecto hacia
 arriba; los rótulos, la leyenda y el cajetín están en la presentación `Planta`,
 en A0 y a escala 1:200. El simulador toma de él la
 [posición, el giro y el contorno](../../visor/implantacion.json) de cada máquina.
+La capa `PILARES` recoge la
+[retícula supuesta](../../docs/distribucion-planta.md#retícula-de-pilares).
 
 Las zonas salen de
 `data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
