@@ -1215,6 +1215,11 @@ test("el espejo manda cada cambio una vez y reproduce la escena entera", () => {
   [1, 2, 3].forEach((x, i) => poner(i, x));
   assert.equal(seguir().length, 4);
   assert.deepEqual(seguir(), []);
+  lote.position.x = 2;
+  assert.equal(seguir().length, 3);
+  lote.position.x = 0;
+  assert.equal(seguir().length, 3);
+  assert.deepEqual([...vista.values()], [1, 2, 3, 0]);
   // Se mueve una, se esconde otra aplastada, y una más queda fuera de la cuenta con el piso oculto.
   poner(0, 5);
   poner(1, 0, 0);

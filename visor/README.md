@@ -145,7 +145,7 @@ La navegación usa RTX Real-Time 2.0 con DLSS. **Guardar imagen de presentación
 Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
 
 - [`gemelo.mjs`](gemelo.mjs) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
-- [`espejo.mjs`](espejo.mjs) compara la escena con la anterior y envía solo lo que ha cambiado.
+- [`espejo.mts`](espejo.mts) compara la escena con la anterior y envía solo lo que ha cambiado.
 - [`logistica3d.mjs`](logistica3d.mjs) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mjs`](carretillas.mjs) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
 - [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 

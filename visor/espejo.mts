@@ -2,12 +2,26 @@
 // Un nodo con `userData.modelo` no lleva malla: la aplicación carga ese modelo de su archivo y aquí solo viaja su pose.
 import * as T from "three";
 
+type Material = T.MeshStandardMaterial & { isMeshBasicMaterial?: boolean };
+type Malla = T.InstancedMesh<T.BufferGeometry, Material>;
+interface Altas {
+  modelos: { primero: number; ruta: string[]; modelo: string; visita?: string }[];
+  geometrias: { id: number; puntos: Float32Array; normales?: Float32Array; colores?: Float32Array; canales: number; indices: Uint32Array }[];
+  mallas: { id: number; geometria: number; primero: number; rutas: string[][]; nube: Float32Array | null; tenida: boolean }[];
+}
+interface Registro {
+  id: number; primero: number; n: number; nube: boolean;
+  matrices: Float32Array; visibles: Uint8Array;
+  version?: number; visible?: boolean; count?: number; tinte?: number; tintes?: Float32Array;
+  aspecto?: string; tramo?: string;
+}
+
 // Con más instancias que estas, la malla viaja como una nube de puntos fija y solo cambia cuántos se ven.
 const NUBE = 5000;
 const IDENTIDAD = new T.Matrix4();
 const m = new T.Matrix4();
 
-function aspecto({ color, metalness, roughness, opacity, transparent, vertexColors, isMeshBasicMaterial: plano }) {
+function aspecto({ color, metalness, roughness, opacity, transparent, vertexColors, isMeshBasicMaterial: plano }: Material) {
   return {
     color: color.toArray(),
     metal: metalness ?? 0,
@@ -18,49 +32,49 @@ function aspecto({ color, metalness, roughness, opacity, transparent, vertexColo
     porVertice: Boolean(vertexColors),
   };
 }
-const rutaDe = (o) => {
+const rutaDe = (o: T.Object3D) => {
   const ruta = [];
   for (; o.parent; o = o.parent) if (o.name) ruta.unshift(o.name);
   return ruta;
 };
 
 /** `raices` da nombre a cada grupo de la escena. Una raíz oculta no se recorre. */
-export function espejo(raices) {
-  const geometrias = new Map(),
-    mallas = new Map();
+export function espejo(raices: Record<string, T.Object3D>) {
+  const geometrias = new Map<T.BufferGeometry, number>(),
+    mallas = new Map<T.Object3D, Registro>();
   let siguiente = 0,
     siguienteMalla = 0;
 
-  function altaModelo(o, raiz, nuevas) {
-    const x = { primero: siguiente++, n: 1, nube: false, matrices: new Float32Array(16), visibles: new Uint8Array(1) };
+  function altaModelo(o: T.Object3D, raiz: string, nuevas: Altas) {
+    const x = { id: -1, primero: siguiente++, n: 1, nube: false, matrices: new Float32Array(16), visibles: new Uint8Array(1) };
     mallas.set(o, x);
     const ruta = o.userData.ruta();
     const visita = ruta[1] === "Camiones" ? ruta[2] : undefined;
     nuevas.modelos.push({ primero: x.primero, ruta: [raiz, ...ruta], modelo: o.userData.modelo, visita });
     return x;
   }
-  function alta(o, raiz, nuevas) {
+  function alta(o: Malla, raiz: string, nuevas: Altas) {
     if (o.userData.modelo) return altaModelo(o, raiz, nuevas);
     let geometria = geometrias.get(o.geometry);
     if (geometria === undefined) {
       geometrias.set(o.geometry, (geometria = geometrias.size));
       const { position, normal, color } = o.geometry.attributes;
       const n = position.count;
-      const leer = (a, k) => a && Float32Array.from({ length: k * n }, (_, i) => a.getComponent(Math.trunc(i / k), i % k));
+      const leer = (a: T.BufferAttribute | T.InterleavedBufferAttribute, k: number) => a && Float32Array.from({ length: k * n }, (_, i) => a.getComponent(Math.trunc(i / k), i % k));
       nuevas.geometrias.push({
         id: geometria,
         puntos: leer(position, 3),
         normales: leer(normal, 3),
         colores: leer(color, color?.itemSize),
         canales: color?.itemSize ?? 0,
-        indices: Uint32Array.from(o.geometry.index?.array ?? { length: n }, (v, i) => v ?? i),
+        indices: o.geometry.index ? Uint32Array.from(o.geometry.index.array) : Uint32Array.from({ length: n }, (_, i) => i),
       });
     }
     const capacidad = o.isInstancedMesh ? o.instanceMatrix.count : 1;
     const nube = capacidad > NUBE;
-    const x = { id: siguienteMalla++, primero: siguiente, n: nube ? 1 : capacidad, nube };
-    x.matrices = new Float32Array(16 * x.n);
-    x.visibles = new Uint8Array(x.n);
+    const n = nube ? 1 : capacidad;
+    const x = { id: siguienteMalla++, primero: siguiente, n, nube,
+      matrices: new Float32Array(16 * n), visibles: new Uint8Array(n) };
     siguiente += x.n;
     mallas.set(o, x);
     nuevas.mallas.push({
@@ -75,20 +89,20 @@ export function espejo(raices) {
   }
 
   return function cambios() {
-    const nuevas = { geometrias: [], mallas: [], modelos: [] };
-    const ids = [],
-      matrices = [],
-      ocultas = [],
-      tintes = [],
-      aspectos = [],
-      tramos = [],
-      cuentas = [];
-    function revisar(o, raiz, visible) {
+    const nuevas: Altas = { geometrias: [], mallas: [], modelos: [] };
+    const ids: number[] = [],
+      matrices: number[] = [],
+      ocultas: number[] = [],
+      tintes: number[][] = [],
+      aspectos: (ReturnType<typeof aspecto> & { id: number })[] = [],
+      tramos: number[][] = [],
+      cuentas: number[][] = [];
+    function revisar(o: Malla, raiz: string, visible: boolean) {
       let x = mallas.get(o);
       // Lo que nunca se ha visto, como el volumen que recibe el puntero, no llega a la escena.
       if (!x && !visible) return;
       x ??= alta(o, raiz, nuevas);
-      const { version } = o.instanceMatrix ?? {};
+      const version = o.instanceMatrix?.version;
       const quieta = o.matrixWorld.equals(IDENTIDAD);
       if (!(quieta && x.version === version && x.count === o.count && x.visible === visible && version !== undefined)) {
         const instancias = o.isInstancedMesh && !x.nube;
@@ -118,7 +132,8 @@ export function espejo(raices) {
           ids.push(x.primero + i);
           matrices.push(...x.matrices.subarray(16 * i, 16 * i + 16));
         }
-        Object.assign(x, { version, visible });
+        x.version = quieta ? version : undefined;
+        x.visible = visible;
       }
       if (o.userData.modelo) return;
       if (x.nube && x.count !== o.count) cuentas.push([x.id, o.count]);
@@ -129,7 +144,8 @@ export function espejo(raices) {
         const { array } = o.instanceColor;
         for (let i = 0; i < x.n; i++) {
           const c = array.subarray(3 * i, 3 * i + 3);
-          if (c.every((v, k) => v === x.tintes[3 * i + k])) continue;
+          const j = 3 * i;
+          if (c[0] === x.tintes[j] && c[1] === x.tintes[j + 1] && c[2] === x.tintes[j + 2]) continue;
           x.tintes.set(c, 3 * i);
           tintes.push([x.primero + i, ...c]);
         }
@@ -147,9 +163,10 @@ export function espejo(raices) {
         tramos.push([x.id, start, count]);
       }
     }
-    function recorrer(o, raiz, visible) {
+    function recorrer(o: T.Object3D, raiz: string, visible: boolean) {
       const se_ve = visible && o.visible;
-      if (o.userData.modelo || (o.isMesh && !o.material.map)) revisar(o, raiz, se_ve);
+      const malla = o as Malla;
+      if (o.userData.modelo || (malla.isMesh && !malla.material.map)) revisar(malla, raiz, se_ve);
       for (const h of o.children) recorrer(h, raiz, se_ve);
     }
     for (const [nombre, raiz] of Object.entries(raices)) {
