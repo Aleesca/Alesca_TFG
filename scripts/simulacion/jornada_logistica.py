@@ -39,6 +39,7 @@ TOMA, DEJA = 0.4, 0.95
 VACIOS_FINAL = 3
 LLENOS_INICIO = 5
 ACERCAR_S = 1800
+ACERCAR_VACIO_S = 180
 PREPARAR_S = 3 * HORA_S
 # Plazo para subir un bastidor desde la transferencia, y ciclos que faltan cuando un encargo ya no puede esperar
 # a que se libere un hueco reservado. Cinco cubren las misiones que se juntan tras una parada.
@@ -407,7 +408,7 @@ class Jornada:
             elif m["destino"] == "ALM-PT":
                 self.en(t, self.terminar, m)
                 self.en(
-                    m["entrega_s"] - ACERCAR_S,
+                    m["entrega_s"] - ACERCAR_VACIO_S,
                     self.encargar,
                     "PT",
                     Tarea("vacio", m["entrega_s"], f),
