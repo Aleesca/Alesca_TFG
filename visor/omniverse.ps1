@@ -14,6 +14,9 @@ $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot
 $carpeta = "$raiz/build/u45/omniverse"
 if (!(Test-Path "$Kit/kit/kit.exe")) { throw "No está Kit en $Kit. Indica su carpeta con -Kit" }
+foreach ($programa in @('node') + $(if ($Video) { 'ffmpeg' })) {
+    if (!(Get-Command $programa -ErrorAction Ignore)) { throw "No se encuentra $programa. Instálalo y vuelve a abrir la terminal" }
+}
 if (!(Test-Path "$raiz/build/u45/app/ui/turno.jsonl.gz")) { throw 'Compila antes el visor con visor/compilar.ps1' }
 New-Item -ItemType Directory -Force $carpeta | Out-Null
 

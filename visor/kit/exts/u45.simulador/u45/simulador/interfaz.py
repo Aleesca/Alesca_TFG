@@ -21,13 +21,14 @@ from .captura import grabar, guardar_imagen
 from .gemelo import RAIZ
 
 DATOS = Path(__file__).resolve().parents[2] / "data"
-ALERTAS = ("incidentes", "bloqueos", "esperas_personal")
 TINTA, TENUE, PAPEL, RAYA, PASA = (
     ui.color(c) for c in ("#17242b", "#56666e", "#ffffff", "#d3dadd", "#edf1f2")
 )
 NADA = ui.color(0, 0, 0, 0)
 PISTA = (1600, 24)
 PULSO_PX = 5
+CURSOR_PX = 3
+REPARACION_MAX_S = 28800
 ESTILO = {
     "Window": {"background_color": PAPEL, "border_width": 0, "padding": 0},
     "Label": {"color": TINTA, "font_size": 15},
@@ -67,13 +68,24 @@ ESTILO = {
         "secondary_selected_color": TINTA,
         "padding": 5,
     },
-    "CheckBox": {"background_color": PASA, "color": TINTA, "font_size": 14},
+    "CheckBox": {
+        "background_color": PASA,
+        "color": TINTA,
+        "font_size": 14,
+        "border_width": 1,
+        "border_color": TENUE,
+    },
     "ScrollingFrame": {"background_color": NADA, "secondary_color": RAYA, "scrollbar_size": 8},
 }
 
 
 def tono(rgb, alfa=1.0):
     return ui.color((rgb >> 16 & 255) / 255, (rgb >> 8 & 255) / 255, (rgb & 255) / 255, alfa)
+
+
+def reloj(t):
+    t = int(t)
+    return f"{t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}"
 
 
 def formato(n):
@@ -92,8 +104,8 @@ class Interfaz:
         self.escribiendo = False
         self.apretado, self.tocada = 0, None
         self.pulsado = self.soltado = (0, 0)
-        self.grabando = False
-        self.menu = None
+        self.grabando = self.arrastra = False
+        self.menu = self.caso = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
         ajustes.set("/persistent/app/viewport/displayOptions", 0)
@@ -109,9 +121,9 @@ class Interfaz:
         simulador.al_cambiar["cuadro"].append(self._cuadro)
         simulador.al_cambiar["error"].append(self.avisar)
         ventana = omni.appwindow.get_default_app_window()
-        teclado, self.raton = ventana.get_keyboard(), ventana.get_mouse()
+        self.teclado, self.raton = ventana.get_keyboard(), ventana.get_mouse()
         self.entrada = carb.input.acquire_input_interface()
-        self.teclas = self.entrada.subscribe_to_keyboard_events(teclado, self._tecla)
+        self.teclas = self.entrada.subscribe_to_keyboard_events(self.teclado, self._tecla)
         self.sondeo = (
             omni.kit.app.get_app()
             .get_update_event_stream()
@@ -129,6 +141,8 @@ class Interfaz:
                 await tarea
             except ValueError as error:
                 self.avisar(str(error))
+            except OSError as error:
+                self.avisar(f"No se ha podido guardar {error.filename}")
 
         t = asyncio.ensure_future(vigilar())
         self.tareas.add(t)
@@ -178,7 +192,11 @@ class Interfaz:
 
     def _colocar(self, *_):
         ancho, alto = ui.Workspace.get_main_window_width(), ui.Workspace.get_main_window_height()
-        if (ancho, alto) == getattr(self, "_medida", None) or ancho < 10:
+        if (
+            (ancho, alto) == getattr(self, "_medida", None)
+            or ancho < 10
+            or self.grabando  # los fotogramas del vídeo son todos iguales
+        ):
             return
         self._medida = (ancho, alto)
         lista, ficha = (272, 304) if ancho > 1240 else (224, 250)
@@ -278,6 +296,7 @@ class Interfaz:
                     horizontal_scrollbar_policy=ui.ScrollBarPolicy.SCROLLBAR_ALWAYS_OFF
                 ) as self.rollo_fases:
                     self.fases = ui.VStack(height=0)
+                ui.Rectangle(height=1, name="raya")
                 with (
                     ui.CollapsableFrame(
                         "Notas técnicas",
@@ -330,23 +349,19 @@ class Interfaz:
                             )
                         self.cursor = ui.Placer(offset_x=ui.Percent(0), draggable=False)
                         with self.cursor:
-                            ui.Rectangle(width=3, name="tinta")
+                            ui.Rectangle(width=CURSOR_PX, name="tinta")
                         self.barra = ui.Rectangle(
                             style={"background_color": NADA}, opaque_for_mouse_events=True
                         )
                         self.barra.set_mouse_pressed_fn(
-                            lambda x, _y, b, _m: self._arrastrar(x, b == 0)
+                            lambda x, _y, boton, _m: self._arrastrar(x, boton == 0)
                         )
                         self.barra.set_mouse_moved_fn(
-                            lambda x, _y, _m, pulsado: pulsado and self._arrastrar(x, True)
-                        )
-                        self.barra.set_mouse_released_fn(
-                            lambda *_: setattr(self, "arrastra", False)
+                            lambda x, *_: self._arrastrar(x, self.arrastra)
                         )
                     self.horas = ui.HStack(height=18)
                     ui.Spacer()
                 ui.Spacer(width=22)
-        self.arrastra = False
 
     def _lienzo(self):
         """Botones de vista, lectura y leyenda sobre la imagen, y los rótulos de los bloques."""
@@ -587,8 +602,10 @@ class Interfaz:
         turno = s.turno
         self.reloj.text = c["hora"]
         self._rotular_marcha()
+        # Al final del turno el cursor también cabe en la pista. Si no, la ensancharía.
+        cabe = 100 * max(0, 1 - CURSOR_PX / max(self.barra.computed_width, 1))
         self.cursor.offset_x = ui.Percent(
-            100 * (c["t"] - turno["inicio_s"]) / (turno["fin_s"] - turno["inicio_s"])
+            cabe * (c["t"] - turno["inicio_s"]) / (turno["fin_s"] - turno["inicio_s"])
         )
         self.lectura.text = c["lectura"]
         self.caja_lectura.visible = bool(c["lectura"])
@@ -606,22 +623,22 @@ class Interfaz:
         if estados == self.ultimos:
             return
         self.ultimos = estados
-        nombres = self.s.turno["estados"]
+        nombres, alertas = self.s.turno["estados"], self.s.turno["alertas"]
         for f, estado in zip(self.filas, estados, strict=True):
             if f["estado"] == estado:
                 continue
             f["estado"] = estado
             self._pintar(f["forma"], estado)
-            f["dato"].text = nombres[estado].split(" ")[0] if estado in ALERTAS else f["bloque"]
-            f["dato"].name = "" if estado in ALERTAS else "tenue"
-        self.n_alertas.text = str(sum(e in ALERTAS for e in estados))
+            f["dato"].text = nombres[estado].split(" ")[0] if estado in alertas else f["bloque"]
+            f["dato"].name = "" if estado in alertas else "tenue"
+        self.n_alertas.text = str(sum(e in alertas for e in estados))
         for k, cuenta in self.cuentas.items():
             cuenta.text = str(estados.count(k))
         if self.solo_alertas.model.as_bool:
             self._filtrar()
         for r in self.etiquetas:
             suyos = {estados[i] for i in r["ids"]}
-            peor = next((k for k in ALERTAS if k in suyos), None)
+            peor = next((k for k in alertas if k in suyos), None)
             if peor == r["peor"]:
                 continue
             r["peor"] = peor
@@ -653,13 +670,8 @@ class Interfaz:
                     )
                     fondo.selected = f["actual"]
                     with ui.HStack(spacing=12):
-                        t = int(f["t"])
-                        ui.Label(
-                            f"{t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}",
-                            name="tenue",
-                            width=0,
-                        )
-                        ui.Label(f["texto"], elided_text=True)
+                        ui.Label(reloj(f["t"]), name="tenue", width=0)
+                        ui.Label(f["texto"], elided_text=True, tooltip=f["texto"])
                 if f["actual"]:
                     fondo.scroll_here_y(0.5)
 
@@ -674,7 +686,7 @@ class Interfaz:
             for i in indices:
                 f = self.filas[i]
                 f["caja"].visible = all(p in f["texto"] for p in palabras) and (
-                    not solo or f["estado"] in ALERTAS
+                    not solo or f["estado"] in self.s.turno["alertas"]
                 )
                 n += f["caja"].visible
             seccion.visible = n > 0
@@ -685,8 +697,12 @@ class Interfaz:
         )
 
     def _buscado(self, modelo):
+        """Intro elige el primer puesto y Escape borra la búsqueda. Salir del campo de otro modo la conserva."""
         self.escribiendo = False
-        if modelo.as_string:
+        tecla = carb.input.KeyboardInput
+        if self._baja(tecla.ESCAPE):
+            modelo.as_string = ""
+        elif modelo.as_string and (self._baja(tecla.ENTER) or self._baja(tecla.NUMPAD_ENTER)):
             primera = next(
                 (
                     i
@@ -699,6 +715,9 @@ class Interfaz:
             if primera is not None:
                 self.s.elegir(primera)
 
+    def _baja(self, tecla):
+        return self.entrada.get_keyboard_value(self.teclado, tecla)
+
     def _raton(self, _):
         """Elige la máquina pulsada al soltar el botón, salvo si se ha arrastrado, que gira la cámara,
         o si había un botón encima. Se sondea porque Kit se queda con los eventos del ratón."""
@@ -707,6 +726,9 @@ class Interfaz:
             self.entrada.get_mouse_value(self.raton, carb.input.MouseInput.LEFT_BUTTON),
         )
         punto = self.entrada.get_mouse_coords_pixel(self.raton)
+        self.arrastra = self.arrastra and bool(self.apretado)
+        if self.s.ocupado:
+            self.tocada = None
         if self.apretado:
             if not antes:
                 self.pulsado, self.tocada = punto, None
@@ -734,6 +756,7 @@ class Interfaz:
         self.s.reproducir(self.s.pausa)
 
     def _arrastrar(self, x, activo):
+        self.arrastra = activo
         if activo:
             turno, ancho = self.s.turno, self.barra.computed_width
             parte = (x - self.barra.screen_position_x) / ancho
@@ -756,60 +779,59 @@ class Interfaz:
         self.s.saltar(averia["t"])
 
     def _tecla(self, evento):
-        tecla = carb.input.KeyboardInput
-        pulsada = evento.type in (
-            carb.input.KeyboardEventType.KEY_PRESS,
-            carb.input.KeyboardEventType.KEY_REPEAT,
-        )
-        if not pulsada or self.escribiendo or self.s.ocupado:
+        tecla, tipo = carb.input.KeyboardInput, carb.input.KeyboardEventType
+        if self.escribiendo or self.s.ocupado:
+            return True
+        # La tecla de la barra depende del teclado. El carácter, no.
+        if evento.type == tipo.CHAR and evento.input == "/":
+            self.buscador.focus_keyboard()
+        if evento.type not in (tipo.KEY_PRESS, tipo.KEY_REPEAT) or evento.modifiers & (
+            carb.input.KEYBOARD_MODIFIER_FLAG_CONTROL | carb.input.KEYBOARD_MODIFIER_FLAG_ALT
+        ):
             return True
         paso = (1 if self.s.modo == "pieza" else 60) * (
             10 if evento.modifiers & carb.input.KEYBOARD_MODIFIER_FLAG_SHIFT else 1
         )
         if evento.input == tecla.SPACE:
-            self._alternar()
+            if evento.type == tipo.KEY_PRESS:
+                self._alternar()
         elif evento.input == tecla.LEFT:
             self.s.mover(self.s.t - paso)
         elif evento.input == tecla.RIGHT:
             self.s.mover(self.s.t + paso)
-        elif evento.input == tecla.SLASH:
-            self.buscador.focus_keyboard()
         return True
 
     def _menu(self):
-        s = self.s
         self.menu = ui.Menu("Menú")
         opciones = [
             ("Abrir turno", self._abrir),
             ("Guardar turno", self._guardar_turno),
-            ("Guardar balance en CSV", lambda: self.lanzar(self._balance())),
+            ("Guardar balance en CSV", self._balance),
             ("Guardar escena USD", self._guardar_escena),
             None,
             ("Guardar imagen PNG", self._imagen),
             ("Grabar vídeo", self._video),
             None,
-            (
-                "Copiar código de ejecución",
-                lambda: (
-                    omni.kit.clipboard.copy(s.turno["ejecucion"]),
-                    self.avisar("Código de ejecución copiado"),
-                ),
-            ),
+            ("Copiar código de ejecución", self._copiar),
         ]
         with self.menu:
             for o in opciones:
                 if o:
-                    ui.MenuItem(o[0], triggered_fn=o[1])
+                    ui.MenuItem(o[0], triggered_fn=lambda accion=o[1]: self.lanzar(accion()))
                 else:
                     ui.Separator()
         self.menu.show()
 
-    def _abrir(self):
+    async def _copiar(self):
+        omni.kit.clipboard.copy(self.s.turno["ejecucion"])
+        self.avisar("Código de ejecución copiado")
+
+    async def _abrir(self):
         ruta = elegir(False, "", "*.gz")
         if ruta:
-            self.lanzar(self.s.abrir(ruta))
+            await self.s.abrir(ruta)
 
-    def _guardar_turno(self):
+    async def _guardar_turno(self):
         ruta = elegir(True, "turno.jsonl.gz", "*.gz")
         if ruta:
             origen = Path(self.s.archivo or RAIZ / "build/u45/app/ui/turno.jsonl.gz")
@@ -821,34 +843,41 @@ class Interfaz:
         if ruta:
             Path(ruta).write_text(csv, "utf-8")
 
-    def _guardar_escena(self):
+    async def _guardar_escena(self):
         ruta = elegir(True, f"U45-{self.s.cuadro['hora'].replace(':', '')}.usdc", "*.usdc")
         if ruta:
             self.s.escena.exportar(ruta)
 
-    def _imagen(self):
+    async def _imagen(self):
         ruta = elegir(True, "U45.png", "*.png")
         if ruta:
-            self.lanzar(guardar_imagen(ruta))
+            await guardar_imagen(ruta)
 
-    def _video(self):
+    async def _video(self):
         ruta = elegir(True, "U45.mp4", "*.mp4")
-        if ruta:
-            self.lanzar(self._grabar(ruta))
-
-    async def _grabar(self, ruta):
+        if not ruta:
+            return
         s = self.s
         s.reproducir(False)
-        s.ocupado = self.grabando = self.detener.visible = True
+        self._grabando(True)
         try:
             await grabar(s, ruta, s.velocidad, lambda _: self.grabando)
             self.avisar("Vídeo guardado")
         finally:
-            s.ocupado = self.grabando = self.detener.visible = False
+            self._grabando(False)
             s.mover(s.t)
+
+    def _grabando(self, activo):
+        """Mientras se graba solo se puede detener la grabación o mover la cámara."""
+        self.s.ocupado = self.grabando = self.detener.visible = activo
+        for w in (*(v.frame for v in self.ventanas.values()), self.vistas, self.pisos):
+            w.enabled = not activo
 
     def _dialogo(self):
         s = self.s
+        s.reproducir(False)
+        if self.caso:
+            self.caso.destroy()
         centros = [p for p in s.turno["puestos"] if p["centro_tapa"] is not None]
         elegido = s.turno["puestos"][s.seleccion]
         self.caso = ui.Window(
@@ -858,6 +887,7 @@ class Interfaz:
             flags=ui.WINDOW_FLAGS_MODAL
             | ui.WINDOW_FLAGS_NO_RESIZE
             | ui.WINDOW_FLAGS_NO_SCROLLBAR
+            | ui.WINDOW_FLAGS_NO_CLOSE
             | ui.WINDOW_FLAGS_NO_DOCKING,
         )
         self.caso.frame.set_style(ESTILO)
@@ -891,7 +921,7 @@ class Interfaz:
                             ).model
                         with campo("Hora del fallo"):
                             cuando = ui.StringField().model
-                            cuando.as_string = s.cuadro["hora"]
+                            cuando.as_string = reloj(min(s.turno["fin_s"] - 1, s.t))
                         with campo("Reparación en segundos"):
                             reparacion = ui.IntField().model
                             reparacion.as_int = 1800
@@ -903,7 +933,7 @@ class Interfaz:
                     aviso = ui.Label("", name="tenue", word_wrap=True)
                     with ui.HStack(height=34, spacing=8):
                         ui.Spacer()
-                        ui.Button(
+                        cancelar = ui.Button(
                             "Cancelar",
                             width=0,
                             clicked_fn=lambda: setattr(self.caso, "visible", False),
@@ -920,29 +950,32 @@ class Interfaz:
                 except ValueError:
                     aviso.text = "Escribe la hora como 10:30:00"
                     return
-                fallo = (
-                    centros[centro.get_item_value_model().as_int]["centro_tapa"],
-                    h * 3600 + m * 60 + seg,
-                    reparacion.as_int,
-                )
-            boton.enabled = False
+                inicio, fin = s.turno["inicio_s"], s.turno["fin_s"]
+                hora, dura = h * 3600 + m * 60 + seg, reparacion.as_int
+                if not inicio <= hora < fin:
+                    aviso.text = f"La hora debe estar entre {reloj(inicio)} y {reloj(fin - 1)}"
+                    return
+                if not 1 <= dura <= REPARACION_MAX_S:
+                    aviso.text = f"La reparación debe durar entre 1 y {REPARACION_MAX_S} segundos"
+                    return
+                fallo = (centros[centro.get_item_value_model().as_int]["centro_tapa"], hora, dura)
+            boton.enabled = cancelar.enabled = False
             aviso.text = "Calculando el turno"
             try:
                 await s.simular(*fallo)
                 self.caso.visible = False
-            except ValueError as error:
+            except (ValueError, OSError) as error:
                 aviso.text = str(error)
             finally:
-                boton.enabled = True
+                boton.enabled = cancelar.enabled = True
 
         boton.set_clicked_fn(lambda: self.lanzar(calcular()))
 
     def cerrar(self):
         for t in self.tareas:
             t.cancel()
-        self.entrada.unsubscribe_to_keyboard_events(
-            omni.appwindow.get_default_app_window().get_keyboard(), self.teclas
-        )
+        self.entrada.unsubscribe_to_keyboard_events(self.teclado, self.teclas)
         self.sondeo = self.eleccion = self.tamano = None
-        for v in self.ventanas.values():
-            v.destroy()
+        for v in (*self.ventanas.values(), self.caso):
+            if v:
+                v.destroy()

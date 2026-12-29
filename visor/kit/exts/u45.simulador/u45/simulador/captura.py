@@ -1,6 +1,7 @@
 """Imagen, vídeo y medida de la escena. El vídeo se graba cuadro a cuadro, sin depender de la velocidad del equipo."""
 
 import asyncio
+import contextlib
 import ctypes
 import json
 import random
@@ -22,18 +23,22 @@ from .escena import FORMAS
 FPS = 30
 ARRANQUE = 60  # cuadros hasta que la imagen converge por primera vez
 MUESTRAS = 31
+ESPERA_IMAGEN = 600  # cuadros que se dan al disco
 _puntero = ctypes.pythonapi.PyCapsule_GetPointer
 _puntero.restype, _puntero.argtypes = ctypes.c_void_p, [ctypes.py_object, ctypes.c_char_p]
 
 
 async def guardar_imagen(ruta):
     await capture_viewport_to_file(get_active_viewport(), str(ruta)).wait_for_result()
-    while not Path(ruta).exists():
+    for _ in range(ESPERA_IMAGEN):
+        if Path(ruta).exists():
+            return
         await omni.kit.app.get_app().next_update_async()
+    raise ValueError("No se ha podido guardar la imagen")
 
 
 def rotulos(simulador, carpeta, desde, ancho):
-    """Franja con la hora, los estados y el aviso. La hora sale de la marca de cada fotograma."""
+    """Franja con la hora, la leyenda de la vista y el aviso. La hora sale de la marca de cada fotograma."""
     k = ancho / 1920
     letra = "fontfile='C\\:/Windows/Fonts/segoeui.ttf':fontcolor=0x17242b"
 
@@ -47,14 +52,13 @@ def rotulos(simulador, carpeta, desde, ancho):
         texto("hora.txt", f"%{{pts:gmtime:{desde}:%H\\:%M\\:%S}}", 24, 62, 38),
         texto("nota.txt", simulador.turno["aviso"], 200, 34, 20, ":expansion=none"),
     ]
-    for i, (clave, nombre) in enumerate(simulador.turno["estados"].items()):
-        x = 200 + 240 * i
-        tono = f"{simulador.turno['colores'][clave]:06x}"
-        lado = f"{20 * k:.0f}"
+    x, lado = 200, f"{20 * k:.0f}"
+    for i, marca in enumerate(simulador.vista["leyenda"]):
         filtros.append(
-            f"drawbox=x={x * k:.0f}:y=ih-{66 * k:.0f}:w={lado}:h={lado}:color=0x{tono}:t=fill"
+            f"drawbox=x={x * k:.0f}:y=ih-{66 * k:.0f}:w={lado}:h={lado}:color=0x{marca['tono']:06x}:t=fill"
         )
-        filtros.append(texto(f"{clave}.txt", nombre, x + 28, 69, 22))
+        filtros.append(texto(f"leyenda{i}.txt", marca["texto"], x + 28, 69, 22))
+        x += 64 + 11 * len(marca["texto"])
     return ",\n".join([*filtros, f"settb=1/{FPS}", "setpts=N:strip_fps=1", "format=yuv420p"])
 
 
@@ -85,9 +89,12 @@ class Video:
         ]
         orden += ["-r", f"{FPS}/{velocidad}", "-i", "-", "-/filter:v", str(filtros), "-r", str(FPS)]
         orden += ["-c:v", "libx264", "-crf", "20", "-movflags", "+faststart", str(ruta)]
-        self.ffmpeg = subprocess.Popen(
-            orden, stdin=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW
-        )
+        try:
+            self.ffmpeg = subprocess.Popen(
+                orden, stdin=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW
+            )
+        except FileNotFoundError as error:
+            raise ValueError("Para grabar vídeo hace falta instalar ffmpeg") from error
         self.primero = True
 
     async def fotograma(self):
@@ -111,10 +118,13 @@ class Video:
         await asyncio.get_event_loop().run_in_executor(None, self.ffmpeg.stdin.write, imagen)
 
     async def cerrar(self):
-        self.ffmpeg.stdin.close()
-        if await asyncio.get_event_loop().run_in_executor(None, self.ffmpeg.wait):
-            raise ValueError("ffmpeg no ha podido escribir el vídeo")
+        # Si ffmpeg ha terminado antes de tiempo, el fallo se conoce por su código de salida.
+        with contextlib.suppress(OSError):
+            self.ffmpeg.stdin.close()
+        fallo = await asyncio.get_event_loop().run_in_executor(None, self.ffmpeg.wait)
         self.textos.cleanup()
+        if fallo:
+            raise ValueError("ffmpeg no ha podido escribir el vídeo")
 
 
 async def grabar(simulador, ruta, velocidad, seguir, recorrido=False):

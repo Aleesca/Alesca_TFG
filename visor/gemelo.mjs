@@ -28,7 +28,7 @@ import {
 } from "./informe.mjs";
 import { averias, tramos } from "./linea.mjs";
 import { camara, colores, nave } from "./nave.mjs";
-import { ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
+import { ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
@@ -108,6 +108,7 @@ const ordenes = {
       ...apertura(turno),
       colores,
       estados: ESTADOS,
+      alertas: [...ALERTAS],
       familias: LINEAS,
       vistas: VISTAS,
       pisos: PISOS,

@@ -21,8 +21,6 @@ class SimuladorU45(omni.ext.IExt):
 
     async def _arrancar(self):
         orden = carb.settings.get_settings().get("/u45") or {}
-        sin_ventana = "medir" in orden or "video" in orden
-        codigo = 1
         try:
             # La ventana gráfica se crea en los primeros cuadros.
             for _ in range(5):
@@ -35,14 +33,10 @@ class SimuladorU45(omni.ext.IExt):
             else:
                 self.interfaz = Interfaz(self.simulador)
                 await self.simulador.bucle()
-            codigo = 0
-        except asyncio.CancelledError:
-            return
-        except Exception:  # noqa: BLE001 - sin ventana, Kit se quedaría abierto con cualquier fallo
+            omni.kit.app.get_app().post_quit(0)
+        except Exception:  # noqa: BLE001 - Kit se quedaría abierto y parado con cualquier fallo
             carb.log_error(traceback.format_exc())
-        finally:
-            if sin_ventana:
-                omni.kit.app.get_app().post_quit(codigo)
+            omni.kit.app.get_app().post_quit(1)
 
     def on_shutdown(self):
         self.tarea.cancel()

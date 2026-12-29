@@ -25,7 +25,7 @@ class Simulador:
         self.t = 0.0
         self.modo, self.seleccion = "planta", 0
         self.pausa, self.velocidad = True, 60
-        self.ocupado = False  # mientras se graba un vídeo, el reloj lo lleva la grabación
+        self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
         self.al_cambiar = {"turno": [], "vista": [], "cuadro": [], "error": []}
         self._por_ver = self._por_dibujar = True
         self._ancla = (0.0, 0.0)
@@ -38,7 +38,11 @@ class Simulador:
     # Órdenes de la interfaz
     async def abrir(self, archivo=None):
         self.reproducir(False)
-        self.turno = await self.gemelo.pedir("turno", archivo=archivo)
+        self.ocupado = True
+        try:
+            self.turno = await self.gemelo.pedir("turno", archivo=archivo)
+        finally:
+            self.ocupado = False
         self.archivo = archivo
         if self.escena is None:
             contexto = omni.usd.get_context()
@@ -58,6 +62,8 @@ class Simulador:
         self.ver("planta")
 
     def ver(self, modo):
+        if self.ocupado:
+            return
         cambia_velocidad = (
             self._por_ver == "velocidad"
             or self.vista is None
@@ -67,6 +73,8 @@ class Simulador:
         self._por_ver = "velocidad" if cambia_velocidad else True
 
     def elegir(self, i):
+        if self.ocupado:
+            return
         self.seleccion = i
         dentro = self.modo == "foco" or self.modo in self.turno["pisos"]
         self.ver("foco" if dentro else self.modo)
@@ -79,6 +87,8 @@ class Simulador:
                 return
 
     def mover(self, t):
+        if self.ocupado:
+            return
         self.t = min(max(t, self.turno["inicio_s"]), self.turno["fin_s"])
         self._ancla = (time.perf_counter(), self.t)
         self._por_dibujar = True

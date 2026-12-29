@@ -9,7 +9,7 @@ import unicodedata
 
 import numpy as np
 import usdrt
-from pxr import Gf, Sdf, UsdGeom, UsdLux, Vt
+from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
 
 BASE = Sdf.Path("/U45")
 FORMAS = BASE.AppendChild("Formas")
@@ -86,7 +86,12 @@ class Escena:
             for i, fila in self.movidas.items():
                 self.matrices[i].default = Gf.Matrix4d(*fila)
         self.movidas.clear()
-        self.capa.Export(ruta)
+        try:
+            guardada = self.capa.Export(ruta)
+        except Tf.ErrorException:
+            guardada = False
+        if not guardada:
+            raise ValueError("No se ha podido guardar la escena")
 
     def aplicar(self, cuadro):
         if self.por_vincular:
@@ -278,6 +283,8 @@ class Escena:
             ).connectionPathList.explicitItems = [lector.path.AppendProperty("outputs:result")]
 
         leer("displayColor", "float3", F.Float3, "emissiveColor" if plano else "diffuseColor")
+        if plano:
+            atributo(sombreado, "inputs:diffuseColor", F.Color3f, Gf.Vec3f(0))
         if transparente and canales == 4:
             leer("displayOpacity", "float", F.Float, "opacity")
         elif transparente:

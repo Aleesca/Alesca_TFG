@@ -38,7 +38,7 @@ El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, la
 
 El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mjs`](personas.mjs) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
 
-Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos trae la pieza, mide o rebaba y la devuelve al soporte. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro.
+Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos trae la pieza, mide o rebaba y la devuelve al soporte. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro. Si el motor cobra una preparación entre dos ciclos, la persona la hace en el panel.
 
 En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto son ilustrativos y caben en la fase del motor. Si la fase es más corta que sus gestos, se comprimen todos a la vez. Una avería congela la secuencia. La pieza que iba en las manos vuelve a su último apoyo y la del pórtico queda colgada. Al reanudar, el gesto sigue donde estaba.
 
@@ -46,7 +46,7 @@ En las fresadoras la mesa y el cabezal siguen en **Puesto** la receta de **Pieza
 
 Cada persona es la misma todo el turno. Al acabar una tarea se aparta junto al puesto y sale cuando la llaman, así que llega justo al empezar la siguiente. [`personal.mjs`](personal.mjs) lo calcula con los eventos del turno. Camina por el mismo suelo y con la misma velocidad que cobra el [motor](../scripts/distribucion_planta/calcular_recorridos_a_pie.py), y [`exportar_a_pie.py`](../scripts/simulacion/exportar_a_pie.py) guarda los caminos. El recorrido dibujado se separa 0,3 m de las máquinas, por lo que mide algo más que el cobrado. Antes de su primera tarea espera en el puesto que le toca, porque el turno guardado no dice de dónde viene.
 
-El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina. La vista no resuelve los cruces entre personas y vehículos.
+El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina. La vista no resuelve los cruces entre personas y vehículos. Tampoco aparta del pórtico a quien pasa por delante, porque el suelo del motor no lo incluye.
 
 El orden de los gestos y la ropa de trabajo siguen lo que se ve en vídeos de fábricas. De ahí salen el [cigüeñal colgado que guía una persona](https://www.youtube.com/watch?v=wm7HxVq9OMI) en Toyota Alabama, el [pórtico de una línea de cigüeñales](https://www.youtube.com/watch?v=NGjrOxdThHw) de NSH para BMW, el [banco de control](https://www.youtube.com/watch?v=jiiaHCMVZjA) de Honda, el [cambio con doble brazo](https://www.youtube.com/watch?v=vHsW3LM633U) de Haas, el [rebabado neumático](https://www.youtube.com/watch?v=mkK6V5fd5jk) de Nitto Kohki y la [medición de cilindros](https://www.youtube.com/watch?v=VXiN1lNZ7TY) con reloj comparador. Son vídeos promocionales y montados, así que no respaldan ningún tiempo. En esas líneas cargan sobre todo robots y pórticos; aquí cargan personas porque así lo asigna el motor.
 
@@ -91,7 +91,7 @@ Compila antes el visor y abre la aplicación con
 ./visor/omniverse.ps1
 ```
 
-Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template`, o su ruta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento.
+Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento.
 
 Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
 
@@ -118,7 +118,7 @@ La opción del menú graba la vista actual. Sin abrir la ventana, este comando g
 A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de golpe. Para ver una carga a velocidad real, elige un puesto por su índice en `modelo.unidades` y un tramo en segundos del día
 
 ```powershell
-./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Vista foco -Puesto 29 -Velocidad 1 -Desde 29040 -Hasta 29062
+./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
 ```
 
 El vídeo lleva la hora, los colores de estado y el aviso sobre los movimientos ilustrativos. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
