@@ -101,10 +101,11 @@ class Exterior:
         n = cuantos["turno"]
         self.bloques = libres[:n], libres[n : 2 * n]
         self.diurnos = libres[2 * n : 2 * n + cuantos["diurnos"]]
-        modelos = [r.modelo(f"Turismo{k + 1}") for k in range(TURISMOS)]
-        if None in modelos:
+        modelos = r.variantes("Turismo")
+        if not modelos:
             self.coches = None
             return
+        self.n_turismos = len(modelos)
         plazas = geo["aparcamiento"]
         self.coches = r.instancias(
             "Aparcamiento",
@@ -122,7 +123,7 @@ class Exterior:
             azar = np.random.default_rng(semilla)
             llega = entra - azar.uniform(*ADELANTO_S, len(suyas))
             va = sale + azar.uniform(*SALIDA_S, len(suyas))
-            modelo = azar.integers(1, TURISMOS + 1, len(suyas))
+            modelo = azar.integers(1, self.n_turismos + 1, len(suyas))
             estan = (llega <= civil_s) & (civil_s < va)
             plazas[suyas[estan]] = modelo[estan]
 

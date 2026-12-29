@@ -3,6 +3,9 @@ import { cuantos } from "./turno.mjs";
 
 // El modelo engancha el semirremolque más adelante que el vehículo de estudio. Así su trasera toca el muelle.
 const ADELANTO_M = 0.26;
+const LINK_ENGANCHE_M = 8.76;
+const SEMI_ENGANCHE_M = 12.0;
+const DOLLY_ENGANCHE_M = 3.5;
 const RADIO_RUEDA_M = 0.506; // de los modelos de camión
 const ABRIR_S = 25; // abrir o cerrar las dos puertas de la caja
 const PUERTA_S = 12; // recorrido de la puerta del muelle
@@ -49,7 +52,7 @@ export function enPatio(camion, rutas, t) {
     const previa = fases.slice(0, i).findLast((x) => x.ruta);
     fila = rutas[previa.ruta].poses.at(-1);
   }
-  const [, x, y, tractora, semirremolque, curvatura, metros] = fila;
+  const [, x, y, tractora, semirremolque, curvatura, metros, ...extras] = fila;
   // La caja se abre en la parada del retroceso y se cierra en la de salida.
   const tramo = Math.min(1, ABRIR_S / Math.max(espera, 1e-6));
   const atracada = fases.findIndex((k) => k.nombre === "maniobra");
@@ -61,10 +64,12 @@ export function enPatio(camion, rutas, t) {
   return {
     fase: f.nombre,
     puerta,
+    conjunto: camion.conjunto ?? "convencional",
     x,
     y,
     tractora,
     semirremolque,
+    extras,
     direccion: Math.atan(curvatura * 3.6),
     ruedas: metros / RADIO_RUEDA_M,
     caja,
@@ -73,9 +78,34 @@ export function enPatio(camion, rutas, t) {
     atracado: t >= a && f.nombre !== "salida",
   };
 }
-/** Sitio de un punto de la caja y su giro, con el camión en esa pose. El `[0, 0, 0]` es el pivote de enganche. */
-export function enCaja({ x, y, tractora, semirremolque }, [px, py, giro], enganche) {
-  const [c, s] = [Math.cos(semirremolque), Math.sin(semirremolque)];
-  const [kx, ky] = [x + enganche * Math.cos(tractora) + ADELANTO_M * c, y + enganche * Math.sin(tractora) + ADELANTO_M * s];
-  return { x: kx + c * px - s * py, y: ky + s * px + c * py, z: 0, giro: giro + (semirremolque * 180) / Math.PI };
+/** Módulos articulados tras la tractora, con su pivote delantero y rumbo. El último es el semirremolque trasero. */
+export function modulos({ conjunto = "convencional", x, y, tractora, semirremolque, extras = [] }, enganche) {
+  const p0 = [x + enganche * Math.cos(tractora), y + enganche * Math.sin(tractora)];
+  const atras = ([ox, oy], rumbo, largo) => [ox - largo * Math.cos(rumbo), oy - largo * Math.sin(rumbo)];
+  if (conjunto === "ems" && extras.length >= 1) {
+    const [link] = extras;
+    const p1 = atras(p0, link, LINK_ENGANCHE_M);
+    return [
+      { nombre: "Link", modelo: "Link", x: p0[0], y: p0[1], rumbo: link, puertas: false },
+      { nombre: "Semirremolque", modelo: "Semirremolque", x: p1[0], y: p1[1], rumbo: semirremolque, puertas: true },
+    ];
+  }
+  if (conjunto === "duo" && extras.length >= 2) {
+    const [semi1, dolly] = extras;
+    const p1 = atras(p0, semi1, SEMI_ENGANCHE_M);
+    const p2 = atras(p1, dolly, DOLLY_ENGANCHE_M);
+    return [
+      { nombre: "SemirremolqueDelantero", modelo: "Semirremolque", x: p0[0], y: p0[1], rumbo: semi1, puertas: false },
+      { nombre: "Dolly", modelo: "Dolly", x: p1[0], y: p1[1], rumbo: dolly, puertas: false },
+      { nombre: "Semirremolque", modelo: "Semirremolque", x: p2[0], y: p2[1], rumbo: semirremolque, puertas: true },
+    ];
+  }
+  return [{ nombre: "Semirremolque", modelo: "Semirremolque", x: p0[0], y: p0[1], rumbo: semirremolque, puertas: true }];
+}
+/** Sitio de un punto de la caja trasera y su giro, con el camión en esa pose. El `[0, 0, 0]` es su pivote de enganche. */
+export function enCaja(p, [px, py, giro], enganche) {
+  const trasero = modulos(p, enganche).at(-1);
+  const [c, s] = [Math.cos(trasero.rumbo), Math.sin(trasero.rumbo)];
+  const [kx, ky] = [trasero.x + ADELANTO_M * c, trasero.y + ADELANTO_M * s];
+  return { x: kx + c * px - s * py, y: ky + s * px + c * py, z: 0, giro: giro + (trasero.rumbo * 180) / Math.PI };
 }

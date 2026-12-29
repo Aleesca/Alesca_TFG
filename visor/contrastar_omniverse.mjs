@@ -11,7 +11,7 @@ import { puesto as nombrePuesto } from "./nombres.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
-import { enCaja, enPatio } from "./patio.mjs";
+import { enCaja, enPatio, modulos } from "./patio.mjs";
 import { piezas, reparto } from "./pieza.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { avanceEn, clave, faseEn, leer } from "./turno.mjs";
@@ -64,7 +64,7 @@ const enNave = ({ x, y, z = 0, giro = 0 }) =>
     .multiply(new Matrix4().makeRotationX(-Math.PI / 2));
 const PATIO_Z = recinto.patio_z_m;
 const ELEVA_AGV_M = 0.12;
-const EN_MARCHA = { mision: 1, retractil: 1, contrapesada: 1 };
+const EN_MARCHA = { mision: 1, agv: 1, retractil: 1, contrapesada: 1 };
 const camiones = new Map(turno.logistica.camiones.map((c) => [c.id, c]));
 const equipo = carretillas({
   ...recinto,
@@ -76,12 +76,19 @@ const equipo = carretillas({
     }),
   ),
 });
-const agendas = Object.entries(
-  Object.groupBy(
-    filas(turno.logistica.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
-    (m) => m.medio + "/" + m.unidad,
-  ),
-).map(([quien, lista]) => [quien, equipo.agenda(quien.split("/")[0], lista.toSorted((a, b) => a.toma_s - b.toma_s))]);
+const agendas = equipo
+  .agendas(
+    Object.entries(
+      Object.groupBy(
+        filas(turno.logistica.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
+        (m) => m.medio + "/" + m.unidad,
+      ),
+    ).map(([clave, lista]) => {
+      const [medio, unidad] = clave.split("/");
+      return { clave, medio, unidad, movimientos: lista.toSorted((a, b) => a.toma_s - b.toma_s) };
+    }),
+  )
+  .map(({ clave, linea }) => [clave, linea]);
 for (const [sitio, medido] of Object.entries(sitios)) {
   const [x, y, z] = recinto.sitios[sitio];
   comparar("Hueco " + sitio, mm(medido), mm([x - plano.largo_m / 2, z, plano.ancho_m / 2 - y]));
@@ -103,10 +110,10 @@ function contrastarLogistica(t, medidos, ocupados) {
   const rodando = vehiculos(turno.activos(t).filter((e) => e.tipo === "misiones"), t);
   const dibujados = Object.entries(medidos).filter(([k]) => /^Vehículos\/(?!Carga|cesta)/.test(k));
   for (const v of rodando) {
-    if (v.viaje && turno.identificadas.has(v.viaje.id)) {
+    if (v.viaje && (v.vuelta || turno.identificadas.has(v.viaje.id))) {
       const a = (v.giro * Math.PI) / 180;
       const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
-      soportes.set("mision/" + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
+      soportes.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
     }
     if (v.apoyada) continue;
     const [x, z] = [v.xy[0] - plano.largo_m / 2, plano.ancho_m / 2 - v.xy[1]];
@@ -117,11 +124,17 @@ function contrastarLogistica(t, medidos, ocupados) {
   const enPlaya = new Map();
   for (const [id, c] of camiones) {
     const p = enPatio(c, recinto.rutas, t);
-    const caja = p && { ...enCaja(p, [0, 0, 0], recinto.enganche_m), z: PATIO_Z };
     comparar(`Tractora ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Tractora/Cuerpo`]), p && mm(enNave({ x: p.x, y: p.y, z: PATIO_Z, giro: (p.tractora * 180) / Math.PI }).elements));
-    comparar(`Semirremolque ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Semirremolque/Cuerpo`]), p && mm(enNave(caja).elements));
-    if (p) enPlaya.set(id, p);
-    if (p) cuenta.camiones++;
+    if (p) {
+      for (const m of modulos(p, recinto.enganche_m)) {
+        const poseMod = m.puertas
+          ? { ...enCaja(p, [0, 0, 0], recinto.enganche_m), z: PATIO_Z }
+          : { x: m.x, y: m.y, z: PATIO_Z, giro: (m.rumbo * 180) / Math.PI };
+        comparar(`${m.nombre} ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/${m.nombre}/Cuerpo`]), mm(enNave(poseMod).elements));
+      }
+      enPlaya.set(id, p);
+      cuenta.camiones++;
+    }
   }
   // Las misiones sin bastidor identificado llevan la carga genérica, y las demás no.
   const sueltas = rodando.filter((v) => v.viaje && v.cargado && !v.apoyada && v.flota !== "termico" && !turno.identificadas.has(v.viaje.id)).length;

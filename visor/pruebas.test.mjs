@@ -814,7 +814,7 @@ test("cada bastidor pasa de su apoyo a las horquillas y de ellas al destino sin 
     return almacenes.donde(["bastidor", m.bastidor]);
   };
   let vistos = 0;
-  for (const m of movimientos.filter((x) => x.medio !== "agv" && dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 23 === 0))
+  for (const m of movimientos.filter((x) => dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 23 === 0))
     for (const t of [m.toma_s, m.deja_s]) {
       const [antes, despues] = [en(m, t - 0.01), en(m, t + 0.01)];
       if (!antes || !despues) continue; // empieza o acaba en un puesto del taller
@@ -893,6 +893,14 @@ test("un bastidor o un camión se elige por el punto pulsado y su ficha sigue la
   const { familias } = datos.resumen(jornada.config.fin_s - 1);
   const expedidos = familias.reduce((n, f) => n + f.at(-1), 0);
   assert.equal(expedidos, movimientos.filter((m) => m.piezas && m.destino.startsWith("CAMION/") && m.deja_s >= jornada.config.inicio_s && m.deja_s < jornada.config.fin_s - 1).length);
+  const porId = new Map(jornada.misiones.map((m) => [String(m.id), m.familia]));
+  const cruzado = movimientos.find(
+    (m) => m.medio === "mision" && dentro(m.toma_s) && porId.get(String(m.ref)) && porId.get(String(m.ref)) !== jornada.logistica.bastidores[m.bastidor][2],
+  );
+  assert.ok(cruzado);
+  const fichaCruzado = datos.ficha(["bastidor", cruzado.bastidor], (cruzado.toma_s + cruzado.deja_s) / 2);
+  assert.match(Object.fromEntries(fichaCruzado.datos).Destino, /\(misión de .+\)$/);
+  assert.ok(fichaCruzado.filas.some((f) => f.actual && /\(misión de .+\)$/.test(f.texto)));
 });
 
 test("todas las preparaciones de la jornada tienen a la persona delante de su mando", () => {
@@ -977,7 +985,70 @@ test("una carretilla con dos encargos muy seguidos no retrocede en el tiempo", (
     const linea = equipo.agenda("retractil", [
       { origen: hueco(1), destino: hueco(2), toma_s: 1000, deja_s: 1040 },
       { origen: hueco(2), destino: hueco(3), toma_s: 1040 + pausa, deja_s: 1080 + pausa },
-    ]);
+    ], "ENT-1");
     assert.ok(linea.every((p, i) => !i || p.t >= linea[i - 1].t - 1e-9), `${pausa} s`);
+  }
+  const larga = equipo.agenda("retractil", [{ origen: "PT/10/S/50/5", destino: "PT/10/S/27/1", toma_s: 1000, deja_s: 1080 }], "PT-1");
+  assert.ok(larga.every((p, i) => !i || p.t >= larga[i - 1].t - 1e-9), "primera aproximación larga");
+});
+
+test("ninguna carretilla espera parada dentro de otra", () => {
+  const { agendas, equipo } = logistica(new Group(), recinto).de(jornada);
+  for (const t of cada(5)) {
+    const paradas = agendas
+      .map((a) => ({ clave: a.clave, p: equipo.enLinea(a.linea, t) }))
+      .filter(({ p }) => p.espera_s > 0);
+    for (let i = 0; i < paradas.length; i++)
+      for (let j = i + 1; j < paradas.length; j++) {
+        const d = Math.hypot(paradas[i].p.x - paradas[j].p.x, paradas[i].p.y - paradas[j].p.y);
+        assert.ok(d > 2.2, `${paradas[i].clave} y ${paradas[j].clave} paradas juntas en ${t} (d=${d.toFixed(2)})`);
+      }
+  }
+});
+
+test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no giran la carga ni invaden LLENOS", () => {
+  const almacenes = logistica(new Group(), recinto);
+  const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
+  const en = (t) => {
+    almacenes.actualizar(jornada, vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), t);
+    return almacenes.bastidores();
+  };
+  const vueltas = movimientos.filter((m) => m.medio === "agv" && dentro(m.toma_s) && dentro(m.deja_s));
+  assert.ok(vueltas.length > 50);
+  for (const m of vueltas) {
+    const mid = en((m.toma_s + m.deja_s) / 2).get(m.bastidor);
+    assert.ok(mid && mid.z > 0.05, `vacío ${m.bastidor} no se dibuja sobre el AGV ${m.ref}`);
+    for (const t of [m.toma_s, m.deja_s]) {
+      const a = en(t - 0.01).get(m.bastidor),
+        b = en(t + 0.01).get(m.bastidor);
+      if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.15, `agv ${m.ref} (${m.origen}->${m.destino}) salta`);
+    }
+  }
+  const camiones26 = new Set(jornada.logistica.camiones.filter((c) => c.plazas === 26).map((c) => c.id));
+  const de26 = movimientos.filter(
+    (m) =>
+      m.medio === "contrapesada" &&
+      dentro(m.toma_s) &&
+      dentro(m.deja_s) &&
+      [m.origen, m.destino].some((s) => s.startsWith("CAMION/") && camiones26.has(s.split("/")[1])),
+  );
+  assert.ok(de26.length > 20);
+  const saltoGiro = (a, b) => Math.abs(((((b - a) % 180) + 270) % 180) - 90);
+  const { agendas, equipo } = almacenes.de(jornada);
+  const porUnidad = new Map(agendas.map((a) => [a.unidad, a.linea]));
+  const llenosNorte = Math.max(...Object.entries(recinto.sitios).filter(([k]) => k.startsWith("LLENOS/")).map(([, s]) => s[1])) + 0.6;
+  for (const m of de26.filter((_, i) => i % 5 === 0)) {
+    let prev = en(m.toma_s - 0.01).get(m.bastidor);
+    for (let t = m.toma_s + 0.01; t <= m.deja_s + 0.01; t += 0.2) {
+      const act = en(t).get(m.bastidor);
+      assert.ok(prev && act);
+      assert.ok(Math.hypot(prev.x - act.x, prev.y - act.y) < 0.9, `${m.origen}->${m.destino} salta posición en ${t}`);
+      assert.ok(saltoGiro(prev.giro, act.giro) < 25, `${m.origen}->${m.destino} salta giro en ${t}`);
+      if (m.origen.startsWith("VACIOS/") && t > m.toma_s + 2 && t < m.deja_s - 2) {
+        const p = equipo.enLinea(porUnidad.get(String(m.unidad)), t);
+        if (p.x > 3.5 && p.x < 21.5) assert.ok(p.y - 1.05 > llenosNorte, `contrapesada invade LLENOS en ${t} (y=${p.y.toFixed(2)})`);
+      }
+      prev = act;
+    }
   }
 });

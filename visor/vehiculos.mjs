@@ -70,6 +70,19 @@ export function enMision(e, camino, t, propia = false) {
   return { xy, giro: giro + (gira ? 180 * suave(acotar((t - e.entrega_s) / MEDIA_VUELTA_S)) : 0), cargado: false, alza: 0 };
 }
 
+/** Vuelta ilustrativa de un AGV con un bastidor vacío, siguiendo el camino real entre `toma_s` y `deja_s`. */
+function enVuelta({ toma_s, deja_s, camino }, t) {
+  if (t < toma_s || t >= deja_s) return null;
+  const anda_s = Math.max(1, deja_s - toma_s),
+    rampa = Math.min(1 / 3, ACELERAR_S / anda_s);
+  return {
+    ...enVia(camino, camino.largo * marcha(acotar((t - toma_s) / anda_s), rampa)),
+    cargado: true,
+    vuelta: true,
+    alza: suave(acotar(Math.min(t - toma_s, deja_s - t) / ELEVAR_S)),
+  };
+}
+
 // Contrapesada del horno. Se lleva la cuenta de su eje motriz, sobre el que gira, y de hacia dónde miran las horquillas.
 const ANDAR_M_S = 1.5,
   ENTRAR_M_S = 0.5,
@@ -291,6 +304,10 @@ export function trafico(modelo, fichas, puestos, caminos, turno) {
   const vias = new Map(Object.entries(caminos).map(([k, xy]) => [k, via(xy)]));
   // Una misión que lleva un bastidor identificado llega hasta su sitio.
   const propias = new Map((turno.logistica?.vias ?? []).map(([id, xy]) => [id, via(bajoLaCarga(xy))]));
+  const vueltas = new Map(
+    (turno.logistica?.vueltas ?? []).map(([id, toma_s, deja_s, flota, xy]) => [id, { id, toma_s, deja_s, flota, camino: via(bajoLaCarga(xy)) }]),
+  );
+  const vueltasLista = [...vueltas.values()];
   const hornos = modelo.unidades.flatMap((u, j) => {
     const { puesto, amarres } = fichas[puestos[j].modelo];
     if (!puesto?.carretilla_mm) return [];
@@ -306,12 +323,30 @@ export function trafico(modelo, fichas, puestos, caminos, turno) {
   });
   return (viajes, t) => {
     const { carretilla: suya, cestas } = enAgenda(agenda, t);
+    const activasVuelta = new Set();
+    const enViaje = viajes.flatMap((e) => {
+      const vuelta = vueltas.get(e.id);
+      if (vuelta && t >= e.entrega_s) {
+        if (t >= vuelta.toma_s && t < vuelta.deja_s) {
+          activasVuelta.add(e.id);
+          return [{ flota: e.flota, viaje: e, ...enVuelta(vuelta, t) }];
+        }
+        // Antes de tomar el vacío o tras soltarlo, espera parado en el extremo correspondiente.
+        const pos = t < vuelta.toma_s ? enVia(vuelta.camino, 0) : enVia(vuelta.camino, vuelta.camino.largo);
+        return t < e.retorno_s ? [{ flota: e.flota, viaje: e, ...pos, cargado: false, alza: 0 }] : [];
+      }
+      const camino = e.flota !== "termico" && (propias.get(e.id) ?? vias.get(e.origen + "/" + e.destino));
+      const v = camino && enMision(e, camino, t, propias.has(e.id));
+      return v ? [{ flota: e.flota, viaje: e, ...v }] : [];
+    });
+    // Vueltas de vacíos cuyo viaje de ida terminó antes de la apertura o superó `retorno_s`.
+    const vueltasSueltas = vueltasLista.flatMap((vu) => {
+      if (activasVuelta.has(vu.id) || t < vu.toma_s || t >= vu.deja_s) return [];
+      return [{ flota: vu.flota, viaje: { id: vu.id }, ...enVuelta(vu, t) }];
+    });
     return [
-      ...viajes.flatMap((e) => {
-        const camino = e.flota !== "termico" && (propias.get(e.id) ?? vias.get(e.origen + "/" + e.destino));
-        const v = camino && enMision(e, camino, t, propias.has(e.id));
-        return v ? [{ flota: e.flota, viaje: e, ...v }] : [];
-      }),
+      ...enViaje,
+      ...vueltasSueltas,
       { flota: "termico", ...suya },
       ...cestas.map((c) => ({ flota: "termico", apoyada: true, ...c })),
     ];

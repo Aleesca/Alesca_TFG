@@ -39,6 +39,7 @@ TOMA, DEJA = 0.4, 0.95
 VACIOS_FINAL = 3
 LLENOS_INICIO = 5
 ACERCAR_S = 1800
+ACERCAR_VACIO_S = 180
 PREPARAR_S = 3 * HORA_S
 # Plazo para subir un bastidor desde la transferencia, y ciclos que faltan cuando un encargo ya no puede esperar
 # a que se libere un hueco reservado. Cinco cubren las misiones que se juntan tras una parada.
@@ -95,6 +96,7 @@ class Visita:
     aplazada: bool = False
     contrapesada: int | None = None
     admitido_s: float = 0.0
+    conjunto: str = "convencional"
     fases: list = field(default_factory=list)
 
     @property
@@ -221,6 +223,7 @@ def fases_visita(v, plaza, dura, entra):
     """Tramos seguidos de una visita que con plaza de espera entra en ``entra``. ``dura`` da los segundos de cada recorrido."""
     c, puerta = v.camion, v.puerta
     entrada = 60 * c.entrada_playa_min
+    suf = "" if v.conjunto == "convencional" else f"_{v.conjunto}"
     if plaza:
         dentro = entra + dura["acceso"]
         tramos = [
@@ -231,8 +234,8 @@ def fases_visita(v, plaza, dura, entra):
         t = entra
     else:
         tramos = [
-            ("acceso", entrada + dura["acceso"], "acceso"),
-            ("maniobra", 60 * c.atraque_min, f"directo/{puerta}"),
+            ("acceso", entrada + dura[f"acceso{suf}"], f"acceso{suf}"),
+            ("maniobra", 60 * c.atraque_min, f"directo{suf}/{puerta}"),
         ]
         t = entrada
     tramos += [
@@ -241,7 +244,7 @@ def fases_visita(v, plaza, dura, entra):
         ("manipulacion", 60 * (c.inicio_manip_min + c.t_manip), None),
         ("cierre", 60 * c.listo_salida_min, None),
         ("listo", 60 * (c.salida_min - c.t_man_out), None),
-        ("salida", 60 * c.salida_min, f"salida/{puerta}"),
+        ("salida", 60 * c.salida_min, f"salida{suf}/{puerta}"),
     ]
     fases = []
     for nombre, fin, ruta in tramos:
@@ -276,6 +279,14 @@ def dar_fases(lista, dura):
     salidas = sorted(
         (60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min) for v in lista
     )
+    out2 = [(v.admitido_s, 60 * v.camion.salida_min) for v in lista if v.puerta == "OUT-2"]
+    patio_ajeno = [
+        (v.id, 60 * v.camion.entrada_playa_min, 60 * v.camion.atraque_min) for v in lista
+    ] + [
+        (v.id, 60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min)
+        for v in lista
+    ]
+    especiales = 0
     for v in sorted(lista, key=lambda v: v.admitido_s):
         entrada = 60 * v.camion.entrada_playa_min
         plaza = entra = None
@@ -288,6 +299,21 @@ def dar_fases(lista, dura):
             if libre[p] <= entra and entra + camino <= entrada:
                 plaza, libre[p] = p, entrada
                 break
+        if (
+            plaza is None
+            and v.puerta == "OUT-1"
+            and "directo_ems/OUT-1" in dura
+            and not any(a < 60 * v.camion.salida_min and v.admitido_s < b for a, b in out2)
+        ):
+            ventana_exclusiva = not any(
+                oid != v.id and a < 60 * v.camion.salida_min and v.admitido_s < b
+                for oid, a, b in patio_ajeno
+            )
+            especiales += 1
+            if ventana_exclusiva:
+                v.conjunto = "duo"
+            elif especiales % 5 == 2:
+                v.conjunto = "ems"
         v.fases = fases_visita(v, plaza, dura, entra)
 
 
@@ -310,7 +336,7 @@ class Jornada:
         self.cola, self.orden = [], count()
         self.bastidores, self.inicial = [], []
         self.cambios, self.movimientos, self.avisos = [], [], []
-        self.vias = {}
+        self.vias, self.vias_vuelta = {}, {}
         self.sitios = geometria.huecos() | geometria.suelo()
         self.ocupa = {}  # sitio: bastidor que está en él o que va hacia él
         self.fuera = defaultdict(deque)
@@ -407,7 +433,7 @@ class Jornada:
             elif m["destino"] == "ALM-PT":
                 self.en(t, self.terminar, m)
                 self.en(
-                    m["entrega_s"] - ACERCAR_S,
+                    m["entrega_s"] - ACERCAR_VACIO_S,
                     self.encargar,
                     "PT",
                     Tarea("vacio", m["entrega_s"], f),
@@ -716,6 +742,22 @@ class Jornada:
 
         self.por_mision(m, b, "TALLER/" + m["destino"].split(":")[0], dejar)
 
+    def via_vuelta(self, m, origen, destino):
+        """Camino ilustrativo de vuelta con un vacío, desde su sitio real hasta su destino."""
+        nodos = [tuple(p) for p in self.caminos[f"{m['origen']}/{m['destino']}"][::-1]]
+        if origen in self.sitios:
+            pts = self._desde_troncal(nodos, origen)
+        else:
+            x1, y1 = self.sitios[destino][:2]
+            # Entrada al carril de vacíos por la cabecera Este desde TRUNK-MID1 (x = 44.9 m).
+            troncal_x = 44.9
+            pts = [*nodos, (troncal_x, nodos[-1][1]), (troncal_x, y1), (x1, y1)]
+        limpios = [pts[0]]
+        for p in pts[1:]:
+            if math.hypot(p[0] - limpios[-1][0], p[1] - limpios[-1][1]) > 1e-3:
+                limpios.append(p)
+        return limpios
+
     def por_vuelta(self, b, m, destino, hasta, cola=None):
         """Vuelta de una misión con un vacío. El motor solo registra cuándo queda libre el vehículo, así que se hace
         a marcha nominal y, si el vacío estaba listo a tiempo, no acaba más tarde."""
@@ -725,6 +767,7 @@ class Jornada:
         fin = t + anda + MANEJO_AGV_S
         if m["retorno_s"] > t:
             fin = min(fin, m["retorno_s"])
+        self.vias_vuelta[m["id"]] = (t, fin, m["flota"], self.via_vuelta(m, b.sitio, destino))
         al_dejar = None if cola is None else cola.append
         self.mover(b, t, fin, destino, "agv", str(m["id"]), m["id"], al_dejar)
 
@@ -976,18 +1019,21 @@ def tablas(jornada, inicio_s, fin_s, dura):
             cambios.append([t, k, *estado])
     movimientos = [m for m in jornada.movimientos if m[1] < fin_s and m[2] > inicio_s]
     en_mision = {int(m[8]) for m in movimientos if m[5] == "mision"}
+    en_agv = {int(m[8]) for m in movimientos if m[5] == "agv"}
     return {
         "bastidores": [[b.id, b.circuito, b.familia] for b in jornada.bastidores],
         "apertura": apertura,
         "movimientos": [list(COLUMNAS), *map(list, movimientos)],
         "cambios": cambios,
         "vias": [[i, via] for i, via in jornada.vias.items() if i in en_mision],
+        "vueltas": [[i, *datos_v] for i, datos_v in jornada.vias_vuelta.items() if i in en_agv],
         "camiones": [
             {
                 "id": v.id,
                 "flujo": v.camion.flujo,
                 "puerta": v.puerta,
                 "plazas": v.plazas,
+                "conjunto": v.conjunto,
                 "familia": v.familia,
                 "trae": v.trae,
                 "lleva": v.servidos,

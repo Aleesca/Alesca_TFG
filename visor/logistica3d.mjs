@@ -2,7 +2,7 @@
 import * as T from "three";
 import { carretillas } from "./carretillas.mjs";
 import { clase, filas, historia } from "./logistica.mjs";
-import { enCaja, enPatio } from "./patio.mjs";
+import { enCaja, enPatio, modulos } from "./patio.mjs";
 import { PARTES as HUESOS, cuerpo, esqueleto } from "./personas.mjs";
 import { exigir } from "./turno.mjs";
 import { HORQUILLAS_M } from "./vehiculos.mjs";
@@ -32,6 +32,14 @@ const PARTES = {
     PuertaI: girar("Z", -265 * GRADO * p.caja, [-12.058, 1.271, 1.3]),
     PuertaD: girar("Z", 265 * GRADO * p.caja, [-12.058, -1.271, 1.3]),
     ...Object.fromEntries([-6.607, -7.923, -9.227].map((x, i) => ["Eje" + (i + 1), girar("Y", p.ruedas, [x, 0, 0.512])])),
+  }),
+  Link: (p) => ({
+    Cuerpo: null,
+    ...Object.fromEntries([-5.5, -6.8, -8.1].map((x, i) => ["Eje" + (i + 1), girar("Y", p.ruedas, [x, 0, 0.512])])),
+  }),
+  Dolly: (p) => ({
+    Cuerpo: null,
+    ...Object.fromEntries([-2.8, -4.1].map((x, i) => ["Eje" + (i + 1), girar("Y", p.ruedas, [x, 0, 0.512])])),
   }),
   Retractil: ({ z, r }) => ({
     Cuerpo: null,
@@ -143,10 +151,12 @@ export function logistica(grupo, geo) {
       viajes.filter((m) => m.medio in MODELO),
       (m) => m.medio + "/" + m.unidad,
     );
-    const agendas = [...porUnidad].map(([clave, lista]) => {
-      const [medio, unidad] = clave.split("/");
-      return { clave, medio, unidad, linea: equipo.agenda(medio, lista.toSorted((a, b) => a.toma_s - b.toma_s)) };
-    });
+    const agendas = equipo.agendas(
+      [...porUnidad].map(([clave, lista]) => {
+        const [medio, unidad] = clave.split("/");
+        return { clave, medio, unidad, movimientos: lista.toSorted((a, b) => a.toma_s - b.toma_s) };
+      }),
+    );
     for (const sitio of [...apertura.map((a) => a[0]), ...cambios.map((c) => c[2])])
       exigir(indice.has(sitio) || !/^(ENT|PT|LLENOS|VACIOS|PEDIDO|RETORNO)/.test(sitio), "Sitio desconocido: " + sitio);
     return { bastidores, camiones, agendas, equipo, estado: historia({ bastidores, apertura, cambios }) };
@@ -229,7 +239,7 @@ export function logistica(grupo, geo) {
         if (v.viaje) {
           const a = v.giro * GRADO;
           const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
-          poses.set("mision/" + v.viaje.id, { x, y, z: v.alza * SUBE_M, giro: v.giro - 90 });
+          poses.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza * SUBE_M, giro: v.giro - 90 });
         }
       const puertas = Object.fromEntries(Object.keys(geo.puertas).map((p) => [p, { hoja: 0, rampa: 0, ocupada: false }]));
       sitioDe = new Map();
@@ -240,8 +250,12 @@ export function logistica(grupo, geo) {
         if (!p) continue;
         camionEn.set(c.id, p);
         vehiculo(["Camiones", c.id, "Tractora"], "Tractora", suelo({ x: p.x, y: p.y, z: PATIO_Z, giro: p.tractora / GRADO }), p);
-        const pivote = { ...enCaja(p, [0, 0, 0], geo.enganche_m), z: PATIO_Z };
-        vehiculo(["Camiones", c.id, "Semirremolque"], "Semirremolque", suelo(pivote), p);
+        for (const m of modulos(p, geo.enganche_m)) {
+          const baseMod = m.puertas
+            ? { ...enCaja(p, [0, 0, 0], geo.enganche_m), z: PATIO_Z }
+            : { x: m.x, y: m.y, z: PATIO_Z, giro: m.rumbo / GRADO };
+          vehiculo(["Camiones", c.id, m.nombre], m.modelo, suelo(baseMod), { ...p, caja: m.puertas ? p.caja : 0 });
+        }
         if (p.atracado) puertas[c.puerta] = { ...p.muelle, ocupada: true };
       }
       for (const [puerta, { hoja, rampa, ocupada }] of Object.entries(puertas)) {

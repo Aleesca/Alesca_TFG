@@ -226,17 +226,132 @@ def calcular():
     return legs
 
 
-def parada_intermedia(nombre, filas):
+def _tramos_cadena(pose, lista, cadena):
+    filas = []
+    for metros, curvatura in lista:
+        p = list(filas[-1][:-2]) if filas else pose
+        n = max(1, round(metros / PASO_M))
+        for _ in range(n):
+            p = motor.rk4_step(p, metros / n, curvatura, 1, cadena, ENGANCHE)
+            filas.append((*p, curvatura, 1))
+    return filas
+
+
+def _seguir_cadena(pose, directriz, llegada, cadena, radio_min=10.0, redondeada=False):
+    puntos = [tuple(pose[:2]), *directriz, tuple(llegada[:2])]
+    linea = LineString(puntos if redondeada else redondear(puntos))
+    a, b = linea.coords[-2:]
+    prolonga = [q + (q - p) * 2 * MIRADA_M / math.dist(a, b) for p, q in zip(a, b, strict=True)]
+    larga = LineString([*linea.coords, prolonga])
+    s, filas = 0.0, []
+    while s < linea.length - 1e-6:
+        tramo = [s + k * PASO_M / 2 for k in range(5)]
+        s = min(tramo, key=lambda v: math.dist(larga.interpolate(v).coords[0], pose[:2]))
+        x, y = larga.interpolate(s + MIRADA_M).coords[0]
+        desvio = motor.wrap_angle(math.atan2(y - pose[1], x - pose[0]) - pose[2])
+        curvatura = max(
+            -1 / radio_min, min(1 / radio_min, 2 * math.sin(desvio) / math.dist((x, y), pose[:2]))
+        )
+        pose = motor.rk4_step(pose, PASO_M, curvatura, 1, cadena, ENGANCHE)
+        filas.append((*pose, curvatura, 1))
+        if len(filas) > 20 * linea.length / PASO_M:
+            raise ValueError("La directriz no se puede seguir")
+    return filas
+
+
+def _ajustar_cadena(filas, llegada, n_est):
+    residuo = [b - a for a, b in zip(filas[-1][:n_est], llegada, strict=True)]
+    residuo[2:] = [motor.wrap_angle(v) for v in residuo[2:]]
+    if math.hypot(*residuo[:2]) > 0.6 or max(map(abs, residuo[2:])) > math.radians(15):
+        raise ValueError(f"El recorrido multi-articulado no llega a su pose: {residuo}")
+    n = round(AJUSTE_M / PASO_M)
+    corregidas = []
+    for i, fila in enumerate(filas):
+        u = max(0.0, 1 - (len(filas) - 1 - i) / n)
+        u = u * u * (3 - 2 * u)
+        corregidas.append(
+            (*(a + u * r for a, r in zip(fila[:n_est], residuo, strict=True)), *fila[n_est:])
+        )
+    return corregidas
+
+
+def calcular_especiales():
+    """Recorridos de EMS (25,36 m) y dúo-tráiler (32,10 m) en ventana exclusiva en ``OUT-1``."""
+    specs = {
+        "ems": (
+            {"geometria": "b_double"},
+            {"link_axle_m": 6.4},
+            ((3.0, 0.0), (14.0, 0.052), (16.0, 0.048), (12.0, 0.015)),
+            ((3.0, 0.0), (12.0, 0.055), (14.0, 0.052), (25.0, 0.0)),
+        ),
+        "duo": (
+            {"geometria": "duo"},
+            {"dolly_delta_m": 0.0},
+            ((1.0, 0.0), (12.0, 0.068), (13.0, 0.062), (10.0, 0.015)),
+            ((1.0, 0.0), (11.0, 0.070), (12.0, 0.065), (25.0, 0.0)),
+        ),
+    }
+    y_out1 = puertas()["OUT-1"]
+    corredor_out1 = [tuple(p) for p in patio()["corredores"]["OUT-1"]]
+    legs = {}
+    for nombre, (spec, kw, tramos_sal, tramos_ret) in specs.items():
+        tractor, cadena, _ = motor.make_vehicle(spec, **kw)
+        n_est = 3 + len(cadena)
+        largo_detras = sum(b["rear_hitch_m"] for b in cadena[:-1]) + cadena[-1]["rear_m"] - ENGANCHE
+        pose0 = [-largo_detras, y_out1, *([math.pi] * (1 + len(cadena)))]
+
+        entero = _tramos_cadena(
+            [*INICIO_ACCESO, *([NORTE] * (1 + len(cadena)))], MANIOBRAS["acceso"], cadena
+        )
+        corte = next(k for k, f in enumerate(entero) if f[1] >= PARADA_Y_M and f[0] < 0)
+        legs[f"acceso_{nombre}"] = (entero[: corte + 1], n_est)
+        parada = list(entero[corte][:n_est])
+        carril = parada[0]
+
+        ret_f = [(*pose0, 0.0, 1), *_tramos_cadena(pose0, tramos_ret, cadena)]
+        atras = [(*f[:-1], -1) for f in reversed(ret_f)]
+        previa = list(atras[0][:n_est])
+        tang = (previa[0] - 45.0 * math.cos(previa[2]), previa[1] - 45.0 * math.sin(previa[2]))
+        directriz = [(carril, -2.0), (-46.0, 32.0), (-46.0, tang[1]), tang]
+        ida = _ajustar_cadena(_seguir_cadena(parada, directriz, previa, cadena), previa, n_est)
+        vueltas = [
+            math.tau * round((a - b) / math.tau)
+            for a, b in zip(ida[-1][:n_est], previa, strict=True)
+        ]
+        legs[f"directo_{nombre}/OUT-1"] = (
+            ida
+            + [
+                (*f[:2], *(f[j] + vueltas[j] for j in range(2, n_est)), *f[n_est:])
+                for f in atras[1:]
+            ],
+            n_est,
+        )
+
+        fuera = [(*pose0, 0.0, 1), *_tramos_cadena(pose0, tramos_sal, cadena)]
+        corr = [p for p in corredor_out1 if p[1] < fuera[-1][1] - 10]
+        legs[f"salida_{nombre}/OUT-1"] = (
+            fuera
+            + _seguir_cadena(list(fuera[-1][:n_est]), corr[:-1], corr[-1], cadena, redondeada=True),
+            n_est,
+        )
+    return legs
+
+
+def parada_intermedia(nombre, filas, n_est=4):
     """Pose en que el conductor abre o cierra las puertas de la caja, o ``None``."""
     if nombre.startswith("salida"):
         return round(SEPARACION_PUERTAS_M / PASO_M)
-    return next((k for k, f in enumerate(filas) if f[5] < 0), None)
+    return next((k for k, f in enumerate(filas) if f[n_est + 1] < 0), None)
 
 
-def cronometrar(filas, parada):
+def cronometrar(filas, parada, n_est=4):
     """Segundos de marcha hasta cada pose, con arranque y frenada en los extremos y en la parada."""
     v = [
-        RETROCESO_M_S if f[5] < 0 else EN_CURVA_M_S if abs(f[4]) > 0.02 else VELOCIDAD_M_S
+        RETROCESO_M_S
+        if f[n_est + 1] < 0
+        else EN_CURVA_M_S
+        if abs(f[n_est]) > 0.02
+        else VELOCIDAD_M_S
         for f in filas
     ]
     for k in {0, len(filas) - 1, parada or 0}:
@@ -253,18 +368,34 @@ def cronometrar(filas, parada):
 
 
 def exportar():
-    """Por recorrido, filas ``s, x, y, rumbo, rumbo del semirremolque, curvatura, metros rodados``."""
+    """Por recorrido, filas ``s, x, y, rumbo, rumbo del semirremolque trasero, curvatura, metros`` (+ rumbos intermedios)."""
     rutas = {}
-    for nombre, filas in calcular().items():
-        parada = parada_intermedia(nombre, filas)
-        tiempos = cronometrar(filas, parada)
+    todos = [(n, f, 4) for n, f in calcular().items()] + [
+        (n, f, k) for n, (f, k) in calcular_especiales().items()
+    ]
+    for nombre, filas, n_est in todos:
+        parada = parada_intermedia(nombre, filas, n_est)
+        tiempos = cronometrar(filas, parada, n_est)
         metros = [0.0]
         for a, b in itertools.pairwise(filas):
-            metros.append(metros[-1] + b[5] * math.dist(a[:2], b[:2]))
+            metros.append(metros[-1] + b[n_est + 1] * math.dist(a[:2], b[:2]))
         guardadas = sorted({*range(0, len(filas), CADA), len(filas) - 1, parada or 0})
         rutas[nombre] = {
             "poses": [
-                [round(v, 4) for v in (tiempos[k], *filas[k][:5], metros[k])] for k in guardadas
+                [
+                    round(v, 4)
+                    for v in (
+                        tiempos[k],
+                        filas[k][0],
+                        filas[k][1],
+                        filas[k][2],
+                        filas[k][n_est - 1],
+                        filas[k][n_est],
+                        metros[k],
+                        *filas[k][3 : n_est - 1],
+                    )
+                ]
+                for k in guardadas
             ],
             "parada": guardadas.index(parada) if parada else None,
         }
