@@ -1288,7 +1288,9 @@ capa `MEDIOS-DE-CARGA` lo que ese equipo apoya en el suelo, y la
 La posición, la altura de la viga y la sección de las columnas son supuestos
 propios. La carga y las velocidades de referencia son las del
 [Güdel ZP-4](https://www.gudel.com/products/linearaxis/zp), que no publica la
-altura de la viga ni las columnas. La comprobación exige que cada equipo quede en
+altura de la viga ni las columnas. La equilibradora de `OP-130` se carga por arriba,
+con una carrera vertical larga, y a esas velocidades las fases de carga y descarga
+quedan sin margen. Hay que confirmarlo con el proveedor. La comprobación exige que cada equipo quede en
 su zona y que se llegue a pie a todos los puestos por pasos de 1 m. En la LPW, la
 columna cae dentro del rectángulo que envuelve a los periféricos, pero no toca
 ninguna pieza del modelo. No se comprueban la cimentación, el barrido de la viga ni el

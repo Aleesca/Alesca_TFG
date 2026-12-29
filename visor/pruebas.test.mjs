@@ -460,10 +460,30 @@ test("en todas las operaciones las manos alcanzan lo que tocan y nada da tirones
       manos?.forEach((m, i) => assert.ok(distancia(m, persona.manos[i]) < 0.1, "mano estirada, " + donde));
       // Entre fases con persona distinta, la figura puede empezar en otro sitio.
       if (antes?.manos && manos && antes.s.gesto.b.haz === s.gesto.b.haz)
-        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3500 * paso_s, "tirón, " + donde));
+        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3000 * paso_s, "tirón, " + donde));
       for (const [nodo, xyz] of piezas)
         assert.ok(distancia(xyz, antes?.piezas.get(nodo) ?? xyz) < 3200 * paso_s, `salta ${nodo}, ${donde}`);
       antes = vistos.get(t);
+    }
+  }
+});
+
+test("los pórticos no superan las velocidades ni las aceleraciones de su referencia", () => {
+  const PASO_S = 0.05;
+  // Güdel ZP-4 con 800 N: a lo ancho y en vertical, en m/s y m/s².
+  const limites = { x: [3.33, 5], y: [3.33, 5], z: [2, 7.5] };
+  const conPortico = Object.keys(turno.modelo.ruta).filter((op) => fichas[modeloDe[turno.modelo.ruta[op].recurso]].puesto?.portico);
+  assert.ok(conPortico.length > 5);
+  for (const op of conPortico) {
+    const { instantes, vistos } = filmar(op, PASO_S);
+    for (let i = 2; i < instantes.length; i++) {
+      const [a, b, c] = [2, 1, 0].map((k) => vistos.get(instantes[i - k]));
+      if (a.s.gesto.b !== c.s.gesto.b) continue;
+      Object.entries(limites).forEach(([eje, [v, acel]], k) => {
+        const [p, q, r] = [a, b, c].map((x) => x.equipo.get("Pinza")[k] / 1000);
+        assert.ok(Math.abs(r - q) <= v * PASO_S * 1.01, `${op} corre en ${eje}, ${instantes[i]}`);
+        assert.ok(Math.abs(r - 2 * q + p) <= acel * PASO_S ** 2 * 1.01, `${op} acelera de más en ${eje}, ${instantes[i]}`);
+      });
     }
   }
 });

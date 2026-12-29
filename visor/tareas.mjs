@@ -1,4 +1,4 @@
-// Gestos de cada tarea. Los segundos son ilustrativos y caben siempre en la fase del motor.
+// Gestos de cada tarea. El método y los segundos son una propuesta sin cronometrar que cabe en la fase del motor.
 // Una acción cambia lo que nombra y deja lo demás como estaba. La que no tiene `s` ocupa el tiempo que
 // sobra, quieta o repitiendo su `ciclo`. Si la fase dura menos que las acciones fijas, se comprimen todas a la vez.
 
@@ -26,9 +26,9 @@ const MARCHA = [
   { haz: "Da marcha", s: 1, der: "reposo", mueve: { acceso: 0 } },
 ];
 const soplar = (s, haz = "Sopla el útil") => [
-  { haz, s: 0.7, der: "soplado", util: "Pistola de soplado", mira: "soplado" },
-  { s: s - 1.2, repite: { mm: [170, 0, 0], s: 1.2 } },
-  { s: 0.5, der: "reposo", util: null },
+  { haz, s: 0.8, der: "soplado", util: "Pistola de soplado", mira: "soplado" },
+  { s: s - 1.4, repite: { mm: [170, 0, 0], s: 1.2 } },
+  { s: 0.6, der: "reposo", util: null },
 ];
 const cargar = (la) => [
   { haz: `Toma ${la}`, s: 2, en: "soporte", ...PIEZA },
@@ -139,8 +139,15 @@ const entrar = (sube, cruza) => [
   { s: 0.6, pinza: "colgada", mueve: { puerta: 0 } },
   {},
 ];
+// Con carga por arriba el recorrido vertical es mayor. La pinza se queda en alto sobre la cuna durante el proceso.
+const CENITAL = { sube: 1.28, cruza: 1.18 };
+const ENTRAR_CENITAL = [
+  ...entrar(CENITAL.sube, CENITAL.cruza).slice(0, 5),
+  { s: CENITAL.cruza, pinza: "sobre_cuna", mueve: { puerta: 0 } },
+  {},
+];
 const extraer = (sube, cruza) => [
-  { haz: "Espera la pieza", s: 0.4, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1 } },
+  { haz: "Espera la pieza", s: 0.5, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1 } },
   { s: cruza, pinza: "sobre_asiento_s" },
   { s: sube, pinza: "asiento_s" },
   { s: sube, pieza: "sobre_asiento_s", pinza: "pieza" },
@@ -148,6 +155,14 @@ const extraer = (sube, cruza) => [
   { s: sube, pieza: "cuna_s", mueve: { puerta_s: 0 } },
   { haz: "Comprueba la pieza", izq: "pieza_i", der: "pieza_d" },
   ...ENTREGAR,
+];
+const EXTRAER_CENITAL = [
+  { haz: "Espera la pieza", s: CENITAL.cruza, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_asiento_s", mueve: { puerta_s: 1 } },
+  ...extraer(CENITAL.sube, CENITAL.cruza).slice(2, 5),
+  { s: CENITAL.sube, pieza: "cuna_s", izq: "pieza_i", der: "pieza_d", mueve: { puerta_s: 0 } },
+  { haz: "Comprueba la pieza" },
+  { ...ENTREGAR[0], s: 0.9 },
+  { s: 0.4, ...SUELTA },
 ];
 // Forja en la mesa del banco con el polipasto.
 const BAJAR = [
@@ -311,11 +326,12 @@ const PLANTILLAS = {
     { s: 0.7, der: "reposo" },
   ],
   portico_entra: entrar(0.4, 1.6),
-  portico_descarga: extraer(0.4, 1),
+  portico_descarga: extraer(0.4, 1.55),
   // La equilibradora se carga por arriba, con el capó abierto.
-  portico_entra_cenital: entrar(1.2, 1),
-  portico_descarga_cenital: extraer(0.9, 0.9),
-  induccion_traslado: [{ en: null }, { s: 3, pieza: "asiento_s" }],
+  portico_entra_cenital: ENTRAR_CENITAL,
+  portico_descarga_cenital: EXTRAER_CENITAL,
+  // Mientras, el pórtico pasa a la cuna de salida.
+  induccion_traslado: [{ en: null }, { s: 3, pieza: "asiento_s", pinza: "sobre_cuna_s" }],
 
   // La cuna del lote espera en la propia mesa de la lavadora.
   ciguenal_rebabar: [

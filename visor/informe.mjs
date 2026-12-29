@@ -22,7 +22,7 @@ const COLORES_TAPA = [
   ["Aprietes", 0x365d9b],
 ];
 export const AVISO =
-  "Carreras sin fuente, gestos y circulación ilustrativos. No acredita holguras ni colisiones. Solo el Haas ST-30L parte de CAD del fabricante.";
+  "Gestos propuestos sin cronometrar y carreras sin fuente ilustrativas. No acredita holguras ni colisiones. Solo el Haas ST-30L parte de CAD del fabricante.";
 export const hex = (tono) => "#" + tono.toString(16).padStart(6, "0");
 export const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const milimetros = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -46,7 +46,7 @@ export function nota(modo, u) {
   if (modo === "pieza")
     return "Las superficies del CAD se agrupan por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor.";
   if (modo in PISOS) return "La ocupación de las oficinas es ilustrativa.";
-  return "Los gestos, su reparto dentro de cada fase, el pórtico de los cigüeñales, las carreras sin fuente y la circulación por pasillos son ilustrativos. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
+  return "Los gestos son una propuesta de método sin cronometrar en taller. Los equipos de carga están en la distribución en planta, pero su forma es esquemática. Las carreras sin fuente son ilustrativas. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
 }
 /** Título del turno e instante y puesto con los que se abre. */
 export function apertura({ config, modelo }) {
