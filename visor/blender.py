@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-salida = Path(__file__).resolve().parents[1] / "build/u45/app/ui"
+salida = Path(__file__).resolve().parents[1] / "build/u45/recursos"
 salida.mkdir(parents=True, exist_ok=True)
 escena = bpy.context.scene
 escena.frame_set(0)

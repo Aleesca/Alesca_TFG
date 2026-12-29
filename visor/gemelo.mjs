@@ -34,8 +34,8 @@ import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
-const UI = new URL("../build/u45/app/ui/", import.meta.url);
-const bytes = (nombre) => readFileSync(new URL(nombre, UI));
+const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
+const bytes = (nombre) => readFileSync(new URL(nombre, RECURSOS));
 const json = (nombre) => JSON.parse(bytes(nombre));
 async function glb(datos) {
   return (await new GLTFLoader().parseAsync(new Uint8Array(datos).buffer, "")).scene;
@@ -94,7 +94,7 @@ async function planta(modelo) {
 let turno, escena;
 const ordenes = {
   async turno({ archivo }) {
-    const nuevo = await leer(readFileSync(archivo ?? new URL("turno.jsonl.gz", UI)));
+    const nuevo = await leer(readFileSync(archivo ?? new URL("turno.jsonl.gz", RECURSOS)));
     if (turno)
       exigir(JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo), "Ese turno es de otro modelo de planta");
     turno = nuevo;

@@ -834,7 +834,7 @@ class Interfaz:
     async def _guardar_turno(self):
         ruta = elegir(True, "turno.jsonl.gz", "*.gz")
         if ruta:
-            origen = Path(self.s.archivo or RAIZ / "build/u45/app/ui/turno.jsonl.gz")
+            origen = Path(self.s.archivo or RAIZ / "build/u45/recursos/turno.jsonl.gz")
             Path(ruta).write_bytes(origen.read_bytes())
 
     async def _balance(self):

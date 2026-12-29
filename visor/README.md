@@ -68,17 +68,23 @@ En las demás operaciones, [`exportar_piezas.py`](../scripts/simulacion/exportar
 
 ## Reconstrucción
 
-Cierra la aplicación. Desde la raíz, con Windows x64, WebView2, .NET Framework 4.8, Git, uv, Node 26, pnpm y Blender 5.3, ejecuta en PowerShell
+Las dos aplicaciones comparten los modelos y el turno de `build/u45/recursos`. Los prepara este comando, que necesita Git, uv, Node 26, pnpm y Blender 5.3 y termina con las pruebas del visor
+
+```powershell
+./visor/recursos.ps1
+```
+
+Para compilar además `U45.exe`, con Windows x64, WebView2 y .NET Framework 4.8, cierra la aplicación y ejecuta
 
 ```powershell
 ./visor/compilar.ps1
 ```
 
-El script ejecuta las pruebas del visor con pnpm. El número de versión se cambia en `package.json` y aparece en el título de la ventana. Usa `-Blender` para indicar otra ruta al ejecutable. La primera compilación descarga Three.js y el SDK de WebView2. El ejecutable necesita la carpeta `ui` y sus DLL. Para recalcular necesita además el repositorio, uv y el almacén local. La compilación genera las mallas y el turno en `build/`. El paquete comprimido contiene dos líneas JSON, una con los metadatos y otra con el modelo y los eventos en segundos absolutos. Cada tabla empieza por sus nombres de columna. El CSV resume el turno completo y la captura y el vídeo recogen la vista 3D.
+`compilar.ps1` prepara antes los recursos. El número de versión se cambia en `package.json` y aparece en el título de la ventana. Usa `-Blender` para indicar otra ruta al ejecutable. La primera vez se descargan Three.js y, para `U45.exe`, el SDK de WebView2. El ejecutable necesita la carpeta `ui` y sus DLL. Para recalcular necesita además el repositorio, uv y el almacén local. La compilación genera las mallas y el turno en `build/`. El paquete comprimido contiene dos líneas JSON, una con los metadatos y otra con el modelo y los eventos en segundos absolutos. Cada tabla empieza por sus nombres de columna. El CSV resume el turno completo y la captura y el vídeo recogen la vista 3D.
 
 ### Modelos de máquina
 
-`compilar.ps1` usa los GLB guardados en `data/maquinaria-3d/glb` y no necesita Fusion ni AutoCAD. Si cambia un modelo o el campo `separar` de su ficha
+`recursos.ps1` usa los GLB guardados en `data/maquinaria-3d/glb` y no necesita Fusion ni AutoCAD. Si cambia un modelo o el campo `separar` de su ficha
 
 1. ejecuta [`exportar_step_fusion.py`](../scripts/simulacion/exportar_step_fusion.py) dentro de Fusion
 2. convierte los STEP con [`exportar_maquinas.py`](../scripts/simulacion/exportar_maquinas.py)
@@ -93,9 +99,10 @@ Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_im
 
 ## Omniverse
 
-Compila antes el visor y abre la aplicación con
+No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicación con
 
 ```powershell
+./visor/recursos.ps1
 ./visor/omniverse.ps1
 ```
 

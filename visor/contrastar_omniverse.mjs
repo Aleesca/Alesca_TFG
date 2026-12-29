@@ -13,13 +13,13 @@ import { puesto, situacion } from "./poses.mjs";
 import { clave, leer } from "./turno.mjs";
 import { trafico } from "./vehiculos.mjs";
 
-const UI = new URL("../build/u45/app/ui/", import.meta.url);
+const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
 // La aplicación guarda las matrices en coma flotante de 32 bits: a 100 m del origen, saltos de 0,008 mm.
 const TOLERANCIA_MM = 0.02;
 const { ejecucion, nodos, formas } = JSON.parse(readFileSync(process.argv[2]));
-const json = (nombre) => JSON.parse(readFileSync(new URL(nombre, UI)));
+const json = (nombre) => JSON.parse(readFileSync(new URL(nombre, RECURSOS)));
 const fichas = json("maquinas.json");
-const turno = await leer(readFileSync(new URL("turno.jsonl.gz", UI)));
+const turno = await leer(readFileSync(new URL("turno.jsonl.gz", RECURSOS)));
 if (ejecucion !== turno.meta.runId) throw Error("La escena es de otro turno");
 const { unidades, ruta, plano } = turno.modelo;
 const { puestos } = repartir(unidades, json("implantacion.json"));
@@ -39,7 +39,7 @@ const mm = (m) => m?.map((v) => v * 1000);
 
 const modelos = {};
 for (const id of Object.keys(fichas).filter((k) => !(k in esquemas))) {
-  const glb = gunzipSync(readFileSync(new URL("maquinas/" + id + ".glb.gz", UI)));
+  const glb = gunzipSync(readFileSync(new URL("maquinas/" + id + ".glb.gz", RECURSOS)));
   const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(glb).buffer, "");
   modelos[id] = scene;
 }

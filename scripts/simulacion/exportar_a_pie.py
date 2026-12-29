@@ -21,8 +21,8 @@ import distribucion_elegida
 from comprobar_carga_horno import ANCHO_M as ANCHO_VEHICULO_M
 from comprobar_carga_horno import CARRO
 
-UI = datos.ROOT / "build/u45/app/ui"
-DESTINO = UI / "a_pie.json"
+RECURSOS = datos.ROOT / "build/u45/recursos"
+DESTINO = RECURSOS / "a_pie.json"
 # Medio cuerpo: quien camina no roza las esquinas de las máquinas ni el carril.
 SEPARACION_M = 0.3
 # El vehículo más ancho, la contrapesada, por el eje de su camino.
@@ -130,7 +130,7 @@ def calcular():
         if "carretilla_mm" in fichas[m["modelo"]].get("puesto", {})
     ]
     suelo = medios.suelo_con_medios(elementos, implantacion, filas, equipos)
-    vias = json.loads((UI / "pasillos.json").read_text(encoding="utf-8")).values()
+    vias = json.loads((RECURSOS / "pasillos.json").read_text(encoding="utf-8")).values()
     tramos = {tuple(sorted((tuple(a), tuple(b)))) for v in vias for a, b in pairwise(v)}
     nodos, siguiente = red_por_el_borde(
         suelo.buffer(-SEPARACION_M, join_style="mitre") - paradas(vias),

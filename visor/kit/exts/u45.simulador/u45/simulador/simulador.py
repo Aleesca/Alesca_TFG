@@ -221,7 +221,9 @@ class Simulador:
         resultado = await asyncio.get_event_loop().run_in_executor(None, calcular)
         if resultado.returncode:
             raise ValueError("Error al simular. " + resultado.stderr[-350:])
-        await self.abrir(str(RAIZ / f"build/u45/app/ui/{'averia' if fallo else 'turno'}.jsonl.gz"))
+        await self.abrir(
+            str(RAIZ / f"build/u45/recursos/{'averia' if fallo else 'turno'}.jsonl.gz")
+        )
 
     def cerrar(self):
         self.gemelo.cerrar()

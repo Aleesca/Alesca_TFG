@@ -19,7 +19,7 @@ import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
 
-const archivos = "../build/u45/app/ui/";
+const archivos = "../build/u45/recursos/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
 const { inicio_s, fin_s } = turno.config;

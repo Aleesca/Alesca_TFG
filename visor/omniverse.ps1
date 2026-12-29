@@ -17,7 +17,7 @@ if (!(Test-Path "$Kit/kit/kit.exe")) { throw "No está Kit en $Kit. Indica su ca
 foreach ($programa in @('node') + $(if ($Video) { 'ffmpeg' })) {
     if (!(Get-Command $programa -ErrorAction Ignore)) { throw "No se encuentra $programa. Instálalo y vuelve a abrir la terminal" }
 }
-if (!(Test-Path "$raiz/build/u45/app/ui/turno.jsonl.gz")) { throw 'Compila antes el visor con visor/compilar.ps1' }
+if (!(Test-Path "$raiz/build/u45/recursos/turno.jsonl.gz")) { throw 'Prepara antes los recursos con visor/recursos.ps1' }
 New-Item -ItemType Directory -Force $carpeta | Out-Null
 
 $orden = @("$PSScriptRoot/kit/u45.kit")

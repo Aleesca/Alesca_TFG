@@ -7,6 +7,7 @@ import json
 import subprocess
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
+from pathlib import Path
 
 import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
@@ -17,7 +18,7 @@ from _encaje_iu_grafo import construir_red
 from dimensionar_intralogistica import _trazar_ruta_corta
 from simulador import motor, planta
 
-DESTINO = datos.ROOT / "build" / "u45" / "app" / "ui"
+DESTINO = datos.ROOT / "build/u45/recursos"
 N = 1080
 A, B = piloto.TURNO_S, 2 * piloto.TURNO_S
 
@@ -295,8 +296,9 @@ if __name__ == "__main__":
     cli.add_argument(
         "--fallo", nargs=3, type=int, metavar=("UNIDAD_TAP01", "INICIO_S", "REPARACION_S")
     )
+    cli.add_argument("--destino", type=Path, default=DESTINO)
     args = cli.parse_args()
     fallo = motor.FalloExplicito("centro_tapa", *args.fallo) if args.fallo else None
     if fallo and not A <= fallo.inicio_s < B:
         cli.error("El fallo debe empezar dentro del turno")
-    guardar(calcular(fallo), DESTINO)
+    guardar(calcular(fallo), args.destino)
