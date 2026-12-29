@@ -2,7 +2,7 @@
 import { colores, estado } from "./nave.mjs";
 import { ESTADOS, LINEAS, fase, puesto } from "./nombres.mjs";
 import { COLOR } from "./pieza.mjs";
-import { clave, faseEn } from "./turno.mjs";
+import { clave, cuantos, faseEn } from "./turno.mjs";
 
 export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
 // Vistas de almacenes, muelles y patio, con una jornada abierta.
@@ -96,10 +96,14 @@ function piezas({ familia, piezas: ids }) {
   if (!ids?.length) return "";
   return LINEAS[familia] + " " + (ids.length > 4 ? ids[0] + " y " + (ids.length - 1) + " más" : ids.join(", "));
 }
-const siguientes = (turno, u, t) => (turno.porPuesto.get(clave(u)) ?? []).filter((p) => p.inicio_s > t);
+function siguientes(turno, u, t, limite) {
+  const historial = turno.porPuesto.get(clave(u)) ?? [];
+  const i = cuantos(historial, (p) => p.inicio_s <= t);
+  return historial.slice(i, i + limite);
+}
 /** Cambia cuando cambian los datos de `ficha`: con el evento en curso o, si el puesto está libre, con el siguiente. */
 export function suceso(turno, u, e, t) {
-  const { tipo, id, inicio_s } = e ?? siguientes(turno, u, t)[0] ?? {};
+  const { tipo, id, inicio_s } = e ?? siguientes(turno, u, t, 1)[0] ?? {};
   return [e ? "ahora" : "libre", tipo, id ?? inicio_s].join("/");
 }
 /** Datos del puesto con el evento `e` en curso y sus próximas tareas. */
@@ -114,7 +118,7 @@ export function ficha(turno, u, e, t) {
         ? tareaDe(turno, e)
         : "";
   const ciclo = turno.ciclos.get(e?.ciclo);
-  const lista = ciclo ?? siguientes(turno, u, t).slice(0, 20);
+  const lista = ciclo ?? siguientes(turno, u, t, 20);
   return {
     estado: estado(e),
     datos: [
