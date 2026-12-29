@@ -107,6 +107,8 @@ El modelo tiene 3,73 m de batalla y el vehículo de estudio 3,60 m. Las poses si
 
 En la cabecera, **Puestos** y **Ficha** pliegan y despliegan los paneles laterales. **Ctrl+B** alterna el izquierdo. Arrastra el borde interior de cada panel para ajustar su ancho. Al volver a abrirlo conserva el ancho elegido durante la sesión.
 
+El visor adapta el detalle al encuadre, incluso al mover la cámara en pausa. Cuando la vista abarca 35 m o más de altura a la distancia del puesto, o el puesto queda fuera de campo, se omite la animación de sus mecanismos y se conserva una postura por fase manual. Los estados y el reloj siguen avanzando. Los camiones fuera de campo se ocultan junto con su carga. Desde el interior con fachada se muestran los atracados cuya puerta está abierta y en el encuadre. La exportación USD y la comprobación de posiciones mantienen el detalle completo.
+
 No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicación con
 
 ```powershell

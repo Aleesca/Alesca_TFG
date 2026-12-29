@@ -141,8 +141,8 @@ export const avance = (e, t) =>
     : { hecho: 0, resto: "" };
 
 /** Dibuja la planta con `graficos` y devuelve su lectura. */
-export function verPlanta(graficos, turno, { ocupadas, viajes }, t, modo, seleccion, zancada) {
-  const { presentes, gesto } = graficos.planta(turno, ocupadas, viajes, t, seleccion, zancada);
+export function verPlanta(graficos, turno, { ocupadas, viajes }, t, modo, seleccion, zancada, campo) {
+  const { presentes, gesto } = graficos.planta(turno, ocupadas, viajes, t, seleccion, zancada, campo);
   return modo === "foco" && gesto
     ? gesto
     : presentes + " operarios trabajando, " + viajes.length + " transportes en marcha";

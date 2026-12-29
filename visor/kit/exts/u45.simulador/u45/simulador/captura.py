@@ -156,9 +156,9 @@ async def grabar(simulador, ruta, velocidad, seguir, recorrido=False):
             t = inicio + n * velocidad / FPS
             if t > simulador.turno["fin_s"] or not seguir(t):
                 return n
-            await simulador.dibujar(t)
             if recorrido:
                 simulador.encuadrar(await simulador.gemelo.pedir("recorrido", t=t))
+            await simulador.dibujar(t)
             await video.fotograma()
             n += 1
     finally:
@@ -202,6 +202,7 @@ async def _medir_piezas(simulador, instantes):
 
 async def medir(simulador, orden):
     """Matriz y visibilidad de cada elemento, leídas de la escena en instantes desordenados del turno."""
+    simulador.detalle_completo = True
     turno, etapa = simulador.turno, simulador.escena.etapa
     fabric = simulador.escena.fabric
     azar = random.Random(45)

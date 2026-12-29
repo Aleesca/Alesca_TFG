@@ -196,6 +196,20 @@ export function camara(modo, p, tapa, plano) {
   return { orto: true, piso, escala: 75, ancho: 109, objetivo: [0, 0, 0], desde };
 }
 
+// En perspectiva, la altura de la ventana se mide a un metro del ojo.
+export function visibilidad({ matriz, ojo, alto, orto, fachada }) {
+  const campo = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().fromArray(matriz));
+  const origen = new T.Vector3(...ojo);
+  const ve = (centro, radio) => campo.intersectsSphere(new T.Sphere(centro, radio));
+  return {
+    ojo: origen,
+    fachada,
+    ve,
+    detalle: ({ centro, tam }) =>
+      alto * (orto ? 1 : centro.distanceTo(origen)) < 35 && ve(centro, tam.length() / 2 + 2),
+  };
+}
+
 export function nave(
   grupo,
   modelo,
@@ -492,7 +506,7 @@ export function nave(
     volumenes,
     posiciones,
     pisos,
-    actualizar(turno, ocupadas, viajes, t, seleccion, zancada) {
+    actualizar(turno, ocupadas, viajes, t, seleccion, zancada, campo) {
       let presentes = 0,
         c = 0,
         gesto = "";
@@ -506,20 +520,33 @@ export function nave(
       unidades.forEach((u, j) => {
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
-        const s = situacion(modelo, fichas[p.modelo], turno.porPuesto.get(clave(u)) ?? [], t, e);
-        const persona = animar(j, s);
+        // En vista general basta una postura por fase manual y la máquina en reposo.
+        const detalle = !campo || campo.detalle(p);
+        const fase = e?.tipo === "fases" && e.persona != null ? e : null;
+        if (detalle || p.resumen?.fase !== fase) {
+          const s = detalle || fase
+            ? situacion(modelo, fichas[p.modelo], turno.porPuesto.get(clave(u)) ?? [], detalle ? t : e.inicio_s, e)
+            : vacio(p.modelo);
+          const persona = animar(j, s);
+          p.resumen = {
+            fase: detalle ? undefined : fase,
+            gesto: s.gesto?.b.haz,
+            huesos: persona && esqueleto(persona).map((m) => m.premultiply(p.base)),
+          };
+        }
+        const { huesos } = p.resumen;
         tono.setHex(colores[estado(e)]);
         baldosas.setColorAt(j, tono);
         balizas.setColorAt(j, tono);
         balizas.setMatrixAt(j, baliza(p, estado(e)));
-        if (persona) {
+        if (huesos) {
           const i = plaza.get(u.grupo + "/" + e.persona);
-          vestir(i, esqueleto(persona).map((m) => m.premultiply(p.base)));
+          vestir(i, huesos);
           vistos.add(i);
           presentes++;
         }
         if (j === seleccion) {
-          if (persona) gesto = s.gesto?.b.haz ?? "";
+          if (huesos) gesto = p.resumen.gesto ?? "";
           marca.matrix.copy(p.marca);
           marca.matrixWorldNeedsUpdate = true;
         }

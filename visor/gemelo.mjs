@@ -33,7 +33,7 @@ import {
   verPlanta,
 } from "./informe.mjs";
 import { averias, tramos } from "./linea.mjs";
-import { camara, colores, nave } from "./nave.mjs";
+import { camara, colores, nave, visibilidad } from "./nave.mjs";
 import { ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { recorrido } from "./recorrido.mjs";
@@ -87,10 +87,10 @@ async function planta(modelo) {
     almacenes,
     sitios: Object.keys(sitios.sitios),
     graficos: {
-      planta(suyo, ocupadas, viajes, t, ...resto) {
+      planta(suyo, ocupadas, viajes, t, seleccion, zancada, campo) {
         mostrar("Planta");
-        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, ...resto);
-        huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t));
+        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, seleccion, zancada, campo);
+        huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t, campo));
         return lectura;
       },
       tapa(...args) {
@@ -175,7 +175,7 @@ const ordenes = {
     };
   },
   // `objeto` es el bastidor o el camión elegido.
-  cuadro({ t, modo, seleccion, zancada, objeto, marcas }) {
+  cuadro({ t, modo, seleccion, zancada, objeto, marcas, campo }) {
     const { modelo } = turno;
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
@@ -191,7 +191,7 @@ const ordenes = {
     const lectura =
       modo === "pieza"
         ? verPieza(escena.graficos, turno, u, t)
-        : verPlanta(escena.graficos, turno, situacion, t, modo, seleccion, zancada);
+        : verPlanta(escena.graficos, turno, situacion, t, modo, seleccion, zancada, campo && visibilidad(campo));
     const { nuevas, ids, matrices, ocultas, ...resto } = escena.cambios();
     return {
       t,

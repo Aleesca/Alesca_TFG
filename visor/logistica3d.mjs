@@ -205,18 +205,19 @@ export function logistica(grupo, geo) {
       return null;
     },
     /** Coloca lo que se mueve y devuelve los huecos cuyo contenido ha cambiado desde la llamada anterior. */
-    actualizar(turno, vehiculos, t) {
+    actualizar(turno, vehiculos, t, campo) {
       raiz.visible = Boolean(turno.logistica);
       if (!turno.logistica) return [];
       const { bastidores, camiones, agendas, equipo, estado, ejes } = de(turno);
       const antes = usados;
       usados = new Set();
       const cuenta = new Map();
-      function carga(b, piezas, lugar) {
+      function carga(b, piezas, lugar, visible = true) {
+        sitioDe.set(b, lugar);
+        if (!visible) return;
         const c = clase(bastidores[b], piezas);
         const k = cuenta.get(c) ?? 0;
         cuenta.set(c, k + 1);
-        sitioDe.set(b, lugar);
         poner(["Cargas", c, `Bastidor ${k + 1}`], "Cargas/" + c, suelo(lugar));
       }
       for (const mallas of conductores.values()) for (const m of mallas) m.visible = false;
@@ -238,12 +239,24 @@ export function logistica(grupo, geo) {
       sitioDe = new Map();
       camionEn = new Map();
       recientes = [...recientes.slice(1 - CUADROS), [t, sitioDe, camionEn]];
+      const visibles = new Set();
+      const interior = campo?.fachada && campo.ojo.x > -largo / 2 && campo.ojo.x < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
       for (const c of camiones.values()) {
         const p = enPatio(c, geo.rutas, t);
         if (!p) continue;
         camionEn.set(c.id, p);
+        if (p.atracado) puertas[c.puerta] = { ...p.muelle, ocupada: true };
+        if (interior) {
+          // Desde la nave solo hay línea de visión por la puerta abierta del muelle.
+          const boca = new T.Vector3(-largo / 2, 1.5, ancho / 2 - geo.puertas[c.puerta]);
+          if (!p.atracado || !p.muelle.hoja || !campo.ve(boca, 2.5)) continue;
+        }
+        const partes = modulos(p, geo.enganche_m);
+        const enCampo = ({ x, y }, radio) => campo.ve(new T.Vector3(x - largo / 2, PATIO_Z + 2, ancho / 2 - y), radio);
+        if (campo && !enCampo(p, 6) && !partes.some((m) => enCampo(m, 13))) continue;
+        visibles.add(c.id);
         vehiculo(["Camiones", c.id, "Tractora"], "Tractora", suelo({ x: p.x, y: p.y, z: PATIO_Z, giro: p.tractora / GRADO }), p);
-        for (const m of modulos(p, geo.enganche_m)) {
+        for (const m of partes) {
           const baseMod = m.puertas
             ? { ...enCaja(p, [0, 0, 0], geo.enganche_m), z: PATIO_Z }
             : { x: m.x, y: m.y, z: PATIO_Z, giro: m.rumbo / GRADO };
@@ -253,7 +266,6 @@ export function logistica(grupo, geo) {
           for (const [parte, centro] of Object.entries(ejes?.[c.id]?.[m.modelo] ?? {}))
             poner([...ruta, parte], m.modelo + "/" + parte, base.clone().multiply(girar("Y", p.ruedas, centro)));
         }
-        if (p.atracado) puertas[c.puerta] = { ...p.muelle, ocupada: true };
       }
       for (const [puerta, { hoja, rampa, ocupada }] of Object.entries(puertas)) {
         const base = suelo({ x: 0, y: geo.puertas[puerta] });
@@ -278,7 +290,7 @@ export function logistica(grupo, geo) {
         if (sitio.startsWith("CAMION/")) {
           const [, id, k] = sitio.split("/");
           const p = camionEn.get(id);
-          if (p) carga(b, ahora.piezas[b], { ...enCaja(p, geo.caja[camiones.get(id).plazas][k], geo.enganche_m), viaja: !p.atracado });
+          if (p) carga(b, ahora.piezas[b], { ...enCaja(p, geo.caja[camiones.get(id).plazas][k], geo.enganche_m), viaja: !p.atracado }, visibles.has(id));
         } else if (poses.has(sitio)) carga(b, ahora.piezas[b], poses.get(sitio));
       });
       for (const nodo of antes) if (!usados.has(nodo)) nodo.visible = false;

@@ -1126,7 +1126,7 @@ class Interfaz:
     async def _guardar_escena(self):
         ruta = elegir(True, f"U45-{self.s.cuadro['hora'].replace(':', '')}.usdc", "*.usdc")
         if ruta:
-            self.s.escena.exportar(ruta)
+            await self.s.exportar(ruta)
 
     async def _imagen(self):
         ruta = elegir(True, "U45.png", "*.png")

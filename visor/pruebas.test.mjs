@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
-import { repartir } from "./nave.mjs";
+import { repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
@@ -1004,6 +1004,39 @@ test("ninguna carretilla espera parada dentro de otra", () => {
         assert.ok(d > 2.2, `${paradas[i].clave} y ${paradas[j].clave} paradas juntas en ${t} (d=${d.toFixed(2)})`);
       }
   }
+});
+
+test("el zoom recupera la animación solo en los puestos dentro de campo", () => {
+  const puesto = { centro: new Vector3(), tam: new Vector3(3, 2, 4) };
+  const vista = (alto) => visibilidad({
+    matriz: new Matrix4().makeOrthographic(-alto, alto, alto / 2, -alto / 2, 0.1, 500).multiply(new Matrix4().makeTranslation(0, 0, -100)).elements,
+    ojo: [0, 0, 100],
+    orto: true,
+    alto,
+  });
+  assert.equal(vista(150).detalle(puesto), false);
+  assert.equal(vista(12).detalle(puesto), true);
+  puesto.centro.x = 80;
+  assert.equal(vista(12).detalle(puesto), false);
+});
+
+test("ocultar el camión conserva su ubicación y al volver al patio se recupera la pose", () => {
+  const grupo = new Group();
+  const almacen = logistica(grupo, recinto);
+  const c = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  const fase = c.fases.find((f) => f.nombre === "maniobra");
+  const t = (fase.inicio_s + fase.fin_s) / 2;
+  almacen.actualizar(jornada, [], t);
+  const tractora = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Tractora/Cuerpo`);
+  const inicial = tractora.matrix.clone();
+  almacen.actualizar(jornada, [], t + 1, { ve: () => false });
+  assert.equal(tractora.visible, false);
+  assert.ok(almacen.donde(["camion", c.id]));
+  almacen.actualizar(jornada, [], t + 2, { fachada: true, ojo: new Vector3(), ve: () => true });
+  assert.equal(tractora.visible, false);
+  almacen.actualizar(jornada, [], fase.fin_s - 1, { ve: () => true });
+  assert.equal(tractora.visible, true);
+  assert.ok(!tractora.matrix.equals(inicial));
 });
 
 test("el eje del remolque gira sin desplazar el centro de su variante", () => {
