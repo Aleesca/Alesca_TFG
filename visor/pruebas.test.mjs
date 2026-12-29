@@ -989,3 +989,17 @@ test("una carretilla con dos encargos muy seguidos no retrocede en el tiempo", (
     assert.ok(linea.every((p, i) => !i || p.t >= linea[i - 1].t - 1e-9), `${pausa} s`);
   }
 });
+
+test("ninguna carretilla espera parada dentro de otra", () => {
+  const { agendas, equipo } = logistica(new Group(), recinto).de(jornada);
+  for (const t of cada(5)) {
+    const paradas = agendas
+      .map((a) => ({ clave: a.clave, p: equipo.enLinea(a.linea, t) }))
+      .filter(({ p }) => p.espera_s > 0);
+    for (let i = 0; i < paradas.length; i++)
+      for (let j = i + 1; j < paradas.length; j++) {
+        const d = Math.hypot(paradas[i].p.x - paradas[j].p.x, paradas[i].p.y - paradas[j].p.y);
+        assert.ok(d > 2.2, `${paradas[i].clave} y ${paradas[j].clave} paradas juntas en ${t} (d=${d.toFixed(2)})`);
+      }
+  }
+});

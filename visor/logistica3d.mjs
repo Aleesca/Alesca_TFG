@@ -143,10 +143,12 @@ export function logistica(grupo, geo) {
       viajes.filter((m) => m.medio in MODELO),
       (m) => m.medio + "/" + m.unidad,
     );
-    const agendas = [...porUnidad].map(([clave, lista]) => {
-      const [medio, unidad] = clave.split("/");
-      return { clave, medio, unidad, linea: equipo.agenda(medio, lista.toSorted((a, b) => a.toma_s - b.toma_s)) };
-    });
+    const agendas = equipo.agendas(
+      [...porUnidad].map(([clave, lista]) => {
+        const [medio, unidad] = clave.split("/");
+        return { clave, medio, unidad, movimientos: lista.toSorted((a, b) => a.toma_s - b.toma_s) };
+      }),
+    );
     for (const sitio of [...apertura.map((a) => a[0]), ...cambios.map((c) => c[2])])
       exigir(indice.has(sitio) || !/^(ENT|PT|LLENOS|VACIOS|PEDIDO|RETORNO)/.test(sitio), "Sitio desconocido: " + sitio);
     return { bastidores, camiones, agendas, equipo, estado: historia({ bastidores, apertura, cambios }) };
