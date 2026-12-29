@@ -56,7 +56,8 @@ class Exterior:
     def __init__(self, recinto, sol, cielo, mirar):
         self.recinto, self.mirar = recinto, mirar
         self.sol, self.giro_sol, self.cielo = sol, sol.AddTransformOp(), cielo
-        self.calculado = self.presentes = None
+        self.calculado = -1
+        self.presentes = None
         with recinto.capa("iluminacion"):
             self._focos()
         with recinto.capa("vehiculos"):

@@ -147,7 +147,7 @@ class Escena:
             (m, self.logistica.modelo(m["modelo"], m.get("ruta"))) for m in nuevas["modelos"]
         ]
         self.logistica.llenar(cuadro["huecos"])
-        self.exterior.actualizar(cuadro["civil_s"])
+        self.exterior.actualizar(cuadro["civil_s"] if cuadro["raices"]["Planta"] else None)
         self.logistica.senalar(*(cuadro["senal"] or (None, None)))
         if cuadro["marcas"] is not None:
             self.logistica.marcar(cuadro["marcas"])
