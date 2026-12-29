@@ -219,7 +219,7 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
       const { bastidores, camiones, agendas, equipo, estado, ejes } = de(turno);
       const antes = usados;
       usados = new Set();
-      const cuenta = new Map();
+      const cuenta = new Map<string, number>();
       function carga(b: number, piezas: number, lugar: Carga, visible = true) {
         sitioDe.set(b, lugar);
         if (!visible) return;

@@ -1,3 +1,4 @@
+import type { Archivos } from "./recursos.mjs";
 import type { Turno } from "./turno.mjs";
 import type { Ocupacion } from "./datos.mjs";
 interface Canal {
@@ -40,7 +41,7 @@ const $ = <K extends string>(id: K) => document.getElementById(id) as K extends 
 const canvas = $("escena");
 for (const [k, tono] of Object.entries(colores))
   document.documentElement.style.setProperty("--" + k, hex(tono));
-const json = async (archivo: string) => (await fetch(archivo)).json();
+const json = async <K extends keyof Archivos>(archivo: K): Promise<Archivos[K]> => (await fetch(archivo)).json();
 async function recurso(ruta: string) {
   const respuesta = await fetch(ruta, { cache: "no-store" });
   exigir(respuesta.ok, "No se pudo leer " + ruta);
@@ -256,7 +257,7 @@ async function cargar(b: ArrayBuffer) {
         Object.keys(fichas).map(async (id) => [
           id,
           await inflar(await recurso("maquinas/" + id + ".glb.gz")),
-        ]),
+        ] as const),
       ),
     );
     equipos = repartir(nuevo.modelo.unidades, implantacion).puestos;

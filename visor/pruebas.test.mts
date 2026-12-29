@@ -784,7 +784,7 @@ test("la cadena portacables de la Junker no se rompe al correr el carro", async 
 
 test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el mismo instante", async () => {
   const cad = Object.fromEntries(
-    await Promise.all(Object.keys(fichas).filter((id) => id.startsWith("amarre-culata")).map(async (id) => [id, await leerGlb(id)])),
+    await Promise.all(Object.keys(fichas).filter((id) => id.startsWith("amarre-culata")).map(async (id) => [id, await leerGlb(id)] as const)),
   );
   const raiz = new Group();
   const celda = celdaPieza(raiz, planta, cad, fichas);
@@ -877,7 +877,7 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
 test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
 
   const grupo = new Group(),
-    maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)])));
+    maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)] as const)));
   const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
   const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, (textContent) => ({ textContent, dataset: {} }));
   const cambios = espejo({ Planta: grupo });

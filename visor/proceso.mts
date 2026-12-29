@@ -10,7 +10,7 @@ export interface Solido {
   grupos: { ops: string[]; rasgos: Rasgo[] }[]; libre_mm: Milimetros; caja: Caja;
 }
 export interface Planta extends Modelo { piezas: Record<Familia, Solido> }
-interface Util { fresa?: number; nombre?: string; giro?: number; radio?: number; calor?: boolean; canal?: boolean }
+export interface Util { fresa?: number; nombre?: string; giro?: number; radio?: number; calor?: boolean; canal?: boolean }
 export interface Estado {
   op: string; k: number; g: number; retirada: number; rasgo: Rasgo;
   eje?: number[]; A?: number; p?: Milimetros[]; x?: Milimetros;

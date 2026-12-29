@@ -12,11 +12,11 @@ interface Datos extends Recinto {
 }
 export interface Lugar { x: Metros; y: Metros; z: Metros; giro: number }
 interface Acceso { acceso: XY; dentro: XY; almacen?: string; nave?: string; espera?: XY; giro: number }
-interface Frente extends Acceso, Lugar { mira: number; alcance: Metros }
-interface Pose extends Lugar { r: Metros; desfase?: number; suelto?: Lugar | null }
+export interface Frente extends Acceso, Lugar { mira: number; alcance: Metros }
+export interface Pose extends Lugar { r: Metros; desfase?: number; suelto?: Lugar | null }
 type Linea = (Pose & { t: Segundos })[];
 interface Plan { lista: (Pose & { dura: Segundos })[]; pose: Pose; dura: Segundos }
-interface Unidad { clave: string; medio: string; unidad: string; movimientos: Movimiento[] }
+export interface Unidad { clave: string; medio: string; unidad: string; movimientos: Movimiento[] }
 // Agenda de las carretillas de almacén y muelle. La jornada fija cuándo toman y dejan cada bastidor. El camino, los
 // giros y la elevación son ilustrativos y se ajustan a ese intervalo. Metros de nave y grados desde el eje X.
 import { enCaja } from "./patio.mjs";

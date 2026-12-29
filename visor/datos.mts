@@ -1,6 +1,8 @@
-export type Segundos = number;
-export type Metros = number;
-export type Milimetros = number;
+// Los números del paquete se aceptan directamente. Las medidas ya tipadas no se pueden intercambiar.
+type Medida<U extends string> = number & { readonly unidad?: U };
+export type Segundos = Medida<"s">;
+export type Metros = Medida<"m">;
+export type Milimetros = Medida<"mm">;
 export type PuntoM = [x: Metros, y: Metros];
 export type XYZmm = [x: Milimetros, y: Milimetros, z: Milimetros];
 export type Familia = "CUL" | "TAP" | "CIG";

@@ -4,7 +4,7 @@ import type { Recinto } from "./carretillas.mjs";
 
 export const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
 export const bytes = (nombre: string) => readFileSync(new URL(nombre, RECURSOS));
-interface Archivos {
+export interface Archivos {
   "maquinas.json": Planos["fichas"];
   "implantacion.json": Planos["implantacion"];
   "pasillos.json": Planos["caminos"];

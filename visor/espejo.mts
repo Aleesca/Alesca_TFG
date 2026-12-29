@@ -4,7 +4,7 @@ import * as T from "three";
 
 type Material = T.MeshStandardMaterial & { isMeshBasicMaterial?: boolean };
 type Malla = T.InstancedMesh<T.BufferGeometry, Material>;
-interface Altas {
+export interface Altas {
   modelos: { primero: number; ruta: string[]; modelo: string; visita?: string }[];
   geometrias: { id: number; puntos: Float32Array; normales?: Float32Array; colores?: Float32Array; canales: number; indices: Uint32Array }[];
   mallas: { id: number; geometria: number; primero: number; rutas: string[][]; nube: Float32Array | null; tenida: boolean }[];

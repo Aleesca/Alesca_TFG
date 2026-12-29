@@ -18,7 +18,7 @@ interface Entradas {
   acercar: { objeto: Objeto };
   recorrido: { t: Segundos };
   volumenes: Ventana;
-  balance: Record<string, never>;
+  balance: Record<never, never>;
 }
 // Mueve la planta sin dibujarla. La aplicación de Omniverse le pide instantes por la entrada estándar, una orden JSON
 // por línea, y recibe en cada respuesta la longitud de la cabecera, la cabecera JSON y los datos binarios que cita.
@@ -72,7 +72,7 @@ async function planta(modelo: Modelo) {
   const fichas = json("maquinas.json");
   const maquinas = Object.fromEntries(
     await Promise.all(
-      Object.keys(fichas).map(async (id) => [id, await glb(gunzipSync(bytes("maquinas/" + id + ".glb.gz")))]),
+      Object.keys(fichas).map(async (id) => [id, await glb(gunzipSync(bytes("maquinas/" + id + ".glb.gz")))] as const),
     ),
   );
   const raices = { Planta: new T.Group(), Tapa: await glb(bytes("tapa.glb")), Pieza: new T.Group() };

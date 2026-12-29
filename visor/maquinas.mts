@@ -26,7 +26,7 @@ export interface Lugar { giro_grados: number; desplaza_mm: Milimetros[] }
 export interface Amarre {
   modelo: string; operaciones?: string[]; marco?: number; con_pieza?: boolean; lugar: Lugar;
 }
-interface Anexo {
+export interface Anexo {
   modelo: string; operaciones?: string[]; lugar?: Lugar; techo_mm: Milimetros;
   lugares: Sitios; nodos?: Record<string, string>; suelo_mm?: number[][];
 }

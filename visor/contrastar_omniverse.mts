@@ -14,7 +14,7 @@ import { gunzipSync } from "node:zlib";
 import { Mesh, Box3, Matrix4, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esquemas } from "./esquemas.mjs";
-import { carretillas } from "./carretillas.mjs";
+import { carretillas, type Lugar } from "./carretillas.mjs";
 import { clase, filas, historia } from "./logistica.mjs";
 import { METROS, repartir } from "./nave.mjs";
 import { puesto as nombrePuesto } from "./nombres.mjs";
@@ -105,7 +105,7 @@ for (const [sitio, medido] of Object.entries(sitios)) {
 /** Camiones, carretillas, AGV y bastidores de un instante. */
 function contrastarLogistica(t: number, medidos: Medidas, ocupados: Record<string, string>) {
   const { sitios: donde, piezas: cuantas } = existencias(t);
-  const soportes = new Map();
+  const soportes = new Map<string, Lugar>();
   for (const [quien, linea] of agendas) {
     const [medio, unidad] = quien.split("/");
     const p = equipo.enLinea(linea, t);
@@ -129,7 +129,7 @@ function contrastarLogistica(t: number, medidos: Medidas, ocupados: Record<strin
     comparar(`${v.flota} en ${t}`, [error * 1000], [0]);
     cuenta.vehiculos++;
   }
-  const enPlaya = new Map();
+  const enPlaya = new Map<string, NonNullable<ReturnType<typeof enPatio>>>();
   for (const [id, c] of camiones) {
     const p = enPatio(c, recinto.rutas, t);
     comparar(`Tractora ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Tractora/Cuerpo`]), p && mm(enNave({ x: p.x, y: p.y, z: PATIO_Z, giro: (p.tractora * 180) / Math.PI }).elements));
@@ -164,7 +164,7 @@ function contrastarLogistica(t: number, medidos: Medidas, ocupados: Record<strin
       return;
     }
     const [zona, id, k] = sitio.split("/");
-    const lugar = zona !== "CAMION" ? soportes.get(sitio) : enPlaya.has(id) && enCaja(enPlaya.get(id), recinto.caja[camiones.get(id)!.plazas][Number(k)], recinto.enganche_m);
+    const lugar = zona !== "CAMION" ? soportes.get(sitio) : enPlaya.has(id) && enCaja(enPlaya.get(id)!, recinto.caja[camiones.get(id)!.plazas][Number(k)], recinto.enganche_m);
     if (!lugar) {
       if (zona in EN_MARCHA) fallos.push(`Bastidor ${b} sin ${zona} que lo lleve en ${t}`);
       return;
@@ -276,14 +276,14 @@ for (const [instante, medidos] of Object.entries(nodos)) {
 }
 
 // Las cotas de cada modelo, a partir de las formas de sus nodos.
-const cajas = new Map();
+const cajas = new Map<string, Box3>();
 for (const [ruta_, [min, max]] of Object.entries(formas)) {
   const [, , parte, nodo] = ruta_.split("/");
   if (!ruta_.startsWith("Puestos/") || !nodo) continue;
   const id = parte === "Máquina" ? puestos[unidades.findIndex((u) => ruta_.split("/")[1] === nombrePuesto(u))]?.modelo : parte.replace("Amarre ", "");
   if (!id) continue;
   if (!cajas.has(id)) cajas.set(id, new Box3());
-  cajas.get(id).union(new Box3(new Vector3(...min), new Vector3(...max)));
+  cajas.get(id)!.union(new Box3(new Vector3(...min), new Vector3(...max)));
 }
 for (const [id, caja] of cajas) {
   if (!modelos[id]) continue;

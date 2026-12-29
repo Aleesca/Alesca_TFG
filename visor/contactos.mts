@@ -2,7 +2,7 @@ import type { Recinto } from "./carretillas.mjs";
 import type { Turno } from "./turno.mjs";
 import type { Vehiculo } from "./vehiculos.mjs";
 import type { Segundos } from "./datos.mjs";
-interface Cuerpo { nombre: string; equipo: string; cajas: number[][]; poses: Float32Array }
+export interface Cuerpo { nombre: string; equipo: string; cajas: number[][]; poses: Float32Array }
 export interface Ventana { desde: Segundos; hasta: Segundos; paso: Segundos }
 // Volúmenes simplificados del almacén, los muelles y el patio para buscar contactos con PhysX en un tramo de la jornada.
 // Cada caja es [x0, x1, y0, y1, z0, z1] en metros, en los ejes del modelo o de la nave, con Z hacia arriba.

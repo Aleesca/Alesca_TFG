@@ -53,7 +53,7 @@ const estudio = (centro: number[]) =>
 
 /** Vista de la pieza con el útil que la trabaja. `planta` es el modelo del turno con los sólidos de `piezas`. */
 export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<string, T.Object3D>, fichas: Fichas) {
-  const amarres = new Map();
+  const amarres = new Map<string, { grupo: T.Group; colocar: ReturnType<typeof utillaje> }>();
   function montar(id: string | null) {
     if (id && !amarres.has(id)) {
       const grupo = new T.Group();
@@ -63,7 +63,7 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       raiz.add(grupo);
     }
     for (const [k, { grupo }] of amarres) grupo.visible = k === id;
-    return amarres.get(id);
+    return id ? amarres.get(id) : undefined;
   }
   const modelos = planta.piezas;
   const cuerpos: Partial<Record<Familia, ReturnType<typeof construir>>> = {};

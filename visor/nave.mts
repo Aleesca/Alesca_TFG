@@ -14,7 +14,7 @@ export interface Planos {
   caminos: Caminos; a_pie: Red; fichas: Fichas; implantacion: Instalada[];
   maquinas: Record<string, T.Object3D>; pilares?: { centros: Record<string, number[]>; seccion_m: number[] };
 }
-interface Posicion {
+export interface Posicion {
   modelo: string; base: T.Matrix4; centro: T.Vector3; tam: T.Vector3; desde: number[]; operaciones: string[];
   partes: (Lote & { i: number })[]; marca: T.Matrix4; baliza: number[];
   resumen?: { fase?: Fase | null; gesto?: string; huesos: T.Matrix4[] | null };
