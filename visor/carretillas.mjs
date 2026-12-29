@@ -218,7 +218,22 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
           [apartar(pose, anterior), desdeSitio],
           [apartar(pose, anterior, null), desdeSitio],
         ];
-        const elegida = opciones.find(([fuera, desde]) => fuera.dura + desde(fuera).dura <= m.toma_s - libre_s);
+        const esperaLibre = (fuera, resto) => {
+          if (!otras.length) return true;
+          const t0 = libre_s + fuera.dura,
+            t1 = m.toma_s - resto.dura;
+          if (t1 <= t0 + 0.1) return true;
+          for (const ti of [t0, (t0 + t1) / 2, t1])
+            for (const otra of otras) {
+              const o = enLinea(otra, ti);
+              if (o.espera_s > 0 && Math.hypot(fuera.pose.x - o.x, fuera.pose.y - o.y) < MARGEN_PASO_M) return false;
+            }
+          return true;
+        };
+        const elegida = opciones.find(([fuera, desde]) => {
+          const resto = desde(fuera);
+          return fuera.dura + resto.dura <= m.toma_s - libre_s && esperaLibre(fuera, resto);
+        });
         if (elegida) {
           const [fuera, desde] = elegida;
           let resto = desde(fuera, 0);

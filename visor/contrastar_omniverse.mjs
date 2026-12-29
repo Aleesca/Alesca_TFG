@@ -64,7 +64,7 @@ const enNave = ({ x, y, z = 0, giro = 0 }) =>
     .multiply(new Matrix4().makeRotationX(-Math.PI / 2));
 const PATIO_Z = recinto.patio_z_m;
 const ELEVA_AGV_M = 0.12;
-const EN_MARCHA = { mision: 1, retractil: 1, contrapesada: 1 };
+const EN_MARCHA = { mision: 1, agv: 1, retractil: 1, contrapesada: 1 };
 const camiones = new Map(turno.logistica.camiones.map((c) => [c.id, c]));
 const equipo = carretillas({
   ...recinto,
@@ -76,12 +76,19 @@ const equipo = carretillas({
     }),
   ),
 });
-const agendas = Object.entries(
-  Object.groupBy(
-    filas(turno.logistica.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
-    (m) => m.medio + "/" + m.unidad,
-  ),
-).map(([quien, lista]) => [quien, equipo.agenda(quien.split("/")[0], lista.toSorted((a, b) => a.toma_s - b.toma_s))]);
+const agendas = equipo
+  .agendas(
+    Object.entries(
+      Object.groupBy(
+        filas(turno.logistica.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
+        (m) => m.medio + "/" + m.unidad,
+      ),
+    ).map(([clave, lista]) => {
+      const [medio, unidad] = clave.split("/");
+      return { clave, medio, unidad, movimientos: lista.toSorted((a, b) => a.toma_s - b.toma_s) };
+    }),
+  )
+  .map(({ clave, linea }) => [clave, linea]);
 for (const [sitio, medido] of Object.entries(sitios)) {
   const [x, y, z] = recinto.sitios[sitio];
   comparar("Hueco " + sitio, mm(medido), mm([x - plano.largo_m / 2, z, plano.ancho_m / 2 - y]));
@@ -107,6 +114,7 @@ function contrastarLogistica(t, medidos, ocupados) {
       const a = (v.giro * Math.PI) / 180;
       const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
       soportes.set("mision/" + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
+      soportes.set("agv/" + v.viaje.id, { x, y, z: ELEVA_AGV_M, giro: v.giro - 90 });
     }
     if (v.apoyada) continue;
     const [x, z] = [v.xy[0] - plano.largo_m / 2, plano.ancho_m / 2 - v.xy[1]];
