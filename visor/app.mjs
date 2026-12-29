@@ -240,7 +240,7 @@ async function cargar(b) {
       "Ese turno es de otro modelo de planta",
     );
   if (!graficos) {
-    const [glb, caras, catalogo, solidos, caminos, a_pie, fichas, implantacion] =
+    const [glb, caras, catalogo, solidos, caminos, a_pie, fichas, implantacion, { pilares }] =
       await Promise.all([
         recurso("tapa.glb"),
         recurso("junta.bin").then((x) => new Float32Array(x)),
@@ -250,6 +250,7 @@ async function cargar(b) {
         json("a_pie.json"),
         json("maquinas.json"),
         json("implantacion.json"),
+        json("logistica.json"),
       ]);
     const maquinas = Object.fromEntries(
       await Promise.all(
@@ -273,6 +274,7 @@ async function cargar(b) {
         fichas,
         implantacion,
         maquinas,
+        pilares,
       },
       seleccionar,
     );

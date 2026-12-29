@@ -228,25 +228,29 @@ class Logistica:
         instancias.GetPrototypesRel().AddTarget(ruta)
 
     def _estanterias(self):
-        tramos, cierres, giros = [], [], []
+        tramos, cierres, giros, travesanos = [], [], [], []
         filas = defaultdict(list)
         for ruta, (x, y, z, _) in self.sitios:
             zona, *resto = ruta.split("/")
             if zona in self.geo["almacenes"] and not z:
                 filas[zona, resto[0], resto[1]].append((x, y))
-        for puntos in filas.values():
+        for (zona, *_), puntos in filas.items():
             y = puntos[0][1]
             x0 = min(x for x, _ in puntos) - PASO_COLUMNA_M / 2
-            for k in range(0, len(puntos), 2):
+            # Donde hay un pilar falta un hueco, pero la estantería sigue.
+            columnas = self.geo["almacenes"][zona]["columnas"]
+            for k in range(0, columnas, 2):
                 tramos.append((x0 + k * PASO_COLUMNA_M, y, 0))
-            cierres.append((x0 + len(puntos) * PASO_COLUMNA_M, y, 0))
-            giros += [(x0, y, 0, 0), (x0 + len(puntos) * PASO_COLUMNA_M, y, 0, 180)]
+            x1 = x0 + columnas * PASO_COLUMNA_M
+            cierres.append((x1, y, 0))
+            giros += [(x0, y, 0, 0), (x1, y, 0, 180)]
+            travesanos += [(x, y, 0) for x, y in puntos]
         self.instancias(
             "Estanterias",
-            [self.modelo("Tramo"), self.modelo("Cierre"), self.modelo("Proteccion")],
-            [0] * len(tramos) + [1] * len(cierres) + [2] * len(giros),
-            tramos + cierres + [g[:3] for g in giros],
-            [0] * (len(tramos) + len(cierres)) + [g[3] for g in giros],
+            [self.modelo(m) for m in ("Tramo", "Cierre", "Proteccion", "Travesanos")],
+            [0] * len(tramos) + [1] * len(cierres) + [2] * len(giros) + [3] * len(travesanos),
+            tramos + cierres + [g[:3] for g in giros] + travesanos,
+            [0] * (len(tramos) + len(cierres)) + [g[3] for g in giros] + [0] * len(travesanos),
         )
 
     def _huecos(self):
@@ -408,11 +412,14 @@ class Logistica:
         )
 
     def ver(self, jornada, dentro):
-        """El recinto solo aparece con una jornada abierta. La cubierta y las fachadas se quitan en las vistas aéreas."""
+        """El recinto solo aparece con una jornada abierta. En las vistas aéreas del edificio solo quedan
+        los pilares."""
+        cierre = [p for p in self.edificio.GetChildren() if p.GetName() != "Pilares"]
         for prim, visible in (
             (self.etapa.GetPrimAtPath(self.raiz), jornada),
             (self.patio, jornada),
-            (self.edificio, jornada and dentro),
+            (self.edificio, jornada),
+            *((prim, dentro) for prim in cierre),
         ):
             UsdGeom.Imageable(prim).CreateVisibilityAttr().Set(
                 "inherited" if visible else "invisible"

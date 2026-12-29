@@ -230,7 +230,8 @@ export function nave(
   grupo,
   modelo,
   modelos,
-  { caminos, a_pie, fichas, implantacion, maquinas: cad },
+  // El gemelo no pasa los pilares: en Omniverse vienen con el edificio.
+  { caminos, a_pie, fichas, implantacion, maquinas: cad, pilares },
   contenedor,
 ) {
   const { plano, unidades, dotacion, flota, ruta } = modelo;
@@ -249,6 +250,15 @@ export function nave(
     });
   const origen = (x, y) =>
     new T.Vector3(x - plano.largo_m / 2, 0, plano.ancho_m / 2 - y);
+  if (pilares) {
+    const centros = Object.values(pilares.centros),
+      [a, b] = pilares.seccion_m,
+      alto = 10;
+    const bosque = new T.InstancedMesh(caja, new T.MeshStandardMaterial({ color: 0x8b979e, roughness: 0.6 }), centros.length);
+    centros.forEach(([x, y], i) => bosque.setMatrixAt(i, matriz.makeScale(a, alto, b).setPosition(origen(x, y).setY(alto / 2))));
+    bosque.castShadow = bosque.receiveShadow = true;
+    grupo.add(bosque);
+  }
   const rotulos = [];
   const paleta = {
     prod: 0xc9d2d4,

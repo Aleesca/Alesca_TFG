@@ -21,7 +21,9 @@ RECURSOS = RAIZ / "build/u45/recursos"
 SALIDA = RECURSOS / "logistica"
 # El patio queda por debajo de la nave para que la caja del camión enrase con el muelle.
 PATIO_Z = -1.3
-ALTO_NAVE = 11.0
+ALTO_NAVE = 12.0
+# Canto de las cerchas: la cubierta apoya encima y debajo quedan 10 m libres.
+BAJO_CERCHA, SOBRE_CERCHA = 10.0, 11.85
 PUERTA = (3.0, 3.3)
 MURO = 0.2  # grueso de la fachada, hacia fuera
 
@@ -403,8 +405,12 @@ def estanteria():
             f.caja(
                 "larguero", (0.045, 2 * paso - 0.045), (y - 0.025, y + 0.025), (z - 0.13, z - 0.005)
             )
-        for c in range(4):
-            x = 0.3 + c * 0.53
+    f.objeto()
+    # Van por columna porque donde hay un pilar no se ponen.
+    f = Forma("Travesanos")
+    for n in range(1, niveles):
+        z = n * nivel
+        for x in (-0.265, 0.265):
             f.caja("acero_pulido", (x - 0.02, x + 0.02), (-0.5, 0.5), (z - 0.03, z))
     f.objeto()
     f = Forma("Cierre")
@@ -491,6 +497,20 @@ def luminaria():
     f.objeto()
 
 
+def cercha(forma, desde, hasta, tramos):
+    """Viga de celosía horizontal entre dos puntos de la planta."""
+    z0, z1 = BAJO_CERCHA, SOBRE_CERCHA
+    nudos = [
+        [p + (q - p) * j / tramos for p, q in zip(desde, hasta, strict=True)]
+        for j in range(tramos + 1)
+    ]
+    for z in (z0 + 0.075, z1 - 0.075):
+        forma.tubo("estructura", (*desde, z), (*hasta, z), 0.08, 8)
+    for j, (p, q) in enumerate(itertools.pairwise(nudos)):
+        a, b = (z0 + 0.1, z1 - 0.1)[:: -1 if j % 2 else 1]
+        forma.tubo("estructura", (*p, a), (*q, b), 0.045, 6)
+
+
 def edificio(geo):
     largo, ancho = geo["nave_m"]
     puertas = geo["puertas"].values()
@@ -510,20 +530,20 @@ def edificio(geo):
     muros.caja("franja_fachada", (0, largo), (-g - 0.02, -g), (8.6, 9.6))
     muros.objeto()
     pilares = Forma("Pilares")
-    for k in range(17):
-        x = 0.25 + k * (largo - 0.5) / 16
-        for y in (0.25, ancho - 0.25):
-            pilares.caja("estructura", (x - 0.15, x + 0.15), (y - 0.2, y + 0.2), (0, 10.0))
+    a, b = (v / 2 for v in geo["pilares"]["seccion_m"])
+    centros = geo["pilares"]["centros"]
+    for x, y in centros.values():
+        pilares.caja("estructura", (x - a, x + a), (y - b, y + b), (0, BAJO_CERCHA))
     pilares.objeto()
     cerchas = Forma("Cerchas")
-    for k in range(17):
-        x = 0.25 + k * (largo - 0.5) / 16
-        for z in (10.0, 10.85):
-            cerchas.caja("estructura", (x - 0.08, x + 0.08), (0, ancho), (z, z + 0.15))
-        n = 48
-        for j in range(n):
-            a, b = (10.1, 10.9) if j % 2 else (10.9, 10.1)
-            cerchas.tubo("estructura", (x, ancho * j / n, a), (x, ancho * (j + 1) / n, b), 0.045, 6)
+    # Una cercha por pilar de fachada, de sur a norte. Las que no caen sobre pilares interiores apoyan en las jácenas.
+    for x in sorted(c[0] for k, c in centros.items() if k.startswith("S/")):
+        cercha(cerchas, (x, 0), (x, ancho), 48)
+    for fila in range(1, 5):
+        apoyos = sorted(c for k, c in centros.items() if k.endswith(f"/{fila}") and k[0].isdigit())
+        extremos = [(0, apoyos[0][1]), *apoyos, (largo, apoyos[-1][1])]
+        for desde, hasta in itertools.pairwise(extremos):
+            cercha(cerchas, desde, hasta, 8)
     cerchas.objeto()
     # La cubierta alterna chapa y lucernarios. Va aparte para poder ocultarla.
     cubierta = Forma("Cubierta")

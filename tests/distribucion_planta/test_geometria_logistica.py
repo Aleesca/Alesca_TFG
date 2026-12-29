@@ -27,7 +27,13 @@ def test_huecos_caben_en_su_almacen_sin_pisarse():
     ancho, fondo = geometria.BASTIDOR_M
     for nombre, a in geometria.almacenes().items():
         propios = [p for clave, p in huecos.items() if clave.startswith(nombre + "/")]
-        assert len(propios) == programa[f"alm_{nombre.lower()}"]["capacidad_bastidores"]
+        quitados = programa[f"alm_{nombre.lower()}"]["capacidad_bastidores"] - len(propios)
+        dentro = sum(
+            a["x_m"] < x < a["x_m"] + a["ancho_m"] and a["y_m"] < y < a["y_m"] + a["alto_m"]
+            for clave, (x, y) in geometria.pilares().items()
+            if clave[0].isdigit()
+        )
+        assert quitados == dentro * a["niveles"]
         assert len({p[:3] for p in propios}) == len(propios)
         recinto = box(a["x_m"], a["y_m"], a["x_m"] + a["ancho_m"], a["y_m"] + a["alto_m"])
         planta = [
