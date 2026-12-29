@@ -56,6 +56,11 @@ del [almacén](../../docs/almacen-datos.md). Cada equipo es un bloque con las
 cajas de los componentes de su modelo de Fusion. El torno usa las medidas del
 [estudio de accesos](haas-st-30l/README.md#estudio-de-accesos-en-autocad).
 
+La capa `MEDIOS-DE-CARGA` lleva la huella de los
+[pórticos, las plumas ligeras y los soportes de piezas](../../docs/distribucion-planta.md#pórticos-plumas-ligeras-y-soportes-de-piezas).
+Si cambia `suelo_mm` en las [fichas](../../visor/maquinas.json), hay que volver a
+dibujarla.
+
 La posición, el giro y el frente de cada equipo dentro de su zona son
 propuestas. Todos los equipos caben en su zona sin cruzarse, contando
 periféricos y puertas dibujadas. Quedan fuera de esa comprobación la retirada

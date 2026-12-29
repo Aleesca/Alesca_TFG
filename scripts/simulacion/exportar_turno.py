@@ -220,6 +220,9 @@ def calcular(fallo=None):
     if fallo and not any(not i["parada"] for i in res.eventos["incidentes"]):
         raise ValueError("El centro ya estaba parado. Elige otro instante para la avería.")
     estatico = modelo(rutas, parque, opciones)
+    for m in res.eventos["misiones"]:
+        familia, paso, i = m["tramo"]
+        m["deposito_s"] = opciones["cadenas"][familia, paso][i].deposito_s
     piezas, balance = piezas_turno(res)
     return {
         "modelo": estatico,

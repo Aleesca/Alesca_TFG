@@ -124,6 +124,8 @@ que el carro se carga fuera del horno con grúa o carretilla
 - Se descarta una mesa elevadora por horno, porque añade un equipo fijo y otra
   transferencia, y la carretilla ya alcanza la altura. El puente grúa también
   aparece en la industria, pero no hay ninguno previsto sobre `OP-80`.
+- El [simulador](../visor/README.md) dibuja esta maniobra con las posiciones que
+  verifica la comprobación de abajo. El motor no la cobra como tarea aparte.
 - La carretilla entra por el oeste, porque la puerta abierta queda al este. Después
   retrocede hasta librar el carro y gira hacia `TRUNK-CIG-M`. Los tres hornos se
   han desplazado 1 m al este dentro de su zona para que el giro no ocupe
@@ -185,6 +187,22 @@ prioridad peatonal. En un tramo compartido sin detección confirmada de
 carretillas, separar las ventanas de paso y bloquear el acceso automático
 hasta liberación local. Las tres contrapesadas residuales
 necesitan posición de estacionamiento, que no figura en la asignación de reservas.
+
+**Personas a pie fuera de los pasos protegidos.** En los pasos `05–08` tiene
+prioridad la persona. En el resto de los pasillos la tiene el vehículo
+automático, y quien va a pie espera en el borde
+([Crown](https://www.crown.com/en-us/blog/articles/automation/a-different-world-safety-training-and-automated-vehicles.html),
+[Jungheinrich](https://www.logisnextamericas.com/en/jungheinrich/blogs/5-rules-agv-safety)).
+No se cruza ni se pasa junto a los sitios donde un AGV recoge o deja: durante la
+transferencia el vehículo puede anular los campos que detectan a las personas
+([OMRON OL, manual](https://files.omron.eu/downloads/latest/manual/en/m109_ol-series_amr_(autonomous_mobile_robot)_users_manual_en.pdf)).
+Se adopta una separación de 0,61 m, los dos pies que pide
+[GM a sus visitas](https://media.gm.com/content/dam/Shared/Images/Facilities/north_america/canada/en/stcatharines/pdf/2025/STCPP-RD-3.2.4%20Visitor%20Safety%20Card%2015-Jul-25.pdf)
+alrededor de los equipos móviles. Es una regla de planta, no lo que se ve siempre:
+en un [vídeo de Visteon](https://www.youtube.com/watch?v=njapRa-ImR4) (2:51) una
+operaria pasa entre el robot parado y la línea. Por eso la detección del vehículo
+debe seguir cubriendo a quien no la cumpla. El
+[simulador](../visor/README.md) dibuja los caminos con esta regla.
 
 Las ubicaciones son candidatas. Comprobar juntas, pendientes, adherencia,
 planitud y carga por rueda frente a los límites del ofertante. Superponer al

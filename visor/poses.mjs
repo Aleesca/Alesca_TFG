@@ -29,6 +29,9 @@ export function situacion(modelo, ficha, historial, t, actual) {
   const s = { t, atendido: actual?.tipo === "fases" && actual.persona != null, presente: false, cierre: 1, apertura: 0, elevacion: 0 };
   if (!fase) {
     Object.assign(s, { cierre_i: 1, cierre_d: 1, JA_suelto: 1, carro_dentro: 1, A_cero: 1 });
+    // El horno que espera su primera cesta del turno la recibe abierto y con el carro fuera.
+    if (ficha.puesto?.carretilla_mm && historial.find((e) => e.tipo === "fases")?.fase === 1)
+      Object.assign(s, { cierre: 0, carro_dentro: 0 });
     return prepara ? enlazada({ ...s, gesto: preparacion(t - actual.inicio_s) }, modelo, ficha, historial, actual) : s;
   }
   const { hecho, total } = fase,
@@ -221,7 +224,7 @@ function lugares({ puesto }, pieza, i, asiento, en) {
     const sale = nombre.endsWith("_s");
     const lugar = fijos[sale ? nombre.slice(0, -2) : nombre];
     if (lugar) return [...lugar.map((v, i) => v + (sale ? (portico.salida_mm?.[i] ?? 0) : 0)), giro_grados];
-    const sitio = puesto.sitios_pieza[nombre];
+    const sitio = pieza.sitios_pieza?.[nombre] ?? puesto.sitios_pieza[nombre];
     const [sx, sy, sz, giro] = sitio[i]?.length ? sitio[i] : sitio;
     return [sx, sy, sz + medio_mm[2], giro];
   };

@@ -1,4 +1,4 @@
-// Gestos de cada tarea. Los segundos son ilustrativos y caben siempre en la fase del motor.
+// Gestos de cada tarea. El método y los segundos son una propuesta sin cronometrar que cabe en la fase del motor.
 // Una acción cambia lo que nombra y deja lo demás como estaba. La que no tiene `s` ocupa el tiempo que
 // sobra, quieta o repitiendo su `ciclo`. Si la fase dura menos que las acciones fijas, se comprimen todas a la vez.
 
@@ -26,9 +26,9 @@ const MARCHA = [
   { haz: "Da marcha", s: 1, der: "reposo", mueve: { acceso: 0 } },
 ];
 const soplar = (s, haz = "Sopla el útil") => [
-  { haz, s: 0.7, der: "soplado", util: "Pistola de soplado", mira: "soplado" },
-  { s: s - 1.2, repite: { mm: [170, 0, 0], s: 1.2 } },
-  { s: 0.5, der: "reposo", util: null },
+  { haz, s: 0.8, der: "soplado", util: "Pistola de soplado", mira: "soplado" },
+  { s: s - 1.4, repite: { mm: [170, 0, 0], s: 1.2 } },
+  { s: 0.6, der: "reposo", util: null },
 ];
 const cargar = (la) => [
   { haz: `Toma ${la}`, s: 2, en: "soporte", ...PIEZA },
@@ -83,17 +83,17 @@ const EN_BANCO = {
   ],
 };
 
-// Banco sin utillaje: la pieza llega al soporte y vuelve a él.
+// Banco sin utillaje: la pieza llega al apoyo libre del banco y vuelve a él.
 const TRAER = [
   { haz: "Toma la pieza", s: 1.6, en: "soporte", ...PIEZA },
-  { haz: "Lleva la pieza al banco", s: 1, pieza: "brazos" },
+  { haz: "Cambia la pieza de apoyo", s: 1, pieza: "brazos" },
   { s: 2, en: "banco" },
-  { haz: "Deja la pieza en el banco", s: 1.4, pieza: "asiento" },
+  { haz: "Deja la pieza en el apoyo", s: 1.4, pieza: "asiento" },
   { s: 0.8, ...SUELTA },
 ];
 const RETIRAR = [
   { haz: "Toma la pieza", s: 1.6, en: "banco", ...PIEZA, inclina: 0 },
-  { haz: "Lleva la pieza al soporte", s: 1, pieza: "brazos" },
+  { haz: "Lleva la pieza al apoyo de salida", s: 1, pieza: "brazos" },
   { s: 2.2, en: "salida" },
   { s: 1.4, pieza: "salida" },
   { s: 0.8, ...SUELTA },
@@ -139,8 +139,15 @@ const entrar = (sube, cruza) => [
   { s: 0.6, pinza: "colgada", mueve: { puerta: 0 } },
   {},
 ];
+// Con carga por arriba el recorrido vertical es mayor. La pinza se queda en alto sobre la cuna durante el proceso.
+const CENITAL = { sube: 1.28, cruza: 1.18 };
+const ENTRAR_CENITAL = [
+  ...entrar(CENITAL.sube, CENITAL.cruza).slice(0, 5),
+  { s: CENITAL.cruza, pinza: "sobre_cuna", mueve: { puerta: 0 } },
+  {},
+];
 const extraer = (sube, cruza) => [
-  { haz: "Espera la pieza", s: 0.4, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1 } },
+  { haz: "Espera la pieza", s: 0.5, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1 } },
   { s: cruza, pinza: "sobre_asiento_s" },
   { s: sube, pinza: "asiento_s" },
   { s: sube, pieza: "sobre_asiento_s", pinza: "pieza" },
@@ -148,6 +155,14 @@ const extraer = (sube, cruza) => [
   { s: sube, pieza: "cuna_s", mueve: { puerta_s: 0 } },
   { haz: "Comprueba la pieza", izq: "pieza_i", der: "pieza_d" },
   ...ENTREGAR,
+];
+const EXTRAER_CENITAL = [
+  { haz: "Espera la pieza", s: CENITAL.cruza, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_asiento_s", mueve: { puerta_s: 1 } },
+  ...extraer(CENITAL.sube, CENITAL.cruza).slice(2, 5),
+  { s: CENITAL.sube, pieza: "cuna_s", izq: "pieza_i", der: "pieza_d", mueve: { puerta_s: 0 } },
+  { haz: "Comprueba la pieza" },
+  { ...ENTREGAR[0], s: 0.9 },
+  { s: 0.4, ...SUELTA },
 ];
 // Forja en la mesa del banco con el polipasto.
 const BAJAR = [
@@ -311,14 +326,17 @@ const PLANTILLAS = {
     { s: 0.7, der: "reposo" },
   ],
   portico_entra: entrar(0.4, 1.6),
-  portico_descarga: extraer(0.4, 1),
+  portico_descarga: extraer(0.4, 1.55),
   // La equilibradora se carga por arriba, con el capó abierto.
-  portico_entra_cenital: entrar(1.2, 1),
-  portico_descarga_cenital: extraer(0.9, 0.9),
-  induccion_traslado: [{ en: null }, { s: 3, pieza: "asiento_s" }],
+  portico_entra_cenital: ENTRAR_CENITAL,
+  portico_descarga_cenital: EXTRAER_CENITAL,
+  // Mientras, el pórtico pasa a la cuna de salida.
+  induccion_traslado: [{ en: null }, { s: 3, pieza: "asiento_s", pinza: "sobre_cuna_s" }],
 
   // La cuna del lote espera en la propia mesa de la lavadora.
   ciguenal_rebabar: [
+    { haz: "Entra al lado de carga", s: 0, en: "fuera", ...SUELTA },
+    { s: 1.9, en: "cuna" },
     { ...GUIAR[0], haz: "Guía la pieza hasta la cuna" },
     { s: 1.9, pieza: "asiento", pinza: "pieza" },
     { s: 1, ...SUELTA, pinza: "colgada" },
@@ -328,6 +346,8 @@ const PLANTILLAS = {
     { s: 1.4, en: "panel" },
     { haz: "Da marcha", s: 0.8, der: "marcha" },
     { s: 0.7, der: "reposo" },
+    { haz: "Sale del puesto", s: 1.2, en: "paso", mira: null },
+    { s: 2.6, en: "fuera" },
   ],
   ciguenal_lavar: [
     { s: 5, en: null, mueve: { rodillos: 1 } },
@@ -401,23 +421,11 @@ const PLANTILLAS = {
     {},
   ],
 
-  // La maniobra de la carretilla no se enseña: la cesta aparece en el carro con la persona apartada.
+  // La carretilla deja la cesta antes de esta tarea y la retira después de la descarga. Entre las dos, el carro queda fuera.
   horno_carga: [
-    ...[
-      { haz: "Abre el horno", s: 2, en: "puerta_0", der: "puerta_horno", mira: "puerta_horno" },
-      { s: 2.5, en: "puerta_1", mueve: { puerta: 0.34 } },
-      { s: 2.5, en: "puerta_2", mueve: { puerta: 0.67 } },
-      { s: 2.5, en: "puerta_3", mueve: { puerta: 1 } },
-      { s: 0.6, ...SUELTA },
-      { haz: "Saca el carro", s: 2, en: "vuelta", ...SUELTA, mira: "carro" },
-      { s: 2.2, en: "carro_0" },
-      { s: 1, izq: "carro_i", der: "carro_d" },
-      { s: 7, en: "carro_1", mueve: { carro: 1 } },
-    ],
-    { haz: "Espera la cesta apartado", s: 4, en: "aparte", ...SUELTA, mira: "carro" },
-    { s: 100 },
-    { haz: "Comprueba el asiento de la cesta", s: 0, pieza: "asiento" },
-    { s: 3, en: "junto", izq: "reposo", der: "reposo", mira: "pieza" },
+    { haz: "Espera a que se aparte la carretilla", s: 0, en: "aparte", ...SUELTA, mira: "pieza", mueve: { puerta: 1, carro: 1 } },
+    { s: 8 },
+    { haz: "Comprueba el asiento de la cesta", s: 3, en: "junto" },
     { inclina: 20 },
     { haz: "Mete el carro", s: 4, en: "carro_1", izq: "carro_i", der: "carro_d", mira: "carro", inclina: 0 },
     { s: 8, en: "carro_0", mueve: { carro: 0 } },
@@ -442,19 +450,8 @@ const PLANTILLAS = {
     { s: 2.2, en: "carro_0" },
     { s: 1, izq: "carro_i", der: "carro_d" },
     { s: 7, en: "carro_1", mueve: { carro: 1 } },
-    { haz: "Espera apartado a que retiren la cesta", s: 4, en: "aparte", ...SUELTA, mira: "carro" },
-    { s: 100 },
-    { s: 0, pieza: null },
+    { haz: "Espera apartado a la carretilla", s: 4, en: "aparte", ...SUELTA, mira: "carro" },
     {},
-    { haz: "Mete el carro", s: 4, en: "carro_1", izq: "carro_i", der: "carro_d" },
-    { s: 8, en: "carro_0", mueve: { carro: 0 } },
-    { s: 0.8, ...SUELTA },
-    { haz: "Cierra el horno", s: 3, en: "vuelta", ...SUELTA, mira: "puerta_horno" },
-    { s: 2, en: "puerta_3", der: "puerta_horno" },
-    { s: 2.5, en: "puerta_2", mueve: { puerta: 0.67 } },
-    { s: 2.5, en: "puerta_1", mueve: { puerta: 0.34 } },
-    { s: 2.5, en: "puerta_0", mueve: { puerta: 0 } },
-    { s: 1, der: "reposo" },
   ],
 };
 // Sitios de la pieza que la llevan en las manos. Sin nadie en el puesto vuelve a su último apoyo.

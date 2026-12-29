@@ -82,9 +82,9 @@ export const esquemas = {
   "soporte-piezas": () =>
     modelo({
       Mesa: [
-        ...patas(960, 1440, -1500, -320, 800),
-        caja([935, -1525, 800], [1465, -295, 830], AZUL),
-        caja([935, -1525, 250], [1465, -295, 270], AZUL),
+        ...patas(980, 1420, -1500, -320, 800),
+        caja([955, -1525, 800], [1445, -295, 830], AZUL),
+        caja([955, -1525, 250], [1445, -295, 270], AZUL),
         // Dos cunas: la de entrada, cerca de la máquina, y la de salida.
         ...[-640, -1180].flatMap((y) =>
           [-190, 190].map((d) => caja([1050, y + d - 20, 830], [1350, y + d + 20, 852], OSCURO)),

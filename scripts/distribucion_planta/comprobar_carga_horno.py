@@ -28,6 +28,7 @@ CESTA_FONDO_M, CESTA_LARGO_M, CESTA_TARA_KG = 0.952, 2.2, 248.0
 # Carretilla: ficha del fabricante.
 CAPACIDAD_KG, CENTRO_CARGA_M = 2000.0, 0.5
 ANCHO_M, LARGO_M, HORQUILLA_FICHA_M, RADIO_TRASERO_M = 1.25, 3.35, 1.024, 1.718
+PIVOTE_A_TALON_M = LARGO_M - HORQUILLA_FICHA_M - RADIO_TRASERO_M
 # Supuestos: opción de horquilla y separación entre el talón y el carro o entre cuerpos en giro.
 HORQUILLA_M = 1.2
 SEPARACION_TALON_M, SEPARACION_GIRO_M = 0.03, 0.1
@@ -38,23 +39,30 @@ def capacidad_residual(centro_m, eje_a_horquilla_m=0.0):
     return CAPACIDAD_KG * (CENTRO_CARGA_M + eje_a_horquilla_m) / (centro_m + eje_a_horquilla_m)
 
 
+def posiciones(avance_talon):
+    """Eje de giro de la carretilla al girar y al entregar, desde la esquina del horno."""
+    extremo = PIVOTE_A_TALON_M + avance_talon + CESTA_FONDO_M
+    alcance = max(
+        (extremo**2 + (CESTA_LARGO_M / 2) ** 2) ** 0.5,
+        ((PIVOTE_A_TALON_M + HORQUILLA_M) ** 2 + (ANCHO_M / 2) ** 2) ** 0.5,
+    )
+    entrega = CARRO[0] - SEPARACION_TALON_M - PIVOTE_A_TALON_M
+    return CARRO[0] - SEPARACION_GIRO_M - alcance, entrega
+
+
 def retirada(horno, cesta, avance_talon):
     """Barrido desde la entrega hasta quedar mirando al troncal, con la cesta en las horquillas."""
     x0, y0 = horno
     y = y0 + cesta[1]
-    pivote_a_talon = LARGO_M - HORQUILLA_FICHA_M - RADIO_TRASERO_M
-    extremo = pivote_a_talon + avance_talon + CESTA_FONDO_M
-    alcance = max(
-        (extremo**2 + (CESTA_LARGO_M / 2) ** 2) ** 0.5,
-        ((pivote_a_talon + HORQUILLA_M) ** 2 + (ANCHO_M / 2) ** 2) ** 0.5,
-    )
-    entrega = x0 + CARRO[0] - SEPARACION_TALON_M - pivote_a_talon
-    giro = x0 + CARRO[0] - SEPARACION_GIRO_M - alcance
+    giro, entrega = (x0 + x for x in posiciones(avance_talon))
+    extremo = PIVOTE_A_TALON_M + avance_talon + CESTA_FONDO_M
 
     def poses(x):
-        carretilla = box(x - RADIO_TRASERO_M, y - ANCHO_M / 2, x + pivote_a_talon, y + ANCHO_M / 2)
+        carretilla = box(
+            x - RADIO_TRASERO_M, y - ANCHO_M / 2, x + PIVOTE_A_TALON_M, y + ANCHO_M / 2
+        )
         carga = box(
-            x + pivote_a_talon + avance_talon,
+            x + PIVOTE_A_TALON_M + avance_talon,
             y - CESTA_LARGO_M / 2,
             x + extremo,
             y + CESTA_LARGO_M / 2,
@@ -62,17 +70,23 @@ def retirada(horno, cesta, avance_talon):
         return carretilla, carga
 
     chasis = [
-        box(giro - RADIO_TRASERO_M, y - ANCHO_M / 2, entrega + pivote_a_talon, y + ANCHO_M / 2)
+        box(giro - RADIO_TRASERO_M, y - ANCHO_M / 2, entrega + PIVOTE_A_TALON_M, y + ANCHO_M / 2)
     ]
     conjunto = unary_union(poses(giro))
     vueltas = [affinity.rotate(conjunto, -grados, origin=(giro, y)) for grados in range(91)]
     return unary_union(chasis + vueltas)
 
 
+def avance_en_horquilla(cesta):
+    """Del talón a la cara de la cesta: lo que sobresale el carro y la separación."""
+    return SEPARACION_TALON_M + cesta[0] - CESTA_FONDO_M / 2 - CARRO[0]
+
+
 def calcular():
+    ficha = json.loads(FICHAS.read_text(encoding="utf-8"))["nabertherm-w2200"]
     cesta = [
         v / 1000
-        for m in json.loads(FICHAS.read_text(encoding="utf-8"))["nabertherm-w2200"]["amarres"]
+        for m in ficha["amarres"]
         if m["modelo"] == "cesta-revenido"
         for v in m["lugar"]["desplaza_mm"]
     ]
@@ -86,7 +100,10 @@ def calcular():
         for e in distribucion_elegida.cargar()["layout"]["elementos"]
     }
     espera, troncal = zonas["WIP-CIG-2A"], zonas["TRUNK-CIG-M"]
-    avance_talon = SEPARACION_TALON_M + cesta[0] - CESTA_FONDO_M / 2 - CARRO[0]
+    avance_talon = avance_en_horquilla(cesta)
+    dibujadas = [x / 1000 for x, _ in ficha["puesto"]["carretilla_mm"]]
+    if any(abs(a - b) > 1e-3 for a, b in zip(posiciones(avance_talon), dibujadas, strict=True)):
+        raise ValueError("El simulador no coloca la carretilla donde se comprueba")
     centro = avance_talon + CESTA_FONDO_M / 2
     neto = datos.load(INTRALOGISTICA)["detalle_termico_op80"]["masa_neta_cesta_kg"]
     barridos = []

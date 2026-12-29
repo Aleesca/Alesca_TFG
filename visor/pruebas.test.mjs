@@ -5,7 +5,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
-import { aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
+import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
@@ -17,6 +17,7 @@ import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { piezas } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
+import { separacion, trafico } from "./vehiculos.mjs";
 
 const archivos = "../build/u45/app/ui/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
@@ -237,6 +238,32 @@ test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
 // Nadie trabaja y la pieza está en su asiento.
 const APOYADA = { piezas: ["asiento"], apoyos: ["asiento"], cual: 0 };
 const EN_SU_SITIO = { a: APOYADA, b: APOYADA, u: 1 };
+test("lo que cada equipo de carga apoya en el suelo es lo que reserva su ficha", () => {
+  let equipos = 0;
+  for (const [id, m] of Object.entries(fichas))
+    for (const { modelo, operaciones = Object.keys(m.tareas ?? {}), suelo_mm } of m.anexos ?? []) {
+      if (!suelo_mm) continue;
+      const parte = poses(fichas, id, operaciones, situacion(turno.modelo, m, [], 0)).find((p) => p.modelo === modelo);
+      const apoyos = [];
+      esquemas[modelo]().traverse((malla) => {
+        const pose = parte.nodos[malla.userData.name];
+        if (!malla.isMesh || pose === null) return;
+        const { array } = malla.geometry.attributes.position,
+          caja = new Box3();
+        for (let i = 0; i < array.length; i += 3) {
+          const punto = aplicar(pose ?? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], array.slice(i, i + 3));
+          const [x, y, z] = aplicar(parte.base, punto);
+          if (z < 1) caja.expandByPoint(new Vector3(x, y, 0));
+        }
+        if (!caja.isEmpty()) apoyos.push([caja.min.x, caja.min.y, caja.max.x, caja.max.y]);
+      });
+      assert.equal(apoyos.length, suelo_mm.length, id);
+      apoyos.flat().forEach((v, i) => assert.ok(Math.abs(v - suelo_mm.flat()[i]) < 0.1, `${id}: ${apoyos}`));
+      equipos++;
+    }
+  assert.equal(equipos, 10);
+});
+
 test("la cesta entra en el horno con el carro y solo está mientras hay piezas", () => {
   const cesta = (presente, cierre) =>
     poses(fichas, "nabertherm-w2200", ["OP-80"], {
@@ -265,6 +292,35 @@ test("cada misión tiene un recorrido entre accesos", () => {
       fila[campos.indexOf("origen")] + "/" + fila[campos.indexOf("destino")];
     assert.ok(vias[k]?.length >= 2, k);
   }
+});
+
+test("los vehículos no saltan ni corren y la carretilla deja la cesta antes de que empiece la carga", () => {
+  const en = (t) => vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t);
+  const PASO_S = 0.5;
+  let antes = [];
+  for (let t = inicio_s + 1; t < inicio_s + 14400; t += PASO_S) {
+    const ahora = en(t);
+    assert.equal(ahora.filter((v) => v.flota === "termico" && !v.apoyada).length, 1);
+    ahora.forEach((v) => {
+      const w = antes.find((w) => w.flota === v.flota && w.viaje === v.viaje && !w.apoyada);
+      if (!w || v.apoyada) return;
+      const d = distancia(v.xy, w.xy);
+      assert.ok(d <= 2 * PASO_S, `${v.flota} a ${d / PASO_S} m/s en ${t}`);
+      assert.ok(Math.abs(Math.sin(((v.giro - w.giro) * Math.PI) / 360)) < 0.4, `${v.flota} gira de golpe en ${t}`);
+    });
+    antes = ahora;
+  }
+  // En cuanto empieza la carga la cesta ya está en el carro y la carretilla se ha apartado.
+  turno.modelo.unidades.forEach((u, j) => {
+    const { puesto, amarres } = fichas[instalados[j].modelo];
+    if (!puesto?.carretilla_mm) return;
+    const [cx, cy] = amarres[0].lugar.desplaza_mm.map((v, k) => v / 1000 + [instalados[j].x_m, instalados[j].y_m, 0][k]);
+    for (const e of turno.porPuesto.get(clave(u)).filter((x) => x.tipo === "fases" && x.fase === 1 && x.inicio_s > inicio_s + 60)) {
+      const cestas = (t) => en(t).filter((v) => v.cargado && distancia([v.xy[0] + 1.838, v.xy[1]], [cx, cy]) < 0.01);
+      assert.equal(cestas(e.inicio_s - 0.1).length, 1, "sin cesta en " + e.inicio_s);
+      assert.equal(cestas(e.inicio_s + 0.1).length, 0);
+    }
+  });
 });
 
 test("la última llegada anterior al cierre pertenece al turno", () => {
@@ -404,10 +460,30 @@ test("en todas las operaciones las manos alcanzan lo que tocan y nada da tirones
       manos?.forEach((m, i) => assert.ok(distancia(m, persona.manos[i]) < 0.1, "mano estirada, " + donde));
       // Entre fases con persona distinta, la figura puede empezar en otro sitio.
       if (antes?.manos && manos && antes.s.gesto.b.haz === s.gesto.b.haz)
-        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3500 * paso_s, "tirón, " + donde));
+        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3000 * paso_s, "tirón, " + donde));
       for (const [nodo, xyz] of piezas)
         assert.ok(distancia(xyz, antes?.piezas.get(nodo) ?? xyz) < 3200 * paso_s, `salta ${nodo}, ${donde}`);
       antes = vistos.get(t);
+    }
+  }
+});
+
+test("los pórticos no superan las velocidades ni las aceleraciones de su referencia", () => {
+  const PASO_S = 0.05;
+  // Güdel ZP-4 con 800 N: a lo ancho y en vertical, en m/s y m/s².
+  const limites = { x: [3.33, 5], y: [3.33, 5], z: [2, 7.5] };
+  const conPortico = Object.keys(turno.modelo.ruta).filter((op) => fichas[modeloDe[turno.modelo.ruta[op].recurso]].puesto?.portico);
+  assert.ok(conPortico.length > 5);
+  for (const op of conPortico) {
+    const { instantes, vistos } = filmar(op, PASO_S);
+    for (let i = 2; i < instantes.length; i++) {
+      const [a, b, c] = [2, 1, 0].map((k) => vistos.get(instantes[i - k]));
+      if (a.s.gesto.b !== c.s.gesto.b) continue;
+      Object.entries(limites).forEach(([eje, [v, acel]], k) => {
+        const [p, q, r] = [a, b, c].map((x) => x.equipo.get("Pinza")[k] / 1000);
+        assert.ok(Math.abs(r - q) <= v * PASO_S * 1.01, `${op} corre en ${eje}, ${instantes[i]}`);
+        assert.ok(Math.abs(r - 2 * q + p) <= acel * PASO_S ** 2 * 1.01, `${op} acelera de más en ${eje}, ${instantes[i]}`);
+      });
     }
   }
 });
@@ -554,9 +630,11 @@ test("al andar, el pie de apoyo no resbala", () => {
   assert.deepEqual(apoyos(5, 1, huella).map((p) => p[1]), [2000, 2000]);
 });
 
+const vehiculos = trafico(turno.modelo, fichas, instalados, json("pasillos.json"), turno);
+const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno, vehiculos);
 // Dónde está cada persona del turno en un instante, en mm del plano. Quien va corriendo no tiene sitio.
-function personal(historiales = turno.porPuesto) {
-  const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), historiales);
+function personal() {
+  const historiales = turno.porPuesto;
   return (t) => {
     const sitios = libres(t).map(({ nombre, postura }) => [nombre, postura?.sitio.slice(0, 2)]);
     turno.modelo.unidades.forEach((u, j) => {
@@ -591,9 +669,43 @@ test("cada persona está en un solo sitio todo el turno, llega a tiempo y nadie 
   }
 });
 
+test("al andar nadie atraviesa un pórtico, una pluma ni una mesa", () => {
+  const operaciones = (j) =>
+    Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === turno.modelo.unidades[j].recurso);
+  const huellas = instalados.flatMap(({ modelo, x_m, y_m, giro_grados }, j) =>
+    anexos(fichas[modelo], operaciones(j)).flatMap(({ suelo_mm = [] }) =>
+      suelo_mm.map(([x0, y0, x1, y1]) => {
+        const p = [[x0, y0], [x1, y1]].map(([x, y]) => delCuerpo([x_m * 1000, y_m * 1000, giro_grados], [-x, y, 0]));
+        return new Box3().setFromPoints(p.map(([x, y]) => new Vector3(x, y, 0)));
+      }),
+    ),
+  );
+  assert.ok(huellas.length > 100);
+  for (let t = inicio_s; t < fin_s; t += 7.3)
+    for (const { nombre, postura } of libres(t, false)) {
+      const [x, y] = postura.sitio;
+      assert.ok(!huellas.some((h) => h.containsPoint(new Vector3(x, y, 0))), `${nombre} en ${t}`);
+    }
+});
+
+test("quien va a pie deja pasar a los vehículos y espera sin salirse de su camino", () => {
+  const sinTrafico = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno, () => []);
+  const rozados = (gente) => {
+    const pares = new Set();
+    for (let t = inicio_s; t < fin_s; t += 1.5) {
+      const cerca = vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t).filter((v) => !v.apoyada);
+      for (const { nombre, postura } of gente(t, false))
+        for (const v of cerca)
+          if (postura && separacion(v, postura.sitio.map((x) => x / 1000)) < 0.25) pares.add([nombre, v.flota, v.viaje?.inicio_s].join());
+    }
+    return pares.size;
+  };
+  // Puede quedar alguno, cuando el motor no deja tiempo para esperar.
+  assert.ok(rozados(libres) < rozados(sinTrafico));
+});
+
 test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {
   const caminos = json("a_pie.json");
-  const libres = plantilla(turno.modelo, fichas, instalados, caminos, turno.porPuesto);
   let t = inicio_s,
     viaje;
   while (!viaje) viaje = libres((t += 5)).find((x) => x.destino !== undefined);
@@ -603,7 +715,7 @@ test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indic
   const i = todos.findIndex((e) => e.inicio_s > t && viaje.nombre.endsWith("/" + e.persona));
   const tarde = { ...todos[i], solicitud_s: todos[i].inicio_s - 0.3 };
   const historiales = new Map(turno.porPuesto).set(k, todos.with(i, tarde));
-  const { postura, destino } = plantilla(turno.modelo, fichas, instalados, caminos, historiales)(tarde.inicio_s - 0.1).find(
+  const { postura, destino } = plantilla(turno.modelo, fichas, instalados, caminos, { ...turno, porPuesto: historiales }, vehiculos)(tarde.inicio_s - 0.1).find(
     (x) => x.nombre === viaje.nombre,
   );
   assert.deepEqual([postura, destino], [null, viaje.destino]);

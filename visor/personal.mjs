@@ -2,6 +2,7 @@
 import { apoyos, delCuerpo, pasoCorto, pisar } from "./personas.mjs";
 import { sitioEn } from "./poses.mjs";
 import { clave, cuantos } from "./turno.mjs";
+import { separacion } from "./vehiculos.mjs";
 
 // Velocidad a pie del motor. Por encima del máximo no se dibuja a nadie corriendo.
 const ANDAR_MM_S = 1200,
@@ -16,13 +17,18 @@ const APARTE_MM = [
   [300, -950],
   [1000, -950],
 ];
+// Los vehículos tienen preferencia. Quien va a pie se queda a esta distancia de ellos, medida desde su eje.
+const APARTADO_M = 0.35,
+  MIRA_S = 0.5,
+  MIRA_MM = 250,
+  PAUSA_S = 0.5;
 const distancia = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 /**
  * Plantilla del turno. `instaladas` da la máquina de cada unidad y `red`, los caminos de `a_pie.json`.
- * Las cotas van en mm del plano y el giro, en grados desde su eje Y.
+ * Las cotas van en mm del plano y el giro, en grados desde su eje Y. `vehiculos` da los que circulan en un instante.
  */
-export function plantilla(modelo, fichas, instaladas, red, historiales) {
+export function plantilla(modelo, fichas, instaladas, red, { porPuesto: historiales, misiones }, vehiculos) {
   const { unidades } = modelo;
   const nodo = unidades.map((u) => red.maquinas.indexOf(u.maquina));
   const enPlano = (j, [x, y, giro]) => {
@@ -52,13 +58,7 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
     const [ox, oy] = puesto.espera_mm ?? operario_mm;
     return enPlano(j, [ox + x, oy + y, 0]);
   };
-  // Vueltas que da al equipo desde el acceso del puesto hasta donde trabaja.
-  const rodeo = (j) => (fichas[instaladas[j].modelo].puesto.rodeo_mm ?? []).map((p) => enPlano(j, [...p, 0]));
-  // La red llega al borde de la máquina. Con un pórtico delante, se entra por fuera de su cuna.
-  const acceso = (j) =>
-    fichas[instaladas[j].modelo].puesto.espera_mm
-      ? esperar(j, [0, APARTE_MM[0][1]]).slice(0, 2)
-      : red.nodos[nodo[j]].map((v) => v * 1000);
+  const acceso = (j) => red.nodos[nodo[j]].map((v) => v * 1000);
   // Esquinas del camino entre dos puestos, con sus accesos.
   function esquinas(a, b) {
     const puntos = [acceso(a)];
@@ -87,13 +87,13 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
     };
     const de = antes && sitio(antes, antes.e.fin_s - 1e-3),
       hasta = luego && sitio(luego, luego.e.inicio_s);
-    if (!antes) llegar(luego.e.inicio_s, [esperar(luego.j, persona.aparte), ...rodeo(luego.j), hasta], -Infinity);
-    else if (!luego) andar(antes.e.fin_s, [de, ...rodeo(antes.j).reverse(), esperar(antes.j, persona.aparte)]);
+    if (!antes) llegar(luego.e.inicio_s, [esperar(luego.j, persona.aparte), hasta], -Infinity);
+    else if (!luego) andar(antes.e.fin_s, [de, esperar(antes.j, persona.aparte)]);
     else {
       const mismo = antes.j === luego.j,
         aparte = esperar(antes.j, persona.aparte),
-        ida = [de, ...rodeo(antes.j).reverse(), aparte],
-        vuelta = [aparte, ...rodeo(antes.j), hasta],
+        ida = [de, aparte],
+        vuelta = [aparte, hasta],
         // El motor cobra el camino justo antes de empezar: sale al acabar o cuando la llaman.
         sale_s = mismo
           ? luego.e.inicio_s - tramo(0, 0, vuelta).largo / ANDAR_MM_S
@@ -102,22 +102,9 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
       if (espera) andar(antes.e.fin_s, ida);
       const desde = espera ? aparte : de;
       if (mismo) llegar(luego.e.inicio_s, espera ? vuelta : [de, hasta], antes.e.fin_s);
-      else {
-        const directo = [desde, hasta],
-          entero = [
-            desde,
-            ...(espera ? [] : rodeo(antes.j).reverse()),
-            ...esquinas(antes.j, luego.j),
-            ...rodeo(luego.j),
-            hasta,
-          ],
-          puede = tramo(0, 0, entero).largo <= MAXIMO_MM_S * (luego.e.inicio_s - sale_s);
-        // Entre puestos contiguos no hace falta salir al pasillo.
-        tramos.push(tramo(sale_s, luego.e.inicio_s, puede ? entero : directo));
-        tramos.at(-1).destino = luego.j;
-      }
+      else tramos.push({ ...tramo(sale_s, luego.e.inicio_s, [desde, ...esquinas(antes.j, luego.j), hasta]), destino: luego.j });
     }
-    const plan = { tramos, quieto: de ?? tramos[0].puntos[0] };
+    const plan = { tramos: tramos.flatMap(cediendo), quieto: de ?? tramos[0].puntos[0] };
     persona.huecos.set(k, plan);
     return plan;
   }
@@ -138,6 +125,44 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
         ? giroCorto(x.puntos[0][2], rumbo, s / cerca)
         : giroCorto(rumbo, x.puntos.at(-1)[2], Math.max(0, 1 - (x.largo - s) / cerca));
     return [...punto(x, s), giro];
+  }
+  /**
+   * El tramo, partido por una espera si hay que dejar pasar a un vehículo. No cambian la salida ni la llegada: lo que
+   * se espera se recupera andando más deprisa. De las esperas que evitan todos los cruces se elige la más corta y,
+   * a igualdad, la más cercana al cruce. Si no basta ninguna, el tramo sigue igual.
+   */
+  function cediendo(x) {
+    const { desde_s, hasta_s, largo } = x,
+      dura_s = hasta_s - desde_s;
+    if (largo < 1 || largo > MAXIMO_MM_S * dura_s) return [x];
+    const viajes = misiones.filter((m) => m.inicio_s < hasta_s && m.fin_s > desde_s);
+    const instantes = Array.from({ length: Math.ceil(dura_s / MIRA_S) + 1 }, (_, i) => Math.min(hasta_s, desde_s + i * MIRA_S));
+    const cerca = instantes.map((t) => vehiculos(viajes.filter((m) => m.inicio_s <= t && t < m.fin_s), t).filter((v) => !v.apoyada));
+    const choque = (para_mm, pausa_s) => {
+      const v = largo / (dura_s - pausa_s);
+      return instantes.findIndex((t, i) => {
+        const libre = (t - desde_s) * v;
+        const s = libre <= para_mm ? libre : Math.max(para_mm, libre - pausa_s * v);
+        const p = punto(x, Math.min(largo, s)).map((c) => c / 1000);
+        return cerca[i].some((w) => separacion(w, p) < APARTADO_M);
+      });
+    };
+    const primero = choque(largo, 0);
+    if (primero < 0) return [x];
+    const cruce_mm = ((instantes[primero] - desde_s) * largo) / dura_s;
+    for (let pausa_s = PAUSA_S; pausa_s <= dura_s - largo / MAXIMO_MM_S; pausa_s += PAUSA_S)
+      for (let s = cruce_mm; s > -MIRA_MM; s -= MIRA_MM) if (choque(Math.max(0, s), pausa_s) < 0) return partido(x, Math.max(0, s), pausa_s);
+    return [x];
+  }
+  function partido(x, s, pausa_s) {
+    const v = x.largo / (x.hasta_s - x.desde_s - pausa_s),
+      i = cuantos(x.acumulado, (a) => a <= s),
+      para = enCamino(x, s),
+      llega_s = x.desde_s + s / v;
+    return [
+      { ...x, ...tramo(x.desde_s, llega_s, [...x.puntos.slice(0, i), para]) },
+      { ...x, ...tramo(llega_s + pausa_s, x.hasta_s, [para, ...x.puntos.slice(i)]) },
+    ];
   }
   function postura(x, t, zancada) {
     const u = Math.max(0, Math.min(1, (t - x.desde_s) / (x.hasta_s - x.desde_s)));
@@ -173,7 +198,7 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
       const x = tramos.findLast((y) => y.desde_s <= t);
       const nombre = persona.nombre;
       if (!x) return [{ nombre, postura: de_pie(quieto) }];
-      if (t >= x.hasta_s) return [{ nombre, postura: de_pie(x.puntos.at(-1)) }];
+      if (t >= x.hasta_s) return [{ nombre, destino: x.destino, postura: de_pie(x.puntos.at(-1)) }];
       const corre = x.largo > MAXIMO_MM_S * (x.hasta_s - x.desde_s) * (1 + 1e-9);
       return [{ nombre, destino: x.destino, postura: corre ? null : postura(x, t, zancada) }];
     });
