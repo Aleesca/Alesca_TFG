@@ -204,18 +204,18 @@ def cantidades_citas(misiones, takt, dias):
     return familia, cantidad, existencias
 
 
-def fases_visita(v, plaza, dura):
-    """Tramos seguidos de una visita. ``dura`` da los segundos de cada recorrido del patio."""
+def fases_visita(v, plaza, dura, entra):
+    """Tramos seguidos de una visita que con plaza de espera entra en ``entra``. ``dura`` da los segundos de cada recorrido."""
     c, puerta = v.camion, v.puerta
     entrada = 60 * c.entrada_playa_min
     if plaza:
-        dentro = v.admitido_s + dura["acceso"]
+        dentro = entra + dura["acceso"]
         tramos = [
             ("acceso", dentro, "acceso"),
             ("espera", entrada, f"espera/{plaza}"),
             ("maniobra", 60 * c.atraque_min, f"espera/{plaza}/{puerta}"),
         ]
-        t = v.admitido_s
+        t = entra
     else:
         tramos = [
             ("acceso", entrada + dura["acceso"], "acceso"),
@@ -257,22 +257,25 @@ def existencias_iniciales(preformas):
 
 
 def dar_fases(lista, dura):
-    """Plaza de espera y fases de cada visita. Quien no llegaría a aparcar antes de entrar va a la puerta."""
+    """Plaza de espera y fases de cada visita. Quien sale tiene prioridad y quien va a la espera entra después.
+    Quien no llegaría a aparcar antes de su turno va a la puerta."""
     libre = Counter()
+    salidas = sorted(
+        (60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min) for v in lista
+    )
     for v in sorted(lista, key=lambda v: v.admitido_s):
         entrada = 60 * v.camion.entrada_playa_min
-        espera = entrada - v.admitido_s - dura["acceso"]
-        plaza = next(
-            (
-                p
-                for p in PLAZAS_ESPERA[v.camion.flujo]
-                if libre[p] <= v.admitido_s and espera >= dura[f"espera/{p}"]
-            ),
-            None,
-        )
-        if plaza:
-            libre[plaza] = entrada
-        v.fases = fases_visita(v, plaza, dura)
+        plaza = entra = None
+        for p in PLAZAS_ESPERA[v.camion.flujo]:
+            camino = dura["acceso"] + dura[f"espera/{p}"]
+            entra = v.admitido_s
+            for sale, fuera in salidas:
+                if sale < entra + camino and entra < fuera:
+                    entra = fuera
+            if libre[p] <= entra and entra + camino <= entrada:
+                plaza, libre[p] = p, entrada
+                break
+        v.fases = fases_visita(v, plaza, dura, entra)
 
 
 class Jornada:

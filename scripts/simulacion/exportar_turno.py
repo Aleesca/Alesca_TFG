@@ -375,7 +375,8 @@ def guardar(turno, destino, version=1):
         ).strip(),
     }
     destino.mkdir(parents=True, exist_ok=True)
-    nombre = "jornada" if version == 2 else "averia" if turno["config"]["fallo"] else "turno"
+    averia = bool(turno["config"]["fallo"])
+    nombre = (("turno", "averia"), ("jornada", "jornada-averia"))[version - 1][averia]
     ruta = destino / f"{nombre}.jsonl.gz"
     temporal = ruta.with_suffix(".tmp")
     with gzip.open(temporal, "wb", compresslevel=3) as archivo:
