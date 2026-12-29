@@ -36,7 +36,8 @@ def medir(etapa):
     medidas = {}
     for codigo in codigos:
         nodos = medidas[codigo] = {}
-        for puesto in etapa.GetPrimAtPath("/U45/_Puestos").GetChildren():
+        grupos = [etapa.GetPrimAtPath(f"/U45/_{g}").GetChildren() for g in ("Puestos", "Personal")]
+        for puesto in (*grupos[0], *grupos[1]):
             for equipo in puesto.GetChildren():
                 for nodo in (equipo, *equipo.GetChildren()):
                     if not nodo.IsA(UsdGeom.Xform):

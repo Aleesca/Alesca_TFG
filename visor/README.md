@@ -41,6 +41,10 @@ En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto
 
 En las fresadoras la mesa y el cabezal siguen en **Puesto** la receta de **Pieza** en TAP-01 y pasadas ilustrativas en la culata. El doble brazo cambia la herramienta en 2 s y el resto de la fase espera.
 
+Cada persona es la misma todo el turno. Al acabar una tarea se aparta junto al puesto y sale cuando la llaman, así que llega justo al empezar la siguiente. [`personal.mjs`](personal.mjs) lo calcula con los eventos del turno. Camina por el mismo suelo y con la misma velocidad que cobra el [motor](../scripts/distribucion_planta/calcular_recorridos_a_pie.py), y [`exportar_a_pie.py`](../scripts/simulacion/exportar_a_pie.py) guarda los caminos. El recorrido dibujado se separa 0,3 m de las máquinas, por lo que mide algo más que el cobrado. Antes de su primera tarea espera en el puesto que le toca, porque el turno guardado no dice de dónde viene.
+
+El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina. La vista no resuelve los cruces entre personas y vehículos.
+
 ## Pieza
 
 **Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
@@ -84,7 +88,7 @@ Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_im
 
 1. [`exportar_usd.mjs`](exportar_usd.mjs) escribe `build/u45/omniverse/turno/turno.usda` con los GLB, las poses, los vehículos y los estados de la aplicación. El movimiento va grabado en `timeSamples` y cada código de tiempo es un fotograma del vídeo. La escena está en metros con Y hacia arriba. Dentro de cada máquina las cotas siguen en milímetros con Z hacia arriba.
 2. [`render_omniverse.py`](../scripts/simulacion/render_omniverse.py) abre la escena en Kit sin ventana, mide los nodos móviles y dibuja los fotogramas.
-3. [`contrastar_usd.mjs`](contrastar_usd.mjs) compara lo medido con la aplicación compilada en 31 instantes del tramo. Mira la posición de cada máquina, sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben, y las cotas de cada modelo. Si algo difiere más de 0,01 mm, el proceso se detiene antes de grabar.
+3. [`contrastar_usd.mjs`](contrastar_usd.mjs) compara lo medido con la aplicación compilada en 31 instantes del tramo. Mira la posición de cada máquina, sus puertas, ejes, amarres y piezas, dónde está cada persona, también al caminar, si sus manos tocan lo que deben, y las cotas de cada modelo. Si algo difiere más de 0,01 mm, el proceso se detiene antes de grabar.
 
 El turno pasa a 120 veces su velocidad, con la hora, los colores de estado y el aviso sobre los movimientos ilustrativos en el propio vídeo. Entre dos fotogramas pasan 4 s, así que una puerta puede abrirse de golpe. Para ver una carga a velocidad real, graba un solo puesto con su índice en `modelo.unidades` y un tramo en segundos del día
 

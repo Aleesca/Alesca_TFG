@@ -5,13 +5,14 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
-import { aplicar, puesto as ver, situacion } from "./poses.mjs";
-import { agarres, apoyos, esqueleto } from "./personas.mjs";
+import { aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
+import { plantilla } from "./personal.mjs";
+import { agarres, apoyos, delCuerpo, esqueleto } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
 import { averias } from "./linea.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { piezas } from "./pieza.mjs";
-import { avanceEn, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
+import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 
 const archivos = "../build/u45/app/ui/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
@@ -494,4 +495,59 @@ test("al andar, el pie de apoyo no resbala", () => {
   }
   assert.ok(quietos >= 400);
   assert.deepEqual(apoyos(5, 1, huella).map((p) => p[1]), [2000, 2000]);
+});
+
+// Dónde está cada persona del turno en un instante, en mm del plano. Quien va corriendo no tiene sitio.
+function personal(historiales = turno.porPuesto) {
+  const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), historiales);
+  return (t) => {
+    const sitios = libres(t).map(({ nombre, postura }) => [nombre, postura?.sitio.slice(0, 2)]);
+    turno.modelo.unidades.forEach((u, j) => {
+      const historial = historiales.get(clave(u)) ?? [];
+      const e = enCurso(historial, t);
+      if (e?.persona == null) return;
+      const { modelo: id, x_m, y_m, giro_grados } = instalados[j];
+      const [x, y] = sitioEn(turno.modelo, fichas[id], historial, t, e);
+      sitios.push([u.grupo + "/" + e.persona, delCuerpo([x_m * 1000, y_m * 1000, giro_grados], [-x, y, 0]).slice(0, 2)]);
+    });
+    return sitios;
+  };
+}
+
+test("cada persona está en un solo sitio todo el turno, llega a tiempo y nadie corre", () => {
+  const donde = personal();
+  const plantillaCompleta = new Set(donde(inicio_s).map(([nombre]) => nombre));
+  const inicios = turno.modelo.unidades.flatMap((u) =>
+    turno.porPuesto.get(clave(u)).flatMap((e) => (e.persona != null && e.inicio_s > inicio_s ? [e.inicio_s] : [])),
+  );
+  // El comienzo de una tarea es donde se vería un salto. Se añaden instantes sueltos en desorden.
+  const instantes = Array.from({ length: 250 }, (_, i) => inicios[(i * 7919) % inicios.length] - 0.05).concat(
+    Array.from({ length: 250 }, (_, i) => inicio_s + ((i * 6151.7) % (fin_s - inicio_s - 1))),
+  );
+  for (const t of instantes) {
+    const [antes, luego] = [donde(t), donde(t + 0.1)];
+    assert.equal(antes.length, plantillaCompleta.size, "personas en " + t);
+    const previos = new Map(antes);
+    assert.equal(previos.size, plantillaCompleta.size, "dos sitios en " + t);
+    for (const [nombre, sitio] of luego)
+      assert.ok(distancia(sitio, previos.get(nombre)) <= 200 + 1e-6, `${nombre} corre en ${t}`);
+  }
+});
+
+test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {
+  const caminos = json("a_pie.json");
+  const libres = plantilla(turno.modelo, fichas, instalados, caminos, turno.porPuesto);
+  let t = inicio_s,
+    viaje;
+  while (!viaje) viaje = libres((t += 5)).find((x) => x.destino !== undefined);
+  const k = clave(turno.modelo.unidades[viaje.destino]);
+  // La misma tarea, como si la hubieran llamado tres décimas antes de empezar.
+  const todos = turno.porPuesto.get(k);
+  const i = todos.findIndex((e) => e.inicio_s > t && viaje.nombre.endsWith("/" + e.persona));
+  const tarde = { ...todos[i], solicitud_s: todos[i].inicio_s - 0.3 };
+  const historiales = new Map(turno.porPuesto).set(k, todos.with(i, tarde));
+  const { postura, destino } = plantilla(turno.modelo, fichas, instalados, caminos, historiales)(tarde.inicio_s - 0.1).find(
+    (x) => x.nombre === viaje.nombre,
+  );
+  assert.deepEqual([postura, destino], [null, viaje.destino]);
 });

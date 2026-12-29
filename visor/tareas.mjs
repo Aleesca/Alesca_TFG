@@ -121,8 +121,8 @@ const CAMBIAR_UTIL = [
 
 // El pórtico levanta la forja. La persona solo la guía.
 const GUIAR = [
-  { haz: "Guía la forja hasta la cuna", s: 0.6, en: "cuna", ...PIEZA },
-  { s: 1.9, pieza: "cuna", pinza: "pieza" },
+  { haz: "Guía la forja hasta la cuna", s: 1.6, en: "cuna", ...PIEZA },
+  { s: 1.4, pieza: "cuna", pinza: "pieza" },
 ];
 const ENTREGAR = [
   { haz: "Acompaña la salida de la pieza", s: 1.4, pieza: "colgada_s" },
@@ -542,5 +542,11 @@ export function gesto(ficha, op, fases, n, hecho, total) {
   const { mm, s } = b.repite ?? {};
   const onda = mm && Math.sin(2 * Math.PI * u * Math.max(1, Math.round(dura / s)));
   // La acción que llena la fase se coloca pronto y luego espera.
-  return { a, b, u: suave(espera ? acotar(pasado / 0.8) : u), vaiven: mm?.map((v) => v * onda) };
+  return {
+    a,
+    b,
+    u: suave(espera ? acotar(pasado / 0.8) : u),
+    vaiven: mm?.map((v) => v * onda),
+    empieza: inicio === 0,
+  };
 }

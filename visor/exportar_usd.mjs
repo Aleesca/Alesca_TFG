@@ -296,6 +296,7 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
     modelos,
     {
       caminos: json("pasillos.json"),
+      a_pie: json("a_pie.json"),
       fichas,
       implantacion: json("implantacion.json"),
       maquinas,
@@ -330,7 +331,8 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
   };
 
   const puestos = new Nodo(),
-    vehiculos = new Nodo();
+    vehiculos = new Nodo(),
+    personal = new Nodo();
   const elegidos = mapa.posiciones.flatMap((p, j) =>
     solo === undefined || solo === j ? [j] : [],
   );
@@ -404,6 +406,13 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
           .anotar(c, huesos ? huesos[i].premultiply(p.base) : null),
       );
     }
+    if (solo === undefined)
+      for (const { nombre, huesos } of mapa.libres(turno.porPuesto, t, true)) {
+        const nodo = personal.hijo(nombre);
+        nodo.usado = c;
+        PARTES.forEach((parte, i) => nodo.hijo(parte, forma("operario_" + parte)).anotar(c, huesos?.[i] ?? null));
+      }
+    for (const nodo of personal.hijos.values()) nodo.vista.anotar(c, nodo.usado === c ? "inherited" : "invisible");
     // Cada misión conserva su vehículo mientras dura. El número es solo de la escena.
     for (const e of activos.keys()) if (!viajes.has(e)) activos.delete(e);
     for (const e of viajes.keys())
@@ -525,6 +534,7 @@ endTimeCode = ${fin}
 timeCodesPerSecond = ${FPS}
 framesPerSecond = ${FPS}
 customLayerData = {
+bool solo = ${solo === undefined ? 0 : 1}
 string ejecucion = "${turno.meta.runId}"
 double inicio_s = ${desde}
 double segundos_por_codigo = ${paso}
@@ -567,6 +577,7 @@ token visibility = "invisible"
   for (const [k, nodo] of [
     ["Puestos", puestos],
     ["Vehículos", vehiculos],
+    ["Personal", personal],
   ])
     for (const trozo of nodo.escribir(k)) await escribir(trozo);
   archivo.end("}\n");

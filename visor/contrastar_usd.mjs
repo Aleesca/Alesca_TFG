@@ -6,7 +6,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esquemas } from "./esquemas.mjs";
 import { repartir } from "./nave.mjs";
 import { puesto as nombrePuesto } from "./nombres.mjs";
-import { PARTES, agarres } from "./personas.mjs";
+import { plantilla } from "./personal.mjs";
+import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { clave, leer } from "./turno.mjs";
 
@@ -21,7 +22,11 @@ if (escena.ejecucion !== turno.meta.runId)
 const { unidades, ruta, plano } = turno.modelo;
 const { puestos } = repartir(unidades, json("implantacion.json"));
 
+const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno.porPuesto);
+const enPlano = new Matrix4().setPosition(-plano.largo_m / 2, 0, plano.ancho_m / 2);
+
 let comparados = 0,
+  andando = 0,
   moviendo = 0,
   manos = 0,
   peor = 0;
@@ -39,6 +44,19 @@ function comparar(donde, a, b) {
 }
 for (const [codigo, medidos] of Object.entries(nodos)) {
   const t = escena.inicio_s + codigo * escena.segundos_por_codigo;
+  // Quien no está en una tarea, con la cadera, las manos y los pies donde los pone la aplicación.
+  if (!escena.solo)
+    for (const { nombre, destino, postura } of libres(t)) {
+      const huesos = postura && esqueleto(postura);
+      PARTES.forEach((parte, i) =>
+        comparar(
+          `${nombre}/${parte} en ${t}`,
+          medidos[`${nombre}/${parte}`]?.slice(12, 15).map((v) => v * 1000),
+          huesos && huesos[i].premultiply(enPlano).elements.slice(12, 15).map((v) => v * 1000),
+        ),
+      );
+      if (postura && destino !== undefined) andando++;
+    }
   const ocupadas = new Map(
     turno
       .activos(t)
@@ -125,7 +143,7 @@ for (const id of Object.keys(fichas).filter((k) => !(k in esquemas))) {
   );
 }
 console.log(
-  `${comparados} comparaciones, ${moviendo} con la puerta a medio abrir y ${manos} personas. Diferencia máxima ${peor} mm.`,
+  `${comparados} comparaciones, ${moviendo} con la puerta a medio abrir y ${manos} personas trabajando y ${andando} de camino. Diferencia máxima ${peor} mm.`,
 );
 if (fallos.length || !moviendo) {
   console.error(fallos.slice(0, 20).join("\n"));

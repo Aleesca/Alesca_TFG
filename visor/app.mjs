@@ -15,6 +15,8 @@ import { COLOR } from "./pieza.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("escena");
+// Desde esta velocidad las personas se desplazan sin mover las piernas.
+const SIN_ZANCADA = 30;
 const VISTAS = ["planta", "plano", "foco", "pieza"],
   PISOS = ["baja", "oficina2", "oficina3"];
 const COLORES_PIEZA = [
@@ -335,6 +337,7 @@ function actualizar() {
       viajes,
       t,
       seleccion,
+      pausa || velocidad < SIN_ZANCADA,
     );
     $("lectura").textContent =
       modo === "foco" && gesto
@@ -356,13 +359,14 @@ async function cargar(b) {
       "Ese turno es de otro modelo de planta",
     );
   if (!graficos) {
-    const [glb, caras, catalogo, solidos, caminos, fichas, implantacion] =
+    const [glb, caras, catalogo, solidos, caminos, a_pie, fichas, implantacion] =
       await Promise.all([
         recurso("tapa.glb"),
         recurso("junta.bin").then((x) => new Float32Array(x)),
         recurso("nave.glb.gz").then(inflar),
         recurso("piezas.bin.gz").then(inflar),
         json("pasillos.json"),
+        json("a_pie.json"),
         json("maquinas.json"),
         json("implantacion.json"),
       ]);
@@ -384,6 +388,7 @@ async function cargar(b) {
         catalogo,
         piezas: new Uint8Array(solidos),
         caminos,
+        a_pie,
         fichas,
         implantacion,
         maquinas,

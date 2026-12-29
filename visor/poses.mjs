@@ -2,7 +2,7 @@
 import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, ejes } from "./ejes.mjs";
 import { delCuerpo, pasoCorto, pasos } from "./personas.mjs";
 import { UTILES, gesto } from "./tareas.mjs";
-import { faseEn } from "./turno.mjs";
+import { cuantos, faseEn } from "./turno.mjs";
 
 const IDENTIDAD = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const limitar = (u) => Math.max(0, Math.min(1, u));
@@ -44,7 +44,25 @@ export function situacion(modelo, ficha, historial, t, actual) {
     s.acceso = Math.max(s.acceso, s.ciclo.regreso);
   }
   s.A_cero = 1 - (s.ciclo?.indexado ?? 0);
+  if (s.atendido && g.empieza) {
+    // Quien sigue sin pausa en el puesto parte de donde acabó su tarea anterior.
+    const previa = historial[cuantos(historial, (e) => e.inicio_s < actual.inicio_s) - 1];
+    if (previa?.persona === actual.persona && actual.inicio_s - previa.fin_s < 1e-6) {
+      s.desde = sitioEn(modelo, ficha, historial, previa.fin_s - 1e-3, previa);
+      s.gesto = { ...g, a: { ...g.a, en: "desde" } };
+    }
+  }
   return s;
+}
+
+// En un banco de dos familias, la persona se pone delante de su pieza.
+const sitiosDe = (ficha, s) => ({ ...ficha.puesto?.sitios, ...piezas(ficha, s)[0]?.sitios, desde: s.desde });
+// Dónde está de pie quien atiende el puesto.
+export function sitioEn(modelo, ficha, historial, t, actual) {
+  const s = situacion(modelo, ficha, historial, t, actual);
+  const sitios = sitiosDe(ficha, s),
+    { a, b, u } = s.gesto;
+  return pasoCorto(sitios[a.en], sitios[b.en], u);
 }
 
 // Matriz por columnas del movimiento acumulado.
@@ -316,8 +334,7 @@ export function puesto(fichas, modelo, operaciones, s) {
   const puntos = { piezas: [], centro: { xyz: ficha.puesto?.mira_mm }, ...ficha.puesto?.puntos },
     // Pose de lo que tocan las manos y no es un nodo de la máquina.
     sueltos = {};
-  // En un banco de dos familias, la persona se pone delante de su pieza.
-  const sitios = { ...ficha.puesto?.sitios, ...piezas(ficha, s)[0]?.sitios };
+  const sitios = sitiosDe(ficha, s);
   let pinza = null;
   // Coloca las piezas de un modelo situado en `base`.
   function poner(suya, nodos, base) {
