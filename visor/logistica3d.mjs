@@ -232,6 +232,7 @@ export function logistica(grupo, geo) {
           const a = v.giro * GRADO;
           const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
           poses.set("mision/" + v.viaje.id, { x, y, z: v.alza * SUBE_M, giro: v.giro - 90 });
+          poses.set("agv/" + v.viaje.id, { x, y, z: SUBE_M, giro: v.giro - 90 });
         }
       const puertas = Object.fromEntries(Object.keys(geo.puertas).map((p) => [p, { hoja: 0, rampa: 0, ocupada: false }]));
       sitioDe = new Map();

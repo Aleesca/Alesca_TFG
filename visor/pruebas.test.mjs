@@ -1003,3 +1003,37 @@ test("ninguna carretilla espera parada dentro de otra", () => {
       }
   }
 });
+
+test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no giran la carga sobre la horquilla", () => {
+  const almacenes = logistica(new Group(), recinto);
+  const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
+  const en = (t) => {
+    almacenes.actualizar(jornada, vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), t);
+    return almacenes.bastidores();
+  };
+  const vueltas = movimientos.filter((m) => m.medio === "agv" && dentro(m.toma_s) && dentro(m.deja_s));
+  assert.ok(vueltas.length > 50);
+  for (const m of vueltas.filter((_, i) => i % 25 === 0)) {
+    const sitio = en((m.toma_s + m.deja_s) / 2).get(m.bastidor);
+    assert.ok(sitio && sitio.z > 0.05, `vacío ${m.bastidor} no se dibuja sobre el AGV ${m.ref}`);
+  }
+  const camiones26 = new Set(jornada.logistica.camiones.filter((c) => c.plazas === 26).map((c) => c.id));
+  const de26 = movimientos.filter(
+    (m) =>
+      m.medio === "contrapesada" &&
+      dentro(m.toma_s) &&
+      dentro(m.deja_s) &&
+      [m.origen, m.destino].some((s) => s.startsWith("CAMION/") && camiones26.has(s.split("/")[1])),
+  );
+  assert.ok(de26.length > 20);
+  const saltoGiro = (a, b) => Math.abs(((((b - a) % 180) + 270) % 180) - 90);
+  for (const m of de26.filter((_, i) => i % 10 === 0)) {
+    for (const t of [m.toma_s, m.deja_s]) {
+      const antes = en(t - 0.01).get(m.bastidor);
+      const despues = en(t + 0.01).get(m.bastidor);
+      assert.ok(antes && despues);
+      assert.ok(Math.hypot(antes.x - despues.x, antes.y - despues.y) < 0.15, `${m.origen}->${m.destino} salta posición`);
+      assert.ok(saltoGiro(antes.giro, despues.giro) < 2, `${m.origen}->${m.destino} salta giro (${antes.giro} -> ${despues.giro})`);
+    }
+  }
+});

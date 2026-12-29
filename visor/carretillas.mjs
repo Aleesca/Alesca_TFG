@@ -19,6 +19,7 @@ const MARGEN_PASO_M = 2.6; // separación mínima entre centros al ceder el paso
 
 const suave = (u) => u * u * (3 - 2 * u);
 const corto = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
+const corto180 = (a) => ((((a % 180) + 270) % 180) - 90);
 
 /** `atraques` da la pose del camión en cada puerta y `camiones`, la puerta, el flujo y las plazas de cada uno. */
 export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, camiones }) {
@@ -130,6 +131,10 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         paso({ r }, Math.abs(r - p.r) / v.alcanza);
         return yo;
       },
+      carga(desfase, suelto = null) {
+        p = { ...p, desfase, suelto };
+        return yo;
+      },
       fin: () => ({ lista, pose: p, dura: lista.reduce((s, x) => s + x.dura, 0) }),
     };
     return yo;
@@ -239,9 +244,36 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         }
       }
       linea.push({ ...linea.at(-1), t: m.toma_s });
+      const dOrig = corto180(de.giro - de.mira);
+      const dDest = corto180(a.giro - a.mira);
+      const cambiaCara = medio === "contrapesada" && Math.abs(corto180(dOrig - dDest)) > 1;
       const armarCarga = (alt) => {
-        const lleva = pasos(medio, pose).elevar(alto(de));
-        salir(lleva, de).elevar(VIAJE_M).andar(entre(medio, de, a, alt)).girar(a.mira);
+        const lleva = pasos(medio, { ...pose, desfase: dOrig, suelto: null }).elevar(alto(de));
+        salir(lleva, de).elevar(VIAJE_M);
+        if (cambiaCara) {
+          // Bastidor de 4 entradas (remolque de 26 plazas): se apoya en el pasillo y se retoma por la cara perpendicular.
+          const c = EQUIPO.contrapesada.carga;
+          const pSuelo = [DENTRO_PUERTA_M + 3.0, eje[a.nave]];
+          const r0 = de.mira === 180 ? 0 : 90;
+          const r1 = r0 + corto180(dOrig - dDest);
+          const enCara = (ang, dist) => [pSuelo[0] - dist * Math.cos((ang * Math.PI) / 180), pSuelo[1] - dist * Math.sin((ang * Math.PI) / 180)];
+          const apoyo = { x: pSuelo[0], y: pSuelo[1], z: 0, giro: r0 + dOrig };
+          lleva
+            .andar([[de.acceso[0], eje[de.nave]], enCara(r0, c)])
+            .girar(r0)
+            .elevar(0)
+            .carga(dOrig, apoyo)
+            .andar([enCara(r0, c + SEPARA_M), enCara(r1, c + SEPARA_M)])
+            .girar(r1)
+            .andar([enCara(r1, c)])
+            .carga(dDest, null)
+            .elevar(VIAJE_M)
+            .andar([[a.acceso[0], eje[a.nave]], a.acceso])
+            .girar(a.mira)
+            .andar([a.dentro]);
+          return lleva.elevar(a.z).fin();
+        }
+        lleva.andar(entre(medio, de, a, alt)).girar(a.mira);
         // La retráctil sube la carga en el centro del pasillo, antes de acercarla a la estantería.
         if (medio === "retractil") lleva.elevar(alto(a)).andar([a.dentro]).alcanzar(a.alcance);
         else lleva.andar([a.dentro]);
@@ -283,14 +315,17 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     const quieta = ejes.every((k) => a[k] === b[k]);
     return {
       ...Object.fromEntries(ejes.map((k) => [k, a[k] + (b[k] - a[k]) * u])),
+      desfase: b.desfase ?? a.desfase ?? -90,
+      suelto: b.suelto ?? null,
       espera_s: a === b ? Infinity : quieta ? b.t - a.t : 0,
     };
   }
   /** Bastidor sobre las horquillas de una carretilla. `giro` es el suyo respecto a ellas. */
   function sobre(medio, p) {
+    if (p.suelto) return p.suelto;
     const r = (p.giro * Math.PI) / 180,
       d = EQUIPO[medio].carga + p.r;
-    return { x: p.x + d * Math.cos(r), y: p.y + d * Math.sin(r), z: p.z, giro: p.giro - 90 };
+    return { x: p.x + d * Math.cos(r), y: p.y + d * Math.sin(r), z: p.z, giro: p.giro + (p.desfase ?? -90) };
   }
   return { agenda, agendas, enLinea, sobre, lugar, frente };
 }
