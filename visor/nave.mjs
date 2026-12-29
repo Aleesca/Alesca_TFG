@@ -140,9 +140,9 @@ export function repartir(unidades, implantacion) {
 }
 
 // Vista de un puesto de frente y algo por encima, a la distancia que encuadra la máquina entera.
-export function encuadre({ base, centro, tam }) {
+export function encuadre({ base, centro, tam, desde }) {
   const ancho = Math.hypot(tam.x, tam.y, tam.z) / 2;
-  const vuelta = new T.Vector3(-0.45, 0.4, 1)
+  const vuelta = new T.Vector3(...desde)
     .normalize()
     .transformDirection(base)
     .multiplyScalar(ancho * 3.1);
@@ -283,11 +283,11 @@ export function nave(
     sombras.setMatrixAt(j, auxiliar ? NADA : huella(0.9, 1, 0.045));
     const { partes: suyas } = puesto(fichas, m.modelo, operaciones[j] ?? [], vacio(m.modelo));
     const partes = suyas.map(
-      ({ modelo: id }) => {
+      ({ modelo: id, base: lugar }) => {
         const l = lotes.get(id),
           i = l.n++;
         for (const mallas of l.nodos.values())
-          colocar(mallas, i, enPuesto(base, QUIETA), QUIETA, l.paso);
+          colocar(mallas, i, enPuesto(base, lugar ?? QUIETA), QUIETA, l.paso);
         return { ...l, i };
       },
     );
@@ -297,6 +297,8 @@ export function nave(
     }
     return {
       modelo: m.modelo,
+      // Dirección desde la que se ve trabajar a la persona.
+      desde: fichas[m.modelo].desde ?? [-0.45, 0.4, 1],
       operaciones: operaciones[j] ?? [],
       base,
       partes,

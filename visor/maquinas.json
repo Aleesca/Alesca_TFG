@@ -46,25 +46,40 @@
           1700,
           -1180,
           90
+        ],
+        "marco": [
+          2293,
+          -40,
+          0
+        ],
+        "marco_i": [
+          2030,
+          40,
+          0
+        ],
+        "marco_d": [
+          2560,
+          40,
+          0
         ]
       },
       "sitios_pieza": {
         "entrada": [
           1200,
           -640,
-          884,
+          852,
           90
         ],
         "salida": [
           1200,
           -1180,
-          884,
+          852,
           90
         ],
         "umbral": [
           2390,
           330,
-          1400,
+          1368,
           0
         ]
       },
@@ -99,7 +114,13 @@
             1700
           ]
         }
-      }
+      },
+      "mira_mm": [
+        2390,
+        707,
+        1300
+      ],
+      "llega": "entrada"
     },
     "tareas": {
       "TAP-01": {
@@ -108,6 +129,22 @@
         "cambio_de_apriete_JA_a_JI1": "tapa_relevo_JI1",
         "traslado_de_apriete_JI1_a_JI2": "tapa_relevo_JI2",
         "desamarre_y_descarga": "tapa_descarga"
+      },
+      "CUL-01.1": {
+        "carga_y_amarre": "culata_carga",
+        "control": "culata_control",
+        "desamarre_y_descarga": "culata_descarga"
+      },
+      "CUL-01.2+CUL-01.3+CUL-01.4": {
+        "carga_y_amarre": "culata_carga",
+        "control": "culata_control",
+        "relevo_bridas": "culata_relevo",
+        "desamarre_y_descarga": "culata_descarga_marco"
+      },
+      "CUL-01.5G+CUL-01.5C": {
+        "carga_y_amarre": "culata_carga",
+        "control": "culata_control",
+        "desamarre_y_descarga": "culata_descarga"
       }
     },
     "movimientos": [
@@ -134,31 +171,6 @@
           0
         ],
         "fuente": "Geometría del modelo"
-      },
-      {
-        "nodos": [
-          "05 Cabezal BBT40 · nariz a 820 de la mesa"
-        ],
-        "mando": "acercamiento",
-        "desplaza_mm": [
-          0,
-          0,
-          -120
-        ],
-        "fuente": null
-      },
-      {
-        "nodos": [
-          "03 Mesa 2100 x 800 · referencia 1120",
-          "amarre"
-        ],
-        "mando": "vaiven",
-        "desplaza_mm": [
-          150,
-          0,
-          0
-        ],
-        "fuente": null
       },
       {
         "nodos": [
@@ -212,14 +224,14 @@
         "operaciones": [
           "CUL-01.2+CUL-01.3+CUL-01.4"
         ],
-        "hasta": "relevo_bridas"
+        "marco": 0
       },
       {
         "modelo": "amarre-culata-laterales",
         "operaciones": [
           "CUL-01.2+CUL-01.3+CUL-01.4"
         ],
-        "desde": "relevo_bridas"
+        "marco": 1
       },
       {
         "modelo": "amarre-culata-guias",
@@ -236,52 +248,381 @@
     ],
     "anexos": [
       {
-        "modelo": "soporte-tapa",
-        "operaciones": [
-          "TAP-01"
-        ]
+        "modelo": "soporte-piezas"
       },
       {
-        "modelo": "cambio-lagun",
-        "operaciones": [
-          "TAP-01"
-        ]
+        "modelo": "cambio-lagun"
       },
       {
-        "modelo": "utiles-de-mano",
+        "modelo": "pluma-ligera",
         "operaciones": [
-          "TAP-01"
-        ]
+          "CUL-01.2+CUL-01.3+CUL-01.4"
+        ],
+        "lugar": {
+          "desplaza_mm": [
+            560,
+            -420,
+            0
+          ],
+          "giro_grados": 0
+        },
+        "techo_mm": 2300,
+        "lugares": {
+          "peana": [
+            190,
+            1050,
+            960
+          ],
+          "alto": [
+            190,
+            1050,
+            2050
+          ],
+          "puerta": [
+            382.561,
+            1876.6,
+            2050
+          ],
+          "sobre": [
+            393.315,
+            2073.8,
+            1850
+          ],
+          "puesto": [
+            393.315,
+            2073.8,
+            1700
+          ]
+        }
+      },
+      {
+        "modelo": "utiles-de-mano"
       }
     ]
   },
   "amarre-culata-base": {
     "piezas": [
       {
-        "nodo": "Culata en bruto · plano inferior arriba"
+        "nodo": "Culata en bruto · plano inferior arriba",
+        "centro_mm": [
+          2400,
+          910,
+          1323.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          43.5
+        ]
       }
-    ]
+    ],
+    "cero_mm": [
+      2400,
+      910,
+      1367
+    ],
+    "puntos": {
+      "soplado": {
+        "nodo": "amarre",
+        "xyz": [
+          2400,
+          780,
+          1502
+        ]
+      },
+      "valvula": {
+        "nodo": "amarre",
+        "xyz": [
+          2600,
+          690,
+          1205
+        ]
+      }
+    }
   },
   "amarre-culata-cierres": {
     "piezas": [
       {
-        "nodo": "Culata con el plano inferior terminado"
+        "nodo": "Culata con el plano inferior terminado",
+        "centro_mm": [
+          2272,
+          920,
+          1514
+        ],
+        "medio_mm": [
+          283,
+          135,
+          42
+        ]
       }
-    ]
+    ],
+    "cero_mm": [
+      2272,
+      920,
+      1556
+    ],
+    "puntos": {
+      "soplado": {
+        "nodo": "amarre",
+        "xyz": [
+          2272,
+          780,
+          1660
+        ]
+      },
+      "valvula": {
+        "nodo": "amarre",
+        "xyz": [
+          2600,
+          760,
+          1430
+        ]
+      }
+    }
   },
   "amarre-culata-laterales": {
     "piezas": [
       {
-        "nodo": "Culata girada 90 grados"
+        "nodo": "Culata girada 90 grados",
+        "centro_mm": [
+          2272,
+          809.5,
+          1422
+        ],
+        "medio_mm": [
+          283,
+          40.5,
+          135
+        ],
+        "volcada": true
       }
-    ]
+    ],
+    "cero_mm": [
+      2272,
+      840,
+      1560
+    ],
+    "puntos": {
+      "soplado": {
+        "nodo": "amarre",
+        "xyz": [
+          2272,
+          780,
+          1660
+        ]
+      },
+      "valvula": {
+        "nodo": "amarre",
+        "xyz": [
+          2600,
+          760,
+          1430
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "Plato y placas de union",
+          "Puente",
+          "Apoyos de la culata",
+          "Placas de extremo",
+          "Bridas bajas abatibles",
+          "Topes y empujadores abatibles",
+          "Tope y empujador longitudinal",
+          "Marco superior",
+          "Bridas verticales y topes del marco",
+          "Palancas de empuje",
+          "Culata girada 90 grados"
+        ],
+        "mando": "A_cero",
+        "giro_grados": -90,
+        "eje": [
+          1,
+          0,
+          0
+        ],
+        "centro_mm": [
+          0,
+          910,
+          1412
+        ],
+        "fuente": "Eje A del divisor, medido entre los dos amarres"
+      }
+    ],
+    "cuelga": {
+      "nodos": [
+        "Marco superior",
+        "Bridas verticales y topes del marco",
+        "Palancas de empuje"
+      ],
+      "fijos": [
+        "Divisor Haas HRT450",
+        "Apoyo exterior izquierdo"
+      ],
+      "puntos": {
+        "marco": {
+          "nodo": "marco",
+          "xyz": [
+            2293,
+            910,
+            1560
+          ]
+        },
+        "marco_i": {
+          "nodo": "marco",
+          "xyz": [
+            2033,
+            800,
+            1595
+          ]
+        },
+        "marco_d": {
+          "nodo": "marco",
+          "xyz": [
+            2553,
+            800,
+            1595
+          ]
+        },
+        "esquina_1": {
+          "nodo": "marco",
+          "xyz": [
+            1963,
+            834,
+            1620
+          ]
+        },
+        "esquina_2": {
+          "nodo": "marco",
+          "xyz": [
+            1971,
+            965,
+            1610
+          ]
+        },
+        "esquina_3": {
+          "nodo": "marco",
+          "xyz": [
+            2623,
+            834,
+            1620
+          ]
+        },
+        "esquina_4": {
+          "nodo": "marco",
+          "xyz": [
+            2615,
+            965,
+            1610
+          ]
+        },
+        "toma": {
+          "nodo": "marco",
+          "xyz": [
+            2582,
+            955,
+            1615
+          ]
+        },
+        "abatible_1": {
+          "nodo": "amarre",
+          "xyz": [
+            2120,
+            775,
+            1505
+          ]
+        },
+        "abatible_2": {
+          "nodo": "amarre",
+          "xyz": [
+            2050,
+            770,
+            1545
+          ]
+        },
+        "abatible_3": {
+          "nodo": "amarre",
+          "xyz": [
+            2180,
+            960,
+            1510
+          ]
+        },
+        "abatible_4": {
+          "nodo": "amarre",
+          "xyz": [
+            2050,
+            960,
+            1550
+          ]
+        },
+        "abatible_5": {
+          "nodo": "amarre",
+          "xyz": [
+            2450,
+            775,
+            1505
+          ]
+        },
+        "abatible_6": {
+          "nodo": "amarre",
+          "xyz": [
+            2520,
+            770,
+            1545
+          ]
+        },
+        "abatible_7": {
+          "nodo": "amarre",
+          "xyz": [
+            2520,
+            960,
+            1550
+          ]
+        }
+      }
+    }
   },
   "amarre-culata-guias": {
     "piezas": [
       {
-        "nodo": "Culata · plano inferior arriba"
+        "nodo": "Culata · plano inferior arriba",
+        "centro_mm": [
+          2400,
+          904.5,
+          1385
+        ],
+        "medio_mm": [
+          283,
+          139,
+          59
+        ]
       }
-    ]
+    ],
+    "cero_mm": [
+      2400,
+      904.5,
+      1444
+    ],
+    "puntos": {
+      "soplado": {
+        "nodo": "amarre",
+        "xyz": [
+          2400,
+          780,
+          1579
+        ]
+      },
+      "valvula": {
+        "nodo": "amarre",
+        "xyz": [
+          2600,
+          690,
+          1205
+        ]
+      }
+    }
   },
   "amarre-tapa": {
     "cero_mm": [
@@ -371,26 +712,15 @@
           2390,
           907,
           1267
+        ],
+        "medio_mm": [
+          283,
+          135,
+          32
         ]
       }
     ],
     "puntos": {
-      "pieza_i": {
-        "nodo": "pieza",
-        "xyz": [
-          2090,
-          800,
-          1262
-        ]
-      },
-      "pieza_d": {
-        "nodo": "pieza",
-        "xyz": [
-          2690,
-          800,
-          1262
-        ]
-      },
       "apriete": {
         "nodo": "pieza",
         "xyz": [
@@ -503,7 +833,92 @@
     ],
     "piezas": [
       {
-        "nodo": "Preforma del cigüeñal · presentación sin amarre"
+        "nodo": "Preforma del cigüeñal · presentación sin amarre",
+        "centro_mm": [
+          1937,
+          559,
+          1027
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ]
+      }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": -600,
+        "alto_mm": 150
+      },
+      "sitios": {
+        "cuna": [
+          1937,
+          -1030,
+          0
+        ],
+        "cuna_s": [
+          1937,
+          -1030,
+          0
+        ],
+        "panel": [
+          2700,
+          -500,
+          0
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            2560,
+            20,
+            1270
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            2650,
+            45,
+            1620
+          ]
+        }
+      },
+      "mira_mm": [
+        1937,
+        559,
+        1027
+      ]
+    },
+    "tareas": {
+      "OP-20": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra",
+        "atencion_final_y_descarga": "portico_descarga"
+      },
+      "OP-100": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra",
+        "atencion_final_y_descarga": "portico_descarga"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            1937,
+            -600,
+            0
+          ],
+          "giro_grados": 0
+        }
       }
     ]
   },
@@ -517,13 +932,40 @@
         "nodo": "Pieza · preforma de culata",
         "operaciones": [
           "CUL-R"
+        ],
+        "centro_mm": [
+          390,
+          305,
+          986.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          43.5
         ]
       },
       {
         "nodo": "Pieza · preforma de tapa",
         "operaciones": [
           "TAP-R"
-        ]
+        ],
+        "centro_mm": [
+          1060,
+          308,
+          1035
+        ],
+        "medio_mm": [
+          283,
+          135,
+          32
+        ],
+        "sitios": {
+          "banco": [
+            1060,
+            -320,
+            0
+          ]
+        }
       }
     ],
     "dotacion": [
@@ -539,6 +981,108 @@
           "TAP-R"
         ]
       }
+    ],
+    "puesto": {
+      "brazos_mm": [
+        0,
+        360,
+        1120
+      ],
+      "llega": "entrada",
+      "sitios": {
+        "banco": [
+          390,
+          -320,
+          0
+        ],
+        "pantalla": [
+          1610,
+          -110,
+          0
+        ],
+        "soporte": [
+          465,
+          -765,
+          90
+        ],
+        "salida": [
+          465,
+          -1305,
+          90
+        ]
+      },
+      "sitios_pieza": {
+        "entrada": [
+          -35,
+          -765,
+          852,
+          90
+        ],
+        "salida": [
+          -35,
+          -1305,
+          852,
+          90
+        ]
+      },
+      "puntos": {
+        "pantalla": {
+          "xyz": [
+            1670,
+            560,
+            1410
+          ]
+        },
+        "teclado_i": {
+          "xyz": [
+            1520,
+            465,
+            935
+          ]
+        },
+        "teclado_d": {
+          "xyz": [
+            1690,
+            465,
+            935
+          ]
+        },
+        "bandeja": {
+          "xyz": [
+            780,
+            250,
+            960
+          ]
+        }
+      }
+    },
+    "tareas": {
+      "CUL-R": {
+        "manipulacion": "banco_traer",
+        "proceso_manual": "banco_control",
+        "control": "banco_mirar_y_retirar"
+      },
+      "TAP-R": {
+        "manipulacion": "banco_traer",
+        "visual_trazabilidad": "banco_mirar",
+        "medicion": "banco_control_y_retirar"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "soporte-piezas",
+        "lugar": {
+          "desplaza_mm": [
+            -1235,
+            -125,
+            0
+          ],
+          "giro_grados": 0
+        }
+      },
+      {
+        "modelo": "utiles-de-mano"
+      }
     ]
   },
   "banco-rebabado": {
@@ -551,13 +1095,146 @@
         "nodo": "Pieza · culata mecanizada",
         "operaciones": [
           "CUL-02"
+        ],
+        "centro_mm": [
+          390,
+          305,
+          1018.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          40.5
         ]
       },
       {
         "nodo": "Pieza · tapa mecanizada",
         "operaciones": [
           "TAP-02"
+        ],
+        "centro_mm": [
+          1060,
+          308,
+          1009.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          32
+        ],
+        "sitios": {
+          "banco": [
+            1060,
+            -320,
+            0
+          ]
+        }
+      }
+    ],
+    "puesto": {
+      "brazos_mm": [
+        0,
+        360,
+        1120
+      ],
+      "llega": "entrada",
+      "sitios": {
+        "banco": [
+          390,
+          -320,
+          0
+        ],
+        "pantalla": [
+          1610,
+          -110,
+          0
+        ],
+        "soporte": [
+          465,
+          -765,
+          90
+        ],
+        "salida": [
+          465,
+          -1305,
+          90
         ]
+      },
+      "sitios_pieza": {
+        "entrada": [
+          -35,
+          -765,
+          852,
+          90
+        ],
+        "salida": [
+          -35,
+          -1305,
+          852,
+          90
+        ]
+      },
+      "puntos": {
+        "pantalla": {
+          "xyz": [
+            1670,
+            560,
+            1410
+          ]
+        },
+        "teclado_i": {
+          "xyz": [
+            1520,
+            465,
+            935
+          ]
+        },
+        "teclado_d": {
+          "xyz": [
+            1690,
+            465,
+            935
+          ]
+        },
+        "bandeja": {
+          "xyz": [
+            780,
+            250,
+            960
+          ]
+        }
+      }
+    },
+    "tareas": {
+      "CUL-02": {
+        "manipulacion": "banco_traer",
+        "cambios": "banco_cambiar_util",
+        "proceso_manual": "banco_rebabar",
+        "control": "banco_mirar_y_retirar"
+      },
+      "TAP-02": {
+        "manipulacion": "banco_traer",
+        "bocas_14_a_2_5_s": "banco_bocas",
+        "cambios": "banco_cambiar_util",
+        "contorno": "banco_rebabar",
+        "aspiracion": "banco_soplar",
+        "visual": "banco_mirar_y_retirar"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "soporte-piezas",
+        "lugar": {
+          "desplaza_mm": [
+            -1235,
+            -125,
+            0
+          ],
+          "giro_grados": 0
+        }
+      },
+      {
+        "modelo": "utiles-de-mano"
       }
     ]
   },
@@ -571,13 +1248,40 @@
         "nodo": "Pieza · culata mecanizada",
         "operaciones": [
           "CUL-04"
+        ],
+        "centro_mm": [
+          390,
+          305,
+          983.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          40.5
         ]
       },
       {
         "nodo": "Pieza · tapa mecanizada",
         "operaciones": [
           "TAP-04"
-        ]
+        ],
+        "centro_mm": [
+          1060,
+          308,
+          1004.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          32
+        ],
+        "sitios": {
+          "banco": [
+            1060,
+            -320,
+            0
+          ]
+        }
       }
     ],
     "dotacion": [
@@ -593,6 +1297,109 @@
           "TAP-04"
         ]
       }
+    ],
+    "puesto": {
+      "brazos_mm": [
+        0,
+        360,
+        1120
+      ],
+      "llega": "entrada",
+      "sitios": {
+        "banco": [
+          390,
+          -320,
+          0
+        ],
+        "pantalla": [
+          1610,
+          -110,
+          0
+        ],
+        "soporte": [
+          465,
+          -765,
+          90
+        ],
+        "salida": [
+          465,
+          -1305,
+          90
+        ]
+      },
+      "sitios_pieza": {
+        "entrada": [
+          -35,
+          -765,
+          852,
+          90
+        ],
+        "salida": [
+          -35,
+          -1305,
+          852,
+          90
+        ]
+      },
+      "puntos": {
+        "pantalla": {
+          "xyz": [
+            1670,
+            560,
+            1410
+          ]
+        },
+        "teclado_i": {
+          "xyz": [
+            1520,
+            465,
+            935
+          ]
+        },
+        "teclado_d": {
+          "xyz": [
+            1690,
+            465,
+            935
+          ]
+        },
+        "bandeja": {
+          "xyz": [
+            780,
+            250,
+            960
+          ]
+        }
+      }
+    },
+    "tareas": {
+      "CUL-04": {
+        "manipulacion": "banco_traer",
+        "control": "banco_control_y_retirar"
+      },
+      "TAP-04": {
+        "visual": "banco_traer",
+        "referencias_plano": "banco_control",
+        "diametros_7_a_4_s": "banco_control",
+        "rugosidad": "banco_control",
+        "manipulacion_identificacion_proteccion": "banco_proteger"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "soporte-piezas",
+        "lugar": {
+          "desplaza_mm": [
+            -1235,
+            -125,
+            0
+          ],
+          "giro_grados": 0
+        }
+      },
+      {
+        "modelo": "utiles-de-mano"
+      }
     ]
   },
   "banco-ciguenal": {
@@ -602,7 +1409,22 @@
     ],
     "piezas": [
       {
-        "nodo": "Pieza · preforma de cigüeñal"
+        "nodo": "Pieza · preforma de cigüeñal",
+        "centro_mm": [
+          696.5,
+          230,
+          1050
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          0
+        ]
       }
     ],
     "dotacion": [
@@ -617,6 +1439,125 @@
         "operaciones": [
           "OP-140"
         ]
+      }
+    ],
+    "puesto": {
+      "brazos_mm": [
+        0,
+        360,
+        1120
+      ],
+      "llega": "colgada",
+      "colgada_mm": 394,
+      "sitios": {
+        "banco": [
+          696,
+          -270,
+          0
+        ],
+        "pantalla": [
+          2010,
+          -110,
+          0
+        ]
+      },
+      "puntos": {
+        "pantalla": {
+          "xyz": [
+            2070,
+            560,
+            1410
+          ]
+        },
+        "teclado_i": {
+          "xyz": [
+            1920,
+            465,
+            935
+          ]
+        },
+        "teclado_d": {
+          "xyz": [
+            2090,
+            465,
+            935
+          ]
+        },
+        "botonera": {
+          "xyz": [
+            1010,
+            85,
+            1384
+          ]
+        },
+        "eslinga_i": {
+          "nodo": "08 Pluma y polipasto / gancho",
+          "xyz": [
+            388,
+            190,
+            1420
+          ]
+        },
+        "eslinga_d": {
+          "nodo": "08 Pluma y polipasto / gancho",
+          "xyz": [
+            880,
+            190,
+            1420
+          ]
+        }
+      }
+    },
+    "tareas": {
+      "OP-10": {
+        "recepcion_end_y_manipulacion_atendida": "forja_recepcion"
+      },
+      "OP-140": {
+        "control_paso_y_aspecto_de_brida": "ciguenal_brida",
+        "control_final_y_proteccion": "ciguenal_control",
+        "manipulacion_y_cierre": "ciguenal_retirar"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "utiles-de-mano"
+      }
+    ],
+    "separar": {
+      "08 Pluma y polipasto": {
+        "gancho": [
+          "gancho con pestillo",
+          "balancín",
+          "eslinga"
+        ],
+        "cadena": [
+          "polipasto, cadena"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "08 Pluma y polipasto / gancho"
+        ],
+        "mando": "gancho",
+        "desplaza_mm": [
+          0,
+          0,
+          -394
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Pluma y polipasto / cadena"
+        ],
+        "mando": "gancho",
+        "estira": {
+          "desde_mm": 2330,
+          "veces": 1.7434
+        },
+        "fuente": null
       }
     ]
   },
@@ -694,7 +1635,87 @@
     ],
     "piezas": [
       {
-        "nodo": "17 Preforma del cigüeñal · presentación"
+        "nodo": "17 Preforma del cigüeñal · presentación",
+        "centro_mm": [
+          1566.5,
+          560,
+          1080
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ]
+      }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": -600,
+        "alto_mm": 150
+      },
+      "sitios": {
+        "cuna": [
+          1566.5,
+          -1030,
+          0
+        ],
+        "cuna_s": [
+          1566.5,
+          -1030,
+          0
+        ],
+        "panel": [
+          2400,
+          -540,
+          0
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            2420,
+            -78,
+            856
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            2285,
+            -74,
+            1205
+          ]
+        }
+      },
+      "mira_mm": [
+        1566.5,
+        560,
+        1080
+      ]
+    },
+    "tareas": {
+      "OP-90": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra",
+        "atencion_final_y_descarga": "portico_descarga"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            1566.5,
+            -600,
+            0
+          ],
+          "giro_grados": 0
+        }
       }
     ]
   },
@@ -751,11 +1772,118 @@
           0
         ],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "05 Unidad de fresado interior izquierda"
+        ],
+        "mando": "apertura",
+        "desplaza_mm": [
+          -480,
+          0,
+          0
+        ],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Unidad de fresado interior derecha"
+        ],
+        "mando": "apertura",
+        "desplaza_mm": [
+          480,
+          0,
+          0
+        ],
+        "fuente": null
       }
     ],
     "piezas": [
       {
-        "nodo": "09 Preforma de cigüeñal"
+        "nodo": "09 Preforma de cigüeñal",
+        "centro_mm": [
+          3230.5,
+          1400,
+          1300
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ]
+      }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": -600,
+        "alto_mm": 150
+      },
+      "sitios": {
+        "cuna": [
+          3230.5,
+          -1030,
+          0
+        ],
+        "cuna_s": [
+          3230.5,
+          -1030,
+          0
+        ],
+        "panel": [
+          4450,
+          -540,
+          0
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            4450,
+            -92,
+            1125
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            5000,
+            -182,
+            1750
+          ]
+        }
+      },
+      "mira_mm": [
+        3230.5,
+        1400,
+        1300
+      ]
+    },
+    "tareas": {
+      "OP-30": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra"
+      },
+      "OP-40": {},
+      "OP-50": {
+        "atencion_final_y_descarga": "portico_descarga"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            3230.5,
+            -600,
+            0
+          ],
+          "giro_grados": 0
+        }
       }
     ]
   },
@@ -832,7 +1960,92 @@
     ],
     "piezas": [
       {
-        "nodo": "16 Preforma del cigüeñal"
+        "nodo": "16 Preforma del cigüeñal",
+        "centro_mm": [
+          1320,
+          1080,
+          1120
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ]
+      }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": -600,
+        "alto_mm": 150
+      },
+      "sitios": {
+        "cuna": [
+          1320,
+          -1030,
+          0
+        ],
+        "cuna_s": [
+          1320,
+          -1030,
+          0
+        ],
+        "panel": [
+          2380,
+          -760,
+          0
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            2333,
+            -262,
+            935
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            2420,
+            -285,
+            1330
+          ]
+        }
+      },
+      "mira_mm": [
+        1320,
+        1080,
+        1120
+      ]
+    },
+    "tareas": {
+      "OP-60": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra",
+        "atencion_final_y_descarga": "portico_descarga"
+      },
+      "OP-110": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "cambio_herramienta": "portico_entra",
+        "atencion_final_y_descarga": "portico_descarga"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            1320,
+            -600,
+            0
+          ],
+          "giro_grados": 0
+        }
       }
     ]
   },
@@ -891,7 +2104,89 @@
     ],
     "piezas": [
       {
-        "nodo": "16 Preforma del cigüeñal (presentación)"
+        "nodo": "16 Preforma del cigüeñal (presentación)",
+        "centro_mm": [
+          1256.5,
+          500,
+          1050
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ]
+      }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": -600,
+        "alto_mm": 1700,
+        "cenital": true,
+        "columna": "derecha"
+      },
+      "sitios": {
+        "cuna": [
+          1256.5,
+          -1030,
+          0
+        ],
+        "cuna_s": [
+          1256.5,
+          -1030,
+          0
+        ],
+        "panel": [
+          700,
+          -900,
+          90
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            214,
+            -930,
+            1338
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            209,
+            -760,
+            1577
+          ]
+        }
+      },
+      "mira_mm": [
+        1256.5,
+        500,
+        1050
+      ]
+    },
+    "tareas": {
+      "OP-130": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra_cenital",
+        "atencion_final_y_descarga": "portico_descarga_cenital"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            1256.5,
+            -600,
+            0
+          ],
+          "giro_grados": 0
+        }
       }
     ]
   },
@@ -948,20 +2243,183 @@
           1410
         ],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "09 Cesta de 800 × 800 × 600",
+          "17 Cuna para cuatro tapas · propuesta",
+          "18 Tapa de culata 1",
+          "18 Tapa de culata 2",
+          "18 Tapa de culata 3",
+          "18 Tapa de culata 4"
+        ],
+        "mando": "cesta",
+        "desplaza_mm": [
+          0,
+          -1500,
+          0
+        ],
+        "fuente": null
       }
     ],
     "piezas": [
       {
-        "nodo": "18 Tapa de culata 1"
+        "nodo": "18 Tapa de culata 1",
+        "centro_mm": [
+          1773,
+          503,
+          1283.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          31.5
+        ]
       },
       {
-        "nodo": "18 Tapa de culata 2"
+        "nodo": "18 Tapa de culata 2",
+        "centro_mm": [
+          1773,
+          883,
+          1283.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          31.5
+        ]
       },
       {
-        "nodo": "18 Tapa de culata 3"
+        "nodo": "18 Tapa de culata 3",
+        "centro_mm": [
+          1773,
+          503,
+          1553.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          31.5
+        ]
       },
       {
-        "nodo": "18 Tapa de culata 4"
+        "nodo": "18 Tapa de culata 4",
+        "centro_mm": [
+          1773,
+          883,
+          1553.5
+        ],
+        "medio_mm": [
+          283,
+          135,
+          31.5
+        ]
+      }
+    ],
+    "puesto": {
+      "brazos_mm": [
+        0,
+        380,
+        1160
+      ],
+      "llega": "entrada",
+      "sitios": {
+        "cesta": [
+          1773,
+          -1400,
+          0
+        ],
+        "soporte": [
+          2180,
+          -1500,
+          -90
+        ],
+        "paso": [
+          1130,
+          -1500,
+          0
+        ],
+        "panel": [
+          480,
+          -440,
+          0
+        ]
+      },
+      "sitios_pieza": {
+        "entrada": [
+          [
+            2680,
+            -1500,
+            1050,
+            -90
+          ],
+          [
+            2680,
+            -1500,
+            984,
+            -90
+          ],
+          [
+            2680,
+            -1500,
+            918,
+            -90
+          ],
+          [
+            2680,
+            -1500,
+            852,
+            -90
+          ]
+        ]
+      },
+      "puntos": {
+        "cesta": {
+          "nodo": "09 Cesta de 800 × 800 × 600",
+          "xyz": [
+            1773,
+            690,
+            1400
+          ]
+        },
+        "marcha": {
+          "xyz": [
+            405,
+            78,
+            1414
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            517,
+            80,
+            1630
+          ]
+        }
+      },
+      "mira_mm": [
+        1773,
+        690,
+        1410
+      ]
+    },
+    "tareas": {
+      "TAP-03": {
+        "carga_cesta": "tapas_carga",
+        "descarga_cesta": "tapas_descarga"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "soporte-piezas",
+        "lugar": {
+          "desplaza_mm": [
+            1480,
+            -860,
+            0
+          ],
+          "giro_grados": 0
+        }
       }
     ]
   },
@@ -970,10 +2428,16 @@
       4100,
       -450
     ],
+    "desde": [
+      0.95,
+      0.6,
+      0.55
+    ],
     "ocultar": [
       "17 Barrido de puertas en el suelo · fuera de cuerpo",
       "19 Cigüeñales en la cámara · preforma de presentación",
-      "21 Cigüeñales en el puesto de carga · preforma de presentación"
+      "21 Cigüeñales en el puesto de carga · preforma de presentación",
+      "18 Cuna del lote en la cámara · sin diseñar"
     ],
     "separar": {
       "05 Compuerta de guillotina · levantada": {
@@ -982,11 +2446,6 @@
           "Nervio",
           "Junta de cierre",
           "Patín"
-        ]
-      },
-      "19 Cigüeñales en la cámara · preforma de presentación": {
-        "cigüeñal": [
-          "Cigüeñal 1"
         ]
       },
       "21 Cigüeñales en el puesto de carga · preforma de presentación": {
@@ -1007,18 +2466,139 @@
           -1500
         ],
         "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "20 Cuna del lote en el puesto de carga · sin diseñar",
+          "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal"
+        ],
+        "mando": "rodillos",
+        "desplaza_mm": [
+          -2910,
+          0,
+          0
+        ],
+        "fuente": "Posición de las dos cunas del modelo"
+      },
+      {
+        "nodos": [
+          "20 Cuna del lote en el puesto de carga · sin diseñar",
+          "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal"
+        ],
+        "mando": "eleva",
+        "desplaza_mm": [
+          0,
+          0,
+          1037
+        ],
+        "fuente": "Posición de las dos cunas del modelo"
+      },
+      {
+        "nodos": [
+          "20 Cuna del lote en el puesto de carga · sin diseñar",
+          "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal"
+        ],
+        "mando": "entra",
+        "desplaza_mm": [
+          0,
+          2041,
+          0
+        ],
+        "fuente": "Posición de las dos cunas del modelo"
       }
     ],
     "piezas": [
       {
         "nodo": "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal",
-        "hasta": "tramo_sin_reserva_de_persona",
-        "en": 0
+        "centro_mm": [
+          6997,
+          1748.5,
+          738
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ],
+        "giro_grados": 90
+      }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": 1748.5,
+        "alto_mm": 150,
+        "cuna": false
+      },
+      "sitios": {
+        "cuna": [
+          7630,
+          1748,
+          90
+        ],
+        "banco": [
+          7630,
+          1748,
+          90
+        ],
+        "paso": [
+          7720,
+          2950,
+          90
+        ],
+        "panel": [
+          6780,
+          3620,
+          90
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            6266,
+            3485,
+            1385
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            6263,
+            3635,
+            1595
+          ]
+        }
+      },
+      "mira_mm": [
+        6997,
+        1748,
+        738
+      ]
+    },
+    "tareas": {
+      "OP-120": {
+        "desbarbado_y_atencion_de_lavado": "ciguenal_rebabar",
+        "tramo_sin_reserva_de_persona": "ciguenal_lavar"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            6997,
+            1748.5,
+            0
+          ],
+          "giro_grados": 90
+        }
       },
       {
-        "nodo": "19 Cigüeñales en la cámara · preforma de presentación / cigüeñal",
-        "desde": "tramo_sin_reserva_de_persona",
-        "en": 0
+        "modelo": "utiles-de-mano"
       }
     ]
   },
@@ -1060,7 +2640,7 @@
         "nodos": [
           "03 Puertas correderas / puerta 1"
         ],
-        "mando": "apertura_carga",
+        "mando": "puerta",
         "desplaza_mm": [
           1988,
           0,
@@ -1072,7 +2652,7 @@
         "nodos": [
           "03 Puertas correderas / puerta 2"
         ],
-        "mando": "apertura_descarga",
+        "mando": "puerta_s",
         "desplaza_mm": [
           -1988,
           0,
@@ -1084,12 +2664,96 @@
     "piezas": [
       {
         "nodo": "12 Cigüeñal en la estación 1",
-        "hasta": "proceso_de_estacion"
-      },
-      {
-        "nodo": "13 Cigüeñal en la estación 2",
-        "desde": "proceso_de_estacion"
+        "centro_mm": [
+          1690,
+          560,
+          1300
+        ],
+        "medio_mm": [
+          366,
+          78,
+          80
+        ],
+        "agarre_mm": [
+          250,
+          78,
+          10
+        ]
       }
+    ],
+    "puesto": {
+      "llega": "colgada",
+      "portico": {
+        "y_mm": -600,
+        "alto_mm": 150,
+        "salida_mm": [
+          2000,
+          0,
+          0
+        ]
+      },
+      "sitios": {
+        "cuna": [
+          1690,
+          -1030,
+          0
+        ],
+        "cuna_s": [
+          3690,
+          -1030,
+          0
+        ],
+        "panel": [
+          300,
+          -440,
+          0
+        ]
+      },
+      "puntos": {
+        "marcha": {
+          "xyz": [
+            244,
+            42,
+            1360
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            305,
+            53,
+            1570
+          ]
+        }
+      },
+      "mira_mm": [
+        1690,
+        560,
+        1300
+      ]
+    },
+    "tareas": {
+      "OP-70": {
+        "carga_y_atencion_inicial": "portico_carga",
+        "tramo_sin_reserva_de_persona": "portico_entra",
+        "atencion_final_y_descarga": "portico_descarga",
+        "proceso_de_estacion": "induccion_traslado"
+      }
+    },
+    "anexos": [
+      {
+        "modelo": "cargador-portico",
+        "lugar": {
+          "desplaza_mm": [
+            1690,
+            -600,
+            0
+          ],
+          "giro_grados": 0
+        }
+      }
+    ],
+    "ocultar": [
+      "13 Cigüeñal en la estación 2"
     ]
   },
   "mecwash-mwx600": {
@@ -1150,13 +2814,136 @@
           1240
         ],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Cesta de 600 × 600 × 800",
+          "16 Cuna de presentación · sin diseñar",
+          "17 Culata del proyecto · presentación"
+        ],
+        "mando": "cesta",
+        "desplaza_mm": [
+          0,
+          -880,
+          0
+        ],
+        "fuente": null
       }
     ],
     "piezas": [
       {
-        "nodo": "17 Culata del proyecto · presentación"
+        "nodo": "17 Culata del proyecto · presentación",
+        "centro_mm": [
+          2755,
+          580,
+          1150
+        ],
+        "medio_mm": [
+          283,
+          141,
+          74
+        ],
+        "giro_grados": 90
       }
-    ]
+    ],
+    "puesto": {
+      "brazos_mm": [
+        0,
+        370,
+        1120
+      ],
+      "llega": "entrada",
+      "sitios": {
+        "cesta": [
+          2755,
+          -1010,
+          0
+        ],
+        "botonera": [
+          3180,
+          -1420,
+          0
+        ],
+        "soporte": [
+          2057,
+          -1200,
+          0
+        ],
+        "salida": [
+          3640,
+          -1200,
+          0
+        ],
+        "panel": [
+          4080,
+          -800,
+          0
+        ]
+      },
+      "sitios_pieza": {
+        "entrada": [
+          2057,
+          -790,
+          900,
+          0
+        ],
+        "salida": [
+          3640,
+          -790,
+          900,
+          0
+        ]
+      },
+      "puntos": {
+        "cesta": {
+          "nodo": "07 Cesta de 600 × 600 × 800",
+          "xyz": [
+            2755,
+            580,
+            1240
+          ]
+        },
+        "marcha": {
+          "xyz": [
+            4057,
+            -290,
+            1412
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            4043,
+            -273,
+            1526
+          ]
+        },
+        "cesta_sale": {
+          "xyz": [
+            3205,
+            -1060,
+            765
+          ]
+        },
+        "cesta_entra": {
+          "xyz": [
+            3205,
+            -1060,
+            690
+          ]
+        }
+      },
+      "mira_mm": [
+        2755,
+        580,
+        1150
+      ]
+    },
+    "tareas": {
+      "CUL-03": {
+        "carga": "lavadora_carga",
+        "descarga": "lavadora_descarga"
+      }
+    }
   },
   "nabertherm-w2200": {
     "operario_mm": [
@@ -1180,10 +2967,6 @@
           190,
           0
         ],
-        "entre": [
-          0.5,
-          1
-        ],
         "fuente": "Posición de presentación, sin cota de Nabertherm"
       },
       {
@@ -1191,15 +2974,11 @@
           "14 Carro · fuera de cuerpo",
           "amarre"
         ],
-        "mando": "cierre",
+        "mando": "carro_dentro",
         "desplaza_mm": [
           0,
           2580,
           0
-        ],
-        "entre": [
-          0,
-          0.5
         ],
         "fuente": "Posición de presentación, sin cota de Nabertherm"
       }
@@ -1220,7 +2999,122 @@
           "giro_grados": 90
         }
       }
-    ]
+    ],
+    "puesto": {
+      "llega": null,
+      "sitios": {
+        "puerta_0": [
+          490,
+          -343,
+          6
+        ],
+        "puerta_1": [
+          1037,
+          -1068,
+          40
+        ],
+        "puerta_2": [
+          1869,
+          -1361,
+          73
+        ],
+        "puerta_3": [
+          2726,
+          -1154,
+          106
+        ],
+        "vuelta": [
+          2350,
+          -1850,
+          40
+        ],
+        "carro_0": [
+          1135,
+          -200,
+          0
+        ],
+        "carro_1": [
+          1135,
+          -2780,
+          0
+        ],
+        "aparte": [
+          250,
+          -1700,
+          -90
+        ],
+        "junto": [
+          1135,
+          -2800,
+          0
+        ],
+        "panel": [
+          246,
+          -190,
+          0
+        ]
+      },
+      "sitios_pieza": {},
+      "puntos": {
+        "puerta_horno": {
+          "nodo": "13 Puerta batiente · fuera de cuerpo",
+          "xyz": [
+            2372,
+            -1257,
+            910
+          ]
+        },
+        "carro": {
+          "nodo": "14 Carro · fuera de cuerpo",
+          "xyz": [
+            1135,
+            -1135,
+            640
+          ]
+        },
+        "carro_i": {
+          "nodo": "14 Carro · fuera de cuerpo",
+          "xyz": [
+            900,
+            -2350,
+            620
+          ]
+        },
+        "carro_d": {
+          "nodo": "14 Carro · fuera de cuerpo",
+          "xyz": [
+            1370,
+            -2350,
+            620
+          ]
+        },
+        "marcha": {
+          "xyz": [
+            246,
+            239,
+            1187
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            160,
+            406,
+            1496
+          ]
+        }
+      },
+      "mira_mm": [
+        1135,
+        -1135,
+        900
+      ]
+    },
+    "tareas": {
+      "OP-80": {
+        "carga_cesta": "horno_carga",
+        "descarga_cesta": "horno_descarga"
+      }
+    }
   },
   "pudu-mp2000": {
     "movimientos": [
