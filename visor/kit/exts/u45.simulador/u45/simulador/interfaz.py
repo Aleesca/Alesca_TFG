@@ -136,6 +136,10 @@ class Interfaz:
 
     def avisar(self, texto):
         self.visor._post_toast_message(texto, "u45")
+        self._rotular_marcha()
+
+    def _rotular_marcha(self):
+        self.marcha.text = "Reproducir" if self.s.pausa else "Pausar"
 
     # Disposición
     def _ventanas(self):
@@ -582,7 +586,7 @@ class Interfaz:
         s, c = self.s, self.s.cuadro
         turno = s.turno
         self.reloj.text = c["hora"]
-        self.marcha.text = "Reproducir" if s.pausa else "Pausar"
+        self._rotular_marcha()
         self.cursor.offset_x = ui.Percent(
             100 * (c["t"] - turno["inicio_s"]) / (turno["fin_s"] - turno["inicio_s"])
         )

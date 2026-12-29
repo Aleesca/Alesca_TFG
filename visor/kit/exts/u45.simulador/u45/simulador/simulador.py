@@ -179,6 +179,7 @@ class Simulador:
                         self.reproducir(False)
                 pendientes.append(asyncio.ensure_future(self.pedir_cuadro()))
             except ValueError as error:
+                self.pausa, self._por_dibujar = True, False
                 self._avisar("error", str(error))
 
     async def simular(self, *fallo):

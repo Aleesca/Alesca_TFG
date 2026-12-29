@@ -26,14 +26,19 @@ class Gemelo:
     def _leer(self, n):
         datos = self.proceso.stdout.read(n)
         if len(datos) != n:
-            raise RuntimeError("El cálculo de la planta se ha detenido. Compila antes el visor.")
+            raise EOFError
         return datos
 
     def _pedir(self, orden, datos):
-        self.proceso.stdin.write(json.dumps({"orden": orden, **datos}).encode() + b"\n")
-        self.proceso.stdin.flush()
-        cabecera, binario = struct.unpack("<II", self._leer(8))
-        texto, bloque = self._leer(cabecera), self._leer(binario)
+        try:
+            self.proceso.stdin.write(json.dumps({"orden": orden, **datos}).encode() + b"\n")
+            self.proceso.stdin.flush()
+            cabecera, binario = struct.unpack("<II", self._leer(8))
+            texto, bloque = self._leer(cabecera), self._leer(binario)
+        except (OSError, EOFError) as error:
+            raise ValueError(
+                "El cálculo de la planta se ha detenido. Vuelve a abrir la aplicación."
+            ) from error
 
         def vector(d):
             return np.frombuffer(bloque, d["$"], d["n"], d["byte"]) if "$" in d else d

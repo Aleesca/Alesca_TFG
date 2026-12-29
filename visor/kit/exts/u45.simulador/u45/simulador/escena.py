@@ -137,6 +137,15 @@ class Escena:
         prim.typeName = tipo
         return prim
 
+    def _nodo(self, ruta):
+        """Nodo de una ruta de nombres, con los que le faltan por encima."""
+        camino = BASE
+        for x in ruta:
+            camino = camino.AppendChild(nombre_usd(x))
+            if not self.capa.GetPrimAtPath(camino):
+                self._prim(camino, "Xform").SetInfo("displayName", x)
+        return self.capa.GetPrimAtPath(camino)
+
     def _ver(self, prim, visible):
         return atributo(prim, "visibility", F.Token, "inherited" if visible else "invisible")
 
@@ -149,9 +158,7 @@ class Escena:
         cuerpo = FORMAS.AppendChild(f"_{m['id']}")
         if m["nube"] is not None:
             # La nube lleva su forma dentro: fuera no se usa.
-            cuerpo = BASE.AppendPath("/".join(nombre_usd(x) for x in m["rutas"][0])).AppendChild(
-                "Forma"
-            )
+            cuerpo = self._nodo(m["rutas"][0]).path.AppendChild("Forma")
         forma = self._prim(cuerpo, "Xform")
         malla = self._prim(cuerpo.AppendChild("Malla"), "Mesh")
         malla.SetInfo("apiSchemas", Sdf.TokenListOp.Create(prependedItems=["MaterialBindingAPI"]))
@@ -173,12 +180,7 @@ class Escena:
         self._pintar(datos, aspecto)
         for k, ruta in enumerate(m["rutas"]):
             i = m["primero"] + k
-            camino = BASE
-            for x in ruta:
-                camino = camino.AppendChild(nombre_usd(x))
-                if not self.capa.GetPrimAtPath(camino):
-                    self._prim(camino, "Xform").SetInfo("displayName", x)
-            prim = self.capa.GetPrimAtPath(camino)
+            prim = self._nodo(ruta)
             if m["nube"] is not None:
                 prim.typeName = "PointInstancer"
                 matrices = m["nube"].reshape(-1, 16)

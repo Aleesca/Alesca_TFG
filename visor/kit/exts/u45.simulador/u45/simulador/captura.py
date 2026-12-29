@@ -55,7 +55,7 @@ def rotulos(simulador, carpeta, desde, ancho):
             f"drawbox=x={x * k:.0f}:y=ih-{66 * k:.0f}:w={lado}:h={lado}:color=0x{tono}:t=fill"
         )
         filtros.append(texto(f"{clave}.txt", nombre, x + 28, 69, 22))
-    return ",\n".join([*filtros, f"setpts=N/{FPS}/TB", "format=yuv420p"])
+    return ",\n".join([*filtros, f"settb=1/{FPS}", "setpts=N:strip_fps=1", "format=yuv420p"])
 
 
 class Video:
@@ -159,24 +159,27 @@ async def medir(simulador, orden):
     largo = turno["fin_s"] - turno["inicio_s"]
     instantes = [turno["inicio_s"] + largo * azar.random() for _ in range(MUESTRAS)]
     await simulador.dibujar(instantes[0])
-    # Las mallas de un nodo se mueven juntas: basta la primera.
     rutas = {
         m["primero"] + k: "/".join(ruta[1:-1])
         for m in simulador.escena.mallas.values()
         for k, ruta in enumerate(m["rutas"])
-        if ruta[-1] == "Malla 1"
     }
     medidas = {}
     for t in instantes:
         await simulador.dibujar(t)
         # Fabric recalcula las posiciones absolutas al dibujar.
         await next_viewport_frame_async(get_active_viewport(), 2)
-        nodos = medidas[t] = {}
+        nodos = {}
         for i, ruta in rutas.items():
             prim = fabric.GetPrimAtPath(str(simulador.escena.instancias[i].path))
+            matriz = None
             if prim.GetAttribute("_worldVisibility").Get():
                 matriz = prim.GetAttribute("omni:fabric:worldMatrix").Get()
-                nodos[ruta] = [matriz[f][c] for f in range(4) for c in range(4)]
+                matriz = [matriz[f][c] for f in range(4) for c in range(4)]
+            # Las mallas de un nodo se mueven juntas. Si una va por su cuenta, el nodo no vale.
+            if nodos.setdefault(ruta, matriz) != matriz:
+                nodos[ruta] = []
+        medidas[t] = {ruta: matriz for ruta, matriz in nodos.items() if matriz is not None}
     formas = {}
     caja = UsdGeom.BBoxCache(0, ["default"], useExtentsHint=False, ignoreVisibility=True)
     for i, malla in simulador.escena.mallas.items():

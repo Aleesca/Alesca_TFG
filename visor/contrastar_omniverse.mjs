@@ -30,12 +30,11 @@ let peor = 0;
 const fallos = [];
 function comparar(donde, a, b) {
   cuenta.comparaciones++;
-  const error = a && b ? Math.max(...a.map((v, i) => Math.abs(v - b[i]))) : a || b ? Infinity : 0;
+  const error = a?.length && b ? Math.max(...a.map((v, i) => Math.abs(v - b[i]))) : a || b ? Infinity : 0;
   peor = Math.max(peor, error);
   if (!(error <= TOLERANCIA_MM)) fallos.push(donde + ": " + error);
 }
 const mm = (m) => m?.map((v) => v * 1000);
-const sitio = (m) => mm(m?.slice(12, 15));
 
 const modelos = {};
 for (const id of Object.keys(fichas).filter((k) => !(k in esquemas))) {
@@ -60,7 +59,7 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     const huesos = postura && esqueleto(postura);
     return PARTES.map((parte, i) => {
       const m = medido(ruta_ + "/" + parte);
-      comparar(`${ruta_}/${parte} en ${t}`, sitio(m), huesos && mm(huesos[i].premultiply(base).elements.slice(12, 15)));
+      comparar(`${ruta_}/${parte} en ${t}`, mm(m), huesos && mm(huesos[i].premultiply(base).elements));
       return m;
     });
   };
