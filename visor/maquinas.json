@@ -3065,7 +3065,7 @@
       }
     ],
     "puesto": {
-      "espera_mm": [2600, -450],
+      "espera_mm": [2650, -1800],
       "llega": "asiento",
       "sitios": {
         "puerta_0": [

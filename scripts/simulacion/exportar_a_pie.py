@@ -1,8 +1,9 @@
 """Exporta al simulador los caminos a pie entre puestos.
 
-Parte del suelo del motor y le quita los equipos de carga. Se anda por los bordes del pasillo y el
-carril de los vehículos se cruza de frente. Cada puesto guarda el nodo siguiente desde cualquier
-otro, así que sirve para todos los turnos. Necesita los pasillos de ``exportar_turno.py``.
+Parte del suelo del motor y le quita los equipos de carga y el carro extraído del horno. Se anda
+por los bordes del pasillo y el carril de los vehículos se cruza de frente. Cada puesto guarda el
+nodo siguiente desde cualquier otro, así que sirve para todos los turnos. Necesita los pasillos de
+``exportar_turno.py``.
 """
 
 import json
@@ -18,6 +19,7 @@ import calcular_recorridos_a_pie as pie
 import comprobar_medios_carga as medios
 import distribucion_elegida
 from comprobar_carga_horno import ANCHO_M as ANCHO_VEHICULO_M
+from comprobar_carga_horno import CARRO
 
 UI = datos.ROOT / "build/u45/app/ui"
 DESTINO = UI / "a_pie.json"
@@ -25,9 +27,24 @@ DESTINO = UI / "a_pie.json"
 SEPARACION_M = 0.3
 # El vehículo más ancho, la contrapesada, por el eje de su camino.
 MEDIO_CARRIL_M = ANCHO_VEHICULO_M / 2 + SEPARACION_M
+# Mientras transfiere la carga, un AGV puede no detectar a las personas. Nadie pasa a menos de 0,61 m
+# de donde para, medidos desde el cuerpo.
+AGV_M = (1.584, 0.91)
+APARTADO_M = 0.61 + SEPARACION_M
 # Cada metro dentro del carril cuenta como dos. Así compensa cruzarlo de frente, no en diagonal.
 RECARGO_CARRIL = 1.0
 HILOS = 8
+
+
+def paradas(vias):
+    """Rectángulo que se evita alrededor de cada sitio donde un AGV recoge o deja."""
+    formas = []
+    for via in vias:
+        for (x, y), (x1, y1) in ((via[0], via[1]), (via[-1], via[-2])):
+            largo, ancho = (v / 2 + APARTADO_M for v in AGV_M)
+            dx, dy = (largo, ancho) if abs(x1 - x) > abs(y1 - y) else (ancho, largo)
+            formas.append(shapely.box(x - dx, y - dy, x + dx, y + dy))
+    return shapely.union_all(formas)
 
 
 def enfrentados(puntos, tramos):
@@ -106,11 +123,17 @@ def calcular():
     fichas = datos.load(pie.FICHAS)
     filas = pie.puestos(elementos, implantacion, fichas)
     equipos = medios.huellas(filas, implantacion, fichas)
+    # El carro del horno pasa fuera el tiempo entre dos cestas y nadie anda por encima.
+    equipos += [
+        {"forma": pie.en_planta(shapely.box(*CARRO), m)}
+        for m in implantacion
+        if "carretilla_mm" in fichas[m["modelo"]].get("puesto", {})
+    ]
     suelo = medios.suelo_con_medios(elementos, implantacion, filas, equipos)
     vias = json.loads((UI / "pasillos.json").read_text(encoding="utf-8")).values()
     tramos = {tuple(sorted((tuple(a), tuple(b)))) for v in vias for a, b in pairwise(v)}
     nodos, siguiente = red_por_el_borde(
-        suelo.buffer(-SEPARACION_M, join_style="mitre"),
+        suelo.buffer(-SEPARACION_M, join_style="mitre") - paradas(vias),
         np.array(sorted(t for t in tramos if t[0] != t[1])),
         medios.accesos(filas, implantacion, fichas),
     )
