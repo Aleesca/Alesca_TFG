@@ -10,7 +10,7 @@ import math
 from bisect import bisect_right
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
-from itertools import count
+from itertools import batched, count
 
 import numpy as np
 
@@ -46,6 +46,7 @@ GUARDAR_S = 900
 URGE_CICLOS = 5
 # Días anteriores al primero con los que se llega al equilibrio de la reposición.
 PREVIOS = 3
+SITIO_LLENOS = 3  # huecos libres de la transferencia que hacen falta para bajar un vacío
 MARCHA_AGV_M_S = 1.2
 MANEJO_AGV_S = 30
 REINTENTO_S = 60
@@ -91,6 +92,7 @@ class Visita:
     servidos: int = 0
     espera: float = 0.0
     zona: str = ""
+    aplazada: bool = False
     contrapesada: int | None = None
     admitido_s: float = 0.0
     fases: list = field(default_factory=list)
@@ -122,11 +124,13 @@ class Tarea:
 
 
 class _Muelles(muelles._SimuladorMuelles):
-    """El DES de muelles con la manipulación de cada cita hecha bastidor a bastidor en la jornada."""
+    """El DES de muelles con la manipulación de cada cita y los traslados S-01 y S-02 hechos bastidor a bastidor
+    en la jornada. Los conductores se cuentan aquí para todo."""
 
     def __init__(self, jornada, camiones, escenario, rng_averias, dias):
         self.jornada = jornada
-        carga = muelles.leer_entradas_repositorio()["carga_residual_agv"]
+        carga = muelles.cargas_auxiliares(muelles.leer_entradas_repositorio()["carga_residual_agv"])
+        del carga["carga_out_por_camion_min"]  # S-01 y S-02
         super().__init__(
             camiones,
             n_in=2,
@@ -136,7 +140,7 @@ class _Muelles(muelles._SimuladorMuelles):
             dias_warmup=0,
             dias_medicion=dias,
             averias=(escenario, rng_averias),
-            **muelles.cargas_auxiliares(carga),
+            **carga,
         )
 
     def push(self, t, prio, accion, *args):
@@ -144,6 +148,14 @@ class _Muelles(muelles._SimuladorMuelles):
             self.jornada.empezar_cita(60 * self.ultimo_t, args[0].vid)
         else:
             super().push(t, prio, accion, *args)
+
+    def queda_conductor(self):
+        return self.op_muelle + self.op_aux + self.op_en_pausa < self.n_operarios
+
+    def trasladar(self, hasta_s):
+        """Ocupa a un conductor en un traslado de almacén."""
+        self.op_aux += 1
+        super().push(hasta_s / 60, 2, self._fin_almacen)
 
     def acabar(self, t_s, cam):
         cam.t_manip = t_s / 60 - cam.inicio_manip_min
@@ -167,7 +179,7 @@ def camiones_replica(dias, escenario=muelles.ESCENARIOS[0], replica=0):
     return muelles.generar_camiones_campana(escenario, dias, *s_camiones), s_averias
 
 
-def cantidades_citas(misiones, takt, dias):
+def cantidades_citas(consumos, takt, dias):
     """Familia y ``(trae, lleva)`` de cada camión, y las existencias físicas de preforma al empezar.
 
     Cada entrada repone lo que falta hasta el nivel al autorizarla. Antes del primer día se supone el consumo
@@ -176,24 +188,25 @@ def cantidades_citas(misiones, takt, dias):
     fechas = construir_calendario_anual_2025()["fechas_abiertas"]
     cliente = entregas.dias_cliente()
     niveles, _, _ = reposicion.niveles_y_huecos()
-    salidas = defaultdict(list)
-    for m in misiones:
-        if m["origen"] == "ALM-ENT":
-            salidas[m["familia"]].append(m["recogida_s"])
-    pedidos = {f: iter(entregas.citas_anuales(f, cliente, fechas, 0.0)) for f in FAMILIAS}
+    piezas = {f: [t for t, g in consumos if g == f] for f in FAMILIAS}
     del_dia = muelles.citas_dia()
+    pedidos = {}
+    for f in FAMILIAS:
+        citas = [n for _, n in entregas.citas_anuales(f, cliente, fechas, 0.0)]
+        por_dia = batched(citas, len(citas) // len(cliente), strict=True)
+        pedidos |= {(f, dia): iter(c) for dia, c in zip(cliente, por_dia, strict=True)}
     familia, cantidad, autorizado, antes = {}, {}, {}, {}
     for vid in range(-PREVIOS * len(del_dia), dias * len(del_dia)):
         dia, viaje = divmod(vid, len(del_dia))
         v = del_dia[viaje]
         f = familia[vid] = DE_NOMBRE[v.familia]
         if v.flujo == "OUT":
-            if dia >= 0 and fechas[dia] in cliente:
-                n = next(pedidos[f])[1]
+            if dia >= 0 and (f, fechas[dia]) in pedidos:
+                n = next(pedidos[f, fechas[dia]])
                 cantidad[vid] = (n, n)
             continue
         t = dia * DIA_S + 60 * v.cita - reposicion.AVISO_H * HORA_S
-        consumido = bisect_right(salidas[f], t) if t >= 0 else math.floor(t / (PIEZAS * takt))
+        consumido = (bisect_right(piezas[f], t) if t >= 0 else math.floor(t / takt)) // PIEZAS
         pide = min(reposicion.CARGA_MAX, max(0, consumido - autorizado.setdefault(f, consumido)))
         autorizado[f] += pide
         if vid < 0:
@@ -330,19 +343,25 @@ class Jornada:
         self.contrapesada = dict.fromkeys(range(1, muelles.CONDUCTORES_TURNO + 1), 0.0)
         # Un día más que la historia, para que los últimos camiones no salgan a un recinto vacío.
         dias = math.ceil(fin_s / DIA_S) + 1
-        familia, cantidades, preformas = cantidades_citas(misiones, takt, dias)
+        familia, cantidades, preformas = cantidades_citas(consumos, takt, dias)
         camiones, averias = camiones_replica(dias, escenario)
         por_dia = len(muelles.citas_dia())
+        # Los camiones sin cita de algunos escenarios no traen bastidores de esta historia.
+        citados = sorted((c for c in camiones if not c.es_sin_cita), key=lambda c: c.vid)
         self.visitas = {
             c.vid: Visita(
-                f"{c.flujo}-{c.vid // por_dia + 1:02d}-{c.vid % por_dia // 2 + 1:02d}",
+                f"{c.flujo}-{k // por_dia + 1:02d}-{k % por_dia // 2 + 1:02d}",
                 c,
-                familia[c.vid],
-                *cantidades[c.vid],
+                familia[k],
+                *cantidades[k],
             )
-            for c in camiones
-            if c.vid in cantidades
+            for k, c in enumerate(citados)
+            if k in cantidades
         }
+        self.saldo = (
+            Counter()
+        )  # bastidores aplazados de cada familia, que salen con sus citas siguientes
+        self.en_recinto = set()
         vienen = [v.camion for v in self.visitas.values()]
         self.muelles = _Muelles(self, vienen, escenario, averias, dias)
         self._poblar(existencias or existencias_iniciales(preformas))
@@ -516,9 +535,13 @@ class Jornada:
     def transferencia(self, zona, lado, urge, vacio=False):
         """Un hueco de la interfaz. Los contiguos a los reservados solo se usan si el bastidor no puede esperar.
 
-        Los vacíos no pasan de la mitad de los huecos. Si los llenaran, no se podría dejar el lleno que se los lleva.
+        Los vacíos no pasan de la mitad de los huecos ni ocupan los últimos libres. Si los llenaran, no se podría
+        dejar el lleno que se los lleva.
         """
-        for h in self.interfaz[zona, lado][1 if vacio else 0 :: 2 if vacio else 1]:
+        huecos = self.interfaz[zona, lado]
+        if vacio and sum(h not in self.ocupa for h in huecos) < SITIO_LLENOS:
+            return None
+        for h in huecos[1 if vacio else 0 :: 2 if vacio else 1]:
             if h not in self.ocupa:
                 if h in self.reservados:
                     return h
@@ -575,7 +598,7 @@ class Jornada:
         ref, al_dejar = tarea.tipo, None
         if tarea.visita:
             ref = tarea.visita.id
-            al_dejar = lambda b: self.traslados["S-01"].append((b, tarea.visita))  # noqa: E731
+            al_dejar = lambda b: self.al_pedido(b, tarea.visita)  # noqa: E731
         elif tarea.tipo == "vacio":
             al_dejar = self.vacio_listo
         self.mover(
@@ -605,11 +628,11 @@ class Jornada:
                         break
                     hechas.add(clave)
         # Los traslados del almacén los hace quien no está en un camión ni en su pausa.
-        conductores = self.muelles.n_operarios - self.muelles.op_en_pausa
-        ocupadas = sum(libre > self.t for libre in self.contrapesada.values())
         for k, libre in self.contrapesada.items():
-            if libre <= self.t and ocupadas < conductores and any(self.traslados.values()):
-                ocupadas += self._trasladar(k)
+            if libre <= self.t and self.muelles.queda_conductor() and (hasta := self._trasladar(k)):
+                self.contrapesada[k] = hasta
+                self.muelles.trasladar(hasta)
+                self.en(hasta, lambda: None)
 
     # Misiones de los AGV
     def por_mision(self, m, b, destino, al_dejar=None):
@@ -660,8 +683,8 @@ class Jornada:
         ]
 
     def recibir(self, m):
-        # El motor da los viajes por familia, pero el suelo se vacía por orden de llegada, sea cual sea la suya.
-        b = self.tomar_suelo("LLENOS", None)
+        # Si no hay ninguno accesible de la familia del viaje, sale el que lleva más tiempo en el suelo.
+        b = self.tomar_suelo("LLENOS", m["familia"]) or self.tomar_suelo("LLENOS", None)
         destino = self.transferencia("ENT", "muelle", True)
         if not b or not destino:
             return self.avisar("espacio" if b else "material", m["familia"], f"misión {m['id']}")
@@ -672,7 +695,8 @@ class Jornada:
         b = self.en_transferencia("ENT", "taller", f, False)
         if not b:
             return self.avisar("material", f, f"misión {m['id']}")
-        self.por_mision(m, b, "TALLER/" + m["destino"].split(":")[0], self.en_recepcion)
+        al_llegar = self.taller["recepcion", f].append
+        self.por_mision(m, b, "TALLER/" + m["destino"].split(":")[0], al_llegar)
 
     def a_linea(self, m):
         f = m["familia"]
@@ -682,6 +706,8 @@ class Jornada:
 
         def dejar(b):
             self.taller["linea", f].append(b)
+            for _ in range(self.adelantadas.pop(f, 0)):
+                self.consumir(f)
             if self.taller["vacios", f]:
                 sitio = self.hueco_suelo("VACIOS", f)
                 if not sitio:
@@ -691,16 +717,20 @@ class Jornada:
         self.por_mision(m, b, "TALLER/" + m["destino"].split(":")[0], dejar)
 
     def por_vuelta(self, b, m, destino, hasta, cola=None):
-        """Vuelta de una misión con un vacío. El motor no la registra, así que se hace a marcha nominal."""
+        """Vuelta de una misión con un vacío. El motor solo registra cuándo queda libre el vehículo, así que se hace
+        a marcha nominal y, si el vacío estaba listo a tiempo, no acaba más tarde."""
         desde = self.sitios.get(b.sitio) or self.caminos[f"{m['origen']}/{m['destino']}"][-1]
         anda = (abs(hasta[0] - desde[0]) + abs(hasta[1] - desde[1])) / MARCHA_AGV_M_S
         t = self.t + MANEJO_AGV_S
+        fin = t + anda + MANEJO_AGV_S
+        if m["retorno_s"] > t:
+            fin = min(fin, m["retorno_s"])
         al_dejar = None if cola is None else cola.append
-        self.mover(b, t, t + anda + MANEJO_AGV_S, destino, "agv", str(m["id"]), m["id"], al_dejar)
+        self.mover(b, t, fin, destino, "agv", str(m["id"]), m["id"], al_dejar)
 
     def consumir(self, f):
-        # Una pieza que viajó suelta entra antes que su bastidor. Se descuenta en cuanto este llega.
-        linea = self.taller["linea", f] or self.taller["recepcion", f]
+        # Una pieza que viajó suelta entra antes que su bastidor. Se descuenta en cuanto este llega a la línea.
+        linea = self.taller["linea", f]
         if not linea:
             self.adelantadas[f] += 1
             return
@@ -709,17 +739,16 @@ class Jornada:
         if not b.piezas:
             self.taller["vacios", f].append(linea.popleft())
 
-    def en_recepcion(self, b):
-        self.taller["recepcion", b.familia].append(b)
-        for _ in range(self.adelantadas.pop(b.familia, 0)):
-            self.consumir(b.familia)
-
     def terminar(self, m):
         f = m["familia"]
         destino = self.transferencia("PT", "taller", True)
-        if not self.taller["final", f] or not destino:
-            clase = "espacio" if self.taller["final", f] else "material"
-            return self.avisar(clase, f, f"misión {m['id']}")
+        if not self.taller["final", f]:
+            return self.avisar("material", f, f"misión {m['id']}")
+        if not destino:
+            # El lleno espera cargado a que haya sitio.
+            self.avisar("espacio", f, f"misión {m['id']}")
+            tarde = {k: m[k] + REINTENTO_S for k in ("recogida_s", "entrega_s")}
+            return self.en(tarde["recogida_s"], self.terminar, m | tarde)
         b = self.taller["final", f].popleft()
         # Las no aptas se juntan hasta llenar un bastidor, así que cada uno lleva solo un estado.
         self.finales[f] += PIEZAS
@@ -756,6 +785,7 @@ class Jornada:
         self.t = t
         v = self.visitas[vid]
         v.admitido_s = t
+        self.en_recinto.add(vid)
         entra = v.camion.flujo == "IN"
         # Quien entrega se lleva los vacíos listos que le quepan, aunque traiga menos llenos.
         listos = self.vacios_listos(v.familia) if entra else v.lleva
@@ -781,33 +811,58 @@ class Jornada:
     def marchar(self, t, vid):
         self.t = t
         v = self.visitas[vid]
+        self.en_recinto.remove(vid)
         for b in v.dentro:
             self.anotar(b, sitio="FUERA")
             self.fuera[b.circuito, b.familia].append(b)
 
     def pedir(self, v):
         """Baja el pedido a una zona de preparación que no tenga otro."""
+        if v.aplazada:
+            return None
         libre = [z for z in ("PEDIDO-1", "PEDIDO-2") if z not in self.zonas_pedido]
         if not libre:
             return self.en(self.t + REINTENTO_S, self.pedir, v)
         v.zona = libre[0]
         self.zonas_pedido[v.zona] = v
+        aplazados = min(self.saldo[v.familia], reposicion.CARGA_MAX - v.lleva)
+        self.saldo[v.familia] -= aplazados
+        v.lleva += aplazados
         for _ in range(v.lleva):
             self.encargar("PT", Tarea("pedido", v.cita_s, v.familia, visita=v))
+        return None
+
+    def al_pedido(self, b, v):
+        """Un bastidor bajado para un pedido que ya se ha cerrado vuelve a su hueco."""
+        if v.aplazada:
+            self.guardar(b)
+        else:
+            self.traslados["S-01"].append((b, v))
+
+    def cerrar_pedido(self, v):
+        """Lo que no ha llegado a tiempo deja de prepararse y queda para las citas siguientes."""
+        self.avisar("aplazado", v.familia, v.id)
+        self.saldo[v.familia] += v.lleva - v.servidos
+        v.aplazada = True
+        self.tareas["PT"] = [x for x in self.tareas["PT"] if x.visita is not v]
+        suyos = [x for x in self.traslados["S-01"] if x[1] is v]
+        self.traslados["S-01"] = deque(x for x in self.traslados["S-01"] if x[1] is not v)
+        for b, _ in suyos:
+            self.guardar(b)
 
     def _trasladar(self, k):
-        """Lleva un bastidor del pedido a su zona de preparación o un vacío del cliente al almacén."""
+        """Lleva un bastidor del pedido a su zona o un vacío del cliente al almacén. Da la hora a la que acaba."""
+        destino = None
         if self.traslados["S-01"]:
             b, v = self.traslados["S-01"][0]
             destino, tipo = self.hueco_suelo(v.zona, v.familia), "S-01"
-        else:
+        if not destino and self.traslados["S-02"]:
             b, tipo = self.tomar_suelo(self.traslados["S-02"][0], None), "S-02"
             destino = b and self.transferencia("PT", "muelle", False, True)
         if not destino:
-            return False
+            return None
         self.traslados[tipo].popleft()
         c = self.ciclo_out
-        self.contrapesada[k] = self.t + c
         self.mover(
             b,
             self.t + TOMA * c,
@@ -818,8 +873,7 @@ class Jornada:
             tipo,
             None if tipo == "S-01" else self.guardar,
         )
-        self.en(self.t + c, lambda: None)
-        return True
+        return self.t + c
 
     def empezar_cita(self, t, vid):
         self.t = t
@@ -857,19 +911,25 @@ class Jornada:
                 v.servidos += 1
                 sitio = f"CAMION/{v.id}/{v.servidos - 1}"
                 return self._mover_cita(v, b, sitio, 1, v.dentro.append)
-            if not entra and self.t < v.cita_s + ESPERA_PEDIDO_S:
+            en_camino = v.zona and any(
+                s in self.ocupa for calle in self.calles[v.zona].values() for s in calle
+            )
+            if not entra and (en_camino or self.t < v.cita_s + ESPERA_PEDIDO_S):
                 return self._esperar(v, "pedido")
-            self.avisar("aplazado", v.familia, v.id)
+            if not entra:
+                self.cerrar_pedido(v)
         self.zonas_pedido.pop(v.zona, None)
         self.contrapesada[v.contrapesada] = self.t
         self.muelles.acabar(self.t, v.camion)
         return None
 
     def _esperar(self, v, motivo):
+        """Mientras espera, su conductor sigue con los traslados, que son los que hacen sitio y bajan el pedido."""
         if not v.espera:
             self.avisar(motivo, v.familia, v.id)
-        v.espera += REINTENTO_S
-        self.en(self.t + REINTENTO_S, self.servir, v)
+        sigue = self._trasladar(v.contrapesada) or self.t + REINTENTO_S
+        v.espera += sigue - self.t
+        self.en(sigue, self.servir, v)
 
     def _mover_cita(self, v, b, destino, sentido, al_dejar):
         paso = v.paso_s(sentido)
@@ -895,9 +955,12 @@ class Jornada:
         self.anotar(b, estado="libre")
 
 
-def visitas_completas(jornada, dura):
-    """Visitas que ya han salido, con sus fases."""
-    lista = [v for v in jornada.visitas.values() if 0 < 60 * v.camion.salida_min < jornada.fin_s]
+def visitas_completas(jornada, cierre_s, dura):
+    """Visitas que ya han salido, con sus fases. Las que entran antes del cierre tienen que haber acabado."""
+    dentro = [jornada.visitas[k] for k in jornada.en_recinto]
+    if faltan := sorted(v.id for v in dentro if v.admitido_s < cierre_s):
+        raise ValueError(f"Siguen en el recinto al acabar la historia: {faltan}")
+    lista = [v for v in jornada.visitas.values() if v.camion.salida_min]
     dar_fases(lista, dura)
     return lista
 
@@ -933,7 +996,7 @@ def tablas(jornada, inicio_s, fin_s, dura):
                 "admision_s": v.admitido_s,
                 "fases": v.fases,
             }
-            for v in visitas_completas(jornada, dura)
+            for v in visitas_completas(jornada, fin_s, dura)
             if v.fases[0]["inicio_s"] < fin_s and v.fases[-1]["fin_s"] > inicio_s
         ],
         "avisos": [a for a in jornada.avisos if inicio_s <= a[0] < fin_s],

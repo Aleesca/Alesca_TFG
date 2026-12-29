@@ -112,6 +112,7 @@ def test_la_carga_de_cada_camion_es_la_de_sus_movimientos(con_averias):
         baja = [m for m in historia.movimientos if m[3].startswith(f"CAMION/{c['id']}/")]
         sube = [m for m in historia.movimientos if m[4].startswith(f"CAMION/{c['id']}/")]
         assert (len(baja), len(sube)) == (c["trae"], c["lleva"])
+        assert {historia.bastidores[m[0]].familia for m in baja + sube} == {c["familia"]}
         manipula = next(f for f in c["fases"] if f["nombre"] == "manipulacion")
         assert all(
             manipula["inicio_s"] <= m[1] < m[2] <= manipula["fin_s"] + 1e-6 for m in baja + sube
@@ -135,3 +136,6 @@ def test_sin_terminado_se_aplaza_el_pedido(dura):
     primero = next(a for a in historia.avisos if a[1] == "aplazado")
     visita = next(v for v in historia.visitas.values() if v.id == primero[3])
     assert visita.camion.flujo == "OUT" and visita.servidos < visita.lleva
+    # Lo que se baja tarde vuelve al almacén, y el conductor que espera sigue sacando los vacíos del retorno.
+    assert not [m for m in historia.movimientos if m[8] == visita.id and m[1] > primero[0]]
+    assert [m for m in historia.movimientos if m[8] == "S-02" and m[1] > primero[0]]
