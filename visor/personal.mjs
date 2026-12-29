@@ -48,18 +48,22 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
   const sitio = ({ j, e }, t) =>
     enPlano(j, sitioEn(modelo, fichas[instaladas[j].modelo], historiales.get(clave(unidades[j])), t, e));
   const esperar = (j, [x, y]) => {
-    const [ox, oy] = fichas[instaladas[j].modelo].operario_mm;
+    const { operario_mm, puesto } = fichas[instaladas[j].modelo];
+    const [ox, oy] = puesto.espera_mm ?? operario_mm;
     return enPlano(j, [ox + x, oy + y, 0]);
   };
   // Vueltas que da al equipo desde el acceso del puesto hasta donde trabaja.
   const rodeo = (j) => (fichas[instaladas[j].modelo].puesto.rodeo_mm ?? []).map((p) => enPlano(j, [...p, 0]));
+  // La red llega al borde de la máquina. Con un pórtico delante, se entra por fuera de su cuna.
+  const acceso = (j) =>
+    fichas[instaladas[j].modelo].puesto.espera_mm
+      ? esperar(j, [0, APARTE_MM[0][1]]).slice(0, 2)
+      : red.nodos[nodo[j]].map((v) => v * 1000);
   // Esquinas del camino entre dos puestos, con sus accesos.
   function esquinas(a, b) {
-    const puntos = [];
-    for (let n = nodo[a]; ; n = red.siguiente[nodo[b]][n]) {
-      puntos.push(red.nodos[n].map((v) => v * 1000));
-      if (n === nodo[b]) return puntos;
-    }
+    const puntos = [acceso(a)];
+    for (let n = nodo[a]; (n = red.siguiente[nodo[b]][n]) !== nodo[b]; ) puntos.push(red.nodos[n].map((v) => v * 1000));
+    return [...puntos, acceso(b)];
   }
   function tramo(desde_s, hasta_s, puntos) {
     const acumulado = [0];

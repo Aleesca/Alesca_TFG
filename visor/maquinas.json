@@ -852,6 +852,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [2300, -760],
       "llega": "colgada",
       "portico": {
         "y_mm": -600,
@@ -1654,6 +1655,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [1600, -760],
       "llega": "colgada",
       "portico": {
         "y_mm": -600,
@@ -1819,6 +1821,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [3280, -760],
       "llega": "colgada",
       "portico": {
         "y_mm": -600,
@@ -1979,6 +1982,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [1400, -760],
       "llega": "colgada",
       "portico": {
         "y_mm": -600,
@@ -2123,6 +2127,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [1300, -760],
       "llega": "colgada",
       "portico": {
         "y_mm": -600,
@@ -2533,7 +2538,8 @@
       "portico": {
         "y_mm": 1748.5,
         "alto_mm": 150,
-        "cuna": false
+        "cuna": false,
+        "columna": "derecha"
       },
       "sitios": {
         "cuna": [
@@ -2692,6 +2698,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [1700, -760],
       "llega": "colgada",
       "portico": {
         "y_mm": -600,
@@ -3011,6 +3018,7 @@
       }
     ],
     "puesto": {
+      "espera_mm": [-1090, -450],
       "llega": null,
       "sitios": {
         "puerta_0": [

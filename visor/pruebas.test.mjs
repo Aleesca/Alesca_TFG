@@ -488,6 +488,23 @@ test("una avería a mitad de la carga deja la tapa apoyada y el gesto se retoma"
   assert.equal(apoyos.size, 2);
 });
 
+test("la preparación entre ciclos lleva al operario al panel sin enseñar la descarga anterior", () => {
+  const j = turno.modelo.unidades.findIndex((u) => turno.porPuesto.get(clave(u))?.some((e) => e.tipo === "fases" && !e.fase));
+  const u = turno.modelo.unidades[j],
+    ficha = fichas[instalados[j].modelo];
+  const historial = turno.porPuesto.get(clave(u));
+  const e = historial.find((x) => x.tipo === "fases" && !x.fase);
+  const operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === u.recurso);
+  // También cuando el turno empieza con ella.
+  for (const suyo of [historial, [e]]) {
+    const s = situacion(turno.modelo, ficha, suyo, e.inicio_s + 60, e);
+    const { persona } = ver(fichas, instalados[j].modelo, operaciones, s);
+    assert.equal(s.gesto.b.haz, "Prepara la máquina");
+    assert.equal(s.presente, false);
+    assert.deepEqual(persona.sitio, ficha.puesto.sitios.panel);
+  }
+});
+
 test("la vista de la tapa no depende de lo que se haya consultado antes", async () => {
   const { buffer } = new Uint8Array(readFileSync(archivos + "tapa.glb"));
   const { scene } = await new GLTFLoader().parseAsync(buffer, "");

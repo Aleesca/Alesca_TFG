@@ -25,9 +25,8 @@ const caja = new T.BoxGeometry(),
   matriz = new T.Matrix4();
 // Una llamada de dibujo por parte y modelo, también para todo el personal.
 function serie(grupo, partes, cantidad) {
-  return partes.map(({ geometry, material, userData }) => {
+  return partes.map(({ geometry, material }) => {
     const m = new T.InstancedMesh(geometry, material, cantidad);
-    m.name = userData.parte;
     m.frustumCulled = false;
     m.castShadow = m.receiveShadow = false;
     grupo.add(m);
@@ -364,7 +363,7 @@ export function nave(
   const tela = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
   const personas = serie(
     grupo,
-    cuerpo().map((geometry) => ({ geometry, material: tela, userData: {} })),
+    cuerpo().map((geometry) => ({ geometry, material: tela })),
     Object.values(dotacion).reduce((a, b) => a + b),
   );
   // Cada persona ocupa siempre la misma instancia.
@@ -381,7 +380,7 @@ export function nave(
     });
   }
   // Cada piso lleva a su gente, así que se oculta con él.
-  const oficina = cuerpo(OFICINA).map((geometry) => ({ geometry, material: tela, userData: {} }));
+  const oficina = cuerpo(OFICINA).map((geometry) => ({ geometry, material: tela }));
   const porPiso = pisos.map((piso, p) => {
     const suyos = oficinistas(0).filter((x) => x.piso === p);
     const mallas = serie(piso, oficina, suyos.length);
