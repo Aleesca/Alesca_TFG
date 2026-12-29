@@ -1,5 +1,7 @@
 # Simulador U-45 para Windows
 
+El simulador tiene dos aplicaciones con el mismo turno, las mismas máquinas y los mismos gestos. `U45.exe` es la ligera y funciona en cualquier Windows. La de [Omniverse](#omniverse) dibuja la planta con trazado de rayos y necesita una tarjeta RTX.
+
 Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y Three.js para dibujar la planta. **Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
 
 ## Manejo
@@ -11,7 +13,7 @@ Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y
 - **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
 - **Menú.** Abre y guarda turnos, exporta la imagen, el vídeo y el balance, y copia el código de ejecución.
 
-Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
+Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), los de cada puesto y los colores de estado en [`informe.mjs`](informe.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
 
 ## Máquinas
 
@@ -81,20 +83,40 @@ Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_im
 
 ## Omniverse
 
-[`omniverse.ps1`](omniverse.ps1) lleva el turno ya compilado a Omniverse y graba un vídeo. Es una salida aparte para imágenes y vídeo, y `U45.exe` no la necesita. Hacen falta una tarjeta RTX, ffmpeg, la aplicación de Kit en `C:\Omniverse\kit-app-template` (o su ruta en `-Kit`) y unos 15 GB libres para los fotogramas, que se borran al terminar.
+Compila antes el visor y abre la aplicación con
 
 ```powershell
 ./visor/omniverse.ps1
 ```
 
-1. [`exportar_usd.mjs`](exportar_usd.mjs) escribe `build/u45/omniverse/turno/turno.usda` con los GLB, las poses, los vehículos y los estados de la aplicación. El movimiento va grabado en `timeSamples` y cada código de tiempo es un fotograma del vídeo. La escena está en metros con Y hacia arriba. Dentro de cada máquina las cotas siguen en milímetros con Z hacia arriba.
-2. [`render_omniverse.py`](../scripts/simulacion/render_omniverse.py) abre la escena en Kit sin ventana, mide los nodos móviles y dibuja los fotogramas.
-3. [`contrastar_usd.mjs`](contrastar_usd.mjs) compara lo medido con la aplicación compilada en 31 instantes del tramo. Mira la posición de cada máquina, sus puertas, ejes, amarres y piezas, dónde está cada persona, también al caminar, si sus manos tocan lo que deben, y las cotas de cada modelo. Si algo difiere más de 0,01 mm, el proceso se detiene antes de grabar.
+Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template`, o su ruta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento.
 
-El turno pasa a 120 veces su velocidad, con la hora, los colores de estado y el aviso sobre los movimientos ilustrativos en el propio vídeo. Entre dos fotogramas pasan 4 s, así que una puerta puede abrirse de golpe. Para ver una carga a velocidad real, graba un solo puesto con su índice en `modelo.unidades` y un tramo en segundos del día
+Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
+
+- [`gemelo.mjs`](gemelo.mjs) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
+- [`espejo.mjs`](espejo.mjs) compara la escena con la anterior y envía solo lo que ha cambiado.
+- [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
+
+### Comprobación
 
 ```powershell
-./visor/omniverse.ps1 -Nombre lagun -Velocidad 1 -Camara /U45/_Puestos/_Mecanizado_de_tapa_1/Camara -Tramo '--puesto','29','--desde','29040','--hasta','29062'
+./visor/omniverse.ps1 -Comprobar
 ```
 
-`-SinVideo` se queda en la comprobación. La escena se abre también en la aplicación USD Composer de Kit, con una cámara por puesto, la vista de planta y la del recorrido. El contraste cubre los puestos y su personal. Los vehículos usan las mismas funciones que la aplicación, pero no se miden aparte. No se exportan los rótulos de bloque ni la vista **Pieza**. El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
+Recorre 31 instantes del turno en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. Falla si algo difiere más de 0,02 mm. Los vehículos no se miden aparte.
+
+### Vídeo
+
+La opción del menú graba la vista actual. Sin abrir la ventana, este comando graba el turno completo a 120 veces su velocidad con un recorrido por la nave
+
+```powershell
+./visor/omniverse.ps1 -Video build/u45/omniverse/turno.mp4
+```
+
+A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de golpe. Para ver una carga a velocidad real, elige un puesto por su índice en `modelo.unidades` y un tramo en segundos del día
+
+```powershell
+./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Vista foco -Puesto 29 -Velocidad 1 -Desde 29040 -Hasta 29062
+```
+
+El vídeo lleva la hora, los colores de estado y el aviso sobre los movimientos ilustrativos. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.

@@ -1,0 +1,288 @@
+"""Escena USD de la planta. Recibe de `espejo.mjs` las mallas y lo que cambia en cada instante.
+
+Los nodos, su color y si se ven van en la capa USD. El movimiento se escribe en Fabric, la copia que dibuja Omniverse,
+porque pasar cada matriz por USD deja la reproducción a la mitad de imágenes por segundo.
+"""
+
+import re
+import unicodedata
+
+import numpy as np
+import usdrt
+from pxr import Gf, Sdf, UsdGeom, UsdLux, Vt
+
+BASE = Sdf.Path("/U45")
+FORMAS = BASE.AppendChild("Formas")
+MATERIALES = BASE.AppendChild("Materiales")
+CAMARA = BASE.AppendChild("Camara")
+F = Sdf.ValueTypeNames
+UNIFORMES = {"subdivisionScheme", "info:id", "xformOpOrder"}
+
+
+def nombre_usd(texto):
+    """Identificador válido en USD. El nombre con tildes queda en `displayName`."""
+    llano = unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode()
+    return "_" + re.sub(r"[^A-Za-z0-9]+", "_", llano)
+
+
+def atributo(prim, nombre, tipo, valor, interpolacion=None):
+    spec = prim.attributes.get(nombre)
+    if spec is None:
+        fijo = Sdf.VariabilityUniform if nombre in UNIFORMES else Sdf.VariabilityVarying
+        spec = Sdf.AttributeSpec(prim, nombre, tipo, fijo)
+    if valor is not None:
+        spec.default = valor
+    if interpolacion:
+        spec.SetInfo("interpolation", interpolacion)
+    return spec
+
+
+class Escena:
+    def __init__(self, etapa, etapa_id):
+        self.etapa = etapa
+        self.fabric = usdrt.Usd.Stage.Attach(etapa_id)
+        self.capa = etapa.GetRootLayer()
+        UsdGeom.SetStageUpAxis(etapa, UsdGeom.Tokens.y)
+        UsdGeom.SetStageMetersPerUnit(etapa, 1)
+        etapa.SetDefaultPrim(UsdGeom.Xform.Define(etapa, BASE).GetPrim())
+        UsdGeom.Scope.Define(etapa, MATERIALES)
+        UsdGeom.Imageable(UsdGeom.Scope.Define(etapa, FORMAS)).MakeInvisible()
+        cielo = UsdLux.DomeLight.Define(etapa, BASE.AppendPath("Luces/Cielo"))
+        cielo.CreateIntensityAttr(700)
+        cielo.CreateColorAttr(Gf.Vec3f(0.93, 0.96, 1))
+        sol = UsdLux.DistantLight.Define(etapa, BASE.AppendPath("Luces/Sol"))
+        sol.CreateIntensityAttr(1800)
+        sol.CreateAngleAttr(1.5)
+        sol.CreateColorAttr(Gf.Vec3f(1, 0.97, 0.91))
+        sol.AddTransformOp().Set(mirar(Gf.Vec3d(-80, 165, 65), Gf.Vec3d(0)))
+        self.geometrias = {}
+        self.mallas = {}
+        self.instancias = {}  # número de instancia: su prim
+        self.matrices = {}  # número de instancia: el atributo con su matriz
+        self.vivas = {}  # número de instancia: su matriz en Fabric
+        self.por_vincular = []
+        self.movidas = {}  # matrices que aún no están en la capa USD
+        self.vistas = {}  # número de instancia: el atributo con su visibilidad
+        self.escondidas = set()
+        self.materiales = {}
+        self.raices = {}
+
+    def _vincular(self):
+        """Fabric recibe un nodo nuevo al dibujar el cuadro siguiente a su alta."""
+        faltan = []
+        for i in self.por_vincular:
+            matriz = self.fabric.GetPrimAtPath(str(self.instancias[i].path)).GetAttribute(
+                "omni:fabric:localMatrix"
+            )
+            if matriz.IsValid():
+                self.vivas[i] = matriz
+            else:
+                faltan.append(i)
+        self.por_vincular = faltan
+
+    def exportar(self, ruta):
+        """Guarda la escena completa en el instante que se ve."""
+        with Sdf.ChangeBlock():
+            for i, fila in self.movidas.items():
+                self.matrices[i].default = Gf.Matrix4d(*fila)
+        self.movidas.clear()
+        self.capa.Export(ruta)
+
+    def aplicar(self, cuadro):
+        if self.por_vincular:
+            self._vincular()
+        nuevas = cuadro["nuevas"]
+        for g in nuevas["geometrias"]:
+            self.geometrias[g["id"]] = g
+        # Un solo aviso de cambio por cuadro, también para miles de instancias.
+        with Sdf.ChangeBlock():
+            aspectos = {a["id"]: a for a in cuadro["aspectos"]}
+            for m in nuevas["mallas"]:
+                self._alta(m, aspectos.pop(m["id"]))
+            for a in aspectos.values():
+                self._pintar(self.mallas[a["id"]], a)
+            for k, visible in cuadro["raices"].items():
+                if self.raices.get(k) != visible and self.capa.GetPrimAtPath(
+                    BASE.AppendChild(nombre_usd(k))
+                ):
+                    self.raices[k] = visible
+                    self._ver(self.capa.GetPrimAtPath(BASE.AppendChild(nombre_usd(k))), visible)
+            for i in cuadro["ocultas"].tolist():
+                self.vistas[i].default = "invisible"
+                self.escondidas.add(i)
+            filas = cuadro["matrices"].reshape(-1, 16).astype(float).tolist()
+            for i, fila in zip(cuadro["ids"].tolist(), filas, strict=True):
+                viva = self.vivas.get(i)
+                if viva:
+                    viva.Set(usdrt.Gf.Matrix4d(*fila))
+                    self.movidas[i] = fila
+                if not viva or i in self.escondidas:
+                    # Al volver a verse, Omniverse relee el nodo de la capa.
+                    self.matrices[i].default = Gf.Matrix4d(*fila)
+                    self.vistas[i].default = "inherited"
+                    self.escondidas.discard(i)
+                    self.movidas.pop(i, None)
+            for i, *rgb in cuadro["tintes"]:
+                self._tenir(i, rgb)
+            for k, desde, n in cuadro["tramos"]:
+                self._recortar(self.mallas[k], desde, n)
+            for k, n in cuadro["cuentas"]:
+                m = self.mallas[k]
+                m["puntos"].default = Vt.Vec3fArray.FromNumpy(m["nube"][:n])
+                m["prototipos"].default = Vt.IntArray(n)
+
+    def _prim(self, ruta, tipo):
+        prim = Sdf.CreatePrimInLayer(self.capa, ruta)
+        prim.specifier = Sdf.SpecifierDef
+        prim.typeName = tipo
+        return prim
+
+    def _ver(self, prim, visible):
+        return atributo(prim, "visibility", F.Token, "inherited" if visible else "invisible")
+
+    def _colocar(self, prim):
+        atributo(prim, "xformOpOrder", F.TokenArray, ["xformOp:transform"])
+        return atributo(prim, "xformOp:transform", F.Matrix4d, Gf.Matrix4d(1))
+
+    def _alta(self, m, aspecto):
+        g = self.geometrias[m["geometria"]]
+        cuerpo = FORMAS.AppendChild(f"_{m['id']}")
+        if m["nube"] is not None:
+            # La nube lleva su forma dentro: fuera no se usa.
+            cuerpo = BASE.AppendPath("/".join(nombre_usd(x) for x in m["rutas"][0])).AppendChild(
+                "Forma"
+            )
+        forma = self._prim(cuerpo, "Xform")
+        malla = self._prim(cuerpo.AppendChild("Malla"), "Mesh")
+        malla.SetInfo("apiSchemas", Sdf.TokenListOp.Create(prependedItems=["MaterialBindingAPI"]))
+        atributo(
+            malla, "points", F.Point3fArray, Vt.Vec3fArray.FromNumpy(g["puntos"].reshape(-1, 3))
+        )
+        atributo(
+            malla,
+            "normals",
+            F.Normal3fArray,
+            Vt.Vec3fArray.FromNumpy(g["normales"].reshape(-1, 3)),
+            "vertex",
+        )
+        atributo(malla, "subdivisionScheme", F.Token, "none")
+        atributo(malla, "doubleSided", F.Bool, True)
+        datos = {**m, "g": g, "malla": malla}
+        self.mallas[m["id"]] = datos
+        self._recortar(datos, 0, len(g["indices"]))
+        self._pintar(datos, aspecto)
+        for k, ruta in enumerate(m["rutas"]):
+            i = m["primero"] + k
+            camino = BASE
+            for x in ruta:
+                camino = camino.AppendChild(nombre_usd(x))
+                if not self.capa.GetPrimAtPath(camino):
+                    self._prim(camino, "Xform").SetInfo("displayName", x)
+            prim = self.capa.GetPrimAtPath(camino)
+            if m["nube"] is not None:
+                prim.typeName = "PointInstancer"
+                matrices = m["nube"].reshape(-1, 16)
+                datos["nube"] = matrices[:, 12:15].copy()
+                # Todas las instancias de una nube tienen el mismo tamaño y ninguna gira.
+                self._colocar(forma).default = Gf.Matrix4d().SetScale(
+                    Gf.Vec3d(*matrices[0, [0, 5, 10]].tolist())
+                )
+                Sdf.RelationshipSpec(prim, "prototypes", False).targetPathList.explicitItems = [
+                    cuerpo
+                ]
+                datos["puntos"] = atributo(prim, "positions", F.Point3fArray, Vt.Vec3fArray())
+                datos["prototipos"] = atributo(prim, "protoIndices", F.IntArray, Vt.IntArray())
+            else:
+                prim.referenceList.prependedItems = [Sdf.Reference("", cuerpo)]
+                prim.instanceable = not m["tenida"]
+            self.instancias[i] = prim
+            self.matrices[i] = self._colocar(prim)
+            self.vistas[i] = self._ver(prim, False)
+            self.escondidas.add(i)
+            self.por_vincular.append(i)
+
+    def _recortar(self, m, desde, n):
+        indices = m["g"]["indices"][desde : desde + n].astype(np.int32)
+        atributo(m["malla"], "faceVertexIndices", F.IntArray, Vt.IntArray.FromNumpy(indices))
+        atributo(m["malla"], "faceVertexCounts", F.IntArray, Vt.IntArray(len(indices) // 3, 3))
+
+    def _pintar(self, m, aspecto):
+        g = m["g"]
+        color = np.asarray(aspecto["color"], np.float32)
+        if aspecto["porVertice"]:
+            colores = g["colores"].reshape(-1, g["canales"])
+            m["color"] = colores[:, :3] * color
+            if g["canales"] == 4:
+                opacidad = colores[:, 3] * aspecto["opacidad"]
+                atributo(
+                    m["malla"],
+                    "primvars:displayOpacity",
+                    F.FloatArray,
+                    Vt.FloatArray.FromNumpy(opacidad),
+                    "vertex",
+                )
+        else:
+            m["color"] = color[None]
+        self._color(m["malla"], m["color"])
+        clave = (
+            aspecto["metal"],
+            aspecto["rugosidad"],
+            aspecto["transparente"],
+            aspecto["opacidad"],
+            aspecto["plano"],
+            g["canales"],
+        )
+        enlace = m["malla"].relationships.get("material:binding") or Sdf.RelationshipSpec(
+            m["malla"], "material:binding", False
+        )
+        enlace.targetPathList.explicitItems = [self._material(clave)]
+
+    def _color(self, malla, colores):
+        valor = Vt.Vec3fArray.FromNumpy(np.ascontiguousarray(colores, np.float32))
+        atributo(
+            malla,
+            "primvars:displayColor",
+            F.Color3fArray,
+            valor,
+            "vertex" if len(colores) > 1 else "constant",
+        )
+
+    def _tenir(self, i, rgb):
+        m = next(x for x in self.mallas.values() if 0 <= i - x["primero"] < len(x["rutas"]))
+        encima = Sdf.CreatePrimInLayer(self.capa, self.instancias[i].path.AppendChild("Malla"))
+        self._color(encima, m["color"] * np.asarray(rgb, np.float32))
+
+    def _material(self, clave):
+        if clave in self.materiales:
+            return self.materiales[clave]
+        metal, rugosidad, transparente, opacidad, plano, canales = clave
+        ruta = self.materiales[clave] = MATERIALES.AppendChild(f"_{len(self.materiales) + 1}")
+        self._prim(ruta, "Material")
+        salida = atributo(self.capa.GetPrimAtPath(ruta), "outputs:surface", F.Token, None)
+        sombreado = self._prim(ruta.AppendChild("Sombreado"), "Shader")
+        atributo(sombreado, "info:id", F.Token, "UsdPreviewSurface")
+        Sdf.AttributeSpec(sombreado, "outputs:surface", F.Token)
+        salida.connectionPathList.explicitItems = [sombreado.path.AppendProperty("outputs:surface")]
+        atributo(sombreado, "inputs:metallic", F.Float, metal)
+        atributo(sombreado, "inputs:roughness", F.Float, rugosidad)
+
+        def leer(primvar, tipo, valor, entrada):
+            lector = self._prim(ruta.AppendChild(primvar), "Shader")
+            atributo(lector, "info:id", F.Token, f"UsdPrimvarReader_{tipo}")
+            atributo(lector, "inputs:varname", F.String, primvar)
+            Sdf.AttributeSpec(lector, "outputs:result", valor)
+            atributo(
+                sombreado, f"inputs:{entrada}", F.Color3f if valor == F.Float3 else valor, None
+            ).connectionPathList.explicitItems = [lector.path.AppendProperty("outputs:result")]
+
+        leer("displayColor", "float3", F.Float3, "emissiveColor" if plano else "diffuseColor")
+        if transparente and canales == 4:
+            leer("displayOpacity", "float", F.Float, "opacity")
+        elif transparente:
+            atributo(sombreado, "inputs:opacity", F.Float, opacidad)
+        return ruta
+
+
+def mirar(ojo, objetivo):
+    """Matriz de una cámara o una luz en `ojo` que apunta a `objetivo`."""
+    return Gf.Matrix4d().SetLookAt(ojo, objetivo, Gf.Vec3d(0, 1, 0)).GetInverse()
