@@ -3,16 +3,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Box3, Vector3 } from "three";
+import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
 import { aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
+import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { agarres, apoyos, delCuerpo, esqueleto } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
+import { ficha, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { piezas } from "./pieza.mjs";
+import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 
 const archivos = "../build/u45/app/ui/";
@@ -464,25 +467,78 @@ test("nadie queda dentro de la Lagun al cerrar y la tapa siempre está sujeta", 
 
 test("una avería a mitad de la carga deja la tapa apoyada y el gesto se retoma", () => {
   const [carga] = cicloDe("TAP-01");
-  const historial = [
-    { ...carga, fin_s: 9 },
-    { tipo: "incidentes", inicio_s: 9, fin_s: 100 },
-    { ...carga, inicio_s: 100, fin_s: 121 },
-  ];
-  const s = (t) => situacion(turno.modelo, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
-  const tapa = (t) =>
-    ver(fichas, "lagun-l2000", ["TAP-01"], s(t))
-      .partes.find((p) => p.modelo === "amarre-tapa")
-      .nodos["Tapa de culata · junta arriba"];
-  assert.equal(s(50).gesto.b.piezas[0], "umbral");
   const { centro_mm, medio_mm } = fichas["amarre-tapa"].piezas[0];
-  // Con la mesa en el sitio de carga, 200 mm más cerca de la puerta.
-  const [x, y, z] = aplicar(tapa(50), centro_mm);
-  assert.deepEqual(
-    [x, y - 200, z - medio_mm[2]].map(Math.round),
-    fichas["lagun-l2000"].puesto.sitios_pieza.entrada.slice(0, 3),
-  );
-  assert.deepEqual(s(100).gesto, s(50).gesto);
+  const [ex, ey, ez] = fichas["lagun-l2000"].puesto.sitios_pieza.entrada;
+  const apoyos = new Set();
+  for (let corte = 0.3; corte < carga.fin_s; corte += 0.3) {
+    const historial = [
+      { ...carga, fin_s: corte },
+      { tipo: "incidentes", inicio_s: corte, fin_s: 100 },
+      { ...carga, inicio_s: 100, fin_s: 100 + carga.fin_s - corte },
+    ];
+    const s = (t) => situacion(turno.modelo, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
+    const { nodos } = ver(fichas, "lagun-l2000", ["TAP-01"], s(50)).partes.find((p) => p.modelo === "amarre-tapa");
+    const [x, y, z] = aplicar(nodos["Tapa de culata · junta arriba"], centro_mm);
+    // O sigue en el soporte, 200 mm más cerca de la puerta por la mesa, o está en el útil.
+    const enSoporte = distancia([x, y - 200, z - medio_mm[2]], [ex, ey, ez]) < 1;
+    if (!enSoporte) assert.ok(distancia([x, y, z], centro_mm) < 1, "suspendida al cortar en " + corte);
+    apoyos.add(enSoporte);
+    assert.deepEqual(s(100).gesto, s(50).gesto);
+  }
+  assert.equal(apoyos.size, 2);
+});
+
+test("la preparación entre ciclos lleva al operario al panel sin enseñar la descarga anterior", () => {
+  const j = turno.modelo.unidades.findIndex((u) => turno.porPuesto.get(clave(u))?.some((e) => e.tipo === "fases" && !e.fase));
+  const u = turno.modelo.unidades[j],
+    ficha = fichas[instalados[j].modelo];
+  const historial = turno.porPuesto.get(clave(u));
+  const e = historial.find((x) => x.tipo === "fases" && !x.fase);
+  const operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === u.recurso);
+  // También cuando el turno empieza con ella.
+  for (const suyo of [historial, [e]]) {
+    const s = situacion(turno.modelo, ficha, suyo, e.inicio_s + 60, e);
+    const { persona } = ver(fichas, instalados[j].modelo, operaciones, s);
+    assert.equal(s.gesto.b.haz, "Prepara la máquina");
+    assert.equal(s.presente, false);
+    assert.deepEqual(persona.sitio, ficha.puesto.sitios.panel);
+  }
+});
+
+test("la vista de la tapa no depende de lo que se haya consultado antes", async () => {
+  const { buffer } = new Uint8Array(readFileSync(archivos + "tapa.glb"));
+  const { scene } = await new GLTFLoader().parseAsync(buffer, "");
+  const caras = new Float32Array(new Uint8Array(readFileSync(archivos + "junta.bin")).buffer);
+  const celda = celdaTapa(scene, turno.modelo, fichas, caras);
+  const historial = cicloDe("TAP-01");
+  const foto = (t) => {
+    celda.actualizar(historial, t, enCurso(historial, t));
+    scene.updateMatrixWorld(true);
+    const vistas = [];
+    scene.traverseVisible((o) => o.isMesh && vistas.push(o.matrixWorld.toArray()));
+    return vistas;
+  };
+  // El cambio de herramienta dura 2 s.
+  const instantes = Array.from({ length: Math.floor(historial.at(-1).fin_s) }, (_, i) => i + 0.4);
+  const ida = instantes.map(foto);
+  // Se retrocede de 59 en 59 s, así que a cada cambio de herramienta se llega desde el planeado.
+  for (const i of instantes.keys()) {
+    const k = (253 * i) % ida.length;
+    assert.deepEqual(foto(instantes[k]), ida[k], "en " + instantes[k]);
+  }
+});
+
+test("la ficha de un puesto se renueva cada vez que cambian sus datos", () => {
+  for (const u of turno.modelo.unidades) {
+    const vistas = new Map();
+    for (let t = inicio_s; t < fin_s; t += 97) {
+      const e = enCurso(turno.porPuesto.get(clave(u)) ?? [], t);
+      const k = suceso(turno, u, e, t),
+        datos = JSON.stringify(ficha(turno, u, e, t));
+      assert.equal(vistas.get(k) ?? datos, datos, puesto(u) + " en " + t);
+      vistas.set(k, datos);
+    }
+  }
 });
 
 test("al andar, el pie de apoyo no resbala", () => {
@@ -573,4 +629,41 @@ test("las figuras de oficina siguen sentadas en su silla y mueven las manos sin 
   );
   // Cada figura cambia de postura a lo largo de un par de minutos.
   assert.ok(actos.size > 14);
+});
+
+test("el espejo manda cada cambio una vez y reproduce la escena entera", () => {
+  const raiz = new Group(),
+    piso = new Group();
+  const material = new MeshStandardMaterial();
+  const lote = new InstancedMesh(new BoxGeometry(), material, 3);
+  const suelta = new Mesh(new BoxGeometry(), material);
+  piso.add(suelta);
+  raiz.add(lote, piso);
+  const cambios = espejo({ Planta: raiz });
+  const vista = new Map();
+  const seguir = () => {
+    const c = cambios();
+    c.ids.forEach((id, i) => vista.set(id, c.matrices[16 * i + 12]));
+    c.ocultas.forEach((id) => vista.delete(id));
+    return [...c.ids, ...c.ocultas];
+  };
+  const poner = (i, x, alto = 1) => {
+    lote.setMatrixAt(i, new Matrix4().makeScale(1, alto, 1).setPosition(x, 0, 0));
+    lote.instanceMatrix.needsUpdate = true;
+  };
+  [1, 2, 3].forEach((x, i) => poner(i, x));
+  assert.equal(seguir().length, 4);
+  assert.deepEqual(seguir(), []);
+  // Se mueve una, se esconde otra aplastada, y una más queda fuera de la cuenta con el piso oculto.
+  poner(0, 5);
+  poner(1, 0, 0);
+  lote.count = 2;
+  piso.visible = false;
+  assert.equal(seguir().length, 4);
+  assert.deepEqual([...vista], [[0, 5]]);
+  lote.count = 3;
+  piso.visible = true;
+  suelta.position.x = 7;
+  assert.equal(seguir().length, 2);
+  assert.deepEqual([...vista.values()].toSorted(), [3, 5, 7]);
 });

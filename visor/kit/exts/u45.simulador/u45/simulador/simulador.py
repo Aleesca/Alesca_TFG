@@ -1,0 +1,227 @@
+"""Estado de la aplicación: el instante, la vista y el puesto elegido. Pide cada cuadro a Node y lo lleva a la escena."""
+
+import asyncio
+import subprocess
+import time
+from collections import deque
+
+import omni.kit.app
+import omni.usd
+from omni.kit.viewport.utility import get_active_viewport
+from pxr import Gf, Sdf, UsdGeom
+
+from .escena import BASE, CAMARA, Escena, mirar, nombre_usd
+from .gemelo import RAIZ, Gemelo
+
+EN_VUELO = 2  # cuadros que se calculan mientras se dibujan los anteriores
+FOCAL = 32.11  # con apertura de 20,25 mm da los 35° de altura de la vista «Puesto» de U45.exe
+
+
+class Simulador:
+    def __init__(self):
+        self.gemelo = Gemelo()
+        self.escena = None
+        self.turno = self.cuadro = self.vista = self.archivo = None
+        self.t = 0.0
+        self.modo, self.seleccion = "planta", 0
+        self.pausa, self.velocidad = True, 60
+        self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
+        self.al_cambiar = {"turno": [], "vista": [], "cuadro": [], "error": []}
+        self._por_ver = self._por_dibujar = True
+        self._ancla = (0.0, 0.0)
+        self._evento = None
+
+    def _avisar(self, que, *args):
+        for f in self.al_cambiar[que]:
+            f(*args)
+
+    # Órdenes de la interfaz
+    async def abrir(self, archivo=None):
+        self.reproducir(False)
+        self.ocupado = True
+        try:
+            self.turno = await self.gemelo.pedir("turno", archivo=archivo)
+        finally:
+            self.ocupado = False
+        self.archivo = archivo
+        if self.escena is None:
+            contexto = omni.usd.get_context()
+            await contexto.new_stage_async()
+            self.escena = Escena(contexto.get_stage(), contexto.get_stage_id())
+            self.camara = UsdGeom.Camera.Define(self.escena.etapa, CAMARA)
+            self.pose = self.camara.AddTransformOp()
+            self.camara.CreateClippingRangeAttr(Gf.Vec2f(0.1, 1000))
+            get_active_viewport().camera_path = str(CAMARA)
+            rutas = (
+                BASE.AppendPath("_Planta/_Puestos").AppendChild(nombre_usd(p["nombre"]))
+                for p in self.turno["puestos"]
+            )
+            self.puesto_de = {r: i for i, r in enumerate(rutas)}
+        self.t, self.seleccion = self.turno["t"], self.turno["i"]
+        self._avisar("turno")
+        self.ver("planta")
+
+    def ver(self, modo):
+        if self.ocupado:
+            return
+        cambia_velocidad = (
+            self._por_ver == "velocidad"
+            or self.vista is None
+            or (modo == "pieza") != (self.modo == "pieza")
+        )
+        self.modo = modo
+        self._por_ver = "velocidad" if cambia_velocidad else True
+
+    def elegir(self, i):
+        if self.ocupado:
+            return
+        self.seleccion = i
+        dentro = self.modo == "foco" or self.modo in self.turno["pisos"]
+        self.ver("foco" if dentro else self.modo)
+
+    def elegir_ruta(self, ruta):
+        """Elige el puesto al que pertenece un elemento de la escena."""
+        for prefijo in Sdf.Path(ruta).GetPrefixes():
+            if prefijo in self.puesto_de:
+                self.elegir(self.puesto_de[prefijo])
+                return
+
+    def mover(self, t):
+        if self.ocupado:
+            return
+        self.t = min(max(t, self.turno["inicio_s"]), self.turno["fin_s"])
+        self._ancla = (time.perf_counter(), self.t)
+        self._por_dibujar = True
+
+    def saltar(self, t):
+        self.reproducir(False)
+        self.mover(t)
+
+    def acelerar(self, velocidad):
+        self.velocidad = velocidad
+        self.mover(self.t)
+
+    def reproducir(self, activo):
+        self.pausa = not activo
+        if self.turno:
+            self.mover(
+                self.turno["inicio_s"] if activo and self.t >= self.turno["fin_s"] else self.t
+            )
+
+    # Dibujo
+    async def actualizar_vista(self):
+        velocidad, self._por_ver = self._por_ver == "velocidad", False
+        self.vista = await self.gemelo.pedir("vista", modo=self.modo, seleccion=self.seleccion)
+        if velocidad:
+            self.velocidad = self.vista["velocidades"]["inicial"]
+        self._evento = None
+        # Construir una pieza tarda un momento. La cámara espera a que esté.
+        cuadro = await self.pedir_cuadro()
+        self.encuadrar(self.vista["camara"])
+        self.mover(self.t)
+        self._avisar("vista")
+        self.mostrar(cuadro)
+
+    def encuadrar(self, c):
+        objetivo, desde = Gf.Vec3d(*c["objetivo"]), Gf.Vec3d(*c["desde"])
+        self.pose.Set(mirar(objetivo + desde, objetivo))
+        self.camara.CreateProjectionAttr("orthographic" if c["orto"] else "perspective")
+        alto = 20.25
+        ancho_px, alto_px = get_active_viewport().resolution
+        proporcion = ancho_px / alto_px
+        if c["orto"]:
+            # La apertura de una cámara ortográfica se mide en décimas de metro.
+            alto = 20 * max(c["escala"], c["ancho"] / proporcion)
+        self.camara.CreateVerticalApertureAttr(alto)
+        self.camara.CreateHorizontalApertureAttr(alto * proporcion)
+        self.camara.CreateFocalLengthAttr(FOCAL)
+        # Alrededor de este punto gira la cámara con el ratón.
+        centro = self.camara.GetPrim().CreateAttribute(
+            "omni:kit:centerOfInterest", Sdf.ValueTypeNames.Vector3d, True
+        )
+        centro.Set(Gf.Vec3d(0, 0, -desde.GetLength()))
+
+    def pedir_cuadro(self):
+        return self.gemelo.pedir(
+            "cuadro",
+            t=self.t,
+            modo=self.modo,
+            seleccion=self.seleccion,
+            zancada=self.pausa or self.velocidad < self.turno["sin_zancada"],
+            conocido=self._evento,
+        )
+
+    def mostrar(self, cuadro):
+        self.escena.aplicar(cuadro)
+        self.cuadro = cuadro
+        if cuadro["ficha"]:
+            self._evento = cuadro["evento"]
+        self._avisar("cuadro")
+
+    async def dibujar(self, t):
+        """Un instante completo, para grabar y medir."""
+        if self._por_ver:
+            await self.actualizar_vista()
+        self.t = t
+        self.mostrar(await self.pedir_cuadro())
+
+    async def bucle(self):
+        """Reloj de la aplicación. Los cuadros se muestran todos y en orden, porque cada uno solo trae lo que cambia."""
+        pendientes = deque()
+        while True:
+            await omni.kit.app.get_app().next_update_async()
+            try:
+                while pendientes and (pendientes[0].done() or self._por_ver or self.ocupado):
+                    self.mostrar(await pendientes.popleft())
+                if self.ocupado:
+                    continue
+                if self._por_ver:
+                    await self.actualizar_vista()
+                if len(pendientes) == EN_VUELO or (self.pausa and not self._por_dibujar):
+                    continue
+                self._por_dibujar = False
+                if not self.pausa:
+                    ahora, desde = self._ancla
+                    self.t = min(
+                        self.turno["fin_s"], desde + (time.perf_counter() - ahora) * self.velocidad
+                    )
+                    if self.t == self.turno["fin_s"]:
+                        self.reproducir(False)
+                pendientes.append(asyncio.ensure_future(self.pedir_cuadro()))
+            except ValueError as error:
+                self.pausa, self._por_dibujar = True, False
+                self._avisar("error", str(error))
+
+    async def simular(self, *fallo):
+        """Vuelve a calcular el turno con el motor. `fallo` es el centro, la hora en segundos y la reparación."""
+        orden = [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(RAIZ / "scripts/uv.ps1"),
+        ]
+        orden += ["run", "--locked", "python", "scripts/simulacion/exportar_turno.py"]
+        if fallo:
+            orden += ["--fallo", *map(str, fallo)]
+
+        def calcular():
+            return subprocess.run(
+                orden,
+                cwd=RAIZ,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+
+        resultado = await asyncio.get_event_loop().run_in_executor(None, calcular)
+        if resultado.returncode:
+            raise ValueError("Error al simular. " + resultado.stderr[-350:])
+        await self.abrir(str(RAIZ / f"build/u45/app/ui/{'averia' if fallo else 'turno'}.jsonl.gz"))
+
+    def cerrar(self):
+        self.gemelo.cerrar()

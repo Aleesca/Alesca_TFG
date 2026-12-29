@@ -1,0 +1,52 @@
+[package]
+title = "Simulador U-45"
+version = "0.9.0"
+description = "Turno de la planta U-45 en Omniverse"
+
+[dependencies]
+"u45.simulador" = {}
+"omni.kit.viewport.rtx" = {}
+
+[settings]
+renderer.enabled = "rtx"
+renderer.active = "rtx"
+telemetry.enableAnonymousData = false
+
+[settings.app]
+window.title = "U-45  ·  Simulador de mecanizado  ·  Omniverse"
+window.width = 1600
+window.height = 950
+extensions.registryEnabled = false
+fastShutdown = true
+content.emptyStageOnStart = true
+renderer.skipWhileMinimized = true
+file.ignoreUnsavedOnExit = true
+
+[settings.app.exts.folders]
+'++' = ["${app}/exts"]
+
+[settings.app.viewport]
+defaults.hud.visible = false
+defaults.fillViewport = true
+
+[settings.persistent.app.viewport]
+displayOptions = 0
+
+# El ratón se maneja como en U45.exe: girar, desplazar, acercar y pulsar una máquina.
+[settings.exts."omni.kit.viewport.window".bindings.camera]
+TumbleGesture = "LeftButton"
+PanGesture = "RightButton"
+ZoomGesture = "Alt RightButton"
+LookGesture = "Ctrl RightButton"
+FlightMode = "Ctrl RightButton"
+FlightSpeedGesture = "Ctrl RightButton"
+
+[settings.exts."omni.kit.viewport.window".bindings.selection]
+SelectionClickGesture = "LeftButton"
+SelectionDragGesture = "Ctrl LeftButton"
+
+[settings.exts."omni.kit.viewport.window".bindings.objectClick]
+ObjectDoubleClickGesture = "Ctrl Alt LeftButton"
+
+[settings.exts."omni.kit.viewport.window".bindings.contextMenu]
+ContextMenuClick = "Ctrl Alt RightButton"

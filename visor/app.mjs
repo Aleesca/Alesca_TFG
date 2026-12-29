@@ -1,51 +1,33 @@
 import {
-  avanceEn,
-  clave,
-  exigir,
-  faseEn,
-  inflar,
-  leer,
-} from "./turno.mjs";
+  PISOS,
+  SIN_ZANCADA,
+  VISTAS,
+  apertura,
+  avance,
+  balance,
+  ficha,
+  formato,
+  hex,
+  hora,
+  leyenda,
+  nota,
+  situar,
+  suceso,
+  velocidades,
+  verPieza,
+  verPlanta,
+} from "./informe.mjs";
+import { clave, exigir, inflar, leer } from "./turno.mjs";
 import { escena } from "./escena.mjs";
 import { linea } from "./linea.mjs";
 import { lista } from "./lista.mjs";
-import { colores, estado, repartir } from "./nave.mjs";
-import { ALERTAS, ESTADOS, LINEAS, fase, modelo, puesto } from "./nombres.mjs";
-import { COLOR } from "./pieza.mjs";
+import { colores, repartir } from "./nave.mjs";
+import { ALERTAS, ESTADOS, LINEAS, modelo, puesto } from "./nombres.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("escena");
-// Desde esta velocidad las personas se desplazan sin mover las piernas.
-const SIN_ZANCADA = 30;
-const VISTAS = ["planta", "plano", "foco", "pieza"],
-  PISOS = ["baja", "oficina2", "oficina3"];
-const COLORES_PIEZA = [
-  ["En curso", COLOR.ahora],
-  ["Bruto", COLOR.bruto],
-  ["Semiacabado", COLOR.semi],
-  ["Acabado", COLOR.final],
-];
-const COLORES_TAPA = [
-  ["Sobrematerial de junta", 0x138787],
-  ["Sobremedida de los alojamientos", 0xf19a18],
-  ["Aprietes", 0x365d9b],
-];
-const hex = (tono) => "#" + tono.toString(16).padStart(6, "0");
 for (const [k, tono] of Object.entries(colores))
   document.documentElement.style.setProperty("--" + k, hex(tono));
-const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
-const milimetros = (v) =>
-  v.toLocaleString("es-ES", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-const hora = (t) => new Date(t * 1000).toISOString().slice(11, 19);
-const duracion = (s) =>
-  s < 120
-    ? Math.ceil(s) + " s"
-    : s < 3600
-      ? Math.ceil(s / 60) + " min"
-      : Math.floor(s / 3600) + " h " + Math.floor((s % 3600) / 60) + " min";
 const json = async (archivo) => (await fetch(archivo)).json();
 async function recurso(ruta) {
   const respuesta = await fetch(ruta, { cache: "no-store" });
@@ -96,7 +78,7 @@ function seleccionar(i) {
   $("equipo").textContent = modelo(equipos[i].modelo);
   ultimo = null;
   if (celda()) vista("pieza");
-  else if (modo === "foco" || PISOS.includes(modo)) vista("foco");
+  else if (modo === "foco" || modo in PISOS) vista("foco");
   else actualizar();
 }
 
@@ -151,125 +133,46 @@ function fotograma() {
   cuadro = requestAnimationFrame(fotograma);
 }
 
-function leyenda(tapa) {
-  const muestra = (texto, tono, k) => {
-    const s = document.createElement("span"),
-      i = document.createElement("i");
-    i.className = "forma";
-    if (k) i.dataset.estado = k;
-    else i.style.background = hex(tono);
-    s.append(i, texto);
-    if (k) s.append(document.createElement("output"));
-    return s;
-  };
+function muestras() {
   $("leyenda").replaceChildren(
-    ...(celda()
-      ? (tapa ? COLORES_TAPA : COLORES_PIEZA).map(([texto, tono]) =>
-          muestra(texto, tono),
-        )
-      : Object.entries(ESTADOS).map(([k, texto]) => muestra(texto, null, k))),
+    ...leyenda(modo, unidad()).map(({ texto, k, tono }) => {
+      const s = document.createElement("span"),
+        i = document.createElement("i");
+      i.className = "forma";
+      if (k) i.dataset.estado = k;
+      else i.style.background = hex(tono);
+      s.append(i, texto);
+      if (k) s.append(document.createElement("output"));
+      return s;
+    }),
   );
 }
 function vista(destino) {
   sincronizar();
   const cambio = celda() !== (destino === "pieza");
   modo = destino;
-  const oficinas = PISOS.includes(modo);
-  for (const id of [...VISTAS, ...PISOS]) pulsado(id, modo === id);
+  const oficinas = modo in PISOS;
+  for (const id of [...Object.keys(VISTAS), ...Object.keys(PISOS)]) pulsado(id, modo === id);
   pulsado("oficinas", oficinas);
   $("pisos").hidden = !oficinas;
   if (cambio || !$("vel").length) {
-    $("vel").replaceChildren(
-      ...(celda() ? [0.25, 1, 4, 10] : [1, 10, 30, 60, 120]).map(
-        (v) => new Option(formato(v) + "×", v),
-      ),
-    );
-    $("vel").value = celda() ? 1 : 60;
+    const { inicial, valores } = velocidades(modo);
+    $("vel").replaceChildren(...valores.map((v) => new Option(formato(v) + "×", v)));
+    $("vel").value = inicial;
   }
-  const tapa = celda() && unidad().recurso === "centro_tapa";
-  leyenda(tapa);
-  $("nota").textContent = tapa
-    ? "Las trayectorias son las de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. El doble brazo, los gestos y el momento de cada apriete dentro de la fase son ilustrativos."
-    : celda()
-      ? "Las superficies del CAD se agrupan por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor."
-      : oficinas
-        ? "La ocupación de las oficinas es ilustrativa."
-        : "Los gestos, su reparto dentro de cada fase, el pórtico de los cigüeñales, las carreras sin fuente y la circulación por pasillos son ilustrativos. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
+  muestras();
+  $("nota").textContent = nota(modo, unidad());
   ultimo = null;
   graficos.vista(modo, seleccion);
   mover(t);
 }
 
-function detalle(ahora) {
-  const actual = faseEn(turno.porPuesto.get(clave(unidad())) ?? [], ahora);
-  if (!actual) {
-    graficos.vacio();
-    return "Sin pieza todavía";
-  }
-  const { e, hecho, total } = actual;
-  if (e.operacion === "TAP-01") {
-    const { v, pose, corte_s } = graficos.tapa(
-      turno.porPuesto.get(clave(unidad())),
-      ahora,
-      ahora < e.fin_s ? e : undefined,
-    );
-    const partes = [];
-    if (pose) {
-      partes.push(
-        ["X", "Y", "Z"]
-          .map((eje, i) => eje + " " + milimetros(pose.xyz[i]))
-          .join("  "),
-      );
-      partes.push(
-        pose.avance && ahora < e.fin_s
-          ? formato(pose.avance) + " mm/min"
-          : "Sin corte",
-      );
-    }
-    if (corte_s) partes.push(milimetros(v) + " cm³ de junta");
-    return partes.join(", ");
-  }
-  const { op, f, hechas } = avanceEn(turno.modelo.ruta, actual);
-  const pasada = graficos.pieza(e.familia, op, f, hechas, ahora);
-  return pasada && f > 0 && f < 1 ? "Superficie " + pasada.join(" de ") : "";
-}
-
-const nombre = (e) =>
-  e.fase
-    ? fase(turno.modelo.ruta[e.operacion].fases[e.fase - 1].nombre)
-    : "Preparación o tarea auxiliar";
-function piezas({ familia, piezas: ids }) {
-  if (!ids?.length) return "";
-  return (
-    LINEAS[familia] +
-    " " +
-    (ids.length > 4
-      ? ids[0] + " y " + (ids.length - 1) + " más"
-      : ids.join(", "))
-  );
-}
-function panel(e, ahora) {
-  const k = estado(e);
-  $("ahora").querySelector("i").dataset.estado = k;
-  $("ahora").querySelector("b").textContent = ESTADOS[k];
-  const tarea = !e
-    ? ""
-    : e.tipo === "incidentes"
-      ? e.decision === "reanudar"
-        ? "Al reparar sigue la misma pieza"
-        : "Al reparar queda libre"
-      : e.operacion
-        ? nombre(e)
-        : "";
-  const datos = [
-    ["Código", e?.operacion ?? unidad().bloque],
-    ["Tarea", tarea],
-    ["Pieza", e ? piezas(e) : ""],
-    ["Operario", e?.persona == null ? "" : String(e.persona + 1)],
-    ["Horario", e ? hora(e.inicio_s) + " a " + hora(e.fin_s) : ""],
-  ];
+function panel(e) {
+  const f = ficha(turno, unidad(), e, t);
+  $("ahora").querySelector("i").dataset.estado = f.estado;
+  $("ahora").querySelector("b").textContent = ESTADOS[f.estado];
   $("dato").replaceChildren(
-    ...datos.flatMap(([titulo, valor]) => {
+    ...f.datos.flatMap(([titulo, valor]) => {
       const dt = document.createElement("dt"),
         dd = document.createElement("dd");
       dt.textContent = titulo;
@@ -278,24 +181,20 @@ function panel(e, ahora) {
       return [dt, dd];
     }),
   );
-  $("ciclo").textContent = e?.ciclo ? "Ciclo " + e.ciclo + " del motor." : "";
-  const ciclo = turno.ciclos.get(e?.ciclo);
-  const historial = turno.porPuesto.get(clave(unidad())) ?? [];
-  $("sub").textContent = ciclo ? "Fases del ciclo" : "Próximas tareas";
+  $("ciclo").textContent = f.ciclo;
+  $("sub").textContent = f.titulo;
   $("lista").replaceChildren(
-    ...(ciclo ?? historial.filter((p) => p.inicio_s > ahora).slice(0, 20)).map(
-      (f) => {
-        const boton = document.createElement("button"),
-          cuando = document.createElement("time"),
-          texto = document.createElement("span");
-        cuando.textContent = hora(f.inicio_s);
-        texto.textContent = f.tipo === "fases" ? nombre(f) : ESTADOS[estado(f)];
-        boton.append(cuando, texto);
-        boton.setAttribute("aria-current", f === e);
-        boton.addEventListener("click", () => saltar(f.inicio_s));
-        return boton;
-      },
-    ),
+    ...f.filas.map((fila) => {
+      const boton = document.createElement("button"),
+        cuando = document.createElement("time"),
+        texto = document.createElement("span");
+      cuando.textContent = hora(fila.t);
+      texto.textContent = fila.texto;
+      boton.append(cuando, texto);
+      boton.setAttribute("aria-current", fila.actual);
+      boton.addEventListener("click", () => saltar(fila.t));
+      return boton;
+    }),
   );
   $("lista")
     .querySelector("[aria-current=true]")
@@ -306,14 +205,8 @@ function actualizar() {
   $("barra").value = t;
   $("barra").setAttribute("aria-valuetext", hora(t));
   tiempo.instante(t);
-  const ocupadas = new Map(),
-    viajes = [];
-  for (const e of turno.activos(t))
-    if (e.tipo === "misiones") viajes.push(e);
-    else if (e.tipo !== "colas" && e.recurso) ocupadas.set(clave(e), e);
-  const estados = turno.modelo.unidades.map((u) =>
-    estado(ocupadas.get(clave(u))),
-  );
+  const situacion = situar(turno, t),
+    { ocupadas, estados } = situacion;
   puestos.estados(estados);
   const cuenta = Object.groupBy(estados, (k) => k);
   $("n_alertas").textContent = estados.filter((k) => ALERTAS.has(k)).length;
@@ -321,32 +214,17 @@ function actualizar() {
     s.parentElement.lastElementChild.textContent =
       cuenta[s.dataset.estado]?.length ?? 0;
   const actual = ocupadas.get(clave(unidad()));
-  $("progreso").value = actual
-    ? (t - actual.inicio_s) / (actual.fin_s - actual.inicio_s)
-    : 0;
-  $("resto").textContent = actual ? "Quedan " + duracion(actual.fin_s - t) : "";
-  if (ultimo !== actual) {
-    panel(actual, t);
-    ultimo = actual;
+  const { hecho, resto } = avance(actual, t);
+  $("progreso").value = hecho;
+  $("resto").textContent = resto;
+  const ahora = suceso(turno, unidad(), actual, t);
+  if (ultimo !== ahora) {
+    panel(actual);
+    ultimo = ahora;
   }
-  if (celda()) $("lectura").textContent = detalle(t);
-  else {
-    const { presentes, gesto } = graficos.planta(
-      turno.porPuesto,
-      ocupadas,
-      viajes,
-      t,
-      seleccion,
-      pausa || velocidad < SIN_ZANCADA,
-    );
-    $("lectura").textContent =
-      modo === "foco" && gesto
-        ? gesto
-        : presentes +
-          " operarios trabajando, " +
-          viajes.length +
-          " transportes en marcha";
-  }
+  $("lectura").textContent = celda()
+    ? verPieza(graficos, turno, unidad(), t)
+    : verPlanta(graficos, turno, situacion, t, modo, seleccion, pausa || velocidad < SIN_ZANCADA);
   for (const [f, en_curso, acabadas] of turno.indicadores(t))
     $("p_" + f).textContent = en_curso + " en curso, " + acabadas + " acabadas";
 }
@@ -421,21 +299,12 @@ async function cargar(b) {
   turno = nuevo;
   bytes = b;
   tiempo.cargar(turno);
-  const { inicio_s, fin_s, fallo: averia } = turno.config;
-  $("barra").min = inicio_s;
-  $("barra").max = fin_s;
-  t = averia?.inicio_s ?? inicio_s;
-  seleccion = turno.modelo.unidades.findIndex((u) =>
-    averia
-      ? u.recurso === averia.recurso && u.unidad === averia.unidad
-      : u.recurso === "centro_tapa",
-  );
-  $("run").textContent = averia
-    ? "Avería en " +
-      puesto(unidad()).toLowerCase() +
-      " a las " +
-      hora(t).slice(0, 5)
-    : "Turno de referencia";
+  const inicio = apertura(turno);
+  $("barra").min = turno.config.inicio_s;
+  $("barra").max = turno.config.fin_s;
+  t = inicio.t;
+  seleccion = inicio.i;
+  $("run").textContent = inicio.titulo;
   $("codigo").lastElementChild.textContent = turno.meta.runId.slice(0, 8);
   $("codigo").title = turno.meta.runId;
   modo = "planta";
@@ -543,16 +412,8 @@ function grabar() {
   $("video").disabled = true;
   reproducir(true);
 }
-function balance() {
-  const filas = ["familia,inicial,entradas,buenas,rechazos,final"];
-  for (const [f, v] of Object.entries(turno.balance))
-    filas.push(
-      [f, v.inicial, v.entradas, v.buenas, v.rechazos, v.final].join(","),
-    );
-  descargar(
-    new Blob([filas.join("\n")], { type: "text/csv" }),
-    "balance-turno.csv",
-  );
+function guardarBalance() {
+  descargar(new Blob([balance(turno)], { type: "text/csv" }), "balance-turno.csv");
 }
 
 function teclado(e) {
@@ -574,7 +435,7 @@ async function iniciar() {
   await cargar(await recurso("turno.jsonl.gz"));
   simulador();
   const pulsar = (id, accion) => $(id).addEventListener("click", accion);
-  for (const m of [...VISTAS, ...PISOS]) pulsar(m, () => vista(m));
+  for (const m of [...Object.keys(VISTAS), ...Object.keys(PISOS)]) pulsar(m, () => vista(m));
   pulsar("oficinas", () => vista("baja"));
   pulsar("play", () => reproducir(pausa));
   $("barra").addEventListener("input", (e) => mover(+e.target.value));
@@ -591,7 +452,7 @@ async function iniciar() {
     e.target.value = "";
   });
   pulsar("captura", () => canvas.toBlob((b) => descargar(b, "U45.png")));
-  pulsar("csv", balance);
+  pulsar("csv", guardarBalance);
   pulsar("video", grabar);
   pulsar("detener", grabar);
   pulsar("codigo", async () => {

@@ -106,7 +106,10 @@ export function celdaTapa(raiz, modelo, fichas, caras) {
       const { pose, corte_s, taladros, altura, herramienta } = s.ciclo;
       const { sale, entra, cambio } = herramienta;
       const cambiando = cambio > 0 && cambio < 1;
-      for (const u of [fresa, barra, repuesto, brazo]) u.visible = false;
+      for (const u of [fresa, barra, repuesto, brazo]) {
+        u.visible = false;
+        u.rotation.y = 0;
+      }
       const util = utiles[cambio >= 1 ? entra : sale];
       situar(punto, pose?.xyz ?? [0, 0, 0]);
       punto.y += (1 - altura) * 1.5;

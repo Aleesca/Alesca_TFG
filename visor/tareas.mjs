@@ -530,6 +530,10 @@ function secuencia(ficha, op, fases, n, total) {
   return pasos;
 }
 
+const PREPARA = { ...siguiente(reposo(null), { haz: "Prepara la máquina", en: "panel", der: "marcha", mira: "pantalla" }), mandos: {} };
+/** Gesto de la preparación entre dos ciclos, que no es una fase de la ruta. El operario acude al panel y se queda. */
+export const preparacion = (hecho) => ({ a: PREPARA, b: PREPARA, u: suave(acotar(hecho / 1.5)), empieza: true });
+
 /**
  * Lo que hace el puesto en un instante de la fase `n`. Devuelve el estado de partida `a`, el de llegada `b` y la
  * parte hecha `u` entre los dos. Todo lo que se toca se mueve con la misma `u`, así que la mano no se separa.

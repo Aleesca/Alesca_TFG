@@ -1,5 +1,7 @@
 # Simulador U-45 para Windows
 
+El simulador tiene dos aplicaciones con el mismo turno, las mismas máquinas y los mismos gestos. `U45.exe` es la ligera y funciona en cualquier Windows. La de [Omniverse](#omniverse) dibuja la planta con trazado de rayos y necesita una tarjeta RTX.
+
 Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y Three.js para dibujar la planta. **Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
 
 ## Manejo
@@ -11,7 +13,7 @@ Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y
 - **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
 - **Menú.** Abre y guarda turnos, exporta la imagen, el vídeo y el balance, y copia el código de ejecución.
 
-Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
+Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), los de cada puesto y los colores de estado en [`informe.mjs`](informe.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
 
 ## Máquinas
 
@@ -36,19 +38,21 @@ El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, la
 
 El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mjs`](personas.mjs) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
 
-Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos trae la pieza, mide o rebaba y la devuelve al soporte. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro.
+Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos trae la pieza, mide o rebaba y la devuelve al soporte. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro. Si el motor cobra una preparación entre dos ciclos, la persona la hace en el panel.
 
-En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto son ilustrativos y caben en la fase del motor. Si la fase es más corta que sus gestos, se comprimen todos a la vez. Una avería congela la secuencia y la pieza vuelve a su último apoyo. Al reanudar, el gesto sigue donde estaba.
+En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto son ilustrativos y caben en la fase del motor. Si la fase es más corta que sus gestos, se comprimen todos a la vez. Una avería congela la secuencia. La pieza que iba en las manos vuelve a su último apoyo y la del pórtico queda colgada. Al reanudar, el gesto sigue donde estaba.
 
 En las fresadoras la mesa y el cabezal siguen en **Puesto** la receta de **Pieza** en TAP-01 y pasadas ilustrativas en la culata. El doble brazo cambia la herramienta en 2 s y el resto de la fase espera.
 
 Cada persona es la misma todo el turno. Al acabar una tarea se aparta junto al puesto y sale cuando la llaman, así que llega justo al empezar la siguiente. [`personal.mjs`](personal.mjs) lo calcula con los eventos del turno. Camina por el mismo suelo y con la misma velocidad que cobra el [motor](../scripts/distribucion_planta/calcular_recorridos_a_pie.py), y [`exportar_a_pie.py`](../scripts/simulacion/exportar_a_pie.py) guarda los caminos. El recorrido dibujado se separa 0,3 m de las máquinas, por lo que mide algo más que el cobrado. Antes de su primera tarea espera en el puesto que le toca, porque el turno guardado no dice de dónde viene.
 
-El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina. La vista no resuelve los cruces entre personas y vehículos.
+El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina. La vista no resuelve los cruces entre personas y vehículos. Tampoco aparta del pórtico a quien pasa por delante, porque el suelo del motor no lo incluye.
+
+El orden de los gestos y la ropa de trabajo siguen lo que se ve en vídeos de fábricas. De ahí salen el [cigüeñal colgado que guía una persona](https://www.youtube.com/watch?v=wm7HxVq9OMI) en Toyota Alabama, el [pórtico de una línea de cigüeñales](https://www.youtube.com/watch?v=NGjrOxdThHw) de NSH para BMW, el [banco de control](https://www.youtube.com/watch?v=jiiaHCMVZjA) de Honda, el [cambio con doble brazo](https://www.youtube.com/watch?v=vHsW3LM633U) de Haas, el [rebabado neumático](https://www.youtube.com/watch?v=mkK6V5fd5jk) de Nitto Kohki y la [medición de cilindros](https://www.youtube.com/watch?v=VXiN1lNZ7TY) con reloj comparador. Son vídeos promocionales y montados, así que no respaldan ningún tiempo. En esas líneas cargan sobre todo robots y pórticos; aquí cargan personas porque así lo asigna el motor.
 
 ## Pieza
 
-**Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
+**Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó. En TAP-01, la tapa se ve desde que llega al útil hasta que la retiran.
 
 En TAP-01 se reproduce el ciclo completo, con los tres mandrinados, los cambios de herramienta, los relevos de aprietes y el planeado con arco R80. Las trayectorias salen de `recorrido_tap01` en el [cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py). El [programa de Fusion Manufacture](../scripts/definicion_piezas/fusion/generar_cam_tap01.py) las genera como operaciones CAM y contrasta el NC con ellas. Cada fase del motor dura más que sus movimientos. La herramienta espera esa diferencia en el punto de cambio. La retirada del sobrematerial se aproxima por celdas de 0,8 mm a partir de la [escena de Blender](../data/cad/estudio/TAP-01-R80.blend). Si cambia el planeado, hay que actualizar la escena y su mapa de contactos. Las posiciones y la carrera de los aprietes proceden del [útil de estudio](../scripts/fabricacion/amarres/util_tap01.py). Cada apriete nuevo sujeta antes de soltar el anterior, y su momento dentro de la fase es ilustrativo.
 
@@ -81,20 +85,40 @@ Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_im
 
 ## Omniverse
 
-[`omniverse.ps1`](omniverse.ps1) lleva el turno ya compilado a Omniverse y graba un vídeo. Es una salida aparte para imágenes y vídeo, y `U45.exe` no la necesita. Hacen falta una tarjeta RTX, ffmpeg, la aplicación de Kit en `C:\Omniverse\kit-app-template` (o su ruta en `-Kit`) y unos 15 GB libres para los fotogramas, que se borran al terminar.
+Compila antes el visor y abre la aplicación con
 
 ```powershell
 ./visor/omniverse.ps1
 ```
 
-1. [`exportar_usd.mjs`](exportar_usd.mjs) escribe `build/u45/omniverse/turno/turno.usda` con los GLB, las poses, los vehículos y los estados de la aplicación. El movimiento va grabado en `timeSamples` y cada código de tiempo es un fotograma del vídeo. La escena está en metros con Y hacia arriba. Dentro de cada máquina las cotas siguen en milímetros con Z hacia arriba.
-2. [`render_omniverse.py`](../scripts/simulacion/render_omniverse.py) abre la escena en Kit sin ventana, mide los nodos móviles y dibuja los fotogramas.
-3. [`contrastar_usd.mjs`](contrastar_usd.mjs) compara lo medido con la aplicación compilada en 31 instantes del tramo. Mira la posición de cada máquina, sus puertas, ejes, amarres y piezas, dónde está cada persona, también al caminar, si sus manos tocan lo que deben, y las cotas de cada modelo. Si algo difiere más de 0,01 mm, el proceso se detiene antes de grabar.
+Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento.
 
-El turno pasa a 120 veces su velocidad, con la hora, los colores de estado y el aviso sobre los movimientos ilustrativos en el propio vídeo. Entre dos fotogramas pasan 4 s, así que una puerta puede abrirse de golpe. Para ver una carga a velocidad real, graba un solo puesto con su índice en `modelo.unidades` y un tramo en segundos del día
+Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
+
+- [`gemelo.mjs`](gemelo.mjs) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
+- [`espejo.mjs`](espejo.mjs) compara la escena con la anterior y envía solo lo que ha cambiado.
+- [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
+
+### Comprobación
 
 ```powershell
-./visor/omniverse.ps1 -Nombre lagun -Velocidad 1 -Camara /U45/_Puestos/_Mecanizado_de_tapa_1/Camara -Tramo '--puesto','29','--desde','29040','--hasta','29062'
+./visor/omniverse.ps1 -Comprobar
 ```
 
-`-SinVideo` se queda en la comprobación. La escena se abre también en la aplicación USD Composer de Kit, con una cámara por puesto, la vista de planta y la del recorrido. El contraste cubre los puestos y su personal. Los vehículos usan las mismas funciones que la aplicación, pero no se miden aparte. No se exportan los rótulos de bloque ni la vista **Pieza**. El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
+Recorre 31 instantes del turno en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. Falla si algo difiere más de 0,02 mm. No mide los vehículos ni la vista **Pieza**.
+
+### Vídeo
+
+La opción del menú graba la vista actual. Sin abrir la ventana, este comando graba el turno completo a 120 veces su velocidad con un recorrido por la nave
+
+```powershell
+./visor/omniverse.ps1 -Video build/u45/omniverse/turno.mp4
+```
+
+A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de golpe. Para ver una carga a velocidad real, elige un puesto por su índice en `modelo.unidades` y un tramo en segundos del día
+
+```powershell
+./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
+```
+
+El vídeo lleva la hora, los colores de estado y el aviso sobre los movimientos ilustrativos. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.

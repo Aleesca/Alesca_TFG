@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { encuadre, nave } from "./nave.mjs";
+import { camara, nave } from "./nave.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 
@@ -77,38 +77,16 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     detalle = modo === "pieza";
     tapa.visible = suelta.visible = false;
     planta.visible = !detalle;
-    const piso = ["baja", "oficina2", "oficina3"].indexOf(modo);
-    mapa.pisos.forEach((g, i) => (g.visible = piso < 0 || i <= piso));
-    const foco = modo === "foco";
-    cerca = foco || piso >= 0;
-    cam = control.object = foco ? perspectiva : orto;
     const p = mapa.posiciones[j];
+    const { orto: plana, piso, ...encuadre } = camara(modo, p, tapa.visible);
+    mapa.pisos.forEach((g, i) => (g.visible = piso < 0 || i <= piso));
+    cerca = !plana || piso >= 0;
+    cam = control.object = plana ? orto : perspectiva;
     const objetivo = control.target;
-    objetivo.set(0, 0, 0);
-    [escala, ancho] = [75, 109];
-    let vuelta;
-    if (foco) {
-      objetivo.copy(p.centro);
-      ({ ancho, vuelta } = encuadre(p));
-    } else if (piso >= 0) {
-      objetivo.set(72, piso * 3.55, piso ? 36.6 : 44.6);
-      escala = piso ? 13 : 19;
-      ancho = 22;
-    }
+    objetivo.set(...encuadre.objetivo);
+    ({ escala, ancho } = encuadre);
     cam.zoom = 1;
-    cam.position
-      .set(
-        ...(modo === "plano"
-          ? [0, 240, 0.001]
-          : detalle
-            ? [-2, 7, 5]
-            : foco
-              ? vuelta.toArray()
-              : piso >= 0
-                ? [4, 38, 25]
-                : [30, 230, 127]),
-      )
-      .add(objetivo);
+    cam.position.set(...encuadre.desde).add(objetivo);
     const radio = cerca ? ancho * 1.45 : 128;
     luz.position.set(-80, 165, 65).add(objetivo);
     luz.target.position.copy(objetivo);
@@ -120,13 +98,13 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
   }
   const celda = celdaTapa(tapa, modelo, planos.fichas, caras);
   const taller = celdaPieza(suelta, piezas);
-  // La culata y el cigüeñal son más largos que la tapa y quedan centrados en el origen.
   function mostrar(grupo) {
     if (grupo.visible) return;
     tapa.visible = grupo === tapa;
     suelta.visible = grupo === suelta;
-    [escala, ancho] = tapa.visible ? [2.45, 4.6] : [2.6, 4.4];
-    control.target.y = tapa.visible ? 0.5 : 0;
+    const encuadre = camara("pieza", null, tapa.visible);
+    ({ escala, ancho } = encuadre);
+    control.target.set(...encuadre.objetivo);
     control.update();
     ajustar();
   }

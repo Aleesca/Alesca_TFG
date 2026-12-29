@@ -1,7 +1,7 @@
 // Pose de cada parte móvil en un instante, sin gráficos. Cotas en mm con Z hacia arriba, como en Fusion.
 import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, ejes } from "./ejes.mjs";
 import { delCuerpo, pasoCorto, pasos } from "./personas.mjs";
-import { UTILES, gesto } from "./tareas.mjs";
+import { UTILES, gesto, preparacion } from "./tareas.mjs";
 import { cuantos, faseEn } from "./turno.mjs";
 
 const IDENTIDAD = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -13,11 +13,24 @@ function continua(ruta, op) {
   return ruta[operaciones[operaciones.indexOf(op) + 1]]?.recurso === ruta[op].recurso;
 }
 
+// Quien sigue sin pausa en el puesto parte de donde acabó su tarea anterior.
+function enlazada(s, modelo, ficha, historial, actual) {
+  if (!s.atendido || !s.gesto.empieza) return s;
+  const previa = historial[cuantos(historial, (e) => e.inicio_s < actual.inicio_s) - 1];
+  if (previa?.persona !== actual.persona || actual.inicio_s - previa.fin_s >= 1e-6) return s;
+  const desde = sitioEn(modelo, ficha, historial, previa.fin_s - 1e-3, previa);
+  return { ...s, desde, gesto: { ...s.gesto, a: { ...s.gesto.a, en: "desde" } } };
+}
+
 // Mandos del puesto en el instante t. La fase detenida por una avería conserva su avance.
 export function situacion(modelo, ficha, historial, t, actual) {
-  const fase = faseEn(historial, t);
+  const prepara = actual?.tipo === "fases" && !actual.fase;
+  const fase = !prepara && faseEn(historial, t);
   const s = { t, atendido: actual?.tipo === "fases" && actual.persona != null, presente: false, cierre: 1, apertura: 0, elevacion: 0 };
-  if (!fase) return { ...s, cierre_i: 1, cierre_d: 1, JA_suelto: 1, carro_dentro: 1, A_cero: 1 };
+  if (!fase) {
+    Object.assign(s, { cierre_i: 1, cierre_d: 1, JA_suelto: 1, carro_dentro: 1, A_cero: 1 });
+    return prepara ? enlazada({ ...s, gesto: preparacion(t - actual.inicio_s) }, modelo, ficha, historial, actual) : s;
+  }
   const { hecho, total } = fase,
     { operacion, fase: n } = fase.e,
     { fases } = modelo.ruta[operacion];
@@ -44,15 +57,7 @@ export function situacion(modelo, ficha, historial, t, actual) {
     s.acceso = Math.max(s.acceso, s.ciclo.regreso);
   }
   s.A_cero = 1 - (s.ciclo?.indexado ?? 0);
-  if (s.atendido && g.empieza) {
-    // Quien sigue sin pausa en el puesto parte de donde acabó su tarea anterior.
-    const previa = historial[cuantos(historial, (e) => e.inicio_s < actual.inicio_s) - 1];
-    if (previa?.persona === actual.persona && actual.inicio_s - previa.fin_s < 1e-6) {
-      s.desde = sitioEn(modelo, ficha, historial, previa.fin_s - 1e-3, previa);
-      s.gesto = { ...g, a: { ...g.a, en: "desde" } };
-    }
-  }
-  return s;
+  return enlazada(s, modelo, ficha, historial, actual);
 }
 
 // En un banco de dos familias, la persona se pone delante de su pieza.
@@ -345,7 +350,9 @@ export function puesto(fichas, modelo, operaciones, s) {
     piezas(suya, s).forEach((p, i) => {
       const asiento = producto(base, movida(suya, p.nodo));
       const lugar = lugares(ficha, p, i, asiento, en);
-      const [de, hasta] = [a, b].map((e) => (s.atendido ? e.piezas : e.apoyos)[i]);
+      // Si una avería corta el gesto, lo que iba en las manos espera en su último apoyo. Lo del pórtico sigue colgado.
+      const enManos = a.piezas[i] !== a.apoyos[i] && u < 1;
+      const [de, hasta] = s.atendido ? [a.piezas[i], b.piezas[i]] : [a.apoyos[i], (enManos ? a : b).apoyos[i]];
       const pose =
         de === "asiento" && hasta === "asiento" ? asiento : colocada(pasoCorto(lugar(de ?? hasta), lugar(hasta), u), p);
       nodos[p.nodo] = producto(inversa(base), pose);
