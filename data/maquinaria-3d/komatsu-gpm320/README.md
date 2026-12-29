@@ -24,7 +24,10 @@ Es la base común de las cuatro fresadoras (`OP-30/40/50` en
 
 La pieza es la [preforma del cigüeñal](../../cad/README.md), sujeta por sus
 extremos y pasando por las dos coronas. Las garras y la luneta están ajustadas
-a ella solo para presentarla; no son un diseño de amarre. La máquina admite
+a ella solo para presentarla; no son un diseño de amarre. La corona mide 28 mm
+de ancho para caber entre los contrapesos, y el motor de cada unidad va encima
+del aro para que este pase por delante del plato. Son decisiones de esta
+reconstrucción, no datos del fabricante. La máquina admite
 piezas de hasta 1.500 mm de largo y Ø320 mm de volteo, según la tabla.
 
 El eje de los husillos está a 1.300 mm del suelo y a 1.400 mm del frente. Es

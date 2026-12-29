@@ -1715,6 +1715,53 @@
         "brazos de medición": [
           ""
         ]
+      },
+      "08 Luneta autocentrante de tres puntos": {
+        "base": [
+          "Placa base",
+          "Pie de la luneta",
+          "Tornillo de la placa"
+        ],
+        "brazos": [
+          ""
+        ]
+      },
+      "10 Protecciones telescópicas": {
+        "fuelle": [
+          "Pliegue"
+        ],
+        "izquierdo 2": [
+          "Tejadillo izquierdo 2"
+        ],
+        "izquierdo 3": [
+          "Tejadillo izquierdo 3"
+        ],
+        "izquierdo 4": [
+          "Tejadillo izquierdo 4"
+        ],
+        "izquierdo 5": [
+          "Tejadillo izquierdo 5"
+        ],
+        "izquierdo 6": [
+          "Tejadillo izquierdo 6"
+        ],
+        "derecho 1": [
+          "Tejadillo derecho 1"
+        ],
+        "derecho 2": [
+          "Tejadillo derecho 2"
+        ],
+        "derecho 3": [
+          "Tejadillo derecho 3"
+        ]
+      },
+      "12 Toberas de aceite, iluminación y detección": {
+        "toberas": [
+          "Soporte de toberas",
+          "Colector de aceite",
+          "Tobera",
+          "Manguera de aceite"
+        ]
       }
     },
     "movimientos": [
@@ -1745,7 +1792,11 @@
           "09 Carro Z-X y cabezal de rectificado con muela CBN / carro",
           "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal",
           "09 Carro Z-X y cabezal de rectificado con muela CBN / muela",
-          "11 Medición en proceso y reavivador / brazos de medición"
+          "11 Medición en proceso y reavivador / brazos de medición",
+          "10 Protecciones telescópicas / izquierdo 6",
+          "10 Protecciones telescópicas / derecho 1",
+          "10 Protecciones telescópicas / fuelle",
+          "12 Toberas de aceite, iluminación y detección / toberas"
         ],
         "mando": "util_x",
         "desplaza_mm": [1, 0, 0],
@@ -1755,7 +1806,9 @@
         "nodos": [
           "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal",
           "09 Carro Z-X y cabezal de rectificado con muela CBN / muela",
-          "11 Medición en proceso y reavivador / brazos de medición"
+          "11 Medición en proceso y reavivador / brazos de medición",
+          "10 Protecciones telescópicas / fuelle",
+          "12 Toberas de aceite, iluminación y detección / toberas"
         ],
         "mando": "util_r",
         "desplaza_mm": [0, 1, 0],
@@ -1763,10 +1816,10 @@
       },
       {
         "nodos": [
-          "08 Luneta autocentrante de tres puntos"
+          "08 Luneta autocentrante de tres puntos / brazos"
         ],
         "mando": "luneta_r",
-        "desplaza_mm": [0, -70, -70],
+        "desplaza_mm": [0, -75.8, -63.7],
         "fuente": null
       },
       {
@@ -1779,14 +1832,71 @@
         "eje": [1, 0, 0],
         "centro_mm": [0, 560, 1080],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "10 Protecciones telescópicas / izquierdo 2"
+        ],
+        "mando": "util_x",
+        "desplaza_mm": [0.2, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Protecciones telescópicas / izquierdo 3"
+        ],
+        "mando": "util_x",
+        "desplaza_mm": [0.4, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Protecciones telescópicas / izquierdo 4"
+        ],
+        "mando": "util_x",
+        "desplaza_mm": [0.6, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Protecciones telescópicas / izquierdo 5"
+        ],
+        "mando": "util_x",
+        "desplaza_mm": [0.8, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Protecciones telescópicas / derecho 2"
+        ],
+        "mando": "util_x",
+        "desplaza_mm": [0.6667, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Protecciones telescópicas / derecho 3"
+        ],
+        "mando": "util_x",
+        "desplaza_mm": [0.3333, 0, 0],
+        "fuente": "Geometría del modelo"
       }
     ],
     "utiles": [
       {
         "mando": "util",
-        "punta_mm": [1676, 1060, 1080],
-        "hacia": [0, 1, 0],
-        "radio_mm": 250
+        "punta_mm": [
+          1676,
+          1060,
+          1080
+        ],
+        "hacia": [
+          0,
+          1,
+          0
+        ],
+        "radio_mm": 250,
+        "ancho_mm": 28
       },
       {
         "mando": "luneta",
@@ -1979,6 +2089,26 @@
         "cabezal": [
           ""
         ]
+      },
+      "08 Protecciones telescópicas y canal de virutas": {
+        "transversal izquierda 1": [
+          "Telescópica transversal izquierda 1"
+        ],
+        "transversal izquierda 2": [
+          "Telescópica transversal izquierda 2"
+        ],
+        "transversal izquierda 3": [
+          "Telescópica transversal izquierda 3"
+        ],
+        "transversal derecha 1": [
+          "Telescópica transversal derecha 1"
+        ],
+        "transversal derecha 2": [
+          "Telescópica transversal derecha 2"
+        ],
+        "transversal derecha 3": [
+          "Telescópica transversal derecha 3"
+        ]
       }
     },
     "movimientos": [
@@ -2017,7 +2147,10 @@
         "nodos": [
           "05 Unidad de fresado interior izquierda / fresa",
           "05 Unidad de fresado interior izquierda / carro",
-          "05 Unidad de fresado interior izquierda / cabezal"
+          "05 Unidad de fresado interior izquierda / cabezal",
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 1",
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 2",
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 3"
         ],
         "mando": "izquierda_x",
         "desplaza_mm": [1, 0, 0],
@@ -2027,11 +2160,14 @@
         "nodos": [
           "05 Unidad de fresado interior izquierda / fresa",
           "05 Unidad de fresado interior izquierda / carro",
-          "05 Unidad de fresado interior izquierda / cabezal"
+          "05 Unidad de fresado interior izquierda / cabezal",
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 1",
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 2",
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 3"
         ],
         "mando": "apertura",
-        "desplaza_mm": [-480, 0, 0],
-        "fuente": null
+        "desplaza_mm": [-335, 0, 0],
+        "fuente": "Geometría del modelo"
       },
       {
         "nodos": [
@@ -2056,7 +2192,10 @@
         "nodos": [
           "06 Unidad de fresado interior derecha / fresa",
           "06 Unidad de fresado interior derecha / carro",
-          "06 Unidad de fresado interior derecha / cabezal"
+          "06 Unidad de fresado interior derecha / cabezal",
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 1",
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 2",
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 3"
         ],
         "mando": "derecha_x",
         "desplaza_mm": [1, 0, 0],
@@ -2066,11 +2205,14 @@
         "nodos": [
           "06 Unidad de fresado interior derecha / fresa",
           "06 Unidad de fresado interior derecha / carro",
-          "06 Unidad de fresado interior derecha / cabezal"
+          "06 Unidad de fresado interior derecha / cabezal",
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 1",
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 2",
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 3"
         ],
         "mando": "apertura",
-        "desplaza_mm": [480, 0, 0],
-        "fuente": null
+        "desplaza_mm": [225, 0, 0],
+        "fuente": "Geometría del modelo"
       },
       {
         "nodos": [
@@ -2118,6 +2260,38 @@
         "eje": [1, 0, 0],
         "centro_mm": [0, 1400, 1300],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 1"
+        ],
+        "mando": "izquierda_r",
+        "desplaza_mm": [0, 0.7071, 0.7071],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "08 Protecciones telescópicas y canal de virutas / transversal izquierda 2"
+        ],
+        "mando": "izquierda_r",
+        "desplaza_mm": [0, 0.3536, 0.3536],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 1"
+        ],
+        "mando": "derecha_r",
+        "desplaza_mm": [0, 0.7071, 0.7071],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "08 Protecciones telescópicas y canal de virutas / transversal derecha 2"
+        ],
+        "mando": "derecha_r",
+        "desplaza_mm": [0, 0.3536, 0.3536],
+        "fuente": "Geometría del modelo"
       }
     ],
     "utiles": [
@@ -2126,14 +2300,16 @@
         "punta_mm": [3130, 1400, 1300],
         "hacia": [0, 0.7071, 0.7071],
         "radio_mm": -165,
-        "alcance_mm": [2907, 3256]
+        "alcance_mm": [2901, 3256],
+        "ancho_mm": 30
       },
       {
         "mando": "derecha",
         "punta_mm": [3440, 1400, 1300],
         "hacia": [0, 0.7071, 0.7071],
         "radio_mm": -165,
-        "alcance_mm": [3256, 3522]
+        "alcance_mm": [3256, 3522],
+        "ancho_mm": 30
       },
       {
         "mando": "luneta",

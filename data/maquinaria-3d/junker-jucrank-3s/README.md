@@ -28,6 +28,11 @@ plataforma JUCRANK, sin variante. La configuración comercial sigue abierta.
 | Armario eléctrico, filtro de aceite con depósito y enfriador, extractor de neblina y extinción por CO₂ | Esquemáticos. Ni su tamaño ni su sitio son del fabricante. |
 | Preforma del cigüeñal | [STEP de estudio](../../cad/estudio/preforma-ciguenal-reservas-axiales.step). |
 
+El electrohusillo sale de la muela hacia el contrapunto porque hacia el plato no
+cabe junto al cabezal con una muela de 500 mm. La muela baja 20 mm por debajo de
+la mesa, así que su canto lleva un rebaje. El reavivador va detrás del cabezal
+portapieza. Las tres disposiciones son de esta reconstrucción.
+
 La puerta corre por detrás del cuerpo derecho, como sugiere la foto, y no
 sobresale del ancho publicado. No lleva uniones cinemáticas. La preforma está
 en posición de presentación, con la muela y la medición retiradas. Los puntos

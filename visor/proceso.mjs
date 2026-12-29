@@ -176,6 +176,21 @@ function estado(solido, op, k, g, retirada) {
   return { ...base, eje, A: indexado(eje), p: p.map((v, i) => v + eje[i] * fuera) };
 }
 
+const mismoApoyo = (r, { centro: [x2, , z2] }) =>
+  Math.abs(r.centro[0] - x2) < (enApoyo(r) ? MISMO_APOYO_MM : MISMA_MUNEQUILLA_MM) && Math.abs(r.centro[2] - z2) < 1;
+
+const huecos = new WeakMap();
+/** Cota X del centro de un útil de cierto ancho, que no cabe más allá de los hombros del apoyo que trabaja. */
+export function encajar(solido, { x, rasgo }, ancho = 0) {
+  if (!ancho) return x;
+  const [min, max] = memoria(huecos, solido, rasgo, () => {
+    // La brida y los contrapesos no son parte del hueco: tienen más radio que el apoyo.
+    const suyos = solido.grupos.flatMap((g) => g.rasgos).filter((r) => mismoApoyo(rasgo, r) && r.radio < rasgo.radio + 5);
+    return [Math.min(...suyos.map((r) => r.caja[0][0])), Math.max(...suyos.map((r) => r.caja[1][0]))];
+  });
+  return max - min < ancho ? (min + max) / 2 : Math.max(min + ancho / 2, Math.min(max - ancho / 2, x));
+}
+
 const programas = new WeakMap();
 // Tramos de la operación durante su fase de corte. `vuelve` es la operación cuyo comienzo espera la máquina al acabar.
 // Es falso si espera donde acaba y no está definido si la máquina vuelve a su reposo.
@@ -194,8 +209,6 @@ const programa = (solido, op, total, vuelve) =>
       tramos.push({ a, b, s: 0.1 + Math.max(mm / RAPIDO_MM_S, Math.abs((b.A ?? 0) - (a.A ?? 0)) / INDEXA_GRADOS_S) });
     }
     const corta = (k, hasta = k + 1) => tramos.push({ k, hasta });
-    const mismoApoyo = (r, { centro: [x2, , z2] }) =>
-      Math.abs(r.centro[0] - x2) < (enApoyo(r) ? MISMO_APOYO_MM : MISMA_MUNEQUILLA_MM) && Math.abs(r.centro[2] - z2) < 1;
     if (cfg.calor) {
       // Cada estación calienta a la vez todo lo suyo.
       const segunda = rasgos.findIndex(enApoyo);

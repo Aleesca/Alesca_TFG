@@ -1,7 +1,7 @@
 // Pose de cada parte móvil en un instante, sin gráficos. Cotas en mm con Z hacia arriba, como en Fusion.
 import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, lavado } from "./ejes.mjs";
 import { delCuerpo, pasoCorto, pasos } from "./personas.mjs";
-import { UTILES as CORTES, aparta, apuntar, procesoEn, separacion } from "./proceso.mjs";
+import { UTILES as CORTES, aparta, apuntar, encajar, procesoEn, separacion } from "./proceso.mjs";
 import { UTILES, gesto, preparacion } from "./tareas.mjs";
 import { cuantos, faseEn } from "./turno.mjs";
 
@@ -286,13 +286,13 @@ const SIN_ALCANCE_MM = 10,
 // Una luneta que corre por las mismas guías no tiene radio. La que está fija se retira de la zona en la que estorba.
 function ejesTorno({ utiles, movimientos, piezas: [pieza] }, { solido, giro }, e) {
   const step = producto(movida({ movimientos }, pieza.nodo, { giro }), delStep(pieza, solido));
-  const [x, y, z] = aplicar(step, [e.x, ...e.rasgo.centro.slice(1)]),
+  const [medio, y, z] = aplicar(step, e.rasgo.centro),
     [, cy, cz] = pieza.centro_mm;
   // Trabaja el útil que alcanza la mitad de la superficie, o el que se queda más cerca.
   const ceder = ({ alcance_mm: [min, max] = [-Infinity, Infinity] }, v) => Math.max(min, Math.min(max, v));
-  const medio = x + e.rasgo.centro[0] - e.x;
   const lejos = (q) => Math.abs(medio - ceder(q, medio));
   const trabaja = utiles.filter((q) => q.radio_mm !== undefined).reduce((p, q) => (lejos(q) < lejos(p) ? q : p));
+  const [x] = aplicar(step, [encajar(solido, e, trabaja.ancho_mm), ...e.rasgo.centro.slice(1)]);
   const hasta = ceder(trabaja, x),
     dx = hasta - trabaja.punta_mm[0];
   // Donde no llega, espera fuera de la pieza.

@@ -74,13 +74,13 @@ En las demás operaciones, [`exportar_piezas.py`](../scripts/simulacion/exportar
 
 El útil de cada máquina toca la misma superficie que en **Pieza** y en el mismo instante. En las muñequillas sigue la órbita de la pieza. Las velocidades en vacío, los tiempos de entrada y de traslado entre estaciones y las vueltas por segundo son ilustrativos. Estas diferencias vienen del CAD o de datos que faltan.
 
-- **Cubiertas.** Los fuelles y las cubiertas telescópicas no se pliegan, y los carros los atraviesan.
+- **Cubiertas.** Los fuelles y las cubiertas telescópicas no se pliegan, y los carros los atraviesan. En la Komatsu y la Junker sí se recogen.
 - **Culata.** Las herramientas que se montan en los cambios intermedios no están definidas y se nombran como mandrinado.
 - **Haas, OP-20 y OP-100.** El portaherramientas es un esquema. El CAD solo trae la torreta.
-- **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. Ninguna llega a la brida ni al hombro contiguo, y en OP-50 tampoco a la punta de la nariz. Ahí espera abierta. El cabezal del CAD mide unos 500 mm a lo largo del eje y se mete en los platos en casi todas las superficies, hasta casi 400 mm. También cruza las protecciones y un mamparo. Corregirlo exige rehacer en Fusion los cabezales y los platos. Se supone que la luneta corre por las guías y suelta mientras lo hace.
+- **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. En OP-50 ninguna llega a la brida ni a la punta de la nariz, y ahí espera abierta. Se supone que la luneta corre por las guías y suelta mientras lo hace. Las garras y el arco de la luneta no se abren, así que el pórtico pasa la pieza a través de ellos.
 - **WIDMA, OP-60 y OP-110.** La broca del CAD es la de las galerías y sirve también para la brida. Se ocultan en OP-110 el plato, el contrapunto y la luneta, porque el plato del CAD tapa la brida, así que la pieza aparece sin amarre.
 - **Inductoheat, OP-70.** La primera estación templa las muñequillas y la segunda los apoyos, y el pórtico pasa la pieza de una a otra. La pieza no gira.
-- **Junker, OP-90.** La muela del CAD tiene 500 mm de diámetro. En **Pieza** se reduce a 150 mm para dejar ver la superficie. Mientras trabaja el apoyo central, la luneta se retira 99 mm hacia abajo y al frente, una carrera ilustrativa que la hunde en la bancada. En las muñequillas contiguas la muela aún roza su base. El cabezal entra unos 17 mm en el plato.
+- **Junker, OP-90.** La muela del CAD tiene 500 mm de diámetro. En **Pieza** se reduce a 150 mm para dejar ver la superficie. Mientras trabaja el apoyo central, la luneta se retira 99 mm por su eje, una carrera ilustrativa. La cadena portacables no sigue al carro. Las garras tampoco se abren en la carga.
 - **CEMB, OP-130.** La pieza gira sobre los rodillos. No se dibuja el taladro corrector porque no hay datos de la corrección.
 
 ## Reconstrucción

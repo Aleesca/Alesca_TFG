@@ -589,7 +589,7 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
           const radios = puntos.map((p) => Math.hypot(p[1] - x[1], p[2] - x[2]));
           const holgura = radio < 0 ? -radio - Math.max(...radios) : Math.min(...radios) - radio;
           // Las unidades de la Komatsu no llegan a la brida ni a la punta de la nariz: esperan abiertas, sin tocar.
-          if (/^OP-[35]0$/.test(sub) && (estado.x < -600 || estado.x > 0)) {
+          if (sub === "OP-50" && (estado.x < -600 || estado.x > 0)) {
             assert.ok(holgura > 0, `${donde}: holgura de ${holgura} mm`);
             tocadas.add(sub + estado.k);
             continue;
@@ -605,6 +605,51 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
 });
 
 const leerGlb = async (id) => (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(`${archivos}maquinas/${id}.glb.gz`))).buffer, "")).scene;
+test("los cabezales de fresado y rectificado no se meten en los platos que amarran el cigüeñal", async () => {
+  const PASO_MM = 4;
+  // Los nodos del GLB pierden los signos que three no admite en un nombre.
+  const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, "");
+  for (const op of ["OP-30", "OP-40", "OP-50", "OP-90"]) {
+    const id = modeloDe[turno.modelo.ruta[op].recurso],
+      escena = await leerGlb(id),
+      { centro_mm: [, cy, cz] } = fichas[id].movimientos.find((m) => m.mando === "giro");
+    escena.updateMatrixWorld(true);
+    const mallas = {};
+    escena.traverse((o) => {
+      if (!o.isMesh) return;
+      const nodo = Object.keys(enPuesto(op, cicloDe(op), 0).partes[0].nodos).find((n) => [o.name, o.parent.name].some((x) => llano(x) === llano(n)));
+      if (!nodo || !/ \/ (plato|cabezal|fresa|muela)$/.test(nodo)) return;
+      // Vértices en el orden de los triángulos.
+      (mallas[nodo] ??= []).push(...Array.from(o.geometry.index.array, (i) => {
+        const v = new Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld).multiplyScalar(1000);
+        return [v.x, -v.z, v.y];
+      }));
+    });
+    const radio = (p) => Math.hypot(p[1] - cy, p[2] - cz);
+    // Radio del plato en cada tramo de su eje. Gira, así que ocupa todo el círculo.
+    const perfil = new Map(),
+      tramo = (x) => Math.round(x / PASO_MM);
+    for (const [, puntos] of Object.entries(mallas).filter(([n]) => n.endsWith("plato")))
+      for (let i = 0; i < puntos.length; i += 3) {
+        const cara = puntos.slice(i, i + 3),
+          xs = cara.map((p) => tramo(p[0]));
+        for (let x = Math.min(...xs); x <= Math.max(...xs); x++) perfil.set(x, Math.max(perfil.get(x) ?? 0, ...cara.map(radio)));
+      }
+    const utiles = Object.entries(mallas).filter(([n]) => !n.endsWith("plato"));
+    assert.ok(perfil.size > 5 && utiles.length >= 2, id);
+    const historial = cicloDe(op);
+    for (let t = 0; t < historial.at(-1).fin_s; t += 0.5) {
+      const { nodos } = enPuesto(op, historial, t).partes[0];
+      for (const [nodo, puntos] of utiles)
+        for (const p of puntos) {
+          const q = aplicar(nodos[nodo], p),
+            plato = perfil.get(tramo(q[0]));
+          if (radio(q) < plato) assert.fail(`${op} en ${t}: ${nodo} entra en el plato en ${q.map(Math.round)}`);
+        }
+    }
+  }
+});
+
 test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el mismo instante", async () => {
   const cad = Object.fromEntries(
     await Promise.all(Object.keys(fichas).filter((id) => id.startsWith("amarre-culata")).map(async (id) => [id, await leerGlb(id)])),
@@ -688,10 +733,10 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
     if (!s.proceso.corta) continue;
     const { rasgo } = s.proceso.a;
     const central = Math.abs(rasgo.centro[2]) < 1 && Math.abs(rasgo.centro[0] + 355) < 20;
-    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos"][13]));
+    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos / brazos"][13]));
   }
   assert.deepEqual([...retirada.get(false)], [0]);
-  assert.deepEqual([...retirada.get(true)], [-70]);
+  assert.deepEqual([...retirada.get(true)], [-75.8]);
 });
 
 test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
