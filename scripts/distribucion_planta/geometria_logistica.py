@@ -32,6 +32,20 @@ ACOPIO_CALLES, ACOPIO_FONDO = 3, 9
 BANDA_SUR_Y_M, MARGEN_FILA_M = -8.0, 6.0
 CRUCES_X_M = (63.5, 148.5)
 ACOPIO_X_M = {"PEDIDO": 8.0, "RETORNO": 20.0}
+# Retícula de pilares supuesta, sin cálculo de estructura (docs/distribucion-planta.md). Dentro de un almacén
+# cada pilar ocupa un hueco por nivel de una hilera y deja libres los largueros y los pasillos.
+PILAR_M = (0.3, 0.4)
+PASO_PORTICO_M, PORTICOS_INTERIORES = 19.25, 9
+FILAS_PILARES_Y_M = (22.6, 42.85, 67.25, 95.25)
+# La primera fila se retira de las máquinas que empiezan en y = 22,6 m y se arrima al tabique del pasillo de
+# oficinas. La última entra en una hilera de ALM-ENT.
+PILARES_DESPLAZADOS_Y_M = (
+    {(k, 1): 22.1 for k in (4, 5, 6, 7)}
+    | {(k, 1): 23.4 for k in (8, 9)}
+    | {(k, 4): 94.2 for k in (1, 2)}
+)
+# En fachada los pilares van más juntos para sujetar el cerramiento.
+RETRANQUEO_FACHADA_M = 0.25
 # Cara interior del testero delante del pivote de enganche.
 TESTERO_M = 1.35
 
@@ -70,8 +84,35 @@ def columna_x(a, c):
     return a["x_m"] + a["pasillo_m"] + (c - 0.5) * PASO_COLUMNA_M
 
 
+def pilares():
+    """Centros de los pilares interiores, por pórtico desde el oeste y fila desde el sur, y de los de fachada."""
+    largo, ancho = (distribucion_elegida.cargar()["layout"][k] for k in ("largo_m", "ancho_m"))
+    interiores = {
+        f"{k}/{fila}": (k * PASO_PORTICO_M, PILARES_DESPLAZADOS_Y_M.get((k, fila), y))
+        for k in range(1, PORTICOS_INTERIORES + 1)
+        for fila, y in enumerate(FILAS_PILARES_Y_M, 1)
+    }
+    borde = RETRANQUEO_FACHADA_M
+    ejes = [borde, *(k * PASO_PORTICO_M / 2 for k in range(1, 2 * PORTICOS_INTERIORES + 2))]
+    fachada = {
+        f"{lado}/{k}": (x, y)
+        for lado, y in (("S", borde), ("N", ancho - borde))
+        for k, x in enumerate([*ejes, largo - borde])
+    }
+    return interiores | fachada
+
+
+def _con_pilar(x, y):
+    """Si un pilar pisa el hueco de almacén centrado en ese punto, con el ancho de su columna."""
+    return any(
+        abs(x - px) < (PASO_COLUMNA_M + PILAR_M[0]) / 2 - 1e-6
+        and abs(y - py) < (BASTIDOR_M[1] + PILAR_M[1]) / 2 - 1e-6
+        for px, py in pilares().values()
+    )
+
+
 def huecos():
-    """Cada hueco por almacén, pasillo desde el que se sirve, lado, columna y nivel."""
+    """Cada hueco por almacén, pasillo desde el que se sirve, lado, columna y nivel, sin los que quita un pilar."""
     filas = {}
     for nombre, a in almacenes().items():
         for par, lado in product(range(1, a["pares"] + 1), "NS"):
@@ -79,7 +120,10 @@ def huecos():
             pasillo = par if lado == "N" else par + 1
             eje = pasillo_y(a, pasillo)
             y = eje + (1 if lado == "N" else -1) * (a["pasillo_m"] + PASO_FILA_M) / 2
-            for c, n in product(range(1, a["columnas"] + 1), range(1, a["niveles"] + 1)):
+            columnas = [
+                c for c in range(1, a["columnas"] + 1) if not _con_pilar(columna_x(a, c), y)
+            ]
+            for c, n in product(columnas, range(1, a["niveles"] + 1)):
                 filas[f"{nombre}/{pasillo}/{lado}/{c}/{n}"] = (
                     columna_x(a, c),
                     y,
@@ -239,6 +283,10 @@ def calcular():
     plano = distribucion_elegida.cargar()["layout"]
     return {
         "nave_m": [plano["largo_m"], plano["ancho_m"]],
+        "pilares": {
+            "seccion_m": PILAR_M,
+            "centros": {k: [round(v, 4) for v in p] for k, p in pilares().items()},
+        },
         "almacenes": almacenes(),
         "sitios": redondo,
         "transferencias": {"/".join(k): v for k, v in transferencias().items()},

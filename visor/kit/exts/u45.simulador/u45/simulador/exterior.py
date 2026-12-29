@@ -15,7 +15,6 @@ SOL_DIA, CIELO_DIA, CIELO_NOCHE = 3500, 1000, 12
 FAROLAS_X_M, FAROLAS_Y_M = np.arange(16, 185, 24), -28.0  # entre las dos filas centrales de plazas
 FAROLA_M = (1.42, 8.1)  # vuelo y altura de su luz
 PROYECTORES_Y_M, PROYECTOR_M = (57.0, 65.4, 73.9, 82.4, 90.5), (0.45, 7.6)
-TURISMOS = 8
 TURNO_S = 8 * 3600
 PRIMERO_S = -2 * 3600  # el primer turno empieza a las 22 h del día anterior
 ADELANTO_S, SALIDA_S = (300, 1500), (240, 1200)  # antes de entrar y después de salir
@@ -57,7 +56,8 @@ class Exterior:
     def __init__(self, recinto, sol, cielo, mirar):
         self.recinto, self.mirar = recinto, mirar
         self.sol, self.giro_sol, self.cielo = sol, sol.AddTransformOp(), cielo
-        self.calculado = self.presentes = None
+        self.calculado = -1
+        self.presentes = None
         with recinto.capa("iluminacion"):
             self._focos()
         with recinto.capa("vehiculos"):
@@ -101,7 +101,17 @@ class Exterior:
         n = cuantos["turno"]
         self.bloques = libres[:n], libres[n : 2 * n]
         self.diurnos = libres[2 * n : 2 * n + cuantos["diurnos"]]
-        modelos = r.variantes("Turismo")
+        # Algunos archivos reúnen varios coches en una sola malla. La envolvente
+        # local (X longitudinal, Z vertical) debe caber centrada en una plaza.
+        cache = UsdGeom.BBoxCache(0, [UsdGeom.Tokens.default_])
+        modelos = []
+        ancho = min(p[2] for p in geo["aparcamiento"])
+        for ruta in r.variantes("Turismo"):
+            caja = cache.ComputeLocalBound(r.etapa.GetPrimAtPath(ruta)).ComputeAlignedRange()
+            if not caja.IsEmpty() and all(
+                abs(p[0]) <= 2.5 and abs(p[1]) <= ancho / 2 for p in (caja.GetMin(), caja.GetMax())
+            ):
+                modelos.append(ruta)
         if not modelos:
             self.coches = None
             return

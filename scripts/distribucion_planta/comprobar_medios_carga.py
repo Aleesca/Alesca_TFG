@@ -15,6 +15,7 @@ import shapely
 import almacen_datos as datos
 import calcular_recorridos_a_pie as pie
 import distribucion_elegida
+import geometria_logistica as geometria
 from simulacion_determinista import simulacion_determinista as det
 from simulador import planta
 
@@ -48,12 +49,15 @@ def huellas(filas, implantacion, fichas):
 
 
 def suelo_con_medios(elementos, implantacion, filas, medios):
-    """Suelo transitable del motor con los equipos de carga como un obstáculo más."""
-    con_medios = [
+    """Suelo transitable del motor con los equipos de carga y los pilares como obstáculos."""
+    a, b = (v / 2 for v in geometria.PILAR_M)
+    pilares = [(x - a, y - b, x + a, y + b) for x, y in geometria.pilares().values()]
+    obstaculos = [
         *implantacion,
         *({"contornos_m": [m["forma"].bounds]} for m in medios),
+        {"contornos_m": pilares},
     ]
-    return pie.suelo_transitable(elementos, con_medios, filas)
+    return pie.suelo_transitable(elementos, obstaculos, filas)
 
 
 def accesos(filas, implantacion, fichas):

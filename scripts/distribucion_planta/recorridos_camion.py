@@ -295,7 +295,7 @@ def calcular_especiales():
     corredor_out1 = [tuple(p) for p in patio()["corredores"]["OUT-1"]]
     legs = {}
     for nombre, (spec, kw, tramos_sal, tramos_ret) in specs.items():
-        tractor, cadena, _ = motor.make_vehicle(spec, **kw)
+        _, cadena, _ = motor.make_vehicle(spec, **kw)
         n_est = 3 + len(cadena)
         largo_detras = sum(b["rear_hitch_m"] for b in cadena[:-1]) + cadena[-1]["rear_m"] - ENGANCHE
         pose0 = [-largo_detras, y_out1, *([math.pi] * (1 + len(cadena)))]

@@ -11,7 +11,6 @@ import { espejo } from "./espejo.mjs";
 import { MARCAS, consultas } from "./existencias.mjs";
 import { logistica } from "./logistica3d.mjs";
 import {
-  AVISO,
   PISOS,
   SIN_ZANCADA,
   VISTAS,
@@ -33,13 +32,16 @@ import {
   verPlanta,
 } from "./informe.mjs";
 import { averias, tramos } from "./linea.mjs";
-import { camara, colores, nave } from "./nave.mjs";
+import { camara, colores, nave, visibilidad } from "./nave.mjs";
 import { ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
+import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
+// Mantiene el estudio fuera del recinto y de los prototipos USD situados en el origen.
+const ESTUDIO_X = 250;
 const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
 const bytes = (nombre) => readFileSync(new URL(nombre, RECURSOS));
 const json = (nombre) => JSON.parse(bytes(nombre));
@@ -57,9 +59,10 @@ async function planta(modelo) {
     ),
   );
   const raices = { Planta: new T.Group(), Tapa: await glb(bytes("tapa.glb")), Pieza: new T.Group() };
+  const conPiezas = { ...modelo, piezas: piezas(new Uint8Array(gunzipSync(bytes("piezas.bin.gz")))) };
   const mapa = nave(
     raices.Planta,
-    modelo,
+    conPiezas,
     await glb(gunzipSync(bytes("nave.glb.gz"))),
     {
       caminos: json("pasillos.json"),
@@ -71,8 +74,9 @@ async function planta(modelo) {
     { append() {} },
   );
   const junta = bytes("junta.bin");
-  const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer));
-  const pieza = celdaPieza(raices.Pieza, new Uint8Array(gunzipSync(bytes("piezas.bin.gz"))));
+  const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer), maquinas["amarre-tapa"]);
+  const pieza = celdaPieza(raices.Pieza, conPiezas, maquinas, fichas);
+  raices.Tapa.position.x = raices.Pieza.position.x = ESTUDIO_X;
   const sitios = json("logistica.json");
   const almacenes = logistica(raices.Planta, sitios);
   const huecos = [];
@@ -87,10 +91,10 @@ async function planta(modelo) {
     almacenes,
     sitios: Object.keys(sitios.sitios),
     graficos: {
-      planta(suyo, ocupadas, viajes, t, ...resto) {
+      planta(suyo, ocupadas, viajes, t, seleccion, zancada, campo, vidrio) {
         mostrar("Planta");
-        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, ...resto);
-        huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t));
+        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, seleccion, zancada, campo, vidrio);
+        huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t, campo));
         return lectura;
       },
       tapa(...args) {
@@ -133,6 +137,7 @@ const ordenes = {
       ...apertura(turno),
       origen_s: turno.origen_s,
       horas: horario(turno),
+      visitas: turno.logistica?.camiones.map((c) => [c.id, c.conjunto === "ems"]),
       jornada: Boolean(turno.logistica),
       marcas: MARCAS,
       colores,
@@ -143,11 +148,11 @@ const ordenes = {
       recinto: turno.logistica ? Object.keys(VISTAS_RECINTO) : [],
       pisos: PISOS,
       sin_zancada: SIN_ZANCADA,
-      aviso: AVISO,
       puestos: unidades.map((u, j) => ({
         nombre: puesto(u),
         bloque: u.bloque,
         equipo: nombreModelo(escena.mapa.posiciones[j].modelo),
+        carcasa: escena.mapa.conCarcasa(j),
         centro_tapa: u.recurso === "centro_tapa" ? u.unidad : null,
       })),
       lineas: [...lineas(turno.modelo)],
@@ -155,10 +160,15 @@ const ordenes = {
       rotulos: escena.mapa.rotulos.map(({ ids, p, label, ancho }) => ({ ids, p: p.toArray(), texto: label.textContent, ancho })),
     };
   },
+  ejes({ centros }) {
+    escena.almacenes.de(turno).ejes = centros;
+    return {};
+  },
   vista({ modo, seleccion }) {
     const u = turno.modelo.unidades[seleccion];
     const { posiciones, pisos } = escena.mapa;
     const c = camara(modo, posiciones[seleccion], esTapa(modo, u), turno.modelo.plano);
+    if (modo === "pieza") c.objetivo[0] += ESTUDIO_X;
     pisos.forEach((g, i) => (g.visible = c.piso < 0 || i <= c.piso));
     delete enviado.evento;
     return {
@@ -170,7 +180,7 @@ const ordenes = {
     };
   },
   // `objeto` es el bastidor o el camión elegido.
-  cuadro({ t, modo, seleccion, zancada, objeto, marcas }) {
+  cuadro({ t, modo, seleccion, zancada, objeto, marcas, campo, interior }) {
     const { modelo } = turno;
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
@@ -186,7 +196,7 @@ const ordenes = {
     const lectura =
       modo === "pieza"
         ? verPieza(escena.graficos, turno, u, t)
-        : verPlanta(escena.graficos, turno, situacion, t, modo, seleccion, zancada);
+        : verPlanta(escena.graficos, turno, situacion, t, modo, seleccion, zancada, campo && visibilidad(campo), interior);
     const { nuevas, ids, matrices, ocultas, ...resto } = escena.cambios();
     return {
       t,

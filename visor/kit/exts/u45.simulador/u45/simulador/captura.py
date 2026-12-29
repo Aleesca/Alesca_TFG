@@ -55,28 +55,27 @@ async def guardar_presentacion(ruta):
 
 
 def rotulos(simulador, carpeta, desde, ancho):
-    """Franja con la hora, la leyenda de la vista y el aviso. La hora sale de la marca de cada fotograma."""
+    """Franja con la hora y la leyenda de la vista. La hora sale de la marca de cada fotograma."""
     desde += simulador.turno["origen_s"]
     dia, margen = ("%d/%m  ", 330) if simulador.turno["jornada"] else ("", 200)
     k = ancho / 1920
     letra = "fontfile='C\\:/Windows/Fonts/segoeui.ttf':fontcolor=0x17242b"
 
-    def texto(archivo, contenido, x, y, tamano, resto=""):
+    def texto(archivo, contenido, x, y, tamano):
         (carpeta / archivo).write_text(contenido, "utf-8")
         ruta = (carpeta / archivo).as_posix().replace(":", "\\:")
-        return f"drawtext={letra}:textfile='{ruta}':x={x * k:.0f}:y=h-{y * k:.0f}:fontsize={tamano * k:.0f}{resto}"
+        return f"drawtext={letra}:textfile='{ruta}':x={x * k:.0f}:y=h-{y * k:.0f}:fontsize={tamano * k:.0f}"
 
     filtros = [
-        f"drawbox=x=0:y=ih-{84 * k:.0f}:w=iw:h={84 * k:.0f}:color=white@0.85:t=fill",
-        texto("hora.txt", f"%{{pts:gmtime:{desde}:{dia}%H\\:%M\\:%S}}", 24, 62, 38),
-        texto("nota.txt", simulador.turno["aviso"], margen, 34, 20, ":expansion=none"),
+        f"drawbox=x=0:y=ih-{54 * k:.0f}:w=iw:h={54 * k:.0f}:color=white@0.85:t=fill",
+        texto("hora.txt", f"%{{pts:gmtime:{desde}:{dia}%H\\:%M\\:%S}}", 24, 42, 38),
     ]
     x, lado = margen, f"{20 * k:.0f}"
     for i, marca in enumerate(simulador.leyenda()):
         filtros.append(
-            f"drawbox=x={x * k:.0f}:y=ih-{66 * k:.0f}:w={lado}:h={lado}:color=0x{marca['tono']:06x}:t=fill"
+            f"drawbox=x={x * k:.0f}:y=ih-{37 * k:.0f}:w={lado}:h={lado}:color=0x{marca['tono']:06x}:t=fill"
         )
-        filtros.append(texto(f"leyenda{i}.txt", marca["texto"], x + 28, 69, 22))
+        filtros.append(texto(f"leyenda{i}.txt", marca["texto"], x + 28, 40, 22))
         x += 64 + 11 * len(marca["texto"])
     return ",\n".join([*filtros, f"settb=1/{FPS}", "setpts=N:strip_fps=1", "format=yuv420p"])
 
@@ -156,9 +155,9 @@ async def grabar(simulador, ruta, velocidad, seguir, recorrido=False):
             t = inicio + n * velocidad / FPS
             if t > simulador.turno["fin_s"] or not seguir(t):
                 return n
-            await simulador.dibujar(t)
             if recorrido:
                 simulador.encuadrar(await simulador.gemelo.pedir("recorrido", t=t))
+            await simulador.dibujar(t)
             await video.fotograma()
             n += 1
     finally:
@@ -202,6 +201,7 @@ async def _medir_piezas(simulador, instantes):
 
 async def medir(simulador, orden):
     """Matriz y visibilidad de cada elemento, leídas de la escena en instantes desordenados del turno."""
+    simulador.detalle_completo = True
     turno, etapa = simulador.turno, simulador.escena.etapa
     fabric = simulador.escena.fabric
     azar = random.Random(45)

@@ -5,7 +5,7 @@ contenido sin mover a los demás.
 """
 
 import json
-import zlib
+import random
 from collections import defaultdict
 
 import carb
@@ -59,6 +59,8 @@ class Logistica:
             self._cargar(self.biblioteca, carpeta / "modelos.usdc", oculto=True)
             pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
         self.vehiculos = None
+        self._visitas = {}
+        self._ems = {}
         self._variantes = {p: [] for p in DE_VEHICULOS}
         if VEHICULOS.exists():
             self.vehiculos = base.AppendChild("Vehiculos")
@@ -66,12 +68,24 @@ class Logistica:
                 self._cargar(self.vehiculos, VEHICULOS, oculto=True)
             for hijo in self.etapa.GetPrimAtPath(self.vehiculos).GetChildren():
                 nombre = hijo.GetName()
+                if nombre.startswith("Semirremolque"):
+                    # Solo cajas con hojas traseras a la altura de la plataforma del muelle.
+                    puerta = hijo.GetChild("PuertaI")
+                    if not puerta:
+                        continue
+                    x, _, z = (
+                        UsdGeom.Xformable(puerta).GetLocalTransformation().ExtractTranslation()
+                    )
+                    if x > -11.9 or z > 1.5:
+                        continue
                 for prefijo in DE_VEHICULOS:
                     if nombre.startswith(prefijo):
                         self._variantes[prefijo].append(nombre)
                         break
-            for lista in self._variantes.values():
+            for tipo, lista in self._variantes.items():
                 lista.sort()
+                if tipo != "Turismo":
+                    random.Random(tipo).shuffle(lista)
         else:
             carb.log_warn(f"Sin camiones ni turismos: falta {VEHICULOS}")
         self.raiz = planta.AppendChild("Recinto")
@@ -117,7 +131,7 @@ class Logistica:
             return []
         return [self.vehiculos.AppendChild(n) for n in self._variantes.get(prefijo, ())]
 
-    def modelo(self, nombre, ruta=None):
+    def modelo(self, nombre, visita=None):
         """Ruta de un modelo o de una de sus partes, o `None` si falta su archivo."""
         cabeza, _, parte = nombre.partition("/")
         if cabeza == "Cargas":
@@ -129,9 +143,10 @@ class Logistica:
             lista = self._variantes.get(cabeza, ())
             if not lista:
                 return None
-            if len(lista) > 1 and ruta and len(ruta) >= 3 and ruta[1] == "Camiones":
-                clave = f"{cabeza}:{ruta[2]}".encode("utf-8")
-                cabeza = lista[zlib.crc32(clave) % len(lista)]
+            if visita in self._ems and cabeza in ("Link", "Semirremolque"):
+                cabeza += self._ems[visita]
+            elif len(lista) > 1 and visita:
+                cabeza = lista[self._visitas[visita] % len(lista)]
             else:
                 cabeza = lista[0]
         base_ruta = (self.vehiculos if propio else self.biblioteca).AppendChild(cabeza)
@@ -143,6 +158,35 @@ class Logistica:
             for h in self.etapa.GetPrimAtPath(base_ruta).GetChildren()
             if h.GetName() == parte or h.GetName().rpartition("_")[0] == parte
         )
+
+    def ejes(self, visitas):
+        """Centros de giro en la variante que lleva cada camión."""
+        centros = {}
+        # En el catálogo local, el sufijo identifica el mismo acabado en ambas cajas.
+        # El dúo ya comparte una única variante de Semirremolque por visita.
+        parejas = [
+            nombre.removeprefix("Link")
+            for nombre in self._variantes["Link"]
+            if nombre.replace("Link", "Semirremolque") in self._variantes["Semirremolque"]
+        ]
+        for visita, ems in visitas:
+            if ems and parejas:
+                self._ems.setdefault(visita, parejas[len(self._ems) % len(parejas)])
+            # Una vuelta al catálogo antes de repetir. Al reabrir, los nodos ya
+            # creados para la misma visita conservan sus referencias USD.
+            self._visitas.setdefault(visita, len(self._visitas))
+            for tipo in ("Tractora", "Semirremolque", "Link", "Dolly"):
+                ruta = self.modelo(tipo, visita)
+                if ruta is None:
+                    continue
+                ejes = {}
+                for hijo in self.etapa.GetPrimAtPath(ruta).GetChildren():
+                    nombre = hijo.GetName().split("_")[0]
+                    if nombre.startswith(("Eje", "Rueda", "Puerta")):
+                        matriz = UsdGeom.Xformable(hijo).GetLocalTransformation()
+                        ejes[nombre] = list(matriz.ExtractTranslation())
+                centros.setdefault(visita, {})[tipo] = ejes
+        return centros
 
     def carga(self, clase):
         """Bastidor con sus piezas. Las clases que se repiten comparten el mismo prim."""
@@ -184,25 +228,29 @@ class Logistica:
         instancias.GetPrototypesRel().AddTarget(ruta)
 
     def _estanterias(self):
-        tramos, cierres, giros = [], [], []
+        tramos, cierres, giros, travesanos = [], [], [], []
         filas = defaultdict(list)
         for ruta, (x, y, z, _) in self.sitios:
             zona, *resto = ruta.split("/")
             if zona in self.geo["almacenes"] and not z:
                 filas[zona, resto[0], resto[1]].append((x, y))
-        for puntos in filas.values():
+        for (zona, *_), puntos in filas.items():
             y = puntos[0][1]
             x0 = min(x for x, _ in puntos) - PASO_COLUMNA_M / 2
-            for k in range(0, len(puntos), 2):
+            # Donde hay un pilar falta un hueco, pero la estantería sigue.
+            columnas = self.geo["almacenes"][zona]["columnas"]
+            for k in range(0, columnas, 2):
                 tramos.append((x0 + k * PASO_COLUMNA_M, y, 0))
-            cierres.append((x0 + len(puntos) * PASO_COLUMNA_M, y, 0))
-            giros += [(x0, y, 0, 0), (x0 + len(puntos) * PASO_COLUMNA_M, y, 0, 180)]
+            x1 = x0 + columnas * PASO_COLUMNA_M
+            cierres.append((x1, y, 0))
+            giros += [(x0, y, 0, 0), (x1, y, 0, 180)]
+            travesanos += [(x, y, 0) for x, y in puntos]
         self.instancias(
             "Estanterias",
-            [self.modelo("Tramo"), self.modelo("Cierre"), self.modelo("Proteccion")],
-            [0] * len(tramos) + [1] * len(cierres) + [2] * len(giros),
-            tramos + cierres + [g[:3] for g in giros],
-            [0] * (len(tramos) + len(cierres)) + [g[3] for g in giros],
+            [self.modelo(m) for m in ("Tramo", "Cierre", "Proteccion", "Travesanos")],
+            [0] * len(tramos) + [1] * len(cierres) + [2] * len(giros) + [3] * len(travesanos),
+            tramos + cierres + [g[:3] for g in giros] + travesanos,
+            [0] * (len(tramos) + len(cierres)) + [g[3] for g in giros] + [0] * len(travesanos),
         )
 
     def _huecos(self):
@@ -364,11 +412,14 @@ class Logistica:
         )
 
     def ver(self, jornada, dentro):
-        """El recinto solo aparece con una jornada abierta. La cubierta y las fachadas se quitan en las vistas aéreas."""
+        """El recinto solo aparece con una jornada abierta. En las vistas aéreas del edificio solo quedan
+        los pilares."""
+        cierre = [p for p in self.edificio.GetChildren() if p.GetName() != "Pilares"]
         for prim, visible in (
             (self.etapa.GetPrimAtPath(self.raiz), jornada),
             (self.patio, jornada),
-            (self.edificio, jornada and dentro),
+            (self.edificio, jornada),
+            *((prim, dentro) for prim in cierre),
         ):
             UsdGeom.Imageable(prim).CreateVisibilityAttr().Set(
                 "inherited" if visible else "invisible"

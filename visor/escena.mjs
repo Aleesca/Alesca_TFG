@@ -4,9 +4,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { camara, nave } from "./nave.mjs";
 import { celdaPieza } from "./pieza.mjs";
+import { piezas } from "./proceso.mjs";
 import { celdaTapa } from "./tapa.mjs";
 
-export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...planos }, elegir) {
+export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ...planos }, elegir) {
   const render = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   render.setPixelRatio(Math.min(1.5, devicePixelRatio));
   const mundo = new T.Scene(),
@@ -35,7 +36,8 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
   luz.shadow.bias = -0.00015;
   mundo.add(luz.target);
   mundo.add(planta, tapa, suelta, luz, lateral, new T.HemisphereLight(0xffffff, 0xadc2db, 0.35));
-  const mapa = nave(planta, modelo, modelos, { ...planos, maquinas }, canvas.parentElement);
+  const conPiezas = { ...modelo, piezas: piezas(solidos) };
+  const mapa = nave(planta, conPiezas, modelos, { ...planos, maquinas }, canvas.parentElement);
   const orto = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 1000),
     perspectiva = new T.PerspectiveCamera(35, 1, 0.1, 400);
   let cam = orto;
@@ -78,7 +80,7 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     tapa.visible = suelta.visible = false;
     planta.visible = !detalle;
     const p = mapa.posiciones[j];
-    const { orto: plana, piso, ...encuadre } = camara(modo, p, tapa.visible);
+    const { orto: plana, piso, ...encuadre } = camara(modo, p, p.operaciones.includes("TAP-01"));
     mapa.pisos.forEach((g, i) => (g.visible = piso < 0 || i <= piso));
     cerca = !plana || piso >= 0;
     cam = control.object = plana ? orto : perspectiva;
@@ -96,17 +98,12 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     control.update();
     ajustar();
   }
-  const celda = celdaTapa(tapa, modelo, planos.fichas, caras);
-  const taller = celdaPieza(suelta, piezas);
+  const celda = celdaTapa(tapa, modelo, planos.fichas, caras, maquinas["amarre-tapa"]);
+  const taller = celdaPieza(suelta, conPiezas, maquinas, planos.fichas);
   function mostrar(grupo) {
     if (grupo.visible) return;
     tapa.visible = grupo === tapa;
     suelta.visible = grupo === suelta;
-    const encuadre = camara("pieza", null, tapa.visible);
-    ({ escala, ancho } = encuadre);
-    control.target.set(...encuadre.objetivo);
-    control.update();
-    ajustar();
   }
   const ray = new T.Raycaster();
   let inicio;
@@ -123,6 +120,7 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
   });
   return {
     vista,
+    conCarcasa: mapa.conCarcasa,
     planta(...args) {
       const lectura = mapa.actualizar(...args);
       render.shadowMap.needsUpdate ||= cerca;

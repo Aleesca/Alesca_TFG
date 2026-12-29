@@ -34,7 +34,9 @@ export function espejo(raices) {
   function altaModelo(o, raiz, nuevas) {
     const x = { primero: siguiente++, n: 1, nube: false, matrices: new Float32Array(16), visibles: new Uint8Array(1) };
     mallas.set(o, x);
-    nuevas.modelos.push({ primero: x.primero, ruta: [raiz, ...o.userData.ruta()], modelo: o.userData.modelo });
+    const ruta = o.userData.ruta();
+    const visita = ruta[1] === "Camiones" ? ruta[2] : undefined;
+    nuevas.modelos.push({ primero: x.primero, ruta: [raiz, ...ruta], modelo: o.userData.modelo, visita });
     return x;
   }
   function alta(o, raiz, nuevas) {

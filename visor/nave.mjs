@@ -98,6 +98,17 @@ function colocar(mallas, i, suelo, pose, paso) {
   }
 }
 
+// Copia translúcida de la carcasa de un modelo, para ver el interior de la máquina elegida.
+const VIDRIO = new T.MeshStandardMaterial({ color: 0xcfdde6, roughness: 0.3, transparent: true, opacity: 0.05, depthWrite: false });
+function vidriera(grupo, { nodos }, id, carcasa) {
+  return carcasa.map((nodo) => {
+    const mallas = serie(grupo, nodos.get(nodo).map(({ geometry }) => ({ geometry, material: VIDRIO })), 1);
+    nombrar(mallas, () => ["Carcasas", id, nodo]);
+    for (const m of mallas) m.visible = false;
+    return { nodo, mallas };
+  });
+}
+
 // Vehículo de cada subflota y sitio de su carga, en metros respecto al vehículo elevado.
 // La carga genérica es ilustrativa. Las horquillas toman la cesta por su lado largo,
 // separada del talón lo que sobresale el carro del horno.
@@ -182,11 +193,16 @@ export function camara(modo, p, tapa, plano) {
     const { ancho, vuelta } = encuadre(p);
     return { orto: false, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
   }
-  // La culata y el cigüeñal son más largos que la tapa y quedan centrados en el origen.
-  if (modo === "pieza")
-    return tapa
-      ? { orto: true, piso, escala: 2.45, ancho: 4.6, objetivo: [0, 0.5, 0], desde: [-2, 7, 5] }
-      : { orto: true, piso, escala: 2.6, ancho: 4.4, objetivo: [0, 0, 0], desde: [-2, 7, 5] };
+  if (modo === "pieza") {
+    const estudio = { orto: true, piso, escala: 2.5, ancho: 4.65, objetivo: [0, 0, 0] };
+    if (tapa) return { ...estudio, ancho: 4.15, objetivo: [0, 0.3, 0], desde: [-1, 8, 5] };
+    if (p.operaciones.some((op) => op.startsWith("OP-"))) {
+      // De frente se distinguen los dos extremos. Desde arriba se ve la entrada de la broca.
+      const taladro = p.operaciones.includes("OP-60");
+      return { ...estudio, ancho: 4.95, desde: taladro ? [0, 6, 8] : [1, 2.8, 10] };
+    }
+    return { ...estudio, desde: [-2, 5, 8] };
+  }
   if (piso >= 0)
     return {
       ...{ orto: true, piso, escala: piso ? 13 : 19, ancho: 22 },
@@ -196,11 +212,26 @@ export function camara(modo, p, tapa, plano) {
   return { orto: true, piso, escala: 75, ancho: 109, objetivo: [0, 0, 0], desde };
 }
 
+// En perspectiva, la altura de la ventana se mide a un metro del ojo.
+export function visibilidad({ matriz, ojo, alto, orto, fachada }) {
+  const campo = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().fromArray(matriz));
+  const origen = new T.Vector3(...ojo);
+  const ve = (centro, radio) => campo.intersectsSphere(new T.Sphere(centro, radio));
+  return {
+    ojo: origen,
+    fachada,
+    ve,
+    detalle: ({ centro, tam }) =>
+      alto * (orto ? 1 : centro.distanceTo(origen)) < 35 && ve(centro, tam.length() / 2 + 2),
+  };
+}
+
 export function nave(
   grupo,
   modelo,
   modelos,
-  { caminos, a_pie, fichas, implantacion, maquinas: cad },
+  // El gemelo no pasa los pilares: en Omniverse vienen con el edificio.
+  { caminos, a_pie, fichas, implantacion, maquinas: cad, pilares },
   contenedor,
 ) {
   const { plano, unidades, dotacion, flota, ruta } = modelo;
@@ -219,6 +250,15 @@ export function nave(
     });
   const origen = (x, y) =>
     new T.Vector3(x - plano.largo_m / 2, 0, plano.ancho_m / 2 - y);
+  if (pilares) {
+    const centros = Object.values(pilares.centros),
+      [a, b] = pilares.seccion_m,
+      alto = 10;
+    const bosque = new T.InstancedMesh(caja, new T.MeshStandardMaterial({ color: 0x8b979e, roughness: 0.6 }), centros.length);
+    centros.forEach(([x, y], i) => bosque.setMatrixAt(i, matriz.makeScale(a, alto, b).setPosition(origen(x, y).setY(alto / 2))));
+    bosque.castShadow = bosque.receiveShadow = true;
+    grupo.add(bosque);
+  }
   const rotulos = [];
   const paleta = {
     prod: 0xc9d2d4,
@@ -305,6 +345,10 @@ export function nave(
   const lotes = new Map(
     [...usos].map(([id, n]) => [id, lote(grupo, maquinas[id], n)]),
   );
+  const vidrieras = new Map(
+    [...lotes].flatMap(([id, l]) => (fichas[id]?.carcasa ? [[id, vidriera(grupo, l, id, fichas[id].carcasa)]] : [])),
+  );
+  let conVidrio = -1; // puesto con la carcasa translúcida
   const vacio = (id) => situacion(modelo, fichas[id], [], 0);
   const nombre = (j) => ["Puestos", unidades[j] ? nombrePuesto(unidades[j]) : `Equipo auxiliar ${j + 1}`];
   nombrar([baldosas], (j) => [...nombre(j), "Suelo"]);
@@ -365,7 +409,28 @@ export function nave(
       for (const [nodo, m] of viaja ? mallas : Object.keys(nodos).map((n) => [n, mallas.get(n)]))
         colocar(m, i, suelo, nodo in nodos ? nodos[nodo] : QUIETA, paso);
     });
+    if (j === conVidrio) {
+      const { nodos: mallas, paso, i } = p.partes[0];
+      for (const { nodo, mallas: suyas } of vidrieras.get(p.modelo)) {
+        colocar(suyas, 0, enPuesto(p.base, QUIETA), partes[0].nodos[nodo] ?? QUIETA, paso);
+        colocar(mallas.get(nodo), i, null);
+      }
+    }
     return persona;
+  }
+  function vidriar(j) {
+    if (j === conVidrio) return;
+    for (const k of [conVidrio, j]) {
+      if (k < 0) continue;
+      const { modelo: id, base, partes: [{ nodos, paso, i }] } = posiciones[k];
+      for (const { nodo, mallas } of vidrieras.get(id)) {
+        for (const m of mallas) m.visible = k === j;
+        colocar(nodos.get(nodo), i, enPuesto(base, QUIETA), QUIETA, paso);
+      }
+      // Las puertas vuelven a su pose al animar el puesto.
+      posiciones[k].resumen = undefined;
+    }
+    conVidrio = j;
   }
   reserva.forEach((m, k) => animar(unidades.length + k, vacio(m.modelo)));
   marca.matrixAutoUpdate = false;
@@ -492,12 +557,15 @@ export function nave(
     volumenes,
     posiciones,
     pisos,
-    actualizar(turno, ocupadas, viajes, t, seleccion, zancada) {
+    conCarcasa: (j) => vidrieras.has(posiciones[j].modelo),
+    actualizar(turno, ocupadas, viajes, t, seleccion, zancada, campo, vidrio) {
       let presentes = 0,
         c = 0,
         gesto = "";
       for (const m of cargas) m.count = 0;
       const vistos = new Set();
+      const elegida = posiciones[seleccion];
+      vidriar(vidrio && vidrieras.has(elegida.modelo) && (!campo || campo.detalle(elegida)) ? seleccion : -1);
       for (const l of rodantes) {
         l.n = 0;
         for (const mallas of l.nodos.values())
@@ -506,20 +574,33 @@ export function nave(
       unidades.forEach((u, j) => {
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
-        const s = situacion(modelo, fichas[p.modelo], turno.porPuesto.get(clave(u)) ?? [], t, e);
-        const persona = animar(j, s);
+        // En vista general basta una postura por fase manual y la máquina en reposo.
+        const detalle = !campo || campo.detalle(p);
+        const fase = e?.tipo === "fases" && e.persona != null ? e : null;
+        if (detalle || p.resumen?.fase !== fase) {
+          const s = detalle || fase
+            ? situacion(modelo, fichas[p.modelo], turno.porPuesto.get(clave(u)) ?? [], detalle ? t : e.inicio_s, e)
+            : vacio(p.modelo);
+          const persona = animar(j, s);
+          p.resumen = {
+            fase: detalle ? undefined : fase,
+            gesto: s.gesto?.b.haz,
+            huesos: persona && esqueleto(persona).map((m) => m.premultiply(p.base)),
+          };
+        }
+        const { huesos } = p.resumen;
         tono.setHex(colores[estado(e)]);
         baldosas.setColorAt(j, tono);
         balizas.setColorAt(j, tono);
         balizas.setMatrixAt(j, baliza(p, estado(e)));
-        if (persona) {
+        if (huesos) {
           const i = plaza.get(u.grupo + "/" + e.persona);
-          vestir(i, esqueleto(persona).map((m) => m.premultiply(p.base)));
+          vestir(i, huesos);
           vistos.add(i);
           presentes++;
         }
         if (j === seleccion) {
-          if (persona) gesto = s.gesto?.b.haz ?? "";
+          if (huesos) gesto = p.resumen.gesto ?? "";
           marca.matrix.copy(p.marca);
           marca.matrixWorldNeedsUpdate = true;
         }

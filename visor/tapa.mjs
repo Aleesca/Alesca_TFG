@@ -1,13 +1,12 @@
 import * as T from "three";
 import { BRAZO, dobleBrazo } from "./ejes.mjs";
 import { puesto, situacion } from "./poses.mjs";
+import { utillaje } from "./pieza.mjs";
 import { pendientes } from "./turno.mjs";
 
 const ESPESOR = 11.5;
 const matriz = new T.Matrix4();
 const acotar = (x) => Math.min(1, Math.max(0, x));
-// Mando que cierra cada apriete, el mismo que en la vista del puesto.
-const mando = (nombre) => nombre.replace(/^JA.*/, "JA");
 const MODELO = "lagun-l2000";
 // A esta distancia del útil, la tapa que llevan las manos queda fuera del encuadre.
 const FUERA = 6;
@@ -20,7 +19,7 @@ function lote(padre, geo, color, n) {
 }
 
 // La escena de estudio usa 0,01 unidades por mm y Z de máquina apunta hacia abajo.
-export function celdaTapa(raiz, modelo, fichas, caras) {
+export function celdaTapa(raiz, modelo, fichas, caras, cad) {
   const r = modelo.tapa;
   const fresa = raiz.getObjectByName("Fresa");
   const [x0, y0] = r.recorrido.planeado_con_JI1[0];
@@ -74,30 +73,18 @@ export function celdaTapa(raiz, modelo, fichas, caras) {
     m.position.y = (desde + largo / 2) / 100;
     barra.add(m);
   }
+  const inserto = new T.Mesh(
+    new T.BoxGeometry(0.035, 0.04, 0.025),
+    new T.MeshStandardMaterial({ color: 0xd79c3b, metalness: 0.6, roughness: 0.27 }),
+  );
+  inserto.position.set(0.027, 0.02, 0);
+  barra.add(inserto);
   const repuesto = barra.clone();
   const brazo = new T.Mesh(new T.BoxGeometry((2 * BRAZO.radio) / 100, 0.3, 0.7), metal);
   raiz.add(barra, repuesto, brazo);
   const utiles = { fresa, mandrinado: barra };
 
-  const aprietes = Object.entries(r.brazos).map(([nombre, b]) => {
-    const grupo = new T.Group();
-    const color = new T.MeshStandardMaterial({ color: nombre.startsWith("JI") ? 0x365d9b : 0x5f7fae });
-    const [x, y] = b.contacto_xy_mm;
-    const [z, zFondo] = b.brazo_z_mm;
-    const brazo = new T.Mesh(
-      new T.BoxGeometry(b.ancho_mm / 100, b.espesor_mm / 100, b.voladizo_mm / 100),
-      color,
-    );
-    situar(brazo.position, [x, (y + b.y_cara_guia_mm) / 2, (z + zFondo) / 2]);
-    const zapata = new T.Mesh(
-      new T.CylinderGeometry(b.radio_zapata_mm / 100, b.radio_zapata_mm / 100, 0.24, 20),
-      color,
-    );
-    situar(zapata.position, [x, y, b.contacto_z_mm - 12]);
-    grupo.add(brazo, zapata);
-    raiz.add(grupo);
-    return { nombre, grupo, sentido: b.sentido_retirada };
-  });
+  const soporte = utillaje(raiz, cad, fichas["amarre-tapa"], deModelo);
 
   return {
     /** Dibuja el instante `t` del historial del puesto. Devuelve el volumen quitado y el punto de la receta. */
@@ -116,6 +103,11 @@ export function celdaTapa(raiz, modelo, fichas, caras) {
       util.visible = true;
       util.position.copy(punto);
       util.rotation.y = pose ? (corte_s * r.fresa.n_rpm * Math.PI) / 30 : 0;
+      const pasada = taladros.findIndex((fila) => fila.some((v) => v < 1));
+      inserto.position.x = (r.diametros_mm[pasada] ?? r.diametros_mm.at(-1)) / 200 - 0.0175;
+      if (util === barra && pose) {
+        barra.rotation.y = taladros.flat().reduce((suma, u) => suma + u, 0) * 8 * Math.PI;
+      }
       if (cambiando) {
         const { giro, vuelta, baja } = dobleBrazo(cambio);
         const radio = BRAZO.radio / 100;
@@ -139,11 +131,8 @@ export function celdaTapa(raiz, modelo, fichas, caras) {
         });
         m.instanceMatrix.needsUpdate = true;
       });
-      for (const { nombre, grupo, sentido } of aprietes) {
-        const suelto = 1 - (s[mando(nombre)] ?? 0);
-        grupo.position.set(0, Math.min(1, suelto * 20) * 0.02, (sentido * suelto * r.carrera_mm) / 100);
-      }
       const amarre = puesto(fichas, MODELO, ["TAP-01"], s).partes.find((p) => p.modelo === "amarre-tapa");
+      soporte(amarre.nodos);
       const lugar = amarre.nodos[fichas["amarre-tapa"].piezas[0].nodo];
       pieza.visible = Boolean(lugar);
       if (lugar) {

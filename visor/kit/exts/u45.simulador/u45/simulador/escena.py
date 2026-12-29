@@ -144,10 +144,10 @@ class Escena:
         for g in nuevas["geometrias"]:
             self.geometrias[g["id"]] = g
         modelos = [
-            (m, self.logistica.modelo(m["modelo"], m.get("ruta"))) for m in nuevas["modelos"]
+            (m, self.logistica.modelo(m["modelo"], m.get("visita"))) for m in nuevas["modelos"]
         ]
         self.logistica.llenar(cuadro["huecos"])
-        self.exterior.actualizar(cuadro["civil_s"])
+        self.exterior.actualizar(cuadro["civil_s"] if cuadro["raices"]["Planta"] else None)
         self.logistica.senalar(*(cuadro["senal"] or (None, None)))
         if cuadro["marcas"] is not None:
             self.logistica.marcar(cuadro["marcas"])
@@ -215,8 +215,10 @@ class Escena:
     def _alta(self, m, aspecto):
         g = self.geometrias[m["geometria"]]
         cuerpo = FORMAS.AppendChild(f"_{m['id']}")
-        if m["nube"] is not None:
-            # La nube lleva su forma dentro: fuera no se usa.
+        # RTX conserva la topología inicial de las instancias al cambiar el corte.
+        directa = m["rutas"][0][0] == "Pieza" and len(m["rutas"]) == 1
+        if directa or m["nube"] is not None:
+            # Sin referencias compartidas, la forma se guarda en el propio nodo.
             cuerpo = self._nodo(m["rutas"][0]).path.AppendChild("Forma")
         forma = self._prim(cuerpo, "Xform")
         malla = self._prim(cuerpo.AppendChild("Malla"), "Mesh")
@@ -253,7 +255,7 @@ class Escena:
                 ]
                 datos["puntos"] = atributo(prim, "positions", F.Point3fArray, Vt.Vec3fArray())
                 datos["prototipos"] = atributo(prim, "protoIndices", F.IntArray, Vt.IntArray())
-            else:
+            elif not directa:
                 prim.referenceList.prependedItems = [Sdf.Reference("", cuerpo)]
                 prim.instanceable = not m["tenida"]
             self._registrar(i, prim)
@@ -298,13 +300,16 @@ class Escena:
         else:
             m["color"] = color[None]
         self._color(m["malla"], m["color"])
+        if aspecto["transparente"] and not aspecto["porVertice"]:
+            # Con sombra, lo que hay detrás de la carcasa translúcida queda a oscuras.
+            atributo(m["malla"], "primvars:doNotCastShadows", F.Bool, True)
         clave = (
             aspecto["metal"],
             aspecto["rugosidad"],
             aspecto["transparente"],
             aspecto["opacidad"],
             aspecto["plano"],
-            g["canales"],
+            g["canales"] if aspecto["porVertice"] else 0,
         )
         enlace = m["malla"].relationships.get("material:binding") or Sdf.RelationshipSpec(
             m["malla"], "material:binding", False

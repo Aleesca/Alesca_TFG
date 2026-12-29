@@ -42,13 +42,11 @@ const PASO_COLUMNA_M = 1.1,
   CORONACION_M = 8.7;
 
 /** Pilares, estanterías, fachada, rampas de muelle, bolardos y guías de rueda. */
-function fijos({ sitios, almacenes, nave_m: [largo, ancho], puertas, patio_z_m: patio }) {
+function fijos({ sitios, almacenes, pilares, nave_m: [, ancho], puertas, patio_z_m: patio }) {
   const lista = [];
   const poner = (nombre, ...cajas) => cajas.forEach((caja) => lista.push({ nombre, caja }));
-  for (let k = 0; k < 17; k++) {
-    const x = 0.25 + (k * (largo - 0.5)) / 16;
-    for (const y of [0.25, ancho - 0.25]) poner("Pilar " + (k + 1), [x - 0.15, x + 0.15, y - 0.2, y + 0.2, 0, 10]);
-  }
+  const [a, b] = pilares.seccion_m;
+  for (const [k, [x, y]] of Object.entries(pilares.centros)) poner("Pilar " + k, [x - a / 2, x + a / 2, y - b / 2, y + b / 2, 0, 10]);
   const hileras = Map.groupBy(
     Object.entries(sitios).filter(([k, s]) => k.split("/")[0] in almacenes && !s[2]),
     ([k]) => k.split("/").slice(0, 3).join("/"),
@@ -57,7 +55,8 @@ function fijos({ sitios, almacenes, nave_m: [largo, ancho], puertas, patio_z_m: 
     const nombre = "Estantería " + hilera;
     const y = puestos[0][1][1],
       x0 = Math.min(...puestos.map(([, s]) => s[0])) - PASO_COLUMNA_M / 2,
-      x1 = x0 + puestos.length * PASO_COLUMNA_M;
+      // Donde hay un pilar falta un hueco, pero la estantería sigue.
+      x1 = x0 + almacenes[hilera.split("/")[0]].columnas * PASO_COLUMNA_M;
     for (let x = x0; x < x1 + 0.1; x += 2 * PASO_COLUMNA_M)
       for (const s of [-0.5, 0.5]) poner(nombre, [x - 0.045, x + 0.045, y + s - 0.035, y + s + 0.035, 0, CORONACION_M]);
     for (let n = 1; n * NIVEL_M < CORONACION_M; n++)
@@ -75,7 +74,7 @@ function fijos({ sitios, almacenes, nave_m: [largo, ancho], puertas, patio_z_m: 
       poner("Guía de rueda de " + puerta, [-5, -2, y + s * 1.4 - 0.08, y + s * 1.4 + 0.08, patio, patio + 0.28]);
     }
   }
-  poner("Fachada", [-0.2, 0, y0, ancho, 0, 3.3], [-0.2, 0, 0, ancho, 3.3, 11], [-0.2, 0, 0, ancho, patio, -0.05]);
+  poner("Fachada", [-0.2, 0, y0, ancho, 0, 3.3], [-0.2, 0, 0, ancho, 3.3, 12], [-0.2, 0, 0, ancho, patio, -0.05]);
   return lista;
 }
 

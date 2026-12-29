@@ -2,7 +2,7 @@
 import { colores, estado } from "./nave.mjs";
 import { ESTADOS, LINEAS, fase, puesto } from "./nombres.mjs";
 import { COLOR } from "./pieza.mjs";
-import { avanceEn, clave, faseEn } from "./turno.mjs";
+import { clave, faseEn } from "./turno.mjs";
 
 export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
 // Vistas de almacenes, muelles y patio, con una jornada abierta.
@@ -27,8 +27,6 @@ const COLORES_TAPA = [
   ["Sobremedida de los alojamientos", 0xf19a18],
   ["Aprietes", 0x365d9b],
 ];
-export const AVISO =
-  "Gestos propuestos sin cronometrar y carreras sin fuente ilustrativas. No acredita holguras ni colisiones. Solo el Haas ST-30L parte de CAD del fabricante.";
 export const hex = (tono) => "#" + tono.toString(16).padStart(6, "0");
 export const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const milimetros = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -61,7 +59,7 @@ export function nota(modo, u) {
   if (esTapa(modo, u))
     return "Las trayectorias son las de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. El doble brazo, los gestos y el momento de cada apriete dentro de la fase son ilustrativos.";
   if (modo === "pieza")
-    return "Las superficies del CAD se agrupan por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor.";
+    return "Las superficies del CAD se agrupan por operación. La máquina del puesto trabaja la misma superficie a la vez. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor.";
   if (modo in PISOS) return "La ocupación de las oficinas es ilustrativa.";
   return "Los gestos son una propuesta de método sin cronometrar en taller. Los equipos de carga están en la distribución en planta, pero su forma es esquemática. Las carreras sin fuente son ilustrativas. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
 }
@@ -141,8 +139,8 @@ export const avance = (e, t) =>
     : { hecho: 0, resto: "" };
 
 /** Dibuja la planta con `graficos` y devuelve su lectura. */
-export function verPlanta(graficos, turno, { ocupadas, viajes }, t, modo, seleccion, zancada) {
-  const { presentes, gesto } = graficos.planta(turno, ocupadas, viajes, t, seleccion, zancada);
+export function verPlanta(graficos, turno, { ocupadas, viajes }, t, modo, seleccion, zancada, campo, interior) {
+  const { presentes, gesto } = graficos.planta(turno, ocupadas, viajes, t, seleccion, zancada, campo, interior && modo === "foco");
   return modo === "foco" && gesto
     ? gesto
     : presentes + " operarios trabajando, " + viajes.length + " transportes en marcha";
@@ -159,7 +157,7 @@ export function verPieza(graficos, turno, u, t) {
   const encurso = t < e.fin_s;
   if (e.operacion === "TAP-01") {
     const { v, pose, corte_s } = graficos.tapa(historial, t, encurso ? e : undefined);
-    const partes = [];
+    const partes = [fase(turno.modelo.ruta[e.operacion].fases[e.fase - 1].nombre)];
     if (pose)
       partes.push(
         ["X", "Y", "Z"].map((eje, i) => eje + " " + milimetros(pose.xyz[i])).join("  "),
@@ -168,9 +166,18 @@ export function verPieza(graficos, turno, u, t) {
     if (corte_s) partes.push(milimetros(v) + " cm³ de junta");
     return partes.join(", ");
   }
-  const { op, f, hechas } = avanceEn(turno.modelo.ruta, actual);
-  const pasada = graficos.pieza(e.familia, op, f, hechas, t);
-  return pasada && f > 0 && f < 1 ? "Superficie " + pasada.join(" de ") : "";
+  const { op, corta, trabaja } = graficos.pieza(actual);
+  const proceso = {
+    "CUL-01.1": "Planeado de la base", "CUL-01.2": "Fresado de cierres", "CUL-01.3": "Fresado lateral",
+    "CUL-01.4": "Interpolación de caras parciales", "CUL-01.5G": "Guías", "CUL-01.5C": "Perfilado de cajas",
+    "OP-20": "Torneado de pistas", "OP-30": "Semiacabado de apoyos", "OP-40": "Mecanizado de muñequillas",
+    "OP-50": "Semiacabado", "OP-60": "Taladrado de galerías", "OP-70": "Temple por inducción",
+    "OP-90": "Rectificado CBN", "OP-100": "Acabado de extremos", "OP-110": "Taladrado de brida",
+  }[op];
+  if (!trabaja) return fase(turno.modelo.ruta[e.operacion].fases[e.fase - 1].nombre);
+  const [desde, hasta, total] = corta ?? [];
+  const cual = !corta ? "Posicionado" : (hasta > desde ? `Superficies ${desde} a ${hasta}` : `Superficie ${desde}`) + ` de ${total}`;
+  return [op, proceso, cual].filter(Boolean).join(" · ");
 }
 
 export const balance = (turno) =>

@@ -29,11 +29,14 @@ class Simulador:
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
+        self.interior = False  # en «Puesto», carcasa translúcida para ver el mecanizado
         self.pausa, self.velocidad = True, 60
         self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
         self.al_cambiar = {"turno": [], "vista": [], "objeto": [], "cuadro": [], "error": []}
         self._por_ver = self._por_dibujar = True
         self._ancla = (0.0, 0.0)
+        self.detalle_completo = False
+        self._campo = None
         self._pendientes = deque()  # cuadros pedidos que aún no se han mostrado
         # Abrir un archivo y cambiar de vista esperan a los cuadros en marcha.
         self._turno = asyncio.Lock()
@@ -73,6 +76,9 @@ class Simulador:
         self.t, self.seleccion, self.objeto = self.turno["t"], self.turno["i"], None
         if not self.turno["jornada"]:
             self.marcas = ""
+        if self.turno["jornada"]:
+            centros = self.escena.logistica.ejes(self.turno["visitas"])
+            await self.gemelo.pedir("ejes", centros=centros)
         self.escena.logistica.preparar_marcas(self.turno["marcas"])
         self._avisar("turno")
 
@@ -156,11 +162,15 @@ class Simulador:
         self.encuadrar(
             {
                 "orto": False,
+                "dentro": True,
                 "objetivo": [x - largo / 2, z + 1, ancho / 2 - y],
                 "desde": DESDE_CONTACTO_M,
             }
         )
         self.escena.logistica.ver(True, True)
+
+    def ver_interior(self, activo):
+        self.interior, self._por_dibujar = activo, True
 
     def marcar(self, modo):
         self.marcas, self._por_dibujar = modo, True
@@ -194,9 +204,11 @@ class Simulador:
         velocidades = self.vista["velocidades"]
         if velocidad or self.velocidad not in velocidades["valores"]:
             self.velocidad = velocidades["inicial"]
-        # Construir una pieza tarda un momento. La cámara espera a que esté.
+        if self.modo != "pieza":
+            self.encuadrar(self.vista["camara"])
         cuadro = await self.pedir_cuadro()
-        self.encuadrar(self.vista["camara"])
+        if self.modo == "pieza":
+            self.encuadrar(self.vista["camara"])
         recinto = self.turno["jornada"] and self.modo != "pieza"
         self.escena.logistica.ver(recinto, self.vista["camara"].get("dentro", False))
         self.mover(self.t)
@@ -204,6 +216,7 @@ class Simulador:
         self.mostrar(cuadro)
 
     def encuadrar(self, c):
+        self._fachada = c.get("dentro", False)
         objetivo, desde = Gf.Vec3d(*c["objetivo"]), Gf.Vec3d(*c["desde"])
         self.pose.Set(mirar(objetivo + desde, objetivo))
         self.camara.CreateProjectionAttr("orthographic" if c["orto"] else "perspective")
@@ -222,15 +235,36 @@ class Simulador:
         )
         centro.Set(Gf.Vec3d(0, 0, -desde.GetLength()))
 
+    def campo(self):
+        if self.detalle_completo or self.modo == "pieza":
+            return None
+        camara = self.camara.GetCamera(0)
+        ancho, alto = get_active_viewport().resolution
+        if alto:
+            camara.horizontalAperture = camara.verticalAperture * ancho / alto
+        f = camara.frustum
+        matriz = f.ComputeViewMatrix() * f.ComputeProjectionMatrix()
+        return {
+            "matriz": [v for fila in matriz for v in fila],
+            "ojo": list(f.position),
+            "alto": f.window.GetSize()[1],
+            "orto": camara.projection == Gf.Camera.Orthographic,
+            "fachada": self._fachada,
+        }
+
     def pedir_cuadro(self):
+        self._campo = self.campo()
         return self.gemelo.pedir(
             "cuadro",
+            campo=self._campo,
             t=self.t,
             modo=self.modo,
             seleccion=self.seleccion,
             zancada=self.pausa or self.velocidad < self.turno["sin_zancada"],
             objeto=self.objeto,
             marcas=self.marcas,
+            # El USD que se exporta lleva las carcasas opacas.
+            interior=self.interior and not self.detalle_completo,
         )
 
     def mostrar(self, cuadro):
@@ -251,6 +285,18 @@ class Simulador:
         """Muestra los cuadros ya pedidos, para que los siguientes no se les adelanten."""
         async with self._turno:
             await self._mostrar_pendientes()
+
+    async def exportar(self, ruta):
+        """El USD conserva la escena completa aunque la cámara solo vea una parte."""
+        async with self._turno:
+            await self._mostrar_pendientes()
+            self.detalle_completo = True
+            try:
+                self.mostrar(await self.pedir_cuadro())
+                self.escena.exportar(ruta)
+            finally:
+                self.detalle_completo = False
+                self._por_dibujar = True
 
     async def dibujar(self, t):
         """Un instante completo, para grabar y medir."""
@@ -277,7 +323,9 @@ class Simulador:
             return
         if self._por_ver:
             await self.actualizar_vista()
-        if len(self._pendientes) == EN_VUELO or (self.pausa and not self._por_dibujar):
+        if len(self._pendientes) == EN_VUELO:
+            return
+        if self.pausa and not self._por_dibujar and self.campo() == self._campo:
             return
         self._por_dibujar = False
         if not self.pausa:

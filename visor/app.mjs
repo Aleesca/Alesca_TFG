@@ -48,6 +48,7 @@ let turno,
 let modo = "planta",
   pausa = true,
   velocidad,
+  interior = false,
   cuadro,
   retirada;
 const celda = () => modo === "pieza";
@@ -155,6 +156,7 @@ function vista(destino) {
   for (const id of [...Object.keys(VISTAS), ...Object.keys(PISOS)]) pulsado(id, modo === id);
   pulsado("oficinas", oficinas);
   $("pisos").hidden = !oficinas;
+  $("interior").hidden = modo !== "foco" || !graficos.conCarcasa(seleccion);
   if (cambio || !$("vel").length) {
     const { inicial, valores } = velocidades(modo);
     $("vel").replaceChildren(...valores.map((v) => new Option(formato(v) + "×", v)));
@@ -224,7 +226,7 @@ function actualizar() {
   }
   $("lectura").textContent = celda()
     ? verPieza(graficos, turno, unidad(), t)
-    : verPlanta(graficos, turno, situacion, t, modo, seleccion, pausa || velocidad < SIN_ZANCADA);
+    : verPlanta(graficos, turno, situacion, t, modo, seleccion, pausa || velocidad < SIN_ZANCADA, undefined, interior);
   for (const [f, en_curso, acabadas] of turno.indicadores(t))
     $("p_" + f).textContent = en_curso + " en curso, " + acabadas + " acabadas";
 }
@@ -238,7 +240,7 @@ async function cargar(b) {
       "Ese turno es de otro modelo de planta",
     );
   if (!graficos) {
-    const [glb, caras, catalogo, solidos, caminos, a_pie, fichas, implantacion] =
+    const [glb, caras, catalogo, solidos, caminos, a_pie, fichas, implantacion, { pilares }] =
       await Promise.all([
         recurso("tapa.glb"),
         recurso("junta.bin").then((x) => new Float32Array(x)),
@@ -248,6 +250,7 @@ async function cargar(b) {
         json("a_pie.json"),
         json("maquinas.json"),
         json("implantacion.json"),
+        json("logistica.json"),
       ]);
     const maquinas = Object.fromEntries(
       await Promise.all(
@@ -265,12 +268,13 @@ async function cargar(b) {
         glb,
         caras,
         catalogo,
-        piezas: new Uint8Array(solidos),
+        solidos: new Uint8Array(solidos),
         caminos,
         a_pie,
         fichas,
         implantacion,
         maquinas,
+        pilares,
       },
       seleccionar,
     );
@@ -455,6 +459,11 @@ async function iniciar() {
   pulsar("captura", () => canvas.toBlob((b) => descargar(b, "U45.png")));
   pulsar("csv", guardarBalance);
   pulsar("video", grabar);
+  pulsar("interior", () => {
+    interior = !interior;
+    pulsado("interior", interior);
+    mover(t);
+  });
   pulsar("detener", grabar);
   pulsar("codigo", async () => {
     await navigator.clipboard.writeText(turno.meta.runId);

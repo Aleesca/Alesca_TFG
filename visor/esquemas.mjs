@@ -2,6 +2,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BRAZO } from "./ejes.mjs";
+import { FRESAS } from "./poses.mjs";
 
 const opaco = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 });
 const ACERO = 0x59636c,
@@ -59,6 +60,15 @@ const cono = [
 ];
 const mandrinado = () =>
   [...cono, tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 160], 15, ACERO), tubo([HX, HY, NARIZ - 160], [HX, HY, NARIZ - 190], 5, AMARILLO)].map((g) => g.clone());
+// Fresa de la culata con su diámetro y la punta a la misma cota que las demás.
+const fresa = ({ fresa: d }) => {
+  const largo = Math.min(70, 25 + d);
+  return [
+    ...cono.map((g) => g.clone()),
+    tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 190 + largo], Math.max(9, Math.min(24, 0.4 * d)), ACERO),
+    tubo([HX, HY, NARIZ - 190 + largo], [HX, HY, NARIZ - 190], d / 2, AMARILLO),
+  ];
+};
 const [BX, BY] = BRAZO.centro,
   BZ = NARIZ - 17;
 
@@ -67,7 +77,7 @@ const patas = (x0, x1, y0, y1, alto) =>
 
 // Peana de la pluma ligera, a 1050 mm de la columna y 190 grados.
 const [PX, PY] = [-1034, -182];
-const columna = (x) => caja([x - 70, -70, 0], [x + 70, 70, 3300], AMARILLO);
+const columna = (x) => caja([x - 70, -70, 0], [x + 70, 70, 3440], AMARILLO);
 // El pie se estira hasta la altura de la pieza de cada máquina.
 const pie = (x) => [
   ...[-240, 240].map((d) => caja([x + d - 30, -30, 0], [x + d + 30, 30, 1000], AZUL)),
@@ -75,8 +85,15 @@ const pie = (x) => [
 ];
 const enUves = (x) => [
   caja([x - 300, -40, -124], [x + 300, 40, -100], AZUL),
-  ...[-240, 240].flatMap((d) => [-1, 1].map((l) => caja([x + d - 15, l * 70 - 14, -100], [x + d + 15, l * 70 + 14, -20], OSCURO))),
+  ...[-180, 180].flatMap((d) => [-1, 1].map((l) => caja([x + d - 15, l * 70 - 14, -100], [x + d + 15, l * 70 + 14, -20], OSCURO))),
 ];
+
+// Dos pares de dedos a `x` del centro de la pieza y a `y` de su eje, con un travesaño cada par.
+const dedos = (x, y, medio) =>
+  [-x, x].flatMap((d) => [
+    ...[-y, y].map((l) => caja([d - medio, l - 8, -50], [d + medio, l + 8, 240], OSCURO)),
+    caja([d - medio, -y, 215], [d + medio, y, 240], OSCURO),
+  ]);
 
 export const esquemas = {
   "soporte-piezas": () =>
@@ -104,6 +121,8 @@ export const esquemas = {
       ],
       mandrinado: mandrinado(),
       "mandrinado de repuesto": mandrinado(),
+      ...Object.fromEntries(FRESAS.map((u) => [u.nombre, fresa(u)])),
+      [FRESAS[0].nombre + " de repuesto"]: fresa(FRESAS[0]),
       fresa: [
         ...cono.map((g) => g.clone()),
         tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 140], 24, ACERO, 50),
@@ -115,6 +134,17 @@ export const esquemas = {
         }),
       ],
     }),
+  // Barra en la estación de la torreta que mira al husillo, con la plaquita a 150 mm de su cara.
+  "portaherramientas-torno": () => {
+    const en = (r) => [3145, 559 + 0.5733 * r, 1027 + 0.8193 * r];
+    return modelo({
+      "Portaherramientas en la torreta": [
+        tubo(en(257), en(197), 30, ACERO),
+        tubo(en(197), en(118), 14, OSCURO),
+        tubo(en(118), en(107), 9, AMARILLO, 2),
+      ],
+    });
+  },
   // Origen en el eje de la columna. El brazo, el polipasto y el gancho se dibujan hacia +X.
   "pluma-ligera": () =>
     modelo({
@@ -134,22 +164,34 @@ export const esquemas = {
     modelo({
       "Columna izquierda": [columna(-950)],
       "Columna derecha": [columna(950)],
-      Viga: [caja([-1010, -70, 3300], [1010, 70, 3440], AMARILLO)],
-      "Viga transversal": [caja([-70, -70, 3440], [70, 1500, 3560], AMARILLO)],
-      Prolongación: [caja([1010, -70, 3300], [2960, 70, 3440], AMARILLO), columna(2900)],
+      // Detrás de la viga, para que la pieza pase por delante de una cuna a la otra.
+      "Columna retirada": [columna(950).translate(0, 300, 0), caja([880, 210, 3300], [1020, 230, 3440], AMARILLO)],
+      // La viga va al lado del mástil, que corre por ella en un carro.
+      Viga: [caja([-1020, 70, 3300], [1020, 210, 3440], AMARILLO)],
+      Carro: [
+        caja([-110, 56, 3260], [110, 70, 3480], OSCURO),
+        ...[-1, 1].map((l) => caja([l * 66 - 10, -55, 3300], [l * 66 + 10, 56, 3440], OSCURO)),
+      ],
+      // Con carga por arriba el mástil cruza hacia la máquina, así que la viga principal queda al otro lado.
+      "Viga cenital": [
+        caja([-1020, -210, 3300], [1020, -70, 3440], AMARILLO),
+        caja([70, -210, 3440], [210, 1500, 3560], AMARILLO),
+      ],
+      "Carro cenital": [
+        caja([56, -110, 3400], [70, 110, 3600], OSCURO),
+        ...[-1, 1].map((l) => caja([-55, l * 66 - 10, 3440], [56, l * 66 + 10, 3560], OSCURO)),
+      ],
+      Prolongación: [caja([1020, 70, 3300], [2970, 210, 3440], AMARILLO), columna(2900)],
       "Pie de la cuna": pie(0),
       "Apoyos de la cuna": enUves(0),
       "Pie de la cuna de salida": pie(2000),
       "Apoyos de la cuna de salida": enUves(2000),
-      Mástil: [caja([-55, -55, 250], [55, 55, 2400], ACERO)],
+      Mástil: [caja([-55, -55, 250], [55, 55, 2850], ACERO)],
       "Brazo telescópico": [caja([-45, 0, 265], [45, 1000, 325], AZUL)],
-      Pinza: [
-        caja([-280, -45, 235], [280, 45, 265], AZUL),
-        ...[-230, 230].flatMap((x) =>
-          [-92, 92].map((y) => caja([x - 18, y - 8, -50], [x + 18, y + 8, 240], OSCURO)),
-        ),
-        ...[-230, 230].map((x) => caja([x - 18, -92, 215], [x + 18, 92, 240], OSCURO)),
-      ],
+      Pinza: [caja([-280, -45, 235], [280, 45, 265], AZUL)],
+      Dedos: dedos(230, 92, 18),
+      // Caben entre los inductores de las dos estaciones de temple.
+      "Dedos estrechos": dedos(265, 76, 8),
     }),
   // Origen en el centro de la mano y frente hacia +Y.
   "utiles-de-mano": () =>

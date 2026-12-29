@@ -57,6 +57,43 @@ El encaje cierra la envolvente en **`193,0 × 125,2 m`**. Las superficies y la
 comparación con `I-45-COM` están en `encaje-comercial.json`; los comparadores,
 en `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`.
 
+## Retícula de pilares
+
+La nave no puede cubrir sus `125,20 m` de ancho sin apoyos intermedios. Se supone una
+retícula de `36` pilares interiores de `0,30 × 0,40 m`: nueve pórticos cada
+`19,25 m` y cuatro filas, con luces de hasta unos `30 m`. En las fachadas norte y sur
+hay un pilar cada `9,625 m`. Las cerchas van de sur a norte sobre jácenas y dejan
+`10 m` libres.
+
+Las medidas se han tomado de naves de fabricación en servicio, con una separación entre
+pórticos algo mayor que la de la más parecida:
+
+| Nave | Retícula |
+| --- | --- |
+| [BMW Dingolfing](https://www.haslinger.co.at/fileadmin/template01/uploads/projekte/hallenbau/bmw_dingolfing/BMW_Dingolfing.pdf) | `25 × 18,75 m` |
+| [Irizar, Aduna](https://www.gogor.es/portfolio-items/irizar) | `24,80 × 17,54 m`, con `10 m` libres |
+| [Jaguar Land Rover, nave de mecanizado de motores](https://www.newsteelconstruction.com/wp/wp-json/wp/v2/posts/27307) | `30 × 15 m` |
+| [Mercedes-Benz Factory 56](https://www.mvd-plan.de/en/projekte/detail/factory-56-of-mercedes-benz-ag) | `28,80 × 14,40 m` |
+
+La posición de las filas sale de la distribución y no al revés. Ningún pilar pisa una
+máquina, un equipo de carga, un pasillo ni una calle de almacén, así que no se mueve
+nada de lo implantado. Para conseguirlo, algunas filas se desvían:
+
+- La primera se retira de las máquinas del sur, entra en una hilera de `ALM-PT` y se
+  arrima al tabique del pasillo de vestuarios.
+- La última queda al borde del pasillo de cigüeñales y entra en una hilera de `ALM-ENT`.
+
+Cada pilar de almacén ocupa el hueco de una columna en sus cinco niveles: `10` huecos en
+`ALM-ENT` y `30` en `ALM-PT`. El encaje comercial, el dimensionado de la
+intralogística y la simulación anual siguen contando esos huecos. Los que se pierden caben
+en el margen sobre el mínimo de cada almacén, pero lo reducen. Algunos pilares quedan
+dentro de zonas de espera, cuarentena o reserva, cuyo reparto interior no está replanteado.
+
+Las coordenadas están en
+[`geometria_logistica.py`](../scripts/distribucion_planta/geometria_logistica.py), de
+donde las toman el simulador y los planos. Es una hipótesis de anteproyecto: no hay
+cálculo de la estructura, de la cimentación ni de las protecciones contra golpes.
+
 ## Planos de planta en AutoCAD
 
 El [DWG de la planta industrial](../data/cad/planos/plano_planta_industrial.dwg)
@@ -88,8 +125,9 @@ Al editar el bloque cambian ambas, pero sus cotas y rótulos no se desplazan con
 él y hay que revisarlos en cada presentación.
 La geometría de partida procede del [encaje comercial](../scripts/distribucion_planta/calcular_encaje_comercial.py),
 `dp/encaje-comercial.json#/layouts/U-45/layout/elementos`. Los contornos de
-producción delimitan zonas de trabajo. Quedan por replantear las máquinas,
-la retícula de pilares y los huecos de fachada.
+producción delimitan zonas de trabajo. Quedan por replantear las máquinas y los
+huecos de fachada. Los pilares van en el bloque `TFG-PILARES`, según la
+[retícula supuesta](#retícula-de-pilares).
 
 Las tres plantas de SUP-08 conservan la orientación y la posición del núcleo
 vertical. Como en las plantas de distribución del
@@ -1296,7 +1334,7 @@ columna cae dentro del rectángulo que envuelve a los periféricos, pero no toca
 ninguna pieza del modelo. No se comprueban la cimentación, el barrido de la viga ni el
 vallado.
 
-Los tiempos a pie del motor no incluyen el rodeo a estos equipos, que está en
+Los tiempos a pie del motor no incluyen el rodeo a estos equipos ni a los pilares, que está en
 `camino_a_pie_m`. Incorporarlo cambia una entrada de la simulación anual y obliga
 a repetirla.
 

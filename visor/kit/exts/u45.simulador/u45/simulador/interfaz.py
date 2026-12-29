@@ -117,6 +117,7 @@ class Interfaz:
         self.apretado, self.tocada = 0, None
         self.pulsado = self.soltado = (0, 0)
         self.grabando = self.arrastra = False
+        self.ver_inventario = False
         self.menu = self.caso = self.lista_contactos = self.revision = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
@@ -185,6 +186,8 @@ class Interfaz:
             "Puesto": self._ficha,
             "Turno": self._tiempo,
         }
+        self.anchos = {"Puestos": None, "Puesto": None}
+        self.redimensionando = None
         self.ventanas = {}
         for nombre, cuerpo in construir.items():
             v = self.ventanas[nombre] = ui.Window(
@@ -193,7 +196,16 @@ class Interfaz:
             v.frame.set_style(ESTILO)
             with v.frame, ui.ZStack():
                 ui.Rectangle(style={"background_color": PAPEL})
-                cuerpo()
+                if nombre in self.anchos:
+                    with ui.HStack():
+                        if nombre == "Puesto":
+                            self._separador(nombre)
+                        with ui.Frame():
+                            cuerpo()
+                        if nombre == "Puestos":
+                            self._separador(nombre)
+                else:
+                    cuerpo()
         self.visor.flags = fijas | ui.WINDOW_FLAGS_NO_DOCKING
         self.visor.undock()
         self.visor.padding_x = self.visor.padding_y = 0
@@ -204,6 +216,25 @@ class Interfaz:
             .create_subscription_to_pop(self._colocar, name="u45 ventanas")
         )
 
+    def _separador(self, nombre):
+        def empezar(x, y, boton, *_):
+            if boton == 0:
+                self.redimensionando = nombre
+
+        ui.Rectangle(
+            width=7,
+            opaque_for_mouse_events=True,
+            style={"background_color": RAYA},
+            tooltip="Arrastra para ajustar el ancho",
+            mouse_pressed_fn=empezar,
+        )
+
+    def _panel(self, nombre):
+        ventana = self.ventanas[nombre]
+        ventana.visible = not ventana.visible
+        self._medida = None
+        self._colocar()
+
     def _colocar(self, *_):
         ancho, alto = ui.Workspace.get_main_window_width(), ui.Workspace.get_main_window_height()
         if (
@@ -213,7 +244,14 @@ class Interfaz:
         ):
             return
         self._medida = (ancho, alto)
-        lista, ficha = (272, 304) if ancho > 1240 else (224, 250)
+
+        def lateral(nombre, normal):
+            if not self.ventanas[nombre].visible:
+                return 0
+            return min(self.anchos[nombre] or normal, int(ancho * 0.32))
+
+        lista = lateral("Puestos", 272 if ancho > 1240 else 224)
+        ficha = lateral("Puesto", 304 if ancho > 1240 else 250)
         arriba, abajo = 50, 96
         cajas = {
             "Cabecera": (0, 0, ancho, arriba),
@@ -222,7 +260,8 @@ class Interfaz:
             "Turno": (0, alto - abajo, ancho, abajo),
         }
         for nombre, caja in cajas.items():
-            self._situar(self.ventanas[nombre], *caja)
+            if self.ventanas[nombre].visible:
+                self._situar(self.ventanas[nombre], *caja)
         self._situar(self.visor, lista, arriba, ancho - lista - ficha, alto - arriba - abajo)
         self.visor.viewport_api.fill_frame = True
 
@@ -233,6 +272,12 @@ class Interfaz:
     def _cabecera(self):
         with ui.HStack(spacing=10):
             ui.Spacer(width=8)
+            ui.Button(
+                "Puestos",
+                width=0,
+                tooltip="Mostrar u ocultar puestos (Ctrl+B)",
+                clicked_fn=lambda: self._panel("Puestos"),
+            )
             ui.Label("Planta de Tarancón", name="titulo", width=0)
             self.titulo = ui.Label("", name="tenue", width=0)
             ui.Spacer()
@@ -242,6 +287,12 @@ class Interfaz:
                 ui.Spacer()
                 with ui.HStack(height=32, spacing=4):
                     self.nuevo = ui.Button("Nueva simulación", width=0, clicked_fn=self._dialogo)
+                    ui.Button(
+                        "Ficha",
+                        width=0,
+                        tooltip="Mostrar u ocultar la ficha",
+                        clicked_fn=lambda: self._panel("Puesto"),
+                    )
                     ui.Button("Menú", width=0, clicked_fn=self._menu)
                 ui.Spacer()
             ui.Spacer(width=8)
@@ -416,6 +467,26 @@ class Interfaz:
                 with self.caja_lectura:
                     ui.Rectangle(name="papel")
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
+                ui.Spacer(width=6)
+                conmutador = {
+                    "Button": {"background_color": PAPEL},
+                    "Button:checked": {"background_color": TINTA},
+                }
+                self.inventario = ui.Button(
+                    "Inventario",
+                    width=0,
+                    visible=False,
+                    clicked_fn=self._inventario,
+                    style=conmutador,
+                )
+                self.interior = ui.Button(
+                    "Ver interior",
+                    width=0,
+                    visible=False,
+                    tooltip="Carcasa translúcida para ver el mecanizado",
+                    clicked_fn=self._interior,
+                    style=conmutador,
+                )
                 ui.Spacer()
             ui.Spacer(height=8)
             with ui.HStack(height=0):
@@ -596,8 +667,17 @@ class Interfaz:
                     }
                 )
 
+    def _inventario(self):
+        self.ver_inventario = not self.existencias.visible
+        self.inventario.checked = self.existencias.visible = self.ver_inventario
+
+    def _interior(self):
+        self.interior.checked = not self.s.interior
+        self.s.ver_interior(self.interior.checked)
+
     def _vista(self):
         s = self.s
+        self.interior.visible = s.modo == "foco" and s.turno["puestos"][s.seleccion]["carcasa"]
         dentro = s.modo in s.turno["pisos"]
         for k, b in self.b_vista.items():
             b.checked = k == s.modo or (dentro and k in s.turno["pisos"])
@@ -606,7 +686,10 @@ class Interfaz:
         self.pisos.visible = dentro
         self.rotulos.visible = s.modo in ("planta", "plano")
         self.marcado.visible = s.turno["jornada"] and s.modo != "pieza"
-        self.existencias.visible = s.modo in s.turno["recinto"]
+        self.inventario.visible = s.modo in s.turno["recinto"]
+        self.inventario.checked = self.existencias.visible = (
+            self.inventario.visible and self.ver_inventario
+        )
         self._leyenda()
         self.nota.text = s.vista["nota"]
         self._elegir_velocidad(s.vista["velocidades"]["valores"])
@@ -823,6 +906,19 @@ class Interfaz:
             self.entrada.get_mouse_value(self.raton, carb.input.MouseInput.LEFT_BUTTON),
         )
         punto = self.entrada.get_mouse_coords_pixel(self.raton)
+        if self.redimensionando:
+            nombre = self.redimensionando
+            self.tocada = None
+            if not self.apretado or self.grabando:
+                self.redimensionando = None
+                return
+            x = punto[0] / ui.Workspace.get_dpi_scale()
+            ancho = ui.Workspace.get_main_window_width()
+            medida = max(192, x) if nombre == "Puestos" else max(220, ancho - x)
+            self.anchos[nombre] = min(round(medida), int(ancho * 0.32))
+            self._medida = None
+            self._colocar()
+            return
         self.arrastra = self.arrastra and bool(self.apretado)
         if self.s.ocupado:
             self.tocada = None
@@ -844,6 +940,8 @@ class Interfaz:
                     self.detener,
                     self.leyenda,
                     self.marcado,
+                    self.inventario,
+                    self.interior,
                     self.existencias,
                 )
             ):
@@ -892,7 +990,7 @@ class Interfaz:
 
     def _acercar(self):
         # El panel taparía lo que se quiere ver. Vuelve al cambiar de vista.
-        self.existencias.visible = False
+        self.inventario.checked = self.existencias.visible = False
         self.lanzar(self.s.acercar())
 
     def _salto(self, siguiente):
@@ -914,8 +1012,18 @@ class Interfaz:
         tecla, tipo = carb.input.KeyboardInput, carb.input.KeyboardEventType
         if self.escribiendo or self.s.ocupado:
             return True
+        if (
+            evento.input == tecla.B
+            and evento.modifiers & carb.input.KEYBOARD_MODIFIER_FLAG_CONTROL
+            and not evento.modifiers & carb.input.KEYBOARD_MODIFIER_FLAG_ALT
+        ):
+            if evento.type == tipo.KEY_PRESS:
+                self._panel("Puestos")
+            return True
         # La tecla de la barra depende del teclado. El carácter, no.
         if evento.type == tipo.CHAR and evento.input == "/":
+            if not self.ventanas["Puestos"].visible:
+                self._panel("Puestos")
             self.buscador.focus_keyboard()
         if evento.type not in (tipo.KEY_PRESS, tipo.KEY_REPEAT) or evento.modifiers & (
             carb.input.KEYBOARD_MODIFIER_FLAG_CONTROL | carb.input.KEYBOARD_MODIFIER_FLAG_ALT
@@ -1002,7 +1110,7 @@ class Interfaz:
                 ui.Spacer(width=12)
 
         def ir(contacto):
-            self.existencias.visible = False
+            self.inventario.checked = self.existencias.visible = False
             self.lanzar(s.ir_a_contacto(contacto))
 
         def avance(parte):
@@ -1053,7 +1161,7 @@ class Interfaz:
     async def _guardar_escena(self):
         ruta = elegir(True, f"U45-{self.s.cuadro['hora'].replace(':', '')}.usdc", "*.usdc")
         if ruta:
-            self.s.escena.exportar(ruta)
+            await self.s.exportar(ruta)
 
     async def _imagen(self):
         ruta = elegir(True, "U45.png", "*.png")

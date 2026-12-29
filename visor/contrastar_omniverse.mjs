@@ -12,9 +12,9 @@ import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { enCaja, enPatio, modulos } from "./patio.mjs";
-import { piezas, reparto } from "./pieza.mjs";
 import { puesto, situacion } from "./poses.mjs";
-import { avanceEn, clave, faseEn, leer } from "./turno.mjs";
+import { piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
+import { clave, faseEn, leer } from "./turno.mjs";
 import { HORQUILLAS_M, trafico } from "./vehiculos.mjs";
 
 const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
@@ -177,17 +177,16 @@ function contrastarLogistica(t, medidos, ocupados) {
 }
 
 // Triángulos ya trabajados y pendientes de cada grupo de superficies de la pieza.
-const solidos = piezas(new Uint8Array(gunzipSync(readFileSync(new URL("piezas.bin.gz", RECURSOS)))));
+const conPiezas = { ...turno.modelo, piezas: piezas(new Uint8Array(gunzipSync(readFileSync(new URL("piezas.bin.gz", RECURSOS))))) };
 for (const { t, puesto: j, triangulos } of enPieza) {
   const actual = faseEn(turno.porPuesto.get(clave(unidades[j])) ?? [], t);
   if (!actual || actual.e.operacion === "TAP-01") continue;
-  const { op, f } = avanceEn(ruta, actual);
-  const { base, grupos } = solidos[actual.e.familia];
-  const { i, g } = reparto(grupos, op, f);
-  let visto = 0;
-  const esperados = [base];
-  for (const { ops, rasgos } of grupos) {
-    const hechos = ops.includes(op) ? rasgos.reduce((n, r) => n + (visto < i ? r.triangulos : visto === i ? Math.round(r.triangulos * g) : 0) * (visto++ >= 0), 0) : 0;
+  const proceso = procesoEn(conPiezas, actual),
+    solido = conPiezas.piezas[actual.e.familia];
+  const suyos = proceso ? rasgosDe(solido, proceso.op) : [];
+  const esperados = [solido.base];
+  for (const { rasgos } of solido.grupos) {
+    const hechos = rasgos.reduce((n, r) => n + (suyos.includes(r) ? trabajados(r, suyos.indexOf(r), proceso) : 0), 0);
     esperados.push(hechos, rasgos.reduce((n, r) => n + r.triangulos, 0) - hechos);
   }
   // Además de la pieza se dibuja la herramienta, así que lo esperado tiene que estar entre lo medido.
@@ -231,7 +230,7 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     const { modelo, x_m, y_m, giro_grados } = puestos[j];
     const nombre = "Puestos/" + nombrePuesto(u);
     const e = ocupadas.get(clave(u));
-    const s = situacion(turno.modelo, fichas[modelo], turno.porPuesto.get(clave(u)) ?? [], t, e);
+    const s = situacion(conPiezas, fichas[modelo], turno.porPuesto.get(clave(u)) ?? [], t, e);
     const operaciones = Object.keys(ruta).filter((op) => ruta[op].recurso === u.recurso);
     const { partes, persona: quien } = puesto(fichas, modelo, operaciones, s);
     // La posición y el giro de la máquina salen del plano de implantación.

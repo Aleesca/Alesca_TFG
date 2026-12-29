@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
-import { repartir } from "./nave.mjs";
+import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
+import { nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
@@ -20,7 +20,8 @@ import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio } from "./patio.mjs";
-import { piezas } from "./pieza.mjs";
+import { celdaPieza } from "./pieza.mjs";
+import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
@@ -29,6 +30,9 @@ const archivos = "../build/u45/recursos/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
 const { inicio_s, fin_s } = turno.config;
+
+// El modelo de la planta con los sólidos de las piezas, como lo reciben las dos aplicaciones.
+const planta = { ...turno.modelo, piezas: piezas(new Uint8Array(gunzipSync(readFileSync(archivos + "piezas.bin.gz")))) };
 
 const json = (nombre) => JSON.parse(readFileSync(archivos + nombre));
 const fichas = json("maquinas.json");
@@ -68,7 +72,7 @@ function filmar(op, paso_s) {
     id = modeloDe[recurso],
     operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === recurso);
   function instante(t) {
-    const s = situacion(turno.modelo, fichas[id], historial, t, enCurso(historial, t));
+    const s = situacion(planta, fichas[id], historial, t, enCurso(historial, t));
     const { partes, persona } = ver(fichas, id, operaciones, s);
     // Centro de cada nodo visible, con las piezas aparte.
     const piezas = new Map(),
@@ -126,8 +130,14 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
       movimientos = [],
       piezas: montadas = [],
       dotacion = [],
+      utillaje = [],
+      anexos: anejos = [],
+      carcasa = [],
     } = fichas[id];
     const citados = [
+      ...carcasa,
+      ...utillaje.flatMap((u) => u.nodos),
+      ...anejos.flatMap((a) => Object.values(a.nodos ?? {})),
       ...movimientos.flatMap((m) => m.nodos),
       ...[...montadas, ...dotacion].map((x) => x.nodo),
     ];
@@ -181,7 +191,7 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
       fichas,
       "lagun-l2000",
       [op],
-      situacion(turno.modelo, fichas["lagun-l2000"], historial, instante, enCurso(historial, instante)),
+      situacion(planta, fichas["lagun-l2000"], historial, instante, enCurso(historial, instante)),
     );
     return [
       Math.round(maquina.nodos[puerta][12]),
@@ -212,7 +222,7 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
 
 test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
   const banco = (fase, actual) =>
-    situacion(turno.modelo, fichas["banco-ciguenal"], [fase], 20, actual).presente;
+    situacion(planta, fichas["banco-ciguenal"], [fase], 20, actual).presente;
   const fase = {
     tipo: "fases",
     operacion: "OP-10",
@@ -249,7 +259,7 @@ test("lo que cada equipo de carga apoya en el suelo es lo que reserva su ficha",
   for (const [id, m] of Object.entries(fichas))
     for (const { modelo, operaciones = Object.keys(m.tareas ?? {}), suelo_mm } of m.anexos ?? []) {
       if (!suelo_mm) continue;
-      const parte = poses(fichas, id, operaciones, situacion(turno.modelo, m, [], 0)).find((p) => p.modelo === modelo);
+      const parte = poses(fichas, id, operaciones, situacion(planta, m, [], 0)).find((p) => p.modelo === modelo);
       const apoyos = [];
       esquemas[modelo]().traverse((malla) => {
         const pose = parte.nodos[malla.userData.name];
@@ -419,10 +429,22 @@ test("una fase partida por una avería conserva lo ya mecanizado", () => {
     );
 });
 
+test("la retirada de la broca no vuelve a llenar la galería terminada", () => {
+  const historial = cicloDe("OP-60");
+  const corte = historial.find((e) => e.nombre === "proceso_de_estacion");
+  const galerias = rasgosDe(planta.piezas.CIG, "OP-60");
+  let antes = [0, 0, 0, 0];
+  for (let t = corte.inicio_s; t < corte.fin_s; t += 0.05) {
+    const p = procesoEn(planta, faseEn(historial, t));
+    const hechos = galerias.map((r, k) => trabajados(r, k, p));
+    hechos.forEach((n, k) => assert.ok(n >= antes[k], `galería ${k} en ${t}`));
+    antes = hechos;
+  }
+  assert.deepEqual(antes, galerias.map((r) => r.triangulos));
+});
+
 test("cada operación de corte tiene superficies y las combinadas avanzan por orden", () => {
-  const modelos = piezas(
-    new Uint8Array(gunzipSync(readFileSync(archivos + "piezas.bin.gz"))),
-  );
+  const modelos = planta.piezas;
   const { ruta } = turno.modelo;
   for (const [operacion, { familia, fases }] of Object.entries(ruta)) {
     const cortes = fases.flatMap((f, j) =>
@@ -494,6 +516,425 @@ test("los pórticos no superan las velocidades ni las aceleraciones de su refere
   }
 });
 
+// Útil de cada operación de corte: nodo que lo lleva y su punta, o su centro si es redondo, con la máquina en reposo.
+const LAGUN = { punta: [2400, 910, 1750] };
+const TORNO = { nodo: "BOT Turret ST30-35", punta: [3145, 620.3, 1114.7] };
+const unidad = (lado, n, x) => ({ nodo: `${n} Unidad de fresado interior ${lado} / cabezal`, punta: [x, 1400, 1300] });
+const TALADRO = { nodo: "10 Columna, carros y husillo / broca", punta: [1266.5, 1300, 1240] };
+const EN_MAQUINA = {
+  "CUL-01.1": [LAGUN],
+  "CUL-01.2+CUL-01.3+CUL-01.4": [LAGUN],
+  "CUL-01.5G+CUL-01.5C": [LAGUN],
+  "OP-20": [TORNO],
+  "OP-30": [unidad("izquierda", "05", 3130), unidad("derecha", "06", 3440)],
+  "OP-40": [unidad("izquierda", "05", 3130), unidad("derecha", "06", 3440)],
+  "OP-50": [unidad("izquierda", "05", 3130), unidad("derecha", "06", 3440)],
+  "OP-60": [TALADRO],
+  "OP-90": [{ nodo: "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal", punta: [1676, 1060, 1080] }],
+  "OP-100": [TORNO],
+  "OP-110": [TALADRO],
+};
+// Partes del puesto y proceso en un instante de un ciclo.
+function enPuesto(op, historial, t) {
+  const { recurso } = turno.modelo.ruta[op],
+    id = modeloDe[recurso];
+  const s = situacion(planta, fichas[id], historial, t, enCurso(historial, t));
+  const partes = poses(fichas, id, Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === recurso), s);
+  const pieza = partes.flatMap(({ modelo, base, nodos }) => {
+    const p = base && fichas[modelo]?.piezas?.find((x) => nodos[x.nodo]);
+    return p ? [{ p, a: (v) => aplicar(base, aplicar(nodos[p.nodo], v)) }] : [];
+  })[0];
+  return { s, partes, pieza };
+}
+// Un vértice del STEP en el modelo de la máquina, con la pieza en su asiento.
+function delStep({ centro_mm, step_grados: [x, z] = [0, 0] }, { centro }, v) {
+  const m = new Matrix4().makeRotationZ((z * Math.PI) / 180).multiply(new Matrix4().makeRotationX((x * Math.PI) / 180));
+  return new Vector3(...v.map((c, i) => c - centro[i])).applyMatrix4(m).add(new Vector3(...centro_mm)).toArray();
+}
+const vertices = ({ vertices: v, paso, centro }, { desde, triangulos }) =>
+  Array.from({ length: triangulos * 3 }, (_, i) => [0, 1, 2].map((k) => v[desde + 3 * i + k] * paso + centro[k]));
+
+test("en la máquina el útil toca la superficie que se está trabajando y no se mete en ella", () => {
+  for (const [op, utiles] of Object.entries(EN_MAQUINA)) {
+    const historial = cicloDe(op),
+      tocadas = new Set();
+    for (const e of historial.filter((x) => /^(mecanizado|proceso_de_estacion)$/.test(x.nombre)))
+      for (let i = 0; i < 90; i++) {
+        const t = e.inicio_s + ((i + 0.5) / 90) * (e.fin_s - e.inicio_s);
+        const { s, partes, pieza } = enPuesto(op, historial, t);
+        const { corta, a: estado, solido, op: sub } = s.proceso;
+        if (!corta) continue;
+        const { fresa, giro } = UTILES[sub];
+        // La galería no está en la malla: se comprueba al entrar por su boca.
+        const puntos = vertices(solido, estado.rasgo).map((v) => pieza.a(delStep(pieza.p, solido, v)));
+        const [{ nodos }] = partes;
+        const puntas = utiles.map(({ nodo, punta }) =>
+          nodo ? aplicar(nodos[nodo], punta) : [punta[0], punta[1], punta[2] + nodos["05 Cabezal BBT40 · nariz a 820 de la mesa"][14]],
+        );
+        const donde = `${sub} en ${t.toFixed(1)}`;
+        if (fresa) {
+          const filo = new Vector3(...puntas[0]);
+          const v = puntos.map((p) => new Vector3(...p));
+          let d = Infinity;
+          // Al planear pasa por encima de los huecos de la cara: basta con que vaya a su altura.
+          if (estado.rasgo.plano) d = Math.abs(filo.z - v[0].z);
+          else
+            for (let k = 0; k < v.length; k += 3)
+              d = Math.min(d, new Triangle(v[k], v[k + 1], v[k + 2]).closestPointToPoint(filo, new Vector3()).distanceTo(filo));
+          assert.ok(d < (estado.rasgo.plano ? 0.1 : fresa / 2 + 1), `${donde}: a ${d} mm`);
+        } else {
+          const radio = { "OP-90": 250, "OP-30": -165, "OP-40": -165, "OP-50": -165 }[sub] ?? 0;
+          const x = puntas.reduce((m, p) => (distancia([p[0]], [puntos[0][0]]) < distancia([m[0]], [puntos[0][0]]) ? p : m));
+          // Hombros y acuerdos quedan de lado: se mide a la profundidad de la pista.
+          const radios = puntos.map((p) => Math.hypot(p[1] - x[1], p[2] - x[2]));
+          const holgura = radio < 0 ? -radio - Math.max(...radios) : Math.min(...radios) - radio;
+          // Las unidades de la Komatsu no llegan a la brida ni a la punta de la nariz: esperan abiertas, sin tocar.
+          if (sub === "OP-50" && (estado.x < -600 || estado.x > 0)) {
+            assert.ok(holgura > 0, `${donde}: holgura de ${holgura} mm`);
+            tocadas.add(sub + estado.k);
+            continue;
+          }
+          assert.ok(Math.abs(holgura) < 5, `${donde}: holgura de ${holgura} mm`);
+          assert.ok(giro > 0);
+        }
+        tocadas.add(sub + estado.k);
+      }
+    const suyas = op.split("+").reduce((n, sub) => n + rasgosDe(planta.piezas[turno.modelo.ruta[op].familia], sub).length, 0);
+    assert.ok(tocadas.size > 0.6 * suyas, `${op}: ${tocadas.size} de ${suyas}`);
+  }
+});
+
+const leerGlb = async (id) => (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(`${archivos}maquinas/${id}.glb.gz`))).buffer, "")).scene;
+test("los cabezales de fresado y rectificado no se meten en los platos que amarran el cigüeñal", async () => {
+  const PASO_MM = 4,
+    AMARRE = /(plato|garra \d)$/;
+  // Los nodos del GLB pierden los signos que three no admite en un nombre.
+  const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, "");
+  for (const op of ["OP-30", "OP-40", "OP-50", "OP-90"]) {
+    const id = modeloDe[turno.modelo.ruta[op].recurso],
+      escena = await leerGlb(id),
+      { centro_mm: [, cy, cz] } = fichas[id].movimientos.find((m) => m.mando === "giro");
+    escena.updateMatrixWorld(true);
+    const mallas = {};
+    escena.traverse((o) => {
+      if (!o.isMesh) return;
+      const nodo = Object.keys(enPuesto(op, cicloDe(op), 0).partes[0].nodos).find((n) => [o.name, o.parent.name].some((x) => llano(x) === llano(n)));
+      if (!nodo || !/ \/ (plato|garra \d|cabezal|fresa|muela)$/.test(nodo)) return;
+      // Vértices en el orden de los triángulos.
+      (mallas[nodo] ??= []).push(...Array.from(o.geometry.index.array, (i) => {
+        const v = new Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld).multiplyScalar(1000);
+        return [v.x, -v.z, v.y];
+      }));
+    });
+    const radio = (p) => Math.hypot(p[1] - cy, p[2] - cz);
+    // Radio del plato en cada tramo de su eje. Gira, así que ocupa todo el círculo.
+    const perfil = new Map(),
+      tramo = (x) => Math.round(x / PASO_MM);
+    for (const [, puntos] of Object.entries(mallas).filter(([n]) => AMARRE.test(n)))
+      for (let i = 0; i < puntos.length; i += 3) {
+        const cara = puntos.slice(i, i + 3),
+          xs = cara.map((p) => tramo(p[0]));
+        for (let x = Math.min(...xs); x <= Math.max(...xs); x++) perfil.set(x, Math.max(perfil.get(x) ?? 0, ...cara.map(radio)));
+      }
+    const utiles = Object.entries(mallas).filter(([n]) => !AMARRE.test(n));
+    assert.ok(perfil.size > 5 && utiles.length >= 2, id);
+    const historial = cicloDe(op);
+    for (let t = 0; t < historial.at(-1).fin_s; t += 0.5) {
+      const { nodos } = enPuesto(op, historial, t).partes[0];
+      for (const [nodo, puntos] of utiles)
+        for (const p of puntos) {
+          const q = aplicar(nodos[nodo], p),
+            plato = perfil.get(tramo(q[0]));
+          if (radio(q) < plato) assert.fail(`${op} en ${t}: ${nodo} entra en el plato en ${q.map(Math.round)}`);
+        }
+    }
+  }
+});
+
+// Cajas de los nodos de una máquina que cumplen `cuales`, con su nombre en la ficha.
+async function cajasDe(id, cuales) {
+  const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, ""),
+    nombres = [...new Set(fichas[id].movimientos.flatMap((m) => m.nodos))].filter((n) => cuales.test(n)),
+    escena = await leerGlb(id),
+    cajas = new Map();
+  escena.updateMatrixWorld(true);
+  escena.traverse((o) => {
+    const nodo = nombres.find((n) => llano(o.name) === llano(n));
+    if (!nodo) return;
+    const { min, max } = new Box3().setFromObject(o);
+    cajas.set(nodo, [[min.x, -max.z, min.y], [max.x, -min.z, max.y]].map((v) => v.map((c) => 1000 * c)));
+  });
+  return cajas;
+}
+
+test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", async () => {
+  for (const op of ["OP-30", "OP-50", "OP-90"]) {
+    const garras = await cajasDe(modeloDe[turno.modelo.ruta[op].recurso], /garra \d$/),
+      historial = cicloDe(op);
+    let vistos = 0;
+    for (let t = 0; t < historial.at(-1).fin_s; t += 0.05) {
+      const { s, partes, pieza } = enPuesto(op, historial, t);
+      if (!pieza) continue;
+      const { centro_mm, medio_mm } = pieza.p,
+        [x, y, z] = pieza.a(centro_mm);
+      // Solo cuenta mientras la pieza baja a su asiento o sube desde él.
+      if (Math.abs(y - centro_mm[1]) > 1 || z - centro_mm[2] < 1) continue;
+      vistos++;
+      for (const [nodo, [min, max]] of garras) {
+        const dx = partes[0].nodos[nodo][12];
+        assert.ok(max[0] + dx < x - medio_mm[0] || min[0] + dx > x + medio_mm[0], `${op} en ${t.toFixed(2)}: ${nodo}`);
+      }
+      assert.ok(s.garras === 1);
+    }
+    assert.ok(garras.size >= 3 && vistos > 3, `${op}: ${vistos}`);
+  }
+});
+
+test("el pórtico no se toca, ni toca las máquinas, ni se clava en la pieza en todo el ciclo", async () => {
+  // Cada caja del esquema, en mm. Un roce de 1 mm no cuenta.
+  const cajas = esquemas["cargador-portico"]().getObjectByName("maquina").children.flatMap((n) => {
+    const p = n.geometry.attributes.position;
+    return Array.from({ length: p.count / 24 }, (_, i) => [
+      n.userData.name,
+      new Box3().setFromPoints(Array.from({ length: 24 }, (_, j) => new Vector3().fromBufferAttribute(p, 24 * i + j))).expandByScalar(-1),
+    ]);
+  });
+  const punto = (m, p) => new Vector3(...(m ? aplicar(m, p.toArray()) : p));
+  const tri = new Triangle(),
+    toques = new Set();
+  for (const [op, { recurso }] of Object.entries(turno.modelo.ruta)) {
+    const id = modeloDe[recurso];
+    if (!fichas[id].puesto?.portico) continue;
+    const mallas = [];
+    const escena = await leerGlb(id);
+    escena.updateMatrixWorld(true);
+    for (const n of escena.getObjectByName("maquina").children)
+      n.traverse((o) => {
+        if (!o.isMesh) return;
+        const { index, attributes } = o.geometry;
+        const puntos = Array.from({ length: index.count }, (_, i) => {
+          const { x, y, z } = new Vector3().fromBufferAttribute(attributes.position, index.getX(i)).applyMatrix4(o.matrixWorld);
+          return new Vector3(1000 * x, -1000 * z, 1000 * y);
+        });
+        mallas.push({ nodo: n.userData.name, puntos });
+      });
+    const historial = cicloDe(op);
+    let antes;
+    for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+      const { partes } = enPuesto(op, historial, t),
+        [{ nodos }] = partes,
+        portico = partes.find((p) => p.modelo === "cargador-portico");
+      const ahora = JSON.stringify([nodos, portico.nodos]);
+      if (ahora === antes) continue;
+      antes = ahora;
+      const puestas = cajas
+        .filter(([n]) => portico.nodos[n] !== null)
+        .map(([n, c]) => [n, new Box3().setFromPoints([c.min, c.max].map((p) => punto(portico.base, punto(portico.nodos[n], p))))]);
+      const [fijas, moviles] = [/^(Viga|Columna|Prolongación)/, /^(Mástil|Brazo|Pinza|Dedos)/].map((r) => puestas.filter(([n]) => r.test(n)));
+      for (const [n, c] of moviles) for (const [k, f] of fijas) if (c.intersectsBox(f)) toques.add(`${op}: ${n} con ${k}`);
+      for (const malla of mallas) {
+        const m = nodos[malla.nodo];
+        if (m === null) continue;
+        const pose = JSON.stringify(m ?? 0);
+        if (malla.pose !== pose) {
+          malla.pose = pose;
+          malla.en = malla.puntos.map((p) => punto(m, p));
+          malla.caja = new Box3().setFromPoints(malla.en);
+        }
+        for (const [n, c] of puestas) {
+          if (!c.intersectsBox(malla.caja)) continue;
+          for (let i = 0; i < malla.en.length; i += 3)
+            if (c.intersectsTriangle(tri.set(malla.en[i], malla.en[i + 1], malla.en[i + 2]))) {
+              toques.add(`${op}: ${n} con ${malla.nodo}`);
+              break;
+            }
+        }
+      }
+    }
+  }
+  assert.deepEqual([...toques], []);
+});
+
+test("la cadena portacables de la Junker no se rompe al correr el carro", async () => {
+  const cajas = await cajasDe(modeloDe[turno.modelo.ruta["OP-90"].recurso], /eslabón \d+$/),
+    // Del ramal de abajo al de arriba, pasando por el codo.
+    orden = [4, 3, 2, 1, 32, 31, 30, 20].map((n) => [...cajas].find(([k]) => k.endsWith(" " + n))),
+    historial = cicloDe("OP-90");
+  for (let t = 0; t < historial.at(-1).fin_s; t += 0.2) {
+    const { nodos } = enPuesto("OP-90", historial, t).partes[0];
+    const centros = orden.map(([nodo, [min, max]]) => aplicar(nodos[nodo], min.map((v, i) => (v + max[i]) / 2)));
+    for (let i = 1; i < centros.length; i++) {
+      const d = distancia(centros[i - 1], centros[i]);
+      assert.ok(d > 35 && d < 75, `${d} mm entre eslabones en ${t}`);
+    }
+  }
+});
+
+test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el mismo instante", async () => {
+  const cad = Object.fromEntries(
+    await Promise.all(Object.keys(fichas).filter((id) => id.startsWith("amarre-culata")).map(async (id) => [id, await leerGlb(id)])),
+  );
+  const raiz = new Group();
+  const celda = celdaPieza(raiz, planta, cad, fichas);
+  const inversaDe = (m) => new Matrix4().copy(m).invert();
+  let vistos = 0;
+  for (const op of ["CUL-01.1", "CUL-01.2+CUL-01.3+CUL-01.4", "CUL-01.5G+CUL-01.5C", "OP-60", "OP-110"]) {
+    const historial = cicloDe(op);
+    for (const e of historial.filter((x) => /^(mecanizado|proceso_de_estacion)$/.test(x.nombre)))
+      for (let i = 0; i < 60; i++) {
+        const t = e.inicio_s + ((i + 0.5) / 60) * (e.fin_s - e.inicio_s);
+        const { s, partes, pieza } = enPuesto(op, historial, t);
+        // Entre dos superficies, cada máquina va por su camino.
+        if (!s.proceso.corta) continue;
+        celda.actualizar(faseEn(historial, t));
+        const cuerpo = raiz.children.find((n) => n.visible && n.children.length > 10 && n.children[0].isMesh && !n.name);
+        const util = raiz.children.find((n) => n.children.some((m) => m.geometry?.type === "ConeGeometry"));
+        const { centro } = s.proceso.solido;
+        const enPieza = util.position.clone().applyMatrix4(inversaDe(cuerpo.matrix)).add(new Vector3(...centro));
+        const [{ nodos }] = partes,
+          [{ nodo, punta }] = EN_MAQUINA[op];
+        const [o, ...ejes] = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => new Vector3(...pieza.a(delStep(pieza.p, s.proceso.solido, v))));
+        const step = new Matrix4().makeBasis(...ejes.map((v) => v.sub(o))).setPosition(o);
+        const enMaquina = new Vector3(...(nodo ? aplicar(nodos[nodo], punta) : [2400, 910, 1750 + nodos["05 Cabezal BBT40 · nariz a 820 de la mesa"][14]])).applyMatrix4(inversaDe(step));
+        assert.ok(enPieza.distanceTo(enMaquina) < 0.01, `${op} en ${t}: ${enPieza.toArray()} y ${enMaquina.toArray()}`);
+        vistos++;
+      }
+  }
+  assert.ok(vistos > 150);
+});
+
+test("los carros, la mesa y la pieza no dan saltos en ninguna máquina de corte", () => {
+  const PASO_S = 0.05;
+  for (const op of [...Object.keys(EN_MAQUINA), "OP-70", "OP-130"]) {
+    const historial = cicloDe(op);
+    // Lo que gira se mide junto a la pieza.
+    const { mira_mm } = fichas[modeloDe[turno.modelo.ruta[op].recurso]].puesto;
+    let antes;
+    for (let t = 0; t < historial.at(-1).fin_s + 1; t += PASO_S) {
+      const { s, partes, pieza } = enPuesto(op, historial, t);
+      const puntos = new Map(
+        Object.entries(partes[0].nodos).flatMap(([nodo, m]) => (m && /^(03 Mesa|05 (Cab|Uni)|06 Uni|0[78] Lun|09 Car|10 Col|BOT|Tail)/.test(nodo) && !/muela|fresa|broca/.test(nodo) ? [[nodo, aplicar(m, mira_mm)]] : [])),
+      );
+      // Un vértice de la pieza delata un giro brusco, también al pasar de un amarre al otro.
+      if (pieza && s.gesto.a.piezas[0] === "asiento" && s.gesto.b.piezas[0] === "asiento")
+        puntos.set("pieza", pieza.a(delStep(pieza.p, s.proceso.solido, s.proceso.solido.caja[0])));
+      for (const [nodo, xyz] of puntos) {
+        const v = distancia(xyz, antes?.get(nodo) ?? xyz) / PASO_S;
+        assert.ok(v < 2200, `${op}: ${nodo} a ${v} mm/s en ${t}`);
+      }
+      antes = puntos;
+    }
+  }
+});
+
+test("la herramienta de la culata gira siempre que corta y la del cigüeñal se retira para cruzar un apoyo", () => {
+  const PASO_S = 0.05;
+  for (const op of Object.keys(EN_MAQUINA)) {
+    const historial = cicloDe(op);
+    let antes;
+    for (let t = 0; t < historial.at(-1).fin_s; t += PASO_S) {
+      const actual = faseEn(historial, t),
+        proceso = procesoEn(planta, actual),
+        { a, b, corta, op: sub, vueltas_util } = proceso,
+        donde = `${sub} en ${t.toFixed(2)}`;
+      if (UTILES[sub].fresa && op.startsWith("CUL") && corta && antes?.corta && antes.op === sub && antes.a.k === a.k)
+        assert.ok(vueltas_util > antes.vueltas_util, `corta parada, ${donde}`);
+      if (!UTILES[sub].fresa && a && b && !a.retirada && !b.retirada && Math.abs(a.rasgo.centro[2]) > 1)
+        for (const apoyo of [-241, -355, -469])
+          assert.ok((a.x - apoyo) * (b.x - apoyo) > 0, `cruza el apoyo ${apoyo}, ${donde}`);
+      antes = proceso;
+    }
+  }
+});
+
+test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica la muela", () => {
+  const historial = cicloDe("OP-90"),
+    retirada = new Map();
+  for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+    const { s, partes } = enPuesto("OP-90", historial, t);
+    if (!s.proceso.corta) continue;
+    const { rasgo } = s.proceso.a;
+    const central = Math.abs(rasgo.centro[2]) < 1 && Math.abs(rasgo.centro[0] + 355) < 20;
+    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos / cuerpo"][13]));
+  }
+  assert.deepEqual([...retirada.get(false)], [0]);
+  assert.deepEqual([...retirada.get(true)], [-75.8]);
+});
+
+test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
+  globalThis.document ??= { createElement: () => ({ dataset: {} }) };
+  const grupo = new Group(),
+    maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)])));
+  const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
+  const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, { append() {} });
+  const cambios = espejo({ Planta: grupo });
+  const rutas = new Map(),
+    vistas = new Map();
+  // Matriz de cada nodo de carcasa que se ve, opaco o translúcido.
+  function foto(t, elegida, vidrio) {
+    const ocupadas = new Map(turno.activos(t).flatMap((e) => (e.recurso && e.tipo !== "colas" ? [[clave(e), e]] : [])));
+    mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, vidrio);
+    const { nuevas, ids, matrices, ocultas } = cambios();
+    for (const m of nuevas.mallas) m.rutas.forEach((r, i) => rutas.set(m.primero + i, r.slice(1).join("/")));
+    for (const i of ocultas) vistas.delete(i);
+    ids.forEach((id, i) => vistas.set(id, [...matrices.subarray(16 * i, 16 * i + 16)]));
+    return new Map([...vistas].map(([id, m]) => [rutas.get(id), m]).filter(([r]) => /^(Puestos|Carcasas)\//.test(r)));
+  }
+  const t = inicio_s + 5000,
+    [a, b] = ["komatsu-gpm320", "junker-jucrank-3s"].map((id) => mapa.posiciones.findIndex((p) => p.modelo === id));
+  const opaca = foto(t, a, false);
+  assert.ok(![...opaca.keys()].some((r) => r.startsWith("Carcasas/")));
+  for (const j of [a, b]) {
+    const id = mapa.posiciones[j].modelo,
+      conVidrio = foto(t, j, true);
+    const faltan = [...opaca.keys()].filter((r) => !conVidrio.has(r));
+    const suyos = [...conVidrio.keys()].filter((r) => r.startsWith("Carcasas/"));
+    assert.ok(faltan.length && faltan.length === suyos.length);
+    assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1);
+    assert.ok(suyos.every((r) => r.startsWith(`Carcasas/${id}/`)));
+    // El cristal está donde estaba la chapa.
+    assert.deepEqual(suyos.map((r) => conVidrio.get(r).join()).sort(), faltan.map((r) => opaca.get(r).join()).sort());
+  }
+  assert.deepEqual(foto(t, b, false), opaca);
+});
+
+test("una avería a mitad del corte detiene el útil, la pieza y los giros donde estaban", () => {
+  for (const op of ["CUL-01.1", "OP-40", "OP-60", "OP-90"]) {
+    const ciclo = cicloDe(op),
+      j = ciclo.findIndex((e) => /^(mecanizado|proceso_de_estacion)$/.test(e.nombre)),
+      e = ciclo[j],
+      corte = e.inicio_s + 0.43 * (e.fin_s - e.inicio_s);
+    const historial = [
+      ...ciclo.slice(0, j),
+      { ...e, fin_s: corte },
+      { tipo: "incidentes", inicio_s: corte, fin_s: corte + 100 },
+      { ...e, inicio_s: corte + 100, fin_s: e.fin_s + 100 },
+    ];
+    const foto = (t) => enPuesto(op, historial, t).partes;
+    assert.deepEqual(foto(corte + 10), foto(corte + 90), op);
+    assert.deepEqual(foto(corte + 100), foto(corte + 90), op);
+    // Y después sigue.
+    assert.notDeepEqual(foto(corte + 101), foto(corte + 90), op);
+  }
+});
+
+test("la inducción calienta las muñequillas en la primera estación y los apoyos en la segunda, con las bobinas cerradas", () => {
+  const historial = cicloDe("OP-70");
+  const vistas = new Set();
+  for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+    const { s, pieza } = enPuesto("OP-70", historial, t);
+    const en = pieza && Math.round(pieza.a(pieza.p.centro_mm)[0]);
+    if (s.bobinas > 0) assert.equal(en, 1690, `en ${t}`);
+    if (s.bobinas_s > 0) assert.equal(en, 3690, `en ${t}`);
+    if (!s.proceso.corta) continue;
+    const { solido, i, hasta } = s.proceso;
+    const segunda = rasgosDe(solido, "OP-70").slice(i, hasta).every((r) => Math.abs(r.centro[2]) < 1);
+    assert.deepEqual([s.bobinas, s.bobinas_s, en], segunda ? [0, 1, 3690] : [1, 0, 1690], `en ${t}`);
+    vistas.add(hasta - i);
+  }
+  assert.deepEqual([...vistas], [4, 5]);
+});
+
 test("ninguna forja se levanta a pulso", () => {
   const ciguenal = Object.keys(turno.modelo.ruta).filter((op) => op.startsWith("OP-"));
   for (const op of ciguenal) {
@@ -521,7 +962,7 @@ test("ninguna forja se levanta a pulso", () => {
 test("el cigüeñal sigue en la máquina entre OP-30, OP-40 y OP-50", () => {
   const presente = (op, dentro) => {
     const historial = cicloDe(op);
-    return situacion(turno.modelo, fichas["komatsu-gpm320"], historial, historial.at(-1).fin_s + dentro).presente;
+    return situacion(planta, fichas["komatsu-gpm320"], historial, historial.at(-1).fin_s + dentro).presente;
   };
   assert.deepEqual(["OP-30", "OP-40", "OP-50"].map((op) => presente(op, 5)), [true, true, false]);
 });
@@ -558,7 +999,7 @@ test("una avería a mitad de la carga deja la tapa apoyada y el gesto se retoma"
       { tipo: "incidentes", inicio_s: corte, fin_s: 100 },
       { ...carga, inicio_s: 100, fin_s: 100 + carga.fin_s - corte },
     ];
-    const s = (t) => situacion(turno.modelo, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
+    const s = (t) => situacion(planta, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
     const { nodos } = ver(fichas, "lagun-l2000", ["TAP-01"], s(50)).partes.find((p) => p.modelo === "amarre-tapa");
     const [x, y, z] = aplicar(nodos["Tapa de culata · junta arriba"], centro_mm);
     // O sigue en el soporte, 200 mm más cerca de la puerta por la mesa, o está en el útil.
@@ -579,7 +1020,7 @@ test("la preparación entre ciclos lleva al operario al panel sin enseñar la de
   const operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === u.recurso);
   // También cuando el turno empieza con ella.
   for (const suyo of [historial, [e]]) {
-    const s = situacion(turno.modelo, ficha, suyo, e.inicio_s + 60, e);
+    const s = situacion(planta, ficha, suyo, e.inicio_s + 60, e);
     const { persona } = ver(fichas, instalados[j].modelo, operaciones, s);
     assert.equal(s.gesto.b.haz, "Prepara la máquina");
     assert.equal(s.presente, false);
@@ -591,7 +1032,9 @@ test("la vista de la tapa no depende de lo que se haya consultado antes", async 
   const { buffer } = new Uint8Array(readFileSync(archivos + "tapa.glb"));
   const { scene } = await new GLTFLoader().parseAsync(buffer, "");
   const caras = new Float32Array(new Uint8Array(readFileSync(archivos + "junta.bin")).buffer);
-  const celda = celdaTapa(scene, turno.modelo, fichas, caras);
+  const amarre = new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/amarre-tapa.glb.gz")));
+  const cad = await new GLTFLoader().parseAsync(amarre.buffer, "");
+  const celda = celdaTapa(scene, turno.modelo, fichas, caras, cad.scene);
   const historial = cicloDe("TAP-01");
   const foto = (t) => {
     celda.actualizar(historial, t, enCurso(historial, t));
@@ -910,7 +1353,7 @@ test("todas las preparaciones de la jornada tienen a la persona delante de su ma
     const operaciones = Object.keys(jornada.modelo.ruta).filter((o) => jornada.modelo.ruta[o].recurso === u.recurso);
     const historial = jornada.porPuesto.get(clave(u)) ?? [];
     for (const e of historial.filter((x) => x.tipo === "fases" && x.fase === 0 && x.persona != null)) {
-      const s = situacion(jornada.modelo, fichas[id], historial, (e.inicio_s + e.fin_s) / 2, e);
+      const s = situacion({ ...jornada.modelo, piezas: planta.piezas }, fichas[id], historial, (e.inicio_s + e.fin_s) / 2, e);
       const { persona } = ver(fichas, id, operaciones, s);
       agarres(esqueleto(persona)).forEach((p, i) =>
         assert.ok(distancia([p.x * 1000, -p.z * 1000, p.y * 1000], persona.manos[i]) < 0.1, `${puesto(u)} en ${e.inicio_s}`),
@@ -948,7 +1391,10 @@ test("la carga entra en su hueco a la altura del hueco y los AGV no cruzan la ca
     for (let t = m.toma_s + 0.5; t < m.deja_s; t += 0.5) {
       almacenes.actualizar(jornada, [], t);
       const l = almacenes.bastidores().get(m.bastidor);
-      for (const [x, y, z] of [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean)) {
+      const huecos = [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean);
+      for (const [x, y] of huecos) {
+        // Al cambiar de nivel en la misma columna vale el más bajo de los dos.
+        const z = Math.min(...huecos.filter((h) => h[0] === x && h[1] === y).map((h) => h[2]));
         if (Math.abs(l.x - x) > 0.05 || Math.abs(l.y - y) > 1.15) continue;
         assert.ok(l.z > z - 1e-6, `${m.origen} a ${m.destino} en ${t}`);
         cerca++;
@@ -1003,6 +1449,60 @@ test("ninguna carretilla espera parada dentro de otra", () => {
         const d = Math.hypot(paradas[i].p.x - paradas[j].p.x, paradas[i].p.y - paradas[j].p.y);
         assert.ok(d > 2.2, `${paradas[i].clave} y ${paradas[j].clave} paradas juntas en ${t} (d=${d.toFixed(2)})`);
       }
+  }
+});
+
+test("el zoom recupera la animación solo en los puestos dentro de campo", () => {
+  const puesto = { centro: new Vector3(), tam: new Vector3(3, 2, 4) };
+  const vista = (alto) => visibilidad({
+    matriz: new Matrix4().makeOrthographic(-alto, alto, alto / 2, -alto / 2, 0.1, 500).multiply(new Matrix4().makeTranslation(0, 0, -100)).elements,
+    ojo: [0, 0, 100],
+    orto: true,
+    alto,
+  });
+  assert.equal(vista(150).detalle(puesto), false);
+  assert.equal(vista(12).detalle(puesto), true);
+  puesto.centro.x = 80;
+  assert.equal(vista(12).detalle(puesto), false);
+});
+
+test("ocultar el camión conserva su ubicación y al volver al patio se recupera la pose", () => {
+  const grupo = new Group();
+  const almacen = logistica(grupo, recinto);
+  const c = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  const fase = c.fases.find((f) => f.nombre === "maniobra");
+  const t = (fase.inicio_s + fase.fin_s) / 2;
+  almacen.actualizar(jornada, [], t);
+  const tractora = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Tractora/Cuerpo`);
+  const inicial = tractora.matrix.clone();
+  const { nuevas } = espejo({ Planta: grupo })();
+  const partes = nuevas.modelos.filter((m) => m.ruta[2] === "Camiones" && m.ruta[3] === c.id);
+  assert.ok(partes.length > 1 && partes.every((m) => m.visita === c.id));
+  almacen.actualizar(jornada, [], t + 1, { ve: () => false });
+  assert.equal(tractora.visible, false);
+  assert.ok(almacen.donde(["camion", c.id]));
+  almacen.actualizar(jornada, [], t + 2, { fachada: true, ojo: new Vector3(), ve: () => true });
+  assert.equal(tractora.visible, false);
+  almacen.actualizar(jornada, [], fase.fin_s - 1, { ve: () => true });
+  assert.equal(tractora.visible, true);
+  assert.ok(!tractora.matrix.equals(inicial));
+});
+
+test("el eje del remolque gira sin desplazar el centro de su variante", () => {
+  const grupo = new Group();
+  const almacen = logistica(grupo, recinto);
+  const c = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  const fase = c.fases.find((f) => f.nombre === "maniobra");
+  const centro = [-6.39, 0, 0.512];
+  almacen.de(jornada).ejes = { [c.id]: { Semirremolque: { Eje1: centro } } };
+  for (const u of [0.2, 0.6, 0.9]) {
+    almacen.actualizar(jornada, [], fase.inicio_s + u * (fase.fin_s - fase.inicio_s));
+    const punto = (parte) => {
+      const nodo = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Semirremolque/${parte}`);
+      assert.ok(nodo.visible);
+      return new Vector3(...centro).applyMatrix4(nodo.matrix);
+    };
+    assert.ok(punto("Eje1").distanceTo(punto("Cuerpo")) < 1e-8);
   }
 });
 
