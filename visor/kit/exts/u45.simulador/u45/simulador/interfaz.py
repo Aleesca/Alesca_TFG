@@ -1,4 +1,4 @@
-"""Ventanas de la aplicación. Los textos y los colores llegan de `informe.mjs`, como en U45.exe."""
+"""Ventanas de la aplicación. Los textos y los colores llegan de `informe.mjs`."""
 
 import asyncio
 import unicodedata

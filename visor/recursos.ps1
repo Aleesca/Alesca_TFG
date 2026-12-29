@@ -1,4 +1,4 @@
-# Prepara los modelos y el turno que usan las dos aplicaciones. No necesita WebView2 ni .NET.
+﻿# Prepara los modelos y los datos de simulación para el visor de Omniverse.
 param([string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe')
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)

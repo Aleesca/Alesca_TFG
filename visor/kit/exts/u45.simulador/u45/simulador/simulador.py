@@ -16,7 +16,7 @@ from .gemelo import RAIZ, RECURSOS, Gemelo
 
 EN_VUELO = 2  # cuadros que se calculan mientras se dibujan los anteriores
 DESDE_CONTACTO_M = (6, 9, 8)
-FOCAL = 32.11  # con apertura de 20,25 mm da los 35° de altura de la vista «Puesto» de U45.exe
+FOCAL = 32.11  # con apertura de 20,25 mm da los 35° de altura de la vista «Puesto»
 
 
 class Simulador:

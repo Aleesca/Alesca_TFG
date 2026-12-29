@@ -10,7 +10,7 @@ interface Graficos<C> {
   };
   pieza(actual: Avance): { op: string; corta: number[] | null; trabaja: boolean };
 }
-// Lo que cuenta la interfaz en cada instante, sin dibujarlo. Lo comparten U45.exe y la aplicación de Omniverse.
+// Lo que cuenta la interfaz en cada instante, sin dibujarlo.
 import { colores, estado } from "./nombres.mjs";
 import { ESTADOS, LINEAS, fase, puesto } from "./nombres.mjs";
 import { COLOR } from "./nombres.mjs";
@@ -39,7 +39,6 @@ const COLORES_TAPA: [string, number][] = [
   ["Sobremedida de los alojamientos", 0xf19a18],
   ["Aprietes", 0x365d9b],
 ];
-export const hex = (tono: number) => "#" + tono.toString(16).padStart(6, "0");
 export const formato = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const milimetros = (v: number) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const hora = (t: Segundos) => new Date(t * 1000).toISOString().slice(11, 19);
