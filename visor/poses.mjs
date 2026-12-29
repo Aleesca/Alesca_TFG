@@ -1,6 +1,7 @@
 // Pose de cada parte móvil en un instante, sin gráficos. Cotas en mm con Z hacia arriba, como en Fusion.
-import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, ejes } from "./ejes.mjs";
+import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, lavado } from "./ejes.mjs";
 import { delCuerpo, pasoCorto, pasos } from "./personas.mjs";
+import { UTILES as CORTES, aparta, apuntar, procesoEn, separacion } from "./proceso.mjs";
 import { UTILES, gesto, preparacion } from "./tareas.mjs";
 import { cuantos, faseEn } from "./turno.mjs";
 
@@ -22,13 +23,16 @@ function enlazada(s, modelo, ficha, historial, actual) {
   return { ...s, desde, gesto: { ...s.gesto, a: { ...s.gesto.a, en: "desde" } } };
 }
 
-// Mandos del puesto en el instante t. La fase detenida por una avería conserva su avance.
+/**
+ * Mandos del puesto en el instante `t`. La fase detenida por una avería conserva su avance. `modelo` es el de la planta,
+ * con los sólidos de `piezas` si interesa lo que hacen los útiles.
+ */
 export function situacion(modelo, ficha, historial, t, actual) {
   const prepara = actual?.tipo === "fases" && !actual.fase;
   const fase = !prepara && faseEn(historial, t);
-  const s = { t, atendido: actual?.tipo === "fases" && actual.persona != null, presente: false, cierre: 1, apertura: 0, elevacion: 0 };
+  const s = { t, atendido: actual?.tipo === "fases" && actual.persona != null, presente: false, cierre: 1, apertura: 0, elevacion: 0, bobinas: 0, bobinas_s: 0 };
   if (!fase) {
-    Object.assign(s, { cierre_i: 1, cierre_d: 1, JA_suelto: 1, carro_dentro: 1, A_cero: 1 });
+    Object.assign(s, { cierre_i: 1, cierre_d: 1, JA_suelto: 1, carro_dentro: 1 });
     // El horno que espera su primera cesta del turno la recibe abierto y con el carro fuera.
     if (ficha.puesto?.carretilla_mm && historial.find((e) => e.tipo === "fases")?.fase === 1)
       Object.assign(s, { cierre: 0, carro_dentro: 0 });
@@ -41,7 +45,8 @@ export function situacion(modelo, ficha, historial, t, actual) {
   const mando = (k) => pasoCorto([g.a.mandos[k] ?? 0], [g.b.mandos[k] ?? 0], g.u)[0];
   const acabado =
     hecho >= total && n === fases.length && actual?.tipo !== "bloqueos" && !continua(modelo.ruta, operacion);
-  Object.assign(s, ejes(fases[n - 1].nombre, hecho, total));
+  const proceso = modelo.piezas ? procesoEn(modelo, fase) : null;
+  Object.assign(s, { proceso, giro: proceso?.giro, giro_util: proceso?.vueltas_util, lavado: lavado(fases[n - 1].nombre, hecho, total) });
   for (const k of Object.keys(g.b.mandos)) s[k] = mando(k);
   s.apertura = Math.max(mando("puerta"), mando("puerta_s"));
   Object.assign(s, {
@@ -56,10 +61,9 @@ export function situacion(modelo, ficha, historial, t, actual) {
   });
   if (ficha.husillo_mm) {
     s.ciclo =
-      operacion === "TAP-01" ? cicloTapa(modelo, n, hecho, total) : cicloCulata(fases, n, hecho, total);
+      operacion === "TAP-01" ? cicloTapa(modelo, n, hecho, total) : cicloCulata(operacion.split("+").map((op) => CORTES[op].nombre), fases, n, hecho, total);
     s.acceso = Math.max(s.acceso, s.ciclo.regreso);
   }
-  s.A_cero = 1 - (s.ciclo?.indexado ?? 0);
   return enlazada(s, modelo, ficha, historial, actual);
 }
 
@@ -167,8 +171,11 @@ export const amarres = (ficha, operaciones) =>
 export const anexos = (ficha, operaciones) =>
   (ficha.anexos ?? []).filter((a) => compatible(a, operaciones));
 
-const EJE_Z = [0, 0, 1];
-const giroZ = (grados) => girar(EJE_Z, [0, 0, 0], (grados * Math.PI) / 180);
+const EJE_X = [1, 0, 0],
+  EJE_Z = [0, 0, 1],
+  ORIGEN = [0, 0, 0];
+export const giroX = (grados) => girar(EJE_X, ORIGEN, (grados * Math.PI) / 180);
+const giroZ = (grados) => girar(EJE_Z, ORIGEN, (grados * Math.PI) / 180);
 // Lleva el centro de la pieza a un lugar. `giro` es hacia dónde queda su lado largo.
 const colocada = ([x, y, z, giro], { centro_mm, giro_grados = 0 }) =>
   producto(desplazar([x, y, z]), producto(giroZ(giro - giro_grados), desplazar(centro_mm.map((v) => -v))));
@@ -176,12 +183,11 @@ const colocada = ([x, y, z, giro], { centro_mm, giro_grados = 0 }) =>
 const piezas = (ficha, s) =>
   (ficha.piezas ?? []).filter((p) => compatible(p, [s.operacion]));
 
-// Puntos de la pieza que toca la persona, según sus medidas.
-function puntosPieza({ centro_mm, medio_mm, giro_grados = 0, agarre_mm }, nodo, tumbada) {
-  // La culata girada en el divisor vuelve a tener arriba su otra cara.
-  const [a, b, c] = tumbada ? [medio_mm[0], medio_mm[2], medio_mm[1]] : medio_mm;
+// Puntos de la pieza que toca la persona, según sus medidas y los cuartos de vuelta que lleva dados en el divisor.
+function puntosPieza({ centro_mm, medio_mm, giro_grados = 0, agarre_mm }, nodo, cuartos) {
+  const [a, b, c] = cuartos % 2 ? [medio_mm[0], medio_mm[2], medio_mm[1]] : medio_mm;
   const [ga, gb, gc] = agarre_mm ?? [a + 12, 0.8 * b, 0];
-  const giro = tumbada ? girar([1, 0, 0], [0, 0, 0], Math.PI / 2) : giroZ(giro_grados);
+  const giro = cuartos ? girar(EJE_X, ORIGEN, (-cuartos * Math.PI) / 2) : giroZ(giro_grados);
   const xyz = (p) => aplicar(producto(desplazar(centro_mm), giro), p);
   const lista = (nombre, n, p) =>
     Array.from({ length: n }, (_, k) => [`${nombre}_${k + 1}`, p(n > 1 ? (2 * k) / (n - 1) - 1 : 0)]);
@@ -233,35 +239,117 @@ function lugares({ puesto }, pieza, i, asiento, en) {
   };
 }
 
+const movida = ({ movimientos = [] }, nodo, mandos) => mover(movimientos.filter((m) => m.nodos.includes(nodo)), mandos);
+
+/** Pose de cada nodo móvil de una ficha con unos mandos. */
+export const posesDe = ({ movimientos = [] }, mandos) =>
+  Object.fromEntries(
+    movimientos.flatMap((m) => m.nodos.filter((n) => n !== "amarre").map((n) => [n, movida({ movimientos }, n, mandos)])),
+  );
+
+// Pieza en su asiento a partir del STEP: `step_grados` es su giro sobre X y después sobre Z.
+const delStep = ({ centro_mm, step_grados: [x, z] }, { centro }) =>
+  producto(desplazar(centro_mm), producto(giroZ(z), producto(giroX(x), desplazar(centro.map((v) => -v)))));
+// Giro del divisor que pone hacia el útil lo que en la pieza queda a `A` grados.
+const divisor = ({ step_grados: [x, z] }, A) => (z ? x - A : A - x);
+
+/** Giro del divisor de un amarre de culata. Sin operación en marcha queda como se atiende. */
+export const indexado = ({ piezas: [pieza], indexado_reposo = 0 }, proceso) =>
+  proceso && pieza.step_grados ? divisor(pieza, proceso.A) : indexado_reposo;
+/** Punta de la herramienta sobre un amarre de culata, con la mesa en su origen, y la pieza que trabaja. */
+export function sobreAmarre(suya, proceso) {
+  const [pieza] = suya.piezas,
+    step = delStep(pieza, proceso.solido);
+  const en = (A) => producto(movida(suya, pieza.nodo, { indexado: divisor(pieza, A) }), step);
+  return { punta: apuntar(proceso, ({ A, p }) => aplicar(en(A), p)), pieza: en(proceso.A) };
+}
+
 const LARGO_UTIL_MM = 190;
-// La mesa lleva cada punto de la receta bajo el husillo y el cabezal baja la punta a su cota.
-function ejesLagun(ficha, [cx, cy, cz], { acceso, ciclo }) {
-  const [x, y, z] = ciclo.pose?.xyz ?? [0, 0, 0];
-  const [hx, hy, hz] = ficha.husillo_mm;
+// La mesa lleva cada punto del proceso bajo el husillo y el cabezal baja la punta a su cota.
+function ejesLagun(ficha, suya, { acceso, ciclo, proceso }) {
+  const [hx, hy, hz] = ficha.husillo_mm,
+    [cx, cy, cz] = suya.cero_mm,
+    [x, y, z] = ciclo.pose?.xyz ?? ORIGEN;
+  // La receta de la tapa se da desde su cero, con Y y Z al revés.
+  const [px, py, pz] = proceso ? sobreAmarre(suya, proceso).punta : [cx + x, cy - y, cz - z];
   const trabajo = 1 - acceso;
   return {
-    mesa_x: trabajo * (hx - cx - x),
-    mesa_y: trabajo * (hy - cy + y) + acceso * ficha.acceso_mm,
-    cabezal_z: trabajo * ciclo.altura * (cz - z + LARGO_UTIL_MM - hz),
+    mesa_x: trabajo * (hx - px),
+    mesa_y: trabajo * (hy - py) + acceso * ficha.acceso_mm,
+    cabezal_z: trabajo * ciclo.altura * (pz + LARGO_UTIL_MM - hz),
   };
 }
 
+const SIN_ALCANCE_MM = 10,
+  SUELTA_LUNETA_MM = 20;
+// Carros de las máquinas en las que gira el cigüeñal. Cada útil va por X y por la dirección en la que toca la pieza.
+// Una luneta que corre por las mismas guías no tiene radio.
+function ejesTorno({ utiles, movimientos, piezas: [pieza] }, { solido, giro }, e) {
+  const step = producto(movida({ movimientos }, pieza.nodo, { giro }), delStep(pieza, solido));
+  const [x, y, z] = aplicar(step, [e.x, ...e.rasgo.centro.slice(1)]),
+    [, cy, cz] = pieza.centro_mm;
+  // Trabaja el útil que alcanza la mitad de la superficie, o el que se queda más cerca.
+  const ceder = ({ alcance_mm: [min, max] = [-Infinity, Infinity] }, v) => Math.max(min, Math.min(max, v));
+  const medio = x + e.rasgo.centro[0] - e.x;
+  const lejos = (q) => Math.abs(medio - ceder(q, medio));
+  const trabaja = utiles.filter((q) => q.radio_mm !== undefined).reduce((p, q) => (lejos(q) < lejos(p) ? q : p));
+  const hasta = ceder(trabaja, x),
+    dx = hasta - trabaja.punta_mm[0];
+  // Donde no llega, espera fuera de la pieza.
+  const retirada = Math.max(e.retirada, limitar(Math.abs(x - hasta) / SIN_ALCANCE_MM));
+  return Object.fromEntries(
+    utiles.flatMap((q) => {
+      // Lo que va por las mismas guías solo se mueve si el útil va hacia ello, y lo hace a la vez.
+      const suyo = q === trabaja,
+        va = suyo || (q.punta_mm[0] - trabaja.punta_mm[0]) * dx > 0 ? dx : 0;
+      let r = 0;
+      if (suyo) {
+        const [, uy, uz] = q.punta_mm,
+          [, hy, hz] = q.hacia,
+          desde = (a, b) => (a - cy) * hy + (b - cz) * hz;
+        r = separacion({ ...e, retirada }, q.radio_mm, desde(y, z), (y - cy) * hz - (z - cz) * hy, solido.libre_mm) - desde(uy, uz);
+      } else if (q.radio_mm === undefined) r = limitar(Math.abs(va) / SUELTA_LUNETA_MM);
+      return [[q.mando + "_x", va], [q.mando + "_r", r]];
+    }),
+  );
+}
+// Carros y mesa del centro de taladrado. La broca entra por -Y, y la pieza le ofrece la boca con sus dos giros.
+function ejesTaladro({ utiles: [{ punta_mm }], movimientos, piezas: [pieza] }, { solido }, e) {
+  const step = delStep(pieza, solido),
+    indexado = divisor(pieza, e.A) - 90;
+  const fija = producto(movida({ movimientos }, pieza.nodo, { indexado }), step);
+  const [o, q] = [ORIGEN, e.eje].map((p) => aplicar(fija, p));
+  const mesa = (Math.atan2(q[0] - o[0], q[1] - o[1]) * 180) / Math.PI;
+  const p = aplicar(producto(movida({ movimientos }, pieza.nodo, { indexado, mesa }), step), e.p);
+  return { indexado, mesa, ...Object.fromEntries(["x", "y", "z"].map((k, i) => ["broca_" + k, p[i] - punta_mm[i]])) };
+}
+// Mandos de los carros en el instante del proceso. En reposo valen cero.
+function ejesProceso(ficha, { proceso }) {
+  if (!ficha.utiles || !proceso) return {};
+  const { a, b, u } = proceso;
+  const [de, hasta] = [a, b].map((e) => (e ? (e.p ? ejesTaladro : ejesTorno)(ficha, proceso, e) : {}));
+  const mandos = {};
+  for (const k of Object.keys({ ...de, ...hasta })) mandos[k] = (de[k] ?? 0) + ((hasta[k] ?? 0) - (de[k] ?? 0)) * u;
+  const giro = Math.max(...["indexado", "mesa"].map((k) => Math.abs((hasta[k] ?? 0) - (de[k] ?? 0))));
+  if (giro) mandos.broca_y += aparta(giro, u);
+  return mandos;
+}
+
 // Herramientas y doble brazo de la Lagun.
+// De las que se cambian por otra igual hay un repuesto.
+export const FRESAS = Object.values(CORTES).filter((u) => u.nombre);
+const HERRAMIENTAS = ["mandrinado", "fresa", ...FRESAS.map((u) => u.nombre), ...["mandrinado", FRESAS[0].nombre].map((n) => n + " de repuesto")];
 const LIBRE = { altura: 1, herramienta: { sale: "mandrinado", entra: "mandrinado", cambio: 1 } };
 function cambiador({ altura, herramienta: { sale, entra, cambio } } = LIBRE, cabezal) {
   const { giro, vuelta, baja } = dobleBrazo(cambio);
   const cambiando = cambio > 0 && cambio < 1;
   const eje = (grados) =>
     producto(desplazar([0, 0, -baja]), girar(EJE_Z, BRAZO.centro, (grados * Math.PI) / 180));
-  const nodos = {
-    "Doble brazo": altura < 1 ? eje(giro) : null,
-    mandrinado: null,
-    fresa: null,
-    "mandrinado de repuesto": null,
-  };
-  if (cambiando) nodos[entra === sale ? "mandrinado de repuesto" : entra] = eje(vuelta + 180);
-  nodos[cambio >= 1 ? entra : sale] = cambiando ? eje(vuelta) : cabezal;
-  return nodos;
+  const poses = Object.fromEntries(HERRAMIENTAS.map((n) => [n, null]));
+  poses["Doble brazo"] = altura < 1 ? eje(giro) : null;
+  if (cambiando) poses[entra === sale ? entra + " de repuesto" : entra] = eje(vuelta + 180);
+  poses[cambio >= 1 ? entra : sale] = cambiando ? eje(vuelta) : cabezal;
+  return poses;
 }
 
 // Pórtico esquemático: el mástil sube y baja, y el brazo telescópico entra en la máquina con la pinza.
@@ -335,13 +423,14 @@ export function puesto(fichas, modelo, operaciones, s) {
   const marco = Math.round(s.marco ?? 0);
   const montado = (a) => (a.marco === undefined || a.marco === marco) && (!a.con_pieza || s.presente);
   const montados = amarres(ficha, operaciones);
-  const cero = s.ciclo && fichas[montados.find(montado).modelo].cero_mm;
-  const mandos = cero ? { ...s, ...ejesLagun(ficha, cero, s) } : s;
-  const movida = (suya, nodo) => mover((suya.movimientos ?? []).filter((m) => m.nodos.includes(nodo)), mandos);
-  const poses = (suya) =>
-    Object.fromEntries(
-      (suya.movimientos ?? []).flatMap((m) => m.nodos.filter((n) => n !== "amarre").map((n) => [n, movida(suya, n)])),
-    );
+  const mandos = {
+    ...s,
+    ...(s.ciclo ? ejesLagun(ficha, fichas[montados.find(montado).modelo], s) : ejesProceso(ficha, s)),
+  };
+  // El divisor es de cada amarre y los carros, de la máquina.
+  const mandosDe = (suya) => (suya === ficha || !suya.piezas ? mandos : { ...mandos, indexado: indexado(suya, s.proceso) });
+  const pose = (suya, nodo) => movida(suya, nodo, mandosDe(suya));
+  const poses = (suya) => posesDe(suya, mandosDe(suya));
   const { puntos: propios_ } = ficha.puesto ?? {};
   // Un banco no tiene mando de marcha y se prepara con el teclado.
   const puntos = { piezas: [], centro: { xyz: ficha.puesto?.mira_mm }, marcha: propios_?.teclado_d, ...propios_ },
@@ -356,17 +445,18 @@ export function puesto(fichas, modelo, operaciones, s) {
     const { a, b, u } = g;
     const en = b.en ? pasoCorto(sitios[a.en], sitios[b.en], u) : null;
     piezas(suya, s).forEach((p, i) => {
-      const asiento = producto(base, movida(suya, p.nodo));
+      const asiento = producto(base, pose(suya, p.nodo));
       const lugar = lugares(ficha, p, i, asiento, en);
       // Si una avería corta el gesto, lo que iba en las manos espera en su último apoyo. Lo del pórtico sigue colgado.
       const enManos = a.piezas[i] !== a.apoyos[i] && u < 1;
       const [de, hasta] = s.atendido ? [a.piezas[i], b.piezas[i]] : [a.apoyos[i], (enManos ? a : b).apoyos[i]];
-      const pose =
+      const puesta =
         de === "asiento" && hasta === "asiento" ? asiento : colocada(pasoCorto(lugar(de ?? hasta), lugar(hasta), u), p);
-      nodos[p.nodo] = producto(inversa(base), pose);
-      sueltos["pieza " + i] = pose;
-      if (i === b.cual) sueltos.pieza = pose;
-      puntos.piezas[i] = puntosPieza(p, "pieza " + i, p.volcada && s.A_cero === 1);
+      nodos[p.nodo] = producto(inversa(base), puesta);
+      sueltos["pieza " + i] = puesta;
+      if (i === b.cual) sueltos.pieza = puesta;
+      // La culata girada en el divisor vuelve a tener arriba otra cara.
+      puntos.piezas[i] = puntosPieza(p, "pieza " + i, p.volcada ? Math.round(mandosDe(suya).indexado / 90) : 0);
       if (i !== b.cual) return;
       const agarra = (e, pieza) => lugar(e.pinza === "pieza" ? pieza : e.pinza);
       if (ficha.puesto.portico) pinza = pasoCorto(agarra(a, de), agarra(b, hasta), u).slice(0, 3);
@@ -375,6 +465,8 @@ export function puesto(fichas, modelo, operaciones, s) {
   const nodos = poses(ficha);
   for (const d of ficha.dotacion ?? [])
     if (!compatible(d, operaciones)) nodos[d.nodo] = null;
+  for (const u of s.operacion ? (ficha.utillaje ?? []) : [])
+    if (!compatible(u, [s.operacion])) for (const nodo of u.nodos) nodos[nodo] = null;
   poner(ficha, nodos, IDENTIDAD);
   const partes = [{ modelo, base: IDENTIDAD, nodos }];
 
@@ -383,7 +475,7 @@ export function puesto(fichas, modelo, operaciones, s) {
   for (const a of montados) {
     const suya = fichas[a.modelo],
       puesta = montado(a),
-      base = producto(movida(ficha, "amarre"), situar(a.lugar)),
+      base = producto(pose(ficha, "amarre"), situar(a.lugar)),
       propios = poses(suya);
     if (puesta) {
       poner(suya, propios, base);
@@ -405,10 +497,15 @@ export function puesto(fichas, modelo, operaciones, s) {
     partes.push({ modelo: a.modelo, base: puesta || suya.cuelga ? base : null, nodos: propios });
   }
   const persona = s.atendido && g.b.en ? postura(sitios, puntos, s, (n) => sueltos[n] ?? nodos[n]) : null;
-  for (const { modelo: id, lugar } of anexos(ficha, operaciones)) {
+  for (const { modelo: id, lugar, nodos: suyos_ } of anexos(ficha, operaciones)) {
     const base = situar(lugar);
     let suyos = {};
-    if (id === "cambio-lagun") suyos = cambiador(s.ciclo, desplazar([0, 0, mandos.cabezal_z ?? 0]));
+    // Lo que va montado en un carro de la máquina se mueve con él.
+    if (suyos_) suyos = Object.fromEntries(Object.entries(suyos_).map(([n, carro]) => [n, pose(ficha, carro)]));
+    if (id === "cambio-lagun") {
+      const cabezal = producto(desplazar([0, 0, mandos.cabezal_z ?? 0]), girar(EJE_Z, ficha.husillo_mm, 2 * Math.PI * (s.giro_util ?? 0)));
+      suyos = cambiador(s.ciclo, cabezal);
+    }
     if (id === "pluma-ligera") suyos = pluma(gancho, jib.techo_mm);
     if (id === "cargador-portico") {
       const [p] = ficha.piezas;

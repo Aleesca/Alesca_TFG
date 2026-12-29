@@ -24,7 +24,7 @@ try {
     & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs build\u45\version.cs
     if ($LASTEXITCODE) { throw 'Fallo al compilar la aplicación' }
 
-    Copy-Item visor/index.html,visor/estilo.css,visor/app.mjs,visor/lista.mjs,visor/linea.mjs,visor/nombres.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,visor/poses.mjs,visor/tareas.mjs,visor/ejes.mjs,visor/personas.mjs,visor/personal.mjs,visor/vehiculos.mjs,visor/oficinas.mjs,visor/informe.mjs,visor/esquemas.mjs $ui
+    Copy-Item visor/index.html,visor/estilo.css,visor/app.mjs,visor/lista.mjs,visor/linea.mjs,visor/nombres.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,visor/poses.mjs,visor/proceso.mjs,visor/tareas.mjs,visor/ejes.mjs,visor/personas.mjs,visor/personal.mjs,visor/vehiculos.mjs,visor/oficinas.mjs,visor/informe.mjs,visor/esquemas.mjs $ui
     Copy-Item build/u45/recursos/* $ui -Recurse -Force
     $three = 'visor/node_modules/three'
     Copy-Item "$three/build/three.module.js","$three/build/three.core.js","$three/LICENSE" $ui

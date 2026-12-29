@@ -36,6 +36,7 @@ import { averias, tramos } from "./linea.mjs";
 import { camara, colores, nave, visibilidad } from "./nave.mjs";
 import { ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
+import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
@@ -59,9 +60,10 @@ async function planta(modelo) {
     ),
   );
   const raices = { Planta: new T.Group(), Tapa: await glb(bytes("tapa.glb")), Pieza: new T.Group() };
+  const conPiezas = { ...modelo, piezas: piezas(new Uint8Array(gunzipSync(bytes("piezas.bin.gz")))) };
   const mapa = nave(
     raices.Planta,
-    modelo,
+    conPiezas,
     await glb(gunzipSync(bytes("nave.glb.gz"))),
     {
       caminos: json("pasillos.json"),
@@ -74,7 +76,7 @@ async function planta(modelo) {
   );
   const junta = bytes("junta.bin");
   const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer), maquinas["amarre-tapa"]);
-  const pieza = celdaPieza(raices.Pieza, new Uint8Array(gunzipSync(bytes("piezas.bin.gz"))), maquinas, fichas);
+  const pieza = celdaPieza(raices.Pieza, conPiezas, maquinas, fichas);
   raices.Tapa.position.x = raices.Pieza.position.x = ESTUDIO_X;
   const sitios = json("logistica.json");
   const almacenes = logistica(raices.Planta, sitios);

@@ -265,7 +265,7 @@ async function cargar(b) {
         glb,
         caras,
         catalogo,
-        piezas: new Uint8Array(solidos),
+        solidos: new Uint8Array(solidos),
         caminos,
         a_pie,
         fichas,

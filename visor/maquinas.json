@@ -311,6 +311,7 @@
           910,
           1323.5
         ],
+        "step_grados": [180, 0],
         "medio_mm": [
           283,
           135,
@@ -351,6 +352,7 @@
           920,
           1514
         ],
+        "step_grados": [0, 0],
         "medio_mm": [
           283,
           135,
@@ -391,6 +393,7 @@
           809.5,
           1422
         ],
+        "step_grados": [90, 0],
         "medio_mm": [
           283,
           40.5,
@@ -437,21 +440,14 @@
           "Palancas de empuje",
           "Culata girada 90 grados"
         ],
-        "mando": "A_cero",
-        "giro_grados": -90,
-        "eje": [
-          1,
-          0,
-          0
-        ],
-        "centro_mm": [
-          0,
-          910,
-          1412
-        ],
+        "mando": "indexado",
+        "giro_grados": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 910, 1412],
         "fuente": "Eje A del divisor, medido entre los dos amarres"
       }
     ],
+    "indexado_reposo": -90,
     "cuelga": {
       "nodos": [
         "Marco superior",
@@ -587,6 +583,23 @@
     }
   },
   "amarre-culata-guias": {
+    "movimientos": [
+      {
+        "nodos": [
+          "Mesa basculante",
+          "Apoyos sobre cierres",
+          "Topes",
+          "Empujadores hidráulicos",
+          "Bridas sobre el plano inferior",
+          "Culata · plano inferior arriba"
+        ],
+        "mando": "indexado",
+        "giro_grados": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 910.5, 1345],
+        "fuente": "Eje de los muñones de la mesa basculante"
+      }
+    ],
     "piezas": [
       {
         "nodo": "Culata · plano inferior arriba",
@@ -595,6 +608,7 @@
           904.5,
           1385
         ],
+        "step_grados": [188, 0],
         "medio_mm": [
           283,
           139,
@@ -762,6 +776,16 @@
       2300,
       -400
     ],
+    "separar": {
+      "Z Axis (Non-Y) (ST-30L-35L)": {
+        "cubierta": [
+          "Cuerpo17"
+        ],
+        "carro": [
+          "Cuerpo"
+        ]
+      }
+    },
     "movimientos": [
       {
         "nodos": [
@@ -789,29 +813,30 @@
       },
       {
         "nodos": [
+          "Z Axis (Non-Y) (ST-30L-35L) / carro",
           "X Axis ST-30(Y)-35(Y) (Both Y & Non-Y)",
           "BOT Turret ST30-35"
         ],
-        "mando": "acercamiento",
-        "desplaza_mm": [
-          -700,
-          0,
-          0
-        ],
-        "fuente": null
+        "mando": "util_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Geometría del modelo"
       },
       {
         "nodos": [
           "X Axis ST-30(Y)-35(Y) (Both Y & Non-Y)",
           "BOT Turret ST30-35"
         ],
-        "mando": "vaiven",
-        "desplaza_mm": [
-          150,
-          0,
-          0
+        "mando": "util_r",
+        "desplaza_mm": [0, 0.5733, 0.8193],
+        "fuente": "Inclinación del carro X en el STEP"
+      },
+      {
+        "nodos": [
+          "Tailstock (ST-30L)"
         ],
-        "fuente": null
+        "mando": "contrapunto",
+        "desplaza_mm": [-1032, 0, 0],
+        "fuente": "Geometría del modelo"
       },
       {
         "nodos": [
@@ -819,18 +844,18 @@
           "10in [254mm] Chuck [ST30 Standard]_RETRACT"
         ],
         "mando": "giro",
-        "vueltas": 20,
-        "eje": [
-          1,
-          0,
-          0
-        ],
-        "centro_mm": [
-          0,
-          559,
-          1027
-        ],
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 559, 1027],
         "fuente": null
+      }
+    ],
+    "utiles": [
+      {
+        "mando": "util",
+        "punta_mm": [3145, 620.3, 1114.7],
+        "hacia": [0, 0.5733, 0.8193],
+        "radio_mm": 0
       }
     ],
     "piezas": [
@@ -841,6 +866,7 @@
           559,
           1027
         ],
+        "step_grados": [90, 0],
         "medio_mm": [
           366,
           78,
@@ -903,15 +929,21 @@
       "OP-20": {
         "carga_y_atencion_inicial": "portico_carga",
         "tramo_sin_reserva_de_persona": "portico_entra",
+        "proceso_de_estacion": "torno_proceso",
         "atencion_final_y_descarga": "portico_descarga"
       },
       "OP-100": {
         "carga_y_atencion_inicial": "portico_carga",
         "tramo_sin_reserva_de_persona": "portico_entra",
+        "proceso_de_estacion": "torno_proceso",
         "atencion_final_y_descarga": "portico_descarga"
       }
     },
     "anexos": [
+      {
+        "modelo": "portaherramientas-torno",
+        "nodos": { "Portaherramientas en la torreta": "BOT Turret ST30-35" }
+      },
       {
         "modelo": "cargador-portico",
         "lugar": {
@@ -1618,6 +1650,55 @@
           "Tirador",
           "Carro"
         ]
+      },
+      "06 Cabezal portapieza con eje C y plato": {
+        "plato": [
+          "Nariz",
+          "Platillo de arrastre",
+          "Cuerpo del plato",
+          "Garra",
+          "Punto fijo",
+          "Tornillo de garra",
+          "Tornillo del plato"
+        ]
+      },
+      "09 Carro Z-X y cabezal de rectificado con muela CBN": {
+        "muela": [
+          "Cuerpo de acero",
+          "Corona de CBN",
+          "Contrabrida",
+          "Equilibrador",
+          "Tornillo de la contrabrida"
+        ],
+        "cadena": [
+          "Eslabón"
+        ],
+        "carro": [
+          "Carro Z",
+          "Patín de guía Z",
+          "Piñón",
+          "Alojamiento hidrostático",
+          "Junta de la columna",
+          "Motor de avance X",
+          "Apoyo del motor X",
+          "Arrastre de la cadena"
+        ],
+        "cabezal": [
+          ""
+        ]
+      },
+      "11 Medición en proceso y reavivador": {
+        "reavivador": [
+          "Husillo del reavivador",
+          "Eje del reavivador",
+          "Rodillo diamantado",
+          "Tuerca del reavivador",
+          "Conector del reavivador",
+          "Cable del reavivador"
+        ],
+        "brazos de medición": [
+          ""
+        ]
       }
     },
     "movimientos": [
@@ -1635,45 +1716,53 @@
       },
       {
         "nodos": [
-          "09 Carro Z-X y cabezal de rectificado con muela CBN"
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / muela"
         ],
-        "mando": "acercamiento",
-        "desplaza_mm": [
-          0,
-          -165,
-          0
-        ],
+        "mando": "giro_util",
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1060, 1080],
         "fuente": null
       },
       {
         "nodos": [
-          "09 Carro Z-X y cabezal de rectificado con muela CBN"
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / carro",
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal",
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / muela",
+          "11 Medición en proceso y reavivador / brazos de medición"
         ],
-        "mando": "vaiven",
-        "desplaza_mm": [
-          250,
-          0,
-          0
-        ],
-        "fuente": null
+        "mando": "util_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Geometría del modelo"
       },
       {
         "nodos": [
-          "17 Preforma del cigüeñal · presentación"
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal",
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / muela",
+          "11 Medición en proceso y reavivador / brazos de medición"
+        ],
+        "mando": "util_r",
+        "desplaza_mm": [0, 1, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "17 Preforma del cigüeñal · presentación",
+          "06 Cabezal portapieza con eje C y plato / plato"
         ],
         "mando": "giro",
-        "vueltas": 20,
-        "eje": [
-          1,
-          0,
-          0
-        ],
-        "centro_mm": [
-          0,
-          560,
-          1080
-        ],
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 560, 1080],
         "fuente": null
+      }
+    ],
+    "utiles": [
+      {
+        "mando": "util",
+        "punta_mm": [1676, 1060, 1080],
+        "hacia": [0, 1, 0],
+        "radio_mm": 250
       }
     ],
     "piezas": [
@@ -1684,6 +1773,7 @@
           560,
           1080
         ],
+        "step_grados": [0, 0],
         "medio_mm": [
           366,
           78,
@@ -1779,6 +1869,82 @@
           "Carro",
           "Patín"
         ]
+      },
+      "03 Cabezal izquierdo y plato": {
+        "plato": [
+          "Garra",
+          "Plato de amarre",
+          "Obturador",
+          "Brida y eje del plato",
+          "Tope axial",
+          "Husillo hueco del plato"
+        ]
+      },
+      "04 Cabezal derecho y plato": {
+        "plato": [
+          "Garra",
+          "Plato de amarre",
+          "Obturador",
+          "Brida y eje del plato",
+          "Tope axial",
+          "Husillo hueco del plato"
+        ]
+      },
+      "07 Luneta central": {
+        "apoyo 1": [
+          "Rodillo 1",
+          "Brazo de apoyo 1"
+        ],
+        "apoyo 2": [
+          "Rodillo 2",
+          "Brazo de apoyo 2"
+        ],
+        "apoyo 3": [
+          "Rodillo 3",
+          "Brazo de apoyo 3"
+        ]
+      },
+      "05 Unidad de fresado interior izquierda": {
+        "fresa": [
+          "Tambor portafresa",
+          "Corona de fresado",
+          "Plaquita"
+        ],
+        "carro": [
+          "Carro longitudinal",
+          "Patín X",
+          "Tuerca de husillo X",
+          "Guía transversal",
+          "Husillo a bolas transversal",
+          "Soporte del motor transversal",
+          "Servomotor transversal",
+          "Manguera",
+          "Colector"
+        ],
+        "cabezal": [
+          ""
+        ]
+      },
+      "06 Unidad de fresado interior derecha": {
+        "fresa": [
+          "Tambor portafresa",
+          "Corona de fresado",
+          "Plaquita"
+        ],
+        "carro": [
+          "Carro longitudinal",
+          "Patín X",
+          "Tuerca de husillo X",
+          "Guía transversal",
+          "Husillo a bolas transversal",
+          "Soporte del motor transversal",
+          "Servomotor transversal",
+          "Manguera",
+          "Colector"
+        ],
+        "cabezal": [
+          ""
+        ]
       }
     },
     "movimientos": [
@@ -1796,51 +1962,148 @@
       },
       {
         "nodos": [
-          "05 Unidad de fresado interior izquierda"
+          "05 Unidad de fresado interior izquierda / fresa"
         ],
-        "mando": "vaiven",
-        "desplaza_mm": [
-          60,
-          0,
-          0
-        ],
+        "mando": "giro_util",
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1400, 1300],
         "fuente": null
       },
       {
         "nodos": [
-          "06 Unidad de fresado interior derecha"
+          "05 Unidad de fresado interior izquierda / fresa",
+          "05 Unidad de fresado interior izquierda / cabezal"
         ],
-        "mando": "vaiven",
-        "desplaza_mm": [
-          60,
-          0,
-          0
-        ],
-        "fuente": null
+        "mando": "izquierda_r",
+        "desplaza_mm": [0, 0.7071, 0.7071],
+        "fuente": "Geometría del modelo"
       },
       {
         "nodos": [
-          "05 Unidad de fresado interior izquierda"
+          "05 Unidad de fresado interior izquierda / fresa",
+          "05 Unidad de fresado interior izquierda / carro",
+          "05 Unidad de fresado interior izquierda / cabezal"
+        ],
+        "mando": "izquierda_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "05 Unidad de fresado interior izquierda / fresa",
+          "05 Unidad de fresado interior izquierda / carro",
+          "05 Unidad de fresado interior izquierda / cabezal"
         ],
         "mando": "apertura",
-        "desplaza_mm": [
-          -480,
-          0,
-          0
-        ],
+        "desplaza_mm": [-480, 0, 0],
         "fuente": null
       },
       {
         "nodos": [
-          "06 Unidad de fresado interior derecha"
+          "06 Unidad de fresado interior derecha / fresa"
+        ],
+        "mando": "giro_util",
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1400, 1300],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Unidad de fresado interior derecha / fresa",
+          "06 Unidad de fresado interior derecha / cabezal"
+        ],
+        "mando": "derecha_r",
+        "desplaza_mm": [0, 0.7071, 0.7071],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "06 Unidad de fresado interior derecha / fresa",
+          "06 Unidad de fresado interior derecha / carro",
+          "06 Unidad de fresado interior derecha / cabezal"
+        ],
+        "mando": "derecha_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "06 Unidad de fresado interior derecha / fresa",
+          "06 Unidad de fresado interior derecha / carro",
+          "06 Unidad de fresado interior derecha / cabezal"
         ],
         "mando": "apertura",
-        "desplaza_mm": [
-          480,
-          0,
-          0
-        ],
+        "desplaza_mm": [480, 0, 0],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Luneta central / apoyo 1"
+        ],
+        "mando": "luneta_r",
+        "desplaza_mm": [0, -42.4, 42.4],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Luneta central / apoyo 2"
+        ],
+        "mando": "luneta_r",
+        "desplaza_mm": [0, -15.5, -58.0],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Luneta central / apoyo 3"
+        ],
+        "mando": "luneta_r",
+        "desplaza_mm": [0, 57.8, 15.9],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Luneta central",
+          "07 Luneta central / apoyo 1",
+          "07 Luneta central / apoyo 2",
+          "07 Luneta central / apoyo 3"
+        ],
+        "mando": "luneta_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Preforma de cigüeñal",
+          "03 Cabezal izquierdo y plato / plato",
+          "04 Cabezal derecho y plato / plato"
+        ],
+        "mando": "giro",
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1400, 1300],
+        "fuente": null
+      }
+    ],
+    "utiles": [
+      {
+        "mando": "izquierda",
+        "punta_mm": [3130, 1400, 1300],
+        "hacia": [0, 0.7071, 0.7071],
+        "radio_mm": -165,
+        "alcance_mm": [2907, 3256]
+      },
+      {
+        "mando": "derecha",
+        "punta_mm": [3440, 1400, 1300],
+        "hacia": [0, 0.7071, 0.7071],
+        "radio_mm": -165,
+        "alcance_mm": [3256, 3522]
+      },
+      {
+        "mando": "luneta",
+        "punta_mm": [3285, 1400, 1300]
       }
     ],
     "piezas": [
@@ -1851,6 +2114,7 @@
           1400,
           1300
         ],
+        "step_grados": [0, 0],
         "medio_mm": [
           366,
           78,
@@ -1959,6 +2223,60 @@
           "Colgador izquierda",
           "Rueda izquierda"
         ]
+      },
+      "06 Mesa giratoria del eje B": {
+        "plataforma": [
+          "Corona del eje B",
+          "Graduación",
+          "Plataforma giratoria",
+          "Bancada del utillaje",
+          "Guía del utillaje"
+        ]
+      },
+      "08 Plato y cabezal divisor del eje A": {
+        "plato": [
+          "Brida del plato",
+          "Plato de tres garras",
+          "Garra",
+          "Tope axial"
+        ]
+      },
+      "10 Columna, carros y husillo": {
+        "broca": [
+          "Portaherramientas",
+          "Broca"
+        ],
+        "carro": [
+          "Patín X",
+          "Carro transversal X",
+          "Tuerca X",
+          "Guía lineal Z",
+          "Husillo a bolas Z",
+          "Soporte del husillo Z",
+          "Servomotor Z"
+        ],
+        "columna": [
+          "Patín Z",
+          "Tuerca Z",
+          "Columna en pórtico",
+          "Guía lineal Y",
+          "Husillo a bolas Y",
+          "Soporte del husillo Y",
+          "Soporte superior",
+          "Servomotor Y",
+          "Conducto principal"
+        ],
+        "cabezal": [
+          "Patín Y",
+          "Tuerca Y",
+          "Cabezal del husillo",
+          "Cartucho",
+          "Nariz",
+          "Placa del motor",
+          "Motor del husillo",
+          "Cárter",
+          "Tubo MQL"
+        ]
       }
     },
     "movimientos": [
@@ -1988,21 +2306,88 @@
       },
       {
         "nodos": [
+          "16 Preforma del cigüeñal",
+          "08 Plato y cabezal divisor del eje A / plato"
+        ],
+        "mando": "indexado",
+        "giro_grados": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1080, 1120],
+        "fuente": "Eje A del cabezal divisor"
+      },
+      {
+        "nodos": [
+          "06 Mesa giratoria del eje B / plataforma",
+          "07 Contrapunto hidráulico",
+          "08 Plato y cabezal divisor del eje A",
+          "08 Plato y cabezal divisor del eje A / plato",
+          "09 Luneta central",
           "16 Preforma del cigüeñal"
         ],
-        "mando": "giro",
+        "mando": "mesa",
+        "giro_grados": 1,
+        "eje": [0, 0, 1],
+        "centro_mm": [1400, 1080, 0],
+        "fuente": "Eje B de la mesa"
+      },
+      {
+        "nodos": [
+          "10 Columna, carros y husillo / broca"
+        ],
+        "mando": "giro_util",
         "vueltas": 1,
-        "eje": [
-          1,
-          0,
-          0
-        ],
-        "centro_mm": [
-          0,
-          1080,
-          1120
-        ],
+        "eje": [0, 1, 0],
+        "centro_mm": [1266.5, 0, 1240],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "10 Columna, carros y husillo / carro",
+          "10 Columna, carros y husillo / columna",
+          "10 Columna, carros y husillo / cabezal",
+          "10 Columna, carros y husillo / broca"
+        ],
+        "mando": "broca_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Columna, carros y husillo / columna",
+          "10 Columna, carros y husillo / cabezal",
+          "10 Columna, carros y husillo / broca"
+        ],
+        "mando": "broca_y",
+        "desplaza_mm": [0, 1, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "10 Columna, carros y husillo / cabezal",
+          "10 Columna, carros y husillo / broca"
+        ],
+        "mando": "broca_z",
+        "desplaza_mm": [0, 0, 1],
+        "fuente": "Geometría del modelo"
+      }
+    ],
+    "utiles": [
+      {
+        "mando": "broca",
+        "punta_mm": [1266.5, 1300, 1240]
+      }
+    ],
+    "utillaje": [
+      {
+        "nodos": [
+          "07 Contrapunto hidráulico",
+          "08 Plato y cabezal divisor del eje A",
+          "08 Plato y cabezal divisor del eje A / plato",
+          "09 Luneta central"
+        ],
+        "operaciones": [
+          "OP-60"
+        ]
       }
     ],
     "piezas": [
@@ -2013,6 +2398,7 @@
           1080,
           1120
         ],
+        "step_grados": [0, 180],
         "medio_mm": [
           366,
           78,
@@ -2117,6 +2503,21 @@
           "Vástago",
           "Horquilla"
         ]
+      },
+      "08 Cabezal de arrastre": {
+        "arrastre": [
+          "Plato del arrastre",
+          "Tornillo del plato",
+          "Eje de salida",
+          "Junta de transmisión",
+          "Disco de arrastre",
+          "Taco de arrastre"
+        ]
+      },
+      "09 Mordaza de sujeción": {
+        "brazos": [
+          "Brazo de mordaza"
+        ]
       }
     },
     "movimientos": [
@@ -2134,20 +2535,21 @@
       },
       {
         "nodos": [
-          "16 Preforma del cigüeñal (presentación)"
+          "09 Mordaza de sujeción / brazos"
+        ],
+        "mando": "suelta",
+        "desplaza_mm": [0, 0, 12],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "16 Preforma del cigüeñal (presentación)",
+          "08 Cabezal de arrastre / arrastre"
         ],
         "mando": "giro",
-        "vueltas": 20,
-        "eje": [
-          1,
-          0,
-          0
-        ],
-        "centro_mm": [
-          0,
-          500,
-          1050
-        ],
+        "vueltas": 1,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 500, 1050],
         "fuente": null
       }
     ],
@@ -2159,6 +2561,7 @@
           500,
           1050
         ],
+        "step_grados": [0, 0],
         "medio_mm": [
           366,
           78,
@@ -2223,6 +2626,7 @@
       "OP-130": {
         "carga_y_atencion_inicial": "portico_carga",
         "tramo_sin_reserva_de_persona": "portico_entra_cenital",
+        "proceso_de_estacion": "equilibrado",
         "atencion_final_y_descarga": "portico_descarga_cenital"
       }
     },
@@ -2694,6 +3098,39 @@
           "Puerta 2 · tornillos",
           "Puerta 2 · patines"
         ]
+      },
+      "08 Estación 1 · muñequillas, bobinas abiertas": {
+        "semibobinas superiores": [
+          "Brazo abatible",
+          "Placa portabobinas superior",
+          "Tornillos de la placa",
+          "Colector de agua de las semibobinas superiores",
+          "Abrazaderas del colector superior",
+          "Muñequilla 1 · semibobina superior",
+          "Muñequilla 2 · semibobina superior",
+          "Muñequilla 3 · semibobina superior",
+          "Muñequilla 4 · semibobina superior"
+        ],
+        "brazo de sujeción": [
+          "Cilindro de sujeción · brazo"
+        ]
+      },
+      "09 Estación 2 · apoyos, bobinas cerradas": {
+        "semibobinas superiores": [
+          "Brazo abatible",
+          "Placa portabobinas superior",
+          "Tornillos de la placa",
+          "Colector de agua de las semibobinas superiores",
+          "Abrazaderas del colector superior",
+          "Apoyo 1 · semibobina superior",
+          "Apoyo 2 · semibobina superior",
+          "Apoyo 3 · semibobina superior",
+          "Apoyo 4 · semibobina superior",
+          "Apoyo 5 · semibobina superior"
+        ],
+        "brazo de sujeción": [
+          "Cilindro de sujeción · brazo"
+        ]
       }
     },
     "movimientos": [
@@ -2719,6 +3156,48 @@
           0,
           0
         ],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "08 Estación 1 · muñequillas, bobinas abiertas / semibobinas superiores"
+        ],
+        "mando": "bobinas",
+        "giro_grados": 90,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 775, 1300.5],
+        "fuente": "Eje de giro de los brazos"
+      },
+      {
+        "nodos": [
+          "08 Estación 1 · muñequillas, bobinas abiertas / brazo de sujeción"
+        ],
+        "mando": "bobinas",
+        "giro_grados": -90,
+        "eje": [0, 0, 1],
+        "centro_mm": [2014.5, 638, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Estación 2 · apoyos, bobinas cerradas / semibobinas superiores"
+        ],
+        "mando": "bobinas_s",
+        "entre": [1, 0],
+        "giro_grados": -90,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 775, 1300.5],
+        "fuente": "Eje de giro de los brazos"
+      },
+      {
+        "nodos": [
+          "09 Estación 2 · apoyos, bobinas cerradas / brazo de sujeción"
+        ],
+        "mando": "bobinas_s",
+        "entre": [1, 0],
+        "giro_grados": 90,
+        "eje": [0, 0, 1],
+        "centro_mm": [4014.5, 638, 0],
         "fuente": "Geometría del modelo"
       }
     ],
@@ -2799,7 +3278,7 @@
         "carga_y_atencion_inicial": "portico_carga",
         "tramo_sin_reserva_de_persona": "portico_entra",
         "atencion_final_y_descarga": "portico_descarga",
-        "proceso_de_estacion": "induccion_traslado"
+        "proceso_de_estacion": "induccion"
       }
     },
     "anexos": [

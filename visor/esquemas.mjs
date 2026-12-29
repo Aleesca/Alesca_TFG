@@ -2,6 +2,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BRAZO } from "./ejes.mjs";
+import { FRESAS } from "./poses.mjs";
 
 const opaco = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 });
 const ACERO = 0x59636c,
@@ -59,6 +60,15 @@ const cono = [
 ];
 const mandrinado = () =>
   [...cono, tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 160], 15, ACERO), tubo([HX, HY, NARIZ - 160], [HX, HY, NARIZ - 190], 5, AMARILLO)].map((g) => g.clone());
+// Fresa de la culata con su diámetro y la punta a la misma cota que las demás.
+const fresa = ({ fresa: d }) => {
+  const largo = Math.min(70, 25 + d);
+  return [
+    ...cono.map((g) => g.clone()),
+    tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 190 + largo], Math.max(9, Math.min(24, 0.4 * d)), ACERO),
+    tubo([HX, HY, NARIZ - 190 + largo], [HX, HY, NARIZ - 190], d / 2, AMARILLO),
+  ];
+};
 const [BX, BY] = BRAZO.centro,
   BZ = NARIZ - 17;
 
@@ -104,6 +114,8 @@ export const esquemas = {
       ],
       mandrinado: mandrinado(),
       "mandrinado de repuesto": mandrinado(),
+      ...Object.fromEntries(FRESAS.map((u) => [u.nombre, fresa(u)])),
+      [FRESAS[0].nombre + " de repuesto"]: fresa(FRESAS[0]),
       fresa: [
         ...cono.map((g) => g.clone()),
         tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 140], 24, ACERO, 50),
@@ -115,6 +127,17 @@ export const esquemas = {
         }),
       ],
     }),
+  // Barra en la estación de la torreta que mira al husillo, con la plaquita a 150 mm de su cara.
+  "portaherramientas-torno": () => {
+    const en = (r) => [3145, 559 + 0.5733 * r, 1027 + 0.8193 * r];
+    return modelo({
+      "Portaherramientas en la torreta": [
+        tubo(en(257), en(197), 30, ACERO),
+        tubo(en(197), en(118), 14, OSCURO),
+        tubo(en(118), en(107), 9, AMARILLO, 2),
+      ],
+    });
+  },
   // Origen en el eje de la columna. El brazo, el polipasto y el gancho se dibujan hacia +X.
   "pluma-ligera": () =>
     modelo({

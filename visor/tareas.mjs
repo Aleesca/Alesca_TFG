@@ -1,6 +1,6 @@
 // Gestos de cada tarea. El método y los segundos son una propuesta sin cronometrar que cabe en la fase del motor.
-// Una acción cambia lo que nombra y deja lo demás como estaba. La que no tiene `s` ocupa el tiempo que
-// sobra, quieta o repitiendo su `ciclo`. Si la fase dura menos que las acciones fijas, se comprimen todas a la vez.
+// Una acción cambia lo que nombra y deja lo demás como estaba. Las que no tienen `s` ocupan por igual el tiempo que
+// sobra, quietas o repitiendo su `ciclo`. Si la fase dura menos que las acciones fijas, se comprimen todas a la vez.
 
 const acotar = (u) => Math.max(0, Math.min(1, u));
 const suave = (u) => u * u * (3 - 2 * u);
@@ -164,6 +164,26 @@ const EXTRAER_CENITAL = [
   { ...ENTREGAR[0], s: 0.9 },
   { s: 0.4, ...SUELTA },
 ];
+// Lo que tardan el útil, el contrapunto y la mordaza en llegar a su sitio al empezar el proceso, y en salir al acabar.
+export const ENTRADA_S = 2;
+const CERRAR_BOBINAS = [{ haz: "", s: 1.5, en: null, mueve: { bobinas: 1 }, pinza: "sobre_cuna" }];
+const CAMBIAR_ESTACION = [
+  { s: 1.5, mueve: { bobinas: 0, puerta: 1, puerta_s: 1 } },
+  { s: 1.6, pinza: "sobre_asiento" },
+  { s: 0.4, pinza: "asiento" },
+  { s: 0.4, pieza: "sobre_asiento", pinza: "pieza" },
+  { s: 1.6, pieza: "sobre_cuna" },
+  { s: 1.6, pieza: "sobre_cuna_s" },
+  { s: 1.6, pieza: "sobre_asiento_s" },
+  { s: 0.4, pieza: "asiento_s" },
+  { s: 0.4, pinza: "sobre_asiento_s" },
+  { s: 1.6, pinza: "sobre_cuna_s" },
+  { s: 1.5, mueve: { bobinas_s: 1, puerta: 0, puerta_s: 0 } },
+];
+const ABRIR_BOBINAS = [{ s: 1.5, mueve: { bobinas_s: 0 } }];
+const suma = (acciones) => acciones.reduce((t, x) => t + (x.s ?? 0), 0);
+/** Segundos de la célula de inducción sin calentar. */
+export const INDUCCION = { antes_s: suma(CERRAR_BOBINAS), entre_s: suma(CAMBIAR_ESTACION), despues_s: suma(ABRIR_BOBINAS) };
 // Forja en la mesa del banco con el polipasto.
 const BAJAR = [
   { haz: "Guía la forja al banco con el polipasto", s: 1.2, en: "banco", izq: "pieza_i", der: "botonera", mira: "pieza", util: null },
@@ -330,8 +350,12 @@ const PLANTILLAS = {
   // La equilibradora se carga por arriba, con el capó abierto.
   portico_entra_cenital: ENTRAR_CENITAL,
   portico_descarga_cenital: EXTRAER_CENITAL,
-  // Mientras, el pórtico pasa a la cuna de salida.
-  induccion_traslado: [{ en: null }, { s: 3, pieza: "asiento_s", pinza: "sobre_cuna_s" }],
+  // El contrapunto entra y sale mientras la torreta se acerca y se retira.
+  torno_proceso: [{ haz: "", s: ENTRADA_S, en: null, mueve: { contrapunto: 1 } }, {}, { s: ENTRADA_S, mueve: { contrapunto: 0 } }],
+  // La mordaza no aprieta mientras los rodillos dejan girar la pieza.
+  equilibrado: [{ haz: "", s: ENTRADA_S, en: null, mueve: { suelta: 1 } }, {}, { s: ENTRADA_S, mueve: { suelta: 0 } }],
+  // Las muñequillas se templan en la primera estación y los apoyos, en la segunda. El pórtico cambia la pieza de una a otra.
+  induccion: [...CERRAR_BOBINAS, {}, ...CAMBIAR_ESTACION, {}, ...ABRIR_BOBINAS],
 
   // La cuna del lote espera en la propia mesa de la lavadora.
   ciguenal_rebabar: [
@@ -479,11 +503,10 @@ function siguiente(estado, { haz = estado.haz, mueve, pieza, repite = null, ...c
   return nuevo;
 }
 
-// Acciones de la fase con su duración. El tiempo que sobra lo llena la acción sin `s`.
+// Acciones de la fase con su duración. El tiempo que sobra lo llenan por igual las acciones sin `s`.
 function repartir(acciones, total) {
-  const suma = (lista) => lista.reduce((t, x) => t + (x.s ?? 0), 0);
   const fijo = suma(acciones),
-    resto = Math.max(0, total - fijo),
+    resto = Math.max(0, total - fijo) / (acciones.filter((x) => x.s === undefined).length || 1),
     escala = Math.min(1, total / fijo);
   return acciones.flatMap(({ s, ciclo, ...x }) => {
     if (s !== undefined) return [{ x, dura: s * escala }];
