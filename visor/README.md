@@ -209,4 +209,4 @@ A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de gol
 ./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Archivo build/u45/recursos/turno.jsonl.gz -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
 ```
 
-El vídeo lleva la hora, los colores de estado y el aviso sobre los movimientos ilustrativos. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
+El vídeo lleva la hora y los colores de estado. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.

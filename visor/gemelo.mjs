@@ -11,7 +11,6 @@ import { espejo } from "./espejo.mjs";
 import { MARCAS, consultas } from "./existencias.mjs";
 import { logistica } from "./logistica3d.mjs";
 import {
-  AVISO,
   PISOS,
   SIN_ZANCADA,
   VISTAS,
@@ -149,7 +148,6 @@ const ordenes = {
       recinto: turno.logistica ? Object.keys(VISTAS_RECINTO) : [],
       pisos: PISOS,
       sin_zancada: SIN_ZANCADA,
-      aviso: AVISO,
       puestos: unidades.map((u, j) => ({
         nombre: puesto(u),
         bloque: u.bloque,
