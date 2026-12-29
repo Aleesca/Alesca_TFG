@@ -159,7 +159,7 @@ export function verPieza(graficos, turno, u, t) {
   const encurso = t < e.fin_s;
   if (e.operacion === "TAP-01") {
     const { v, pose, corte_s } = graficos.tapa(historial, t, encurso ? e : undefined);
-    const partes = [];
+    const partes = [fase(turno.modelo.ruta[e.operacion].fases[e.fase - 1].nombre)];
     if (pose)
       partes.push(
         ["X", "Y", "Z"].map((eje, i) => eje + " " + milimetros(pose.xyz[i])).join("  "),
@@ -170,7 +170,15 @@ export function verPieza(graficos, turno, u, t) {
   }
   const { op, f, hechas } = avanceEn(turno.modelo.ruta, actual);
   const pasada = graficos.pieza(e.familia, op, f, hechas, t);
-  return pasada && f > 0 && f < 1 ? "Superficie " + pasada.join(" de ") : "";
+  const proceso = {
+    "CUL-01.1": "Planeado de la base", "CUL-01.2": "Fresado de cierres", "CUL-01.3": "Fresado lateral",
+    "CUL-01.4": "Interpolación de caras parciales", "CUL-01.5G": "Guías", "CUL-01.5C": "Perfilado de cajas",
+    "OP-20": "Torneado de pistas", "OP-30": "Torneado de apoyos", "OP-40": "Mecanizado de muñequillas",
+    "OP-50": "Semiacabado", "OP-60": "Taladrado de galerías", "OP-70": "Temple por inducción",
+    "OP-90": "Rectificado CBN", "OP-100": "Acabado de extremos", "OP-110": "Taladrado de brida",
+  }[op];
+  if (!pasada || f <= 0 || f >= 1) return fase(turno.modelo.ruta[e.operacion].fases[e.fase - 1].nombre);
+  return [op, proceso, "Superficie " + pasada.join(" de ")].filter(Boolean).join(" · ");
 }
 
 export const balance = (turno) =>

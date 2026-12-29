@@ -185,8 +185,8 @@ export function camara(modo, p, tapa, plano) {
   // La culata y el cigüeñal son más largos que la tapa y quedan centrados en el origen.
   if (modo === "pieza")
     return tapa
-      ? { orto: true, piso, escala: 2.45, ancho: 4.6, objetivo: [0, 0.5, 0], desde: [-2, 7, 5] }
-      : { orto: true, piso, escala: 2.6, ancho: 4.4, objetivo: [0, 0, 0], desde: [-2, 7, 5] };
+      ? { orto: true, piso, escala: 2.35, ancho: 4.15, objetivo: [0, 0.3, 0], desde: [-2, 5, 7] }
+      : { orto: true, piso, escala: 2.5, ancho: 4.65, objetivo: [0, 0, 0], desde: [-2, 5, 8] };
   if (piso >= 0)
     return {
       ...{ orto: true, piso, escala: piso ? 13 : 19, ancho: 22 },

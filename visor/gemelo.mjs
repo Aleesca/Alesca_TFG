@@ -40,6 +40,8 @@ import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
+// Mantiene el estudio fuera del recinto y de los prototipos USD situados en el origen.
+const ESTUDIO_X = 250;
 const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
 const bytes = (nombre) => readFileSync(new URL(nombre, RECURSOS));
 const json = (nombre) => JSON.parse(bytes(nombre));
@@ -71,8 +73,9 @@ async function planta(modelo) {
     { append() {} },
   );
   const junta = bytes("junta.bin");
-  const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer));
-  const pieza = celdaPieza(raices.Pieza, new Uint8Array(gunzipSync(bytes("piezas.bin.gz"))));
+  const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer), maquinas["amarre-tapa"]);
+  const pieza = celdaPieza(raices.Pieza, new Uint8Array(gunzipSync(bytes("piezas.bin.gz"))), maquinas, fichas);
+  raices.Tapa.position.x = raices.Pieza.position.x = ESTUDIO_X;
   const sitios = json("logistica.json");
   const almacenes = logistica(raices.Planta, sitios);
   const huecos = [];
@@ -164,6 +167,7 @@ const ordenes = {
     const u = turno.modelo.unidades[seleccion];
     const { posiciones, pisos } = escena.mapa;
     const c = camara(modo, posiciones[seleccion], esTapa(modo, u), turno.modelo.plano);
+    if (modo === "pieza") c.objetivo[0] += ESTUDIO_X;
     pisos.forEach((g, i) => (g.visible = c.piso < 0 || i <= c.piso));
     delete enviado.evento;
     return {

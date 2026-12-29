@@ -215,8 +215,10 @@ class Escena:
     def _alta(self, m, aspecto):
         g = self.geometrias[m["geometria"]]
         cuerpo = FORMAS.AppendChild(f"_{m['id']}")
-        if m["nube"] is not None:
-            # La nube lleva su forma dentro: fuera no se usa.
+        # RTX conserva la topología inicial de las instancias al cambiar el corte.
+        directa = m["rutas"][0][0] == "Pieza" and len(m["rutas"]) == 1
+        if directa or m["nube"] is not None:
+            # Sin referencias compartidas, la forma se guarda en el propio nodo.
             cuerpo = self._nodo(m["rutas"][0]).path.AppendChild("Forma")
         forma = self._prim(cuerpo, "Xform")
         malla = self._prim(cuerpo.AppendChild("Malla"), "Mesh")
@@ -253,7 +255,7 @@ class Escena:
                 ]
                 datos["puntos"] = atributo(prim, "positions", F.Point3fArray, Vt.Vec3fArray())
                 datos["prototipos"] = atributo(prim, "protoIndices", F.IntArray, Vt.IntArray())
-            else:
+            elif not directa:
                 prim.referenceList.prependedItems = [Sdf.Reference("", cuerpo)]
                 prim.instanceable = not m["tenida"]
             self._registrar(i, prim)

@@ -96,8 +96,8 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     control.update();
     ajustar();
   }
-  const celda = celdaTapa(tapa, modelo, planos.fichas, caras);
-  const taller = celdaPieza(suelta, piezas);
+  const celda = celdaTapa(tapa, modelo, planos.fichas, caras, maquinas["amarre-tapa"]);
+  const taller = celdaPieza(suelta, piezas, maquinas, planos.fichas);
   function mostrar(grupo) {
     if (grupo.visible) return;
     tapa.visible = grupo === tapa;

@@ -591,7 +591,9 @@ test("la vista de la tapa no depende de lo que se haya consultado antes", async 
   const { buffer } = new Uint8Array(readFileSync(archivos + "tapa.glb"));
   const { scene } = await new GLTFLoader().parseAsync(buffer, "");
   const caras = new Float32Array(new Uint8Array(readFileSync(archivos + "junta.bin")).buffer);
-  const celda = celdaTapa(scene, turno.modelo, fichas, caras);
+  const amarre = new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/amarre-tapa.glb.gz")));
+  const cad = await new GLTFLoader().parseAsync(amarre.buffer, "");
+  const celda = celdaTapa(scene, turno.modelo, fichas, caras, cad.scene);
   const historial = cicloDe("TAP-01");
   const foto = (t) => {
     celda.actualizar(historial, t, enCurso(historial, t));
