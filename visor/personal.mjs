@@ -52,13 +52,7 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
     const [ox, oy] = puesto.espera_mm ?? operario_mm;
     return enPlano(j, [ox + x, oy + y, 0]);
   };
-  // Vueltas que da al equipo desde el acceso del puesto hasta donde trabaja.
-  const rodeo = (j) => (fichas[instaladas[j].modelo].puesto.rodeo_mm ?? []).map((p) => enPlano(j, [...p, 0]));
-  // La red llega al borde de la máquina. Con un pórtico delante, se entra por fuera de su cuna.
-  const acceso = (j) =>
-    fichas[instaladas[j].modelo].puesto.espera_mm
-      ? esperar(j, [0, APARTE_MM[0][1]]).slice(0, 2)
-      : red.nodos[nodo[j]].map((v) => v * 1000);
+  const acceso = (j) => red.nodos[nodo[j]].map((v) => v * 1000);
   // Esquinas del camino entre dos puestos, con sus accesos.
   function esquinas(a, b) {
     const puntos = [acceso(a)];
@@ -87,13 +81,13 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
     };
     const de = antes && sitio(antes, antes.e.fin_s - 1e-3),
       hasta = luego && sitio(luego, luego.e.inicio_s);
-    if (!antes) llegar(luego.e.inicio_s, [esperar(luego.j, persona.aparte), ...rodeo(luego.j), hasta], -Infinity);
-    else if (!luego) andar(antes.e.fin_s, [de, ...rodeo(antes.j).reverse(), esperar(antes.j, persona.aparte)]);
+    if (!antes) llegar(luego.e.inicio_s, [esperar(luego.j, persona.aparte), hasta], -Infinity);
+    else if (!luego) andar(antes.e.fin_s, [de, esperar(antes.j, persona.aparte)]);
     else {
       const mismo = antes.j === luego.j,
         aparte = esperar(antes.j, persona.aparte),
-        ida = [de, ...rodeo(antes.j).reverse(), aparte],
-        vuelta = [aparte, ...rodeo(antes.j), hasta],
+        ida = [de, aparte],
+        vuelta = [aparte, hasta],
         // El motor cobra el camino justo antes de empezar: sale al acabar o cuando la llaman.
         sale_s = mismo
           ? luego.e.inicio_s - tramo(0, 0, vuelta).largo / ANDAR_MM_S
@@ -102,20 +96,7 @@ export function plantilla(modelo, fichas, instaladas, red, historiales) {
       if (espera) andar(antes.e.fin_s, ida);
       const desde = espera ? aparte : de;
       if (mismo) llegar(luego.e.inicio_s, espera ? vuelta : [de, hasta], antes.e.fin_s);
-      else {
-        const directo = [desde, hasta],
-          entero = [
-            desde,
-            ...(espera ? [] : rodeo(antes.j).reverse()),
-            ...esquinas(antes.j, luego.j),
-            ...rodeo(luego.j),
-            hasta,
-          ],
-          puede = tramo(0, 0, entero).largo <= MAXIMO_MM_S * (luego.e.inicio_s - sale_s);
-        // Entre puestos contiguos no hace falta salir al pasillo.
-        tramos.push(tramo(sale_s, luego.e.inicio_s, puede ? entero : directo));
-        tramos.at(-1).destino = luego.j;
-      }
+      else tramos.push({ ...tramo(sale_s, luego.e.inicio_s, [desde, ...esquinas(antes.j, luego.j), hasta]), destino: luego.j });
     }
     const plan = { tramos, quieto: de ?? tramos[0].puntos[0] };
     persona.huecos.set(k, plan);

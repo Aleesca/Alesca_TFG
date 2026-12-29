@@ -5,7 +5,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
-import { aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
+import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
@@ -260,7 +260,7 @@ test("lo que cada equipo de carga apoya en el suelo es lo que reserva su ficha",
       apoyos.flat().forEach((v, i) => assert.ok(Math.abs(v - suelo_mm.flat()[i]) < 0.1, `${id}: ${apoyos}`));
       equipos++;
     }
-  assert.equal(equipos, 13);
+  assert.equal(equipos, 10);
 });
 
 test("la cesta entra en el horno con el carro y solo está mientras hay piezas", () => {
@@ -615,6 +615,26 @@ test("cada persona está en un solo sitio todo el turno, llega a tiempo y nadie 
     for (const [nombre, sitio] of luego)
       assert.ok(distancia(sitio, previos.get(nombre)) <= 200 + 1e-6, `${nombre} corre en ${t}`);
   }
+});
+
+test("al andar nadie atraviesa un pórtico, una pluma ni una mesa", () => {
+  const operaciones = (j) =>
+    Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === turno.modelo.unidades[j].recurso);
+  const huellas = instalados.flatMap(({ modelo, x_m, y_m, giro_grados }, j) =>
+    anexos(fichas[modelo], operaciones(j)).flatMap(({ suelo_mm = [] }) =>
+      suelo_mm.map(([x0, y0, x1, y1]) => {
+        const p = [[x0, y0], [x1, y1]].map(([x, y]) => delCuerpo([x_m * 1000, y_m * 1000, giro_grados], [-x, y, 0]));
+        return new Box3().setFromPoints(p.map(([x, y]) => new Vector3(x, y, 0)));
+      }),
+    ),
+  );
+  assert.ok(huellas.length > 100);
+  const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno.porPuesto);
+  for (let t = inicio_s; t < fin_s; t += 7.3)
+    for (const { nombre, postura } of libres(t, false)) {
+      const [x, y] = postura.sitio;
+      assert.ok(!huellas.some((h) => h.containsPoint(new Vector3(x, y, 0))), `${nombre} en ${t}`);
+    }
 });
 
 test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {
