@@ -20,6 +20,21 @@ export function averias({ porPuesto, config, modelo }) {
     .toSorted((a, b) => a.t - b.t);
 }
 
+/** Barras de la pista de un puesto, con el inicio y el fin como fracción del turno y la altura de su estado. */
+export function tramos({ porPuesto, config: { inicio_s, fin_s } }, u) {
+  const parte = (t) => Math.min(1, Math.max(0, (t - inicio_s) / (fin_s - inicio_s)));
+  const barras = (porPuesto.get(clave(u)) ?? []).map((e) => {
+    const k = estado(e);
+    return { k, a: parte(e.inicio_s), b: parte(e.fin_s), alto: ALTURA[k] ?? 1 };
+  });
+  // Las alertas se pintan encima para que una breve no quede tapada por la fase siguiente.
+  return [
+    { k: "libre", a: 0, b: 1, alto: ALTURA.libre },
+    ...barras.filter(({ k }) => k in ALTURA),
+    ...barras.filter(({ k }) => !(k in ALTURA)),
+  ];
+}
+
 export function linea({ pista, marcas, horas, anterior, siguiente }, ir) {
   let turno, paradas, dibujada, instante;
   const parte = (t) =>
@@ -29,22 +44,10 @@ export function linea({ pista, marcas, horas, anterior, siguiente }, ir) {
     const w = (pista.width = pista.clientWidth * devicePixelRatio),
       h = (pista.height = pista.clientHeight * devicePixelRatio),
       c = pista.getContext("2d");
-    const barra = (tipo, a, b) => {
-      const alto = h * (ALTURA[tipo] ?? 1);
-      c.fillStyle = "#" + colores[tipo].toString(16).padStart(6, "0");
-      c.fillRect(a * w, h - alto, Math.max(1, (b - a) * w), alto);
-    };
-    barra("libre", 0, 1);
-    const historial = turno.porPuesto.get(clave(dibujada)) ?? [];
-    // Las alertas se pintan encima para que una breve no quede tapada por la fase siguiente.
-    for (const alerta of [false, true])
-      for (const e of historial)
-        if (!(estado(e) in ALTURA) === alerta)
-          barra(
-            estado(e),
-            Math.max(0, parte(e.inicio_s)),
-            Math.min(1, parte(e.fin_s)),
-          );
+    for (const { k, a, b, alto } of tramos(turno, dibujada)) {
+      c.fillStyle = "#" + colores[k].toString(16).padStart(6, "0");
+      c.fillRect(a * w, h * (1 - alto), Math.max(1, (b - a) * w), h * alto);
+    }
   }
   new ResizeObserver(dibujar).observe(pista);
   const saltar = (a) => a && ir(a);

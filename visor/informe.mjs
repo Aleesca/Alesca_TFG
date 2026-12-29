@@ -21,6 +21,8 @@ const COLORES_TAPA = [
   ["Sobremedida de los alojamientos", 0xf19a18],
   ["Aprietes", 0x365d9b],
 ];
+export const AVISO =
+  "Carreras sin fuente, gestos y circulación ilustrativos. No acredita holguras ni colisiones. Solo el Haas ST-30L parte de CAD del fabricante.";
 export const hex = (tono) => "#" + tono.toString(16).padStart(6, "0");
 export const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const milimetros = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Box3, Vector3 } from "three";
+import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
 import { aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
+import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { agarres, apoyos, delCuerpo, esqueleto } from "./personas.mjs";
@@ -573,4 +574,41 @@ test("las figuras de oficina siguen sentadas en su silla y mueven las manos sin 
   );
   // Cada figura cambia de postura a lo largo de un par de minutos.
   assert.ok(actos.size > 14);
+});
+
+test("el espejo manda cada cambio una vez y reproduce la escena entera", () => {
+  const raiz = new Group(),
+    piso = new Group();
+  const material = new MeshStandardMaterial();
+  const lote = new InstancedMesh(new BoxGeometry(), material, 3);
+  const suelta = new Mesh(new BoxGeometry(), material);
+  piso.add(suelta);
+  raiz.add(lote, piso);
+  const cambios = espejo({ Planta: raiz });
+  const vista = new Map();
+  const seguir = () => {
+    const c = cambios();
+    c.ids.forEach((id, i) => vista.set(id, c.matrices[16 * i + 12]));
+    c.ocultas.forEach((id) => vista.delete(id));
+    return [...c.ids, ...c.ocultas];
+  };
+  const poner = (i, x, escala = 1) => {
+    lote.setMatrixAt(i, new Matrix4().makeScale(escala, escala, escala).setPosition(x, 0, 0));
+    lote.instanceMatrix.needsUpdate = true;
+  };
+  [1, 2, 3].forEach((x, i) => poner(i, x));
+  assert.equal(seguir().length, 4);
+  assert.deepEqual(seguir(), []);
+  // Se mueve una, se esconde otra con escala nula, y una más queda fuera de la cuenta con el piso oculto.
+  poner(0, 5);
+  poner(1, 0, 0);
+  lote.count = 2;
+  piso.visible = false;
+  assert.equal(seguir().length, 4);
+  assert.deepEqual([...vista], [[0, 5]]);
+  lote.count = 3;
+  piso.visible = true;
+  suelta.position.x = 7;
+  assert.equal(seguir().length, 2);
+  assert.deepEqual([...vista.values()].toSorted(), [3, 5, 7]);
 });
