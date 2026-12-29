@@ -1,3 +1,6 @@
+import type { Modelo, Ocupacion, Segundos } from "./datos.mjs";
+import type { Fichas } from "./maquinas.mjs";
+import type { cicloTapa } from "./ejes.mjs";
 import * as T from "three";
 import { BRAZO, dobleBrazo } from "./ejes.mjs";
 import { puesto, situacion } from "./poses.mjs";
@@ -6,12 +9,12 @@ import { pendientes } from "./turno.mjs";
 
 const ESPESOR = 11.5;
 const matriz = new T.Matrix4();
-const acotar = (x) => Math.min(1, Math.max(0, x));
+const acotar = (x: number) => Math.min(1, Math.max(0, x));
 const MODELO = "lagun-l2000";
 // A esta distancia del útil, la tapa que llevan las manos queda fuera del encuadre.
 const FUERA = 6;
 
-function lote(padre, geo, color, n) {
+function lote(padre: T.Object3D, geo: T.BufferGeometry, color: number, n: number) {
   const m = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color, roughness: 0.55 }), n);
   m.frustumCulled = false;
   padre.add(m);
@@ -19,12 +22,12 @@ function lote(padre, geo, color, n) {
 }
 
 // La escena de estudio usa 0,01 unidades por mm y Z de máquina apunta hacia abajo.
-export function celdaTapa(raiz, modelo, fichas, caras, cad) {
+export function celdaTapa(raiz: T.Object3D, modelo: Modelo, fichas: Fichas, caras: Float32Array, cad: T.Object3D) {
   const r = modelo.tapa;
-  const fresa = raiz.getObjectByName("Fresa");
+  const fresa = raiz.getObjectByName("Fresa")!;
   const [x0, y0] = r.recorrido.planeado_con_JI1[0];
   const { x: ox, y: junta, z: oz } = fresa.position;
-  const situar = (p, [x, y, z]) =>
+  const situar = (p: T.Vector3, [x, y, z]: number[]) =>
     p.set(ox + (x - x0) / 100, junta + (r.junta_z_mm - z) / 100, oz + (y - y0) / 100);
   const punto = new T.Vector3();
   const pieza = new T.Group();
@@ -82,15 +85,15 @@ export function celdaTapa(raiz, modelo, fichas, caras, cad) {
   const repuesto = barra.clone();
   const brazo = new T.Mesh(new T.BoxGeometry((2 * BRAZO.radio) / 100, 0.3, 0.7), metal);
   raiz.add(barra, repuesto, brazo);
-  const utiles = { fresa, mandrinado: barra };
+  const utiles: Record<string, T.Object3D> = { fresa, mandrinado: barra };
 
   const soporte = utillaje(raiz, cad, fichas["amarre-tapa"], deModelo);
 
   return {
     /** Dibuja el instante `t` del historial del puesto. Devuelve el volumen quitado y el punto de la receta. */
-    actualizar(historial, t, actual) {
+    actualizar(historial: Ocupacion[], t: Segundos, actual: Ocupacion | undefined) {
       const s = situacion(modelo, fichas[MODELO], historial, t, actual);
-      const { pose, corte_s, taladros, altura, herramienta } = s.ciclo;
+      const { pose, corte_s, taladros, altura, herramienta } = s.ciclo as ReturnType<typeof cicloTapa>;
       const { sale, entra, cambio } = herramienta;
       const cambiando = cambio > 0 && cambio < 1;
       for (const u of [fresa, barra, repuesto, brazo]) {
@@ -111,7 +114,7 @@ export function celdaTapa(raiz, modelo, fichas, caras, cad) {
       if (cambiando) {
         const { giro, vuelta, baja } = dobleBrazo(cambio);
         const radio = BRAZO.radio / 100;
-        const enBrazo = (o, grados) => {
+        const enBrazo = (o: T.Object3D, grados: number) => {
           const a = (grados * Math.PI) / 180;
           o.position.set(punto.x - radio + radio * Math.cos(a), punto.y - baja / 100, punto.z - radio * Math.sin(a));
           o.visible = true;
@@ -131,7 +134,7 @@ export function celdaTapa(raiz, modelo, fichas, caras, cad) {
         });
         m.instanceMatrix.needsUpdate = true;
       });
-      const amarre = puesto(fichas, MODELO, ["TAP-01"], s).partes.find((p) => p.modelo === "amarre-tapa");
+      const amarre = puesto(fichas, MODELO, ["TAP-01"], s).partes.find((p) => p.modelo === "amarre-tapa")!;
       soporte(amarre.nodos);
       const lugar = amarre.nodos[fichas["amarre-tapa"].piezas[0].nodo];
       pieza.visible = Boolean(lugar);

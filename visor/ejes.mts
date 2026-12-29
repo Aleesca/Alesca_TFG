@@ -74,7 +74,7 @@ export function cicloCulata(utiles: string[], fases: Paso[], n: number, hecho: S
   const cambia = ({ nombre }: { nombre?: string }) => nombre === "cambios",
     anteriores = fases.slice(0, n - 1),
     cortes = anteriores.filter((f) => f.nombre === "mecanizado").length;
-  const montada = utiles.at(cortes - 1),
+  const montada = utiles.at(cortes - 1)!,
     pedida = utiles[Math.min(cortes, utiles.length - 1)];
   // Tras el último corte, la mesa vuelve al sitio de carga.
   const regreso = n === fases.length ? suave((hecho - total + 2) / 2) : 0;

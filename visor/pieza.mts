@@ -1,3 +1,7 @@
+import type { Ficha, Fichas } from "./maquinas.mjs";
+import type { Familia } from "./datos.mjs";
+import type { Planta, Proceso } from "./proceso.mjs";
+import type { Avance } from "./turno.mjs";
 import * as T from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { aplicar, giroX, indexado, posesDe, sobreAmarre } from "./poses.mjs";
@@ -8,7 +12,7 @@ import { COLOR } from "./nombres.mjs";
 const ARRIBA = new T.Vector3(0, 1, 0);
 const LARGO = new T.Vector3(1, 0, 0);
 const CALIENTE = new T.Color(COLOR.caliente);
-const AMARRE = {
+const AMARRE: Record<string, string> = {
   "CUL-01.1": "base",
   "CUL-01.2": "cierres",
   "CUL-01.3": "laterales",
@@ -22,12 +26,12 @@ const CON_PLATO = /^OP-(20|30|40|50|60|90|100)$/,
   CON_LUNETA = /^OP-(30|40|50|90)$/;
 
 // Los útiles de Fusion se colocan en el mismo sistema que la pieza, sin duplicar la preforma.
-export function utillaje(raiz, cad, ficha, base) {
-  const modelo = cad.getObjectByName("maquina");
-  const escala = new T.Matrix4().makeScale(...Array(3).fill(modelo.scale.x * 1000));
+export function utillaje(raiz: T.Object3D, cad: T.Object3D, ficha: Ficha, base: T.Matrix4) {
+  const modelo = cad.getObjectByName("maquina")!;
+  const escala = new T.Matrix4().makeScale(...new T.Vector3().setScalar(modelo.scale.x * 1000).toArray());
   const partes = modelo.children.filter((n) => !ficha.piezas.some((p) => p.nodo === n.userData.name)).map((n) => n.clone());
   raiz.add(...partes);
-  return (poses) => {
+  return (poses: Record<string, number[] | null>) => {
     for (const nodo of partes) {
       const pose = poses[nodo.userData.name];
       nodo.visible = pose !== null;
@@ -41,16 +45,16 @@ export function utillaje(raiz, cad, ficha, base) {
 }
 
 // De mm con Z hacia arriba a la escena de estudio, con `centro` en su origen.
-const estudio = (centro) =>
+const estudio = (centro: number[]) =>
   new T.Matrix4()
     .makeRotationX(-Math.PI / 2)
     .scale(new T.Vector3(0.01, 0.01, 0.01))
-    .multiply(new T.Matrix4().makeTranslation(...centro.map((v) => -v)));
+    .multiply(new T.Matrix4().makeTranslation(new T.Vector3(...centro).negate()));
 
 /** Vista de la pieza con el útil que la trabaja. `planta` es el modelo del turno con los sólidos de `piezas`. */
-export function celdaPieza(raiz, planta, maquinas, fichas) {
+export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<string, T.Object3D>, fichas: Fichas) {
   const amarres = new Map();
-  function montar(id) {
+  function montar(id: string | null) {
     if (id && !amarres.has(id)) {
       const grupo = new T.Group();
       grupo.name = id;
@@ -62,7 +66,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
     return amarres.get(id);
   }
   const modelos = planta.piezas;
-  const cuerpos = {};
+  const cuerpos: Partial<Record<Familia, ReturnType<typeof construir>>> = {};
   const util = new T.Group();
   const acero = new T.MeshStandardMaterial({ color: 0x4d565e, metalness: 0.5, roughness: 0.35 });
   const cilindro = new T.CylinderGeometry(0.5, 0.5, 1, 40).translate(0, 0.5, 0);
@@ -71,10 +75,10 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
     cilindro,
     new T.CylinderGeometry(1, 1, 0.18, 56).rotateZ(Math.PI / 2),
     new T.ConeGeometry(0.06, 0.5, 4).rotateX(Math.PI).translate(0, 0.25, 0),
-  ].map((geo) => util.add(new T.Mesh(geo, acero)).children.at(-1));
+  ].map((geo) => { const m = new T.Mesh(geo, acero); util.add(m); return m; });
   const metal = new T.MeshStandardMaterial({ color: 0x9ca9b4, metalness: 0.65, roughness: 0.29 });
   const carburo = new T.MeshStandardMaterial({ color: 0xe7a735, metalness: 0.55, roughness: 0.28 });
-  function montarMalla(padre, geo, material, x, y, z) {
+  function montarMalla(padre: T.Object3D, geo: T.BufferGeometry, material: T.Material, x: number, y: number, z: number) {
     const m = new T.Mesh(geo, material);
     m.position.set(x, y, z);
     padre.add(m);
@@ -84,7 +88,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
   const torno = new T.Group();
   const plato = new T.Group();
   torno.add(plato);
-  const axial = (r, largo) => new T.CylinderGeometry(r, r, largo, 64).rotateZ(Math.PI / 2);
+  const axial = (r: number, largo: number) => new T.CylinderGeometry(r, r, largo, 64).rotateZ(Math.PI / 2);
   montarMalla(plato, axial(0.86, 0.54), acero, -4.01, 0, 0);
   montarMalla(plato, axial(0.78, 0.06), metal, -3.72, 0, 0);
   const contrapunto = new T.Group();
@@ -103,7 +107,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
   // La nariz es más estrecha que la brida del extremo contrario.
   for (const garra of opuesto.children) {
     if (garra.name !== "Garra") continue;
-    const radio = 0.16 + garra.geometry.parameters.height / 2;
+    const radio = 0.16 + (garra as T.Mesh<T.BoxGeometry>).geometry.parameters.height / 2;
     garra.position.y = radio * Math.cos(garra.rotation.x);
     garra.position.z = radio * Math.sin(garra.rotation.x);
   }
@@ -133,7 +137,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
   for (const [radio, alto, y, acabado] of [
     [0.26, 0.13, 0.12, acero], [0.32, 0.06, 0.22, metal],
     [0.35, 0.38, 0.44, acero], [0.39, 0.07, 0.66, metal], [0.5, 0.68, 1.04, acero],
-  ]) montarMalla(husillo, new T.CylinderGeometry(radio, radio, alto, 48), acabado, 0, y, 0);
+  ] as const) montarMalla(husillo, new T.CylinderGeometry(radio, radio, alto, 48), acabado, 0, y, 0);
   util.add(husillo);
   const dientes = new T.Group();
   for (let k = 0; k < 8; k++) {
@@ -162,14 +166,14 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
   util.add(dientes);
   raiz.add(util, torno);
 
-  function construir(familia) {
+  function construir(familia: Familia) {
     const { vertices, paso, base, grupos, centro } = modelos[familia];
     // Los vértices van en mm desde el centro del STEP.
-    const deStep = new T.Matrix4().makeTranslation(...centro);
+    const deStep = new T.Matrix4().makeTranslation(new T.Vector3(...centro));
     const escala = paso;
     const cuerpo = new T.Group();
     cuerpo.matrixAutoUpdate = false;
-    function malla(desde, n, color, brillo) {
+    function malla(desde: number, n: number, color: number, brillo: number) {
       const pos = Float32Array.from(vertices.subarray(desde * 9, (desde + n) * 9), (v) => v * escala);
       const geo = toCreasedNormals(
         new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(pos, 3)),
@@ -198,11 +202,11 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
   }
 
   // Dibuja el útil de la operación con la punta, o el centro si es redondo, en `lugar`.
-  function util3d(op, lugar, hacia, largo, vueltas) {
+  function util3d(op: string, lugar: T.Vector3, hacia: T.Vector3, largo: number, vueltas: number) {
     const { fresa, radio } = UTILES[op];
     husillo.visible = filo.visible = porta.visible = !!fresa;
-    muela.visible = cubo.visible = cabezal.visible = radio > 0;
-    corona.visible = radio < 0;
+    muela.visible = cubo.visible = cabezal.visible = (radio ?? 0) > 0;
+    corona.visible = (radio ?? 0) < 0;
     placa.visible = mango.visible = !fresa && !radio;
     corona.rotation.x = 2 * Math.PI * vueltas;
     muela.scale.set(1, (radio ?? 1) / 100, (radio ?? 1) / 100);
@@ -219,7 +223,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
     util.position.copy(lugar);
   }
   // Pieza y punta del útil, en mm con Z hacia arriba y el útil por encima. El amarre de la culata es el de la Lagun.
-  function escenificar(op, proceso, amarre) {
+  function escenificar(op: string, proceso: Proceso, amarre: Ficha) {
     const { solido, a, b, u, A = 0, giro } = proceso,
       [de, hasta] = [a ?? b, b ?? a];
     if (amarre) {
@@ -230,13 +234,13 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
       pieza = giroX(A + 360 * giro);
     if (!de?.p && !(UTILES[op].giro && de)) return { pieza, centro };
     if (de.p) {
-      const eje = [de, hasta].map((e) => new T.Vector3(...aplicar(giroX(e.A), e.eje)));
-      return { pieza, centro, punta: apuntar(proceso, (e) => aplicar(giroX(e.A), e.p)), eje: eje[0].lerp(eje[1], u).normalize() };
+      const eje = [de, hasta].map((e) => new T.Vector3(...aplicar(giroX(e!.A!), e!.eje!)));
+      return { pieza, centro, punta: apuntar(proceso, (e) => aplicar(giroX(e.A!), e.p!)), eje: eje[0].lerp(eje[1], u).normalize() };
     }
-    const [x, z] = [de, hasta]
+    const [x, z] = [de, hasta!]
       .map((e) => {
         const [, traves, hacia] = aplicar(pieza, e.rasgo.centro);
-        return [e.x, separacion(e, UTILES[op].radio ?? 0, hacia, traves, solido.libre_mm)];
+        return [e.x!, separacion(e, UTILES[op].radio ?? 0, hacia, traves, solido.libre_mm)];
       })
       .reduce((p, q) => p.map((v, i) => v + (q[i] - v) * u));
     return { pieza, centro, punta: [x, 0, z] };
@@ -244,7 +248,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
 
   return {
     /** Dibuja la fase `actual` y devuelve las superficies que se cortan, el total de la operación y su nombre. */
-    actualizar(actual) {
+    actualizar(actual: Avance) {
       const { familia } = planta.ruta[actual.e.operacion];
       const { op, f, hechas } = avanceEn(planta.ruta, actual),
         proceso = procesoEn(planta, actual);
@@ -255,15 +259,15 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
       for (const p of partes) {
         const ahora = p.ops.includes(op) && proceso;
         const previas = p.ops.filter((o) => hechas.has(o)).length;
-        const tono = (k) => (!k ? COLOR.bruto : k === p.ops.length ? COLOR.final : COLOR.semi);
-        const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r), proceso), 0) : 0;
+        const tono = (k: number) => (!k ? COLOR.bruto : k === p.ops.length ? COLOR.final : COLOR.semi);
+        const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r)!, proceso), 0) : 0;
         // RTX puede conservar el último lote de triángulos cuando el rango pasa a cero.
         p.hecha.visible = n > 0;
         p.pendiente.visible = n < p.n;
         p.hecha.geometry.setDrawRange(0, n * 3);
         p.pendiente.geometry.setDrawRange(n * 3, (p.n - n) * 3);
         p.pendiente.material.color.setHex(tono(previas));
-        const acabada = f >= 1 || (cfg.calor && ahora && orden.get(p.rasgos[0]) < proceso.i);
+        const acabada = f >= 1 || (cfg.calor && ahora && orden.get(p.rasgos[0])! < proceso.i);
         p.hecha.material.color.setHex(acabada ? tono(previas + 1) : cfg.calor ? tono(previas) : COLOR.ahora);
         if (cfg.calor && !acabada && ahora) p.hecha.material.color.lerp(CALIENTE, proceso.g);
       }
@@ -273,7 +277,7 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
 
       const id = proceso && AMARRE[op] && "amarre-culata-" + AMARRE[op],
         soporte = montar(id),
-        amarre = fichas[id];
+        amarre = fichas[id!];
       const { pieza, centro, punta, eje } = proceso
         ? escenificar(op, proceso, amarre)
         : { pieza: giroX(0), centro: modelos[familia].centro };
@@ -294,16 +298,16 @@ export function celdaPieza(raiz, planta, maquinas, fichas) {
       rodillos.visible = op === "OP-130";
       plato.rotation.x = opuesto.rotation.x = arrastre.rotation.x = angulo;
       util.visible = trabaja && !!punta;
-      if (util.visible) {
+      if (util.visible && proceso && punta) {
         const lugar = new T.Vector3(...punta).applyMatrix4(base);
-        util3d(op, lugar, eje ? eje.applyAxisAngle(LARGO, -Math.PI / 2) : ARRIBA, (proceso.a ?? proceso.b).rasgo.largo, proceso.vueltas_util);
+        util3d(op, lugar, eje ? eje.applyAxisAngle(LARGO, -Math.PI / 2) : ARRIBA, (proceso.a ?? proceso.b)!.rasgo.largo, proceso.vueltas_util);
       }
       luneta.visible = CON_LUNETA.test(op) && !(util.visible && Math.abs(util.position.x - apoyo) <= 0.25);
-      const { i, hasta, corta } = proceso ?? {};
+      const { i = 0, hasta = 0, corta = false } = proceso ?? {};
       const calienta = [...orden.keys()].slice(i, hasta);
       inductores.forEach((aro_, k) => {
         aro_.visible = !!cfg.calor && trabaja && corta && k < calienta.length;
-        if (aro_.visible) aro_.position.set(...calienta[k].centro).applyMatrix4(base);
+        if (aro_.visible) aro_.position.fromArray(calienta[k].centro).applyMatrix4(base);
       });
       return { op, corta: trabaja && corta ? [i + 1, hasta, orden.size] : null, trabaja: trabaja && orden.size > 0 };
     },

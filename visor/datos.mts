@@ -70,7 +70,7 @@ export interface Receta {
   avance_s: Segundos;
   carrera_mm: Milimetros;
   volumen_step_cm3: number;
-  fresa: { dc_mm: number; dcx_mm: number; plaquitas: number };
+  fresa: { ap_mm: Milimetros; n_rpm: number; dc_mm: number; dcx_mm: number; plaquitas: number };
 }
 type PuntoMm = [Milimetros, Milimetros];
 export interface Modelo {

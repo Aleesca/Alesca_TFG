@@ -10,7 +10,7 @@ const ACERO = 0x59636c,
   AZUL = 0x2f5f8f,
   AMARILLO = 0xf2b632;
 
-function forma(geo, color) {
+function forma(geo: T.BufferGeometry, color: number) {
   const n = geo.attributes.position.count,
     rgb = new T.Color(color).toArray();
   geo.deleteAttribute("uv");
@@ -18,25 +18,25 @@ function forma(geo, color) {
   return geo;
 }
 // Caja entre dos esquinas y cilindro entre dos puntos.
-const caja = (a, b, color) =>
+const caja = (a: number[], b: number[], color: number) =>
   forma(
-    new T.BoxGeometry(...b.map((v, i) => v - a[i])).translate(...a.map((v, i) => (v + b[i]) / 2)),
+    new T.BoxGeometry(...b.map((v, i) => v - a[i])).translate(...a.map((v, i) => (v + b[i]) / 2) as T.Vector3Tuple),
     color,
   );
-function tubo(a, b, radio, color, punta = radio) {
+function tubo(a: number[], b: number[], radio: number, color: number, punta = radio) {
   const [p, q] = [a, b].map((v) => new T.Vector3(...v));
   const eje = q.clone().sub(p);
   const giro = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), eje.clone().normalize());
   return forma(
     new T.CylinderGeometry(punta, radio, eje.length(), 20)
       .applyQuaternion(giro)
-      .translate(...p.add(q).multiplyScalar(0.5)),
+      .translate(...p.add(q).multiplyScalar(0.5).toArray()),
     color,
   );
 }
 
 // Un nodo por parte móvil, con la misma estructura que los GLB de máquina.
-function modelo(nodos) {
+function modelo(nodos: Record<string, T.BufferGeometry[]>) {
   const escena = new T.Group(),
     raiz = new T.Group();
   raiz.name = "maquina";
@@ -61,7 +61,7 @@ const cono = [
 const mandrinado = () =>
   [...cono, tubo([HX, HY, NARIZ - 90], [HX, HY, NARIZ - 160], 15, ACERO), tubo([HX, HY, NARIZ - 160], [HX, HY, NARIZ - 190], 5, AMARILLO)].map((g) => g.clone());
 // Fresa de la culata con su diámetro y la punta a la misma cota que las demás.
-const fresa = ({ fresa: d }) => {
+const fresa = ({ fresa: d }: { fresa: number }) => {
   const largo = Math.min(70, 25 + d);
   return [
     ...cono.map((g) => g.clone()),
@@ -72,24 +72,24 @@ const fresa = ({ fresa: d }) => {
 const [BX, BY] = BRAZO.centro,
   BZ = NARIZ - 17;
 
-const patas = (x0, x1, y0, y1, alto) =>
+const patas = (x0: number, x1: number, y0: number, y1: number, alto: number) =>
   [x0, x1].flatMap((x) => [y0, y1].map((y) => caja([x - 25, y - 25, 0], [x + 25, y + 25, alto], AZUL)));
 
 // Peana de la pluma ligera, a 1050 mm de la columna y 190 grados.
 const [PX, PY] = [-1034, -182];
-const columna = (x) => caja([x - 70, -70, 0], [x + 70, 70, 3440], AMARILLO);
+const columna = (x: number) => caja([x - 70, -70, 0], [x + 70, 70, 3440], AMARILLO);
 // El pie se estira hasta la altura de la pieza de cada máquina.
-const pie = (x) => [
+const pie = (x: number) => [
   ...[-240, 240].map((d) => caja([x + d - 30, -30, 0], [x + d + 30, 30, 1000], AZUL)),
   caja([x - 300, -160, 0], [x + 300, 160, 14], AZUL),
 ];
-const enUves = (x) => [
+const enUves = (x: number) => [
   caja([x - 300, -40, -124], [x + 300, 40, -100], AZUL),
   ...[-180, 180].flatMap((d) => [-1, 1].map((l) => caja([x + d - 15, l * 70 - 14, -100], [x + d + 15, l * 70 + 14, -20], OSCURO))),
 ];
 
 // Dos pares de dedos a `x` del centro de la pieza y a `y` de su eje, con un travesaño cada par.
-const dedos = (x, y, medio) =>
+const dedos = (x: number, y: number, medio: number) =>
   [-x, x].flatMap((d) => [
     ...[-y, y].map((l) => caja([d - medio, l - 8, -50], [d + medio, l + 8, 240], OSCURO)),
     caja([d - medio, -y, 215], [d + medio, y, 240], OSCURO),
@@ -136,7 +136,7 @@ export const esquemas = {
     }),
   // Barra en la estación de la torreta que mira al husillo, con la plaquita a 150 mm de su cara.
   "portaherramientas-torno": () => {
-    const en = (r) => [3145, 559 + 0.5733 * r, 1027 + 0.8193 * r];
+    const en = (r: number) => [3145, 559 + 0.5733 * r, 1027 + 0.8193 * r];
     return modelo({
       "Portaherramientas en la torreta": [
         tubo(en(257), en(197), 30, ACERO),
