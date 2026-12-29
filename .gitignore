@@ -33,3 +33,6 @@ dist/
 /web/node_modules/
 /web/.astro/
 /web/dist/
+
+# Modelos y texturas de vehículos, solo para uso local
+/visor/modelos-locales/
