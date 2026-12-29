@@ -1,3 +1,9 @@
+import type { Fase, Movimiento, Ocupacion } from "./datos.mjs";
+import type { Pieza } from "./maquinas.mjs";
+import type { Rasgo, Solido } from "./proceso.mjs";
+import { json } from "./recursos.mjs";
+import { situar } from "./informe.mjs";
+import { preparacion } from "./tareas.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -26,6 +32,11 @@ import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
 
+function incidente(inicio_s: number, fin_s: number) {
+  const parada = [...turno.porPuesto.values()].flat().find((e) => e.tipo === "incidentes");
+  assert.ok(parada);
+  return { ...parada, inicio_s, fin_s };
+}
 const archivos = "../build/u45/recursos/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
@@ -34,12 +45,11 @@ const { inicio_s, fin_s } = turno.config;
 // El modelo de la planta con los sólidos de las piezas, como lo reciben las dos aplicaciones.
 const planta = { ...turno.modelo, piezas: piezas(new Uint8Array(gunzipSync(readFileSync(archivos + "piezas.bin.gz")))) };
 
-const json = (nombre) => JSON.parse(readFileSync(archivos + nombre));
 const fichas = json("maquinas.json");
-const poses = (...args) => ver(...args).partes;
+const poses = (...args: Parameters<typeof ver>) => ver(...args).partes;
 
 // Un ciclo de la operación con las duraciones de la ruta. Las fases con persona salen del turno.
-function cicloDe(op) {
+function cicloDe(op: string) {
   const { recurso, fases } = turno.modelo.ruta[op];
   const atendidas = new Set(
     [...turno.porPuesto.values()]
@@ -48,7 +58,8 @@ function cicloDe(op) {
       .map((e) => e.fase),
   );
   let t = 0;
-  return fases.map(({ nombre, s }, j) => ({
+  return fases.map(({ nombre, s }, j): Fase & { nombre: string } => ({
+    id: j, unidad: 0, solicitud_s: t, visitas: [], piezas: [], familia: turno.modelo.ruta[op].familia,
     tipo: "fases",
     recurso,
     operacion: op,
@@ -60,23 +71,23 @@ function cicloDe(op) {
     fin_s: (t += s),
   }));
 }
-const enCurso = (historial, t) => historial.find((e) => e.inicio_s <= t && t < e.fin_s);
+const enCurso = (historial: Ocupacion[], t: number) => historial.find((e) => e.inicio_s <= t && t < e.fin_s);
 const { puestos: instalados } = repartir(turno.modelo.unidades, json("implantacion.json"));
 const modeloDe = Object.fromEntries(turno.modelo.unidades.map((u, i) => [u.recurso, instalados[i].modelo]));
-const distancia = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+const distancia = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]));
 
 // El puesto en cada instante de un ciclo. Se calcula en desorden, así que ninguno puede depender del anterior.
-function filmar(op, paso_s) {
+function filmar(op: string, paso_s: number) {
   const historial = cicloDe(op),
     { recurso } = turno.modelo.ruta[op],
     id = modeloDe[recurso],
     operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === recurso);
-  function instante(t) {
+  function instante(t: number) {
     const s = situacion(planta, fichas[id], historial, t, enCurso(historial, t));
     const { partes, persona } = ver(fichas, id, operaciones, s);
     // Centro de cada nodo visible, con las piezas aparte.
-    const piezas = new Map(),
-      equipo = new Map();
+    const piezas = new Map<string, number[]>(),
+      equipo = new Map<string, number[]>();
     for (const { modelo, base, nodos } of partes)
       for (const [nodo, m] of Object.entries(nodos)) {
         const pieza = fichas[modelo]?.piezas?.find((p) => p.nodo === nodo);
@@ -91,7 +102,7 @@ function filmar(op, paso_s) {
       manos: persona && agarres(esqueleto(persona)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]),
     };
   }
-  const instantes = Array.from({ length: Math.floor(historial.at(-1).fin_s / paso_s) }, (_, i) => i * paso_s);
+  const instantes = Array.from({ length: Math.floor(historial.at(-1)!.fin_s / paso_s) }, (_, i) => i * paso_s);
   const vistos = new Map(
     instantes.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b)).map((t) => [t, instante(t)]),
   );
@@ -109,7 +120,7 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
     ["OP-20-RES", "OP-30-50", "OP-30-50"],
   );
   assert.equal(new Set(puestos.map((m) => m.modelo)).size, 15);
-  const cajas = {};
+  const cajas: Record<string, number[]> = {};
   for (const id of Object.keys(fichas)) {
     if (id in esquemas) continue;
     const glb = gunzipSync(
@@ -124,7 +135,7 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
       .getSize(new Vector3())
       .toArray();
     const nodos = new Set(
-      scene.getObjectByName("maquina").children.map((n) => n.userData.name),
+      scene.getObjectByName("maquina")!.children.map((n) => n.userData.name),
     );
     const {
       movimientos = [],
@@ -185,8 +196,8 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
       laterales: "Culata girada 90 grados",
     };
   const historial = cicloDe(op);
-  const t = historial.at(-1).fin_s;
-  const ver = (instante) => {
+  const t = historial.at(-1)!.fin_s;
+  const ver = (instante: number) => {
     const [maquina, cierres, laterales] = poses(
       fichas,
       "lagun-l2000",
@@ -194,17 +205,18 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
       situacion(planta, fichas["lagun-l2000"], historial, instante, enCurso(historial, instante)),
     );
     return [
-      Math.round(maquina.nodos[puerta][12]),
+      Math.round(maquina.nodos[puerta]![12]),
       cierres.base ? cierres.nodos[culata.cierres] !== null : null,
       laterales.base ? laterales.nodos[culata.laterales] !== null : null,
     ];
   };
-  const mitad = (nombre, u) => {
+  const mitad = (nombre: string, u: number) => {
     const e = historial.findLast((x) => x.nombre === nombre);
+    assert.ok(e);
     return e.inicio_s + u * (e.fin_s - e.inicio_s);
   };
   // La puerta se guarda abierta: 983 mm es cerrada. El marco cuelga de la pluma hasta que se monta en el relevo.
-  const esperado = [
+  const esperado: [number, (number | boolean | null)[]][] = [
     [mitad("carga_y_amarre", 0), [983, true, false]],
     [mitad("carga_y_amarre", 0.1), [0, true, false]],
     [mitad("carga_y_amarre", 0.6), [0, true, false]],
@@ -221,20 +233,14 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
 });
 
 test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
-  const banco = (fase, actual) =>
+  const banco = (fase: Fase, actual?: Ocupacion) =>
     situacion(planta, fichas["banco-ciguenal"], [fase], 20, actual).presente;
-  const fase = {
-    tipo: "fases",
-    operacion: "OP-10",
-    ciclo: 1,
-    fase: 2,
-    inicio_s: 0,
-    fin_s: 10,
-  };
+  const fase = { ...cicloDe("OP-10")[1], inicio_s: 0, fin_s: 10 };
   assert.equal(banco(fase), false);
-  assert.equal(banco(fase, { tipo: "bloqueos" }), true);
-  const [horno] = poses(fichas, "nabertherm-w2200", [], { cierre: 1 });
+  assert.equal(banco(fase, { ...fase, tipo: "bloqueos", operacion: undefined, fase: undefined, persona: undefined }), true);
+  const [horno] = poses(fichas, "nabertherm-w2200", [], situacion(planta, fichas["nabertherm-w2200"], [], 0));
   const m = horno.nodos["13 Puerta batiente · fuera de cuerpo"];
+  assert.ok(m);
   const bisagra = [1948, 190, 0];
   [0, 1, 2].forEach((i) =>
     assert.ok(
@@ -252,23 +258,25 @@ test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
 });
 
 // Nadie trabaja y la pieza está en su asiento.
-const APOYADA = { piezas: ["asiento"], apoyos: ["asiento"], cual: 0 };
-const EN_SU_SITIO = { a: APOYADA, b: APOYADA, u: 1 };
+const REPOSO = situacion(planta, fichas["nabertherm-w2200"], [], 0);
+const APOYADA = { ...preparacion(0).a, piezas: ["asiento"], apoyos: ["asiento"], cual: 0 };
+const EN_SU_SITIO = { a: APOYADA, b: APOYADA, u: 1, empieza: true };
 test("lo que cada equipo de carga apoya en el suelo es lo que reserva su ficha", () => {
   let equipos = 0;
   for (const [id, m] of Object.entries(fichas))
     for (const { modelo, operaciones = Object.keys(m.tareas ?? {}), suelo_mm } of m.anexos ?? []) {
       if (!suelo_mm) continue;
       const parte = poses(fichas, id, operaciones, situacion(planta, m, [], 0)).find((p) => p.modelo === modelo);
-      const apoyos = [];
-      esquemas[modelo]().traverse((malla) => {
+      assert.ok(parte?.base);
+      const apoyos: number[][] = [];
+      esquemas[modelo as keyof typeof esquemas]().traverse((malla) => {
         const pose = parte.nodos[malla.userData.name];
-        if (!malla.isMesh || pose === null) return;
+        if (!(malla instanceof Mesh) || pose === null) return;
         const { array } = malla.geometry.attributes.position,
           caja = new Box3();
         for (let i = 0; i < array.length; i += 3) {
-          const punto = aplicar(pose ?? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], array.slice(i, i + 3));
-          const [x, y, z] = aplicar(parte.base, punto);
+          const punto = aplicar(pose ?? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], [array[i], array[i + 1], array[i + 2]]);
+          const [x, y, z] = aplicar(parte.base!, punto);
           if (z < 1) caja.expandByPoint(new Vector3(x, y, 0));
         }
         if (!caja.isEmpty()) apoyos.push([caja.min.x, caja.min.y, caja.max.x, caja.max.y]);
@@ -281,9 +289,9 @@ test("lo que cada equipo de carga apoya en el suelo es lo que reserva su ficha",
 });
 
 test("la cesta entra en el horno con el carro y solo está mientras hay piezas", () => {
-  const cesta = (presente, cierre) =>
+  const cesta = (presente: boolean, cierre: number) =>
     poses(fichas, "nabertherm-w2200", ["OP-80"], {
-      presente,
+      ...REPOSO, presente,
       cierre,
       carro_dentro: cierre,
       operacion: "OP-80",
@@ -292,6 +300,7 @@ test("la cesta entra en el horno con el carro y solo está mientras hay piezas",
   assert.equal(cesta(false, 0), null);
   const fuera = cesta(true, 0),
     dentro = cesta(true, 1);
+  assert.ok(fuera && dentro);
   assert.deepEqual(fuera.slice(12, 15), [1135, -1135, 640]);
   assert.deepEqual(dentro.slice(12, 15), [1135, 1445, 640]);
   // El lado largo de la cesta sigue el fondo del horno.
@@ -311,9 +320,9 @@ test("cada misión tiene un recorrido entre accesos", () => {
 });
 
 test("los vehículos no saltan ni corren y la carretilla deja la cesta antes de que empiece la carga", () => {
-  const en = (t) => vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t);
+  const en = (t: number) => vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t);
   const PASO_S = 0.5;
-  let antes = [];
+  let antes: ReturnType<typeof en> = [];
   for (let t = inicio_s + 1; t < inicio_s + 14400; t += PASO_S) {
     const ahora = en(t);
     assert.equal(ahora.filter((v) => v.flota === "termico" && !v.apoyada).length, 1);
@@ -331,8 +340,8 @@ test("los vehículos no saltan ni corren y la carretilla deja la cesta antes de 
     const { puesto, amarres } = fichas[instalados[j].modelo];
     if (!puesto?.carretilla_mm) return;
     const [cx, cy] = amarres[0].lugar.desplaza_mm.map((v, k) => v / 1000 + [instalados[j].x_m, instalados[j].y_m, 0][k]);
-    for (const e of turno.porPuesto.get(clave(u)).filter((x) => x.tipo === "fases" && x.fase === 1 && x.inicio_s > inicio_s + 60)) {
-      const cestas = (t) => en(t).filter((v) => v.cargado && distancia([v.xy[0] + 1.838, v.xy[1]], [cx, cy]) < 0.01);
+    for (const e of turno.porPuesto.get(clave(u))!.filter((x) => x.tipo === "fases" && x.fase === 1 && x.inicio_s > inicio_s + 60)) {
+      const cestas = (t: number) => en(t).filter((v) => v.cargado && distancia([v.xy[0] + 1.838, v.xy[1]], [cx, cy]) < 0.01);
       assert.equal(cestas(e.inicio_s - 0.1).length, 1, "sin cesta en " + e.inicio_s);
       assert.equal(cestas(e.inicio_s + 0.1).length, 0);
     }
@@ -347,7 +356,7 @@ test("la última llegada anterior al cierre pertenece al turno", () => {
   const enPlanta = turno
     .activos(fin_s)
     .filter((e) => e.tipo !== "misiones" || e.entrega_s >= fin_s);
-  const ids = enPlanta.flatMap((e) => e.piezas.map((i) => e.familia + i));
+  const ids = enPlanta.flatMap((e) => e.piezas.map((i) => String(e.familia) + i));
   assert.equal(ids.length, new Set(ids).size);
   assert.equal(
     ids.length,
@@ -360,6 +369,7 @@ test("salto de tiempo, ocupación previa y límite exacto de fase", () => {
   const anterior = activas.find(
     (e) => e.tipo === "fases" && e.inicio_s < inicio_s,
   );
+  assert.ok(anterior);
   assert.ok(!turno.activos(anterior.fin_s).includes(anterior));
   assert.deepEqual(turno.activos(inicio_s), activas);
 });
@@ -374,13 +384,13 @@ test("el ciclo de TAP-01 cabe en sus fases y acaba con todo el corte hecho", () 
   const { tapa, ruta } = turno.modelo;
   const { fases } = ruta["TAP-01"];
   const estado = recorrido(tapa, fases);
-  const n = (nombre) => fases.findIndex((f) => f.nombre === nombre) + 1;
+  const n = (nombre: string) => fases.findIndex((f) => f.nombre === nombre) + 1;
   fases.forEach(({ nombre, s }, j) => {
     if (!tapa.recorrido[nombre]) return;
     // Al empezar, la herramienta sigue en el punto de cambio: la reserva no es negativa.
-    assert.deepEqual(estado(j + 1, 0, s).pose.xyz, [0, 0, 0], nombre);
+    assert.deepEqual(estado(j + 1, 0, s).pose!.xyz, [0, 0, 0], nombre);
     assert.ok(
-      estado(j + 1, s, s).pose.xyz.every((v) => Math.abs(v) < 1e-9),
+      estado(j + 1, s, s).pose!.xyz.every((v) => Math.abs(v) < 1e-9),
       nombre,
     );
   });
@@ -405,8 +415,8 @@ test("el ciclo de TAP-01 cabe en sus fases y acaba con todo el corte hecho", () 
 });
 
 test("una fase partida por una avería conserva lo ya mecanizado", () => {
-  const tramo = (a, b) => ({
-    tipo: "fases",
+  const tramo = (a: number, b: number) => ({
+    ...cicloDe("TAP-01")[9],
     operacion: "TAP-01",
     ciclo: 1,
     fase: 10,
@@ -415,7 +425,7 @@ test("una fase partida por una avería conserva lo ya mecanizado", () => {
   });
   const historial = [
     tramo(0, 10),
-    { tipo: "incidentes", inicio_s: 10, fin_s: 100 },
+    incidente(10, 100),
     tramo(100, 130),
   ];
   for (const [t, hecho] of [
@@ -424,19 +434,19 @@ test("una fase partida por una avería conserva lo ya mecanizado", () => {
     [110, 20],
   ])
     assert.deepEqual(
-      [faseEn(historial, t).hecho, faseEn(historial, t).total],
+      [faseEn(historial, t)!.hecho, faseEn(historial, t)!.total],
       [hecho, 40],
     );
 });
 
 test("la retirada de la broca no vuelve a llenar la galería terminada", () => {
   const historial = cicloDe("OP-60");
-  const corte = historial.find((e) => e.nombre === "proceso_de_estacion");
+  const corte = historial.find((e) => e.nombre === "proceso_de_estacion")!;
   const galerias = rasgosDe(planta.piezas.CIG, "OP-60");
   let antes = [0, 0, 0, 0];
   for (let t = corte.inicio_s; t < corte.fin_s; t += 0.05) {
-    const p = procesoEn(planta, faseEn(historial, t));
-    const hechos = galerias.map((r, k) => trabajados(r, k, p));
+    const p = procesoEn(planta, faseEn(historial, t)!);
+    const hechos = galerias.map((r, k) => trabajados(r, k, p!));
     hechos.forEach((n, k) => assert.ok(n >= antes[k], `galería ${k} en ${t}`));
     antes = hechos;
   }
@@ -456,7 +466,7 @@ test("cada operación de corte tiene superficies y las combinadas avanzan por or
       cortes.map(
         (fase) =>
           avanceEn(ruta, {
-            e: { operacion, familia, fase },
+            e: { ...cicloDe(operacion)[fase - 1], operacion, familia, fase },
             hecho: 1,
             total: 2,
           }).op,
@@ -480,18 +490,18 @@ test("cada operación de corte tiene superficies y las combinadas avanzan por or
 test("en todas las operaciones las manos alcanzan lo que tocan y nada da tirones", () => {
   for (const [op, { fases }] of Object.entries(turno.modelo.ruta)) {
     const paso_s = fases.some((f) => f.s > 1000) ? 0.5 : 0.1;
-    const { instantes, vistos } = filmar(op, paso_s);
-    let antes;
+    const { instante, instantes, vistos } = filmar(op, paso_s);
+    let antes: ReturnType<typeof instante> | undefined;
     for (const t of instantes) {
-      const { s, persona, piezas, manos } = vistos.get(t);
-      const donde = `${op} en ${t}: ${s.gesto.b.haz}`;
-      manos?.forEach((m, i) => assert.ok(distancia(m, persona.manos[i]) < 0.1, "mano estirada, " + donde));
+      const { s, persona, piezas, manos } = vistos.get(t)!;
+      const donde = `${op} en ${t}: ${s.gesto!.b.haz}`;
+      manos?.forEach((m, i) => assert.ok(distancia(m, persona!.manos[i]) < 0.1, "mano estirada, " + donde));
       // Entre fases con persona distinta, la figura puede empezar en otro sitio.
-      if (antes?.manos && manos && antes.s.gesto.b.haz === s.gesto.b.haz)
-        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3000 * paso_s, "tirón, " + donde));
+      if (antes?.manos && manos && antes.s.gesto!.b.haz === s.gesto!.b.haz)
+        manos.forEach((m, i) => assert.ok(distancia(m, antes!.manos![i]) < 3000 * paso_s, "tirón, " + donde));
       for (const [nodo, xyz] of piezas)
         assert.ok(distancia(xyz, antes?.piezas.get(nodo) ?? xyz) < 3200 * paso_s, `salta ${nodo}, ${donde}`);
-      antes = vistos.get(t);
+      antes = vistos.get(t)!;
     }
   }
 });
@@ -505,10 +515,10 @@ test("los pórticos no superan las velocidades ni las aceleraciones de su refere
   for (const op of conPortico) {
     const { instantes, vistos } = filmar(op, PASO_S);
     for (let i = 2; i < instantes.length; i++) {
-      const [a, b, c] = [2, 1, 0].map((k) => vistos.get(instantes[i - k]));
-      if (a.s.gesto.b !== c.s.gesto.b) continue;
+      const [a, b, c] = [2, 1, 0].map((k) => vistos.get(instantes[i - k])!);
+      if (a.s.gesto!.b !== c.s.gesto!.b) continue;
       Object.entries(limites).forEach(([eje, [v, acel]], k) => {
-        const [p, q, r] = [a, b, c].map((x) => x.equipo.get("Pinza")[k] / 1000);
+        const [p, q, r] = [a, b, c].map((x) => x.equipo.get("Pinza")![k] / 1000);
         assert.ok(Math.abs(r - q) <= v * PASO_S * 1.01, `${op} corre en ${eje}, ${instantes[i]}`);
         assert.ok(Math.abs(r - 2 * q + p) <= acel * PASO_S ** 2 * 1.01, `${op} acelera de más en ${eje}, ${instantes[i]}`);
       });
@@ -519,9 +529,9 @@ test("los pórticos no superan las velocidades ni las aceleraciones de su refere
 // Útil de cada operación de corte: nodo que lo lleva y su punta, o su centro si es redondo, con la máquina en reposo.
 const LAGUN = { punta: [2400, 910, 1750] };
 const TORNO = { nodo: "BOT Turret ST30-35", punta: [3145, 620.3, 1114.7] };
-const unidad = (lado, n, x) => ({ nodo: `${n} Unidad de fresado interior ${lado} / cabezal`, punta: [x, 1400, 1300] });
+const unidad = (lado: string, n: string, x: number) => ({ nodo: `${n} Unidad de fresado interior ${lado} / cabezal`, punta: [x, 1400, 1300] });
 const TALADRO = { nodo: "10 Columna, carros y husillo / broca", punta: [1266.5, 1300, 1240] };
-const EN_MAQUINA = {
+const EN_MAQUINA: Record<string, { nodo?: string; punta: number[] }[]> = {
   "CUL-01.1": [LAGUN],
   "CUL-01.2+CUL-01.3+CUL-01.4": [LAGUN],
   "CUL-01.5G+CUL-01.5C": [LAGUN],
@@ -535,23 +545,23 @@ const EN_MAQUINA = {
   "OP-110": [TALADRO],
 };
 // Partes del puesto y proceso en un instante de un ciclo.
-function enPuesto(op, historial, t) {
+function enPuesto(op: string, historial: Ocupacion[], t: number) {
   const { recurso } = turno.modelo.ruta[op],
     id = modeloDe[recurso];
   const s = situacion(planta, fichas[id], historial, t, enCurso(historial, t));
   const partes = poses(fichas, id, Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === recurso), s);
   const pieza = partes.flatMap(({ modelo, base, nodos }) => {
     const p = base && fichas[modelo]?.piezas?.find((x) => nodos[x.nodo]);
-    return p ? [{ p, a: (v) => aplicar(base, aplicar(nodos[p.nodo], v)) }] : [];
+    return p ? [{ p, a: (v: number[]) => aplicar(base!, aplicar(nodos[p.nodo]!, v)) }] : [];
   })[0];
   return { s, partes, pieza };
 }
 // Un vértice del STEP en el modelo de la máquina, con la pieza en su asiento.
-function delStep({ centro_mm, step_grados: [x, z] = [0, 0] }, { centro }, v) {
+function delStep({ centro_mm, step_grados: [x, z] = [0, 0] }: Pieza, { centro }: Solido, v: number[]) {
   const m = new Matrix4().makeRotationZ((z * Math.PI) / 180).multiply(new Matrix4().makeRotationX((x * Math.PI) / 180));
   return new Vector3(...v.map((c, i) => c - centro[i])).applyMatrix4(m).add(new Vector3(...centro_mm)).toArray();
 }
-const vertices = ({ vertices: v, paso, centro }, { desde, triangulos }) =>
+const vertices = ({ vertices: v, paso, centro }: Solido, { desde, triangulos }: Rasgo) =>
   Array.from({ length: triangulos * 3 }, (_, i) => [0, 1, 2].map((k) => v[desde + 3 * i + k] * paso + centro[k]));
 
 test("en la máquina el útil toca la superficie que se está trabajando y no se mete en ella", () => {
@@ -562,14 +572,15 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
       for (let i = 0; i < 90; i++) {
         const t = e.inicio_s + ((i + 0.5) / 90) * (e.fin_s - e.inicio_s);
         const { s, partes, pieza } = enPuesto(op, historial, t);
-        const { corta, a: estado, solido, op: sub } = s.proceso;
+        const { corta, a: estado, solido, op: sub } = s.proceso!;
         if (!corta) continue;
+        assert.ok(estado);
         const { fresa, giro } = UTILES[sub];
         // La galería no está en la malla: se comprueba al entrar por su boca.
         const puntos = vertices(solido, estado.rasgo).map((v) => pieza.a(delStep(pieza.p, solido, v)));
         const [{ nodos }] = partes;
         const puntas = utiles.map(({ nodo, punta }) =>
-          nodo ? aplicar(nodos[nodo], punta) : [punta[0], punta[1], punta[2] + nodos["05 Cabezal BBT40 · nariz a 820 de la mesa"][14]],
+          nodo ? aplicar(nodos[nodo]!, punta) : [punta[0], punta[1], punta[2] + nodos["05 Cabezal BBT40 · nariz a 820 de la mesa"]![14]],
         );
         const donde = `${sub} en ${t.toFixed(1)}`;
         if (fresa) {
@@ -583,19 +594,20 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
               d = Math.min(d, new Triangle(v[k], v[k + 1], v[k + 2]).closestPointToPoint(filo, new Vector3()).distanceTo(filo));
           assert.ok(d < (estado.rasgo.plano ? 0.1 : fresa / 2 + 1), `${donde}: a ${d} mm`);
         } else {
-          const radio = { "OP-90": 250, "OP-30": -165, "OP-40": -165, "OP-50": -165 }[sub] ?? 0;
+          const radiosPorOp: Record<string, number> = { "OP-90": 250, "OP-30": -165, "OP-40": -165, "OP-50": -165 };
+          const radio = radiosPorOp[sub] ?? 0;
           const x = puntas.reduce((m, p) => (distancia([p[0]], [puntos[0][0]]) < distancia([m[0]], [puntos[0][0]]) ? p : m));
           // Hombros y acuerdos quedan de lado: se mide a la profundidad de la pista.
           const radios = puntos.map((p) => Math.hypot(p[1] - x[1], p[2] - x[2]));
           const holgura = radio < 0 ? -radio - Math.max(...radios) : Math.min(...radios) - radio;
           // Las unidades de la Komatsu no llegan a la brida ni a la punta de la nariz: esperan abiertas, sin tocar.
-          if (sub === "OP-50" && (estado.x < -600 || estado.x > 0)) {
+          if (sub === "OP-50" && (estado.x! < -600 || estado.x! > 0)) {
             assert.ok(holgura > 0, `${donde}: holgura de ${holgura} mm`);
             tocadas.add(sub + estado.k);
             continue;
           }
           assert.ok(Math.abs(holgura) < 5, `${donde}: holgura de ${holgura} mm`);
-          assert.ok(giro > 0);
+          assert.ok(giro && giro > 0);
         }
         tocadas.add(sub + estado.k);
       }
@@ -604,32 +616,32 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
   }
 });
 
-const leerGlb = async (id) => (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(`${archivos}maquinas/${id}.glb.gz`))).buffer, "")).scene;
+const leerGlb = async (id: string) => (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(`${archivos}maquinas/${id}.glb.gz`))).buffer, "")).scene;
 test("los cabezales de fresado y rectificado no se meten en los platos que amarran el cigüeñal", async () => {
   const PASO_MM = 4,
     AMARRE = /(plato|garra \d)$/;
   // Los nodos del GLB pierden los signos que three no admite en un nombre.
-  const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, "");
+  const llano = (n: string) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, "");
   for (const op of ["OP-30", "OP-40", "OP-50", "OP-90"]) {
     const id = modeloDe[turno.modelo.ruta[op].recurso],
       escena = await leerGlb(id),
-      { centro_mm: [, cy, cz] } = fichas[id].movimientos.find((m) => m.mando === "giro");
+      { centro_mm: [, cy, cz] } = fichas[id].movimientos.find((m) => m.mando === "giro")!;
     escena.updateMatrixWorld(true);
-    const mallas = {};
+    const mallas: Record<string, number[][]> = {};
     escena.traverse((o) => {
-      if (!o.isMesh) return;
-      const nodo = Object.keys(enPuesto(op, cicloDe(op), 0).partes[0].nodos).find((n) => [o.name, o.parent.name].some((x) => llano(x) === llano(n)));
+      if (!(o instanceof Mesh)) return;
+      const nodo = Object.keys(enPuesto(op, cicloDe(op), 0).partes[0].nodos).find((n) => [o.name, o.parent!.name].some((x) => llano(x) === llano(n)));
       if (!nodo || !/ \/ (plato|garra \d|cabezal|fresa|muela)$/.test(nodo)) return;
       // Vértices en el orden de los triángulos.
-      (mallas[nodo] ??= []).push(...Array.from(o.geometry.index.array, (i) => {
+      (mallas[nodo] ??= []).push(...Array.from(o.geometry.index.array as Uint32Array, (i) => {
         const v = new Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld).multiplyScalar(1000);
         return [v.x, -v.z, v.y];
       }));
     });
-    const radio = (p) => Math.hypot(p[1] - cy, p[2] - cz);
+    const radio = (p: number[]) => Math.hypot(p[1] - cy, p[2] - cz);
     // Radio del plato en cada tramo de su eje. Gira, así que ocupa todo el círculo.
     const perfil = new Map(),
-      tramo = (x) => Math.round(x / PASO_MM);
+      tramo = (x: number) => Math.round(x / PASO_MM);
     for (const [, puntos] of Object.entries(mallas).filter(([n]) => AMARRE.test(n)))
       for (let i = 0; i < puntos.length; i += 3) {
         const cara = puntos.slice(i, i + 3),
@@ -639,11 +651,11 @@ test("los cabezales de fresado y rectificado no se meten en los platos que amarr
     const utiles = Object.entries(mallas).filter(([n]) => !AMARRE.test(n));
     assert.ok(perfil.size > 5 && utiles.length >= 2, id);
     const historial = cicloDe(op);
-    for (let t = 0; t < historial.at(-1).fin_s; t += 0.5) {
+    for (let t = 0; t < historial.at(-1)!.fin_s; t += 0.5) {
       const { nodos } = enPuesto(op, historial, t).partes[0];
       for (const [nodo, puntos] of utiles)
         for (const p of puntos) {
-          const q = aplicar(nodos[nodo], p),
+          const q = aplicar(nodos[nodo]!, p),
             plato = perfil.get(tramo(q[0]));
           if (radio(q) < plato) assert.fail(`${op} en ${t}: ${nodo} entra en el plato en ${q.map(Math.round)}`);
         }
@@ -652,11 +664,11 @@ test("los cabezales de fresado y rectificado no se meten en los platos que amarr
 });
 
 // Cajas de los nodos de una máquina que cumplen `cuales`, con su nombre en la ficha.
-async function cajasDe(id, cuales) {
-  const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, ""),
+async function cajasDe(id: string, cuales: RegExp) {
+  const llano = (n: string) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, ""),
     nombres = [...new Set(fichas[id].movimientos.flatMap((m) => m.nodos))].filter((n) => cuales.test(n)),
     escena = await leerGlb(id),
-    cajas = new Map();
+    cajas = new Map<string, number[][]>();
   escena.updateMatrixWorld(true);
   escena.traverse((o) => {
     const nodo = nombres.find((n) => llano(o.name) === llano(n));
@@ -672,7 +684,7 @@ test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", as
     const garras = await cajasDe(modeloDe[turno.modelo.ruta[op].recurso], /garra \d$/),
       historial = cicloDe(op);
     let vistos = 0;
-    for (let t = 0; t < historial.at(-1).fin_s; t += 0.05) {
+    for (let t = 0; t < historial.at(-1)!.fin_s; t += 0.05) {
       const { s, partes, pieza } = enPuesto(op, historial, t);
       if (!pieza) continue;
       const { centro_mm, medio_mm } = pieza.p,
@@ -681,7 +693,7 @@ test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", as
       if (Math.abs(y - centro_mm[1]) > 1 || z - centro_mm[2] < 1) continue;
       vistos++;
       for (const [nodo, [min, max]] of garras) {
-        const dx = partes[0].nodos[nodo][12];
+        const dx = partes[0].nodos[nodo]![12];
         assert.ok(max[0] + dx < x - medio_mm[0] || min[0] + dx > x + medio_mm[0], `${op} en ${t.toFixed(2)}: ${nodo}`);
       }
       assert.ok(s.garras === 1);
@@ -692,38 +704,38 @@ test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", as
 
 test("el pórtico no se toca, ni toca las máquinas, ni se clava en la pieza en todo el ciclo", async () => {
   // Cada caja del esquema, en mm. Un roce de 1 mm no cuenta.
-  const cajas = esquemas["cargador-portico"]().getObjectByName("maquina").children.flatMap((n) => {
-    const p = n.geometry.attributes.position;
+  const cajas = esquemas["cargador-portico"]().getObjectByName("maquina")!.children.flatMap((n) => {
+    const p = (n as Mesh).geometry.attributes.position;
     return Array.from({ length: p.count / 24 }, (_, i) => [
       n.userData.name,
       new Box3().setFromPoints(Array.from({ length: 24 }, (_, j) => new Vector3().fromBufferAttribute(p, 24 * i + j))).expandByScalar(-1),
     ]);
   });
-  const punto = (m, p) => new Vector3(...(m ? aplicar(m, p.toArray()) : p));
+  const punto = (m: number[] | null, p: Vector3) => new Vector3(...(m ? aplicar(m, p.toArray()) : p));
   const tri = new Triangle(),
     toques = new Set();
   for (const [op, { recurso }] of Object.entries(turno.modelo.ruta)) {
     const id = modeloDe[recurso];
     if (!fichas[id].puesto?.portico) continue;
-    const mallas = [];
+    const mallas: { nodo: string; puntos: Vector3[]; pose?: string; en: Vector3[]; caja: Box3 }[] = [];
     const escena = await leerGlb(id);
     escena.updateMatrixWorld(true);
-    for (const n of escena.getObjectByName("maquina").children)
+    for (const n of escena.getObjectByName("maquina")!.children)
       n.traverse((o) => {
-        if (!o.isMesh) return;
+        if (!(o instanceof Mesh)) return;
         const { index, attributes } = o.geometry;
         const puntos = Array.from({ length: index.count }, (_, i) => {
           const { x, y, z } = new Vector3().fromBufferAttribute(attributes.position, index.getX(i)).applyMatrix4(o.matrixWorld);
           return new Vector3(1000 * x, -1000 * z, 1000 * y);
         });
-        mallas.push({ nodo: n.userData.name, puntos });
+        mallas.push({ nodo: n.userData.name, puntos, en: [], caja: new Box3() });
       });
     const historial = cicloDe(op);
     let antes;
-    for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+    for (let t = 0; t < historial.at(-1)!.fin_s; t += 0.1) {
       const { partes } = enPuesto(op, historial, t),
         [{ nodos }] = partes,
-        portico = partes.find((p) => p.modelo === "cargador-portico");
+        portico = partes.find((p) => p.modelo === "cargador-portico")!;
       const ahora = JSON.stringify([nodos, portico.nodos]);
       if (ahora === antes) continue;
       antes = ahora;
@@ -758,11 +770,11 @@ test("el pórtico no se toca, ni toca las máquinas, ni se clava en la pieza en 
 test("la cadena portacables de la Junker no se rompe al correr el carro", async () => {
   const cajas = await cajasDe(modeloDe[turno.modelo.ruta["OP-90"].recurso], /eslabón \d+$/),
     // Del ramal de abajo al de arriba, pasando por el codo.
-    orden = [4, 3, 2, 1, 32, 31, 30, 20].map((n) => [...cajas].find(([k]) => k.endsWith(" " + n))),
+    orden = [4, 3, 2, 1, 32, 31, 30, 20].map((n) => [...cajas].find(([k]) => k.endsWith(" " + n))!),
     historial = cicloDe("OP-90");
-  for (let t = 0; t < historial.at(-1).fin_s; t += 0.2) {
+  for (let t = 0; t < historial.at(-1)!.fin_s; t += 0.2) {
     const { nodos } = enPuesto("OP-90", historial, t).partes[0];
-    const centros = orden.map(([nodo, [min, max]]) => aplicar(nodos[nodo], min.map((v, i) => (v + max[i]) / 2)));
+    const centros = orden.map(([nodo, [min, max]]) => aplicar(nodos[nodo]!, min.map((v, i) => (v + max[i]) / 2)));
     for (let i = 1; i < centros.length; i++) {
       const d = distancia(centros[i - 1], centros[i]);
       assert.ok(d > 35 && d < 75, `${d} mm entre eslabones en ${t}`);
@@ -776,7 +788,7 @@ test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el
   );
   const raiz = new Group();
   const celda = celdaPieza(raiz, planta, cad, fichas);
-  const inversaDe = (m) => new Matrix4().copy(m).invert();
+  const inversaDe = (m: Matrix4) => new Matrix4().copy(m).invert();
   let vistos = 0;
   for (const op of ["CUL-01.1", "CUL-01.2+CUL-01.3+CUL-01.4", "CUL-01.5G+CUL-01.5C", "OP-60", "OP-110"]) {
     const historial = cicloDe(op);
@@ -785,17 +797,18 @@ test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el
         const t = e.inicio_s + ((i + 0.5) / 60) * (e.fin_s - e.inicio_s);
         const { s, partes, pieza } = enPuesto(op, historial, t);
         // Entre dos superficies, cada máquina va por su camino.
-        if (!s.proceso.corta) continue;
-        celda.actualizar(faseEn(historial, t));
-        const cuerpo = raiz.children.find((n) => n.visible && n.children.length > 10 && n.children[0].isMesh && !n.name);
-        const util = raiz.children.find((n) => n.children.some((m) => m.geometry?.type === "ConeGeometry"));
-        const { centro } = s.proceso.solido;
+        if (!s.proceso!.corta) continue;
+        celda.actualizar(faseEn(historial, t)!);
+        const cuerpo = raiz.children.find((n) => n.visible && n.children.length > 10 && n.children[0] instanceof Mesh && !n.name);
+        const util = raiz.children.find((n) => n.children.some((m) => m instanceof Mesh && m.geometry.type === "ConeGeometry"));
+        assert.ok(cuerpo && util && s.proceso);
+        const { centro } = s.proceso!.solido;
         const enPieza = util.position.clone().applyMatrix4(inversaDe(cuerpo.matrix)).add(new Vector3(...centro));
         const [{ nodos }] = partes,
           [{ nodo, punta }] = EN_MAQUINA[op];
-        const [o, ...ejes] = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => new Vector3(...pieza.a(delStep(pieza.p, s.proceso.solido, v))));
-        const step = new Matrix4().makeBasis(...ejes.map((v) => v.sub(o))).setPosition(o);
-        const enMaquina = new Vector3(...(nodo ? aplicar(nodos[nodo], punta) : [2400, 910, 1750 + nodos["05 Cabezal BBT40 · nariz a 820 de la mesa"][14]])).applyMatrix4(inversaDe(step));
+        const [o, ...ejes] = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => new Vector3(...pieza.a(delStep(pieza.p, s.proceso!.solido, v))));
+        const step = new Matrix4().makeBasis(...ejes.map((v) => v.sub(o)) as [Vector3, Vector3, Vector3]).setPosition(o);
+        const enMaquina = new Vector3(...(nodo ? aplicar(nodos[nodo]!, punta) : [2400, 910, 1750 + nodos["05 Cabezal BBT40 · nariz a 820 de la mesa"]![14]])).applyMatrix4(inversaDe(step));
         assert.ok(enPieza.distanceTo(enMaquina) < 0.01, `${op} en ${t}: ${enPieza.toArray()} y ${enMaquina.toArray()}`);
         vistos++;
       }
@@ -809,15 +822,15 @@ test("los carros, la mesa y la pieza no dan saltos en ninguna máquina de corte"
     const historial = cicloDe(op);
     // Lo que gira se mide junto a la pieza.
     const { mira_mm } = fichas[modeloDe[turno.modelo.ruta[op].recurso]].puesto;
-    let antes;
-    for (let t = 0; t < historial.at(-1).fin_s + 1; t += PASO_S) {
+    let antes: Map<string, number[]> | undefined;
+    for (let t = 0; t < historial.at(-1)!.fin_s + 1; t += PASO_S) {
       const { s, partes, pieza } = enPuesto(op, historial, t);
       const puntos = new Map(
         Object.entries(partes[0].nodos).flatMap(([nodo, m]) => (m && /^(03 Mesa|05 (Cab|Uni)|06 Uni|0[78] Lun|09 Car|10 Col|BOT|Tail)/.test(nodo) && !/muela|fresa|broca/.test(nodo) ? [[nodo, aplicar(m, mira_mm)]] : [])),
       );
       // Un vértice de la pieza delata un giro brusco, también al pasar de un amarre al otro.
-      if (pieza && s.gesto.a.piezas[0] === "asiento" && s.gesto.b.piezas[0] === "asiento")
-        puntos.set("pieza", pieza.a(delStep(pieza.p, s.proceso.solido, s.proceso.solido.caja[0])));
+      if (pieza && s.gesto!.a.piezas[0] === "asiento" && s.gesto!.b.piezas[0] === "asiento")
+        puntos.set("pieza", pieza.a(delStep(pieza.p, s.proceso!.solido, s.proceso!.solido.caja[0])));
       for (const [nodo, xyz] of puntos) {
         const v = distancia(xyz, antes?.get(nodo) ?? xyz) / PASO_S;
         assert.ok(v < 2200, `${op}: ${nodo} a ${v} mm/s en ${t}`);
@@ -832,16 +845,16 @@ test("la herramienta de la culata gira siempre que corta y la del cigüeñal se 
   for (const op of Object.keys(EN_MAQUINA)) {
     const historial = cicloDe(op);
     let antes;
-    for (let t = 0; t < historial.at(-1).fin_s; t += PASO_S) {
-      const actual = faseEn(historial, t),
-        proceso = procesoEn(planta, actual),
+    for (let t = 0; t < historial.at(-1)!.fin_s; t += PASO_S) {
+      const actual = faseEn(historial, t)!,
+        proceso = procesoEn(planta, actual!)!,
         { a, b, corta, op: sub, vueltas_util } = proceso,
         donde = `${sub} en ${t.toFixed(2)}`;
-      if (UTILES[sub].fresa && op.startsWith("CUL") && corta && antes?.corta && antes.op === sub && antes.a.k === a.k)
+      if (UTILES[sub].fresa && op.startsWith("CUL") && corta && antes?.corta && antes.op === sub && antes.a!.k === a!.k)
         assert.ok(vueltas_util > antes.vueltas_util, `corta parada, ${donde}`);
       if (!UTILES[sub].fresa && a && b && !a.retirada && !b.retirada && Math.abs(a.rasgo.centro[2]) > 1)
         for (const apoyo of [-241, -355, -469])
-          assert.ok((a.x - apoyo) * (b.x - apoyo) > 0, `cruza el apoyo ${apoyo}, ${donde}`);
+          assert.ok((a.x! - apoyo) * (b.x! - apoyo) > 0, `cruza el apoyo ${apoyo}, ${donde}`);
       antes = proceso;
     }
   }
@@ -850,12 +863,12 @@ test("la herramienta de la culata gira siempre que corta y la del cigüeñal se 
 test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica la muela", () => {
   const historial = cicloDe("OP-90"),
     retirada = new Map();
-  for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+  for (let t = 0; t < historial.at(-1)!.fin_s; t += 0.1) {
     const { s, partes } = enPuesto("OP-90", historial, t);
-    if (!s.proceso.corta) continue;
-    const { rasgo } = s.proceso.a;
+    if (!s.proceso!.corta) continue;
+    const { rasgo } = s.proceso!.a!;
     const central = Math.abs(rasgo.centro[2]) < 1 && Math.abs(rasgo.centro[0] + 355) < 20;
-    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos / cuerpo"][13]));
+    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos / cuerpo"]![13]));
   }
   assert.deepEqual([...retirada.get(false)], [0]);
   assert.deepEqual([...retirada.get(true)], [-75.8]);
@@ -868,17 +881,17 @@ test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarl
   const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
   const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, (textContent) => ({ textContent, dataset: {} }));
   const cambios = espejo({ Planta: grupo });
-  const rutas = new Map(),
-    vistas = new Map();
+  const rutas = new Map<number, string>(),
+    vistas = new Map<number, number[]>();
   // Matriz de cada nodo de carcasa que se ve, opaco o translúcido.
-  function foto(t, elegida, vidrio) {
-    const ocupadas = new Map(turno.activos(t).flatMap((e) => (e.recurso && e.tipo !== "colas" ? [[clave(e), e]] : [])));
+  function foto(t: number, elegida: number, vidrio: boolean) {
+    const ocupadas = situar(turno, t).ocupadas;
     mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, vidrio);
     const { nuevas, ids, matrices, ocultas } = cambios();
     for (const m of nuevas.mallas) m.rutas.forEach((r, i) => rutas.set(m.primero + i, r.slice(1).join("/")));
     for (const i of ocultas) vistas.delete(i);
     ids.forEach((id, i) => vistas.set(id, [...matrices.subarray(16 * i, 16 * i + 16)]));
-    return new Map([...vistas].map(([id, m]) => [rutas.get(id), m]).filter(([r]) => /^(Puestos|Carcasas)\//.test(r)));
+    return new Map([...vistas].map(([id, m]) => [rutas.get(id)!, m] as const).filter(([r]) => /^(Puestos|Carcasas)\//.test(r)));
   }
   const t = inicio_s + 5000,
     [a, b] = ["komatsu-gpm320", "junker-jucrank-3s"].map((id) => mapa.posiciones.findIndex((p) => p.modelo === id));
@@ -893,7 +906,7 @@ test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarl
     assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1);
     assert.ok(suyos.every((r) => r.startsWith(`Carcasas/${id}/`)));
     // El cristal está donde estaba la chapa.
-    assert.deepEqual(suyos.map((r) => conVidrio.get(r).join()).sort(), faltan.map((r) => opaca.get(r).join()).sort());
+    assert.deepEqual(suyos.map((r) => conVidrio.get(r)!.join()).sort(), faltan.map((r) => opaca.get(r)!.join()).sort());
   }
   assert.deepEqual(foto(t, b, false), opaca);
 });
@@ -907,10 +920,10 @@ test("una avería a mitad del corte detiene el útil, la pieza y los giros donde
     const historial = [
       ...ciclo.slice(0, j),
       { ...e, fin_s: corte },
-      { tipo: "incidentes", inicio_s: corte, fin_s: corte + 100 },
+      incidente(corte, corte + 100),
       { ...e, inicio_s: corte + 100, fin_s: e.fin_s + 100 },
     ];
-    const foto = (t) => enPuesto(op, historial, t).partes;
+    const foto = (t: number) => enPuesto(op, historial, t).partes;
     assert.deepEqual(foto(corte + 10), foto(corte + 90), op);
     assert.deepEqual(foto(corte + 100), foto(corte + 90), op);
     // Y después sigue.
@@ -921,13 +934,13 @@ test("una avería a mitad del corte detiene el útil, la pieza y los giros donde
 test("la inducción calienta las muñequillas en la primera estación y los apoyos en la segunda, con las bobinas cerradas", () => {
   const historial = cicloDe("OP-70");
   const vistas = new Set();
-  for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+  for (let t = 0; t < historial.at(-1)!.fin_s; t += 0.1) {
     const { s, pieza } = enPuesto("OP-70", historial, t);
     const en = pieza && Math.round(pieza.a(pieza.p.centro_mm)[0]);
     if (s.bobinas > 0) assert.equal(en, 1690, `en ${t}`);
     if (s.bobinas_s > 0) assert.equal(en, 3690, `en ${t}`);
-    if (!s.proceso.corta) continue;
-    const { solido, i, hasta } = s.proceso;
+    if (!s.proceso!.corta) continue;
+    const { solido, i, hasta } = s.proceso!;
     const segunda = rasgosDe(solido, "OP-70").slice(i, hasta).every((r) => Math.abs(r.centro[2]) < 1);
     assert.deepEqual([s.bobinas, s.bobinas_s, en], segunda ? [0, 1, 3690] : [1, 0, 1690], `en ${t}`);
     vistas.add(hasta - i);
@@ -940,9 +953,9 @@ test("ninguna forja se levanta a pulso", () => {
   for (const op of ciguenal) {
     const { instantes, vistos } = filmar(op, op === "OP-80" ? 0.5 : 0.1);
     for (let i = 1; i < instantes.length; i++) {
-      const [a, b] = [i - 1, i].map((k) => vistos.get(instantes[k]));
-      if (a.s.gesto.b !== b.s.gesto.b) continue;
-      const paso = (grupo, nodo) => {
+      const [a, b] = [i - 1, i].map((k) => vistos.get(instantes[k])!);
+      if (a.s.gesto!.b !== b.s.gesto!.b) continue;
+      const paso = (grupo: "piezas" | "equipo", nodo: string) => {
         const [de, hasta] = [a[grupo].get(nodo), b[grupo].get(nodo)];
         return de && hasta ? hasta.map((v, n) => v - de[n]) : [0, 0, 0];
       };
@@ -960,9 +973,9 @@ test("ninguna forja se levanta a pulso", () => {
 });
 
 test("el cigüeñal sigue en la máquina entre OP-30, OP-40 y OP-50", () => {
-  const presente = (op, dentro) => {
+  const presente = (op: string, dentro: number) => {
     const historial = cicloDe(op);
-    return situacion(planta, fichas["komatsu-gpm320"], historial, historial.at(-1).fin_s + dentro).presente;
+    return situacion(planta, fichas["komatsu-gpm320"], historial, historial.at(-1)!.fin_s + dentro).presente;
   };
   assert.deepEqual(["OP-30", "OP-40", "OP-50"].map((op) => presente(op, 5)), [true, true, false]);
 });
@@ -971,19 +984,19 @@ test("nadie queda dentro de la Lagun al cerrar y la tapa siempre está sujeta", 
   const { historial, instante, instantes, vistos } = filmar("TAP-01", 0.05);
   for (const { s, manos } of vistos.values())
     // Con una hoja en movimiento, las manos están fuera del plano de las puertas.
-    if (manos && (s.puerta_i < 1 || s.puerta_d < 1)) assert.ok(manos.every((m) => m[1] < 200), `mano dentro en ${s.t}`);
-  const fase = (nombre) => historial.find((e) => e.nombre === nombre);
-  const verificacion = fase("verificacion_referencias");
-  assert.equal(vistos.get(instantes.findLast((t) => t < verificacion.inicio_s + 10)).s.puerta_d, 1);
+    if (manos && (s.puerta_i! < 1 || s.puerta_d! < 1)) assert.ok(manos.every((m) => m[1] < 200), `mano dentro en ${s.t}`);
+  const fase = (nombre: string) => historial.find((e) => e.nombre === nombre);
+  const verificacion = fase("verificacion_referencias")!;
+  assert.equal(vistos.get(instantes.findLast((t) => t < verificacion.inicio_s + 10)!)!.s.puerta_d, 1);
   assert.equal(instante(verificacion.fin_s).s.puerta_d, 0);
   // El apriete nuevo sujeta antes de soltar el anterior.
   for (const [nombre, viejo, nuevo] of [
     ["cambio_de_apriete_JA_a_JI1", "JA", "JI1"],
     ["traslado_de_apriete_JI1_a_JI2", "JI1", "JI2"],
-  ]) {
-    const { inicio_s, fin_s } = fase(nombre);
+  ] as const) {
+    const { inicio_s, fin_s } = fase(nombre)!;
     for (const t of instantes.filter((x) => inicio_s <= x && x < fin_s))
-      assert.ok(Math.max(vistos.get(t).s[viejo], vistos.get(t).s[nuevo] ?? 0) === 1, `suelta en ${t}`);
+      assert.ok(Math.max(vistos.get(t)!.s[viejo]!, vistos.get(t)!.s[nuevo] ?? 0) === 1, `suelta en ${t}`);
     assert.equal(instante(fin_s).s[viejo], 0);
   }
 });
@@ -991,17 +1004,17 @@ test("nadie queda dentro de la Lagun al cerrar y la tapa siempre está sujeta", 
 test("una avería a mitad de la carga deja la tapa apoyada y el gesto se retoma", () => {
   const [carga] = cicloDe("TAP-01");
   const { centro_mm, medio_mm } = fichas["amarre-tapa"].piezas[0];
-  const [ex, ey, ez] = fichas["lagun-l2000"].puesto.sitios_pieza.entrada;
+  const [ex, ey, ez] = fichas["lagun-l2000"].puesto.sitios_pieza.entrada as number[];
   const apoyos = new Set();
   for (let corte = 0.3; corte < carga.fin_s; corte += 0.3) {
     const historial = [
       { ...carga, fin_s: corte },
-      { tipo: "incidentes", inicio_s: corte, fin_s: 100 },
+      incidente(corte, 100),
       { ...carga, inicio_s: 100, fin_s: 100 + carga.fin_s - corte },
     ];
-    const s = (t) => situacion(planta, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
-    const { nodos } = ver(fichas, "lagun-l2000", ["TAP-01"], s(50)).partes.find((p) => p.modelo === "amarre-tapa");
-    const [x, y, z] = aplicar(nodos["Tapa de culata · junta arriba"], centro_mm);
+    const s = (t: number) => situacion(planta, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
+    const { nodos } = ver(fichas, "lagun-l2000", ["TAP-01"], s(50)).partes.find((p) => p.modelo === "amarre-tapa")!;
+    const [x, y, z] = aplicar(nodos["Tapa de culata · junta arriba"]!, centro_mm);
     // O sigue en el soporte, 200 mm más cerca de la puerta por la mesa, o está en el útil.
     const enSoporte = distancia([x, y - 200, z - medio_mm[2]], [ex, ey, ez]) < 1;
     if (!enSoporte) assert.ok(distancia([x, y, z], centro_mm) < 1, "suspendida al cortar en " + corte);
@@ -1015,16 +1028,17 @@ test("la preparación entre ciclos lleva al operario al panel sin enseñar la de
   const j = turno.modelo.unidades.findIndex((u) => turno.porPuesto.get(clave(u))?.some((e) => e.tipo === "fases" && !e.fase));
   const u = turno.modelo.unidades[j],
     ficha = fichas[instalados[j].modelo];
-  const historial = turno.porPuesto.get(clave(u));
+  const historial = turno.porPuesto.get(clave(u))!;
   const e = historial.find((x) => x.tipo === "fases" && !x.fase);
+  assert.ok(e);
   const operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === u.recurso);
   // También cuando el turno empieza con ella.
   for (const suyo of [historial, [e]]) {
     const s = situacion(planta, ficha, suyo, e.inicio_s + 60, e);
     const { persona } = ver(fichas, instalados[j].modelo, operaciones, s);
-    assert.equal(s.gesto.b.haz, "Prepara la máquina");
+    assert.equal(s.gesto!.b.haz, "Prepara la máquina");
     assert.equal(s.presente, false);
-    assert.deepEqual(persona.sitio, ficha.puesto.sitios.panel);
+    assert.deepEqual(persona!.sitio, ficha.puesto.sitios.panel);
   }
 });
 
@@ -1036,15 +1050,15 @@ test("la vista de la tapa no depende de lo que se haya consultado antes", async 
   const cad = await new GLTFLoader().parseAsync(amarre.buffer, "");
   const celda = celdaTapa(scene, turno.modelo, fichas, caras, cad.scene);
   const historial = cicloDe("TAP-01");
-  const foto = (t) => {
+  const foto = (t: number) => {
     celda.actualizar(historial, t, enCurso(historial, t));
     scene.updateMatrixWorld(true);
-    const vistas = [];
-    scene.traverseVisible((o) => o.isMesh && vistas.push(o.matrixWorld.toArray()));
+    const vistas: number[][] = [];
+    scene.traverseVisible((o) => o instanceof Mesh && vistas.push(o.matrixWorld.toArray()));
     return vistas;
   };
   // El cambio de herramienta dura 2 s.
-  const instantes = Array.from({ length: Math.floor(historial.at(-1).fin_s) }, (_, i) => i + 0.4);
+  const instantes = Array.from({ length: Math.floor(historial.at(-1)!.fin_s) }, (_, i) => i + 0.4);
   const ida = instantes.map(foto);
   // Se retrocede de 59 en 59 s, así que a cada cambio de herramienta se llega desde el planeado.
   for (const i of instantes.keys()) {
@@ -1067,7 +1081,7 @@ test("la ficha de un puesto se renueva cada vez que cambian sus datos", () => {
 });
 
 test("al andar, el pie de apoyo no resbala", () => {
-  const huella = (f, lado) => [lado * 110, 2000 * f, 0, 0];
+  const huella = (f: number, lado: number) => [lado * 110, 2000 * f, 0, 0];
   let quietos = 0;
   for (let i = 1; i <= 400; i++) {
     const [a, b] = [i - 1, i].map((k) => apoyos(5, k / 400, huella));
@@ -1084,8 +1098,8 @@ const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), t
 // Dónde está cada persona del turno en un instante, en mm del plano. Quien va corriendo no tiene sitio.
 function personal() {
   const historiales = turno.porPuesto;
-  return (t) => {
-    const sitios = libres(t).map(({ nombre, postura }) => [nombre, postura?.sitio.slice(0, 2)]);
+  return (t: number) => {
+    const sitios = libres(t).map(({ nombre, postura }): [string, number[]] => [nombre, postura!.sitio.slice(0, 2)]);
     turno.modelo.unidades.forEach((u, j) => {
       const historial = historiales.get(clave(u)) ?? [];
       const e = enCurso(historial, t);
@@ -1102,7 +1116,7 @@ test("cada persona está en un solo sitio todo el turno, llega a tiempo y nadie 
   const donde = personal();
   const plantillaCompleta = new Set(donde(inicio_s).map(([nombre]) => nombre));
   const inicios = turno.modelo.unidades.flatMap((u) =>
-    turno.porPuesto.get(clave(u)).flatMap((e) => (e.persona != null && e.inicio_s > inicio_s ? [e.inicio_s] : [])),
+    turno.porPuesto.get(clave(u))!.flatMap((e) => (e.persona != null && e.inicio_s > inicio_s ? [e.inicio_s] : [])),
   );
   // El comienzo de una tarea es donde se vería un salto. Se añaden instantes sueltos en desorden.
   const instantes = Array.from({ length: 250 }, (_, i) => inicios[(i * 7919) % inicios.length] - 0.05).concat(
@@ -1114,12 +1128,12 @@ test("cada persona está en un solo sitio todo el turno, llega a tiempo y nadie 
     const previos = new Map(antes);
     assert.equal(previos.size, plantillaCompleta.size, "dos sitios en " + t);
     for (const [nombre, sitio] of luego)
-      assert.ok(distancia(sitio, previos.get(nombre)) <= 200 + 1e-6, `${nombre} corre en ${t}`);
+      assert.ok(distancia(sitio, previos.get(nombre)!) <= 200 + 1e-6, `${nombre} corre en ${t}`);
   }
 });
 
 test("al andar nadie atraviesa un pórtico, una pluma ni una mesa", () => {
-  const operaciones = (j) =>
+  const operaciones = (j: number) =>
     Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === turno.modelo.unidades[j].recurso);
   const huellas = instalados.flatMap(({ modelo, x_m, y_m, giro_grados }, j) =>
     anexos(fichas[modelo], operaciones(j)).flatMap(({ suelo_mm = [] }) =>
@@ -1132,20 +1146,20 @@ test("al andar nadie atraviesa un pórtico, una pluma ni una mesa", () => {
   assert.ok(huellas.length > 100);
   for (let t = inicio_s; t < fin_s; t += 7.3)
     for (const { nombre, postura } of libres(t, false)) {
-      const [x, y] = postura.sitio;
+      const [x, y] = postura!.sitio;
       assert.ok(!huellas.some((h) => h.containsPoint(new Vector3(x, y, 0))), `${nombre} en ${t}`);
     }
 });
 
 test("quien va a pie deja pasar a los vehículos y espera sin salirse de su camino", () => {
   const sinTrafico = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno, () => []);
-  const rozados = (gente) => {
+  const rozados = (gente: typeof libres) => {
     const pares = new Set();
     for (let t = inicio_s; t < fin_s; t += 1.5) {
       const cerca = vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t).filter((v) => !v.apoyada);
       for (const { nombre, postura } of gente(t, false))
         for (const v of cerca)
-          if (postura && separacion(v, postura.sitio.map((x) => x / 1000)) < 0.25) pares.add([nombre, v.flota, v.viaje?.inicio_s].join());
+          if (postura && separacion(v, postura.sitio.map((x) => x / 1000)) < 0.25) pares.add([nombre, v.flota, v.viaje && "inicio_s" in v.viaje ? v.viaje.inicio_s : undefined].join());
     }
     return pares.size;
   };
@@ -1158,15 +1172,15 @@ test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indic
   let t = inicio_s,
     viaje;
   while (!viaje) viaje = libres((t += 5)).find((x) => x.destino !== undefined);
-  const k = clave(turno.modelo.unidades[viaje.destino]);
+  const k = clave(turno.modelo.unidades[viaje.destino!]);
   // La misma tarea, como si la hubieran llamado tres décimas antes de empezar.
-  const todos = turno.porPuesto.get(k);
+  const todos = turno.porPuesto.get(k)!;
   const i = todos.findIndex((e) => e.inicio_s > t && viaje.nombre.endsWith("/" + e.persona));
   const tarde = { ...todos[i], solicitud_s: todos[i].inicio_s - 0.3 };
   const historiales = new Map(turno.porPuesto).set(k, todos.with(i, tarde));
   const { postura, destino } = plantilla(turno.modelo, fichas, instalados, caminos, { ...turno, porPuesto: historiales }, vehiculos)(tarde.inicio_s - 0.1).find(
     (x) => x.nombre === viaje.nombre,
-  );
+  )!;
   assert.deepEqual([postura, destino], [null, viaje.destino]);
 });
 
@@ -1177,8 +1191,8 @@ test("las figuras de oficina siguen sentadas en su silla y mueven las manos sin 
   );
   const actos = new Set();
   instantes.slice(1).forEach((t, i) =>
-    vistos.get(t).forEach(({ nombre, lugar, postura }, k) => {
-      const antes = vistos.get(instantes[i])[k];
+    vistos.get(t)!.forEach(({ nombre, lugar, postura }, k) => {
+      const antes = vistos.get(instantes[i])![k];
       assert.deepEqual([lugar, postura.sitio], [antes.lugar, antes.postura.sitio]);
       const manos = agarres(esqueleto(postura)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]);
       manos.forEach((m, lado) => {
@@ -1208,7 +1222,7 @@ test("el espejo manda cada cambio una vez y reproduce la escena entera", () => {
     c.ocultas.forEach((id) => vista.delete(id));
     return [...c.ids, ...c.ocultas];
   };
-  const poner = (i, x, alto = 1) => {
+  const poner = (i: number, x: number, alto = 1) => {
     lote.setMatrixAt(i, new Matrix4().makeScale(1, alto, 1).setPosition(x, 0, 0));
     lote.instanceMatrix.needsUpdate = true;
   };
@@ -1235,18 +1249,19 @@ test("el espejo manda cada cambio una vez y reproduce la escena entera", () => {
 });
 
 const jornada = await leer(readFileSync(archivos + "jornada.jsonl.gz"));
+assert.ok(jornada.logistica);
 const recinto = json("logistica.json");
-const movimientos = filas(jornada.logistica.movimientos);
-const barajar = (lista) => lista.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b));
-const cada = (paso_s) => Array.from({ length: 86400 / paso_s }, (_, i) => jornada.config.inicio_s + i * paso_s);
-const dentro = (t) => t > jornada.config.inicio_s + 1 && t < jornada.config.fin_s - 1;
+const movimientos = filas(jornada.logistica!.movimientos);
+const barajar = (lista: number[]) => lista.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b));
+const cada = (paso_s: number) => Array.from({ length: 86400 / paso_s }, (_, i) => jornada.config.inicio_s + i * paso_s);
+const dentro = (t: number) => t > jornada.config.inicio_s + 1 && t < jornada.config.fin_s - 1;
 
 test("las existencias de un instante no dependen del camino seguido para llegar", () => {
-  const copia = ({ sitios, piezas, estados }) => [[...sitios], [...piezas], [...estados]];
-  const seguida = historia(jornada.logistica);
+  const copia = ({ sitios, piezas, estados }: ReturnType<ReturnType<typeof historia>>) => [[...sitios], [...piezas], [...estados]];
+  const seguida = historia(jornada.logistica!);
   const vistos = new Map(cada(1777).map((t) => [t, copia(seguida(t))]));
   for (const t of [...vistos.keys()].toReversed()) assert.deepEqual(copia(seguida(t)), vistos.get(t));
-  for (const t of barajar([...vistos.keys()]).slice(0, 12)) assert.deepEqual(copia(historia(jornada.logistica)(t)), vistos.get(t));
+  for (const t of barajar([...vistos.keys()]).slice(0, 12)) assert.deepEqual(copia(historia(jornada.logistica!)(t)), vistos.get(t));
   // Cada hueco tiene como mucho un bastidor.
   for (const [sitios] of vistos.values()) {
     const fijos = sitios.filter((s) => s in recinto.sitios);
@@ -1257,7 +1272,7 @@ test("las existencias de un instante no dependen del camino seguido para llegar"
 test("cada bastidor pasa de su apoyo a las horquillas y de ellas al destino sin saltar", () => {
   const almacenes = logistica(new Group(), recinto);
   const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
-  const en = (m, t) => {
+  const en = (m: Movimiento, t: number) => {
     almacenes.actualizar(jornada, vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), t);
     return almacenes.donde(["bastidor", m.bastidor]);
   };
@@ -1273,30 +1288,30 @@ test("cada bastidor pasa de su apoyo a las horquillas y de ellas al destino sin 
 });
 
 test("cada visita mueve la carga que declara y ocupa sola su puerta y el patio de maniobras", () => {
-  const { camiones } = jornada.logistica;
-  const enteras = camiones.filter((c) => dentro(c.fases[0].inicio_s) && dentro(c.fases.at(-1).fin_s));
+  const { camiones } = jornada.logistica!;
+  const enteras = camiones.filter((c) => dentro(c.fases[0].inicio_s) && dentro(c.fases.at(-1)!.fin_s));
   assert.ok(enteras.length > 20);
   for (const c of enteras) {
-    const suyos = (lado) => movimientos.filter((m) => m[lado].startsWith(`CAMION/${c.id}/`)).length;
+    const suyos = (lado: "origen" | "destino") => movimientos.filter((m) => m[lado].startsWith(`CAMION/${c.id}/`)).length;
     assert.deepEqual([suyos("origen"), suyos("destino")], [c.trae, c.lleva], c.id);
   }
-  const sinSolape = (tramos, que) => {
+  const sinSolape = (tramos: [number, number, string][], que: string) => {
     const orden = tramos.toSorted((a, b) => a[0] - b[0]);
     orden.slice(1).forEach(([a, , id], i) => assert.ok(orden[i][1] <= a + 1e-6, `${que}: ${orden[i][2]} y ${id}`));
   };
-  const de = (nombres) => camiones.flatMap((c) => c.fases.filter((f) => nombres.includes(f.nombre)).map((f) => [f.inicio_s, f.fin_s, c.id]));
+  const de = (nombres: string[]) => camiones.flatMap((c) => c.fases.filter((f) => nombres.includes(f.nombre)).map((f) => [f.inicio_s, f.fin_s, c.id] as [number, number, string]));
   sinSolape(de(["maniobra", "salida"]), "maniobras");
   for (const puerta of Object.keys(recinto.puertas))
-    sinSolape(camiones.filter((c) => c.puerta === puerta).map((c) => [c.fases.find((f) => f.nombre === "maniobra").inicio_s, c.fases.at(-1).inicio_s, c.id]), puerta);
+    sinSolape(camiones.filter((c) => c.puerta === puerta).map((c) => [c.fases.find((f) => f.nombre === "maniobra")!.inicio_s, c.fases.at(-1)!.inicio_s, c.id]), puerta);
 });
 
 test("los camiones del recinto no se pisan", () => {
-  const caja = (x, y, a, [x0, x1], medio) => {
+  const caja = (x: number, y: number, a: number, [x0, x1]: number[], medio: number) => {
     const [c, s] = [Math.cos(a), Math.sin(a)];
     return [[x0, -medio], [x1, -medio], [x1, medio], [x0, medio]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
   };
   // Dos rectángulos se separan si alguno de sus lados deja al otro fuera.
-  const separados = (p, q) =>
+  const separados = (p: number[][], q: number[][]) =>
     [p, q].some((r) =>
       [0, 1].some((i) => {
         const n = [r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]];
@@ -1306,7 +1321,7 @@ test("los camiones del recinto no se pisan", () => {
     );
   let juntos = 0;
   for (const t of cada(5)) {
-    const huellas = jornada.logistica.camiones.flatMap((c) => {
+    const huellas = jornada.logistica!.camiones.flatMap((c) => {
       const p = enPatio(c, recinto.rutas, t);
       if (!p) return [];
       const k = enCaja(p, [0, 0, 0], recinto.enganche_m);
@@ -1326,24 +1341,25 @@ test("un bastidor o un camión se elige por el punto pulsado y su ficha sigue la
   const almacenes = logistica(new Group(), recinto);
   const datos = consultas(jornada, almacenes.de(jornada).estado, Object.keys(recinto.sitios));
   const carga = movimientos.find((m) => m.destino.startsWith("CAMION/") && dentro(m.toma_s) && dentro(m.deja_s));
+  assert.ok(carga);
   const id = carga.destino.split("/")[1];
   almacenes.actualizar(jornada, [], carga.toma_s - 1);
-  for (const objeto of [["bastidor", carga.bastidor], ["camion", id]]) {
-    const [x, y, z] = almacenes.donde(objeto);
+  for (const objeto of [["bastidor", carga.bastidor], ["camion", id]] as import("./datos.mjs").Objeto[]) {
+    const [x, y, z] = almacenes.donde(objeto)!;
     // El punto de un camión queda sobre el techo de la caja.
-    assert.deepEqual(almacenes.tocado([x, y - 0.1, z]), objeto);
+    assert.deepEqual(almacenes.tocado([x, y - 0.1, z], carga.toma_s - 1), objeto);
   }
-  const cargados = (t) => Object.fromEntries(datos.ficha(["camion", id], t).datos).Carga;
+  const cargados = (t: number) => Object.fromEntries(datos.ficha(["camion", id], t).datos).Carga;
   assert.notEqual(cargados(carga.toma_s), cargados(carga.deja_s));
   const [antes, despues] = datos.saltos(["bastidor", carga.bastidor], carga.toma_s - 1);
   assert.equal(despues, carga.toma_s);
   assert.ok(antes === null || antes < despues);
   const { familias } = datos.resumen(jornada.config.fin_s - 1);
-  const expedidos = familias.reduce((n, f) => n + f.at(-1), 0);
+  const expedidos = familias.reduce((n, f) => n + Number(f.at(-1)), 0);
   assert.equal(expedidos, movimientos.filter((m) => m.piezas && m.destino.startsWith("CAMION/") && m.deja_s >= jornada.config.inicio_s && m.deja_s < jornada.config.fin_s - 1).length);
   const porId = new Map(jornada.misiones.map((m) => [String(m.id), m.familia]));
   const cruzado = movimientos.find(
-    (m) => m.medio === "mision" && dentro(m.toma_s) && porId.get(String(m.ref)) && porId.get(String(m.ref)) !== jornada.logistica.bastidores[m.bastidor][2],
+    (m) => m.medio === "mision" && dentro(m.toma_s) && porId.get(String(m.ref)) && porId.get(String(m.ref)) !== jornada.logistica!.bastidores[m.bastidor][2],
   );
   assert.ok(cruzado);
   const fichaCruzado = datos.ficha(["bastidor", cruzado.bastidor], (cruzado.toma_s + cruzado.deja_s) / 2);
@@ -1360,8 +1376,8 @@ test("todas las preparaciones de la jornada tienen a la persona delante de su ma
     for (const e of historial.filter((x) => x.tipo === "fases" && x.fase === 0 && x.persona != null)) {
       const s = situacion({ ...jornada.modelo, piezas: planta.piezas }, fichas[id], historial, (e.inicio_s + e.fin_s) / 2, e);
       const { persona } = ver(fichas, id, operaciones, s);
-      agarres(esqueleto(persona)).forEach((p, i) =>
-        assert.ok(distancia([p.x * 1000, -p.z * 1000, p.y * 1000], persona.manos[i]) < 0.1, `${puesto(u)} en ${e.inicio_s}`),
+      agarres(esqueleto(persona!)).forEach((p, i) =>
+        assert.ok(distancia([p.x * 1000, -p.z * 1000, p.y * 1000], persona!.manos[i]) < 0.1, `${puesto(u)} en ${e.inicio_s}`),
       );
       vistas++;
     }
@@ -1395,7 +1411,7 @@ test("la carga entra en su hueco a la altura del hueco y los AGV no cruzan la ca
   for (const m of movimientos.filter((x) => x.medio === "retractil" && dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 29 === 0))
     for (let t = m.toma_s + 0.5; t < m.deja_s; t += 0.5) {
       almacenes.actualizar(jornada, [], t);
-      const l = almacenes.bastidores().get(m.bastidor);
+      const l = almacenes.bastidores().get(m.bastidor)!;
       const huecos = [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean);
       for (const [x, y] of huecos) {
         // Al cambiar de nivel en la misma columna vale el más bajo de los dos.
@@ -1407,31 +1423,32 @@ test("la carga entra en su hueco a la altura del hueco y los AGV no cruzan la ca
     }
   assert.ok(cerca > 200);
   const huecos = Object.entries(recinto.sitios).filter(([k]) => k.split("/")[0] in recinto.almacenes);
-  const [, via] = jornada.logistica.vias.find(([, v]) => huecos.some(([, s]) => Math.hypot(s[0] - v[0][0], s[1] - v[0][1]) < 0.01));
+  const [, via] = jornada.logistica!.vias.find(([, v]) => huecos.some(([, s]) => Math.hypot(s[0] - v[0][0], s[1] - v[0][1]) < 0.01))!;
   assert.ok(Math.abs(via[1][0] - via[0][0]) < 0.01 && Math.abs(via[1][1] - via[0][1]) > 1.8);
 });
 
 test("los volúmenes de un tramo llevan cada bastidor una vez y dejan fuera lo que queda lejos", () => {
   const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
-  const desde = movimientos.find((m) => m.origen.startsWith("CAMION/") && dentro(m.toma_s)).toma_s;
+  const desde = movimientos.find((m) => m.origen.startsWith("CAMION/") && dentro(m.toma_s))!.toma_s;
   const v = volumenes(jornada, recinto, (t) => vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), { desde, hasta: desde + 10, paso: 0.5 });
   assert.equal(v.pasos, 21);
   const bastidores = [...v.moviles, ...v.fijos].map((x) => x.nombre).filter((n) => n.startsWith("Bastidor"));
   assert.equal(bastidores.length, new Set(bastidores).size);
-  const enSitios = historia(jornada.logistica)(desde).sitios.filter((s) => s in recinto.sitios).length;
+  const enSitios = historia(jornada.logistica!)(desde).sitios.filter((s) => s in recinto.sitios).length;
   assert.ok(bastidores.length > 0 && bastidores.length < enSitios);
   assert.ok(v.moviles.every((m) => m.poses.length === 4 * v.pasos));
   assert.ok(v.fijos.some((f) => f.nombre.startsWith("Estantería")));
   // La trasera del semirremolque llega mucho antes que su enganche.
-  const camion = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
-  const atraca = camion.fases.find((f) => f.nombre === "maniobra").fin_s;
+  const camion = jornada.logistica!.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  assert.ok(camion);
+  const atraca = camion.fases.find((f) => f.nombre === "maniobra")!.fin_s;
   const { fijos } = volumenes(jornada, recinto, () => [], { desde: atraca - 5, hasta: atraca, paso: 0.5 });
   for (const nombre of ["Guía de rueda de ", "Fachada"]) assert.ok(fijos.some((f) => f.nombre.startsWith(nombre)), nombre);
 });
 
 test("una carretilla con dos encargos muy seguidos no retrocede en el tiempo", () => {
   const equipo = carretillas({ ...recinto, atraques: {}, camiones: new Map() });
-  const hueco = (c) => `ENT/1/N/${c}/1`;
+  const hueco = (c: number) => `ENT/1/N/${c}/1`;
   for (const pausa of [3, 7, 12, 40]) {
     const linea = equipo.agenda("retractil", [
       { origen: hueco(1), destino: hueco(2), toma_s: 1000, deja_s: 1040 },
@@ -1459,7 +1476,7 @@ test("ninguna carretilla espera parada dentro de otra", () => {
 
 test("el zoom recupera la animación solo en los puestos dentro de campo", () => {
   const puesto = { centro: new Vector3(), tam: new Vector3(3, 2, 4) };
-  const vista = (alto) => visibilidad({
+  const vista = (alto: number) => visibilidad({
     matriz: new Matrix4().makeOrthographic(-alto, alto, alto / 2, -alto / 2, 0.1, 500).multiply(new Matrix4().makeTranslation(0, 0, -100)).elements,
     ojo: [0, 0, 100],
     orto: true,
@@ -1474,11 +1491,13 @@ test("el zoom recupera la animación solo en los puestos dentro de campo", () =>
 test("ocultar el camión conserva su ubicación y al volver al patio se recupera la pose", () => {
   const grupo = new Group();
   const almacen = logistica(grupo, recinto);
-  const c = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
-  const fase = c.fases.find((f) => f.nombre === "maniobra");
+  const c = jornada.logistica!.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  assert.ok(c);
+  const fase = c.fases.find((f) => f.nombre === "maniobra")!;
   const t = (fase.inicio_s + fase.fin_s) / 2;
   almacen.actualizar(jornada, [], t);
   const tractora = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Tractora/Cuerpo`);
+  assert.ok(tractora);
   const inicial = tractora.matrix.clone();
   const { nuevas } = espejo({ Planta: grupo })();
   const partes = nuevas.modelos.filter((m) => m.ruta[2] === "Camiones" && m.ruta[3] === c.id);
@@ -1496,15 +1515,16 @@ test("ocultar el camión conserva su ubicación y al volver al patio se recupera
 test("el eje del remolque gira sin desplazar el centro de su variante", () => {
   const grupo = new Group();
   const almacen = logistica(grupo, recinto);
-  const c = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
-  const fase = c.fases.find((f) => f.nombre === "maniobra");
+  const c = jornada.logistica!.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  assert.ok(c);
+  const fase = c.fases.find((f) => f.nombre === "maniobra")!;
   const centro = [-6.39, 0, 0.512];
   almacen.de(jornada).ejes = { [c.id]: { Semirremolque: { Eje1: centro } } };
   for (const u of [0.2, 0.6, 0.9]) {
     almacen.actualizar(jornada, [], fase.inicio_s + u * (fase.fin_s - fase.inicio_s));
-    const punto = (parte) => {
+    const punto = (parte: string): Vector3 => {
       const nodo = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Semirremolque/${parte}`);
-      assert.ok(nodo.visible);
+      assert.ok(nodo && nodo.visible);
       return new Vector3(...centro).applyMatrix4(nodo.matrix);
     };
     assert.ok(punto("Eje1").distanceTo(punto("Cuerpo")) < 1e-8);
@@ -1514,7 +1534,7 @@ test("el eje del remolque gira sin desplazar el centro de su variante", () => {
 test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no giran la carga ni invaden LLENOS", () => {
   const almacenes = logistica(new Group(), recinto);
   const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
-  const en = (t) => {
+  const en = (t: number) => {
     almacenes.actualizar(jornada, vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), t);
     return almacenes.bastidores();
   };
@@ -1529,7 +1549,7 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
       if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.15, `agv ${m.ref} (${m.origen}->${m.destino}) salta`);
     }
   }
-  const camiones26 = new Set(jornada.logistica.camiones.filter((c) => c.plazas === 26).map((c) => c.id));
+  const camiones26 = new Set(jornada.logistica!.camiones.filter((c) => c.plazas === 26).map((c) => c.id));
   const de26 = movimientos.filter(
     (m) =>
       m.medio === "contrapesada" &&
@@ -1538,7 +1558,7 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
       [m.origen, m.destino].some((s) => s.startsWith("CAMION/") && camiones26.has(s.split("/")[1])),
   );
   assert.ok(de26.length > 20);
-  const saltoGiro = (a, b) => Math.abs(((((b - a) % 180) + 270) % 180) - 90);
+  const saltoGiro = (a: number, b: number) => Math.abs(((((b - a) % 180) + 270) % 180) - 90);
   const { agendas, equipo } = almacenes.de(jornada);
   const porUnidad = new Map(agendas.map((a) => [a.unidad, a.linea]));
   const llenosNorte = Math.max(...Object.entries(recinto.sitios).filter(([k]) => k.startsWith("LLENOS/")).map(([, s]) => s[1])) + 0.6;
@@ -1550,7 +1570,7 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
       assert.ok(Math.hypot(prev.x - act.x, prev.y - act.y) < 0.9, `${m.origen}->${m.destino} salta posición en ${t}`);
       assert.ok(saltoGiro(prev.giro, act.giro) < 25, `${m.origen}->${m.destino} salta giro en ${t}`);
       if (m.origen.startsWith("VACIOS/") && t > m.toma_s + 2 && t < m.deja_s - 2) {
-        const p = equipo.enLinea(porUnidad.get(String(m.unidad)), t);
+        const p = equipo.enLinea(porUnidad.get(String(m.unidad))!, t);
         if (p.x > 3.5 && p.x < 21.5) assert.ok(p.y - 1.05 > llenosNorte, `contrapesada invade LLENOS en ${t} (y=${p.y.toFixed(2)})`);
       }
       prev = act;

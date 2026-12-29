@@ -8,8 +8,8 @@ import type { Caminos, Vehiculo } from "./vehiculos.mjs";
 type Parte = { geometry: T.BufferGeometry; material: T.Material };
 type Mallas = T.InstancedMesh[];
 type Lote = ReturnType<typeof lote>;
-interface Instalada { x_m: Metros; y_m: Metros; giro_grados: number; modelo: string }
-export interface Campo { matriz: number[]; ojo: Metros[]; alto: number; orto: boolean; fachada: boolean }
+interface Instalada { bloque: string; x_m: Metros; y_m: Metros; giro_grados: number; modelo: string }
+export interface Campo { matriz: number[]; ojo: Metros[]; alto: number; orto: boolean; fachada?: boolean }
 export interface Planos {
   caminos: Caminos; a_pie: Red; fichas: Fichas; implantacion: Instalada[];
   maquinas: Record<string, T.Object3D>; pilares?: { centros: Record<string, number[]>; seccion_m: number[] };
@@ -174,7 +174,7 @@ export function repartir(unidades: Unidad[], implantacion: Instalada[]) {
 }
 
 // Vista de un puesto de frente y algo por encima, a la distancia que encuadra la máquina entera.
-export function encuadre({ base, centro, tam, desde }: Posicion) {
+export function encuadre({ base, tam, desde }: Posicion) {
   const ancho = Math.hypot(tam.x, tam.y, tam.z) / 2;
   const vuelta = new T.Vector3(...desde)
     .normalize()
@@ -232,7 +232,7 @@ export function visibilidad({ matriz, ojo, alto, orto, fachada }: Campo) {
     ojo: origen,
     fachada,
     ve,
-    detalle: ({ centro, tam }: Posicion) =>
+    detalle: ({ centro, tam }: Pick<Posicion, "centro" | "tam">) =>
       alto * (orto ? 1 : centro.distanceTo(origen)) < 35 && ve(centro, tam.length() / 2 + 2),
   };
 }

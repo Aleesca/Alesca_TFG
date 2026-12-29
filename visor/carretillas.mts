@@ -191,7 +191,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
   }
 
   /** Poses con su hora para todos los movimientos de una carretilla. */
-  function agenda(medio: string, movimientos: Movimiento[], unidad: string | null = null, otras: Linea[] = []) {
+  function agenda(medio: string, movimientos: Pick<Movimiento, "origen" | "destino" | "toma_s" | "deja_s">[], unidad: string | null = null, otras: Linea[] = []) {
     const [{ origen }] = movimientos;
     const plaza = estacionamiento(medio, unidad);
     const indiceUnidad = Math.max(0, Number(String(unidad ?? "1").split("-").at(-1)!) - 1);

@@ -8,6 +8,7 @@ type Ciclo = typeof LIBRE & { pose?: { xyz: number[] } | null; regreso?: number 
 type Gesto = Omit<ReturnType<typeof gesto>, "vaiven"> & { vaiven?: number[] };
 type Accion = Gesto["a"];
 export interface Situacion {
+  puerta_i?: number; puerta_d?: number; JA?: number; JI1?: number; JI2?: number; garras?: number; carro_dentro?: number;
   t: Segundos; atendido: boolean; presente: boolean; cierre: number; apertura: number;
   elevacion: number; bobinas: number; bobinas_s: number; acceso?: number;
   desde?: number[]; gesto?: Gesto; operacion?: string; proceso?: Proceso | null;
@@ -43,7 +44,7 @@ function enlazada(s: Situacion, modelo: Modelo, ficha: Ficha, historial: Ocupaci
  * Mandos del puesto en el instante `t`. La fase detenida por una avería conserva su avance. `modelo` es el de la planta,
  * con los sólidos de `piezas` si interesa lo que hacen los útiles.
  */
-export function situacion(modelo: Modelo, ficha: Ficha, historial: Ocupacion[], t: Segundos, actual?: Ocupacion): Situacion {
+export function situacion(modelo: Modelo | Planta, ficha: Ficha, historial: Ocupacion[], t: Segundos, actual?: Ocupacion): Situacion {
   const prepara = actual?.tipo === "fases" && !actual.fase;
   const fase = !prepara && faseEn(historial, t);
   const s: Situacion = { t, atendido: actual?.tipo === "fases" && actual.persona != null, presente: false, cierre: 1, apertura: 0, elevacion: 0, bobinas: 0, bobinas_s: 0 };
@@ -61,7 +62,7 @@ export function situacion(modelo: Modelo, ficha: Ficha, historial: Ocupacion[], 
   const mando = (k: string) => pasoCorto([g.a.mandos[k] ?? 0], [g.b.mandos[k] ?? 0], g.u)[0];
   const acabado =
     hecho >= total && n === fases.length && actual?.tipo !== "bloqueos" && !continua(modelo.ruta, operacion);
-  const proceso = "piezas" in modelo ? procesoEn(modelo as Planta, fase) : null;
+  const proceso = "piezas" in modelo ? procesoEn(modelo, fase) : null;
   Object.assign(s, { proceso, giro: proceso?.giro, giro_util: proceso?.vueltas_util, lavado: lavado(fases[n - 1].nombre, hecho, total) });
   for (const k of Object.keys(g.b.mandos)) Reflect.set(s, k, mando(k));
   s.apertura = Math.max(mando("puerta"), mando("puerta_s"));
