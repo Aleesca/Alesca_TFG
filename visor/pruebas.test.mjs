@@ -1006,6 +1006,24 @@ test("ninguna carretilla espera parada dentro de otra", () => {
   }
 });
 
+test("el eje del remolque gira sin desplazar el centro de su variante", () => {
+  const grupo = new Group();
+  const almacen = logistica(grupo, recinto);
+  const c = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  const fase = c.fases.find((f) => f.nombre === "maniobra");
+  const centro = [-6.39, 0, 0.512];
+  almacen.de(jornada).ejes = { [c.id]: { Semirremolque: { Eje1: centro } } };
+  for (const u of [0.2, 0.6, 0.9]) {
+    almacen.actualizar(jornada, [], fase.inicio_s + u * (fase.fin_s - fase.inicio_s));
+    const punto = (parte) => {
+      const nodo = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Semirremolque/${parte}`);
+      assert.ok(nodo.visible);
+      return new Vector3(...centro).applyMatrix4(nodo.matrix);
+    };
+    assert.ok(punto("Eje1").distanceTo(punto("Cuerpo")) < 1e-8);
+  }
+});
+
 test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no giran la carga ni invaden LLENOS", () => {
   const almacenes = logistica(new Group(), recinto);
   const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);

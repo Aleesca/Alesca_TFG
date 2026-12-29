@@ -133,6 +133,7 @@ const ordenes = {
       ...apertura(turno),
       origen_s: turno.origen_s,
       horas: horario(turno),
+      visitas: turno.logistica?.camiones.map((c) => c.id),
       jornada: Boolean(turno.logistica),
       marcas: MARCAS,
       colores,
@@ -154,6 +155,10 @@ const ordenes = {
       averias: averias(turno),
       rotulos: escena.mapa.rotulos.map(({ ids, p, label, ancho }) => ({ ids, p: p.toArray(), texto: label.textContent, ancho })),
     };
+  },
+  ejes({ centros }) {
+    escena.almacenes.de(turno).ejes = centros;
+    return {};
   },
   vista({ modo, seleccion }) {
     const u = turno.modelo.unidades[seleccion];

@@ -31,16 +31,9 @@ const PARTES = {
     Cuerpo: null,
     PuertaI: girar("Z", -265 * GRADO * p.caja, [-12.058, 1.271, 1.3]),
     PuertaD: girar("Z", 265 * GRADO * p.caja, [-12.058, -1.271, 1.3]),
-    ...Object.fromEntries([-6.607, -7.923, -9.227].map((x, i) => ["Eje" + (i + 1), girar("Y", p.ruedas, [x, 0, 0.512])])),
   }),
-  Link: (p) => ({
-    Cuerpo: null,
-    ...Object.fromEntries([-5.5, -6.8, -8.1].map((x, i) => ["Eje" + (i + 1), girar("Y", p.ruedas, [x, 0, 0.512])])),
-  }),
-  Dolly: (p) => ({
-    Cuerpo: null,
-    ...Object.fromEntries([-2.8, -4.1].map((x, i) => ["Eje" + (i + 1), girar("Y", p.ruedas, [x, 0, 0.512])])),
-  }),
+  Link: () => ({ Cuerpo: null }),
+  Dolly: () => ({ Cuerpo: null }),
   Retractil: ({ z, r }) => ({
     Cuerpo: null,
     Mastil: trasladar(r, 0, 0),
@@ -215,7 +208,7 @@ export function logistica(grupo, geo) {
     actualizar(turno, vehiculos, t) {
       raiz.visible = Boolean(turno.logistica);
       if (!turno.logistica) return [];
-      const { bastidores, camiones, agendas, equipo, estado } = de(turno);
+      const { bastidores, camiones, agendas, equipo, estado, ejes } = de(turno);
       const antes = usados;
       usados = new Set();
       const cuenta = new Map();
@@ -254,7 +247,11 @@ export function logistica(grupo, geo) {
           const baseMod = m.puertas
             ? { ...enCaja(p, [0, 0, 0], geo.enganche_m), z: PATIO_Z }
             : { x: m.x, y: m.y, z: PATIO_Z, giro: m.rumbo / GRADO };
-          vehiculo(["Camiones", c.id, m.nombre], m.modelo, suelo(baseMod), { ...p, caja: m.puertas ? p.caja : 0 });
+          const ruta = ["Camiones", c.id, m.nombre];
+          const base = suelo(baseMod);
+          vehiculo(ruta, m.modelo, base, { ...p, caja: m.puertas ? p.caja : 0 });
+          for (const [parte, centro] of Object.entries(ejes?.[c.id]?.[m.modelo] ?? {}))
+            poner([...ruta, parte], m.modelo + "/" + parte, base.clone().multiply(girar("Y", p.ruedas, centro)));
         }
         if (p.atracado) puertas[c.puerta] = { ...p.muelle, ocupada: true };
       }

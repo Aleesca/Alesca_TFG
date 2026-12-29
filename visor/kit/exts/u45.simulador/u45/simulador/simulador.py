@@ -73,6 +73,9 @@ class Simulador:
         self.t, self.seleccion, self.objeto = self.turno["t"], self.turno["i"], None
         if not self.turno["jornada"]:
             self.marcas = ""
+        if self.turno["jornada"]:
+            centros = self.escena.logistica.ejes(self.turno["visitas"])
+            await self.gemelo.pedir("ejes", centros=centros)
         self.escena.logistica.preparar_marcas(self.turno["marcas"])
         self._avisar("turno")
 

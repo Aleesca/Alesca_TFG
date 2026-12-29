@@ -144,6 +144,23 @@ class Logistica:
             if h.GetName() == parte or h.GetName().rpartition("_")[0] == parte
         )
 
+    def ejes(self, visitas):
+        """Centros de giro en la variante que lleva cada camión."""
+        centros = {}
+        for visita in visitas:
+            for tipo in ("Semirremolque", "Link", "Dolly"):
+                ruta = self.modelo(tipo, ["Logística", "Camiones", visita])
+                if ruta is None:
+                    continue
+                ejes = {}
+                for hijo in self.etapa.GetPrimAtPath(ruta).GetChildren():
+                    nombre = hijo.GetName().split("_")[0]
+                    if nombre.startswith("Eje"):
+                        matriz = UsdGeom.Xformable(hijo).GetLocalTransformation()
+                        ejes[nombre] = list(matriz.ExtractTranslation())
+                centros.setdefault(visita, {})[tipo] = ejes
+        return centros
+
     def carga(self, clase):
         """Bastidor con sus piezas. Las clases que se repiten comparten el mismo prim."""
         ruta = self.cargas.AppendChild("_" + clase.replace("-", "_"))
