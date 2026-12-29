@@ -182,11 +182,16 @@ export function camara(modo, p, tapa, plano) {
     const { ancho, vuelta } = encuadre(p);
     return { orto: false, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
   }
-  // La culata y el cigüeñal son más largos que la tapa y quedan centrados en el origen.
-  if (modo === "pieza")
-    return tapa
-      ? { orto: true, piso, escala: 2.35, ancho: 4.15, objetivo: [0, 0.3, 0], desde: [-2, 5, 7] }
-      : { orto: true, piso, escala: 2.5, ancho: 4.65, objetivo: [0, 0, 0], desde: [-2, 5, 8] };
+  if (modo === "pieza") {
+    const estudio = { orto: true, piso, escala: 2.5, ancho: 4.65, objetivo: [0, 0, 0] };
+    if (tapa) return { ...estudio, ancho: 4.15, objetivo: [0, 0.3, 0], desde: [-1, 8, 5] };
+    if (p.operaciones.some((op) => op.startsWith("OP-"))) {
+      // De frente se distinguen los dos extremos. Desde arriba se ve la entrada de la broca.
+      const taladro = p.operaciones.includes("OP-60");
+      return { ...estudio, ancho: 4.95, desde: taladro ? [0, 6, 8] : [1, 2.8, 10] };
+    }
+    return { ...estudio, desde: [-2, 5, 8] };
+  }
   if (piso >= 0)
     return {
       ...{ orto: true, piso, escala: piso ? 13 : 19, ancho: 22 },

@@ -47,7 +47,13 @@ export function reparto(grupos, op, f) {
   const suyos = grupos.flatMap((g) => (g.ops.includes(op) ? g.rasgos : []));
   const u = Math.min(1, Math.max(0, f)) * suyos.length;
   const i = Math.min(suyos.length - 1, Math.floor(u));
-  return { rasgo: suyos[i], i, g: u - i };
+  const rasgo = suyos[i];
+  const tramo = u - i;
+  if (!rasgo || rasgo.plano || !UTILES[op]?.fresa) return { rasgo, i, g: tramo, retirada: 0 };
+  // Dentro de cada intervalo ilustrativo, acercar, cortar y retirar sin deshacer la superficie.
+  const g = T.MathUtils.clamp((tramo - 0.1) / 0.75, 0, 1);
+  const retirada = Math.max(0, 1 - tramo / 0.1, (tramo - 0.85) / 0.15);
+  return { rasgo, i, g, retirada };
 }
 
 // Los útiles de Fusion se colocan en el mismo sistema que la pieza, sin duplicar la preforma.
@@ -110,13 +116,27 @@ export function celdaPieza(raiz, datos, maquinas, fichas) {
   const axial = (r, largo) => new T.CylinderGeometry(r, r, largo, 64).rotateZ(Math.PI / 2);
   montarMalla(plato, axial(0.86, 0.54), acero, -4.01, 0, 0);
   montarMalla(plato, axial(0.78, 0.06), metal, -3.72, 0, 0);
-  montarMalla(torno, axial(0.42, 0.65), acero, 4.22, 0, 0);
-  montarMalla(torno, new T.ConeGeometry(0.27, 0.35, 40).rotateZ(Math.PI / 2), metal, 3.8, 0, 0);
+  const contrapunto = new T.Group();
+  torno.add(contrapunto);
+  montarMalla(contrapunto, axial(0.42, 0.65), acero, 4.22, 0, 0);
+  montarMalla(contrapunto, new T.ConeGeometry(0.27, 0.35, 40).rotateZ(Math.PI / 2), metal, 3.8, 0, 0);
   for (let k = 0; k < 3; k++) {
     const a = k * 2 * Math.PI / 3;
-    montarMalla(plato, new T.BoxGeometry(0.34, 0.35, 0.2), acero, -3.53, 0.51 * Math.cos(a), 0.51 * Math.sin(a)).rotation.x = a;
+    const garra = montarMalla(plato, new T.BoxGeometry(0.34, 0.35, 0.2), acero, -3.53, 0.51 * Math.cos(a), 0.51 * Math.sin(a));
+    garra.name = "Garra";
+    garra.rotation.x = a;
     montarMalla(plato, axial(0.05, 0.07), acero, -3.68, -0.61 * Math.cos(a), -0.61 * Math.sin(a));
   }
+  const opuesto = plato.clone();
+  opuesto.rotation.y = Math.PI;
+  // La nariz es más estrecha que la brida del extremo contrario.
+  for (const garra of opuesto.children) {
+    if (garra.name !== "Garra") continue;
+    const radio = 0.16 + garra.geometry.parameters.height / 2;
+    garra.position.y = radio * Math.cos(garra.rotation.x);
+    garra.position.z = radio * Math.sin(garra.rotation.x);
+  }
+  torno.add(opuesto);
   // Luneta en la pista central, con abertura hacia la herramienta.
   const luneta = new T.Group();
   const apoyo = (-355 - modelos.CIG.centro[0]) / 100;
@@ -145,7 +165,18 @@ export function celdaPieza(raiz, datos, maquinas, fichas) {
   const mango = montarMalla(util, new T.BoxGeometry(0.19, 1.1, 0.23), acero, 0, 0.66, 0);
   placa.material = carburo;
   porta.material = metal;
+  const corona = new T.Group();
+  for (let k = 0; k < 18; k++) {
+    const a = k * Math.PI / 9;
+    montarMalla(corona, new T.BoxGeometry(0.19, 0.06, 0.07), carburo, 0, 0.43 * Math.cos(a), 0.43 * Math.sin(a)).rotation.x = a;
+  }
+  util.add(corona);
   const cubo = montarMalla(util, axial(0.18, 0.34), metal, 0, 0, 0);
+  const cabezal = new T.Group();
+  montarMalla(cabezal, axial(0.115, 0.5), metal, 0.32, 0, 0);
+  montarMalla(cabezal, new T.BoxGeometry(0.32, 0.8, 0.38), acero, 0.57, 0.32, 0);
+  montarMalla(cabezal, new T.BoxGeometry(0.55, 0.22, 0.5), metal, 0.57, 0.83, 0);
+  util.add(cabezal);
   disco.material = new T.MeshStandardMaterial({ color: 0x83776a, roughness: 0.89 });
   util.add(dientes);
   raiz.add(util, torno);
@@ -192,8 +223,13 @@ export function celdaPieza(raiz, datos, maquinas, fichas) {
     husillo.visible = filo.visible = porta.visible = !!u.fresa;
     disco.visible = !!u.disco;
     placa.visible = mango.visible = !u.fresa && !u.disco;
-    cubo.visible = disco.visible;
-    cubo.position.y = (u.disco ?? 0) / 200;
+    corona.visible = op === "OP-40";
+    corona.position.y = 0.45;
+    corona.rotation.x = t * 7;
+    disco.material.color.setHex(corona.visible ? 0x455462 : 0x83776a);
+    cabezal.visible = cubo.visible = disco.visible;
+    cabezal.position.y = cubo.position.y = (u.disco ?? 0) / 200;
+    cabezal.rotation.y = frente.x > 0 ? Math.PI : 0;
     const d = (u.fresa ?? 0) / 100;
     dientes.visible = d >= 0.63;
     dientes.scale.set(d, Math.min(1, d), d);
@@ -218,7 +254,7 @@ export function celdaPieza(raiz, datos, maquinas, fichas) {
         "CUL-01.4": "cierres", "CUL-01.5G": "guias", "CUL-01.5C": "guias",
       }[op];
       montar(amarre && "amarre-culata-" + amarre);
-      const { rasgo, i, g } = reparto(grupos, op, f);
+      const { rasgo, i, g, retirada } = reparto(grupos, op, f);
       let visto = 0;
       for (const p of partes) {
         const ahora = p.ops.includes(op);
@@ -247,15 +283,20 @@ export function celdaPieza(raiz, datos, maquinas, fichas) {
       cuerpo.quaternion.identity();
       // El STEP tiene Z hacia arriba y Three.js, Y.
       cuerpo.rotation.set(-Math.PI / 2, 0, 0);
-      const angulo = cfg.giro && f > 0 && f < 1 ? t * cfg.giro * 2 * Math.PI : 0;
+      // Indexar las galerías con la boca de entrada arriba y mantener la inclinación del CAD.
+      const galeria = op === "OP-60" && !!rasgo;
+      let angulo = cfg.giro && f > 0 && f < 1 ? t * cfg.giro * 2 * Math.PI : 0;
+      if (galeria && rasgo.eje[2] < 0) angulo = Math.PI;
       cuerpo.quaternion.premultiply(giro.setFromAxisAngle(LARGO, angulo));
-      torno.visible = familia === "CIG" && !!cfg.giro && !cfg.caliente;
-      plato.rotation.x = angulo;
+      torno.visible = familia === "CIG" && (!!cfg.giro || galeria) && !cfg.caliente;
+      opuesto.visible = ["OP-30", "OP-40", "OP-50", "OP-90"].includes(op);
+      contrapunto.visible = !opuesto.visible;
+      plato.rotation.x = opuesto.rotation.x = angulo;
       if (rasgo) {
         const local = new T.Vector3(...rasgo.eje).applyQuaternion(cuerpo.quaternion);
         if (familia === "CUL") {
           cuerpo.quaternion.premultiply(giro.setFromAxisAngle(LARGO, Math.atan2(-local.z, local.y)));
-        } else if (cfg.giro) eje.set(0, 0, 1);
+        } else if (cfg.giro) eje.set(0, 1, 0);
         else eje.copy(local);
         boca.set(...rasgo.centro.map((v, k) => (v - centro[k]) / 100)).applyQuaternion(cuerpo.quaternion);
         if (rasgo.plano) boca.x += (rasgo.radio / 100) * (1 - 2 * g);
@@ -264,6 +305,7 @@ export function celdaPieza(raiz, datos, maquinas, fichas) {
           eje,
           cfg.giro ? rasgo.radio / 100 : (rasgo.largo / 100) * (0.5 - (rasgo.plano ? 0 : g)),
         );
+        if (retirada) boca.addScaledVector(eje, retirada * (0.22 + g * rasgo.largo / 100));
       }
       luneta.visible = ["OP-30", "OP-40", "OP-50", "OP-90"].includes(op) && Math.abs(boca.x - apoyo) > 0.25;
       inductor.visible = !!cfg.caliente && !!rasgo && f > 0 && f < 1;

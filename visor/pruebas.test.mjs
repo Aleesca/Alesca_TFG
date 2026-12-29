@@ -20,7 +20,7 @@ import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio } from "./patio.mjs";
-import { piezas } from "./pieza.mjs";
+import { piezas, reparto } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
@@ -417,6 +417,20 @@ test("una fase partida por una avería conserva lo ya mecanizado", () => {
       [faseEn(historial, t).hecho, faseEn(historial, t).total],
       [hecho, 40],
     );
+});
+
+test("la retirada de la broca no vuelve a llenar la galería terminada", () => {
+  const { CIG } = piezas(new Uint8Array(gunzipSync(readFileSync(archivos + "piezas.bin.gz"))));
+  const instante = (f) => reparto(CIG.grupos, "OP-60", f);
+  const dentro = instante(0.12);
+  const salida = instante(0.24);
+  const siguiente = instante(0.25);
+  assert.ok(dentro.g > 0 && dentro.g < 1 && dentro.retirada === 0);
+  assert.equal(salida.g, 1);
+  assert.ok(salida.retirada > 0);
+  assert.notEqual(siguiente.rasgo, salida.rasgo);
+  assert.equal(siguiente.g, 0);
+  assert.equal(siguiente.retirada, 1);
 });
 
 test("cada operación de corte tiene superficies y las combinadas avanzan por orden", () => {

@@ -78,7 +78,7 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     tapa.visible = suelta.visible = false;
     planta.visible = !detalle;
     const p = mapa.posiciones[j];
-    const { orto: plana, piso, ...encuadre } = camara(modo, p, tapa.visible);
+    const { orto: plana, piso, ...encuadre } = camara(modo, p, p.operaciones.includes("TAP-01"));
     mapa.pisos.forEach((g, i) => (g.visible = piso < 0 || i <= piso));
     cerca = !plana || piso >= 0;
     cam = control.object = plana ? orto : perspectiva;
@@ -102,11 +102,6 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     if (grupo.visible) return;
     tapa.visible = grupo === tapa;
     suelta.visible = grupo === suelta;
-    const encuadre = camara("pieza", null, tapa.visible);
-    ({ escala, ancho } = encuadre);
-    control.target.set(...encuadre.objetivo);
-    control.update();
-    ajustar();
   }
   const ray = new T.Raycaster();
   let inicio;
