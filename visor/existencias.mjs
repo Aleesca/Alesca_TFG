@@ -69,9 +69,10 @@ export function lugar(sitio) {
 }
 
 /** Consultas de una jornada. `estado` es la historia de `logistica.mjs`. */
-export function consultas({ logistica, config, origen_s }, estado, nombres) {
+export function consultas({ logistica, config, origen_s, misiones = [] }, estado, nombres) {
   const indice = new Map(nombres.map((s, i) => [s, i]));
   const { bastidores, camiones } = logistica;
+  const familiaMision = new Map(misiones.map((m) => [String(m.id), m.familia]));
   const viajes = filas(logistica.movimientos).toSorted((a, b) => a.toma_s - b.toma_s);
   const deBastidor = Map.groupBy(viajes, (m) => m.bastidor);
   const deCamion = Map.groupBy(
@@ -92,6 +93,11 @@ export function consultas({ logistica, config, origen_s }, estado, nombres) {
     const suyos = deBastidor.get(k) ?? [];
     const enCurso = suyos.find((m) => m.toma_s <= t && t < m.deja_s);
     const proximo = suyos.find((m) => m.toma_s > t);
+    const notaMision = (m) => {
+      if (m?.medio !== "mision") return "";
+      const fm = familiaMision.get(String(m.ref));
+      return fm && fm !== familia ? ` (misión de ${LINEAS[fm].toLowerCase()})` : "";
+    };
     return {
       nombre: "Bastidor " + id,
       equipo: `${LINEAS[familia]}, ${CIRCUITO[circuito]}`,
@@ -99,13 +105,13 @@ export function consultas({ logistica, config, origen_s }, estado, nombres) {
       datos: [
         ["Piezas", String(piezas[k])],
         ["Lugar", lugar(sitios[k])],
-        ["Destino", enCurso ? lugar(enCurso.destino) : ""],
+        ["Destino", enCurso ? lugar(enCurso.destino) + notaMision(enCurso) : ""],
         ["Próximo", proximo ? `${reloj(proximo.toma_s)}, ${lugar(proximo.destino)}` : ""],
       ],
       titulo: "Movimientos",
       filas: suyos.map((m) => ({
         t: Math.max(config.inicio_s, m.toma_s),
-        texto: `${ZONA[m.medio]} a ${lugar(m.destino)}`,
+        texto: `${ZONA[m.medio]} a ${lugar(m.destino)}${notaMision(m)}`,
         actual: m === enCurso,
       })),
       marca: [sitios[k], piezas[k], estados[k], proximo?.toma_s],

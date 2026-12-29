@@ -893,6 +893,14 @@ test("un bastidor o un camión se elige por el punto pulsado y su ficha sigue la
   const { familias } = datos.resumen(jornada.config.fin_s - 1);
   const expedidos = familias.reduce((n, f) => n + f.at(-1), 0);
   assert.equal(expedidos, movimientos.filter((m) => m.piezas && m.destino.startsWith("CAMION/") && m.deja_s >= jornada.config.inicio_s && m.deja_s < jornada.config.fin_s - 1).length);
+  const porId = new Map(jornada.misiones.map((m) => [String(m.id), m.familia]));
+  const cruzado = movimientos.find(
+    (m) => m.medio === "mision" && dentro(m.toma_s) && porId.get(String(m.ref)) && porId.get(String(m.ref)) !== jornada.logistica.bastidores[m.bastidor][2],
+  );
+  assert.ok(cruzado);
+  const fichaCruzado = datos.ficha(["bastidor", cruzado.bastidor], (cruzado.toma_s + cruzado.deja_s) / 2);
+  assert.match(Object.fromEntries(fichaCruzado.datos).Destino, /\(misión de .+\)$/);
+  assert.ok(fichaCruzado.filas.some((f) => f.actual && /\(misión de .+\)$/.test(f.texto)));
 });
 
 test("todas las preparaciones de la jornada tienen a la persona delante de su mando", () => {
