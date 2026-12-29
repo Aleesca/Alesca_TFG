@@ -1391,7 +1391,10 @@ test("la carga entra en su hueco a la altura del hueco y los AGV no cruzan la ca
     for (let t = m.toma_s + 0.5; t < m.deja_s; t += 0.5) {
       almacenes.actualizar(jornada, [], t);
       const l = almacenes.bastidores().get(m.bastidor);
-      for (const [x, y, z] of [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean)) {
+      const huecos = [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean);
+      for (const [x, y] of huecos) {
+        // Al cambiar de nivel en la misma columna vale el más bajo de los dos.
+        const z = Math.min(...huecos.filter((h) => h[0] === x && h[1] === y).map((h) => h[2]));
         if (Math.abs(l.x - x) > 0.05 || Math.abs(l.y - y) > 1.15) continue;
         assert.ok(l.z > z - 1e-6, `${m.origen} a ${m.destino} en ${t}`);
         cerca++;

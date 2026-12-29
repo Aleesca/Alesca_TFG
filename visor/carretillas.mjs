@@ -240,7 +240,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
           const t0 = libre_s + fuera.dura,
             t1 = m.toma_s - resto.dura;
           if (t1 <= t0 + 0.1) return true;
-          for (let ti = t0; ti <= t1 + 1e-6; ti += 5) {
+          for (let ti = t0; ti < t1 + 5; ti += 5) {
             const tc = Math.min(ti, t1);
             for (const otra of otras) {
               const o = enLinea(otra, tc);
