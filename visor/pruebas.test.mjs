@@ -5,7 +5,9 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, Vector3 } from "three";
 import { repartir } from "./nave.mjs";
-import { poses, situacion } from "./poses.mjs";
+import { aplicar, puesto as ver, situacion } from "./poses.mjs";
+import { agarres, apoyos, esqueleto } from "./personas.mjs";
+import { esquemas } from "./esquemas.mjs";
 import { averias } from "./linea.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { piezas } from "./pieza.mjs";
@@ -18,6 +20,31 @@ const { inicio_s, fin_s } = turno.config;
 
 const json = (nombre) => JSON.parse(readFileSync(archivos + nombre));
 const fichas = json("maquinas.json");
+const poses = (...args) => ver(...args).partes;
+
+// Un ciclo de la operación con las duraciones de la ruta. Las fases con persona salen del turno.
+function cicloDe(op) {
+  const { recurso, fases } = turno.modelo.ruta[op];
+  const atendidas = new Set(
+    [...turno.porPuesto.values()]
+      .flat()
+      .filter((e) => e.operacion === op && e.persona != null)
+      .map((e) => e.fase),
+  );
+  let t = 0;
+  return fases.map(({ nombre, s }, j) => ({
+    tipo: "fases",
+    recurso,
+    operacion: op,
+    ciclo: 1,
+    fase: j + 1,
+    nombre,
+    persona: atendidas.has(j + 1) ? 0 : null,
+    inicio_s: t,
+    fin_s: (t += s),
+  }));
+}
+const enCurso = (historial, t) => historial.find((e) => e.inicio_s <= t && t < e.fin_s);
 
 test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha", async () => {
   const { puestos, reserva } = repartir(
@@ -32,6 +59,7 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
   assert.equal(new Set(puestos.map((m) => m.modelo)).size, 15);
   const cajas = {};
   for (const id of Object.keys(fichas)) {
+    if (id in esquemas) continue;
     const glb = gunzipSync(
       readFileSync(archivos + "maquinas/" + id + ".glb.gz"),
     );
@@ -92,28 +120,20 @@ test("los saltos recorren todas las averías que empiezan en el turno", () => {
 });
 
 test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () => {
-  const { ruta } = turno.modelo;
   const op = "CUL-01.2+CUL-01.3+CUL-01.4",
     puerta = "08 Puerta izquierda · abierta",
     culata = {
       cierres: "Culata con el plano inferior terminado",
       laterales: "Culata girada 90 grados",
     };
-  let t = 0;
-  const historial = ruta[op].fases.map(({ s }, j) => ({
-    tipo: "fases",
-    operacion: op,
-    ciclo: 1,
-    fase: j + 1,
-    inicio_s: t,
-    fin_s: (t += s),
-  }));
+  const historial = cicloDe(op);
+  const t = historial.at(-1).fin_s;
   const ver = (instante) => {
     const [maquina, cierres, laterales] = poses(
       fichas,
       "lagun-l2000",
       [op],
-      situacion(ruta, historial, instante),
+      situacion(turno.modelo, fichas["lagun-l2000"], historial, instante, enCurso(historial, instante)),
     );
     return [
       Math.round(maquina.nodos[puerta][12]),
@@ -122,9 +142,7 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
     ];
   };
   const mitad = (nombre, u) => {
-    const e = historial.findLast(
-      (x) => ruta[op].fases[x.fase - 1].nombre === nombre,
-    );
+    const e = historial.findLast((x) => x.nombre === nombre);
     return e.inicio_s + u * (e.fin_s - e.inicio_s);
   };
   // La puerta se guarda abierta: 983 mm es cerrada. El amarre cambia durante el relevo.
@@ -145,7 +163,8 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
 });
 
 test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
-  const { ruta } = turno.modelo;
+  const banco = (fase, actual) =>
+    situacion(turno.modelo, fichas["banco-ciguenal"], [fase], 20, actual).presente;
   const fase = {
     tipo: "fases",
     operacion: "OP-10",
@@ -154,11 +173,8 @@ test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
     inicio_s: 0,
     fin_s: 10,
   };
-  assert.equal(situacion(ruta, [fase], 20).presente, false);
-  assert.equal(
-    situacion(ruta, [fase], 20, { tipo: "bloqueos" }).presente,
-    true,
-  );
+  assert.equal(banco(fase), false);
+  assert.equal(banco(fase, { tipo: "bloqueos" }), true);
   const [horno] = poses(fichas, "nabertherm-w2200", [], { cierre: 1 });
   const m = horno.nodos["13 Puerta batiente · fuera de cuerpo"];
   const bisagra = [1948, 190, 0];
@@ -329,4 +345,101 @@ test("cada operación de corte tiene superficies y las combinadas avanzan por or
       .reduce((s, r) => s + r.triangulos, base);
     assert.deepEqual([suma, vertices.length], [triangulos, triangulos * 9]);
   }
+});
+
+test("la tapa pasa de las manos al útil sin saltos y nadie queda dentro al cerrar", () => {
+  const LAGUN = "lagun-l2000",
+    TAPA = "Tapa de culata · junta arriba";
+  const historial = cicloDe("TAP-01");
+  const { centro_mm } = fichas["amarre-tapa"].piezas[0];
+  const ciclo = historial.at(-1).fin_s;
+  const PASO_S = 0.05;
+  function instante(t) {
+    const s = situacion(turno.modelo, fichas[LAGUN], historial, t, enCurso(historial, t));
+    const { partes, persona } = ver(fichas, LAGUN, ["TAP-01"], s);
+    const amarre = partes.find((p) => p.modelo === "amarre-tapa");
+    const tapa = amarre.nodos[TAPA];
+    const manos =
+      persona &&
+      agarres(esqueleto(persona)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]);
+    return {
+      s,
+      persona,
+      manos,
+      tapa: tapa && aplicar(amarre.base, aplicar(tapa, centro_mm)),
+    };
+  }
+  const distancia = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  const instantes = Array.from({ length: Math.floor(ciclo / PASO_S) }, (_, i) => i * PASO_S);
+  // En desorden, para comprobar que ningún instante depende del anterior.
+  const vistos = new Map(
+    instantes.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b)).map((t) => [t, instante(t)]),
+  );
+  let antes;
+  for (const t of instantes) {
+    const { s, persona, manos, tapa } = vistos.get(t);
+    if (manos) {
+      manos.forEach((m, i) =>
+        assert.ok(distancia(m, persona.manos[i]) < 0.1, `mano ${i} estirada en ${t}`),
+      );
+      // Con una hoja en movimiento, las manos están fuera del plano de las puertas.
+      if (s.puerta_i < 1 || s.puerta_d < 1)
+        assert.ok(manos.every((m) => m[1] < 200), `mano dentro en ${t}`);
+      if (antes?.manos && antes.s.gesto.b.haz === s.gesto.b.haz)
+        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3500 * PASO_S, `tirón en ${t}`));
+    }
+    if (tapa && antes?.tapa)
+      assert.ok(distancia(tapa, antes.tapa) < 2500 * PASO_S, `la tapa salta en ${t}`);
+    antes = vistos.get(t);
+  }
+  const fase = (nombre) => historial.find((e) => e.nombre === nombre);
+  const verificacion = fase("verificacion_referencias");
+  assert.equal(vistos.get(instantes.findLast((t) => t < verificacion.inicio_s + 10)).s.puerta_d, 1);
+  assert.equal(instante(verificacion.fin_s).s.puerta_d, 0);
+  // El apriete nuevo sujeta antes de soltar el anterior.
+  for (const [nombre, viejo, nuevo] of [
+    ["cambio_de_apriete_JA_a_JI1", "JA", "JI1"],
+    ["traslado_de_apriete_JI1_a_JI2", "JI1", "JI2"],
+  ]) {
+    const { inicio_s, fin_s } = fase(nombre);
+    for (const t of instantes.filter((x) => inicio_s <= x && x < fin_s))
+      assert.ok(Math.max(vistos.get(t).s[viejo], vistos.get(t).s[nuevo] ?? 0) === 1, `suelta en ${t}`);
+    assert.equal(instante(fin_s).s[viejo], 0);
+  }
+});
+
+test("una avería a mitad de la carga deja la tapa apoyada y el gesto se retoma", () => {
+  const [carga] = cicloDe("TAP-01");
+  const historial = [
+    { ...carga, fin_s: 9 },
+    { tipo: "incidentes", inicio_s: 9, fin_s: 100 },
+    { ...carga, inicio_s: 100, fin_s: 121 },
+  ];
+  const s = (t) => situacion(turno.modelo, fichas["lagun-l2000"], historial, t, enCurso(historial, t));
+  const tapa = (t) =>
+    ver(fichas, "lagun-l2000", ["TAP-01"], s(t))
+      .partes.find((p) => p.modelo === "amarre-tapa")
+      .nodos["Tapa de culata · junta arriba"];
+  assert.equal(s(50).gesto.b.pieza, "umbral");
+  const { centro_mm } = fichas["amarre-tapa"].piezas[0];
+  // Con la mesa en el sitio de carga, 200 mm más cerca de la puerta.
+  const [x, y, z] = aplicar(tapa(50), centro_mm);
+  assert.deepEqual(
+    [x, y - 200, z].map(Math.round),
+    fichas["lagun-l2000"].puesto.sitios_pieza.entrada.slice(0, 3),
+  );
+  assert.deepEqual(s(100).gesto, s(50).gesto);
+});
+
+test("al andar, el pie de apoyo no resbala", () => {
+  const huella = (f, lado) => [lado * 110, 2000 * f, 0, 0];
+  let quietos = 0;
+  for (let i = 1; i <= 400; i++) {
+    const [a, b] = [i - 1, i].map((k) => apoyos(5, k / 400, huella));
+    const parado = a.map((p, k) => p.every((v, n) => Math.abs(v - b[k][n]) < 1e-9));
+    assert.ok(parado.some(Boolean), "los dos pies se mueven a la vez en " + i);
+    quietos += parado.filter(Boolean).length;
+  }
+  assert.ok(quietos >= 400);
+  assert.deepEqual(apoyos(5, 1, huella).map((p) => p[1]), [2000, 2000]);
 });

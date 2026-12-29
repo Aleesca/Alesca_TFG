@@ -35,6 +35,8 @@ FICHAS = ROOT / "visor/maquinas.json"
 PASO_MM = 0.25
 FLECHA_MM, ANGULO_RAD = 1.0, 0.6
 GRIS = (0.6, 0.6, 0.6, 1.0)
+# El STEP pierde la opacidad de los cristales. Con ella se ve trabajar la máquina cerrada.
+VIDRIO = 0.25
 # El STEP de Haas trae Y hacia arriba y el origen en el husillo. Los demás modelos y el plano
 # parten de la esquina delantera izquierda, a ras de suelo.
 COLOCACION_MM = {"haas-st-30l": ((1, 0, 0, 1350), (0, 0, -1, 559), (0, 1, 0, 1027))}
@@ -118,10 +120,12 @@ def componentes(ruta, separar):
             tono = color(cuerpo, heredado)
             propia = TDF_Label()
             cuerpo_es = nombre(propia) if formas.FindSubShape(etiqueta, cuerpo, propia) else ""
+            vidrio = "vidrio" in cuerpo_es.lower() and "marco" not in cuerpo_es.lower()
             for cara in explorar(cuerpo, TopAbs_FACE):
                 malla = malla_cara(TopoDS.Face(cara.Moved(lugar)))
                 if malla:
-                    yield cuerpo_es, (color(cara, tono), malla)
+                    suyo = color(cara, tono)
+                    yield cuerpo_es, ((*suyo[:3], VIDRIO) if vidrio else suyo, malla)
 
     lugar = TopLoc_Location()
     if ruta.stem in COLOCACION_MM:

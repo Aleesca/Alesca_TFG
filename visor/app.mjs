@@ -5,7 +5,6 @@ import {
   faseEn,
   inflar,
   leer,
-  recorrido,
 } from "./turno.mjs";
 import { escena } from "./escena.mjs";
 import { linea } from "./linea.mjs";
@@ -55,7 +54,6 @@ let turno,
   graficos,
   puestos,
   equipos,
-  ruta,
   bytes,
   seleccion,
   t,
@@ -189,12 +187,12 @@ function vista(destino) {
   const tapa = celda() && unidad().recurso === "centro_tapa";
   leyenda(tapa);
   $("nota").textContent = tapa
-    ? "Las trayectorias son las de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. La apertura de los aprietes es ilustrativa."
+    ? "Las trayectorias son las de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. El doble brazo, los gestos y el momento de cada apriete dentro de la fase son ilustrativos."
     : celda()
       ? "Las superficies del CAD se agrupan por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor."
       : oficinas
         ? "La ocupación de las oficinas es ilustrativa."
-        : "Las carreras de los ejes, los gestos y la circulación por pasillos son ilustrativos. La vista no acredita holguras ni colisiones.";
+        : "Los gestos, su reparto dentro de cada fase, las carreras sin fuente y la circulación por pasillos son ilustrativos. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
   ultimo = null;
   graficos.vista(modo, seleccion);
   mover(t);
@@ -208,12 +206,10 @@ function detalle(ahora) {
   }
   const { e, hecho, total } = actual;
   if (e.operacion === "TAP-01") {
-    const { pose, corte_s, taladros } = ruta(e.fase, hecho, total);
-    const v = graficos.tapa(
-      e.fase + Math.min(0.9999, hecho / total),
-      pose,
-      corte_s,
-      taladros,
+    const { v, pose, corte_s } = graficos.tapa(
+      turno.porPuesto.get(clave(unidad())),
+      ahora,
+      ahora < e.fin_s ? e : undefined,
     );
     const partes = [];
     if (pose) {
@@ -333,7 +329,7 @@ function actualizar() {
   }
   if (celda()) $("lectura").textContent = detalle(t);
   else {
-    const personas = graficos.planta(
+    const { presentes, gesto } = graficos.planta(
       turno.porPuesto,
       ocupadas,
       viajes,
@@ -341,10 +337,12 @@ function actualizar() {
       seleccion,
     );
     $("lectura").textContent =
-      personas +
-      " operarios trabajando, " +
-      viajes.length +
-      " transportes en marcha";
+      modo === "foco" && gesto
+        ? gesto
+        : presentes +
+          " operarios trabajando, " +
+          viajes.length +
+          " transportes en marcha";
   }
   for (const [f, en_curso, acabadas] of turno.indicadores(t))
     $("p_" + f).textContent = en_curso + " en curso, " + acabadas + " acabadas";
@@ -357,10 +355,6 @@ async function cargar(b) {
       JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo),
       "Ese turno es de otro modelo de planta",
     );
-  const camino = recorrido(
-    nuevo.modelo.tapa,
-    nuevo.modelo.ruta["TAP-01"].fases,
-  );
   if (!graficos) {
     const [glb, caras, catalogo, solidos, caminos, fichas, implantacion] =
       await Promise.all([
@@ -421,7 +415,6 @@ async function cargar(b) {
   reproducir_en_pausa();
   turno = nuevo;
   bytes = b;
-  ruta = camino;
   tiempo.cargar(turno);
   const { inicio_s, fin_s, fallo: averia } = turno.config;
   $("barra").min = inicio_s;
