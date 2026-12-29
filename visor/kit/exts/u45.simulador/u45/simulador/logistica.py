@@ -60,6 +60,7 @@ class Logistica:
             pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
         self.vehiculos = None
         self._visitas = {}
+        self._ems = {}
         self._variantes = {p: [] for p in DE_VEHICULOS}
         if VEHICULOS.exists():
             self.vehiculos = base.AppendChild("Vehiculos")
@@ -142,7 +143,9 @@ class Logistica:
             lista = self._variantes.get(cabeza, ())
             if not lista:
                 return None
-            if len(lista) > 1 and visita:
+            if visita in self._ems and cabeza in ("Link", "Semirremolque"):
+                cabeza += self._ems[visita]
+            elif len(lista) > 1 and visita:
                 cabeza = lista[self._visitas[visita] % len(lista)]
             else:
                 cabeza = lista[0]
@@ -159,7 +162,16 @@ class Logistica:
     def ejes(self, visitas):
         """Centros de giro en la variante que lleva cada camión."""
         centros = {}
-        for visita in visitas:
+        # En el catálogo local, el sufijo identifica el mismo acabado en ambas cajas.
+        # El dúo ya comparte una única variante de Semirremolque por visita.
+        parejas = [
+            nombre.removeprefix("Link")
+            for nombre in self._variantes["Link"]
+            if nombre.replace("Link", "Semirremolque") in self._variantes["Semirremolque"]
+        ]
+        for visita, ems in visitas:
+            if ems and parejas:
+                self._ems.setdefault(visita, parejas[len(self._ems) % len(parejas)])
             # Una vuelta al catálogo antes de repetir. Al reabrir, los nodos ya
             # creados para la misma visita conservan sus referencias USD.
             self._visitas.setdefault(visita, len(self._visitas))

@@ -133,7 +133,7 @@ const ordenes = {
       ...apertura(turno),
       origen_s: turno.origen_s,
       horas: horario(turno),
-      visitas: turno.logistica?.camiones.map((c) => c.id),
+      visitas: turno.logistica?.camiones.map((c) => [c.id, c.conjunto === "ems"]),
       jornada: Boolean(turno.logistica),
       marcas: MARCAS,
       colores,
