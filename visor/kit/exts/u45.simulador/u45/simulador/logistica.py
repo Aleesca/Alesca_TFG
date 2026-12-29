@@ -225,6 +225,9 @@ class Logistica:
         prim = self.etapa.DefinePrim(ruta, "Xform")
         if modelo is not None:
             prim.GetReferences().AddInternalReference(modelo)
+        else:
+            # Hydra omite el Xform vacío al numerar los prototipos de los huecos.
+            UsdGeom.Cube.Define(self.etapa, ruta.AppendChild("Vacio")).MakeInvisible()
         instancias.GetPrototypesRel().AddTarget(ruta)
 
     def _estanterias(self):
