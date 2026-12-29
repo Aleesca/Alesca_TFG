@@ -32,6 +32,10 @@ function aspecto({ color, metalness, roughness, opacity, transparent, vertexColo
     porVertice: Boolean(vertexColors),
   };
 }
+function iguales(a: ArrayLike<number>, b: ArrayLike<number>, desde: number) {
+  for (let k = desde; k < desde + 16; k++) if (a[k] !== b[k]) return false;
+  return true;
+}
 const rutaDe = (o: T.Object3D) => {
   const ruta = [];
   for (; o.parent; o = o.parent) if (o.name) ruta.unshift(o.name);
@@ -60,7 +64,12 @@ export function espejo(raices: Record<string, T.Object3D>) {
       geometrias.set(o.geometry, (geometria = geometrias.size));
       const { position, normal, color } = o.geometry.attributes;
       const n = position.count;
-      const leer = (a: T.BufferAttribute | T.InterleavedBufferAttribute, k: number) => a && Float32Array.from({ length: k * n }, (_, i) => a.getComponent(Math.trunc(i / k), i % k));
+      const leer = (a: T.BufferAttribute | T.InterleavedBufferAttribute, k: number) => {
+        if (!a) return a;
+        const valores = new Float32Array(k * n);
+        for (let i = 0; i < valores.length; i++) valores[i] = a.getComponent(Math.trunc(i / k), i % k);
+        return valores;
+      };
       nuevas.geometrias.push({
         id: geometria,
         puntos: leer(position, 3),
@@ -96,7 +105,8 @@ export function espejo(raices: Record<string, T.Object3D>) {
       tintes: number[][] = [],
       aspectos: (ReturnType<typeof aspecto> & { id: number })[] = [],
       tramos: number[][] = [],
-      cuentas: number[][] = [];
+      cuentas: number[][] = [],
+      claves = new Map<Material, string>();
     function revisar(o: Malla, raiz: string, visible: boolean) {
       let x = mallas.get(o);
       // Lo que nunca se ha visto, como el volumen que recibe el puntero, no llega a la escena.
@@ -110,6 +120,7 @@ export function espejo(raices: Record<string, T.Object3D>) {
           let se_ve = visible && (!instancias || i < o.count);
           if (se_ve) {
             if (instancias) {
+              if (quieta && x.visibles[i] && iguales(o.instanceMatrix.array, x.matrices, 16 * i)) continue;
               m.fromArray(o.instanceMatrix.array, 16 * i);
               if (!quieta) m.premultiply(o.matrixWorld);
             } else m.copy(o.matrixWorld);
@@ -130,7 +141,7 @@ export function espejo(raices: Record<string, T.Object3D>) {
           if (igual) continue;
           x.visibles[i] = 1;
           ids.push(x.primero + i);
-          matrices.push(...x.matrices.subarray(16 * i, 16 * i + 16));
+          for (let k = 0; k < 16; k++) matrices.push(x.matrices[16 * i + k]);
         }
         x.version = quieta ? version : undefined;
         x.visible = visible;
@@ -150,11 +161,10 @@ export function espejo(raices: Record<string, T.Object3D>) {
           tintes.push([x.primero + i, ...c]);
         }
       }
-      const a = aspecto(o.material);
-      const clave = JSON.stringify(a);
+      const clave = claves.getOrInsertComputed(o.material, (material) => JSON.stringify(aspecto(material)));
       if (clave !== x.aspecto) {
         x.aspecto = clave;
-        aspectos.push({ id: x.id, ...a });
+        aspectos.push({ id: x.id, ...aspecto(o.material) });
       }
       const { start, count } = o.geometry.drawRange;
       const tramo = count === Infinity ? "" : start + "/" + count;
