@@ -1668,26 +1668,85 @@
         ]
       },
       "06 Cabezal portapieza con eje C y plato": {
+        "garra 1": [
+          "Garra 1",
+          "Tornillo de garra 1"
+        ],
+        "garra 2": [
+          "Garra 2",
+          "Tornillo de garra 2"
+        ],
+        "garra 3": [
+          "Garra 3",
+          "Tornillo de garra 3"
+        ],
         "plato": [
           "Nariz",
           "Platillo de arrastre",
           "Cuerpo del plato",
-          "Garra",
           "Punto fijo",
-          "Tornillo de garra",
           "Tornillo del plato"
         ]
       },
       "09 Carro Z-X y cabezal de rectificado con muela CBN": {
+        "cadena fija": [
+          "Eslabón de cadena 5",
+          "Eslabón de cadena 6",
+          "Eslabón de cadena 7",
+          "Eslabón de cadena 8",
+          "Eslabón de cadena 9",
+          "Eslabón de cadena 10",
+          "Eslabón de cadena 11",
+          "Eslabón de cadena 12",
+          "Eslabón de cadena 13",
+          "Eslabón de cadena 14",
+          "Eslabón de cadena 15",
+          "Eslabón de cadena 16",
+          "Eslabón de cadena 17",
+          "Eslabón de cadena 18",
+          "Eslabón de cadena 19"
+        ],
+        "cadena móvil": [
+          "Eslabón de cadena 21",
+          "Eslabón de cadena 22",
+          "Eslabón de cadena 23",
+          "Eslabón de cadena 24",
+          "Eslabón de cadena 25",
+          "Eslabón de cadena 26",
+          "Eslabón de cadena 27",
+          "Eslabón de cadena 28",
+          "Eslabón de cadena 29"
+        ],
+        "eslabón 32": [
+          "Eslabón de cadena 32"
+        ],
+        "eslabón 31": [
+          "Eslabón de cadena 31"
+        ],
+        "eslabón 30": [
+          "Eslabón de cadena 30"
+        ],
+        "eslabón 20": [
+          "Eslabón de cadena 20"
+        ],
+        "eslabón 4": [
+          "Eslabón de cadena 4"
+        ],
+        "eslabón 3": [
+          "Eslabón de cadena 3"
+        ],
+        "eslabón 2": [
+          "Eslabón de cadena 2"
+        ],
+        "eslabón 1": [
+          "Eslabón de cadena 1"
+        ],
         "muela": [
           "Cuerpo de acero",
           "Corona de CBN",
           "Contrabrida",
           "Equilibrador",
           "Tornillo de la contrabrida"
-        ],
-        "cadena": [
-          "Eslabón"
         ],
         "carro": [
           "Carro Z",
@@ -1712,6 +1771,26 @@
           "Conector del reavivador",
           "Cable del reavivador"
         ],
+        "brazo de medición 1": [
+          "Brazo de medición abatible 1",
+          "Cabeza de medición 1",
+          "Horquilla de medición 1",
+          "Palpador 1",
+          "Punta de contacto 1",
+          "Tapa de articulación 1",
+          "Racor neumático 1",
+          "Tubo neumático azul 1"
+        ],
+        "brazo de medición 2": [
+          "Brazo de medición abatible 2",
+          "Cabeza de medición 2",
+          "Horquilla de medición 2",
+          "Palpador 2",
+          "Punta de contacto 2",
+          "Tapa de articulación 2",
+          "Racor neumático 2",
+          "Tubo neumático azul 2"
+        ],
         "brazos de medición": [
           ""
         ]
@@ -1722,7 +1801,15 @@
           "Pie de la luneta",
           "Tornillo de la placa"
         ],
-        "brazos": [
+        "brazo superior": [
+          "Brazo superior",
+          "Patín inferior"
+        ],
+        "brazo inferior": [
+          "Brazo inferior",
+          "Patín superior"
+        ],
+        "cuerpo": [
           ""
         ]
       },
@@ -1767,6 +1854,144 @@
     "movimientos": [
       {
         "nodos": [
+          "11 Medición en proceso y reavivador / brazo de medición 1"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "giro_grados": -20,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1010, 1431],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "11 Medición en proceso y reavivador / brazo de medición 2"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "giro_grados": -20,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1330, 1415],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Cabezal portapieza con eje C y plato / garra 1"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, 0, 8],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Cabezal portapieza con eje C y plato / garra 2"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, -6.928, -4],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Cabezal portapieza con eje C y plato / garra 3"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, 6.928, -4],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "06 Cabezal portapieza con eje C y plato",
+          "06 Cabezal portapieza con eje C y plato / plato",
+          "06 Cabezal portapieza con eje C y plato / garra 1",
+          "06 Cabezal portapieza con eje C y plato / garra 2",
+          "06 Cabezal portapieza con eje C y plato / garra 3",
+          "11 Medición en proceso y reavivador / reavivador"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "desplaza_mm": [-25, 0, 0],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Contrapunto hidráulico"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "desplaza_mm": [25, 0, 0],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Luneta autocentrante de tres puntos / brazo superior"
+        ],
+        "mando": "luneta_r",
+        "entre": [0, 0.3],
+        "giro_grados": 3,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 450, 1035],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Luneta autocentrante de tres puntos / brazo inferior"
+        ],
+        "mando": "luneta_r",
+        "entre": [0, 0.3],
+        "giro_grados": -2,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 497, 977],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Luneta autocentrante de tres puntos / brazo superior"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "giro_grados": 3,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 450, 1035],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Luneta autocentrante de tres puntos / brazo inferior"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "giro_grados": -2,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 497, 977],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Luneta autocentrante de tres puntos / brazo superior",
+          "08 Luneta autocentrante de tres puntos / brazo inferior",
+          "08 Luneta autocentrante de tres puntos / cuerpo"
+        ],
+        "mando": "luneta_r",
+        "entre": [0.3, 1],
+        "desplaza_mm": [0, -75.8, -63.7],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "08 Luneta autocentrante de tres puntos / brazo superior",
+          "08 Luneta autocentrante de tres puntos / brazo inferior",
+          "08 Luneta autocentrante de tres puntos / cuerpo"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "desplaza_mm": [0, -75.8, -63.7],
+        "fuente": null
+      },
+      {
+        "nodos": [
           "05 Puerta corredera · posición abierta / hoja"
         ],
         "mando": "cierre",
@@ -1793,10 +2018,13 @@
           "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal",
           "09 Carro Z-X y cabezal de rectificado con muela CBN / muela",
           "11 Medición en proceso y reavivador / brazos de medición",
+          "11 Medición en proceso y reavivador / brazo de medición 1",
+          "11 Medición en proceso y reavivador / brazo de medición 2",
           "10 Protecciones telescópicas / izquierdo 6",
           "10 Protecciones telescópicas / derecho 1",
           "10 Protecciones telescópicas / fuelle",
-          "12 Toberas de aceite, iluminación y detección / toberas"
+          "12 Toberas de aceite, iluminación y detección / toberas",
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / cadena móvil"
         ],
         "mando": "util_x",
         "desplaza_mm": [1, 0, 0],
@@ -1807,6 +2035,8 @@
           "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal",
           "09 Carro Z-X y cabezal de rectificado con muela CBN / muela",
           "11 Medición en proceso y reavivador / brazos de medición",
+          "11 Medición en proceso y reavivador / brazo de medición 1",
+          "11 Medición en proceso y reavivador / brazo de medición 2",
           "10 Protecciones telescópicas / fuelle",
           "12 Toberas de aceite, iluminación y detección / toberas"
         ],
@@ -1816,16 +2046,11 @@
       },
       {
         "nodos": [
-          "08 Luneta autocentrante de tres puntos / brazos"
-        ],
-        "mando": "luneta_r",
-        "desplaza_mm": [0, -75.8, -63.7],
-        "fuente": null
-      },
-      {
-        "nodos": [
           "17 Preforma del cigüeñal · presentación",
-          "06 Cabezal portapieza con eje C y plato / plato"
+          "06 Cabezal portapieza con eje C y plato / plato",
+          "06 Cabezal portapieza con eje C y plato / garra 1",
+          "06 Cabezal portapieza con eje C y plato / garra 2",
+          "06 Cabezal portapieza con eje C y plato / garra 3"
         ],
         "mando": "giro",
         "vueltas": 1,
@@ -1879,6 +2104,280 @@
         ],
         "mando": "util_x",
         "desplaza_mm": [0.3333, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 32"
+        ],
+        "mando": "util_x",
+        "entre": [0, -295.3097],
+        "giro_grados": -141,
+        "eje": [0, 1, 0],
+        "centro_mm": [2657, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 32"
+        ],
+        "mando": "util_x",
+        "entre": [0, -295.3097],
+        "desplaza_mm": [-147.6549, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 32"
+        ],
+        "mando": "util_x",
+        "entre": [-295.3097, -460],
+        "desplaza_mm": [-164.6903, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 32"
+        ],
+        "mando": "util_x",
+        "entre": [0, 81.6814],
+        "giro_grados": 39,
+        "eje": [0, 1, 0],
+        "centro_mm": [2657, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 32"
+        ],
+        "mando": "util_x",
+        "entre": [0, 81.6814],
+        "desplaza_mm": [40.8407, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 31"
+        ],
+        "mando": "util_x",
+        "entre": [0, -188.4956],
+        "giro_grados": -90,
+        "eje": [0, 1, 0],
+        "centro_mm": [2657, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 31"
+        ],
+        "mando": "util_x",
+        "entre": [0, -188.4956],
+        "desplaza_mm": [-94.2478, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 31"
+        ],
+        "mando": "util_x",
+        "entre": [-188.4956, -460],
+        "desplaza_mm": [-271.5044, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 31"
+        ],
+        "mando": "util_x",
+        "entre": [0, 110],
+        "giro_grados": 52.5211,
+        "eje": [0, 1, 0],
+        "centro_mm": [2657, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 31"
+        ],
+        "mando": "util_x",
+        "entre": [0, 110],
+        "desplaza_mm": [55, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 30"
+        ],
+        "mando": "util_x",
+        "entre": [0, -81.6814],
+        "giro_grados": -39,
+        "eje": [0, 1, 0],
+        "centro_mm": [2657, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 30"
+        ],
+        "mando": "util_x",
+        "entre": [0, -81.6814],
+        "desplaza_mm": [-40.8407, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 30"
+        ],
+        "mando": "util_x",
+        "entre": [-81.6814, -460],
+        "desplaza_mm": [-378.3186, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 30"
+        ],
+        "mando": "util_x",
+        "entre": [0, 110],
+        "giro_grados": 52.5211,
+        "eje": [0, 1, 0],
+        "centro_mm": [2657, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 30"
+        ],
+        "mando": "util_x",
+        "entre": [0, 110],
+        "desplaza_mm": [55, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 20"
+        ],
+        "mando": "util_x",
+        "entre": [0, -460],
+        "desplaza_mm": [-460, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 20"
+        ],
+        "mando": "util_x",
+        "entre": [60, 110],
+        "giro_grados": 23.8732,
+        "eje": [0, 1, 0],
+        "centro_mm": [2627, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 20"
+        ],
+        "mando": "util_x",
+        "entre": [60, 110],
+        "desplaza_mm": [25, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 20"
+        ],
+        "mando": "util_x",
+        "entre": [0, 60],
+        "desplaza_mm": [60, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 4"
+        ],
+        "mando": "util_x",
+        "entre": [-360, -460],
+        "giro_grados": -47.7465,
+        "eje": [0, 1, 0],
+        "centro_mm": [2477, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 4"
+        ],
+        "mando": "util_x",
+        "entre": [-360, -460],
+        "desplaza_mm": [-50, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 3"
+        ],
+        "mando": "util_x",
+        "entre": [-260, -460],
+        "giro_grados": -95.493,
+        "eje": [0, 1, 0],
+        "centro_mm": [2527, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 3"
+        ],
+        "mando": "util_x",
+        "entre": [-260, -460],
+        "desplaza_mm": [-100, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 2"
+        ],
+        "mando": "util_x",
+        "entre": [-160, -460],
+        "giro_grados": -143.2394,
+        "eje": [0, 1, 0],
+        "centro_mm": [2577, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 2"
+        ],
+        "mando": "util_x",
+        "entre": [-160, -460],
+        "desplaza_mm": [-150, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 1"
+        ],
+        "mando": "util_x",
+        "entre": [-60, -436.9911],
+        "giro_grados": -180,
+        "eje": [0, 1, 0],
+        "centro_mm": [2627, 0, 838],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 1"
+        ],
+        "mando": "util_x",
+        "entre": [-60, -436.9911],
+        "desplaza_mm": [-188.4956, 0, 0],
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": [
+          "09 Carro Z-X y cabezal de rectificado con muela CBN / eslabón 1"
+        ],
+        "mando": "util_x",
+        "entre": [-436.9911, -460],
+        "desplaza_mm": [-23.0089, 0, 0],
         "fuente": "Geometría del modelo"
       }
     ],
@@ -1973,8 +2472,8 @@
     "tareas": {
       "OP-90": {
         "carga_y_atencion_inicial": "portico_carga",
-        "tramo_sin_reserva_de_persona": "portico_entra",
-        "atencion_final_y_descarga": "portico_descarga"
+        "tramo_sin_reserva_de_persona": "portico_entra_amarre",
+        "atencion_final_y_descarga": "portico_descarga_amarre"
       }
     },
     "anexos": [
@@ -2015,8 +2514,16 @@
         ]
       },
       "03 Cabezal izquierdo y plato": {
+        "garra 1": [
+          "Garra 1"
+        ],
+        "garra 2": [
+          "Garra 2"
+        ],
+        "garra 3": [
+          "Garra 3"
+        ],
         "plato": [
-          "Garra",
           "Plato de amarre",
           "Obturador",
           "Brida y eje del plato",
@@ -2025,8 +2532,16 @@
         ]
       },
       "04 Cabezal derecho y plato": {
+        "garra 1": [
+          "Garra 1"
+        ],
+        "garra 2": [
+          "Garra 2"
+        ],
+        "garra 3": [
+          "Garra 3"
+        ],
         "plato": [
-          "Garra",
           "Plato de amarre",
           "Obturador",
           "Brida y eje del plato",
@@ -2046,6 +2561,10 @@
         "apoyo 3": [
           "Rodillo 3",
           "Brazo de apoyo 3"
+        ],
+        "arco": [
+          "Arco abatible",
+          "Cierre del arco"
         ]
       },
       "05 Unidad de fresado interior izquierda": {
@@ -2112,6 +2631,107 @@
       }
     },
     "movimientos": [
+      {
+        "nodos": [
+          "03 Cabezal izquierdo y plato / garra 1"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, -5.6568, 5.6568],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "03 Cabezal izquierdo y plato / garra 2"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, -2.0704, -7.7272],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "03 Cabezal izquierdo y plato / garra 3"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, 7.7272, 2.0704],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "03 Cabezal izquierdo y plato",
+          "03 Cabezal izquierdo y plato / garra 1",
+          "03 Cabezal izquierdo y plato / garra 2",
+          "03 Cabezal izquierdo y plato / garra 3",
+          "03 Cabezal izquierdo y plato / plato"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "desplaza_mm": [-30, 0, 0],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "04 Cabezal derecho y plato / garra 1"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, -5.6568, 5.6568],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "04 Cabezal derecho y plato / garra 2"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, -2.0704, -7.7272],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "04 Cabezal derecho y plato / garra 3"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, 7.7272, 2.0704],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "04 Cabezal derecho y plato",
+          "04 Cabezal derecho y plato / garra 1",
+          "04 Cabezal derecho y plato / garra 2",
+          "04 Cabezal derecho y plato / garra 3",
+          "04 Cabezal derecho y plato / plato"
+        ],
+        "mando": "garras",
+        "entre": [0.3, 1],
+        "desplaza_mm": [62, 0, 0],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Luneta central / apoyo 3"
+        ],
+        "mando": "garras",
+        "entre": [0, 0.3],
+        "desplaza_mm": [0, 57.8, 15.9],
+        "fuente": null
+      },
+      {
+        "nodos": [
+          "07 Luneta central / arco",
+          "07 Luneta central / apoyo 1"
+        ],
+        "mando": "garras",
+        "entre": [0, 1],
+        "giro_grados": 120,
+        "eje": [1, 0, 0],
+        "centro_mm": [0, 1227, 1127],
+        "fuente": null
+      },
       {
         "nodos": [
           "11 Puerta corredera abierta / hoja"
@@ -2243,7 +2863,8 @@
           "07 Luneta central",
           "07 Luneta central / apoyo 1",
           "07 Luneta central / apoyo 2",
-          "07 Luneta central / apoyo 3"
+          "07 Luneta central / apoyo 3",
+          "07 Luneta central / arco"
         ],
         "mando": "luneta_x",
         "desplaza_mm": [1, 0, 0],
@@ -2253,7 +2874,13 @@
         "nodos": [
           "09 Preforma de cigüeñal",
           "03 Cabezal izquierdo y plato / plato",
-          "04 Cabezal derecho y plato / plato"
+          "04 Cabezal derecho y plato / plato",
+          "03 Cabezal izquierdo y plato / garra 1",
+          "03 Cabezal izquierdo y plato / garra 2",
+          "03 Cabezal izquierdo y plato / garra 3",
+          "04 Cabezal derecho y plato / garra 1",
+          "04 Cabezal derecho y plato / garra 2",
+          "04 Cabezal derecho y plato / garra 3"
         ],
         "mando": "giro",
         "vueltas": 1,
@@ -2386,11 +3013,11 @@
     "tareas": {
       "OP-30": {
         "carga_y_atencion_inicial": "portico_carga",
-        "tramo_sin_reserva_de_persona": "portico_entra"
+        "tramo_sin_reserva_de_persona": "portico_entra_amarre"
       },
       "OP-40": {},
       "OP-50": {
-        "atencion_final_y_descarga": "portico_descarga"
+        "atencion_final_y_descarga": "portico_descarga_amarre"
       }
     },
     "anexos": [

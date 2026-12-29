@@ -606,7 +606,8 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
 
 const leerGlb = async (id) => (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(`${archivos}maquinas/${id}.glb.gz`))).buffer, "")).scene;
 test("los cabezales de fresado y rectificado no se meten en los platos que amarran el cigüeñal", async () => {
-  const PASO_MM = 4;
+  const PASO_MM = 4,
+    AMARRE = /(plato|garra \d)$/;
   // Los nodos del GLB pierden los signos que three no admite en un nombre.
   const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, "");
   for (const op of ["OP-30", "OP-40", "OP-50", "OP-90"]) {
@@ -618,7 +619,7 @@ test("los cabezales de fresado y rectificado no se meten en los platos que amarr
     escena.traverse((o) => {
       if (!o.isMesh) return;
       const nodo = Object.keys(enPuesto(op, cicloDe(op), 0).partes[0].nodos).find((n) => [o.name, o.parent.name].some((x) => llano(x) === llano(n)));
-      if (!nodo || !/ \/ (plato|cabezal|fresa|muela)$/.test(nodo)) return;
+      if (!nodo || !/ \/ (plato|garra \d|cabezal|fresa|muela)$/.test(nodo)) return;
       // Vértices en el orden de los triángulos.
       (mallas[nodo] ??= []).push(...Array.from(o.geometry.index.array, (i) => {
         const v = new Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld).multiplyScalar(1000);
@@ -629,13 +630,13 @@ test("los cabezales de fresado y rectificado no se meten en los platos que amarr
     // Radio del plato en cada tramo de su eje. Gira, así que ocupa todo el círculo.
     const perfil = new Map(),
       tramo = (x) => Math.round(x / PASO_MM);
-    for (const [, puntos] of Object.entries(mallas).filter(([n]) => n.endsWith("plato")))
+    for (const [, puntos] of Object.entries(mallas).filter(([n]) => AMARRE.test(n)))
       for (let i = 0; i < puntos.length; i += 3) {
         const cara = puntos.slice(i, i + 3),
           xs = cara.map((p) => tramo(p[0]));
         for (let x = Math.min(...xs); x <= Math.max(...xs); x++) perfil.set(x, Math.max(perfil.get(x) ?? 0, ...cara.map(radio)));
       }
-    const utiles = Object.entries(mallas).filter(([n]) => !n.endsWith("plato"));
+    const utiles = Object.entries(mallas).filter(([n]) => !AMARRE.test(n));
     assert.ok(perfil.size > 5 && utiles.length >= 2, id);
     const historial = cicloDe(op);
     for (let t = 0; t < historial.at(-1).fin_s; t += 0.5) {
@@ -646,6 +647,60 @@ test("los cabezales de fresado y rectificado no se meten en los platos que amarr
             plato = perfil.get(tramo(q[0]));
           if (radio(q) < plato) assert.fail(`${op} en ${t}: ${nodo} entra en el plato en ${q.map(Math.round)}`);
         }
+    }
+  }
+});
+
+// Cajas de los nodos de una máquina que cumplen `cuales`, con su nombre en la ficha.
+async function cajasDe(id, cuales) {
+  const llano = (n) => n.replace(/[\s_]/g, " ").replace(/[[\].:/]/g, ""),
+    nombres = [...new Set(fichas[id].movimientos.flatMap((m) => m.nodos))].filter((n) => cuales.test(n)),
+    escena = await leerGlb(id),
+    cajas = new Map();
+  escena.updateMatrixWorld(true);
+  escena.traverse((o) => {
+    const nodo = nombres.find((n) => llano(o.name) === llano(n));
+    if (!nodo) return;
+    const { min, max } = new Box3().setFromObject(o);
+    cajas.set(nodo, [[min.x, -max.z, min.y], [max.x, -min.z, max.y]].map((v) => v.map((c) => 1000 * c)));
+  });
+  return cajas;
+}
+
+test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", async () => {
+  for (const op of ["OP-30", "OP-50", "OP-90"]) {
+    const garras = await cajasDe(modeloDe[turno.modelo.ruta[op].recurso], /garra \d$/),
+      historial = cicloDe(op);
+    let vistos = 0;
+    for (let t = 0; t < historial.at(-1).fin_s; t += 0.05) {
+      const { s, partes, pieza } = enPuesto(op, historial, t);
+      if (!pieza) continue;
+      const { centro_mm, medio_mm } = pieza.p,
+        [x, y, z] = pieza.a(centro_mm);
+      // Solo cuenta mientras la pieza baja a su asiento o sube desde él.
+      if (Math.abs(y - centro_mm[1]) > 1 || z - centro_mm[2] < 1) continue;
+      vistos++;
+      for (const [nodo, [min, max]] of garras) {
+        const dx = partes[0].nodos[nodo][12];
+        assert.ok(max[0] + dx < x - medio_mm[0] || min[0] + dx > x + medio_mm[0], `${op} en ${t.toFixed(2)}: ${nodo}`);
+      }
+      assert.ok(s.garras === 1);
+    }
+    assert.ok(garras.size >= 3 && vistos > 3, `${op}: ${vistos}`);
+  }
+});
+
+test("la cadena portacables de la Junker no se rompe al correr el carro", async () => {
+  const cajas = await cajasDe(modeloDe[turno.modelo.ruta["OP-90"].recurso], /eslabón \d+$/),
+    // Del ramal de abajo al de arriba, pasando por el codo.
+    orden = [4, 3, 2, 1, 32, 31, 30, 20].map((n) => [...cajas].find(([k]) => k.endsWith(" " + n))),
+    historial = cicloDe("OP-90");
+  for (let t = 0; t < historial.at(-1).fin_s; t += 0.2) {
+    const { nodos } = enPuesto("OP-90", historial, t).partes[0];
+    const centros = orden.map(([nodo, [min, max]]) => aplicar(nodos[nodo], min.map((v, i) => (v + max[i]) / 2)));
+    for (let i = 1; i < centros.length; i++) {
+      const d = distancia(centros[i - 1], centros[i]);
+      assert.ok(d > 35 && d < 75, `${d} mm entre eslabones en ${t}`);
     }
   }
 });
@@ -687,11 +742,13 @@ test("los carros, la mesa y la pieza no dan saltos en ninguna máquina de corte"
   const PASO_S = 0.05;
   for (const op of [...Object.keys(EN_MAQUINA), "OP-70", "OP-130"]) {
     const historial = cicloDe(op);
+    // Lo que gira se mide junto a la pieza.
+    const { mira_mm } = fichas[modeloDe[turno.modelo.ruta[op].recurso]].puesto;
     let antes;
     for (let t = 0; t < historial.at(-1).fin_s + 1; t += PASO_S) {
       const { s, partes, pieza } = enPuesto(op, historial, t);
       const puntos = new Map(
-        Object.entries(partes[0].nodos).flatMap(([nodo, m]) => (m && /^(03 Mesa|05 (Cab|Uni)|06 Uni|0[78] Lun|09 Car|10 Col|BOT|Tail)/.test(nodo) && !/muela|fresa|broca/.test(nodo) ? [[nodo, m.slice(12, 15)]] : [])),
+        Object.entries(partes[0].nodos).flatMap(([nodo, m]) => (m && /^(03 Mesa|05 (Cab|Uni)|06 Uni|0[78] Lun|09 Car|10 Col|BOT|Tail)/.test(nodo) && !/muela|fresa|broca/.test(nodo) ? [[nodo, aplicar(m, mira_mm)]] : [])),
       );
       // Un vértice de la pieza delata un giro brusco, también al pasar de un amarre al otro.
       if (pieza && s.gesto.a.piezas[0] === "asiento" && s.gesto.b.piezas[0] === "asiento")
@@ -733,7 +790,7 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
     if (!s.proceso.corta) continue;
     const { rasgo } = s.proceso.a;
     const central = Math.abs(rasgo.centro[2]) < 1 && Math.abs(rasgo.centro[0] + 355) < 20;
-    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos / brazos"][13]));
+    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos / cuerpo"][13]));
   }
   assert.deepEqual([...retirada.get(false)], [0]);
   assert.deepEqual([...retirada.get(true)], [-75.8]);

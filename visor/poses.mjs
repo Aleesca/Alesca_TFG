@@ -1,5 +1,5 @@
 // Pose de cada parte móvil en un instante, sin gráficos. Cotas en mm con Z hacia arriba, como en Fusion.
-import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, lavado } from "./ejes.mjs";
+import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, lavado, suave } from "./ejes.mjs";
 import { delCuerpo, pasoCorto, pasos } from "./personas.mjs";
 import { UTILES as CORTES, aparta, apuntar, encajar, procesoEn, separacion } from "./proceso.mjs";
 import { UTILES, gesto, preparacion } from "./tareas.mjs";
@@ -281,7 +281,7 @@ function ejesLagun(ficha, suya, { acceso, ciclo, proceso }) {
 }
 
 const SIN_ALCANCE_MM = 10,
-  SUELTA_LUNETA_MM = 20;
+  SUELTA_LUNETA = 0.2;
 // Carros de las máquinas en las que gira el cigüeñal. Cada útil va por X y por la dirección en la que toca la pieza.
 // Una luneta que corre por las mismas guías no tiene radio. La que está fija se retira de la zona en la que estorba.
 function ejesTorno({ utiles, movimientos, piezas: [pieza] }, { solido, giro }, e) {
@@ -309,7 +309,7 @@ function ejesTorno({ utiles, movimientos, piezas: [pieza] }, { solido, giro }, e
           [, hy, hz] = q.hacia,
           desde = (a, b) => (a - cy) * hy + (b - cz) * hz;
         r = separacion({ ...e, retirada }, q.radio_mm, desde(y, z), (y - cy) * hz - (z - cz) * hy, solido.libre_mm) - desde(uy, uz);
-      } else if (q.radio_mm === undefined) r = limitar(Math.abs(va) / SUELTA_LUNETA_MM);
+      } else if (q.radio_mm === undefined) r = Number(va !== 0);
       return [[q.mando + "_x", va], [q.mando + "_r", r]];
     }),
   );
@@ -330,7 +330,17 @@ function ejesProceso(ficha, { proceso }) {
   const { a, b, u } = proceso;
   const [de, hasta] = [a, b].map((e) => (e ? (e.p ? ejesTaladro : ejesTorno)(ficha, proceso, e) : {}));
   const mandos = {};
-  for (const k of Object.keys({ ...de, ...hasta })) mandos[k] = (de[k] ?? 0) + ((hasta[k] ?? 0) - (de[k] ?? 0)) * u;
+  let v = u,
+    luneta;
+  if ((de.luneta_x ?? 0) !== (hasta.luneta_x ?? 0)) {
+    // La luneta suelta antes de que los carros se muevan y vuelve a sujetar cuando paran.
+    const ini = de.luneta_r ? 0 : SUELTA_LUNETA,
+      fin = hasta.luneta_r ? 1 : 1 - SUELTA_LUNETA;
+    v = suave(limitar((u - ini) / (fin - ini)));
+    luneta = Math.min(1, ini ? u / ini : 1, fin < 1 ? (1 - u) / (1 - fin) : 1);
+  }
+  for (const k of Object.keys({ ...de, ...hasta })) mandos[k] = (de[k] ?? 0) + ((hasta[k] ?? 0) - (de[k] ?? 0)) * v;
+  if (luneta !== undefined) mandos.luneta_r = luneta;
   const giro = Math.max(...["indexado", "mesa"].map((k) => Math.abs((hasta[k] ?? 0) - (de[k] ?? 0))));
   if (giro) mandos.broca_y += aparta(giro, u);
   return mandos;

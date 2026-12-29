@@ -77,10 +77,10 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 - **Cubiertas.** Los fuelles y las cubiertas telescópicas no se pliegan, y los carros los atraviesan. En la Komatsu y la Junker sí se recogen.
 - **Culata.** Las herramientas que se montan en los cambios intermedios no están definidas y se nombran como mandrinado.
 - **Haas, OP-20 y OP-100.** El portaherramientas es un esquema. El CAD solo trae la torreta.
-- **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. En OP-50 ninguna llega a la brida ni a la punta de la nariz, y ahí espera abierta. Se supone que la luneta corre por las guías y suelta mientras lo hace. Las garras y el arco de la luneta no se abren, así que el pórtico pasa la pieza a través de ellos.
+- **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. En OP-50 ninguna llega a la brida ni a la punta de la nariz, y ahí espera abierta. Se supone que la luneta suelta, corre por las guías y vuelve a sujetar. En la carga se abren las garras y el arco de la luneta, y los cabezales retroceden por sus guías. Esas carreras son ilustrativas.
 - **WIDMA, OP-60 y OP-110.** La broca del CAD es la de las galerías y sirve también para la brida. Se ocultan en OP-110 el plato, el contrapunto y la luneta, porque el plato del CAD tapa la brida, así que la pieza aparece sin amarre.
 - **Inductoheat, OP-70.** La primera estación templa las muñequillas y la segunda los apoyos, y el pórtico pasa la pieza de una a otra. La pieza no gira.
-- **Junker, OP-90.** La muela del CAD tiene 500 mm de diámetro. En **Pieza** se reduce a 150 mm para dejar ver la superficie. Mientras trabaja el apoyo central, la luneta se retira 99 mm por su eje, una carrera ilustrativa. La cadena portacables no sigue al carro. Las garras tampoco se abren en la carga.
+- **Junker, OP-90.** La muela del CAD tiene 500 mm de diámetro. En **Pieza** se reduce a 150 mm para dejar ver la superficie. Mientras trabaja el apoyo central, la luneta abre los brazos y se retira 99 mm por su eje. En la carga hace lo mismo, las garras se abren, el cabezal y el contrapunto retroceden y los brazos de medición se levantan. Esas carreras son ilustrativas.
 - **CEMB, OP-130.** La pieza gira sobre los rodillos. No se dibuja el taladro corrector porque no hay datos de la corrección.
 
 ## Reconstrucción
