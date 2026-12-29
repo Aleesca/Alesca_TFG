@@ -1,3 +1,15 @@
+import type { Recinto, Lugar } from "./carretillas.mjs";
+import type { Objeto, Segundos } from "./datos.mjs";
+import type { Turno } from "./turno.mjs";
+import type { Vehiculo } from "./vehiculos.mjs";
+type Camion = NonNullable<ReturnType<typeof enPatio>>;
+type Carretilla = ReturnType<ReturnType<typeof carretillas>["enLinea"]>;
+type Centros = Record<string, number[]>;
+export type Ejes = Record<string, Record<string, Centros>>;
+type Posicion = Pick<Lugar, "x" | "y"> & Partial<Lugar>;
+type Carga = Lugar & { viaja?: boolean; pasillo?: number | false };
+type Partes = Record<string, T.Matrix4 | null>;
+interface Campo { fachada?: boolean; ojo?: T.Vector3; ve(centro: T.Vector3, radio: number): boolean }
 // Almacenes, muelles y patio para Omniverse. Solo hay nodos con su modelo y su pose: la malla la carga la aplicación.
 import * as T from "three";
 import { carretillas } from "./carretillas.mjs";
@@ -14,32 +26,29 @@ const GRADO = Math.PI / 180;
 const CUADROS = 4; // los que la aplicación puede llevar de retraso
 const ESPERA_A_BORDO_S = 120; // en las paradas más largas se dibuja la carretilla sin conductor
 
-const trasladar = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z);
+const trasladar = (x: number, y: number, z: number) => new T.Matrix4().makeTranslation(x, y, z);
 /** Giro alrededor de un punto del modelo. */
-const girar = (eje, a, [x, y, z]) =>
-  trasladar(x, y, z).multiply(new T.Matrix4()["makeRotation" + eje](a)).multiply(trasladar(-x, -y, -z));
+const girar = (eje: "Y" | "Z", a: number, [x, y, z]: number[]) =>
+  trasladar(x, y, z).multiply(new T.Matrix4()[`makeRotation${eje}`](a)).multiply(trasladar(-x, -y, -z));
 
 // Partes que se mueven y su punto de giro, en metros del modelo: X hacia delante y Z hacia arriba.
 const PARTES = {
-  Tractora: (p, centros) => {
-    const partes = { Cuerpo: null };
+  Tractora: (p: Camion, centros: Centros) => {
+    const partes: Partes = { Cuerpo: null };
     for (const [nombre, centro] of Object.entries(centros)) {
       const rueda = girar("Y", p.ruedas, centro);
       partes[nombre] = nombre === "EjeMotriz" ? rueda : girar("Z", p.direccion, centro).multiply(rueda);
     }
     return partes;
   },
-  Semirremolque: () => ({ Cuerpo: null }),
-  Link: () => ({ Cuerpo: null }),
-  Dolly: () => ({ Cuerpo: null }),
-  Retractil: ({ z, r }) => ({
+  Retractil: ({ z, r }: Carretilla) => ({
     Cuerpo: null,
     Mastil: trasladar(r, 0, 0),
     Tramo2: trasladar(r, 0, Math.max(0, z - 1.2) / 2),
     Tramo3: trasladar(r, 0, Math.max(0, z - 1.2)),
     Horquillas: trasladar(r, 0, z),
   }),
-  Contrapesada: ({ z }) => ({
+  Contrapesada: ({ z }: Carretilla) => ({
     Cuerpo: null,
     RuedasD: null,
     RuedasT: null,
@@ -48,7 +57,7 @@ const PARTES = {
     Horquillas: trasladar(0, 0, z),
   }),
 };
-export const MODELO = { retractil: "Retractil", contrapesada: "Contrapesada" };
+export const MODELO: Record<string, string> = { retractil: "Retractil", contrapesada: "Contrapesada" };
 // Postura de quien conduce, en milímetros del modelo. En la retráctil va sentado de lado, con la palanca del mástil a la derecha.
 export const AL_MANDO = {
   contrapesada: {
@@ -68,7 +77,7 @@ export const AL_MANDO = {
 };
 const PONER_EN_PIE = new T.Matrix4().makeRotationX(Math.PI / 2);
 
-export function logistica(grupo, geo) {
+export function logistica(grupo: T.Object3D, geo: Recinto) {
   const [largo, ancho] = geo.nave_m;
   const PATIO_Z = geo.patio_z_m;
   const raiz = new T.Group();
@@ -76,13 +85,13 @@ export function logistica(grupo, geo) {
   grupo.add(raiz);
   const nombres = Object.keys(geo.sitios);
   const indice = new Map(nombres.map((k, i) => [k, i]));
-  const nodos = new Map();
-  let usados = new Set();
-  const suelo = ({ x, y, z = 0, giro = 0 }) =>
+  const nodos = new Map<string, T.Object3D>();
+  let usados = new Set<T.Object3D>();
+  const suelo = ({ x, y, z = 0, giro = 0 }: Posicion) =>
     trasladar(x - largo / 2, z, ancho / 2 - y).multiply(new T.Matrix4().makeRotationY(giro * GRADO)).multiply(new T.Matrix4().makeRotationX(-Math.PI / 2));
 
   /** Pone un modelo con nombre en una pose. Lo que no se ponga en un instante no se ve. */
-  function poner(ruta, modelo, matriz) {
+  function poner(ruta: string[], modelo: string, matriz: T.Matrix4) {
     const clave = ruta.join("/");
     let nodo = nodos.get(clave);
     if (!nodo) {
@@ -102,9 +111,9 @@ export function logistica(grupo, geo) {
   );
   const tela = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
   const formas = cuerpo();
-  const conductores = new Map();
+  const conductores = new Map<string, T.Mesh[]>();
   /** Sienta a alguien en la carretilla mientras trabaja. En una espera larga queda vacía. */
-  function conducir(clave, medio, base, aBordo) {
+  function conducir(clave: string, medio: string, base: T.Matrix4, aBordo: boolean) {
     if (!conductores.has(clave)) {
       const mallas = formas.map((geometria, k) => {
         const malla = new T.Mesh(geometria, tela);
@@ -115,20 +124,20 @@ export function logistica(grupo, geo) {
       });
       conductores.set(clave, mallas);
     }
-    conductores.get(clave).forEach((malla, k) => {
+    conductores.get(clave)!.forEach((malla, k) => {
       malla.visible = aBordo;
       malla.matrix.multiplyMatrices(base, posturas[medio][k]);
       malla.matrixWorldNeedsUpdate = true;
     });
   }
-  const vehiculo = (ruta, modelo, base, pose, centros = {}) => {
-    for (const [parte, mueve] of Object.entries(PARTES[modelo](pose, centros)))
+  const vehiculo = (ruta: string[], modelo: string, base: T.Matrix4, pose: Camion | Carretilla, centros: Centros = {}) => {
+    for (const [parte, mueve] of Object.entries("ruedas" in pose ? (modelo === "Tractora" ? PARTES.Tractora(pose, centros) : { Cuerpo: null }) : (modelo === "Retractil" ? PARTES.Retractil : PARTES.Contrapesada)(pose)))
       poner([...ruta, parte], `${modelo}/${parte}`, mueve ? base.clone().multiply(mueve) : base);
   };
 
-  const jornadas = new WeakMap();
-  function abrir(turno) {
-    const { bastidores, apertura, cambios, camiones: visitas, movimientos } = turno.logistica;
+  const jornadas = new WeakMap<Turno, ReturnType<typeof abrir> & { ejes?: Ejes }>();
+  function abrir(turno: Turno) {
+    const { bastidores, apertura, cambios, camiones: visitas, movimientos } = turno.logistica!;
     const camiones = new Map(visitas.map((c) => [c.id, c]));
     const atraques = Object.fromEntries(
       Object.keys(geo.puertas).map((p) => {
@@ -152,43 +161,44 @@ export function logistica(grupo, geo) {
       exigir(indice.has(sitio) || !/^(ENT|PT|LLENOS|VACIOS|PEDIDO|RETORNO)/.test(sitio), "Sitio desconocido: " + sitio);
     return { bastidores, camiones, agendas, equipo, estado: historia({ bastidores, apertura, cambios }) };
   }
-  const de = (turno) => {
+  const de = (turno: Turno) => {
     if (!jornadas.has(turno)) jornadas.set(turno, abrir(turno));
-    return jornadas.get(turno);
+    return jornadas.get(turno)!;
   };
 
-  let dibujados = [];
+  let dibujados: string[] = [];
   // Dónde quedó cada bastidor y cada camión en el último cuadro, en metros de nave. Los anteriores se guardan
   // porque la aplicación puede preguntar por el que aún tiene en pantalla.
-  let sitioDe = new Map(),
-    camionEn = new Map(),
-    recientes = [];
-  const alMundo = ({ x, y, z = 0 }) => [x - largo / 2, z, ancho / 2 - y];
+  let sitioDe = new Map<number, Carga>(),
+    camionEn = new Map<string, Camion>(),
+    recientes: [Segundos, typeof sitioDe, typeof camionEn][] = [];
+  const alMundo = ({ x, y, z = 0 }: Posicion) => [x - largo / 2, z, ancho / 2 - y];
   /** Coordenadas de un punto en los ejes de otro sitio. */
-  const enEjes = ({ x, y, giro = 0 }, p) => {
+  const enEjes = ({ x, y, giro = 0 }: Posicion, p: Posicion) => {
     const [c, s] = [Math.cos(giro * GRADO), Math.sin(giro * GRADO)];
     return [(p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s];
   };
-  const centro = (p) => ({ ...enCaja(p, [-5.5, 0, 0], geo.enganche_m), z: PATIO_Z + 4.2 });
+  const centro = (p: Camion) => ({ ...enCaja(p, [-5.5, 0, 0], geo.enganche_m), z: PATIO_Z + 4.2 });
   return {
     de,
     /** Sitio de cada bastidor en el último cuadro, en metros de nave. */
     bastidores: () => sitioDe,
     /** Punto de la escena sobre un bastidor o un camión. Nada si no está en el recinto. */
-    donde([tipo, id]) {
-      if (tipo === "camion") return camionEn.has(id) ? alMundo(centro(camionEn.get(id))) : null;
+    donde([tipo, id]: Objeto) {
+      if (tipo === "camion") return camionEn.has(id) ? alMundo(centro(camionEn.get(id)!)) : null;
       const l = sitioDe.get(id);
       return l ? alMundo({ ...l, z: (l.z ?? 0) + ALTO_BASTIDOR_M }) : null;
     },
     /** Desde dónde se mira de cerca, respecto a ese punto. En una estantería, desde su pasillo. */
-    cerca([tipo, id]) {
+    cerca([tipo, id]: Objeto) {
       if (tipo === "camion") return [16, 7, 14];
       const { pasillo } = sitioDe.get(id) ?? {};
       return pasillo ? [2.6, 0.9, 3.4 * pasillo] : [4.5, 2.2, 3];
     },
     /** Bastidor o camión al que pertenece un punto de la escena en el cuadro del instante `t`. */
-    tocado([x, z, y], t) {
-      const [, sitioDe, camionEn] = recientes.findLast((c) => c[0] === t) ?? recientes.at(-1);
+    tocado([x, z, y]: number[], t: Segundos): Objeto | null {
+      if (!recientes.length) return null;
+      const [, sitioDe, camionEn] = recientes.findLast((c) => c[0] === t) ?? recientes.at(-1)!;
       const p = { x: x + largo / 2, y: ancho / 2 - y };
       for (const [b, l] of sitioDe) {
         const [u, v] = enEjes(l, p).map(Math.abs);
@@ -203,14 +213,14 @@ export function logistica(grupo, geo) {
       return null;
     },
     /** Coloca lo que se mueve y devuelve los huecos cuyo contenido ha cambiado desde la llamada anterior. */
-    actualizar(turno, vehiculos, t, campo) {
+    actualizar(turno: Turno, vehiculos: Vehiculo[], t: Segundos, campo?: Campo | null) {
       raiz.visible = Boolean(turno.logistica);
       if (!turno.logistica) return [];
       const { bastidores, camiones, agendas, equipo, estado, ejes } = de(turno);
       const antes = usados;
       usados = new Set();
       const cuenta = new Map();
-      function carga(b, piezas, lugar, visible = true) {
+      function carga(b: number, piezas: number, lugar: Carga, visible = true) {
         sitioDe.set(b, lugar);
         if (!visible) return;
         const c = clase(bastidores[b], piezas);
@@ -219,7 +229,7 @@ export function logistica(grupo, geo) {
         poner(["Cargas", c, `Bastidor ${k + 1}`], "Cargas/" + c, suelo(lugar));
       }
       for (const mallas of conductores.values()) for (const m of mallas) m.visible = false;
-      const poses = new Map();
+      const poses = new Map<string, Lugar>();
       for (const { clave, medio, unidad, linea } of agendas) {
         const p = equipo.enLinea(linea, t);
         poses.set(clave, equipo.sobre(medio, p));
@@ -231,14 +241,14 @@ export function logistica(grupo, geo) {
         if (v.viaje) {
           const a = v.giro * GRADO;
           const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
-          poses.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza * SUBE_M, giro: v.giro - 90 });
+          poses.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza! * SUBE_M, giro: v.giro - 90 });
         }
       const puertas = Object.fromEntries(Object.keys(geo.puertas).map((p) => [p, { hoja: 0, rampa: 0, ocupada: false }]));
       sitioDe = new Map();
       camionEn = new Map();
       recientes = [...recientes.slice(1 - CUADROS), [t, sitioDe, camionEn]];
       const visibles = new Set();
-      const interior = campo?.fachada && campo.ojo.x > -largo / 2 && campo.ojo.x < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
+      const interior = campo?.fachada && campo.ojo && campo.ojo.x > -largo / 2 && campo.ojo.x < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
       for (const c of camiones.values()) {
         const p = enPatio(c, geo.rutas, t);
         if (!p) continue;
@@ -250,7 +260,7 @@ export function logistica(grupo, geo) {
           if (!p.atracado || !p.muelle.hoja || !campo.ve(boca, 2.5)) continue;
         }
         const partes = modulos(p, geo.enganche_m);
-        const enCampo = ({ x, y }, radio) => campo.ve(new T.Vector3(x - largo / 2, PATIO_Z + 2, ancho / 2 - y), radio);
+        const enCampo = ({ x, y }: Posicion, radio: number) => campo!.ve(new T.Vector3(x - largo / 2, PATIO_Z + 2, ancho / 2 - y), radio);
         if (campo && !enCampo(p, 6) && !partes.some((m) => enCampo(m, 13))) continue;
         visibles.add(c.id);
         vehiculo(["Camiones", c.id, "Tractora"], "Tractora", suelo({ x: p.x, y: p.y, z: PATIO_Z, giro: p.tractora / GRADO }), p, ejes?.[c.id]?.Tractora);
@@ -270,7 +280,7 @@ export function logistica(grupo, geo) {
       }
       for (const [puerta, { hoja, rampa, ocupada }] of Object.entries(puertas)) {
         const base = suelo({ x: 0, y: geo.puertas[puerta] });
-        const parte = (nombre, mueve) => poner(["Puertas", puerta, nombre], "Puerta/" + nombre, mueve ? base.clone().multiply(mueve) : base);
+        const parte = (nombre: string, mueve?: T.Matrix4) => poner(["Puertas", puerta, nombre], "Puerta/" + nombre, mueve ? base.clone().multiply(mueve) : base);
         parte("Marco");
         parte("Hoja", trasladar(0, 0, HOJA_M * hoja));
         parte("Rampa");
@@ -278,7 +288,7 @@ export function logistica(grupo, geo) {
         parte(ocupada ? "SemaforoRojo" : "SemaforoVerde");
       }
       const ahora = estado(t);
-      const huecos = new Array(nombres.length).fill("");
+      const huecos = new Array<string>(nombres.length).fill("");
       ahora.sitios.forEach((sitio, b) => {
         const i = indice.get(sitio);
         if (i !== undefined) {
@@ -291,11 +301,11 @@ export function logistica(grupo, geo) {
         if (sitio.startsWith("CAMION/")) {
           const [, id, k] = sitio.split("/");
           const p = camionEn.get(id);
-          if (p) carga(b, ahora.piezas[b], { ...enCaja(p, geo.caja[camiones.get(id).plazas][k], geo.enganche_m), viaja: !p.atracado }, visibles.has(id));
-        } else if (poses.has(sitio)) carga(b, ahora.piezas[b], poses.get(sitio));
+          if (p) carga(b, ahora.piezas[b], { ...enCaja(p, geo.caja[camiones.get(id)!.plazas][Number(k)], geo.enganche_m), viaja: !p.atracado }, visibles.has(id));
+        } else if (poses.has(sitio)) carga(b, ahora.piezas[b], poses.get(sitio)!);
       });
       for (const nodo of antes) if (!usados.has(nodo)) nodo.visible = false;
-      const cambian = huecos.flatMap((c, i) => (c === (dibujados[i] ?? "") ? [] : [[i, c]]));
+      const cambian = huecos.flatMap<[number, string]>((c, i) => (c === (dibujados[i] ?? "") ? [] : [[i, c]]));
       dibujados = huecos;
       return cambian;
     },

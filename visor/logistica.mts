@@ -12,7 +12,7 @@ export const filas = ([campos, ...valores]: Tabla) =>
   valores.map((v) => Object.fromEntries(campos.map((k, i) => [k, v[i]])) as unknown as Movimiento);
 
 /** Un lugar en movimiento no es un hueco: `CAMION/id/k`, o el medio que lleva la carga y su unidad. */
-export function historia({ bastidores, apertura, cambios }: Logistica) {
+export function historia({ bastidores, apertura, cambios }: Pick<Logistica, "apertura" | "bastidores" | "cambios">) {
   const n = bastidores.length;
   exigir(apertura.length === n, "Falta la apertura de algún bastidor");
   const corte = ({ sitios, piezas, estados }: Inventario) => ({ sitios: [...sitios], piezas: [...piezas], estados: [...estados] });

@@ -1,3 +1,9 @@
+import type { Recinto } from "./carretillas.mjs";
+import type { Turno } from "./turno.mjs";
+import type { Vehiculo } from "./vehiculos.mjs";
+import type { Segundos } from "./datos.mjs";
+interface Cuerpo { nombre: string; equipo: string; cajas: number[][]; poses: Float32Array }
+export interface Ventana { desde: Segundos; hasta: Segundos; paso: Segundos }
 // Volúmenes simplificados del almacén, los muelles y el patio para buscar contactos con PhysX en un tramo de la jornada.
 // Cada caja es [x0, x1, y0, y1, z0, z1] en metros, en los ejes del modelo o de la nave, con Z hacia arriba.
 import * as T from "three";
@@ -8,12 +14,12 @@ import { CONTORNO_M } from "./vehiculos.mjs";
 const CELDA_M = 4; // lo fijo que queda fuera de las celdas por las que pasa algo en movimiento no se envía
 const QUIETO_M = 0.01;
 const MARGEN_S = 20; // las horquillas entran antes de tomar el bastidor y salen después de dejarlo
-const lados = (x0, x1, y0, y1, z0, z1) => [[x0, x1, y0, y1, z0, z1], [x0, x1, -y1, -y0, z0, z1]];
+const lados = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => [[x0, x1, y0, y1, z0, z1], [x0, x1, -y1, -y0, z0, z1]];
 
-const mastil = (x, medio, ancho, z0, z1) => lados(x - 0.05, x + 0.05, medio - ancho, medio, z0, z1);
-const horquillas = (x) => lados(x, x + 1.15, 0.2, 0.3, 0.03, 0.07);
+const mastil = (x: number, medio: number, ancho: number, z0: number, z1: number) => lados(x - 0.05, x + 0.05, medio - ancho, medio, z0, z1);
+const horquillas = (x: number) => lados(x, x + 1.15, 0.2, 0.3, 0.03, 0.07);
 // Cotas de los modelos de `modelos.py`. Las ruedas del camión y el paragolpes trasero van en cajas que las envuelven.
-const VOLUMENES = {
+const VOLUMENES: Record<string, number[][]> = {
   "Retractil/Cuerpo": [[-1.02, 0.02, -0.69, 0.69, 0.05, 2.24], ...lados(0, 0.92, 0.53, 0.69, 0.02, 0.32)],
   "Retractil/Mastil": mastil(0.18, 0.42, 0.09, 0.12, 3.2),
   "Retractil/Tramo2": mastil(0.2, 0.35, 0.08, 0.14, 3.16),
@@ -42,9 +48,9 @@ const PASO_COLUMNA_M = 1.1,
   CORONACION_M = 8.7;
 
 /** Pilares, estanterías, fachada, rampas de muelle, bolardos y guías de rueda. */
-function fijos({ sitios, almacenes, pilares, nave_m: [, ancho], puertas, patio_z_m: patio }) {
-  const lista = [];
-  const poner = (nombre, ...cajas) => cajas.forEach((caja) => lista.push({ nombre, caja }));
+function fijos({ sitios, almacenes, pilares, nave_m: [, ancho], puertas, patio_z_m: patio }: Recinto) {
+  const lista: { nombre: string; caja: number[] }[] = [];
+  const poner = (nombre: string, ...cajas: number[][]) => cajas.forEach((caja) => lista.push({ nombre, caja }));
   const [a, b] = pilares.seccion_m;
   for (const [k, [x, y]] of Object.entries(pilares.centros)) poner("Pilar " + k, [x - a / 2, x + a / 2, y - b / 2, y + b / 2, 0, 10]);
   const hileras = Map.groupBy(
@@ -82,15 +88,15 @@ function fijos({ sitios, almacenes, pilares, nave_m: [, ancho], puertas, patio_z
  * Cuerpos de un tramo y su pose en cada instante: x, y, z y giro en grados, sin número si ese instante no está.
  * `lleva` dice qué bastidor mueve cada equipo y entre qué instantes, porque entonces el contacto es lo normal.
  */
-export function volumenes(turno, geo, vehiculosEn, { desde, hasta, paso }) {
+export function volumenes(turno: Turno, geo: Recinto, vehiculosEn: (t: Segundos) => Vehiculo[], { desde, hasta, paso }: Ventana) {
   const grupo = new T.Group();
   const recinto = logistica(grupo, geo);
   const [largo, ancho] = geo.nave_m;
-  const cuerpos = new Map();
+  const cuerpos = new Map<string, Cuerpo>();
   const n = Math.floor((hasta - desde) / paso + 1e-6) + 1;
-  function poner(k, nombre, equipo, cajas, pose) {
+  function poner(k: number, nombre: string, equipo: string, cajas: number[][], pose: number[]) {
     if (!cuerpos.has(nombre)) cuerpos.set(nombre, { nombre, equipo, cajas, poses: new Float32Array(4 * n).fill(NaN) });
-    cuerpos.get(nombre).poses.set(pose, 4 * k);
+    cuerpos.get(nombre)!.poses.set(pose, 4 * k);
   }
   for (let k = 0; k < n; k++) {
     const t = desde + k * paso;
@@ -117,11 +123,11 @@ export function volumenes(turno, geo, vehiculosEn, { desde, hasta, paso }) {
   }
 
   const pasa = new Set();
-  const celda = (x, y) => Math.floor(x / CELDA_M) + "/" + Math.floor(y / CELDA_M);
-  const moviles = [],
-    quietos = [];
+  const celda = (x: number, y: number) => Math.floor(x / CELDA_M) + "/" + Math.floor(y / CELDA_M);
+  const moviles: Cuerpo[] = [],
+    quietos: Cuerpo[] = [];
   /** Celdas del rectángulo que envuelve una caja girada en su sitio. */
-  function cubrir([x0, x1, y0, y1], x, y, a) {
+  function cubrir([x0, x1, y0, y1]: number[], x: number, y: number, a: number) {
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const [u, v, w, h] = [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2];
     const [cx, cy] = [x + c * u - s * v, y + s * u + c * v];
@@ -136,16 +142,16 @@ export function volumenes(turno, geo, vehiculosEn, { desde, hasta, paso }) {
     (cambia || equipo ? moviles : quietos).push(c);
     if (cambia) for (let i = 0; i < p.length; i += 4) if (p[i] === p[i]) for (const caja of c.cajas) cubrir(caja, p[i], p[i + 1], (p[i + 3] * Math.PI) / 180);
   }
-  const cerca = ([x0, x1, y0, y1]) => {
+  const cerca = ([x0, x1, y0, y1]: number[]) => {
     for (let x = x0; x < x1 + CELDA_M; x += CELDA_M) for (let y = y0; y < y1 + CELDA_M; y += CELDA_M) if (pasa.has(celda(Math.min(x, x1), Math.min(y, y1)))) return true;
     return false;
   };
-  const enSitio = ({ nombre, poses: [x, y, z, giro] }) => {
+  const enSitio = ({ nombre, poses: [x, y, z, giro] }: Cuerpo) => {
     const [a, b] = Math.abs(Math.sin((giro * Math.PI) / 180)) > 0.5 ? [0.6, 0.5] : [0.5, 0.6];
     return { nombre, caja: [x - a, x + a, y - b, y + b, z + BASTIDOR[4], z + BASTIDOR[5]] };
   };
   const lleva = [];
-  for (const m of filas(turno.logistica.movimientos)) {
+  for (const m of filas(turno.logistica!.movimientos)) {
     if (m.deja_s < desde - MARGEN_S || m.toma_s > hasta + MARGEN_S) continue;
     const equipo = m.medio in MODELO ? `${MODELO[m.medio]} ${m.unidad}` : "AGV " + m.unidad;
     lleva.push([equipo, "Bastidor " + m.bastidor, m.toma_s - MARGEN_S, m.deja_s + MARGEN_S]);
