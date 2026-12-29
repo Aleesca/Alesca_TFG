@@ -56,6 +56,7 @@ export async function leer(bytes) {
   const minutos = Array.from({ length: Math.ceil((b - a) / 60) }, () => []);
   const ciclos = new Map();
   const porPuesto = new Map();
+  const misiones = [];
   for (const [tipo, tabla] of Object.entries(eventos)) {
     const campos = tabla[0];
     for (let i = 1; i < tabla.length; i++) {
@@ -80,6 +81,7 @@ export async function leer(bytes) {
           e.piezas.every((id) => ids.has(e.familia + id)),
           "Pieza desconocida",
         );
+      if (tipo === "misiones") misiones.push(e);
       if (e.recurso && tipo !== "colas") {
         agrupar(porPuesto, clave(e), e);
         if (e.ciclo) agrupar(ciclos, e.ciclo, e);
@@ -94,6 +96,7 @@ export async function leer(bytes) {
   }
   for (const lista of [...porPuesto.values(), ...ciclos.values()])
     lista.sort((x, y) => x.inicio_s - y.inicio_s);
+  misiones.sort((x, y) => x.inicio_s - y.inicio_s);
   for (const lista of porPuesto.values())
     exigir(
       lista.every((e, i) => !i || lista[i - 1].fin_s <= e.inicio_s + 1e-7),
@@ -128,6 +131,7 @@ export async function leer(bytes) {
     balance,
     ciclos,
     porPuesto,
+    misiones,
     indicadores: (t) =>
       indices.map(([f, entradas, salidas]) => {
         const n = contar(salidas, t);

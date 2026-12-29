@@ -405,23 +405,11 @@ const PLANTILLAS = {
     {},
   ],
 
-  // La maniobra de la carretilla no se enseña: la cesta aparece en el carro con la persona apartada.
+  // La carretilla deja la cesta antes de esta tarea y la retira después de la descarga. Entre las dos, el carro queda fuera.
   horno_carga: [
-    ...[
-      { haz: "Abre el horno", s: 2, en: "puerta_0", der: "puerta_horno", mira: "puerta_horno" },
-      { s: 2.5, en: "puerta_1", mueve: { puerta: 0.34 } },
-      { s: 2.5, en: "puerta_2", mueve: { puerta: 0.67 } },
-      { s: 2.5, en: "puerta_3", mueve: { puerta: 1 } },
-      { s: 0.6, ...SUELTA },
-      { haz: "Saca el carro", s: 2, en: "vuelta", ...SUELTA, mira: "carro" },
-      { s: 2.2, en: "carro_0" },
-      { s: 1, izq: "carro_i", der: "carro_d" },
-      { s: 7, en: "carro_1", mueve: { carro: 1 } },
-    ],
-    { haz: "Espera la cesta apartado", s: 4, en: "aparte", ...SUELTA, mira: "carro" },
-    { s: 100 },
-    { haz: "Comprueba el asiento de la cesta", s: 0, pieza: "asiento" },
-    { s: 3, en: "junto", izq: "reposo", der: "reposo", mira: "pieza" },
+    { haz: "Espera a que se aparte la carretilla", s: 0, en: "aparte", ...SUELTA, mira: "pieza", mueve: { puerta: 1, carro: 1 } },
+    { s: 8 },
+    { haz: "Comprueba el asiento de la cesta", s: 3, en: "junto" },
     { inclina: 20 },
     { haz: "Mete el carro", s: 4, en: "carro_1", izq: "carro_i", der: "carro_d", mira: "carro", inclina: 0 },
     { s: 8, en: "carro_0", mueve: { carro: 0 } },
@@ -446,19 +434,8 @@ const PLANTILLAS = {
     { s: 2.2, en: "carro_0" },
     { s: 1, izq: "carro_i", der: "carro_d" },
     { s: 7, en: "carro_1", mueve: { carro: 1 } },
-    { haz: "Espera apartado a que retiren la cesta", s: 4, en: "aparte", ...SUELTA, mira: "carro" },
-    { s: 100 },
-    { s: 0, pieza: null },
+    { haz: "Espera apartado a la carretilla", s: 4, en: "aparte", ...SUELTA, mira: "carro" },
     {},
-    { haz: "Mete el carro", s: 4, en: "carro_1", izq: "carro_i", der: "carro_d" },
-    { s: 8, en: "carro_0", mueve: { carro: 0 } },
-    { s: 0.8, ...SUELTA },
-    { haz: "Cierra el horno", s: 3, en: "vuelta", ...SUELTA, mira: "puerta_horno" },
-    { s: 2, en: "puerta_3", der: "puerta_horno" },
-    { s: 2.5, en: "puerta_2", mueve: { puerta: 0.67 } },
-    { s: 2.5, en: "puerta_1", mueve: { puerta: 0.34 } },
-    { s: 2.5, en: "puerta_0", mueve: { puerta: 0 } },
-    { s: 1, der: "reposo" },
   ],
 };
 // Sitios de la pieza que la llevan en las manos. Sin nadie en el puesto vuelve a su último apoyo.

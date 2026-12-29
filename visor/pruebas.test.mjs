@@ -17,6 +17,7 @@ import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { piezas } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
+import { trafico } from "./vehiculos.mjs";
 
 const archivos = "../build/u45/app/ui/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
@@ -291,6 +292,36 @@ test("cada misión tiene un recorrido entre accesos", () => {
       fila[campos.indexOf("origen")] + "/" + fila[campos.indexOf("destino")];
     assert.ok(vias[k]?.length >= 2, k);
   }
+});
+
+test("los vehículos no saltan ni corren y la carretilla deja la cesta antes de que empiece la carga", () => {
+  const vehiculos = trafico(turno.modelo, fichas, instalados, json("pasillos.json"), turno);
+  const en = (t) => vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t);
+  const PASO_S = 0.5;
+  let antes = [];
+  for (let t = inicio_s + 1; t < inicio_s + 14400; t += PASO_S) {
+    const ahora = en(t);
+    assert.equal(ahora.filter((v) => v.flota === "termico" && !v.apoyada).length, 1);
+    ahora.forEach((v) => {
+      const w = antes.find((w) => w.flota === v.flota && w.viaje === v.viaje && !w.apoyada);
+      if (!w || v.apoyada) return;
+      const d = distancia(v.xy, w.xy);
+      assert.ok(d <= 2 * PASO_S, `${v.flota} a ${d / PASO_S} m/s en ${t}`);
+      assert.ok(Math.abs(Math.sin(((v.giro - w.giro) * Math.PI) / 360)) < 0.4, `${v.flota} gira de golpe en ${t}`);
+    });
+    antes = ahora;
+  }
+  // En cuanto empieza la carga la cesta ya está en el carro y la carretilla se ha apartado.
+  turno.modelo.unidades.forEach((u, j) => {
+    const { puesto, amarres } = fichas[instalados[j].modelo];
+    if (!puesto?.carretilla_mm) return;
+    const [cx, cy] = amarres[0].lugar.desplaza_mm.map((v, k) => v / 1000 + [instalados[j].x_m, instalados[j].y_m, 0][k]);
+    for (const e of turno.porPuesto.get(clave(u)).filter((x) => x.tipo === "fases" && x.fase === 1 && x.inicio_s > inicio_s + 60)) {
+      const cestas = (t) => en(t).filter((v) => v.cargado && distancia([v.xy[0] + 1.838, v.xy[1]], [cx, cy]) < 0.01);
+      assert.equal(cestas(e.inicio_s - 0.1).length, 1, "sin cesta en " + e.inicio_s);
+      assert.equal(cestas(e.inicio_s + 0.1).length, 0);
+    }
+  });
 });
 
 test("la última llegada anterior al cierre pertenece al turno", () => {

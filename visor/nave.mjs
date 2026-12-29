@@ -6,6 +6,7 @@ import { CAMISA, OFICINA, PARTES, cuerpo, esqueleto } from "./personas.mjs";
 import { amarres, anexos, puesto, situacion } from "./poses.mjs";
 import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
+import { trafico } from "./vehiculos.mjs";
 
 export const colores = {
   libre: 0x8191a0,
@@ -101,10 +102,11 @@ function colocar(mallas, i, suelo, pose, paso) {
 // La carga genérica es ilustrativa. Las horquillas toman la cesta por su lado largo,
 // separada del talón lo que sobresale el carro del horno.
 const VEHICULOS = {
-  Al: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0] },
-  Fe: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0] },
+  Al: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0], sube_mm: 120 },
+  Fe: { modelo: "pudu-mp2000", carga: [-0.265, 0.2, 0], sube_mm: 120 },
   termico: {
     modelo: "maxmover-cb-d-2000",
+    sube_mm: 100,
     cesta: new T.Matrix4()
       .makeRotationY(Math.PI / 2)
       .setPosition(-1.838, 0.09, 0),
@@ -113,6 +115,7 @@ const VEHICULOS = {
     modelo: "pudu-t300",
     carga: [-0.1, 0.333, 0],
     escala: [0.68, 0.35, 0.61],
+    sube_mm: 60,
   },
 };
 
@@ -202,14 +205,6 @@ export function nave(
     });
   const origen = (x, y) =>
     new T.Vector3(x - plano.largo_m / 2, 0, plano.ancho_m / 2 - y);
-  const vias = new Map(
-    Object.entries(caminos).map(([k, xy]) => {
-      const camino = new T.CurvePath();
-      for (let i = 1; i < xy.length; i++)
-        camino.add(new T.LineCurve3(origen(...xy[i - 1]), origen(...xy[i])));
-      return [k, camino];
-    }),
-  );
   const rotulos = [];
   const paleta = {
     prod: 0xc9d2d4,
@@ -406,10 +401,9 @@ export function nave(
   const enPlano = new T.Matrix4().setPosition(origen(0, 0));
   const plantillas = new WeakMap();
   // Personas sin tarea en el instante t, con la matriz de cada parte. Quien no se dibuja no la lleva.
-  function libres(historiales, t, zancada) {
-    if (!plantillas.has(historiales))
-      plantillas.set(historiales, personal(modelo, fichas, puestos, a_pie, historiales));
-    return plantillas.get(historiales)(t, zancada).map(({ nombre, destino, postura }) => ({
+  function libres(turno, t, zancada) {
+    if (!plantillas.has(turno)) plantillas.set(turno, personal(modelo, fichas, puestos, a_pie, turno.porPuesto));
+    return plantillas.get(turno)(t, zancada).map(({ nombre, destino, postura }) => ({
       nombre,
       destino,
       huesos: postura && esqueleto(postura).map((m) => m.premultiply(enPlano)),
@@ -428,7 +422,8 @@ export function nave(
       ),
     ]),
   );
-  const cestas = lote(grupo, maquinas["cesta-revenido"], flota.termico);
+  // La de la carretilla y las que esperan en el carro de cada horno.
+  const cestas = lote(grupo, maquinas["cesta-revenido"], flota.termico + unidades.filter((u) => u.recurso === "horno_revenido_OP80").length);
   const rodantes = [...Object.values(vehiculos), cestas];
   for (const [id, l] of [...Object.entries(vehiculos), ["cesta-revenido", cestas]])
     Object.assign(l.duenos, Array.from({ length: n }, (_, i) => ["Vehículos", `${id} ${i + 1}`]));
@@ -450,42 +445,40 @@ export function nave(
       .setPosition(x, y + alerta * 0.16, z)
       .premultiply(p.base);
   }
-  // Vehículo de una misión y su carga en el instante t, o nulo si no circula.
-  function transporte(e, t) {
-    const via = vias.get(e.origen + "/" + e.destino);
-    if (!via || t >= e.retorno_s) return null;
-    const vuelta = t >= e.entrega_s;
-    const f = vuelta
-      ? (e.retorno_s - t) / (e.retorno_s - e.entrega_s)
-      : Math.max(0, (t - e.recogida_s) / (e.entrega_s - e.recogida_s));
-    const d = via.getTangent(f);
-    const base = new T.Matrix4()
-      .makeRotationY(Math.atan2(-d.z, d.x) + (vuelta ? Math.PI : 0))
-      .setPosition(via.getPoint(f));
-    const { modelo: vehiculo, carga, escala, cesta } = VEHICULOS[e.flota],
-      cargado = !vuelta && t >= e.recogida_s;
+  // Vehículo en su sitio con las horquillas a `mm` del suelo, y lo que lleva encima.
+  function rodado({ flota: tipo, xy, giro, alza, mm, cargado }) {
+    const { modelo: vehiculo, carga, escala, cesta, sube_mm } = VEHICULOS[tipo];
+    const sube = mm ?? alza * sube_mm;
+    const base = new T.Matrix4().makeRotationY((giro * Math.PI) / 180).setPosition(origen(...xy));
     const lugar = cesta?.clone() ?? new T.Matrix4().makeTranslation(...carga);
     if (escala) lugar.scale(new T.Vector3(...escala));
+    lugar.premultiply(matriz.makeTranslation(0, (sube - sube_mm) / 1000, 0)).premultiply(base);
     return {
       modelo: vehiculo,
       base,
-      nodos: puesto(fichas, vehiculo, [], { elevacion: Number(cargado) }).partes[0].nodos,
-      cesta: cargado && cesta ? lugar.premultiply(base) : null,
-      carga: cargado && carga ? lugar.premultiply(base) : null,
+      nodos: puesto(fichas, vehiculo, [], { elevacion: sube / sube_mm }).partes[0].nodos,
+      cesta: cargado && cesta ? lugar : null,
+      carga: cargado && carga ? lugar : null,
     };
+  }
+  const agendas = new WeakMap();
+  /** Vehículos en el instante t. La carretilla del horno sigue su propia agenda y se ve todo el turno. */
+  function transportes(turno, viajes, t) {
+    if (!agendas.has(turno)) agendas.set(turno, trafico(modelo, fichas, puestos, caminos, turno));
+    return agendas.get(turno)(viajes, t);
   }
   return {
     suelo,
     baldosas,
     baliza,
-    transporte,
+    transportes,
     libres,
     sentados,
     rotulos,
     volumenes,
     posiciones,
     pisos,
-    actualizar(historiales, ocupadas, viajes, t, seleccion, zancada) {
+    actualizar(turno, ocupadas, viajes, t, seleccion, zancada) {
       let presentes = 0,
         c = 0,
         gesto = "";
@@ -499,7 +492,7 @@ export function nave(
       unidades.forEach((u, j) => {
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
-        const s = situacion(modelo, fichas[p.modelo], historiales.get(clave(u)) ?? [], t, e);
+        const s = situacion(modelo, fichas[p.modelo], turno.porPuesto.get(clave(u)) ?? [], t, e);
         const persona = animar(j, s);
         tono.setHex(colores[estado(e)]);
         baldosas.setColorAt(j, tono);
@@ -518,7 +511,7 @@ export function nave(
         }
       });
       llenarOficinas(t, zancada);
-      const sueltas = libres(historiales, t, zancada);
+      const sueltas = libres(turno, t, zancada);
       for (const { nombre: quien, huesos } of sueltas) {
         vestir(plaza.get(quien), huesos);
         vistos.add(plaza.get(quien));
@@ -536,12 +529,11 @@ export function nave(
       balizas.instanceMatrix.needsUpdate = true;
       balizas.instanceColor.needsUpdate = true;
       baldosas.instanceColor.needsUpdate = true;
-      for (const e of viajes) {
-        const v = transporte(e, t);
-        if (!v) continue;
-        rodar(vehiculos[v.modelo], v.base, v.nodos);
-        if (v.cesta) rodar(cestas, v.cesta);
-        if (v.carga) desplazar(cargas, c++, v.carga);
+      for (const v of transportes(turno, viajes, t)) {
+        const { modelo: vehiculo, base, nodos, cesta, carga } = rodado(v);
+        if (!v.apoyada) rodar(vehiculos[vehiculo], base, nodos);
+        if (cesta) rodar(cestas, cesta);
+        if (carga) desplazar(cargas, c++, carga);
       }
       return { presentes, gesto };
     },

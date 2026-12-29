@@ -124,6 +124,8 @@ que el carro se carga fuera del horno con grúa o carretilla
 - Se descarta una mesa elevadora por horno, porque añade un equipo fijo y otra
   transferencia, y la carretilla ya alcanza la altura. El puente grúa también
   aparece en la industria, pero no hay ninguno previsto sobre `OP-80`.
+- El [simulador](../visor/README.md) dibuja esta maniobra con las posiciones que
+  verifica la comprobación de abajo. El motor no la cobra como tarea aparte.
 - La carretilla entra por el oeste, porque la puerta abierta queda al este. Después
   retrocede hasta librar el carro y gira hacia `TRUNK-CIG-M`. Los tres hornos se
   han desplazado 1 m al este dentro de su zona para que el giro no ocupe
