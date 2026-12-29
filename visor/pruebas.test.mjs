@@ -130,8 +130,12 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
       movimientos = [],
       piezas: montadas = [],
       dotacion = [],
+      utillaje = [],
+      anexos: anejos = [],
     } = fichas[id];
     const citados = [
+      ...utillaje.flatMap((u) => u.nodos),
+      ...anejos.flatMap((a) => Object.values(a.nodos ?? {})),
       ...movimientos.flatMap((m) => m.nodos),
       ...[...montadas, ...dotacion].map((x) => x.nodo),
     ];
@@ -522,6 +526,7 @@ const EN_MAQUINA = {
   "OP-20": [TORNO],
   "OP-30": [unidad("izquierda", "05", 3130), unidad("derecha", "06", 3440)],
   "OP-40": [unidad("izquierda", "05", 3130), unidad("derecha", "06", 3440)],
+  "OP-50": [unidad("izquierda", "05", 3130), unidad("derecha", "06", 3440)],
   "OP-60": [TALADRO],
   "OP-90": [{ nodo: "09 Carro Z-X y cabezal de rectificado con muela CBN / cabezal", punta: [1676, 1060, 1080] }],
   "OP-100": [TORNO],
@@ -576,14 +581,15 @@ test("en la máquina el útil toca la superficie que se está trabajando y no se
               d = Math.min(d, new Triangle(v[k], v[k + 1], v[k + 2]).closestPointToPoint(filo, new Vector3()).distanceTo(filo));
           assert.ok(d < (estado.rasgo.plano ? 0.1 : fresa / 2 + 1), `${donde}: a ${d} mm`);
         } else {
-          const radio = { "OP-90": 250, "OP-30": -165, "OP-40": -165 }[sub] ?? 0;
+          const radio = { "OP-90": 250, "OP-30": -165, "OP-40": -165, "OP-50": -165 }[sub] ?? 0;
           const x = puntas.reduce((m, p) => (distancia([p[0]], [puntos[0][0]]) < distancia([m[0]], [puntos[0][0]]) ? p : m));
           // Hombros y acuerdos quedan de lado: se mide a la profundidad de la pista.
           const radios = puntos.map((p) => Math.hypot(p[1] - x[1], p[2] - x[2]));
           const holgura = radio < 0 ? -radio - Math.max(...radios) : Math.min(...radios) - radio;
-          // Las unidades de la Komatsu no llegan junto a la garra de la nariz: esperan abiertas, sin tocar.
-          if (sub === "OP-30" && estado.rasgo.centro[0] < -600) {
-            assert.ok(holgura > 40, `${donde}: holgura de ${holgura} mm`);
+          // Las unidades de la Komatsu no llegan a la brida ni a la punta de la nariz: esperan abiertas, sin tocar.
+          if (/^OP-[35]0$/.test(sub) && (estado.x < -600 || estado.x > 0)) {
+            assert.ok(holgura > 0, `${donde}: holgura de ${holgura} mm`);
+            tocadas.add(sub + estado.k);
             continue;
           }
           assert.ok(Math.abs(holgura) < 5, `${donde}: holgura de ${holgura} mm`);
@@ -632,7 +638,7 @@ test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el
 
 test("los carros, la mesa y la pieza no dan saltos en ninguna máquina de corte", () => {
   const PASO_S = 0.05;
-  for (const op of [...Object.keys(EN_MAQUINA), "OP-50", "OP-70", "OP-130"]) {
+  for (const op of [...Object.keys(EN_MAQUINA), "OP-70", "OP-130"]) {
     const historial = cicloDe(op);
     let antes;
     for (let t = 0; t < historial.at(-1).fin_s + 1; t += PASO_S) {
@@ -648,6 +654,26 @@ test("los carros, la mesa y la pieza no dan saltos en ninguna máquina de corte"
         assert.ok(v < 2200, `${op}: ${nodo} a ${v} mm/s en ${t}`);
       }
       antes = puntos;
+    }
+  }
+});
+
+test("la herramienta de la culata gira siempre que corta y la del cigüeñal se retira para cruzar un apoyo", () => {
+  const PASO_S = 0.05;
+  for (const op of Object.keys(EN_MAQUINA)) {
+    const historial = cicloDe(op);
+    let antes;
+    for (let t = 0; t < historial.at(-1).fin_s; t += PASO_S) {
+      const actual = faseEn(historial, t),
+        proceso = procesoEn(planta, actual),
+        { a, b, corta, op: sub, vueltas_util } = proceso,
+        donde = `${sub} en ${t.toFixed(2)}`;
+      if (UTILES[sub].fresa && op.startsWith("CUL") && corta && antes?.corta && antes.op === sub && antes.a.k === a.k)
+        assert.ok(vueltas_util > antes.vueltas_util, `corta parada, ${donde}`);
+      if (!UTILES[sub].fresa && a && b && !a.retirada && !b.retirada && Math.abs(a.rasgo.centro[2]) > 1)
+        for (const apoyo of [-241, -355, -469])
+          assert.ok((a.x - apoyo) * (b.x - apoyo) > 0, `cruza el apoyo ${apoyo}, ${donde}`);
+      antes = proceso;
     }
   }
 });

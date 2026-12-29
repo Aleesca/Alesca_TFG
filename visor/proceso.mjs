@@ -32,8 +32,10 @@ const RAPIDO_MM_S = 400,
   VACIO_MM = 5;
 // El útil se aparta hasta 300 mm del eje A antes de indexar: lo que falta desde la cara, a 145 mm.
 const APARTA_MM = 155;
-// Entre dos contraplatos hay como mucho 70,5 mm. A esa distancia el útil sigue en el mismo apoyo y no se retira.
-const MISMO_APOYO_MM = 75;
+// Un apoyo mide como mucho 70,5 mm entre contraplatos y una muñequilla 41 mm. Dentro de ellos el útil no se retira. Las
+// dos muñequillas centrales están en fase y a 73 mm, con contrapesos entre medias.
+const MISMO_APOYO_MM = 75,
+  MISMA_MUNEQUILLA_MM = 45;
 const SOLAPE = 0.7;
 const VUELTAS_INTERPOLADAS = 3;
 const VUELTAS_UTIL_S = 1.5;
@@ -192,7 +194,8 @@ const programa = (solido, op, total, vuelve) =>
       tramos.push({ a, b, s: 0.1 + Math.max(mm / RAPIDO_MM_S, Math.abs((b.A ?? 0) - (a.A ?? 0)) / INDEXA_GRADOS_S) });
     }
     const corta = (k, hasta = k + 1) => tramos.push({ k, hasta });
-    const mismoApoyo = ({ centro: [x, , z] }, { centro: [x2, , z2] }) => Math.abs(x - x2) < MISMO_APOYO_MM && Math.abs(z - z2) < 1;
+    const mismoApoyo = (r, { centro: [x2, , z2] }) =>
+      Math.abs(r.centro[0] - x2) < (enApoyo(r) ? MISMO_APOYO_MM : MISMA_MUNEQUILLA_MM) && Math.abs(r.centro[2] - z2) < 1;
     if (cfg.calor) {
       // Cada estación calienta a la vez todo lo suyo.
       const segunda = rasgos.findIndex(enApoyo);
@@ -268,10 +271,12 @@ export function procesoEn({ piezas: solidos, ruta }, { e, hecho, total }) {
     enPrograma(solido, subs[k], hecho_, total_, culata ? k === subs.length - 1 && subs[0] : undefined);
   if (cortes[previas] === j) {
     const op = subs[previas],
-      dura = total - 2 * ENTRADA_S;
+      // La culata ya llega colocada y se corta desde el principio de la fase.
+      entrada = culata ? 0 : ENTRADA_S,
+      dura = total - 2 * entrada;
     // Gira lo que queda entre la entrada y la salida, y un número entero de vueltas la deja como la amarró el pórtico.
     const vueltas = (por_s) =>
-      dura > 0 ? Math.round(por_s * dura) * girado(Math.max(0, Math.min(dura, hecho - ENTRADA_S)), dura) : 0;
+      dura > 0 ? Math.round(por_s * dura) * girado(Math.max(0, Math.min(dura, hecho - entrada)), dura) : 0;
     return {
       ...comun,
       op,
@@ -282,10 +287,10 @@ export function procesoEn({ piezas: solidos, ruta }, { e, hecho, total }) {
   }
   const op = subs[Math.min(previas, subs.length - 1)];
   if (!culata) return { ...comun, op, ...quieto(null) };
-  const { s } = fases[cortes[previas % subs.length]];
   const empieza = estado(solido, subs[previas % subs.length], 0, 0, 1);
   if (!previas || previas === subs.length) return { ...comun, op, ...quieto(empieza) };
   // Entre dos cortes, el útil espera donde acabó y viaja en la aproximación o, si la hay, en el indexado.
+  const { s } = fases[cortes[previas - 1]];
   const { b: acaba } = enCorte(previas - 1, s, s);
   const viaje = fases.findLastIndex((f, k) => k < cortes[previas] && /^(aproximacion|indexado_A)$/.test(f.nombre));
   if (j !== viaje) return { ...comun, op, ...quieto(j < viaje ? acaba : empieza) };

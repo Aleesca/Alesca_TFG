@@ -77,7 +77,7 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 - **Cubiertas.** Los fuelles y las cubiertas telescópicas no se pliegan, y los carros los atraviesan.
 - **Culata.** Las herramientas que se montan en los cambios intermedios no están definidas y se nombran como mandrinado.
 - **Haas, OP-20 y OP-100.** El portaherramientas es un esquema. El CAD solo trae la torreta.
-- **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. Ninguna llega a la superficie junto a la garra de la nariz, donde espera abierta. En los extremos, el cabezal se solapa con los platos y con las protecciones. Se supone que la luneta corre por las guías y suelta mientras lo hace.
+- **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. Ninguna llega a la brida ni al hombro contiguo, y en OP-50 tampoco a la punta de la nariz. Ahí espera abierta. En los extremos, el cabezal se solapa con los platos y con las protecciones. Se supone que la luneta corre por las guías y suelta mientras lo hace.
 - **WIDMA, OP-60 y OP-110.** La broca del CAD es la de las galerías y sirve también para la brida. Se ocultan en OP-110 el plato, el contrapunto y la luneta, porque el plato del CAD tapa la brida, así que la pieza aparece sin amarre.
 - **Inductoheat, OP-70.** La primera estación templa las muñequillas y la segunda los apoyos, y el pórtico pasa la pieza de una a otra. La pieza no gira.
 - **Junker, OP-90.** La muela del CAD tiene 500 mm de diámetro. En **Pieza** se reduce a 150 mm para dejar ver la superficie. En el apoyo central coincide con la luneta, y junto a la brida el cabezal roza el plato.
