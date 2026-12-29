@@ -221,7 +221,7 @@ function lugares({ puesto }, pieza, i, asiento, en) {
     const sale = nombre.endsWith("_s");
     const lugar = fijos[sale ? nombre.slice(0, -2) : nombre];
     if (lugar) return [...lugar.map((v, i) => v + (sale ? (portico.salida_mm?.[i] ?? 0) : 0)), giro_grados];
-    const sitio = puesto.sitios_pieza[nombre];
+    const sitio = pieza.sitios_pieza?.[nombre] ?? puesto.sitios_pieza[nombre];
     const [sx, sy, sz, giro] = sitio[i]?.length ? sitio[i] : sitio;
     return [sx, sy, sz + medio_mm[2], giro];
   };

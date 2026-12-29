@@ -40,6 +40,7 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Presencia con la plantilla ampliada | [`contrastar_presencia.py`](../scripts/distribucion_planta/contrastar_presencia.py) y [`balancear_superficies_sup08.py`](../scripts/distribucion_planta/balancear_superficies_sup08.py) | Salida del script |
 | Reservas de manutención | [`comprobar_reservas.py`](../scripts/distribucion_planta/comprobar_reservas.py) | `dp/reservas.json` |
 | Carga de los hornos de revenido | [`comprobar_carga_horno.py`](../scripts/distribucion_planta/comprobar_carga_horno.py) | `dp/carga-horno.json` |
+| Pórticos, plumas ligeras y soportes de piezas | [`comprobar_medios_carga.py`](../scripts/distribucion_planta/comprobar_medios_carga.py) | `dp/medios-carga.json` |
 | Muelles | [`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py) | `dp/dimensionado-muelles-des.json` |
 | Maniobras de camiones | [`comprobar_maniobras.py`](../scripts/distribucion_planta/comprobar_maniobras.py) | Salida del script |
 | Reposición de preformas | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `fab/reposicion-consumo-real.json` y `fab/reposicion-colas-criticas.json` |
@@ -1260,8 +1261,42 @@ pluma giratoria ligera de columna dedicada (`base Ø530 mm`, alcance `2,9–3,0 
 `270°`) para asistir el marco superior (`estudio-fabricacion.json#/culata_util/propiedades_cad_fusion`),
 sin ampliar la superficie de planta ([rutas](rutas-fabricacion.md#culata) y
 [costes](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3)); la
-implantación geométrica frente a puertas de cabina y soportes queda pendiente de
-ingeniería de proveedor.
+posición de estudio está en el [plano de
+implantación](#pórticos-plumas-ligeras-y-soportes-de-piezas) y la definitiva
+queda pendiente de ingeniería de proveedor.
+
+### Pórticos, plumas ligeras y soportes de piezas
+
+Cada puesto reserva sitio en su zona para el equipo con el que se carga. El
+[plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg) dibuja en la
+capa `MEDIOS-DE-CARGA` lo que ese equipo apoya en el suelo, y la
+[ficha de cada máquina](../visor/maquinas.json) guarda las cotas en `suelo_mm`.
+
+- **Cigüeñales.** Las máquinas de `OP-20` a `OP-130` se cargan con un pórtico de
+  doble pinza propio, como el previsto en [rutas](rutas-fabricacion.md). Tiene una
+  columna y una cuna delante de la puerta. La viga pasa por encima de quien camina.
+  `OP-10` y `OP-140` usan el polipasto de su banco y `OP-80`, el
+  [carro del horno](intralogistica-automatizada.md#carga-del-carro-de-op-80).
+- **Culatas en `CUL-01-A`.** La pluma ligera de la
+  [reserva de CUL-01](#reserva-espacial-de-cul-01) va con una peana para el marco
+  superior.
+- **Culatas y tapas.** Las Lagun y la lavadora de tapas tienen al lado una mesa. En
+  los bancos no hay, porque estrecharía la franja de paso y en `TAP-02` cerraría el
+  único camino a los dos del este. Cada banco tiene un apoyo para culata y otro para
+  tapa, y la pieza que entra o sale espera en el que no se está usando.
+
+La posición, la altura de la viga y la sección de las columnas son supuestos
+propios. La carga y las velocidades de referencia son las del
+[Güdel ZP-4](https://www.gudel.com/products/linearaxis/zp), que no publica la
+altura de la viga ni las columnas. La comprobación exige que cada equipo quede en
+su zona y que se llegue a pie a todos los puestos por pasos de 1 m. En la LPW, la
+columna cae dentro del rectángulo que envuelve a los periféricos, pero no toca
+ninguna pieza del modelo. No se comprueban la cimentación, el barrido de la viga ni el
+vallado.
+
+Los tiempos a pie del motor no incluyen el rodeo a estos equipos, que está en
+`camino_a_pie_m`. Incorporarlo cambia una entrada de la simulación anual y obliga
+a repetirla.
 
 ### Traspasos entre amarres de CUL-01
 

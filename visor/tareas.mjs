@@ -83,17 +83,17 @@ const EN_BANCO = {
   ],
 };
 
-// Banco sin utillaje: la pieza llega al soporte y vuelve a él.
+// Banco sin utillaje: la pieza llega al apoyo libre del banco y vuelve a él.
 const TRAER = [
   { haz: "Toma la pieza", s: 1.6, en: "soporte", ...PIEZA },
-  { haz: "Lleva la pieza al banco", s: 1, pieza: "brazos" },
+  { haz: "Cambia la pieza de apoyo", s: 1, pieza: "brazos" },
   { s: 2, en: "banco" },
-  { haz: "Deja la pieza en el banco", s: 1.4, pieza: "asiento" },
+  { haz: "Deja la pieza en el apoyo", s: 1.4, pieza: "asiento" },
   { s: 0.8, ...SUELTA },
 ];
 const RETIRAR = [
   { haz: "Toma la pieza", s: 1.6, en: "banco", ...PIEZA, inclina: 0 },
-  { haz: "Lleva la pieza al soporte", s: 1, pieza: "brazos" },
+  { haz: "Lleva la pieza al apoyo de salida", s: 1, pieza: "brazos" },
   { s: 2.2, en: "salida" },
   { s: 1.4, pieza: "salida" },
   { s: 0.8, ...SUELTA },
@@ -319,6 +319,8 @@ const PLANTILLAS = {
 
   // La cuna del lote espera en la propia mesa de la lavadora.
   ciguenal_rebabar: [
+    { haz: "Entra al lado de carga", s: 0, en: "fuera", ...SUELTA },
+    { s: 1.9, en: "cuna" },
     { ...GUIAR[0], haz: "Guía la pieza hasta la cuna" },
     { s: 1.9, pieza: "asiento", pinza: "pieza" },
     { s: 1, ...SUELTA, pinza: "colgada" },
@@ -328,6 +330,8 @@ const PLANTILLAS = {
     { s: 1.4, en: "panel" },
     { haz: "Da marcha", s: 0.8, der: "marcha" },
     { s: 0.7, der: "reposo" },
+    { haz: "Sale del puesto", s: 1.2, en: "paso", mira: null },
+    { s: 2.6, en: "fuera" },
   ],
   ciguenal_lavar: [
     { s: 5, en: null, mueve: { rodillos: 1 } },

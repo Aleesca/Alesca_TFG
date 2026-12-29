@@ -237,6 +237,32 @@ test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
 // Nadie trabaja y la pieza está en su asiento.
 const APOYADA = { piezas: ["asiento"], apoyos: ["asiento"], cual: 0 };
 const EN_SU_SITIO = { a: APOYADA, b: APOYADA, u: 1 };
+test("lo que cada equipo de carga apoya en el suelo es lo que reserva su ficha", () => {
+  let equipos = 0;
+  for (const [id, m] of Object.entries(fichas))
+    for (const { modelo, operaciones = Object.keys(m.tareas ?? {}), suelo_mm } of m.anexos ?? []) {
+      if (!suelo_mm) continue;
+      const parte = poses(fichas, id, operaciones, situacion(turno.modelo, m, [], 0)).find((p) => p.modelo === modelo);
+      const apoyos = [];
+      esquemas[modelo]().traverse((malla) => {
+        const pose = parte.nodos[malla.userData.name];
+        if (!malla.isMesh || pose === null) return;
+        const { array } = malla.geometry.attributes.position,
+          caja = new Box3();
+        for (let i = 0; i < array.length; i += 3) {
+          const punto = aplicar(pose ?? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], array.slice(i, i + 3));
+          const [x, y, z] = aplicar(parte.base, punto);
+          if (z < 1) caja.expandByPoint(new Vector3(x, y, 0));
+        }
+        if (!caja.isEmpty()) apoyos.push([caja.min.x, caja.min.y, caja.max.x, caja.max.y]);
+      });
+      assert.equal(apoyos.length, suelo_mm.length, id);
+      apoyos.flat().forEach((v, i) => assert.ok(Math.abs(v - suelo_mm.flat()[i]) < 0.1, `${id}: ${apoyos}`));
+      equipos++;
+    }
+  assert.equal(equipos, 13);
+});
+
 test("la cesta entra en el horno con el carro y solo está mientras hay piezas", () => {
   const cesta = (presente, cierre) =>
     poses(fichas, "nabertherm-w2200", ["OP-80"], {
