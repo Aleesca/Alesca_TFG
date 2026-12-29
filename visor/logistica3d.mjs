@@ -21,17 +21,15 @@ const girar = (eje, a, [x, y, z]) =>
 
 // Partes que se mueven y su punto de giro, en metros del modelo: X hacia delante y Z hacia arriba.
 const PARTES = {
-  Tractora: (p) => ({
-    Cuerpo: null,
-    RuedaI: girar("Z", p.direccion, [3.731, 1.105, 0.502]).multiply(girar("Y", p.ruedas, [3.731, 1.105, 0.502])),
-    RuedaD: girar("Z", p.direccion, [3.731, -1.095, 0.506]).multiply(girar("Y", p.ruedas, [3.731, -1.095, 0.506])),
-    EjeMotriz: girar("Y", p.ruedas, [0, 0, 0.506]),
-  }),
-  Semirremolque: (p) => ({
-    Cuerpo: null,
-    PuertaI: girar("Z", -265 * GRADO * p.caja, [-12.058, 1.271, 1.3]),
-    PuertaD: girar("Z", 265 * GRADO * p.caja, [-12.058, -1.271, 1.3]),
-  }),
+  Tractora: (p, centros) => {
+    const partes = { Cuerpo: null };
+    for (const [nombre, centro] of Object.entries(centros)) {
+      const rueda = girar("Y", p.ruedas, centro);
+      partes[nombre] = nombre === "EjeMotriz" ? rueda : girar("Z", p.direccion, centro).multiply(rueda);
+    }
+    return partes;
+  },
+  Semirremolque: () => ({ Cuerpo: null }),
   Link: () => ({ Cuerpo: null }),
   Dolly: () => ({ Cuerpo: null }),
   Retractil: ({ z, r }) => ({
@@ -123,8 +121,8 @@ export function logistica(grupo, geo) {
       malla.matrixWorldNeedsUpdate = true;
     });
   }
-  const vehiculo = (ruta, modelo, base, pose) => {
-    for (const [parte, mueve] of Object.entries(PARTES[modelo](pose)))
+  const vehiculo = (ruta, modelo, base, pose, centros = {}) => {
+    for (const [parte, mueve] of Object.entries(PARTES[modelo](pose, centros)))
       poner([...ruta, parte], `${modelo}/${parte}`, mueve ? base.clone().multiply(mueve) : base);
   };
 
@@ -255,16 +253,19 @@ export function logistica(grupo, geo) {
         const enCampo = ({ x, y }, radio) => campo.ve(new T.Vector3(x - largo / 2, PATIO_Z + 2, ancho / 2 - y), radio);
         if (campo && !enCampo(p, 6) && !partes.some((m) => enCampo(m, 13))) continue;
         visibles.add(c.id);
-        vehiculo(["Camiones", c.id, "Tractora"], "Tractora", suelo({ x: p.x, y: p.y, z: PATIO_Z, giro: p.tractora / GRADO }), p);
+        vehiculo(["Camiones", c.id, "Tractora"], "Tractora", suelo({ x: p.x, y: p.y, z: PATIO_Z, giro: p.tractora / GRADO }), p, ejes?.[c.id]?.Tractora);
         for (const m of partes) {
           const baseMod = m.puertas
             ? { ...enCaja(p, [0, 0, 0], geo.enganche_m), z: PATIO_Z }
             : { x: m.x, y: m.y, z: PATIO_Z, giro: m.rumbo / GRADO };
           const ruta = ["Camiones", c.id, m.nombre];
           const base = suelo(baseMod);
-          vehiculo(ruta, m.modelo, base, { ...p, caja: m.puertas ? p.caja : 0 });
-          for (const [parte, centro] of Object.entries(ejes?.[c.id]?.[m.modelo] ?? {}))
-            poner([...ruta, parte], m.modelo + "/" + parte, base.clone().multiply(girar("Y", p.ruedas, centro)));
+          vehiculo(ruta, m.modelo, base, p);
+          for (const [parte, centro] of Object.entries(ejes?.[c.id]?.[m.modelo] ?? {})) {
+            const angulo = (parte === "PuertaI" ? -265 : 265) * GRADO * (m.puertas ? p.caja : 0);
+            const giro = parte.startsWith("Puerta") ? girar("Z", angulo, centro) : girar("Y", p.ruedas, centro);
+            poner([...ruta, parte], m.modelo + "/" + parte, base.clone().multiply(giro));
+          }
         }
       }
       for (const [puerta, { hoja, rampa, ocupada }] of Object.entries(puertas)) {

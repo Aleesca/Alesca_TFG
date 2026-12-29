@@ -1029,6 +1029,9 @@ test("ocultar el camión conserva su ubicación y al volver al patio se recupera
   almacen.actualizar(jornada, [], t);
   const tractora = grupo.children[0].children.find((n) => n.userData.ruta().join("/") === `Logística/Camiones/${c.id}/Tractora/Cuerpo`);
   const inicial = tractora.matrix.clone();
+  const { nuevas } = espejo({ Planta: grupo })();
+  const partes = nuevas.modelos.filter((m) => m.ruta[2] === "Camiones" && m.ruta[3] === c.id);
+  assert.ok(partes.length > 1 && partes.every((m) => m.visita === c.id));
   almacen.actualizar(jornada, [], t + 1, { ve: () => false });
   assert.equal(tractora.visible, false);
   assert.ok(almacen.donde(["camion", c.id]));

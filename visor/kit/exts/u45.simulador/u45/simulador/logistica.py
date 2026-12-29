@@ -5,7 +5,7 @@ contenido sin mover a los demás.
 """
 
 import json
-import zlib
+import random
 from collections import defaultdict
 
 import carb
@@ -59,6 +59,7 @@ class Logistica:
             self._cargar(self.biblioteca, carpeta / "modelos.usdc", oculto=True)
             pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
         self.vehiculos = None
+        self._visitas = {}
         self._variantes = {p: [] for p in DE_VEHICULOS}
         if VEHICULOS.exists():
             self.vehiculos = base.AppendChild("Vehiculos")
@@ -66,12 +67,24 @@ class Logistica:
                 self._cargar(self.vehiculos, VEHICULOS, oculto=True)
             for hijo in self.etapa.GetPrimAtPath(self.vehiculos).GetChildren():
                 nombre = hijo.GetName()
+                if nombre.startswith("Semirremolque"):
+                    # Solo cajas con hojas traseras a la altura de la plataforma del muelle.
+                    puerta = hijo.GetChild("PuertaI")
+                    if not puerta:
+                        continue
+                    x, _, z = (
+                        UsdGeom.Xformable(puerta).GetLocalTransformation().ExtractTranslation()
+                    )
+                    if x > -11.9 or z > 1.5:
+                        continue
                 for prefijo in DE_VEHICULOS:
                     if nombre.startswith(prefijo):
                         self._variantes[prefijo].append(nombre)
                         break
-            for lista in self._variantes.values():
+            for tipo, lista in self._variantes.items():
                 lista.sort()
+                if tipo != "Turismo":
+                    random.Random(tipo).shuffle(lista)
         else:
             carb.log_warn(f"Sin camiones ni turismos: falta {VEHICULOS}")
         self.raiz = planta.AppendChild("Recinto")
@@ -117,7 +130,7 @@ class Logistica:
             return []
         return [self.vehiculos.AppendChild(n) for n in self._variantes.get(prefijo, ())]
 
-    def modelo(self, nombre, ruta=None):
+    def modelo(self, nombre, visita=None):
         """Ruta de un modelo o de una de sus partes, o `None` si falta su archivo."""
         cabeza, _, parte = nombre.partition("/")
         if cabeza == "Cargas":
@@ -129,9 +142,8 @@ class Logistica:
             lista = self._variantes.get(cabeza, ())
             if not lista:
                 return None
-            if len(lista) > 1 and ruta and len(ruta) >= 3 and ruta[1] == "Camiones":
-                clave = f"{cabeza}:{ruta[2]}".encode("utf-8")
-                cabeza = lista[zlib.crc32(clave) % len(lista)]
+            if len(lista) > 1 and visita:
+                cabeza = lista[self._visitas[visita] % len(lista)]
             else:
                 cabeza = lista[0]
         base_ruta = (self.vehiculos if propio else self.biblioteca).AppendChild(cabeza)
@@ -148,14 +160,17 @@ class Logistica:
         """Centros de giro en la variante que lleva cada camión."""
         centros = {}
         for visita in visitas:
-            for tipo in ("Semirremolque", "Link", "Dolly"):
-                ruta = self.modelo(tipo, ["Logística", "Camiones", visita])
+            # Una vuelta al catálogo antes de repetir. Al reabrir, los nodos ya
+            # creados para la misma visita conservan sus referencias USD.
+            self._visitas.setdefault(visita, len(self._visitas))
+            for tipo in ("Tractora", "Semirremolque", "Link", "Dolly"):
+                ruta = self.modelo(tipo, visita)
                 if ruta is None:
                     continue
                 ejes = {}
                 for hijo in self.etapa.GetPrimAtPath(ruta).GetChildren():
                     nombre = hijo.GetName().split("_")[0]
-                    if nombre.startswith("Eje"):
+                    if nombre.startswith(("Eje", "Rueda", "Puerta")):
                         matriz = UsdGeom.Xformable(hijo).GetLocalTransformation()
                         ejes[nombre] = list(matriz.ExtractTranslation())
                 centros.setdefault(visita, {})[tipo] = ejes
