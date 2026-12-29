@@ -283,7 +283,7 @@ function ejesLagun(ficha, suya, { acceso, ciclo, proceso }) {
 const SIN_ALCANCE_MM = 10,
   SUELTA_LUNETA_MM = 20;
 // Carros de las máquinas en las que gira el cigüeñal. Cada útil va por X y por la dirección en la que toca la pieza.
-// Una luneta que corre por las mismas guías no tiene radio.
+// Una luneta que corre por las mismas guías no tiene radio. La que está fija se retira de la zona en la que estorba.
 function ejesTorno({ utiles, movimientos, piezas: [pieza] }, { solido, giro }, e) {
   const step = producto(movida({ movimientos }, pieza.nodo, { giro }), delStep(pieza, solido));
   const [x, y, z] = aplicar(step, [e.x, ...e.rasgo.centro.slice(1)]),
@@ -299,6 +299,7 @@ function ejesTorno({ utiles, movimientos, piezas: [pieza] }, { solido, giro }, e
   const retirada = Math.max(e.retirada, limitar(Math.abs(x - hasta) / SIN_ALCANCE_MM));
   return Object.fromEntries(
     utiles.flatMap((q) => {
+      if (q.estorba_mm) return [[q.mando + "_r", Number(ceder({ alcance_mm: q.estorba_mm }, medio) === medio)]];
       // Lo que va por las mismas guías solo se mueve si el útil va hacia ello, y lo hace a la vez.
       const suyo = q === trabaja,
         va = suyo || (q.punta_mm[0] - trabaja.punta_mm[0]) * dx > 0 ? dx : 0;

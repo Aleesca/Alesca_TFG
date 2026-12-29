@@ -1747,6 +1747,14 @@
       },
       {
         "nodos": [
+          "08 Luneta autocentrante de tres puntos"
+        ],
+        "mando": "luneta_r",
+        "desplaza_mm": [0, -70, -70],
+        "fuente": null
+      },
+      {
+        "nodos": [
           "17 Preforma del cigüeñal · presentación",
           "06 Cabezal portapieza con eje C y plato / plato"
         ],
@@ -1763,6 +1771,10 @@
         "punta_mm": [1676, 1060, 1080],
         "hacia": [0, 1, 0],
         "radio_mm": 250
+      },
+      {
+        "mando": "luneta",
+        "estorba_mm": [1480, 1530]
       }
     ],
     "piezas": [

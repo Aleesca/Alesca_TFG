@@ -644,7 +644,7 @@ test("los carros, la mesa y la pieza no dan saltos en ninguna máquina de corte"
     for (let t = 0; t < historial.at(-1).fin_s + 1; t += PASO_S) {
       const { s, partes, pieza } = enPuesto(op, historial, t);
       const puntos = new Map(
-        Object.entries(partes[0].nodos).flatMap(([nodo, m]) => (m && /^(03 Mesa|05 (Cab|Uni)|06 Uni|07 Lun|09 Car|10 Col|BOT|Tail)/.test(nodo) && !/muela|fresa|broca/.test(nodo) ? [[nodo, m.slice(12, 15)]] : [])),
+        Object.entries(partes[0].nodos).flatMap(([nodo, m]) => (m && /^(03 Mesa|05 (Cab|Uni)|06 Uni|0[78] Lun|09 Car|10 Col|BOT|Tail)/.test(nodo) && !/muela|fresa|broca/.test(nodo) ? [[nodo, m.slice(12, 15)]] : [])),
       );
       // Un vértice de la pieza delata un giro brusco, también al pasar de un amarre al otro.
       if (pieza && s.gesto.a.piezas[0] === "asiento" && s.gesto.b.piezas[0] === "asiento")
@@ -676,6 +676,20 @@ test("la herramienta de la culata gira siempre que corta y la del cigüeñal se 
       antes = proceso;
     }
   }
+});
+
+test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica la muela", () => {
+  const historial = cicloDe("OP-90"),
+    retirada = new Map();
+  for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+    const { s, partes } = enPuesto("OP-90", historial, t);
+    if (!s.proceso.corta) continue;
+    const { rasgo } = s.proceso.a;
+    const central = Math.abs(rasgo.centro[2]) < 1 && Math.abs(rasgo.centro[0] + 355) < 20;
+    retirada.set(central, (retirada.get(central) ?? new Set()).add(partes[0].nodos["08 Luneta autocentrante de tres puntos"][13]));
+  }
+  assert.deepEqual([...retirada.get(false)], [0]);
+  assert.deepEqual([...retirada.get(true)], [-70]);
 });
 
 test("una avería a mitad del corte detiene el útil, la pieza y los giros donde estaban", () => {
