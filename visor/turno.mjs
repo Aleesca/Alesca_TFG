@@ -110,16 +110,7 @@ export async function leer(bytes) {
     const ordenar = (k) => idsFamilia.map((p) => p[k]).toSorted((x, y) => x - y);
     return [f, ordenar("inicio_s"), ordenar("fin_s")];
   });
-  function contar(lista, t) {
-    let lo = 0,
-      hi = lista.length;
-    while (lo < hi) {
-      const m = (lo + hi) >>> 1;
-      if (hasta(lista[m], t)) lo = m + 1;
-      else hi = m;
-    }
-    return lo;
-  }
+  const contar = (lista, t) => cuantos(lista, (x) => hasta(x, t));
   for (const [f, inicios, fines] of indices) {
     const v = balance[f];
     exigir(
@@ -155,14 +146,34 @@ function agrupar(mapa, k, e) {
 }
 export const clave = (e) => e.recurso + "/" + e.unidad;
 
+// Número de elementos de una lista ordenada que cumplen la condición, que solo falla a partir de uno.
+export function cuantos(lista, cumple) {
+  let lo = 0,
+    hi = lista.length;
+  while (lo < hi) {
+    const m = (lo + hi) >>> 1;
+    if (cumple(lista[m])) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+
 // Última fase empezada en el puesto y lo hecho de ella, aunque una avería la haya partido.
 export function faseEn(historial, t) {
-  const e = historial.findLast((x) => x.tipo === "fases" && x.fase && x.inicio_s <= t);
-  if (!e) return null;
+  const esFase = (x) => x.tipo === "fases" && x.fase;
+  let i = cuantos(historial, (x) => x.inicio_s <= t) - 1;
+  while (i >= 0 && !esFase(historial[i])) i--;
+  if (i < 0) return null;
+  const e = historial[i];
+  const misma = (x) => x.ciclo === e.ciclo && x.operacion === e.operacion && x.fase === e.fase;
   let hecho = 0,
     total = 0;
-  for (const x of historial)
-    if (x.tipo === "fases" && x.ciclo === e.ciclo && x.operacion === e.operacion && x.fase === e.fase) {
+  // Los tramos de una fase partida solo están separados por paradas y esperas.
+  for (const paso of [-1, 1])
+    for (let k = paso > 0 ? i : i - 1; historial[k]; k += paso) {
+      const x = historial[k];
+      if (!esFase(x)) continue;
+      if (!misma(x)) break;
       total += x.fin_s - x.inicio_s;
       hecho += Math.max(0, Math.min(x.fin_s, t) - x.inicio_s);
     }
