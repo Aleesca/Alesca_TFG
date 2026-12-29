@@ -29,11 +29,11 @@ SUPERFICIES = {
     "bastidor_terminado": (0x2F7D5B, 0.0, 0.45, "pintura", 0.6),
     "matricula": (0xF2F2EC, 0.0, 0.6),
     "amarillo": (0xF2B705, 0.0, 0.5),
-    "panel_puerta": (0xC8CDD0, 0.0, 0.45, "chapa", 0.9),
+    "panel_puerta": (0xC8CDD0, 0.0, 0.45),
     "vidrio_oscuro": (0x10161A, 0.0, 0.06),
-    "panel_fachada": (0xB9C0C4, 0.2, 0.45, "chapa", 1.6),
-    "franja_fachada": (0x17446E, 0.2, 0.42, "chapa", 1.6),
-    "chapa_cubierta": (0x9CA3A8, 0.6, 0.5, "chapa", 1.6),
+    "panel_fachada": (0xB9C0C4, 0.2, 0.45),
+    "franja_fachada": (0x17446E, 0.2, 0.42),
+    "chapa_cubierta": (0x9CA3A8, 0.6, 0.5),
     "estructura": (0xD5D9DB, 0.0, 0.5),
     "hormigon": (0xA8A59F, 0.0, 0.8, "hormigon", 6.0),
     "hormigon_patio": (0x9B9993, 0.0, 0.85, "hormigon", 8.0),
@@ -54,7 +54,6 @@ LUCES = {
 }
 TEXTURAS = {
     "pintura": {"normalmap_texture": "pintura_relieve"},
-    "chapa": {"normalmap_texture": "chapa_relieve"},
     "hormigon": {"diffuse_texture": "hormigon", "reflectionroughness_texture": "hormigon_rugoso"},
     "asfalto": {"diffuse_texture": "asfalto", "normalmap_texture": "asfalto_relieve"},
     "terreno": {"diffuse_texture": "terreno"},
