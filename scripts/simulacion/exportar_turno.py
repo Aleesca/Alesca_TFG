@@ -1,26 +1,52 @@
-"""Exporta el segundo turno del piloto U-45-COM tras vaciar las tres líneas."""
+"""Exporta el segundo turno del piloto o, con ``--jornada``, un día productivo entero con su logística."""
 
 import argparse
 import gzip
 import hashlib
 import json
+import math
 import subprocess
 from collections import Counter, defaultdict
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
 import distribucion_elegida
+import jornada_logistica as logistica
 import piloto_integrado as piloto
+import recorridos_camion as recorridos
 import util_tap01
 from _encaje_iu_grafo import construir_red
 from dimensionar_intralogistica import _trazar_ruta_corta
+from programacion_turnos import construir_calendario_anual_2025
 from simulador import motor, planta
 
 DESTINO = datos.ROOT / "build/u45/recursos"
-N = 1080
-A, B = piloto.TURNO_S, 2 * piloto.TURNO_S
+DIA_S = logistica.DIA_S
+# Día productivo que se exporta, interior a una semana, y margen para que salgan los camiones que quedan dentro.
+DIA_JORNADA = 8
+MARGEN_S = 5 * logistica.HORA_S
+
+
+@dataclass(frozen=True)
+class Ventana:
+    """Piezas que entran por familia, intervalo ``[inicio_s, fin_s)`` que se guarda y versión del paquete."""
+
+    piezas: int
+    inicio_s: float
+    fin_s: float
+    version: int = 1
+
+
+TURNO = Ventana(1080, piloto.TURNO_S, 2 * piloto.TURNO_S)
+
+
+def jornada(dia, takt):
+    """Día productivo ``dia``, contado desde 0, con entradas hasta seis horas después de su cierre."""
+    fin = (dia + 1) * DIA_S
+    return Ventana(math.ceil((fin + 6 * 3600) / takt), dia * DIA_S, fin, 2)
 
 
 def receta_tapa():
@@ -79,15 +105,16 @@ def modelo(rutas, parque, opciones):
     }
 
 
-def piezas_turno(res):
+def piezas_turno(res, ventana):
     """Los cortes del núcleo se toman antes de los eventos del instante de corte."""
     if res.en_curso or res.desechadas_por_familia:
         raise ValueError("Se necesita vaciado completo y clasificación individual de desechos")
     piezas = []
     balance = {}
+    n, a_s, b_s = ventana.piezas, ventana.inicio_s, ventana.fin_s
     apertura, cierre = res.instantaneas_cortes
     for f, filas in res.salidas_piezas.items():
-        if len(filas) != N or len({i for i, _, _ in filas}) != N:
+        if len(filas) != n or len({i for i, _, _ in filas}) != n:
             raise ValueError(f"Faltan salidas únicas de {f}")
         for corte in (apertura, cierre):
             if (
@@ -97,8 +124,8 @@ def piezas_turno(res):
                 raise ValueError(f"Los tiempos de {f} no concuerdan con el corte")
         inicial = apertura.wip_por_familia[f]
         final = cierre.wip_por_familia[f]
-        entradas = sum(A <= a < B for _, a, _ in filas)
-        buenas = sum(A <= b < B for _, _, b in filas)
+        entradas = sum(a_s <= a < b_s for _, a, _ in filas)
+        buenas = sum(a_s <= b < b_s for _, _, b in filas)
         if inicial + entradas != buenas + final:
             raise ValueError(f"No se conserva el inventario de {f}")
         balance[f] = {
@@ -111,7 +138,7 @@ def piezas_turno(res):
         piezas.extend(
             {"familia": f, "pieza": i, "inicio_s": a, "fin_s": b}
             for i, a, b in filas
-            if a < B and b >= A
+            if a < b_s and b >= a_s
         )
     return piezas, balance
 
@@ -125,7 +152,7 @@ def sin_solapes(filas, clave):
         fin[k] = e["fin_s"]
 
 
-def recortar(res, estatico, fin_medida):
+def recortar(res, estatico, ventana, fin_medida):
     eventos = res.eventos
     viajes = Counter(m["tramo"] for m in eventos["misiones"] if m["inicio_s"] < fin_medida)
     if viajes != Counter({k: v["viajes"] for k, v in res.manutencion["tramos"].items()}):
@@ -169,11 +196,30 @@ def recortar(res, estatico, fin_medida):
         for m in eventos["misiones"]
         if m["entrega_s"] < m["listo_s"]
     ]
+    eventos["retenciones"] += reingresos_en_espera(eventos)
     conciliar_recorridos(res.salidas_piezas, eventos)
     return {
-        tipo: [e for e in filas if e["inicio_s"] < B and e["fin_s"] > A]
+        tipo: [e for e in filas if e["inicio_s"] < ventana.fin_s and e["fin_s"] > ventana.inicio_s]
         for tipo, filas in eventos.items()
     }
+
+
+def reingresos_en_espera(eventos):
+    """El motor cierra la retención al cumplirse su plazo, aunque la pieza siga apartada sin sitio donde entrar."""
+    retenidas = {(e["familia"], i) for e in eventos["retenciones"] for i in e["piezas"]}
+    inicios = defaultdict(list)
+    for filas in eventos.values():
+        for e in filas:
+            for i in e["piezas"]:
+                if (e["familia"], i) in retenidas:
+                    inicios[e["familia"], i].append(e["inicio_s"])
+    esperas = []
+    for e in eventos["retenciones"]:
+        for i in e["piezas"]:
+            entra = min((t for t in inicios[e["familia"], i] if t >= e["fin_s"] - 1e-7), default=0)
+            if entra > e["fin_s"] + 1e-7:
+                esperas.append({**e, "piezas": [i], "inicio_s": e["fin_s"], "fin_s": entra})
+    return esperas
 
 
 def conciliar_recorridos(salidas, eventos):
@@ -196,14 +242,15 @@ def conciliar_recorridos(salidas, eventos):
         raise ValueError("Hay piezas sin salida")
 
 
-def calcular(fallo=None):
-    rutas, parque, takt, opciones = planta.entradas()
-    fin = N * takt
-    if fin <= B:
+def simular(fallo, ventana, planta_elegida):
+    """Corrida del piloto con sus eventos y los de la avería, si la hay."""
+    rutas, parque, takt, opciones = planta_elegida
+    fin = ventana.piezas * takt
+    if fin <= ventana.fin_s:
         raise ValueError("El turno debe ser interior a las llegadas")
     kw = piloto._opciones_motor(
         ventana=(0, fin),
-        cortes_s=[A, B],
+        cortes_s=[ventana.inicio_s, ventana.fin_s],
         conservar_intervalos=False,
         rng_ciclos=None,
         rng_fallos=None,
@@ -213,33 +260,82 @@ def calcular(fallo=None):
     res = motor.simular(
         rutas,
         parque,
-        [motor.Llegadas(f, N, takt) for f in rutas],
+        [motor.Llegadas(f, ventana.piezas, takt) for f in rutas],
         politica=motor.Politica(fallos=(fallo,) if fallo else ()),
-        limite_eventos=5_000_000,
+        limite_eventos=50_000_000,
         **kw,
     )
     if fallo and not any(not i["parada"] for i in res.eventos["incidentes"]):
         raise ValueError("El centro ya estaba parado. Elige otro instante para la avería.")
+    return res
+
+
+def entradas_logistica(res, takt):
+    """Misiones con un bastidor entero, consumo de preformas en la primera máquina, caminos y cadencia."""
+    misiones = [
+        m
+        for m in res.eventos["misiones"]
+        if len(m["piezas"]) == logistica.PIEZAS and m["flota"] != "termico"
+    ]
+    entra = {}
+    for e in res.eventos["fases"]:
+        if e["operacion"] == logistica.CONSUMO[e["familia"]]:
+            for i in e["piezas"]:
+                clave = e["familia"], i
+                entra[clave] = min(e["inicio_s"], entra.get(clave, math.inf))
+    red = caminos(distribucion_elegida.cargar()["layout"], misiones)
+    return misiones, sorted((t, f) for (f, _), t in entra.items()), red, takt
+
+
+def historia_logistica(res, ventana, takt):
+    """Bastidores, carretillas y camiones de la ventana, reconstruidos desde el arranque de la planta."""
+    fin = ventana.fin_s + MARGEN_S
+    historia = logistica.Jornada(*entradas_logistica(res, takt), fin).correr()
+    dura = {k: r["poses"][-1][0] for k, r in recorridos.exportar().items()}
+    return logistica.tablas(historia, ventana.inicio_s, ventana.fin_s, dura)
+
+
+def origen_calendario(ventana):
+    """Fecha y hora de presencia en que empieza la ventana. El día productivo abre a las 22:00 del anterior."""
+    dia = construir_calendario_anual_2025()["fechas_abiertas"][int(ventana.inicio_s // DIA_S)]
+    inicio = datetime.fromisoformat(dia) - timedelta(hours=2)
+    return {
+        "calendario": {"inicio": inicio.isoformat(), "dia_productivo": dia},
+        "muelles": {
+            "escenario": logistica.muelles.ESCENARIOS[0].id,
+            "semilla": logistica.muelles.SEMILLA,
+            "replica": 0,
+        },
+    }
+
+
+def calcular(fallo=None, ventana=TURNO, planta_elegida=None):
+    planta_elegida = planta_elegida or planta.entradas()
+    rutas, parque, takt, opciones = planta_elegida
+    res = simular(fallo, ventana, planta_elegida)
     estatico = modelo(rutas, parque, opciones)
     for m in res.eventos["misiones"]:
         familia, paso, i = m["tramo"]
         m["deposito_s"] = opciones["cadenas"][familia, paso][i].deposito_s
-    piezas, balance = piezas_turno(res)
+    piezas, balance = piezas_turno(res, ventana)
+    # ``recortar`` se queda solo con los eventos de la ventana y la jornada necesita los anteriores.
+    con_logistica = ventana.version == 2 and {"logistica": historia_logistica(res, ventana, takt)}
     return {
         "modelo": estatico,
         "piezas": piezas,
         "balance": balance,
-        "eventos": recortar(res, estatico, fin),
+        "eventos": recortar(res, estatico, ventana, ventana.piezas * takt),
         "config": {
-            "inicio_s": A,
-            "fin_s": B,
+            "inicio_s": ventana.inicio_s,
+            "fin_s": ventana.fin_s,
             "intervalo_s": takt,
-            "n": N,
+            "n": ventana.piezas,
             "semilla_lab": piloto.SEMILLA + 77,
             "fallo": vars(fallo) if fallo else None,
             "origen": "planta.entradas",
-        },
-    }
+        }
+        | (origen_calendario(ventana) if con_logistica else {}),
+    } | (con_logistica or {})
 
 
 def caminos(plano, misiones):
@@ -258,7 +354,7 @@ def caminos(plano, misiones):
     }
 
 
-def guardar(turno, destino):
+def guardar(turno, destino, version=1):
     # Cada tabla lleva sus columnas una sola vez. Las marcas conservan la precisión del motor.
     tablas = {
         k: [list(v[0]), *[list(e.values()) for e in v]] if v else [[]]
@@ -269,7 +365,7 @@ def guardar(turno, destino):
     ).encode()
     huella = hashlib.sha256(contenido).hexdigest()
     paquete = {
-        "schemaVersion": 1,
+        "schemaVersion": version,
         "runId": huella[:16],
         "sha256": huella,
         "units": ["s", "m"],
@@ -279,7 +375,8 @@ def guardar(turno, destino):
         ).strip(),
     }
     destino.mkdir(parents=True, exist_ok=True)
-    ruta = destino / ("averia.jsonl.gz" if turno["config"]["fallo"] else "turno.jsonl.gz")
+    nombre = "jornada" if version == 2 else "averia" if turno["config"]["fallo"] else "turno"
+    ruta = destino / f"{nombre}.jsonl.gz"
     temporal = ruta.with_suffix(".tmp")
     with gzip.open(temporal, "wb", compresslevel=3) as archivo:
         archivo.write(json.dumps(paquete).encode() + b"\n")
@@ -296,9 +393,12 @@ if __name__ == "__main__":
     cli.add_argument(
         "--fallo", nargs=3, type=int, metavar=("UNIDAD_TAP01", "INICIO_S", "REPARACION_S")
     )
+    cli.add_argument("--jornada", action="store_true", help="un día productivo con su logística")
     cli.add_argument("--destino", type=Path, default=DESTINO)
     args = cli.parse_args()
+    planta_elegida = planta.entradas()
+    ventana = jornada(DIA_JORNADA, planta_elegida[2]) if args.jornada else TURNO
     fallo = motor.FalloExplicito("centro_tapa", *args.fallo) if args.fallo else None
-    if fallo and not A <= fallo.inicio_s < B:
-        cli.error("El fallo debe empezar dentro del turno")
-    guardar(calcular(fallo), args.destino)
+    if fallo and not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s:
+        cli.error("El fallo debe empezar dentro de la ventana")
+    guardar(calcular(fallo, ventana, planta_elegida), args.destino, ventana.version)

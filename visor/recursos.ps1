@@ -13,8 +13,10 @@ try {
     if ($LASTEXITCODE) { throw 'Fallo al extraer el detalle de Blender' }
     ./scripts/uv.ps1 run --locked --extra cad --group geometria python scripts/simulacion/exportar_piezas.py
     if ($LASTEXITCODE) { throw 'Fallo al teselar las piezas' }
-    ./scripts/uv.ps1 run --locked python scripts/simulacion/exportar_turno.py
+    ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_turno.py
     if ($LASTEXITCODE) { throw 'Fallo al simular el turno' }
+    ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_turno.py --jornada
+    if ($LASTEXITCODE) { throw 'Fallo al reconstruir la jornada' }
     ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_a_pie.py
     if ($LASTEXITCODE) { throw 'Fallo al calcular los caminos a pie' }
     ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_logistica.py

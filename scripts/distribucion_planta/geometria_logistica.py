@@ -105,6 +105,30 @@ def transferencias():
     }
 
 
+def transferencias_contiguas():
+    """Los seis huecos de suelo más cercanos a cada interfaz, por si se llenan los dos reservados.
+
+    No forman parte del diseño. En la de taller son los extremos de las otras filas, a los que el AGV llega
+    igual que a los reservados.
+    """
+    sitios = huecos()
+    ocupados = {h for grupo in transferencias().values() for h in grupo}
+    vecinos = {}
+    for (zona, lado), grupo in transferencias().items():
+        x, y = (sum(sitios[h][k] for h in grupo) / 2 for k in (0, 1))
+        fijo, libre = (1, 0) if lado == "muelle" else (0, 1)
+        fila = [
+            h
+            for h, s in sitios.items()
+            if h.startswith(zona + "/")
+            and h.endswith("/1")
+            and h not in ocupados
+            and abs(s[fijo] - (x, y)[fijo]) < 1e-6
+        ]
+        vecinos[zona, lado] = sorted(fila, key=lambda h: abs(sitios[h][libre] - (x, y)[libre]))[:6]
+    return vecinos
+
+
 def suelo():
     """Posiciones de suelo de OP-IN según su replanteo y las ilustrativas de OP-OUT."""
     zonas = op_in.replanteo()["zonas"]

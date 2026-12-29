@@ -625,17 +625,21 @@ class _SimuladorMuelles:
             accion(t, *args)
             yield
 
+    def avanzar(self) -> None:
+        """Procesa todos los eventos del siguiente instante."""
+        t = self.eventos[0][0]
+        self._acumular_hasta(t)
+        if sum(1 for _ in self._ejecutar_eventos(t, 3)):
+            self._despachar_operarios(t)
+            self._despachar_playa(t)
+        for _ in self._ejecutar_eventos(t, 5):
+            self._despachar_playa(t)
+            self._despachar_operarios(t)
+        deque(self._ejecutar_eventos(t, 6), maxlen=0)
+
     def ejecutar(self) -> dict:
         while self.eventos:
-            t = self.eventos[0][0]
-            self._acumular_hasta(t)
-            if sum(1 for _ in self._ejecutar_eventos(t, 3)):
-                self._despachar_operarios(t)
-                self._despachar_playa(t)
-            for _ in self._ejecutar_eventos(t, 5):
-                self._despachar_playa(t)
-                self._despachar_operarios(t)
-            deque(self._ejecutar_eventos(t, 6), maxlen=0)
+            self.avanzar()
         return self._resumir()
 
     def _resumir(self) -> dict:
