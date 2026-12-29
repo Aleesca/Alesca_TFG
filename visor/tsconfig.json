@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmitOnError": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["*.mts", "*.d.ts"]
+}

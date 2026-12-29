@@ -13,7 +13,7 @@ Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y
 - **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
 - **Menú.** Abre y guarda turnos, exporta la imagen, el vídeo y el balance, y copia el código de ejecución.
 
-Los textos de la interfaz están en [`nombres.mjs`](nombres.mjs), los de cada puesto y los colores de estado en [`informe.mjs`](informe.mjs), la lista en [`lista.mjs`](lista.mjs) y la línea de tiempo en [`linea.mjs`](linea.mjs).
+Los textos de la interfaz están en [`nombres.mts`](nombres.mts), los de cada puesto y los colores de estado en [`informe.mts`](informe.mts), la lista en [`lista.mts`](lista.mts) y la línea de tiempo en [`linea.mts`](linea.mts).
 
 ## Máquinas
 
@@ -21,10 +21,10 @@ Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/REA
 
 - [`implantacion.json`](implantacion.json) guarda la posición, el giro y el contorno de cada máquina, leídos del [plano de implantación](../data/maquinaria-3d/planta-maquinaria.dwg). Las plumas de cambio de fresa no están en ese plano como equipo y su sitio sale de la [distribución en planta](../docs/distribucion-planta.md). Qué máquina corresponde a cada unidad del motor lo fija [`calcular_recorridos_a_pie.py`](../scripts/distribucion_planta/calcular_recorridos_a_pie.py).
 - [`maquinas.json`](maquinas.json) es la ficha de cada modelo. Dice qué nodo se mueve, en qué eje, cuánto y qué lo manda. También indica la pieza, la dotación y el amarre de cada operación. Las cotas están en milímetros con Z hacia arriba, como en Fusion.
-- [`poses.mjs`](poses.mjs) calcula la posición de cada parte y la postura de quien atiende el puesto a partir del historial, sin gráficos. El mismo instante da siempre la misma vista.
-- [`tareas.mjs`](tareas.mjs) reparte cada fase en gestos con su duración. Un solo reparto mueve a la persona, la puerta, el amarre, la pieza y el equipo de elevación. La ficha asigna un gesto a cada fase en `tareas` y guarda los sitios y los puntos de contacto en `puesto`.
-- [`oficinas.mjs`](oficinas.mjs) sienta a las figuras de oficina, cada una con su ritmo.
-- [`proceso.mjs`](proceso.mjs) dice qué superficie se trabaja en cada instante, dónde está el útil y cuánto ha girado la pieza en la culata y el cigüeñal. **Pieza** y las máquinas lo leen de ahí. [`ejes.mjs`](ejes.mjs) guarda el ciclo de TAP-01 y el lavado, y [`esquemas.mjs`](esquemas.mjs) dibuja el equipo sin CAD.
+- [`poses.mts`](poses.mts) calcula la posición de cada parte y la postura de quien atiende el puesto a partir del historial, sin gráficos. El mismo instante da siempre la misma vista.
+- [`tareas.mts`](tareas.mts) reparte cada fase en gestos con su duración. Un solo reparto mueve a la persona, la puerta, el amarre, la pieza y el equipo de elevación. La ficha asigna un gesto a cada fase en `tareas` y guarda los sitios y los puntos de contacto en `puesto`.
+- [`oficinas.mts`](oficinas.mts) sienta a las figuras de oficina, cada una con su ritmo.
+- [`proceso.mts`](proceso.mts) dice qué superficie se trabaja en cada instante, dónde está el útil y cuánto ha girado la pieza en la culata y el cigüeñal. **Pieza** y las máquinas lo leen de ahí. [`ejes.mts`](ejes.mts) guarda el ciclo de TAP-01 y el lavado, y [`esquemas.mts`](esquemas.mts) dibuja el equipo sin CAD.
 
 El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null`, la carrera es ilustrativa: ocurre con los ejes durante el corte, los giros de pieza y tambor y la puerta de la MecWash. Los giros arrancan y paran con rampa. El campo `utiles` da el punto de corte de cada carro, `radio_mm` si es redondo y `alcance_mm` si comparte guías con otro. `estorba_mm` es la zona de trabajo en la que se retira una luneta fija, y `carcasa`, los nodos que **Ver interior** vuelve translúcidos. `step_grados` es el giro de la pieza montada respecto a su STEP. La vista no acredita holguras ni colisiones.
 
@@ -34,7 +34,7 @@ La pieza es la preforma o el estado que trae cada modelo, no el que corresponde 
 
 El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, las oficinas y el almacén del prototipo local de motorización. Proceden de `buildFactory.ts` y de `src/scene/models`. Los pilares siguen la [retícula supuesta](../docs/distribucion-planta.md#retícula-de-pilares). La ocupación de los almacenes es ilustrativa. Los AGV de taller usan el modelo [PUDU MP2000](../data/maquinaria-3d/pudu-mp2000/README.md); los de célula, el [PUDU T300](../data/maquinaria-3d/pudu-t300/README.md), y el del horno, la contrapesada [MaxMover CB D 2000](../data/maquinaria-3d/maxmover-cb-d-2000/README.md). Su carga es genérica, salvo la cesta del horno.
 
-[`vehiculos.mjs`](vehiculos.mjs) calcula dónde está cada vehículo. Los AGV van y vuelven por un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión, y se paran a recoger y a depositar. La vista no resuelve los cruces entre vehículos, y un AGV sin misión no se dibuja.
+[`vehiculos.mts`](vehiculos.mts) calcula dónde está cada vehículo. Los AGV van y vuelven por un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión, y se paran a recoger y a depositar. La vista no resuelve los cruces entre vehículos, y un AGV sin misión no se dibuja.
 
 La carretilla del horno se ve todo el turno y hace la [maniobra de carga del carro](../docs/intralogistica-automatizada.md#carga-del-carro-de-op-80). El motor solo fija cuándo está lista cada cesta y cuándo empieza la carga. El resto de la agenda es del simulador: anda, gira, eleva, deja la cesta antes de la carga y vuelve a su cargador si le da tiempo. Si llega justa, abrevia sin pasar de 2 m/s. El motor carga el horno justo después de descargarlo o cuando llega otra cesta. Por eso entre dos cestas la puerta queda abierta y el carro, fuera, aunque en planta convendría cerrarla.
 
@@ -42,7 +42,7 @@ Las flotas sin identificador individual conservan la identidad de la misión. La
 
 ## Personas
 
-El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mjs`](personas.mjs) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
+El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mts`](personas.mts) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
 
 Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos pasa la pieza del apoyo libre al de trabajo, mide o rebaba y la devuelve. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro. Si el motor cobra una preparación entre dos ciclos, la persona la hace en el panel.
 
@@ -50,7 +50,7 @@ En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto
 
 En las fresadoras la mesa y el cabezal siguen en **Puesto** la receta de TAP-01 y, en la culata, las mismas superficies que **Pieza**, con el amarre indexado en A. El doble brazo cambia la herramienta en 2 s y el resto de la fase espera.
 
-Cada persona es la misma todo el turno. Al acabar una tarea se aparta junto al puesto y sale cuando la llaman, así que llega justo al empezar la siguiente. [`personal.mjs`](personal.mjs) lo calcula con los eventos del turno. [`exportar_a_pie.py`](../scripts/simulacion/exportar_a_pie.py) guarda los caminos. Parten del suelo que usa el [motor](../scripts/distribucion_planta/calcular_recorridos_a_pie.py), rodean los pórticos, las plumas, las mesas y el carro del horno cuando está fuera, y van por el borde del pasillo. El carril de los vehículos se cruza de frente y lejos de los sitios donde para un AGV. Ese recorrido es algo más largo que el cobrado, así que la figura anda un poco más deprisa que los 1,2 m/s del motor para llegar a tiempo. Antes de su primera tarea espera en el puesto que le toca, porque el turno guardado no dice de dónde viene.
+Cada persona es la misma todo el turno. Al acabar una tarea se aparta junto al puesto y sale cuando la llaman, así que llega justo al empezar la siguiente. [`personal.mts`](personal.mts) lo calcula con los eventos del turno. [`exportar_a_pie.py`](../scripts/simulacion/exportar_a_pie.py) guarda los caminos. Parten del suelo que usa el [motor](../scripts/distribucion_planta/calcular_recorridos_a_pie.py), rodean los pórticos, las plumas, las mesas y el carro del horno cuando está fuera, y van por el borde del pasillo. El carril de los vehículos se cruza de frente y lejos de los sitios donde para un AGV. Ese recorrido es algo más largo que el cobrado, así que la figura anda un poco más deprisa que los 1,2 m/s del motor para llegar a tiempo. Antes de su primera tarea espera en el puesto que le toca, porque el turno guardado no dice de dónde viene.
 
 El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina.
 
@@ -85,6 +85,8 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 
 ## Reconstrucción
 
+Para recompilar los módulos TypeScript sin regenerar los modelos, ejecuta `pnpm --dir visor install --frozen-lockfile` y `pnpm --dir visor build`. El compilador escribe los módulos `.mjs` junto a los fuentes `.mts`. Con `pnpm --dir visor test` se compila y se ejecutan las pruebas sobre los recursos guardados.
+
 Las dos aplicaciones comparten los modelos y el turno de `build/u45/recursos`. Los prepara este comando, que necesita Git, uv, Node 26, pnpm y Blender 5.3 y termina con las pruebas del visor
 
 ```powershell
@@ -105,10 +107,11 @@ Para compilar además `U45.exe`, con Windows x64, WebView2 y .NET Framework 4.8,
 
 1. ejecuta [`exportar_step_fusion.py`](../scripts/simulacion/exportar_step_fusion.py) dentro de Fusion
 2. convierte los STEP con [`exportar_maquinas.py`](../scripts/simulacion/exportar_maquinas.py)
-3. simplifica las mallas con [`aligerar.mjs`](aligerar.mjs), que admite 6 mm de error y retira la tornillería menor
+3. simplifica las mallas con [`aligerar.mts`](aligerar.mts), que admite 6 mm de error y retira la tornillería menor
 
 ```powershell
 ./scripts/uv.ps1 run --locked --extra cad --group geometria python scripts/simulacion/exportar_maquinas.py (Get-ChildItem build/maquinas/step/*.step)
+pnpm --dir visor build
 node visor/aligerar.mjs
 ```
 
@@ -135,15 +138,15 @@ No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicac
 
 Se abre con la jornada. **Abrir segundo turno**, en el **Menú**, cambia al turno de 8 h, y `-Archivo` arranca con otro paquete.
 
-Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento. El edificio, el patio, las estanterías, los vehículos, la iluminación y la señalización van en capas aparte, en archivos que hay que conservar junto al principal. Los modelos siguen en este equipo, así que la escena no se abre en otro sin ellos.
+Hacen falta una tarjeta RTX, Node 26, pnpm, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento. El edificio, el patio, las estanterías, los vehículos, la iluminación y la señalización van en capas aparte, en archivos que hay que conservar junto al principal. Los modelos siguen en este equipo, así que la escena no se abre en otro sin ellos.
 
 La navegación usa RTX Real-Time 2.0 con DLSS. **Guardar imagen de presentación** cambia a trazado de caminos y espera a que la imagen converja. Ese modo solo sirve con la escena quieta: durante una maniobra se llena de ruido.
 
 Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
 
-- [`gemelo.mjs`](gemelo.mjs) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
-- [`espejo.mjs`](espejo.mjs) compara la escena con la anterior y envía solo lo que ha cambiado.
-- [`logistica3d.mjs`](logistica3d.mjs) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mjs`](logistica.mjs) guarda dónde está cada bastidor, [`carretillas.mjs`](carretillas.mjs) mueve las de almacén y muelle y [`patio.mjs`](patio.mjs), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
+- [`gemelo.mts`](gemelo.mts) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
+- [`espejo.mts`](espejo.mts) compara la escena con la anterior y envía solo lo que ha cambiado.
+- [`logistica3d.mts`](logistica3d.mts) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mts`](carretillas.mts) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
 - [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 
 ### Jornada
@@ -173,7 +176,7 @@ Cada almacén mantiene los cuatro huecos de suelo `P&D` del diseño (dos por int
 
 El conductor de un camión que espera sitio o pedido hace mientras tanto los traslados pendientes del almacén de terminado. Si el suelo de recepción no tiene accesible ningún bastidor de la familia del viaje, el AGV se lleva el más antiguo y la ficha del bastidor anota la familia de la misión. Las 14 calles de llenos se mantienen mezcladas: los cambios de familia se deben casi siempre a falta temporal de existencias de esa familia entre camiones, y separar calles por familia fragmenta el suelo y deja camiones esperando sitio en el muelle sin reducir esas excepciones en la jornada.
 
-[`existencias.mjs`](existencias.mjs) prepara las fichas, el panel y las marcas.
+[`existencias.mts`](existencias.mts) prepara las fichas, el panel y las marcas.
 
 ### Ambientación
 
@@ -183,7 +186,7 @@ El conductor de un camión que espera sitio o pedido hace mientras tanto los tra
 
 ### Contactos
 
-**Revisar contactos**, en el **Menú**, recorre los dos minutos siguientes a paso de 0,1 s y busca con PhysX qué se toca. Cada entrada de la lista lleva a su instante. [`contactos.mjs`](contactos.mjs) prepara cajas simplificadas de carretillas, AGV, bastidores, camiones, pilares, estanterías, puertas y rampas de muelle, y [`contactos.py`](kit/exts/u45.simulador/u45/simulador/contactos.py) las mueve con las poses ya calculadas y consulta solapes y barridos. Cada revisión empieza de cero.
+**Revisar contactos**, en el **Menú**, recorre los dos minutos siguientes a paso de 0,1 s y busca con PhysX qué se toca. Cada entrada de la lista lleva a su instante. [`contactos.mts`](contactos.mts) prepara cajas simplificadas de carretillas, AGV, bastidores, camiones, pilares, estanterías, puertas y rampas de muelle, y [`contactos.py`](kit/exts/u45.simulador/u45/simulador/contactos.py) las mueve con las poses ya calculadas y consulta solapes y barridos. Cada revisión empieza de cero.
 
 Un contacto no cambia ningún horario. Cada retráctil y cada contrapesada tiene una plaza de espera propia (ilustrativa; las contrapesadas siguen sin estacionamiento asignado en la [intralogística](../docs/intralogistica-automatizada.md)) y las retráctiles eligen el pasillo transversal libre cuando cambian de pasillo, de modo que no hay carretillas paradas unas dentro de otras. Los cruces que quedan en movimiento tienen dos causas: (1) entre carretillas en pasillos o huecos `P&D` compartidos, cuando la jornada despacha tareas solapadas sin margen para esperar entre toma y entrega; y (2) entre AGV o de AGV con carretillas, porque las horas de los AGV salen del motor de planta, que no aplica las reservas de cantón y nodo del estudio separado de [tráfico dinámico](../scripts/distribucion_planta/simular_trafico.py) (retener un AGV en el visor falsearía su entrega, y llevar esas reservas al motor exigiría modificarlo y repetir las simulaciones anuales). Quedan fuera las máquinas del taller, la carretilla del horno, las personas, los apoyos entre cada equipo y la carga que mueve, y los bastidores de un camión en marcha. La revisión no acredita seguridad, estabilidad de la carga ni holguras reales.
 
@@ -193,7 +196,7 @@ Un contacto no cambia ningún horario. Cada retráctil y cada contrapesada tiene
 ./visor/omniverse.ps1 -Comprobar
 ```
 
-Recorre 31 instantes de la jornada en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. También los AGV, las carretillas, los camiones, el bastidor de cada hueco y los que van en marcha. En **Pieza** cuenta los triángulos de cada superficie, salvo en TAP-01. Falla si algo difiere más de 0,02 mm.
+Recorre 31 instantes de la jornada en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mts`](contrastar_omniverse.mts) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. También los AGV, las carretillas, los camiones, el bastidor de cada hueco y los que van en marcha. En **Pieza** cuenta los triángulos de cada superficie, salvo en TAP-01. Falla si algo difiere más de 0,02 mm.
 
 ### Vídeo
 
@@ -209,4 +212,4 @@ A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de gol
 ./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Archivo build/u45/recursos/turno.jsonl.gz -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
 ```
 
-El vídeo lleva la hora y los colores de estado. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
+El vídeo lleva la hora y los colores de estado. El recorrido de la cámara está en [`recorrido.mts`](recorrido.mts). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.

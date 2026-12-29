@@ -5,9 +5,15 @@
   "packageManager": "pnpm@12.23.0",
   "type": "module",
   "scripts": {
-    "test": "node --test pruebas.test.mjs"
+    "build": "tsc",
+    "test": "pnpm run build && node --test pruebas.test.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "0.187.0",
+    "typescript": "^7.1.2"
   }
 }

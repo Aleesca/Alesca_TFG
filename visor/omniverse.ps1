@@ -15,11 +15,14 @@ $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot
 $carpeta = "$raiz/build/u45/omniverse"
 if (!(Test-Path "$Kit/kit/kit.exe")) { throw "No está Kit en $Kit. Indica su carpeta con -Kit" }
-foreach ($programa in @('node') + $(if ($Video) { 'ffmpeg' })) {
+foreach ($programa in @('node', 'pnpm') + $(if ($Video) { 'ffmpeg' })) {
     if (!(Get-Command $programa -ErrorAction Ignore)) { throw "No se encuentra $programa. Instálalo y vuelve a abrir la terminal" }
 }
 if (!(Test-Path "$raiz/build/u45/recursos/jornada.jsonl.gz")) { throw 'Prepara antes los recursos con visor/recursos.ps1' }
 New-Item -ItemType Directory -Force $carpeta | Out-Null
+
+pnpm --dir $PSScriptRoot build
+if ($LASTEXITCODE) { throw 'Fallo al compilar el simulador' }
 
 $orden = @("$PSScriptRoot/kit/u45.kit")
 $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-folder', "$Kit/$_" }
