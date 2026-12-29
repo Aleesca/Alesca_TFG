@@ -184,8 +184,8 @@ const huecos = new WeakMap();
 export function encajar(solido, { x, rasgo }, ancho = 0) {
   if (!ancho) return x;
   const [min, max] = memoria(huecos, solido, rasgo, () => {
-    // La brida y los contrapesos no son parte del hueco: tienen más radio que el apoyo.
-    const suyos = solido.grupos.flatMap((g) => g.rasgos).filter((r) => mismoApoyo(rasgo, r) && r.radio < rasgo.radio + 5);
+    // El hueco llega hasta los acuerdos, 1,5 mm mayores que el apoyo. Lo que tiene más radio queda fuera.
+    const suyos = solido.grupos.flatMap((g) => g.rasgos).filter((r) => mismoApoyo(rasgo, r) && r.radio < rasgo.radio + 1.8);
     return [Math.min(...suyos.map((r) => r.caja[0][0])), Math.max(...suyos.map((r) => r.caja[1][0]))];
   });
   return max - min < ancho ? (min + max) / 2 : Math.max(min + ancho / 2, Math.min(max - ancho / 2, x));
