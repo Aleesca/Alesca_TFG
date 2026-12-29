@@ -96,6 +96,7 @@ class Visita:
     aplazada: bool = False
     contrapesada: int | None = None
     admitido_s: float = 0.0
+    conjunto: str = "convencional"
     fases: list = field(default_factory=list)
 
     @property
@@ -222,6 +223,7 @@ def fases_visita(v, plaza, dura, entra):
     """Tramos seguidos de una visita que con plaza de espera entra en ``entra``. ``dura`` da los segundos de cada recorrido."""
     c, puerta = v.camion, v.puerta
     entrada = 60 * c.entrada_playa_min
+    suf = "" if v.conjunto == "convencional" else f"_{v.conjunto}"
     if plaza:
         dentro = entra + dura["acceso"]
         tramos = [
@@ -232,8 +234,8 @@ def fases_visita(v, plaza, dura, entra):
         t = entra
     else:
         tramos = [
-            ("acceso", entrada + dura["acceso"], "acceso"),
-            ("maniobra", 60 * c.atraque_min, f"directo/{puerta}"),
+            ("acceso", entrada + dura[f"acceso{suf}"], f"acceso{suf}"),
+            ("maniobra", 60 * c.atraque_min, f"directo{suf}/{puerta}"),
         ]
         t = entrada
     tramos += [
@@ -242,7 +244,7 @@ def fases_visita(v, plaza, dura, entra):
         ("manipulacion", 60 * (c.inicio_manip_min + c.t_manip), None),
         ("cierre", 60 * c.listo_salida_min, None),
         ("listo", 60 * (c.salida_min - c.t_man_out), None),
-        ("salida", 60 * c.salida_min, f"salida/{puerta}"),
+        ("salida", 60 * c.salida_min, f"salida{suf}/{puerta}"),
     ]
     fases = []
     for nombre, fin, ruta in tramos:
@@ -277,6 +279,14 @@ def dar_fases(lista, dura):
     salidas = sorted(
         (60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min) for v in lista
     )
+    out2 = [(v.admitido_s, 60 * v.camion.salida_min) for v in lista if v.puerta == "OUT-2"]
+    patio_ajeno = [
+        (v.id, 60 * v.camion.entrada_playa_min, 60 * v.camion.atraque_min) for v in lista
+    ] + [
+        (v.id, 60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min)
+        for v in lista
+    ]
+    especiales = 0
     for v in sorted(lista, key=lambda v: v.admitido_s):
         entrada = 60 * v.camion.entrada_playa_min
         plaza = entra = None
@@ -289,6 +299,21 @@ def dar_fases(lista, dura):
             if libre[p] <= entra and entra + camino <= entrada:
                 plaza, libre[p] = p, entrada
                 break
+        if (
+            plaza is None
+            and v.puerta == "OUT-1"
+            and "directo_ems/OUT-1" in dura
+            and not any(a < 60 * v.camion.salida_min and v.admitido_s < b for a, b in out2)
+        ):
+            ventana_exclusiva = not any(
+                oid != v.id and a < 60 * v.camion.salida_min and v.admitido_s < b
+                for oid, a, b in patio_ajeno
+            )
+            especiales += 1
+            if ventana_exclusiva:
+                v.conjunto = "duo"
+            elif especiales % 5 == 2:
+                v.conjunto = "ems"
         v.fases = fases_visita(v, plaza, dura, entra)
 
 
@@ -1008,6 +1033,7 @@ def tablas(jornada, inicio_s, fin_s, dura):
                 "flujo": v.camion.flujo,
                 "puerta": v.puerta,
                 "plazas": v.plazas,
+                "conjunto": v.conjunto,
                 "familia": v.familia,
                 "trae": v.trae,
                 "lleva": v.servidos,

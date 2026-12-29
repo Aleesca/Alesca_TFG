@@ -30,6 +30,8 @@ const VOLUMENES = {
     [1.35, 1.4, -1.28, 1.28, 1.28, 3.9],
     [-9.75, -6.1, -1.27, 1.27, 0.02, 1.05],
   ],
+  "Link/Cuerpo": [[-8.8, 0.95, -1.28, 1.28, 0.05, 3.9]],
+  "Dolly/Cuerpo": [[-5.1, 0.0, -1.28, 1.28, 0.05, 1.25]],
   "Puerta/Hoja": [[0.22, 0.27, -1.5, 1.5, 0.01, 3.3]],
   // Más grueso que el del modelo, que mide 2 cm y se quedaría en nada al descontar la holgura.
   "Puerta/Labio": [[-0.4, 0, -0.95, 0.95, -0.03, 0]],

@@ -17,7 +17,7 @@ from .gemelo import RAIZ, RECURSOS
 from .superficies import pintar, tono
 
 VEHICULOS = RAIZ / "visor/modelos-locales/vehiculos.usdc"
-DE_VEHICULOS = ("Tractora", "Semirremolque", "Turismo")
+DE_VEHICULOS = ("Tractora", "Semirremolque", "Link", "Dolly", "Turismo")
 BANDEJAS_M = (0.2, 0.6, 1.0)
 # Centros de las cuatro piezas de una bandeja. El cigüeñal es el más largo y va en paralelo.
 EN_BANDEJA_M = [(x, y) for x in (-0.235, 0.235) for y in (-0.28, 0.28)]
@@ -125,7 +125,7 @@ class Logistica:
         propio = cabeza.startswith(DE_VEHICULOS)
         if propio and self.vehiculos is None:
             return None
-        if propio and cabeza in ("Tractora", "Semirremolque"):
+        if propio and cabeza in ("Tractora", "Semirremolque", "Link", "Dolly"):
             lista = self._variantes.get(cabeza, ())
             if not lista:
                 return None

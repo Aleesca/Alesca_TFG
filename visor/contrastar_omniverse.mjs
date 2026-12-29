@@ -11,7 +11,7 @@ import { puesto as nombrePuesto } from "./nombres.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
-import { enCaja, enPatio } from "./patio.mjs";
+import { enCaja, enPatio, modulos } from "./patio.mjs";
 import { piezas, reparto } from "./pieza.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { avanceEn, clave, faseEn, leer } from "./turno.mjs";
@@ -124,11 +124,17 @@ function contrastarLogistica(t, medidos, ocupados) {
   const enPlaya = new Map();
   for (const [id, c] of camiones) {
     const p = enPatio(c, recinto.rutas, t);
-    const caja = p && { ...enCaja(p, [0, 0, 0], recinto.enganche_m), z: PATIO_Z };
     comparar(`Tractora ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Tractora/Cuerpo`]), p && mm(enNave({ x: p.x, y: p.y, z: PATIO_Z, giro: (p.tractora * 180) / Math.PI }).elements));
-    comparar(`Semirremolque ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Semirremolque/Cuerpo`]), p && mm(enNave(caja).elements));
-    if (p) enPlaya.set(id, p);
-    if (p) cuenta.camiones++;
+    if (p) {
+      for (const m of modulos(p, recinto.enganche_m)) {
+        const poseMod = m.puertas
+          ? { ...enCaja(p, [0, 0, 0], recinto.enganche_m), z: PATIO_Z }
+          : { x: m.x, y: m.y, z: PATIO_Z, giro: (m.rumbo * 180) / Math.PI };
+        comparar(`${m.nombre} ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/${m.nombre}/Cuerpo`]), mm(enNave(poseMod).elements));
+      }
+      enPlaya.set(id, p);
+      cuenta.camiones++;
+    }
   }
   // Las misiones sin bastidor identificado llevan la carga genérica, y las demás no.
   const sueltas = rodando.filter((v) => v.viaje && v.cargado && !v.apoyada && v.flota !== "termico" && !turno.identificadas.has(v.viaje.id)).length;
