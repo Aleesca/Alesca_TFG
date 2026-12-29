@@ -96,11 +96,12 @@ def suelo_transitable(elementos, implantacion, filas):
     return suelo.buffer(-margen, join_style="mitre").buffer(margen, join_style="mitre")
 
 
-def distancias(suelo, sitios):
-    """Longitud del camino más corto entre cada dos sitios sin salir del suelo.
+def red_a_pie(suelo, sitios):
+    """Nodos del suelo, tramos rectos entre ellos y longitud del camino más corto, en metros.
 
     El camino más corto entre obstáculos solo cambia de dirección en sus esquinas. Un sitio pegado a
-    la máquina empieza en el punto de suelo más próximo.
+    la máquina empieza en el punto de suelo más próximo. Los primeros nodos son los sitios, y el
+    último valor es lo que los separa del suelo.
     """
     entradas = shapely.shortest_line(suelo, shapely.points(sitios))
     hasta_suelo = shapely.length(entradas)
@@ -115,9 +116,15 @@ def distancias(suelo, sitios):
     metros = np.full((len(nodos),) * 2, np.inf)
     np.fill_diagonal(metros, 0.0)
     metros[a, b] = np.where(directo, np.hypot(*(nodos[a] - nodos[b]).T), np.inf)
-    metros = np.minimum(metros, metros.T)
+    tramos = metros = np.minimum(metros, metros.T)
     for k in range(len(nodos)):
         metros = np.minimum(metros, metros[:, k, None] + metros[k])
+    return nodos, tramos, metros, hasta_suelo
+
+
+def distancias(suelo, sitios):
+    """Longitud del camino más corto entre cada dos sitios sin salir del suelo."""
+    _, _, metros, hasta_suelo = red_a_pie(suelo, sitios)
     metros = metros[: len(sitios), : len(sitios)] + np.add.outer(hasta_suelo, hasta_suelo)
     np.fill_diagonal(metros, 0.0)
     if not np.isfinite(metros).all():
