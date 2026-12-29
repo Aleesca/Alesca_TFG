@@ -399,6 +399,8 @@ Se reponen aparte los rechazos de recepción y las muestras. La política de alm
 El **plan de suministro** prevé cinco entregas por jornada, de hasta 26
 bastidores según las retiradas. Es una capa completa del vehículo ([Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
 
+**Alcance del embalaje único.** El bastidor único de `1,20 × 1,00 × ≤ 1,50 m` (`12` piezas, capa única) se conserva como hipótesis conservadora en superficie, camiones/día y huecos de almacén para mantener acoplados todos los cálculos del estudio. En una implantación industrial europea el embalaje suele especializarse por familia y estado: racks metálicos o `GLT` `1200 × 1000 mm` con bandejas termoformadas y funda antipolvo para culata mecanizada (`~18–24` pz/ud), `GLT` plásticos plegables con bandejas para tapa (`~20–36` pz/ud, aliviando el retorno de vacíos) y racks metálicos con cunas poliméricas y bolsa/film `VCI` anticorrosión para cigüeñal mecanizado (`~16–24` pz/ud, primera familia limitada por masa útil del remolque); asimismo, la carga lateral en semirremolque tautliner `EN 12642 Code XL` es una alternativa operativa frente a la carga trasera por muelle modelada.
+
 **Protección durante 24 h.** Se reservan 109 bastidores liberados, el consumo de
 una jornada completa de admisión, y se limita a 120 el inventario de ciclo,
 incluidos los envíos comprometidos (`plazo-cobertura-continua.json#/reserva_culata`).
