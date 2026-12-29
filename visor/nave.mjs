@@ -161,9 +161,22 @@ export function encuadre({ base, centro, tam, desde }) {
   return { ancho, vuelta };
 }
 
+// Cámaras del recinto logístico: ojo y punto al que miran, en metros de nave con la cota al final.
+export const RECINTO = {
+  recepcion: [[19, 85, 5.5], [0, 80.5, 1]],
+  expedicion: [[21, 73, 6], [0, 64.5, 1]],
+  pasillo: [[37, 90.2, 2.4], [12, 90.4, 2.6]],
+  patio: [[-46, 44, 9], [-8, 76, 1]],
+  aparcamiento: [[20, -62, 14], [75, -22, -1]],
+};
 const PISOS = ["baja", "oficina2", "oficina3"];
 // Cámara de cada vista. `escala` y `ancho` son la media altura y la media anchura que deben caber.
-export function camara(modo, p, tapa) {
+// Desde `dentro` se ven la cubierta y las fachadas.
+export function camara(modo, p, tapa, plano) {
+  if (modo in RECINTO) {
+    const [ojo, objetivo] = RECINTO[modo].map(([x, y, z]) => [x - plano.largo_m / 2, z, plano.ancho_m / 2 - y]);
+    return { orto: false, dentro: true, piso: -1, objetivo, desde: ojo.map((v, k) => v - objetivo[k]) };
+  }
   const piso = PISOS.indexOf(modo);
   if (modo === "foco") {
     const { ancho, vuelta } = encuadre(p);
@@ -195,7 +208,8 @@ export function nave(
   for (const [id, dibujar] of Object.entries(esquemas)) maquinas[id] = dibujar();
   const plantilla = (id) => modelos.getObjectByName(id);
   const pisos = PISOS.map(plantilla);
-  grupo.add(...pisos, plantilla("almacen"));
+  const almacen = plantilla("almacen");
+  grupo.add(...pisos, almacen);
   for (const p of grupo.children)
     p.traverse((o) => {
       if (o.isMesh) {
@@ -529,13 +543,16 @@ export function nave(
       balizas.instanceMatrix.needsUpdate = true;
       balizas.instanceColor.needsUpdate = true;
       baldosas.instanceColor.needsUpdate = true;
-      for (const v of transportes(turno, viajes, t)) {
+      const enMarcha = transportes(turno, viajes, t);
+      almacen.visible = !turno.logistica;
+      for (const v of enMarcha) {
         const { modelo: vehiculo, base, nodos, cesta, carga } = rodado(v);
         if (!v.apoyada) rodar(vehiculos[vehiculo], base, nodos);
         if (cesta) rodar(cestas, cesta);
-        if (carga) desplazar(cargas, c++, carga);
+        // El bastidor de esa misión lo dibuja la logística.
+        if (carga && !turno.identificadas.has(v.viaje.id)) desplazar(cargas, c++, carga);
       }
-      return { presentes, gesto };
+      return { presentes, gesto, enMarcha };
     },
   };
 }

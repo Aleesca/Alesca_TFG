@@ -63,8 +63,11 @@ export function situacion(modelo, ficha, historial, t, actual) {
   return enlazada(s, modelo, ficha, historial, actual);
 }
 
-// En un banco de dos familias, la persona se pone delante de su pieza.
-const sitiosDe = (ficha, s) => ({ ...ficha.puesto?.sitios, ...piezas(ficha, s)[0]?.sitios, desde: s.desde });
+// En un banco de dos familias, la persona se pone delante de su pieza. Un banco no tiene panel y se prepara desde la pantalla.
+const sitiosDe = (ficha, s) => {
+  const { sitios } = ficha.puesto ?? {};
+  return { panel: sitios?.pantalla, ...sitios, ...piezas(ficha, s)[0]?.sitios, desde: s.desde };
+};
 // Dónde está de pie quien atiende el puesto.
 export function sitioEn(modelo, ficha, historial, t, actual) {
   const s = situacion(modelo, ficha, historial, t, actual);
@@ -339,7 +342,9 @@ export function puesto(fichas, modelo, operaciones, s) {
     Object.fromEntries(
       (suya.movimientos ?? []).flatMap((m) => m.nodos.filter((n) => n !== "amarre").map((n) => [n, movida(suya, n)])),
     );
-  const puntos = { piezas: [], centro: { xyz: ficha.puesto?.mira_mm }, ...ficha.puesto?.puntos },
+  const { puntos: propios_ } = ficha.puesto ?? {};
+  // Un banco no tiene mando de marcha y se prepara con el teclado.
+  const puntos = { piezas: [], centro: { xyz: ficha.puesto?.mira_mm }, marcha: propios_?.teclado_d, ...propios_ },
     // Pose de lo que tocan las manos y no es un nodo de la máquina.
     sueltos = {};
   const sitios = sitiosDe(ficha, s);

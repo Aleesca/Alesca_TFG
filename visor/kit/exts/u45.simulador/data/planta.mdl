@@ -1,0 +1,36 @@
+// Acabados de lo que llega de Node con su color por vértice. El color manda y la textura solo lo matiza.
+mdl 1.7;
+
+import ::OmniPBR::OmniPBR;
+import ::math::*;
+import ::scene::*;
+import ::state::*;
+import ::tex::*;
+
+// Hormigón pulido en lo que pisa el suelo de la nave. Las paredes y los muebles de la misma malla quedan lisos.
+color hormigon(uniform texture_2d textura, uniform float metros)
+{
+    float3 p = state::transform_point(state::coordinate_internal, state::coordinate_world, state::position());
+    float3 n = state::transform_normal(state::coordinate_internal, state::coordinate_world, state::normal());
+    float suelo = math::abs(n.y) > 0.9 && p.y < 0.12 ? 0.45 : 0.0;
+    return math::lerp(color(1.0), tex::lookup_color(textura, float2(p.x, p.z) / metros) * 2.0, suelo);
+}
+
+export material Nave(uniform texture_2d textura = texture_2d(), uniform float metros = 6.0, uniform float rugosidad = 0.5)
+= OmniPBR::OmniPBR(
+    diffuse_color_constant: ::scene::data_lookup_color("displayColor", color(0.5)) * hormigon(textura, metros),
+    reflection_roughness_constant: rugosidad
+);
+
+// Pintura en polvo de máquinas y vehículos.
+export material Pintado(uniform texture_2d relieve = texture_2d(), uniform float metros = 0.6, uniform float metal = 0.1, uniform float rugosidad = 0.42)
+= OmniPBR::OmniPBR(
+    diffuse_color_constant: ::scene::data_lookup_color("displayColor", color(0.5)),
+    metallic_constant: metal,
+    reflection_roughness_constant: rugosidad,
+    normalmap_texture: relieve,
+    bump_factor: 0.4,
+    project_uvw: true,
+    world_or_object: false,
+    texture_scale: float2(1.0 / metros)
+);

@@ -38,12 +38,12 @@ PLUMAS = [
 ]
 
 
-def exportar_dxf(consola, carpeta):
+def exportar_dxf(consola, carpeta, plano=PLANO):
     """La consola de AutoCAD solo encuentra los archivos por su ruta absoluta de Windows."""
     dxf, orden = carpeta / "planta.dxf", carpeta / "exportar.scr"
     orden.write_text(f"_.FILEDIA\n0\n_.DXFOUT\n{dxf}\n16\n_.QUIT\n_Y\n", encoding="utf-8")
     subprocess.run(
-        [consola, "/i", PLANO, "/s", orden, "/l", "en-US"],
+        [consola, "/i", plano, "/s", orden, "/l", "en-US"],
         check=True,
         timeout=100,
         stdout=subprocess.DEVNULL,

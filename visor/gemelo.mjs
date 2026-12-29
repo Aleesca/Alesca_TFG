@@ -6,18 +6,24 @@ import { once } from "node:events";
 import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { volumenes } from "./contactos.mjs";
 import { espejo } from "./espejo.mjs";
+import { MARCAS, consultas } from "./existencias.mjs";
+import { logistica } from "./logistica3d.mjs";
 import {
   AVISO,
   PISOS,
   SIN_ZANCADA,
   VISTAS,
+  VISTAS_RECINTO,
   apertura,
   avance,
   balance,
   esTapa,
+  fecha,
   ficha,
   hora,
+  horario,
   leyenda,
   nota,
   situar,
@@ -34,8 +40,8 @@ import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
-const UI = new URL("../build/u45/app/ui/", import.meta.url);
-const bytes = (nombre) => readFileSync(new URL(nombre, UI));
+const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
+const bytes = (nombre) => readFileSync(new URL(nombre, RECURSOS));
 const json = (nombre) => JSON.parse(bytes(nombre));
 async function glb(datos) {
   return (await new GLTFLoader().parseAsync(new Uint8Array(datos).buffer, "")).scene;
@@ -67,16 +73,25 @@ async function planta(modelo) {
   const junta = bytes("junta.bin");
   const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer));
   const pieza = celdaPieza(raices.Pieza, new Uint8Array(gunzipSync(bytes("piezas.bin.gz"))));
+  const sitios = json("logistica.json");
+  const almacenes = logistica(raices.Planta, sitios);
+  const huecos = [];
   const mostrar = (nombre) => {
     for (const [k, r] of Object.entries(raices)) r.visible = k === nombre;
   };
   return {
     mapa,
     cambios: espejo(raices),
+    // Contenido nuevo de los huecos de almacén y las calles de suelo desde el cuadro anterior.
+    huecos: () => huecos.splice(0),
+    almacenes,
+    sitios: Object.keys(sitios.sitios),
     graficos: {
-      planta(...args) {
+      planta(suyo, ocupadas, viajes, t, ...resto) {
         mostrar("Planta");
-        return mapa.actualizar(...args);
+        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, ...resto);
+        huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t));
+        return lectura;
       },
       tapa(...args) {
         mostrar("Tapa");
@@ -91,14 +106,24 @@ async function planta(modelo) {
   };
 }
 
-let turno, escena;
+let turno, escena, jornada;
+// Lo último que se ha enviado de cada dato de la jornada. Solo se repite lo que cambia.
+let enviado = {};
+function siCambia(clave_, valor) {
+  const texto = JSON.stringify(valor);
+  if (enviado[clave_] === texto) return null;
+  enviado[clave_] = texto;
+  return valor;
+}
 const ordenes = {
   async turno({ archivo }) {
-    const nuevo = await leer(readFileSync(archivo ?? new URL("turno.jsonl.gz", UI)));
+    const nuevo = await leer(readFileSync(archivo));
     if (turno)
       exigir(JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo), "Ese turno es de otro modelo de planta");
-    turno = nuevo;
-    escena ??= await planta(turno.modelo);
+    escena ??= await planta(nuevo.modelo);
+    // Si el archivo no vale, se queda abierto el anterior.
+    const consulta = nuevo.logistica && consultas(nuevo, escena.almacenes.de(nuevo).estado, escena.sitios);
+    [turno, jornada, enviado] = [nuevo, consulta, {}];
     const { unidades } = turno.modelo;
     const { inicio_s, fin_s } = turno.config;
     return {
@@ -106,11 +131,16 @@ const ordenes = {
       inicio_s,
       fin_s,
       ...apertura(turno),
+      origen_s: turno.origen_s,
+      horas: horario(turno),
+      jornada: Boolean(turno.logistica),
+      marcas: MARCAS,
       colores,
       estados: ESTADOS,
       alertas: [...ALERTAS],
       familias: LINEAS,
-      vistas: VISTAS,
+      vistas: turno.logistica ? { ...VISTAS, ...VISTAS_RECINTO } : VISTAS,
+      recinto: turno.logistica ? Object.keys(VISTAS_RECINTO) : [],
       pisos: PISOS,
       sin_zancada: SIN_ZANCADA,
       aviso: AVISO,
@@ -128,8 +158,9 @@ const ordenes = {
   vista({ modo, seleccion }) {
     const u = turno.modelo.unidades[seleccion];
     const { posiciones, pisos } = escena.mapa;
-    const c = camara(modo, posiciones[seleccion], esTapa(modo, u));
+    const c = camara(modo, posiciones[seleccion], esTapa(modo, u), turno.modelo.plano);
     pisos.forEach((g, i) => (g.visible = c.piso < 0 || i <= c.piso));
+    delete enviado.evento;
     return {
       camara: c,
       leyenda: leyenda(modo, u),
@@ -138,13 +169,20 @@ const ordenes = {
       pista: tramos(turno, u),
     };
   },
-  // `conocido` es el último evento cuyos datos ya tiene la interfaz.
-  cuadro({ t, modo, seleccion, zancada, conocido }) {
+  // `objeto` es el bastidor o el camión elegido.
+  cuadro({ t, modo, seleccion, zancada, objeto, marcas }) {
     const { modelo } = turno;
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
     const e = situacion.ocupadas.get(clave(u));
-    const evento = suceso(turno, u, e, t);
+    const elegido = objeto && jornada.ficha(objeto, t);
+    const evento = elegido ? JSON.stringify([objeto, elegido.marca]) : seleccion + "/" + suceso(turno, u, e, t);
+    const { modelo: equipo } = escena.mapa.posiciones[seleccion];
+    const datos = () => {
+      if (elegido) return { forma: "libre", ciclo: "", ...elegido };
+      const f = ficha(turno, u, e, t);
+      return { nombre: puesto(u), equipo: nombreModelo(equipo), forma: f.estado, ...f, estado: ESTADOS[f.estado] };
+    };
     const lectura =
       modo === "pieza"
         ? verPieza(escena.graficos, turno, u, t)
@@ -152,23 +190,40 @@ const ordenes = {
     const { nuevas, ids, matrices, ocultas, ...resto } = escena.cambios();
     return {
       t,
-      hora: hora(t),
+      hora: hora(t + turno.origen_s),
+      fecha: fecha(turno, t),
+      civil_s: turno.origen_s && t + turno.origen_s,
       lectura,
       estados: situacion.estados,
       produccion: turno.indicadores(t),
-      ...avance(e, t),
-      evento,
-      ficha: evento === conocido ? null : ficha(turno, u, e, t),
+      ...avance(elegido ? null : e, t),
+      ficha: siCambia("evento", evento) && datos(),
+      saltos: objeto ? jornada.saltos(objeto, t) : null,
+      senal: objeto ? [objeto, escena.almacenes.donde(objeto)] : null,
+      resumen: jornada ? siCambia("resumen", jornada.resumen(t)) : null,
+      marcas: jornada ? siCambia("marcas", jornada.marcas(marcas, t)) : null,
       ...resto,
+      huecos: escena.huecos(),
       nuevas,
       ids,
       matrices,
       ocultas,
     };
   },
+  /** Bastidor o camión que hay en un punto de la escena, según el cuadro de ese instante. */
+  tocar: ({ punto, t }) => ({ objeto: jornada ? escena.almacenes.tocado(punto, t) : null }),
+  acercar({ objeto }) {
+    const objetivo = escena.almacenes.donde(objeto);
+    return { camara: objetivo && { orto: false, dentro: true, piso: -1, objetivo, desde: escena.almacenes.cerca(objeto) } };
+  },
   recorrido({ t }) {
     const { inicio_s, fin_s } = turno.config;
     return recorrido(turno.modelo.plano)((t - inicio_s) / (fin_s - inicio_s));
+  },
+  /** Cajas y poses de un tramo de la jornada, a paso fijo, para buscar contactos. */
+  volumenes({ desde, hasta, paso }) {
+    const enMarcha = (t) => escena.mapa.transportes(turno, situar(turno, t).viajes, t);
+    return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
 };

@@ -17,8 +17,9 @@ from omni.kit.viewport.utility import get_active_viewport_window
 from omni.ui import scene as sc
 
 from .archivos import elegir
-from .captura import grabar, guardar_imagen
-from .gemelo import RAIZ
+from .captura import grabar, guardar_imagen, guardar_presentacion
+from .contactos import TRAMO_S
+from .gemelo import RECURSOS
 
 DATOS = Path(__file__).resolve().parents[2] / "data"
 TINTA, TENUE, PAPEL, RAYA, PASA = (
@@ -29,6 +30,17 @@ PISTA = (1600, 24)
 PULSO_PX = 5
 CURSOR_PX = 3
 REPARACION_MAX_S = 28800
+DIA_S = 86400
+# Columnas del panel de existencias, con su ancho.
+EXISTENCIAS = (
+    ("Bastidores", 80),
+    ("Preformas", 70),
+    ("Terminado", 72),
+    ("Vacíos", 52),
+    ("En marcha", 72),
+    ("Recibidos", 70),
+    ("Expedidos", 72),
+)
 ESTILO = {
     "Window": {"background_color": PAPEL, "border_width": 0, "padding": 0},
     "Label": {"color": TINTA, "font_size": 15},
@@ -84,7 +96,7 @@ def tono(rgb, alfa=1.0):
 
 
 def reloj(t):
-    t = int(t)
+    t = int(t % DIA_S)
     return f"{t // 3600:02d}:{t // 60 % 60:02d}:{t % 60:02d}"
 
 
@@ -105,7 +117,7 @@ class Interfaz:
         self.apretado, self.tocada = 0, None
         self.pulsado = self.soltado = (0, 0)
         self.grabando = self.arrastra = False
-        self.menu = self.caso = None
+        self.menu = self.caso = self.lista_contactos = self.revision = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
         ajustes.set("/persistent/app/viewport/displayOptions", 0)
@@ -118,6 +130,7 @@ class Interfaz:
         self._lienzo()
         simulador.al_cambiar["turno"].append(self._turno)
         simulador.al_cambiar["vista"].append(self._vista)
+        simulador.al_cambiar["objeto"].append(self._objeto)
         simulador.al_cambiar["cuadro"].append(self._cuadro)
         simulador.al_cambiar["error"].append(self.avisar)
         ventana = omni.appwindow.get_default_app_window()
@@ -147,6 +160,7 @@ class Interfaz:
         t = asyncio.ensure_future(vigilar())
         self.tareas.add(t)
         t.add_done_callback(self.tareas.discard)
+        return t
 
     def avisar(self, texto):
         self.visor._post_toast_message(texto, "u45")
@@ -271,7 +285,15 @@ class Interfaz:
             ui.Spacer(width=16)
             with ui.VStack():
                 ui.Spacer(height=14)
-                self.nombre = ui.Label("", name="titulo", height=24, elided_text=True)
+                with ui.HStack(height=24):
+                    self.nombre = ui.Label("", name="titulo", elided_text=True)
+                    self.acercar = ui.Button(
+                        "Acercar",
+                        width=0,
+                        visible=False,
+                        clicked_fn=self._acercar,
+                    )
+                    ui.Spacer(width=8)
                 self.equipo = ui.Label("", name="tenue", height=20, elided_text=True)
                 ui.Spacer(height=12)
                 with ui.HStack(height=22, spacing=8):
@@ -326,14 +348,12 @@ class Interfaz:
                         self.marcha = ui.Button(
                             "Reproducir", name="principal", width=104, clicked_fn=self._alternar
                         )
-                        self.reloj = ui.Label("", name="hora", width=88)
+                        with ui.VStack(width=0):
+                            self.reloj = ui.Label("", name="hora", width=88)
+                            self.fecha = ui.Label("", name="tenue", width=0, height=14)
                         self.velocidades = ui.Frame(width=84)
-                        self.previa = ui.Button(
-                            "Avería anterior", width=0, clicked_fn=lambda: self._averia(-1)
-                        )
-                        self.proxima = ui.Button(
-                            "Avería siguiente", width=0, clicked_fn=lambda: self._averia(1)
-                        )
+                        self.previa = ui.Button("", width=0, clicked_fn=lambda: self._salto(0))
+                        self.proxima = ui.Button("", width=0, clicked_fn=lambda: self._salto(1))
                     ui.Spacer()
                 with ui.VStack():
                     ui.Spacer(height=8)
@@ -377,6 +397,7 @@ class Interfaz:
                 self.vistas = ui.ZStack(width=0)
                 self.pisos = ui.ZStack(width=0, visible=False)
                 ui.Spacer()
+                self.marcado = ui.Frame(width=220, visible=False)
                 self.detener = ui.Button(
                     "Detener grabación",
                     width=0,
@@ -395,6 +416,20 @@ class Interfaz:
                 with self.caja_lectura:
                     ui.Rectangle(name="papel")
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
+                ui.Spacer()
+            ui.Spacer(height=8)
+            with ui.HStack(height=0):
+                ui.Spacer(width=12)
+                self.existencias = ui.ZStack(width=0, height=0, visible=False)
+                with self.existencias:
+                    ui.Rectangle(name="papel")
+                    with ui.HStack(width=0):
+                        ui.Spacer(width=12)
+                        with ui.VStack(width=0, height=0):
+                            ui.Spacer(height=8)
+                            self.tabla = ui.VStack(width=0, height=0, spacing=2)
+                            ui.Spacer(height=8)
+                        ui.Spacer(width=12)
                 ui.Spacer()
             ui.Spacer()
             with ui.HStack(height=28):
@@ -421,6 +456,8 @@ class Interfaz:
     # Contenido
     def _turno(self):
         turno = self.s.turno
+        if self.revision:
+            self._dejar_contactos(self.revision)
         self.titulo.text = turno["titulo"]
         self.produccion.clear()
         self.n_familia = {}
@@ -431,8 +468,8 @@ class Interfaz:
                     self.n_familia[k] = ui.Label("", width=0)
         if not self.filas:
             self._puestos()
-            self._botones()
             self._rotular()
+        self._botones()
         self.marcas.clear()
         largo = turno["fin_s"] - turno["inicio_s"]
         with self.marcas:
@@ -448,9 +485,34 @@ class Interfaz:
                     )
         self.horas.clear()
         with self.horas:
-            for h in range(int(turno["inicio_s"] // 3600), int(turno["fin_s"] // 3600)):
-                ui.Label(f"{h} h", name="tenue", width=ui.Fraction(1))
-            ui.Label(f"{int(turno['fin_s'] // 3600)} h", name="tenue", width=0)
+            *horas, ultima = turno["horas"]
+            for texto in horas:
+                ui.Label(texto, name="tenue", width=ui.Fraction(1))
+            ui.Label(ultima, name="tenue", width=0)
+        self._elegir_marcas()
+        self._objeto()
+
+    def _elegir_marcas(self):
+        modos = self.s.turno["marcas"]
+        with self.marcado:
+            combo = ui.ComboBox(
+                list(modos).index(self.s.marcas), *(m["texto"] for m in modos.values())
+            )
+
+        def cambiar(modelo, _):
+            self.s.marcar(list(modos)[modelo.get_item_value_model().as_int])
+            self._leyenda()
+
+        combo.model.add_item_changed_fn(cambiar)
+
+    def _objeto(self):
+        """Lo elegido puede ser una máquina o un bastidor o un camión, que se recorre por sus movimientos."""
+        s = self.s
+        que = {"bastidor": "Movimiento", "camion": "Fase"}.get(s.objeto and s.objeto[0], "Avería")
+        self.previa.text, self.proxima.text = f"{que} anterior", f"{que} siguiente"
+        self.acercar.visible = bool(s.objeto)
+        for i, f in enumerate(self.filas):
+            f["fondo"].selected = i == s.seleccion and not s.objeto
 
     def _puestos(self):
         turno = self.s.turno
@@ -498,7 +560,9 @@ class Interfaz:
                     }
 
         pisos = self.s.turno["pisos"]
+        self.vistas.clear()
         self.b_vista = grupo(self.vistas, {**self.s.turno["vistas"], next(iter(pisos)): "Oficinas"})
+        self.pisos.clear()
         self.b_piso = grupo(self.pisos, pisos)
 
     def _rotular(self):
@@ -533,7 +597,7 @@ class Interfaz:
                 )
 
     def _vista(self):
-        s, vista = self.s, self.s.vista
+        s = self.s
         dentro = s.modo in s.turno["pisos"]
         for k, b in self.b_vista.items():
             b.checked = k == s.modo or (dentro and k in s.turno["pisos"])
@@ -541,11 +605,20 @@ class Interfaz:
             b.checked = k == s.modo
         self.pisos.visible = dentro
         self.rotulos.visible = s.modo in ("planta", "plano")
+        self.marcado.visible = s.turno["jornada"] and s.modo != "pieza"
+        self.existencias.visible = s.modo in s.turno["recinto"]
+        self._leyenda()
+        self.nota.text = s.vista["nota"]
+        self._elegir_velocidad(s.vista["velocidades"]["valores"])
+        self._objeto()
+        self._pista(s.vista["pista"])
+
+    def _leyenda(self):
         self.leyenda.clear()
         self.cuentas, self.ultimos = {}, None
         with self.leyenda:
             ui.Spacer(width=0)
-            for x in vista["leyenda"]:
+            for x in self.s.leyenda():
                 with ui.HStack(width=0, spacing=6):
                     if "k" in x:
                         self._forma(x["k"])
@@ -561,13 +634,6 @@ class Interfaz:
                     if "k" in x:
                         self.cuentas[x["k"]] = ui.Label("", width=20, style={"font_size": 14})
             ui.Spacer(width=0)
-        self.nota.text = vista["nota"]
-        self._elegir_velocidad(vista["velocidades"]["valores"])
-        p = s.turno["puestos"][s.seleccion]
-        self.nombre.text, self.equipo.text = p["nombre"], p["equipo"]
-        for i, f in enumerate(self.filas):
-            f["fondo"].selected = i == s.seleccion
-        self._pista(vista["pista"])
 
     def _elegir_velocidad(self, valores):
         s = self.s
@@ -600,7 +666,7 @@ class Interfaz:
     def _cuadro(self):
         s, c = self.s, self.s.cuadro
         turno = s.turno
-        self.reloj.text = c["hora"]
+        self.reloj.text, self.fecha.text = c["hora"], c["fecha"]
         self._rotular_marcha()
         # Al final del turno el cursor también cabe en la pista. Si no, la ensancharía.
         cabe = 100 * max(0, 1 - CURSOR_PX / max(self.barra.computed_width, 1))
@@ -616,8 +682,38 @@ class Interfaz:
         self._estados(c["estados"])
         if c["ficha"]:
             self._rellenar(c["ficha"])
-        previa, proxima = self._averias()
-        self.previa.enabled, self.proxima.enabled = bool(previa), bool(proxima)
+        if c["resumen"]:
+            self._existencias(c["resumen"])
+        previa, proxima = c["saltos"] or self._averias()
+        self.previa.enabled, self.proxima.enabled = previa is not None, proxima is not None
+
+    def _existencias(self, resumen):
+        """Bastidores de cada familia, huecos libres y camiones de la jornada."""
+        self.tabla.clear()
+        with self.tabla:
+
+            def fila(valores, estilo):
+                with ui.HStack(height=20):
+                    for (_, ancho), v in zip(EXISTENCIAS, valores, strict=True):
+                        ui.Label(str(v), name=estilo, width=ancho)
+
+            fila([titulo for titulo, _ in EXISTENCIAS], "tenue")
+            for familia in resumen["familias"]:
+                fila(familia, "")
+            for almacen, libres, huecos in resumen["libres"]:
+                ui.Label(f"{almacen}: {libres} huecos libres de {huecos}", height=20)
+            if resumen["aviso"]:
+                ui.Label(resumen["aviso"], height=20, style={"color": ui.color("#b33961")})
+            for id_, estado, cita in resumen["camiones"]:
+                with ui.ZStack(height=22):
+                    ui.Rectangle(
+                        name="fila",
+                        mouse_pressed_fn=lambda *_, i=id_: self.s.elegir_objeto(["camion", i]),
+                    )
+                    with ui.HStack():
+                        ui.Label(id_, width=EXISTENCIAS[0][1])
+                        ui.Label(f"Cita {cita}", name="tenue", width=EXISTENCIAS[1][1])
+                        ui.Label(estado)
 
     def _estados(self, estados):
         if estados == self.ultimos:
@@ -652,8 +748,9 @@ class Interfaz:
                 r["label"].text = r["texto"]
 
     def _rellenar(self, ficha):
-        self._pintar(self.forma, ficha["estado"])
-        self.estado.text = self.s.turno["estados"][ficha["estado"]]
+        self._pintar(self.forma, ficha["forma"])
+        self.nombre.text, self.equipo.text = ficha["nombre"], ficha["equipo"]
+        self.estado.text = ficha["estado"]
         self.sub.text, self.ciclo.text = ficha["titulo"], ficha["ciclo"]
         self.datos.clear()
         with self.datos:
@@ -670,7 +767,7 @@ class Interfaz:
                     )
                     fondo.selected = f["actual"]
                     with ui.HStack(spacing=12):
-                        ui.Label(reloj(f["t"]), name="tenue", width=0)
+                        ui.Label(reloj(f["t"] + self.s.turno["origen_s"]), name="tenue", width=0)
                         ui.Label(f["texto"], elided_text=True, tooltip=f["texto"])
                 if f["actual"]:
                     fondo.scroll_here_y(0.5)
@@ -741,9 +838,33 @@ class Interfaz:
                 w.visible
                 and 0 <= x - w.screen_position_x <= w.computed_width
                 and 0 <= y - w.screen_position_y <= w.computed_height
-                for w in (self.vistas, self.pisos, self.detener, self.leyenda)
+                for w in (
+                    self.vistas,
+                    self.pisos,
+                    self.detener,
+                    self.leyenda,
+                    self.marcado,
+                    self.existencias,
+                )
             ):
-                self.s.elegir_ruta(ruta)
+                self._pulsar(ruta, x, y)
+
+    def _pulsar(self, ruta, x, y):
+        """Lee del dibujo el punto pulsado, que dice qué bastidor es entre los que comparten elemento."""
+        marco, api = self.rotulos, self.visor.viewport_api
+        ndc = (
+            2 * (x - marco.screen_position_x) / marco.computed_width - 1,
+            1 - 2 * (y - marco.screen_position_y) / marco.computed_height,
+        )
+        pixel, dentro = api.map_ndc_to_texture_pixel(ndc)
+        if dentro:
+            api.request_query(
+                pixel,
+                lambda _ruta, punto, *_: self.lanzar(
+                    self.s.elegir_punto(ruta, [punto[k] for k in range(3)])
+                ),
+                query_name="u45",
+            )
 
     def _elegido(self, _):
         seleccion = omni.usd.get_context().get_selection()
@@ -769,10 +890,21 @@ class Interfaz:
             next((a for a in paradas if a["t"] > t + 0.5), None),
         )
 
-    def _averia(self, sentido):
-        a = self._averias()[sentido > 0]
-        if a:
-            self._ir(a)
+    def _acercar(self):
+        # El panel taparía lo que se quiere ver. Vuelve al cambiar de vista.
+        self.existencias.visible = False
+        self.lanzar(self.s.acercar())
+
+    def _salto(self, siguiente):
+        """Avería de cualquier puesto o, con un bastidor o un camión elegido, otro momento de su historia."""
+        saltos = self.s.cuadro["saltos"]
+        destino = (saltos or self._averias())[siguiente]
+        if destino is None:
+            return
+        if saltos:
+            self.s.saltar(destino)
+        else:
+            self._ir(destino)
 
     def _ir(self, averia):
         self.s.elegir(averia["i"])
@@ -804,12 +936,16 @@ class Interfaz:
     def _menu(self):
         self.menu = ui.Menu("Menú")
         opciones = [
-            ("Abrir turno", self._abrir),
+            ("Abrir jornada completa", partial(self.s.abrir, RECURSOS / "jornada.jsonl.gz")),
+            ("Abrir segundo turno", partial(self.s.abrir, RECURSOS / "turno.jsonl.gz")),
+            ("Abrir archivo", self._abrir),
             ("Guardar turno", self._guardar_turno),
             ("Guardar balance en CSV", self._balance),
             ("Guardar escena USD", self._guardar_escena),
+            *([("Revisar contactos", self._contactos)] if self.s.turno["jornada"] else []),
             None,
             ("Guardar imagen PNG", self._imagen),
+            ("Guardar imagen de presentación", self._presentacion),
             ("Grabar vídeo", self._video),
             None,
             ("Copiar código de ejecución", self._copiar),
@@ -820,11 +956,82 @@ class Interfaz:
                     ui.MenuItem(o[0], triggered_fn=lambda accion=o[1]: self.lanzar(accion()))
                 else:
                     ui.Separator()
+            ui.Separator()
+            ui.MenuItem(
+                "Colores de estado",
+                checkable=True,
+                checked=self.s.estados,
+                checked_changed_fn=self.s.colorear,
+            )
         self.menu.show()
 
     async def _copiar(self):
         omni.kit.clipboard.copy(self.s.turno["ejecucion"])
         self.avisar("Código de ejecución copiado")
+
+    async def _contactos(self):
+        """Busca contactos en el tramo que empieza ahora y los deja en una lista que lleva a cada uno."""
+        s = self.s
+        # PhysX tiene una sola escena activa, así que una revisión nueva espera a que se cierre la anterior.
+        previa, self.revision = self.revision, asyncio.current_task()
+        if previa:
+            self._dejar_contactos(previa)
+            await asyncio.wait({previa})
+        s.reproducir(False)
+        desde, origen = s.t, s.turno["origen_s"]
+        v = self.lista_contactos = ui.Window(
+            "Contactos", width=470, height=400, flags=ui.WINDOW_FLAGS_NO_DOCKING
+        )
+        v.set_visibility_changed_fn(lambda visible, t=self.revision: visible or t.cancel())
+        v.frame.set_style(ESTILO)
+        with v.frame, ui.ZStack():
+            ui.Rectangle(style={"background_color": PAPEL})
+            with ui.HStack():
+                ui.Spacer(width=12)
+                with ui.VStack(spacing=6):
+                    ui.Spacer(height=4)
+                    estado = ui.Label("Preparando el tramo", height=20)
+                    ui.Label(
+                        "Volúmenes simplificados y trayectorias ilustrativas. No acredita holguras ni seguridad.",
+                        name="tenue",
+                        word_wrap=True,
+                        height=36,
+                    )
+                    with ui.ScrollingFrame():
+                        lista = ui.VStack(height=0)
+                ui.Spacer(width=12)
+
+        def ir(contacto):
+            self.existencias.visible = False
+            self.lanzar(s.ir_a_contacto(contacto))
+
+        def avance(parte):
+            estado.text = f"Revisando, {parte:.0%}"
+
+        vistos = await s.revisar_contactos(desde, avance)
+        tramo = (
+            f"{reloj(desde + origen)} y {reloj(min(s.turno['fin_s'], desde + TRAMO_S) + origen)}"
+        )
+        estado.text = f"{len(vistos)} contactos entre {tramo}"
+        with lista:
+            for c in vistos:
+                with ui.ZStack(height=24):
+                    ui.Rectangle(
+                        name="fila",
+                        mouse_pressed_fn=lambda *_, c=c: ir(c),
+                    )
+                    with ui.HStack(spacing=12):
+                        ui.Label(reloj(c["t"] + origen), name="tenue", width=0)
+                        ui.Label(
+                            " y ".join(c["que"]).replace("Retractil", "Retráctil"), elided_text=True
+                        )
+                        ui.Label(f"{c['hasta'] - c['t']:.0f} s", name="tenue", width=0)
+
+    def _dejar_contactos(self, tarea):
+        tarea.cancel()
+        if self.lista_contactos:
+            self.lista_contactos.destroy()
+            self.lista_contactos = None
 
     async def _abrir(self):
         ruta = elegir(False, "", "*.gz")
@@ -832,9 +1039,9 @@ class Interfaz:
             await self.s.abrir(ruta)
 
     async def _guardar_turno(self):
-        ruta = elegir(True, "turno.jsonl.gz", "*.gz")
+        origen = Path(self.s.archivo)
+        ruta = elegir(True, origen.name, "*.gz")
         if ruta:
-            origen = Path(self.s.archivo or RAIZ / "build/u45/app/ui/turno.jsonl.gz")
             Path(ruta).write_bytes(origen.read_bytes())
 
     async def _balance(self):
@@ -853,6 +1060,20 @@ class Interfaz:
         if ruta:
             await guardar_imagen(ruta)
 
+    async def _presentacion(self):
+        ruta = elegir(True, "U45.png", "*.png")
+        s = self.s
+        if not ruta or s.ocupado:
+            return
+        s.reproducir(False)
+        self._habilitar(False)
+        try:
+            await s.vaciar()
+            await s.dibujar(s.t)
+            await guardar_presentacion(ruta)
+        finally:
+            self._habilitar(True)
+
     async def _video(self):
         ruta = elegir(True, "U45.mp4", "*.mp4")
         if not ruta:
@@ -869,9 +1090,13 @@ class Interfaz:
 
     def _grabando(self, activo):
         """Mientras se graba solo se puede detener la grabación o mover la cámara."""
-        self.s.ocupado = self.grabando = self.detener.visible = activo
+        self.grabando = self.detener.visible = activo
+        self._habilitar(not activo)
+
+    def _habilitar(self, activo):
+        self.s.ocupado = not activo
         for w in (*(v.frame for v in self.ventanas.values()), self.vistas, self.pisos):
-            w.enabled = not activo
+            w.enabled = activo
 
     def _dialogo(self):
         s = self.s
@@ -881,7 +1106,7 @@ class Interfaz:
         centros = [p for p in s.turno["puestos"] if p["centro_tapa"] is not None]
         elegido = s.turno["puestos"][s.seleccion]
         self.caso = ui.Window(
-            "Simular el segundo turno",
+            "Simular la jornada" if s.turno["jornada"] else "Simular el segundo turno",
             width=420,
             height=330,
             flags=ui.WINDOW_FLAGS_MODAL
@@ -921,7 +1146,9 @@ class Interfaz:
                             ).model
                         with campo("Hora del fallo"):
                             cuando = ui.StringField().model
-                            cuando.as_string = reloj(min(s.turno["fin_s"] - 1, s.t))
+                            cuando.as_string = reloj(
+                                min(s.turno["fin_s"] - 1, s.t) + s.turno["origen_s"]
+                            )
                         with campo("Reparación en segundos"):
                             reparacion = ui.IntField().model
                             reparacion.as_int = 1800
@@ -950,17 +1177,19 @@ class Interfaz:
                 except ValueError:
                     aviso.text = "Escribe la hora como 10:30:00"
                     return
-                inicio, fin = s.turno["inicio_s"], s.turno["fin_s"]
-                hora, dura = h * 3600 + m * 60 + seg, reparacion.as_int
-                if not inicio <= hora < fin:
-                    aviso.text = f"La hora debe estar entre {reloj(inicio)} y {reloj(fin - 1)}"
+                inicio, fin, origen = (s.turno[k] for k in ("inicio_s", "fin_s", "origen_s"))
+                # La hora puede ser del día siguiente al que empieza la jornada.
+                hora = inicio + (h * 3600 + m * 60 + seg - inicio - origen) % DIA_S
+                dura = reparacion.as_int
+                if hora >= fin:
+                    aviso.text = f"La hora debe estar entre {reloj(inicio + origen)} y {reloj(fin + origen - 1)}"
                     return
                 if not 1 <= dura <= REPARACION_MAX_S:
                     aviso.text = f"La reparación debe durar entre 1 y {REPARACION_MAX_S} segundos"
                     return
                 fallo = (centros[centro.get_item_value_model().as_int]["centro_tapa"], hora, dura)
             boton.enabled = cancelar.enabled = False
-            aviso.text = "Calculando el turno"
+            aviso.text = "Calculando la jornada" if s.turno["jornada"] else "Calculando el turno"
             try:
                 await s.simular(*fallo)
                 self.caso.visible = False
@@ -976,6 +1205,6 @@ class Interfaz:
             t.cancel()
         self.entrada.unsubscribe_to_keyboard_events(self.teclado, self.teclas)
         self.sondeo = self.eleccion = self.tamano = None
-        for v in (*self.ventanas.values(), self.caso):
+        for v in (*self.ventanas.values(), self.caso, self.lista_contactos):
             if v:
                 v.destroy()

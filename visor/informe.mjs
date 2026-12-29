@@ -5,11 +5,17 @@ import { COLOR } from "./pieza.mjs";
 import { avanceEn, clave, faseEn } from "./turno.mjs";
 
 export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
+// Vistas de almacenes, muelles y patio, con una jornada abierta.
+export const VISTAS_RECINTO = { recepcion: "Recepción", expedicion: "Expedición", pasillo: "Pasillo", patio: "Patio", aparcamiento: "Aparcamiento" };
 export const PISOS = { baja: "Baja", oficina2: "Segunda", oficina3: "Tercera" };
 // Desde esta velocidad las personas se desplazan sin mover las piernas.
 export const SIN_ZANCADA = 30;
 export const velocidades = (modo) =>
-  modo === "pieza" ? { inicial: 1, valores: [0.25, 1, 4, 10] } : { inicial: 60, valores: [1, 10, 30, 60, 120] };
+  modo === "pieza"
+    ? { inicial: 1, valores: [0.25, 1, 4, 10] }
+    : modo in VISTAS_RECINTO
+      ? { inicial: 10, valores: [1, 4, 10, 30, 60, 120] }
+      : { inicial: 60, valores: [1, 10, 30, 60, 120] };
 const COLORES_PIEZA = [
   ["En curso", COLOR.ahora],
   ["Bruto", COLOR.bruto],
@@ -27,6 +33,17 @@ export const hex = (tono) => "#" + tono.toString(16).padStart(6, "0");
 export const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const milimetros = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const hora = (t) => new Date(t * 1000).toISOString().slice(11, 19);
+const enFecha = (t, partes) => new Date(t * 1000).toLocaleDateString("es-ES", { timeZone: "UTC", ...partes });
+/** Día civil de un instante. Un turno suelto no lo tiene. */
+export const fecha = (turno, t) => (turno.origen_s ? enFecha(t + turno.origen_s, { weekday: "long", day: "numeric", month: "long" }) : "");
+/** Rótulos de la barra de tiempo, repartidos por igual. A medianoche va el día que empieza. */
+export function horario({ config: { inicio_s, fin_s }, origen_s }) {
+  const paso = fin_s - inicio_s > 43200 ? 7200 : 3600;
+  return Array.from({ length: (fin_s - inicio_s) / paso + 1 }, (_, k) => {
+    const t = inicio_s + k * paso + origen_s;
+    return origen_s && t % 86400 === 0 ? enFecha(t, { day: "numeric", month: "short" }) : new Date(t * 1000).getUTCHours() + " h";
+  });
+}
 const duracion = (s) =>
   s < 120
     ? Math.ceil(s) + " s"
@@ -49,15 +66,17 @@ export function nota(modo, u) {
   return "Los gestos son una propuesta de método sin cronometrar en taller. Los equipos de carga están en la distribución en planta, pero su forma es esquemática. Las carreras sin fuente son ilustrativas. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
 }
 /** Título del turno e instante y puesto con los que se abre. */
-export function apertura({ config, modelo }) {
+export function apertura({ config, modelo, origen_s }) {
   const averia = config.fallo;
   const i = modelo.unidades.findIndex((u) =>
     averia ? u.recurso === averia.recurso && u.unidad === averia.unidad : u.recurso === "centro_tapa",
   );
   const t = averia?.inicio_s ?? config.inicio_s;
   const titulo = averia
-    ? "Avería en " + puesto(modelo.unidades[i]).toLowerCase() + " a las " + hora(t).slice(0, 5)
-    : "Turno de referencia";
+    ? "Avería en " + puesto(modelo.unidades[i]).toLowerCase() + " a las " + hora(t + origen_s).slice(0, 5)
+    : config.calendario
+      ? "Jornada del " + enFecha(Date.parse(config.calendario.dia_productivo) / 1000, { day: "numeric", month: "long" })
+      : "Turno de referencia";
   return { i, t, titulo };
 }
 
@@ -105,7 +124,7 @@ export function ficha(turno, u, e, t) {
       ["Tarea", tarea],
       ["Pieza", e ? piezas(e) : ""],
       ["Operario", e?.persona == null ? "" : String(e.persona + 1)],
-      ["Horario", e ? hora(e.inicio_s) + " a " + hora(e.fin_s) : ""],
+      ["Horario", e ? hora(e.inicio_s + turno.origen_s) + " a " + hora(e.fin_s + turno.origen_s) : ""],
     ],
     ciclo: e?.ciclo ? "Ciclo " + e.ciclo + " del motor." : "",
     titulo: ciclo ? "Fases del ciclo" : "Próximas tareas",

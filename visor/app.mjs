@@ -231,6 +231,7 @@ function actualizar() {
 
 async function cargar(b) {
   const nuevo = await leer(b);
+  if (nuevo.logistica) throw Error("Una jornada con logística se abre en la aplicación de Omniverse");
   if (turno)
     exigir(
       JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo),

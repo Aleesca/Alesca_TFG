@@ -11,15 +11,21 @@ import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { agarres, apoyos, delCuerpo, esqueleto } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
-import { ficha, suceso } from "./informe.mjs";
+import { carretillas } from "./carretillas.mjs";
+import { consultas } from "./existencias.mjs";
+import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
+import { filas, historia } from "./logistica.mjs";
+import { volumenes } from "./contactos.mjs";
+import { AL_MANDO, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
+import { enCaja, enPatio } from "./patio.mjs";
 import { piezas } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
 
-const archivos = "../build/u45/app/ui/";
+const archivos = "../build/u45/recursos/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
 const { inicio_s, fin_s } = turno.config;
@@ -778,4 +784,200 @@ test("el espejo manda cada cambio una vez y reproduce la escena entera", () => {
   suelta.position.x = 7;
   assert.equal(seguir().length, 2);
   assert.deepEqual([...vista.values()].toSorted(), [3, 5, 7]);
+});
+
+const jornada = await leer(readFileSync(archivos + "jornada.jsonl.gz"));
+const recinto = json("logistica.json");
+const movimientos = filas(jornada.logistica.movimientos);
+const barajar = (lista) => lista.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b));
+const cada = (paso_s) => Array.from({ length: 86400 / paso_s }, (_, i) => jornada.config.inicio_s + i * paso_s);
+const dentro = (t) => t > jornada.config.inicio_s + 1 && t < jornada.config.fin_s - 1;
+
+test("las existencias de un instante no dependen del camino seguido para llegar", () => {
+  const copia = ({ sitios, piezas, estados }) => [[...sitios], [...piezas], [...estados]];
+  const seguida = historia(jornada.logistica);
+  const vistos = new Map(cada(1777).map((t) => [t, copia(seguida(t))]));
+  for (const t of [...vistos.keys()].toReversed()) assert.deepEqual(copia(seguida(t)), vistos.get(t));
+  for (const t of barajar([...vistos.keys()]).slice(0, 12)) assert.deepEqual(copia(historia(jornada.logistica)(t)), vistos.get(t));
+  // Cada hueco tiene como mucho un bastidor.
+  for (const [sitios] of vistos.values()) {
+    const fijos = sitios.filter((s) => s in recinto.sitios);
+    assert.equal(fijos.length, new Set(fijos).size);
+  }
+});
+
+test("cada bastidor pasa de su apoyo a las horquillas y de ellas al destino sin saltar", () => {
+  const almacenes = logistica(new Group(), recinto);
+  const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
+  const en = (m, t) => {
+    almacenes.actualizar(jornada, vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), t);
+    return almacenes.donde(["bastidor", m.bastidor]);
+  };
+  let vistos = 0;
+  for (const m of movimientos.filter((x) => x.medio !== "agv" && dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 23 === 0))
+    for (const t of [m.toma_s, m.deja_s]) {
+      const [antes, despues] = [en(m, t - 0.01), en(m, t + 0.01)];
+      if (!antes || !despues) continue; // empieza o acaba en un puesto del taller
+      assert.ok(distancia(antes, despues) < 0.15, `${m.medio} de ${m.origen} a ${m.destino} salta ${distancia(antes, despues)} m`);
+      vistos++;
+    }
+  assert.ok(vistos > 200);
+});
+
+test("cada visita mueve la carga que declara y ocupa sola su puerta y el patio de maniobras", () => {
+  const { camiones } = jornada.logistica;
+  const enteras = camiones.filter((c) => dentro(c.fases[0].inicio_s) && dentro(c.fases.at(-1).fin_s));
+  assert.ok(enteras.length > 20);
+  for (const c of enteras) {
+    const suyos = (lado) => movimientos.filter((m) => m[lado].startsWith(`CAMION/${c.id}/`)).length;
+    assert.deepEqual([suyos("origen"), suyos("destino")], [c.trae, c.lleva], c.id);
+  }
+  const sinSolape = (tramos, que) => {
+    const orden = tramos.toSorted((a, b) => a[0] - b[0]);
+    orden.slice(1).forEach(([a, , id], i) => assert.ok(orden[i][1] <= a + 1e-6, `${que}: ${orden[i][2]} y ${id}`));
+  };
+  const de = (nombres) => camiones.flatMap((c) => c.fases.filter((f) => nombres.includes(f.nombre)).map((f) => [f.inicio_s, f.fin_s, c.id]));
+  sinSolape(de(["maniobra", "salida"]), "maniobras");
+  for (const puerta of Object.keys(recinto.puertas))
+    sinSolape(camiones.filter((c) => c.puerta === puerta).map((c) => [c.fases.find((f) => f.nombre === "maniobra").inicio_s, c.fases.at(-1).inicio_s, c.id]), puerta);
+});
+
+test("los camiones del recinto no se pisan", () => {
+  const caja = (x, y, a, [x0, x1], medio) => {
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    return [[x0, -medio], [x1, -medio], [x1, medio], [x0, medio]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+  };
+  // Dos rectángulos se separan si alguno de sus lados deja al otro fuera.
+  const separados = (p, q) =>
+    [p, q].some((r) =>
+      [0, 1].some((i) => {
+        const n = [r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]];
+        const [a, b] = [p, q].map((k) => k.map(([x, y]) => x * n[0] + y * n[1]));
+        return Math.max(...a) < Math.min(...b) || Math.max(...b) < Math.min(...a);
+      }),
+    );
+  let juntos = 0;
+  for (const t of cada(5)) {
+    const huellas = jornada.logistica.camiones.flatMap((c) => {
+      const p = enPatio(c, recinto.rutas, t);
+      if (!p) return [];
+      const k = enCaja(p, [0, 0, 0], recinto.enganche_m);
+      return [{ id: c.id, cajas: [caja(p.x, p.y, p.tractora, [-0.9, 5.1], 1.25), caja(k.x, k.y, p.semirremolque, [-12, 1.5], 1.275)] }];
+    });
+    huellas.forEach((a, i) =>
+      huellas.slice(i + 1).forEach((b) => {
+        juntos++;
+        for (const p of a.cajas) for (const q of b.cajas) assert.ok(separados(p, q), `${a.id} y ${b.id} en ${t}`);
+      }),
+    );
+  }
+  assert.ok(juntos > 1000);
+});
+
+test("un bastidor o un camión se elige por el punto pulsado y su ficha sigue la jornada", () => {
+  const almacenes = logistica(new Group(), recinto);
+  const datos = consultas(jornada, almacenes.de(jornada).estado, Object.keys(recinto.sitios));
+  const carga = movimientos.find((m) => m.destino.startsWith("CAMION/") && dentro(m.toma_s) && dentro(m.deja_s));
+  const id = carga.destino.split("/")[1];
+  almacenes.actualizar(jornada, [], carga.toma_s - 1);
+  for (const objeto of [["bastidor", carga.bastidor], ["camion", id]]) {
+    const [x, y, z] = almacenes.donde(objeto);
+    // El punto de un camión queda sobre el techo de la caja.
+    assert.deepEqual(almacenes.tocado([x, y - 0.1, z]), objeto);
+  }
+  const cargados = (t) => Object.fromEntries(datos.ficha(["camion", id], t).datos).Carga;
+  assert.notEqual(cargados(carga.toma_s), cargados(carga.deja_s));
+  const [antes, despues] = datos.saltos(["bastidor", carga.bastidor], carga.toma_s - 1);
+  assert.equal(despues, carga.toma_s);
+  assert.ok(antes === null || antes < despues);
+  const { familias } = datos.resumen(jornada.config.fin_s - 1);
+  const expedidos = familias.reduce((n, f) => n + f.at(-1), 0);
+  assert.equal(expedidos, movimientos.filter((m) => m.piezas && m.destino.startsWith("CAMION/") && m.deja_s >= jornada.config.inicio_s && m.deja_s < jornada.config.fin_s - 1).length);
+});
+
+test("todas las preparaciones de la jornada tienen a la persona delante de su mando", () => {
+  let vistas = 0;
+  jornada.modelo.unidades.forEach((u, j) => {
+    const { modelo: id } = instalados[j];
+    const operaciones = Object.keys(jornada.modelo.ruta).filter((o) => jornada.modelo.ruta[o].recurso === u.recurso);
+    const historial = jornada.porPuesto.get(clave(u)) ?? [];
+    for (const e of historial.filter((x) => x.tipo === "fases" && x.fase === 0 && x.persona != null)) {
+      const s = situacion(jornada.modelo, fichas[id], historial, (e.inicio_s + e.fin_s) / 2, e);
+      const { persona } = ver(fichas, id, operaciones, s);
+      agarres(esqueleto(persona)).forEach((p, i) =>
+        assert.ok(distancia([p.x * 1000, -p.z * 1000, p.y * 1000], persona.manos[i]) < 0.1, `${puesto(u)} en ${e.inicio_s}`),
+      );
+      vistas++;
+    }
+  });
+  assert.ok(vistas > 20);
+});
+
+test("la barra de la jornada lleva la hora civil y el día que empieza a medianoche", () => {
+  const horas = horario(jornada);
+  assert.deepEqual([horas[0], horas[1], horas.at(-1)], ["22 h", "15 ene", "22 h"]);
+  assert.equal(horario(turno).length, 9);
+});
+
+test("quien conduce llega a los mandos y apoya los pies en su cabina", () => {
+  for (const [medio, postura] of Object.entries(AL_MANDO)) {
+    const huesos = esqueleto(postura);
+    agarres(huesos).forEach((mano, i) => {
+      const [x, y, z] = postura.manos[i];
+      assert.ok(mano.distanceTo({ x: x / 1000, y: z / 1000, z: -y / 1000 }) < 0.01, medio + ": mano " + i);
+    });
+    [9, 12].forEach((k, i) => {
+      const alto = huesos[k].elements[13] - postura.pies[i][2] / 1000;
+      assert.ok(Math.abs(alto - 0.08) < 0.02, medio + ": pie " + i);
+    });
+  }
+});
+
+test("la carga entra en su hueco a la altura del hueco y los AGV no cruzan la cabecera de la fila", () => {
+  const almacenes = logistica(new Group(), recinto);
+  let cerca = 0;
+  for (const m of movimientos.filter((x) => x.medio === "retractil" && dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 29 === 0))
+    for (let t = m.toma_s + 0.5; t < m.deja_s; t += 0.5) {
+      almacenes.actualizar(jornada, [], t);
+      const l = almacenes.bastidores().get(m.bastidor);
+      for (const [x, y, z] of [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean)) {
+        if (Math.abs(l.x - x) > 0.05 || Math.abs(l.y - y) > 1.15) continue;
+        assert.ok(l.z > z - 1e-6, `${m.origen} a ${m.destino} en ${t}`);
+        cerca++;
+      }
+    }
+  assert.ok(cerca > 200);
+  const huecos = Object.entries(recinto.sitios).filter(([k]) => k.split("/")[0] in recinto.almacenes);
+  const [, via] = jornada.logistica.vias.find(([, v]) => huecos.some(([, s]) => Math.hypot(s[0] - v[0][0], s[1] - v[0][1]) < 0.01));
+  assert.ok(Math.abs(via[1][0] - via[0][0]) < 0.01 && Math.abs(via[1][1] - via[0][1]) > 1.8);
+});
+
+test("los volúmenes de un tramo llevan cada bastidor una vez y dejan fuera lo que queda lejos", () => {
+  const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
+  const desde = movimientos.find((m) => m.origen.startsWith("CAMION/") && dentro(m.toma_s)).toma_s;
+  const v = volumenes(jornada, recinto, (t) => vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), { desde, hasta: desde + 10, paso: 0.5 });
+  assert.equal(v.pasos, 21);
+  const bastidores = [...v.moviles, ...v.fijos].map((x) => x.nombre).filter((n) => n.startsWith("Bastidor"));
+  assert.equal(bastidores.length, new Set(bastidores).size);
+  const enSitios = historia(jornada.logistica)(desde).sitios.filter((s) => s in recinto.sitios).length;
+  assert.ok(bastidores.length > 0 && bastidores.length < enSitios);
+  assert.ok(v.moviles.every((m) => m.poses.length === 4 * v.pasos));
+  assert.ok(v.fijos.some((f) => f.nombre.startsWith("Estantería")));
+  // La trasera del semirremolque llega mucho antes que su enganche.
+  const camion = jornada.logistica.camiones.find((c) => c.fases.some((f) => f.nombre === "maniobra" && dentro(f.inicio_s)));
+  const atraca = camion.fases.find((f) => f.nombre === "maniobra").fin_s;
+  const { fijos } = volumenes(jornada, recinto, () => [], { desde: atraca - 5, hasta: atraca, paso: 0.5 });
+  for (const nombre of ["Guía de rueda de ", "Fachada"]) assert.ok(fijos.some((f) => f.nombre.startsWith(nombre)), nombre);
+});
+
+test("una carretilla con dos encargos muy seguidos no retrocede en el tiempo", () => {
+  const equipo = carretillas({ ...recinto, atraques: {}, camiones: new Map() });
+  const hueco = (c) => `ENT/1/N/${c}/1`;
+  for (const pausa of [3, 7, 12, 40]) {
+    const linea = equipo.agenda("retractil", [
+      { origen: hueco(1), destino: hueco(2), toma_s: 1000, deja_s: 1040 },
+      { origen: hueco(2), destino: hueco(3), toma_s: 1040 + pausa, deja_s: 1080 + pausa },
+    ]);
+    assert.ok(linea.every((p, i) => !i || p.t >= linea[i - 1].t - 1e-9), `${pausa} s`);
+  }
 });

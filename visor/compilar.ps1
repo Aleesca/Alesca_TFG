@@ -1,3 +1,4 @@
+# Compila la aplicación ligera de Windows con los recursos comunes.
 param([string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe')
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)
@@ -6,8 +7,7 @@ try {
     $ui = "$out/ui"
     $sdk = 'build/u45/wv'
     New-Item -ItemType Directory -Force $ui | Out-Null
-    pnpm --dir visor install --frozen-lockfile
-    if ($LASTEXITCODE) { throw 'Fallo en pnpm' }
+    ./visor/recursos.ps1 -Blender $Blender
 
     $zip = 'build/u45/wv.zip'
     $version = '1.0.4402.50'
@@ -24,9 +24,8 @@ try {
     & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:$out\U45.exe /reference:$out\Microsoft.Web.WebView2.Core.dll /reference:$out\Microsoft.Web.WebView2.WinForms.dll visor\Planta.cs build\u45\version.cs
     if ($LASTEXITCODE) { throw 'Fallo al compilar la aplicación' }
 
-    Copy-Item visor/index.html,visor/estilo.css,visor/app.mjs,visor/lista.mjs,visor/linea.mjs,visor/nombres.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,visor/poses.mjs,visor/tareas.mjs,visor/ejes.mjs,visor/personas.mjs,visor/personal.mjs,visor/vehiculos.mjs,visor/oficinas.mjs,visor/informe.mjs,visor/esquemas.mjs,visor/maquinas.json,visor/implantacion.json,data/cad/estudio/nave.glb.gz $ui
-    New-Item -ItemType Directory -Force "$ui/maquinas" | Out-Null
-    Copy-Item data/maquinaria-3d/glb/*.glb.gz "$ui/maquinas"
+    Copy-Item visor/index.html,visor/estilo.css,visor/app.mjs,visor/lista.mjs,visor/linea.mjs,visor/nombres.mjs,visor/escena.mjs,visor/turno.mjs,visor/nave.mjs,visor/tapa.mjs,visor/pieza.mjs,visor/poses.mjs,visor/tareas.mjs,visor/ejes.mjs,visor/personas.mjs,visor/personal.mjs,visor/vehiculos.mjs,visor/oficinas.mjs,visor/informe.mjs,visor/esquemas.mjs $ui
+    Copy-Item build/u45/recursos/* $ui -Recurse -Force
     $three = 'visor/node_modules/three'
     Copy-Item "$three/build/three.module.js","$three/build/three.core.js","$three/LICENSE" $ui
     foreach ($grupo in 'controls/OrbitControls','loaders/GLTFLoader','environments/RoomEnvironment','utils/BufferGeometryUtils','utils/SkeletonUtils') {
@@ -34,16 +33,6 @@ try {
         New-Item -ItemType Directory -Force "$ui/$carpeta" | Out-Null
         Copy-Item "$three/examples/jsm/$grupo.js" "$ui/$carpeta"
     }
-    ./scripts/uv.ps1 run --locked $Blender --background data/cad/estudio/TAP-01-R80.blend --python-exit-code 1 --python visor/blender.py
-    if ($LASTEXITCODE) { throw 'Fallo al extraer el detalle de Blender' }
-    ./scripts/uv.ps1 run --locked --extra cad --group geometria python scripts/simulacion/exportar_piezas.py
-    if ($LASTEXITCODE) { throw 'Fallo al teselar las piezas' }
-    ./scripts/uv.ps1 run --locked python scripts/simulacion/exportar_turno.py
-    if ($LASTEXITCODE) { throw 'Fallo al simular el turno' }
-    ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_a_pie.py
-    if ($LASTEXITCODE) { throw 'Fallo al calcular los caminos a pie' }
-    pnpm --dir visor test
-    if ($LASTEXITCODE) { throw 'Fallo en las pruebas del visor' }
     Write-Output (Resolve-Path "$out/U45.exe").Path
 } finally {
     Pop-Location

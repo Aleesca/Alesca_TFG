@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[6]
+RECURSOS = RAIZ / "build/u45/recursos"
 
 
 class Gemelo:
@@ -52,6 +53,6 @@ class Gemelo:
         return await asyncio.get_event_loop().run_in_executor(self.hilo, self._pedir, orden, datos)
 
     def cerrar(self):
-        # Al cerrarse su entrada, Node termina.
-        self.proceso.stdin.close()
+        # Node no guarda nada, y puede estar a medias de una respuesta que ya nadie lee.
+        self.proceso.terminate()
         self.hilo.shutdown(wait=False)

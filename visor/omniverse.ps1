@@ -1,9 +1,10 @@
-# Abre el simulador en Omniverse. Con -Comprobar contrasta su escena con la aplicación y con -Video graba un turno.
+# Abre el simulador en Omniverse. Con -Comprobar contrasta su escena con la aplicación y con -Video graba un vídeo.
 param(
     [string]$Kit = 'C:\Omniverse\kit-app-template\_build\windows-x86_64\release',
     [switch]$Comprobar,
     [string]$Video,
-    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3')]
+    [string]$Archivo,
+    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento')]
     [string]$Vista = 'recorrido',
     [int]$Puesto = -1,
     [double]$Desde = -1,
@@ -17,11 +18,12 @@ if (!(Test-Path "$Kit/kit/kit.exe")) { throw "No está Kit en $Kit. Indica su ca
 foreach ($programa in @('node') + $(if ($Video) { 'ffmpeg' })) {
     if (!(Get-Command $programa -ErrorAction Ignore)) { throw "No se encuentra $programa. Instálalo y vuelve a abrir la terminal" }
 }
-if (!(Test-Path "$raiz/build/u45/app/ui/turno.jsonl.gz")) { throw 'Compila antes el visor con visor/compilar.ps1' }
+if (!(Test-Path "$raiz/build/u45/recursos/jornada.jsonl.gz")) { throw 'Prepara antes los recursos con visor/recursos.ps1' }
 New-Item -ItemType Directory -Force $carpeta | Out-Null
 
 $orden = @("$PSScriptRoot/kit/u45.kit")
 $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-folder', "$Kit/$_" }
+if ($Archivo) { $orden += "--/u45/archivo=$((Resolve-Path $Archivo).Path)" }
 if ($Comprobar) {
     $orden += '--no-window', "--/u45/medir=$carpeta/medidas.json"
 } elseif ($Video) {

@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import carb.settings
 import omni.kit.app
 from omni.kit.viewport.utility import (
     capture_viewport_to_buffer,
@@ -23,6 +24,7 @@ from .escena import FORMAS
 FPS = 30
 ARRANQUE = 60  # cuadros hasta que la imagen converge por primera vez
 MUESTRAS = 31
+MUESTRAS_PIXEL = 128  # de la imagen de presentación, una por cuadro
 ESPERA_IMAGEN = 600  # cuadros que se dan al disco
 _puntero = ctypes.pythonapi.PyCapsule_GetPointer
 _puntero.restype, _puntero.argtypes = ctypes.c_void_p, [ctypes.py_object, ctypes.c_char_p]
@@ -37,8 +39,25 @@ async def guardar_imagen(ruta):
     raise ValueError("No se ha podido guardar la imagen")
 
 
+async def guardar_presentacion(ruta):
+    """Imagen con trazado de caminos. Con la escena quieta da más calidad, y en movimiento se llena de ruido."""
+    ajustes = carb.settings.get_settings()
+    de_paso = {"/rtx/pathtracing/totalSpp": MUESTRAS_PIXEL, "/rtx/rendermode": "PathTracing"}
+    previos = {k: ajustes.get(k) for k in de_paso}
+    for k, valor in de_paso.items():
+        ajustes.set(k, valor)
+    try:
+        await next_viewport_frame_async(get_active_viewport(), MUESTRAS_PIXEL + 10)
+        await guardar_imagen(ruta)
+    finally:
+        for k, valor in previos.items():
+            ajustes.set(k, valor)
+
+
 def rotulos(simulador, carpeta, desde, ancho):
     """Franja con la hora, la leyenda de la vista y el aviso. La hora sale de la marca de cada fotograma."""
+    desde += simulador.turno["origen_s"]
+    dia, margen = ("%d/%m  ", 330) if simulador.turno["jornada"] else ("", 200)
     k = ancho / 1920
     letra = "fontfile='C\\:/Windows/Fonts/segoeui.ttf':fontcolor=0x17242b"
 
@@ -49,11 +68,11 @@ def rotulos(simulador, carpeta, desde, ancho):
 
     filtros = [
         f"drawbox=x=0:y=ih-{84 * k:.0f}:w=iw:h={84 * k:.0f}:color=white@0.85:t=fill",
-        texto("hora.txt", f"%{{pts:gmtime:{desde}:%H\\:%M\\:%S}}", 24, 62, 38),
-        texto("nota.txt", simulador.turno["aviso"], 200, 34, 20, ":expansion=none"),
+        texto("hora.txt", f"%{{pts:gmtime:{desde}:{dia}%H\\:%M\\:%S}}", 24, 62, 38),
+        texto("nota.txt", simulador.turno["aviso"], margen, 34, 20, ":expansion=none"),
     ]
-    x, lado = 200, f"{20 * k:.0f}"
-    for i, marca in enumerate(simulador.vista["leyenda"]):
+    x, lado = margen, f"{20 * k:.0f}"
+    for i, marca in enumerate(simulador.leyenda()):
         filtros.append(
             f"drawbox=x={x * k:.0f}:y=ih-{66 * k:.0f}:w={lado}:h={lado}:color=0x{marca['tono']:06x}:t=fill"
         )
@@ -129,6 +148,7 @@ class Video:
 
 async def grabar(simulador, ruta, velocidad, seguir, recorrido=False):
     """Graba desde el instante actual mientras `seguir()` lo permita o hasta el fin del turno."""
+    await simulador.vaciar()
     video = Video(simulador, ruta, velocidad)
     inicio, n = simulador.t, 0
     try:
@@ -161,6 +181,25 @@ async def grabar_turno(simulador, orden):
     )
 
 
+async def _medir_piezas(simulador, instantes):
+    """Triángulos que se ven de cada malla en la vista Pieza, con un puesto distinto en cada instante."""
+    medidas = []
+    for k, t in enumerate(instantes):
+        simulador.seleccion = k * 7 % len(simulador.turno["puestos"])
+        simulador.ver("pieza")
+        await simulador.dibujar(t)
+        await next_viewport_frame_async(get_active_viewport(), 2)
+        triangulos = []
+        for m in simulador.escena.mallas.values():
+            prim = simulador.escena.fabric.GetPrimAtPath(
+                str(simulador.escena.instancias[m["primero"]].path)
+            )
+            if m["rutas"][0][0] == "Pieza" and prim.GetAttribute("_worldVisibility").Get():
+                triangulos.append(len(m["malla"].attributes["faceVertexCounts"].default))
+        medidas.append({"t": t, "puesto": simulador.seleccion, "triangulos": triangulos})
+    return medidas
+
+
 async def medir(simulador, orden):
     """Matriz y visibilidad de cada elemento, leídas de la escena en instantes desordenados del turno."""
     turno, etapa = simulador.turno, simulador.escena.etapa
@@ -169,16 +208,19 @@ async def medir(simulador, orden):
     largo = turno["fin_s"] - turno["inicio_s"]
     instantes = [turno["inicio_s"] + largo * azar.random() for _ in range(MUESTRAS)]
     await simulador.dibujar(instantes[0])
-    rutas = {
-        m["primero"] + k: "/".join(ruta[1:-1])
-        for m in simulador.escena.mallas.values()
-        for k, ruta in enumerate(m["rutas"])
-    }
-    medidas = {}
-    for t in instantes:
+    escena = simulador.escena
+
+    async def nodos_en(t):
         await simulador.dibujar(t)
         # Fabric recalcula las posiciones absolutas al dibujar.
         await next_viewport_frame_async(get_active_viewport(), 2)
+        rutas = {
+            m["primero"] + k: "/".join(ruta[1:-1])
+            for m in escena.mallas.values()
+            for k, ruta in enumerate(m["rutas"])
+            if ruta[0] == "Planta"
+        }
+        rutas |= {i: "/".join(ruta[1:]) for i, ruta in escena.de_modelo.items()}
         nodos = {}
         for i, ruta in rutas.items():
             prim = fabric.GetPrimAtPath(str(simulador.escena.instancias[i].path))
@@ -189,7 +231,12 @@ async def medir(simulador, orden):
             # Las mallas de un nodo se mueven juntas. Si una va por su cuenta, el nodo no vale.
             if nodos.setdefault(ruta, matriz) != matriz:
                 nodos[ruta] = []
-        medidas[t] = {ruta: matriz for ruta, matriz in nodos.items() if matriz is not None}
+        return {ruta: matriz for ruta, matriz in nodos.items() if matriz is not None}
+
+    medidas, huecos = {}, {}
+    for t in instantes:
+        medidas[t] = await nodos_en(t)
+        huecos[t] = escena.logistica.contenido()
     formas = {}
     caja = UsdGeom.BBoxCache(0, ["default"], useExtentsHint=False, ignoreVisibility=True)
     for i, malla in simulador.escena.mallas.items():
@@ -198,4 +245,6 @@ async def medir(simulador, orden):
         ).ComputeAlignedRange()
         formas["/".join(malla["rutas"][0][1:])] = [list(rango.GetMin()), list(rango.GetMax())]
     datos = {"ejecucion": turno["ejecucion"], "nodos": medidas, "formas": formas}
+    datos |= {"huecos": huecos, "sitios": escena.logistica.posiciones()}
+    datos["piezas"] = await _medir_piezas(simulador, instantes)
     Path(orden["medir"]).write_text(json.dumps(datos, ensure_ascii=False), "utf-8")
