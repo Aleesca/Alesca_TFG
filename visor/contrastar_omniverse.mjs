@@ -62,7 +62,7 @@ const enNave = ({ x, y, z = 0, giro = 0 }) =>
     .makeTranslation(x - plano.largo_m / 2, z, plano.ancho_m / 2 - y)
     .multiply(new Matrix4().makeRotationY((giro * Math.PI) / 180))
     .multiply(new Matrix4().makeRotationX(-Math.PI / 2));
-const PATIO_Z = -1.3;
+const PATIO_Z = recinto.patio_z_m;
 const ELEVA_AGV_M = 0.12;
 const camiones = new Map(turno.logistica.camiones.map((c) => [c.id, c]));
 const equipo = carretillas({

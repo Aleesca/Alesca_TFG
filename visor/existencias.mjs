@@ -52,7 +52,6 @@ const AVISO = {
   material: "Falta material",
   espacio: "Falta sitio",
   pedido: "Camión a la espera del pedido",
-  carga: "Camión a la espera de su carga",
   aplazado: "Pedido aplazado",
 };
 const FLUJO = { IN: "Entrega de preformas", OUT: "Recogida de terminado" };

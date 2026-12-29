@@ -156,12 +156,17 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     poner(fuera, libre_s, libre_s + fuera.dura, true);
     return linea;
   }
-  /** Pose entre dos marcas de la agenda. */
+  /** Pose entre dos marcas de la agenda. `espera_s` es lo que dura la parada, infinita antes y después de la jornada. */
   function enLinea(linea, t) {
     const i = cuantos(linea, (p) => p.t <= t);
     const [a, b] = [linea[Math.max(0, i - 1)], linea[Math.min(linea.length - 1, i)]];
     const u = b.t > a.t && t > a.t ? suave(Math.min(1, (t - a.t) / (b.t - a.t))) : 0;
-    return Object.fromEntries(["x", "y", "giro", "z", "r"].map((k) => [k, a[k] + (b[k] - a[k]) * u]));
+    const ejes = ["x", "y", "giro", "z", "r"];
+    const quieta = ejes.every((k) => a[k] === b[k]);
+    return {
+      ...Object.fromEntries(ejes.map((k) => [k, a[k] + (b[k] - a[k]) * u])),
+      espera_s: a === b ? Infinity : quieta ? b.t - a.t : 0,
+    };
   }
   /** Bastidor sobre las horquillas de una carretilla. `giro` es el suyo respecto a ellas. */
   function sobre(medio, p) {

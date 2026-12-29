@@ -167,6 +167,7 @@ export const RECINTO = {
   expedicion: [[21, 73, 6], [0, 64.5, 1]],
   pasillo: [[37, 90.2, 2.4], [12, 90.4, 2.6]],
   patio: [[-46, 44, 9], [-8, 76, 1]],
+  aparcamiento: [[20, -62, 14], [75, -22, -1]],
 };
 const PISOS = ["baja", "oficina2", "oficina3"];
 // Cámara de cada vista. `escala` y `ancho` son la media altura y la media anchura que deben caber.

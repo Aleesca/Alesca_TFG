@@ -10,7 +10,7 @@ from collections import defaultdict
 import carb
 import carb.settings
 import numpy as np
-from pxr import Gf, Sdf, UsdGeom, UsdLux, UsdShade, Vt
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdShade, Vt
 
 from .gemelo import RAIZ, RECURSOS
 from .superficies import pintar, tono
@@ -21,7 +21,7 @@ BANDEJAS_M = (0.2, 0.6, 1.0)
 POR_BANDEJA = 4
 PASO_COLUMNA_M = 1.1
 CAMPANA_M = 9.6
-# Una campana cada 12 × 12 m y una farola cada 24 m. La distribución y el flujo son de aspecto.
+# Una campana cada 12 × 12 m. La distribución y el flujo son de aspecto.
 CAMPANAS_CADA_M = 12
 VACIO = 0
 # Marco que rodea la base de un bastidor de 1,0 × 1,2 m. Se ve desde los dos lados del hueco.
@@ -36,9 +36,15 @@ def _yaw(grados):
     )
 
 
+# Cada parte de la escena se escribe en su capa. Van de la más débil a la más fuerte.
+CAPAS = ("edificio", "patio", "estanterias", "vehiculos", "iluminacion", "senalizacion")
+
+
 class Logistica:
     def __init__(self, etapa, base, planta):
         self.etapa = etapa
+        self.capas = {nombre: Sdf.Layer.CreateAnonymous(f"{nombre}.usda") for nombre in CAPAS}
+        etapa.GetRootLayer().subLayerPaths = [c.identifier for c in reversed(self.capas.values())]
         self.geo = json.loads((RECURSOS / "logistica.json").read_text("utf-8"))
         self.sitios = list(self.geo["sitios"].items())
         self.biblioteca = base.AppendChild("Modelos")
@@ -46,12 +52,14 @@ class Logistica:
         carpeta = RECURSOS / "logistica"
         texturas = carpeta / "texturas"
         UsdGeom.Imageable(UsdGeom.Scope.Define(etapa, self.cargas)).MakeInvisible()
-        self._cargar(self.biblioteca, carpeta / "modelos.usdc", oculto=True)
-        pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
+        with self.capa("estanterias"):
+            self._cargar(self.biblioteca, carpeta / "modelos.usdc", oculto=True)
+            pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
         self.vehiculos = None
         if VEHICULOS.exists():
             self.vehiculos = base.AppendChild("Vehiculos")
-            self._cargar(self.vehiculos, VEHICULOS, oculto=True)
+            with self.capa("vehiculos"):
+                self._cargar(self.vehiculos, VEHICULOS, oculto=True)
         else:
             carb.log_warn(f"Sin camiones ni turismos: falta {VEHICULOS}")
         self.raiz = planta.AppendChild("Recinto")
@@ -62,20 +70,28 @@ class Logistica:
         nave.AddRotateXOp().Set(-90)
         for nombre in ("edificio", "patio"):
             ruta = base.AppendChild(nombre.capitalize())
-            self._cargar(ruta, carpeta / f"{nombre}.usdc")
-            UsdGeom.Xformable(etapa.GetPrimAtPath(ruta)).ClearXformOpOrder()
-            x = UsdGeom.Xformable(etapa.GetPrimAtPath(ruta))
-            x.AddTranslateOp(opSuffix="nave").Set(Gf.Vec3d(-largo / 2, 0, ancho / 2))
-            x.AddRotateXOp(opSuffix="nave").Set(-90)
-            pintar(etapa, ruta.AppendChild("_materials"), texturas)
+            with self.capa(nombre):
+                self._cargar(ruta, carpeta / f"{nombre}.usdc")
+                x = UsdGeom.Xformable(etapa.GetPrimAtPath(ruta))
+                x.ClearXformOpOrder()
+                x.AddTranslateOp(opSuffix="nave").Set(Gf.Vec3d(-largo / 2, 0, ancho / 2))
+                x.AddRotateXOp(opSuffix="nave").Set(-90)
+                pintar(etapa, ruta.AppendChild("_materials"), texturas)
         self.edificio = etapa.GetPrimAtPath(base.AppendChild("Edificio"))
         self.patio = etapa.GetPrimAtPath(base.AppendChild("Patio"))
-        self._estanterias()
-        self._huecos()
-        self._luces()
+        with self.capa("estanterias"):
+            self._estanterias()
+            self._huecos()
+        with self.capa("iluminacion"):
+            self._luces()
         self.marcos = None
-        self._senal()
+        with self.capa("senalizacion"):
+            self._senal()
         self.ver(None, False)
+
+    def capa(self, nombre):
+        """Mientras dura, lo que se escribe en la escena va a esa capa."""
+        return Usd.EditContext(self.etapa, self.capas[nombre])
 
     def _cargar(self, ruta, archivo, oculto=False):
         prim = self.etapa.DefinePrim(ruta, "Xform")
@@ -123,7 +139,7 @@ class Logistica:
             poner(f"Pieza{k + 1}", "Pieza" + familia, (0.235 * (2 * i - 1), 0.28 * (2 * j - 1), z))
         return ruta
 
-    def _instancias(self, nombre, modelos, indices, posiciones, giros):
+    def instancias(self, nombre, modelos, indices, posiciones, giros):
         p = UsdGeom.PointInstancer.Define(self.etapa, self.raiz.AppendPath(nombre))
         for k, modelo in enumerate(modelos):
             self._prototipo(p, k, modelo)
@@ -153,7 +169,7 @@ class Logistica:
                 tramos.append((x0 + k * PASO_COLUMNA_M, y, 0))
             cierres.append((x0 + len(puntos) * PASO_COLUMNA_M, y, 0))
             giros += [(x0, y, 0, 0), (x0 + len(puntos) * PASO_COLUMNA_M, y, 0, 180)]
-        self._instancias(
+        self.instancias(
             "Estanterias",
             [self.modelo("Tramo"), self.modelo("Cierre"), self.modelo("Proteccion")],
             [0] * len(tramos) + [1] * len(cierres) + [2] * len(giros),
@@ -172,7 +188,7 @@ class Logistica:
         self.grupos = []
         for nombre, suyos in grupos.items():
             lugares = [self.sitios[i][1] for i in suyos]
-            instancias = self._instancias(
+            instancias = self.instancias(
                 "Existencias/" + nombre,
                 [None],
                 [VACIO] * len(suyos),
@@ -196,11 +212,14 @@ class Logistica:
             clases = grupo["clases"]
             if clase not in clases:
                 clases[clase] = len(clases)
-                self._prototipo(grupo["instancias"], clases[clase], self.carga(clase))
+                with self.capa("estanterias"):
+                    self._prototipo(grupo["instancias"], clases[clase], self.carga(clase))
             grupo["indices"][k] = clases[clase]
             tocados[id(grupo)] = grupo
-        for grupo in tocados.values():
-            grupo["instancias"].GetProtoIndicesAttr().Set(Vt.IntArray.FromNumpy(grupo["indices"]))
+        with self.capa("estanterias"):
+            for grupo in tocados.values():
+                indices = Vt.IntArray.FromNumpy(grupo["indices"])
+                grupo["instancias"].GetProtoIndicesAttr().Set(indices)
 
     def contenido(self):
         """Clase de bastidor que se dibuja en cada hueco ocupado, leída de la escena."""
@@ -249,18 +268,24 @@ class Logistica:
 
     def senalar(self, objeto, punto):
         """``punto`` llega en ejes de la escena y el recinto usa los de la nave."""
-        self.cono.CreateVisibilityAttr().Set("inherited" if punto else "invisible")
-        if punto:
-            largo, ancho = self.geo["nave_m"]
-            x, y, z = punto
-            radio = SENAL_M[objeto[0]]
-            self.tamano_cono.Set(Gf.Vec3f(radio))
-            self.sitio_cono.Set(Gf.Vec3d(x + largo / 2, ancho / 2 - z, y + radio))
+        with self.capa("senalizacion"):
+            self.cono.CreateVisibilityAttr().Set("inherited" if punto else "invisible")
+            if punto:
+                largo, ancho = self.geo["nave_m"]
+                x, y, z = punto
+                radio = SENAL_M[objeto[0]]
+                self.tamano_cono.Set(Gf.Vec3f(radio))
+                self.sitio_cono.Set(Gf.Vec3d(x + largo / 2, ancho / 2 - z, y + radio))
 
     def preparar_marcas(self, modos):
         """Un marco de cada color para todos los huecos. Solo se dibujan los marcados."""
         if self.marcos:
             return
+        with self.capa("senalizacion"):
+            self._marcos(modos)
+        self.marcar([])
+
+    def _marcos(self, modos):
         self.marcos = UsdGeom.PointInstancer.Define(self.etapa, self.senales.AppendChild("Marcas"))
         self.clases = {}
         for clase, _, rgb in (c for m in modos.values() for c in m["clases"]):
@@ -273,11 +298,10 @@ class Logistica:
             caja.AddScaleOp().Set(Gf.Vec3f(*MARCA_M))
             UsdShade.MaterialBindingAPI.Apply(caja.GetPrim()).Bind(self._luminoso(clase, rgb))
             self.marcos.GetPrototypesRel().AddTarget(caja.GetPath())
-        self.marcar([])
 
     def marcar(self, marcas):
         lugares = [self.sitios[i][1] for i, _ in marcas]
-        with Sdf.ChangeBlock():
+        with self.capa("senalizacion"), Sdf.ChangeBlock():
             self.marcos.CreateProtoIndicesAttr().Set(
                 Vt.IntArray([self.clases[c] for _, c in marcas])
             )
@@ -289,7 +313,7 @@ class Logistica:
             )
 
     def _luces(self):
-        """Campanas en la nave y farolas en el patio, con una luz cada una."""
+        """Campanas en la nave, con una luz cada una."""
         largo, ancho = self.geo["nave_m"]
         n, m = round(largo / CAMPANAS_CADA_M), round(ancho / CAMPANAS_CADA_M)
         campanas = [
@@ -297,7 +321,7 @@ class Logistica:
             for i in range(n)
             for j in range(m)
         ]
-        self._instancias(
+        self.instancias(
             "Campanas", [self.modelo("Campana")], [0] * len(campanas), campanas, [0] * len(campanas)
         )
         for k, (x, y, z) in enumerate(campanas):
@@ -322,5 +346,7 @@ class Logistica:
                 "inherited" if visible else "invisible"
             )
         self.campanas.CreateVisibilityAttr().Set("inherited" if dentro else "invisible")
-        # El interior recibe mucha menos luz que el patio.
-        carb.settings.get_settings().set("/rtx/post/histogram/enabled", bool(jornada))
+        # El interior recibe mucha menos luz que el patio. La exposición se adapta en un segundo.
+        ajustes = carb.settings.get_settings()
+        ajustes.set("/rtx/post/histogram/enabled", bool(jornada))
+        ajustes.set("/rtx/post/histogram/tau", 1.0)

@@ -4,7 +4,7 @@ param(
     [switch]$Comprobar,
     [string]$Video,
     [string]$Archivo,
-    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio')]
+    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento')]
     [string]$Vista = 'recorrido',
     [int]$Puesto = -1,
     [double]$Desde = -1,

@@ -952,6 +952,13 @@ class Interfaz:
                     ui.MenuItem(o[0], triggered_fn=lambda accion=o[1]: self.lanzar(accion()))
                 else:
                     ui.Separator()
+            ui.Separator()
+            ui.MenuItem(
+                "Colores de estado",
+                checkable=True,
+                checked=self.s.estados,
+                checked_changed_fn=self.s.colorear,
+            )
         self.menu.show()
 
     async def _copiar(self):

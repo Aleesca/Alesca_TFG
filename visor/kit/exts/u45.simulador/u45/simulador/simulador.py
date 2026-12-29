@@ -26,6 +26,7 @@ class Simulador:
         self.modo, self.seleccion = "planta", 0
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
+        self.estados = True  # peana y baliza con el color del estado de cada máquina
         self.pausa, self.velocidad = True, 60
         self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
         self.al_cambiar = {"turno": [], "vista": [], "objeto": [], "cuadro": [], "error": []}
@@ -108,6 +109,10 @@ class Simulador:
         if camara:
             self.encuadrar(camara)
             self.escena.logistica.ver(True, True)
+
+    def colorear(self, visible):
+        self.estados = visible
+        self.escena.colorear(self.puesto_de, visible)
 
     def marcar(self, modo):
         self.marcas, self._por_dibujar = modo, True

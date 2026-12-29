@@ -6,11 +6,14 @@ porque pasar cada matriz por USD deja la reproducción a la mitad de imágenes p
 
 import re
 import unicodedata
+from pathlib import Path
 
 import numpy as np
 import usdrt
-from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
+from pxr import Gf, Sdf, Tf, Usd, UsdGeom, UsdLux, Vt
 
+from .exterior import Exterior
+from .gemelo import RAIZ, RECURSOS
 from .logistica import Logistica
 
 BASE = Sdf.Path("/U45")
@@ -19,7 +22,18 @@ MATERIALES = BASE.AppendChild("Materiales")
 CAMARA = BASE.AppendChild("Camara")
 PLANTA = BASE.AppendChild("_Planta")
 F = Sdf.ValueTypeNames
-UNIFORMES = {"subdivisionScheme", "info:id", "xformOpOrder"}
+UNIFORMES = {
+    "subdivisionScheme",
+    "xformOpOrder",
+    "info:id",
+    "info:implementationSource",
+    "info:mdl:sourceAsset",
+    "info:mdl:sourceAsset:subIdentifier",
+}
+ACABADOS = RAIZ / "visor/kit/exts/u45.simulador/data/planta.mdl"
+TEXTURAS = RECURSOS / "logistica/texturas"
+TEXTURA_DE = {"Nave": ("textura", "hormigon.png"), "Pintado": ("relieve", "pintura_relieve.png")}
+BRILLO = 0.75  # el trazado de rayos pide algo menos de rugosidad que el navegador para dar el mismo aspecto
 
 
 def nombre_usd(texto):
@@ -51,13 +65,8 @@ class Escena:
         UsdGeom.Scope.Define(etapa, MATERIALES)
         UsdGeom.Imageable(UsdGeom.Scope.Define(etapa, FORMAS)).MakeInvisible()
         cielo = UsdLux.DomeLight.Define(etapa, BASE.AppendPath("Luces/Cielo"))
-        cielo.CreateIntensityAttr(700)
-        cielo.CreateColorAttr(Gf.Vec3f(0.93, 0.96, 1))
         sol = UsdLux.DistantLight.Define(etapa, BASE.AppendPath("Luces/Sol"))
-        sol.CreateIntensityAttr(1800)
         sol.CreateAngleAttr(1.5)
-        sol.CreateColorAttr(Gf.Vec3f(1, 0.97, 0.91))
-        sol.AddTransformOp().Set(mirar(Gf.Vec3d(-80, 165, 65), Gf.Vec3d(0)))
         self.geometrias = {}
         self.mallas = {}
         self.de_modelo = {}  # número de instancia: ruta de lo que se carga de un archivo
@@ -71,7 +80,22 @@ class Escena:
         self.materiales = {}
         self.raices = {}
         UsdGeom.Xform.Define(etapa, PLANTA)
+        # Encima de la capa raíz, porque esconde nodos que esa capa muestra.
+        self.sin_estados = Sdf.Layer.CreateAnonymous("sin_estados.usda")
+        etapa.GetSessionLayer().subLayerPaths.append(self.sin_estados.identifier)
         self.logistica = Logistica(etapa, BASE, PLANTA)
+        self.exterior = Exterior(self.logistica, sol, cielo, mirar)
+
+    def colorear(self, puestos, visible):
+        """Muestra o esconde la peana y la baliza con el estado de cada puesto. Son sobreescrituras en su propia capa."""
+        with Usd.EditContext(self.etapa, self.sin_estados), Sdf.ChangeBlock():
+            self.sin_estados.Clear()
+            for ruta in () if visible else puestos:
+                for parte in ("Suelo", "Baliza"):
+                    prim = Sdf.CreatePrimInLayer(
+                        self.sin_estados, ruta.AppendChild(nombre_usd(parte))
+                    )
+                    atributo(prim, "visibility", F.Token, "invisible")
 
     def _vincular(self):
         """Fabric recibe un nodo nuevo al dibujar el cuadro siguiente a su alta."""
@@ -87,13 +111,20 @@ class Escena:
         self.por_vincular = faltan
 
     def exportar(self, ruta):
-        """Guarda la escena completa en el instante que se ve."""
+        """Guarda la escena en el instante que se ve, con cada capa en un archivo al lado del principal."""
+        ruta = Path(ruta)
         with Sdf.ChangeBlock():
             for i, fila in self.movidas.items():
                 self.matrices[i].default = Gf.Matrix4d(*fila)
         self.movidas.clear()
+        principal = Sdf.Layer.CreateAnonymous()
+        principal.TransferContent(self.capa)
+        capas = {f"{ruta.stem}-{k}.usdc": c for k, c in self.logistica.capas.items()}
+        principal.subLayerPaths = [f"./{nombre}" for nombre in reversed(capas)]
         try:
-            guardada = self.capa.Export(ruta)
+            guardada = principal.Export(str(ruta)) and all(
+                c.Export(str(ruta.with_name(nombre))) for nombre, c in capas.items()
+            )
         except Tf.ErrorException:
             guardada = False
         if not guardada:
@@ -107,6 +138,7 @@ class Escena:
             self.geometrias[g["id"]] = g
         modelos = [(m, self.logistica.modelo(m["modelo"])) for m in nuevas["modelos"]]
         self.logistica.llenar(cuadro["huecos"])
+        self.exterior.actualizar(cuadro["civil_s"])
         self.logistica.senalar(*(cuadro["senal"] or (None, None)))
         if cuadro["marcas"] is not None:
             self.logistica.marcar(cuadro["marcas"])
@@ -291,6 +323,9 @@ class Escena:
         metal, rugosidad, transparente, opacidad, plano, canales = clave
         ruta = self.materiales[clave] = MATERIALES.AppendChild(f"_{len(self.materiales) + 1}")
         self._prim(ruta, "Material")
+        if not transparente and not plano:
+            self._acabado(ruta, "Pintado" if metal else "Nave", rugosidad)
+            return ruta
         salida = atributo(self.capa.GetPrimAtPath(ruta), "outputs:surface", F.Token, None)
         sombreado = self._prim(ruta.AppendChild("Sombreado"), "Shader")
         atributo(sombreado, "info:id", F.Token, "UsdPreviewSurface")
@@ -316,6 +351,21 @@ class Escena:
         elif transparente:
             atributo(sombreado, "inputs:opacity", F.Float, opacidad)
         return ruta
+
+    def _acabado(self, ruta, nombre, rugosidad):
+        """Material con textura de `planta.mdl`, que toma el color de la malla."""
+        sombreado = self._prim(ruta.AppendChild("Sombreado"), "Shader")
+        atributo(sombreado, "info:implementationSource", F.Token, "sourceAsset")
+        atributo(sombreado, "info:mdl:sourceAsset", F.Asset, Sdf.AssetPath(ACABADOS.as_posix()))
+        atributo(sombreado, "info:mdl:sourceAsset:subIdentifier", F.Token, nombre)
+        salida = Sdf.AttributeSpec(sombreado, "outputs:out", F.Token)
+        entrada, archivo = TEXTURA_DE[nombre]
+        textura = Sdf.AssetPath((TEXTURAS / archivo).as_posix())
+        atributo(sombreado, f"inputs:{entrada}", F.Asset, textura)
+        atributo(sombreado, "inputs:rugosidad", F.Float, rugosidad * BRILLO)
+        atributo(
+            self.capa.GetPrimAtPath(ruta), "outputs:mdl:surface", F.Token, None
+        ).connectionPathList.explicitItems = [salida.path]
 
 
 def mirar(ojo, objetivo):

@@ -214,6 +214,18 @@ def aparcamiento():
     return plazas
 
 
+def coches():
+    """Coches de cada turno de taller y del personal diurno, con el reparto modal del aparcamiento operativo."""
+    e = datos.load(APARCAMIENTO, pointer="/escenarios_demanda/operativo_base")
+    return {
+        "turno": round(e["plantilla_taller_por_turno"] * e["reparto_modal_alpha"]),
+        "diurnos": round(e["diurnos_oficina"] * e["reparto_modal_alpha"]),
+        "accesibles": datos.load(
+            APARCAMIENTO, pointer="/geometria_en_plano_banda_sur/plazas_pmr_trazadas"
+        ),
+    }
+
+
 def puertas():
     return {
         f"{flujo}-{n}": round(y, 3)
@@ -233,4 +245,5 @@ def calcular():
         "caja": {n: [[round(v, 4) for v in s] for s in c] for n, c in caja_camion().items()},
         "puertas": puertas(),
         "aparcamiento": [[round(v, 3) for v in p] for p in aparcamiento()],
+        "coches": coches(),
     }

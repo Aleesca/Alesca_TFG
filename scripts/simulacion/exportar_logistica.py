@@ -11,6 +11,7 @@ from exportar_turno import DESTINO
 
 # Semiancho de la calzada dibujada alrededor de los recorridos.
 CALZADA_M = 3.5
+PATIO_Z_M = -1.3  # cota del patio respecto a la nave
 
 
 def calzada(rutas):
@@ -30,6 +31,7 @@ if __name__ == "__main__":
     rutas = recorridos.exportar()
     datos = {
         **geometria.calcular(),
+        "patio_z_m": PATIO_Z_M,
         "enganche_m": recorridos.ENGANCHE,
         "rutas": rutas,
         "calzada": calzada(rutas),

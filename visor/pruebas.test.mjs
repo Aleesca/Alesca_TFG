@@ -15,7 +15,7 @@ import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
 import { filas, historia } from "./logistica.mjs";
-import { logistica } from "./logistica3d.mjs";
+import { AL_MANDO, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio } from "./patio.mjs";
 import { piezas } from "./pieza.mjs";
@@ -915,4 +915,18 @@ test("la barra de la jornada lleva la hora civil y el día que empieza a mediano
   const horas = horario(jornada);
   assert.deepEqual([horas[0], horas[1], horas.at(-1)], ["22 h", "15 ene", "22 h"]);
   assert.equal(horario(turno).length, 9);
+});
+
+test("quien conduce llega a los mandos y apoya los pies en su cabina", () => {
+  for (const [medio, postura] of Object.entries(AL_MANDO)) {
+    const huesos = esqueleto(postura);
+    agarres(huesos).forEach((mano, i) => {
+      const [x, y, z] = postura.manos[i];
+      assert.ok(mano.distanceTo({ x: x / 1000, y: z / 1000, z: -y / 1000 }) < 0.01, medio + ": mano " + i);
+    });
+    [9, 12].forEach((k, i) => {
+      const alto = huesos[k].elements[13] - postura.pies[i][2] / 1000;
+      assert.ok(Math.abs(alto - 0.08) < 0.02, medio + ": pie " + i);
+    });
+  }
 });

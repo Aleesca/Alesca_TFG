@@ -190,6 +190,7 @@ const ordenes = {
       t,
       hora: hora(t + turno.origen_s),
       fecha: fecha(turno, t),
+      civil_s: turno.origen_s && t + turno.origen_s,
       lectura,
       estados: situacion.estados,
       produccion: turno.indicadores(t),
