@@ -862,11 +862,11 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
 });
 
 test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
-  globalThis.document ??= { createElement: () => ({ dataset: {} }) };
+
   const grupo = new Group(),
     maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)])));
   const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
-  const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, { append() {} });
+  const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, (textContent) => ({ textContent, dataset: {} }));
   const cambios = espejo({ Planta: grupo });
   const rutas = new Map(),
     vistas = new Map();

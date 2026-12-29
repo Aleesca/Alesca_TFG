@@ -43,7 +43,13 @@ export async function escena(canvas: HTMLCanvasElement, modelo: Modelo, { glb, c
   mundo.add(luz.target);
   mundo.add(planta, tapa, suelta, luz, lateral, new T.HemisphereLight(0xffffff, 0xadc2db, 0.35));
   const conPiezas = { ...modelo, piezas: piezas(solidos) };
-  const mapa = nave(planta, conPiezas, modelos, { ...planos, maquinas }, canvas.parentElement!);
+  const mapa = nave(planta, conPiezas, modelos, { ...planos, maquinas }, (texto) => {
+    const label = document.createElement("span");
+    label.className = "rotulo";
+    label.textContent = texto;
+    canvas.parentElement!.append(label);
+    return label;
+  });
   const orto = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 1000),
     perspectiva = new T.PerspectiveCamera(35, 1, 0.1, 400);
   let cam: T.OrthographicCamera | T.PerspectiveCamera = orto;

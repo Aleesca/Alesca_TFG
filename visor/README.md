@@ -144,7 +144,7 @@ La navegación usa RTX Real-Time 2.0 con DLSS. **Guardar imagen de presentación
 
 Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
 
-- [`gemelo.mjs`](gemelo.mjs) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
+- [`gemelo.mts`](gemelo.mts) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
 - [`espejo.mts`](espejo.mts) compara la escena con la anterior y envía solo lo que ha cambiado.
 - [`logistica3d.mts`](logistica3d.mts) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mts`](carretillas.mts) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
 - [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
@@ -196,7 +196,7 @@ Un contacto no cambia ningún horario. Cada retráctil y cada contrapesada tiene
 ./visor/omniverse.ps1 -Comprobar
 ```
 
-Recorre 31 instantes de la jornada en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. También los AGV, las carretillas, los camiones, el bastidor de cada hueco y los que van en marcha. En **Pieza** cuenta los triángulos de cada superficie, salvo en TAP-01. Falla si algo difiere más de 0,02 mm.
+Recorre 31 instantes de la jornada en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mts`](contrastar_omniverse.mts) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. También los AGV, las carretillas, los camiones, el bastidor de cada hueco y los que van en marcha. En **Pieza** cuenta los triángulos de cada superficie, salvo en TAP-01. Falla si algo difiere más de 0,02 mm.
 
 ### Vídeo
 

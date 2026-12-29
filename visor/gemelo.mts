@@ -1,3 +1,25 @@
+import type { Modelo, Objeto, Segundos, Metros } from "./datos.mjs";
+import type { Campo } from "./nave.mjs";
+import type { Ejes } from "./logistica3d.mjs";
+import type { Turno } from "./turno.mjs";
+import type { Ventana } from "./contactos.mjs";
+import { bytes, json } from "./recursos.mjs";
+
+type Vista = { modo: keyof typeof VISTAS | keyof typeof VISTAS_RECINTO | keyof typeof PISOS; seleccion: number };
+interface Entradas {
+  turno: { archivo: string };
+  ejes: { centros: Ejes };
+  vista: Vista;
+  cuadro: Vista & {
+    t: Segundos; zancada: boolean; objeto: Objeto | null; marcas: keyof typeof MARCAS;
+    campo: Campo | null; interior: boolean;
+  };
+  tocar: { punto: [Metros, Metros, Metros]; t: Segundos };
+  acercar: { objeto: Objeto };
+  recorrido: { t: Segundos };
+  volumenes: Ventana;
+  balance: Record<string, never>;
+}
 // Mueve la planta sin dibujarla. La aplicación de Omniverse le pide instantes por la entrada estándar, una orden JSON
 // por línea, y recibe en cada respuesta la longitud de la cabecera, la cabecera JSON y los datos binarios que cita.
 import { readFileSync } from "node:fs";
@@ -42,16 +64,11 @@ import { clave, exigir, leer } from "./turno.mjs";
 
 // Mantiene el estudio fuera del recinto y de los prototipos USD situados en el origen.
 const ESTUDIO_X = 250;
-const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
-const bytes = (nombre) => readFileSync(new URL(nombre, RECURSOS));
-const json = (nombre) => JSON.parse(bytes(nombre));
-async function glb(datos) {
+async function glb(datos: Uint8Array) {
   return (await new GLTFLoader().parseAsync(new Uint8Array(datos).buffer, "")).scene;
 }
 
-async function planta(modelo) {
-  // «nave» crea los rótulos como elementos del documento. Aquí solo interesan su texto y su estado.
-  globalThis.document = { createElement: () => ({ dataset: {} }) };
+async function planta(modelo: Modelo) {
   const fichas = json("maquinas.json");
   const maquinas = Object.fromEntries(
     await Promise.all(
@@ -71,7 +88,7 @@ async function planta(modelo) {
       implantacion: json("implantacion.json"),
       maquinas,
     },
-    { append() {} },
+    (textContent) => ({ textContent, dataset: {} }),
   );
   const junta = bytes("junta.bin");
   const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer), maquinas["amarre-tapa"]);
@@ -79,8 +96,8 @@ async function planta(modelo) {
   raices.Tapa.position.x = raices.Pieza.position.x = ESTUDIO_X;
   const sitios = json("logistica.json");
   const almacenes = logistica(raices.Planta, sitios);
-  const huecos = [];
-  const mostrar = (nombre) => {
+  const huecos: [number, string][] = [];
+  const mostrar = (nombre: string | null) => {
     for (const [k, r] of Object.entries(raices)) r.visible = k === nombre;
   };
   return {
@@ -91,17 +108,18 @@ async function planta(modelo) {
     almacenes,
     sitios: Object.keys(sitios.sitios),
     graficos: {
-      planta(suyo, ocupadas, viajes, t, seleccion, zancada, campo, vidrio) {
+      planta(...args: Parameters<typeof mapa.actualizar>) {
+        const [suyo, , , t, , , campo] = args;
         mostrar("Planta");
-        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, seleccion, zancada, campo, vidrio);
+        const lectura = mapa.actualizar(...args);
         huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t, campo));
         return lectura;
       },
-      tapa(...args) {
+      tapa(...args: Parameters<typeof tapa.actualizar>) {
         mostrar("Tapa");
         return tapa.actualizar(...args);
       },
-      pieza(...args) {
+      pieza(...args: Parameters<typeof pieza.actualizar>) {
         mostrar("Pieza");
         return pieza.actualizar(...args);
       },
@@ -110,17 +128,17 @@ async function planta(modelo) {
   };
 }
 
-let turno, escena, jornada;
+let turno: Turno, escena: Awaited<ReturnType<typeof planta>>, jornada: ReturnType<typeof consultas> | undefined;
 // Lo último que se ha enviado de cada dato de la jornada. Solo se repite lo que cambia.
-let enviado = {};
-function siCambia(clave_, valor) {
+let enviado: Record<string, string> = {};
+function siCambia<V>(clave_: string, valor: V) {
   const texto = JSON.stringify(valor);
   if (enviado[clave_] === texto) return null;
   enviado[clave_] = texto;
   return valor;
 }
 const ordenes = {
-  async turno({ archivo }) {
+  async turno({ archivo }: Entradas["turno"]) {
     const nuevo = await leer(readFileSync(archivo));
     if (turno)
       exigir(JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo), "Ese turno es de otro modelo de planta");
@@ -160,11 +178,11 @@ const ordenes = {
       rotulos: escena.mapa.rotulos.map(({ ids, p, label, ancho }) => ({ ids, p: p.toArray(), texto: label.textContent, ancho })),
     };
   },
-  ejes({ centros }) {
+  ejes({ centros }: Entradas["ejes"]) {
     escena.almacenes.de(turno).ejes = centros;
     return {};
   },
-  vista({ modo, seleccion }) {
+  vista({ modo, seleccion }: Vista) {
     const u = turno.modelo.unidades[seleccion];
     const { posiciones, pisos } = escena.mapa;
     const c = camara(modo, posiciones[seleccion], esTapa(modo, u), turno.modelo.plano);
@@ -180,12 +198,12 @@ const ordenes = {
     };
   },
   // `objeto` es el bastidor o el camión elegido.
-  cuadro({ t, modo, seleccion, zancada, objeto, marcas, campo, interior }) {
+  cuadro({ t, modo, seleccion, zancada, objeto, marcas, campo, interior }: Entradas["cuadro"]) {
     const { modelo } = turno;
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
     const e = situacion.ocupadas.get(clave(u));
-    const elegido = objeto && jornada.ficha(objeto, t);
+    const elegido = objeto && jornada?.ficha(objeto, t);
     const evento = elegido ? JSON.stringify([objeto, elegido.marca]) : seleccion + "/" + suceso(turno, u, e, t);
     const { modelo: equipo } = escena.mapa.posiciones[seleccion];
     const datos = () => {
@@ -208,7 +226,7 @@ const ordenes = {
       produccion: turno.indicadores(t),
       ...avance(elegido ? null : e, t),
       ficha: siCambia("evento", evento) && datos(),
-      saltos: objeto ? jornada.saltos(objeto, t) : null,
+      saltos: objeto && jornada ? jornada.saltos(objeto, t) : null,
       senal: objeto ? [objeto, escena.almacenes.donde(objeto)] : null,
       resumen: jornada ? siCambia("resumen", jornada.resumen(t)) : null,
       marcas: jornada ? siCambia("marcas", jornada.marcas(marcas, t)) : null,
@@ -221,30 +239,30 @@ const ordenes = {
     };
   },
   /** Bastidor o camión que hay en un punto de la escena, según el cuadro de ese instante. */
-  tocar: ({ punto, t }) => ({ objeto: jornada ? escena.almacenes.tocado(punto, t) : null }),
-  acercar({ objeto }) {
+  tocar: ({ punto, t }: Entradas["tocar"]) => ({ objeto: jornada ? escena.almacenes.tocado(punto, t) : null }),
+  acercar({ objeto }: Entradas["acercar"]) {
     const objetivo = escena.almacenes.donde(objeto);
     return { camara: objetivo && { orto: false, dentro: true, piso: -1, objetivo, desde: escena.almacenes.cerca(objeto) } };
   },
-  recorrido({ t }) {
+  recorrido({ t }: Entradas["recorrido"]) {
     const { inicio_s, fin_s } = turno.config;
     return recorrido(turno.modelo.plano)((t - inicio_s) / (fin_s - inicio_s));
   },
   /** Cajas y poses de un tramo de la jornada, a paso fijo, para buscar contactos. */
-  volumenes({ desde, hasta, paso }) {
-    const enMarcha = (t) => escena.mapa.transportes(turno, situar(turno, t).viajes, t);
+  volumenes({ desde, hasta, paso }: Ventana) {
+    const enMarcha = (t: Segundos) => escena.mapa.transportes(turno, situar(turno, t).viajes, t);
     return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
 };
 
 // Los vectores viajan detrás de la cabecera, que guarda su tipo, su posición y su longitud.
-async function responder(datos) {
-  const trozos = [];
+async function responder(datos: unknown) {
+  const trozos: Buffer[] = [];
   let byte = 0;
   const cabecera = Buffer.from(
     JSON.stringify(datos, (_, v) => {
-      if (!ArrayBuffer.isView(v)) return v;
+      if (!(v instanceof Uint32Array || v instanceof Float32Array)) return v;
       const cita = { $: v instanceof Uint32Array ? "<u4" : "<f4", byte, n: v.length };
       trozos.push(Buffer.from(v.buffer, v.byteOffset, v.byteLength));
       byte += v.byteLength;
@@ -257,13 +275,22 @@ async function responder(datos) {
   if (!process.stdout.write(Buffer.concat([largos, cabecera, ...trozos]))) await once(process.stdout, "drain");
 }
 
+export type Peticion = { [K in keyof Entradas]: { orden: K } & Entradas[K] }[keyof Entradas];
+export type Respuesta<K extends keyof Entradas> = Awaited<ReturnType<typeof ordenes[K]>> | { error: string };
+
+const ejecutar: { [K in keyof Entradas]: (datos: Entradas[K]) => ReturnType<typeof ordenes[K]> } = ordenes;
+function pedir<K extends keyof Entradas>(orden: K, datos: Entradas[K]) {
+  if (!Object.hasOwn(ejecutar, orden)) throw Error("Orden desconocida");
+  return ejecutar[orden](datos);
+}
+
 for await (const linea of createInterface({ input: process.stdin })) {
-  const { orden, ...datos } = JSON.parse(linea);
+  const { orden, ...datos }: Peticion = JSON.parse(linea);
   let respuesta;
   try {
-    respuesta = await ordenes[orden](datos);
+    respuesta = await pedir(orden, datos);
   } catch (e) {
-    respuesta = { error: orden === "turno" && (e instanceof TypeError || e instanceof SyntaxError) ? "El archivo no contiene un turno" : e.message };
+    respuesta = { error: orden === "turno" && (e instanceof TypeError || e instanceof SyntaxError) ? "El archivo no contiene un turno" : e instanceof Error ? e.message : String(e) };
   }
   await responder(respuesta);
 }

@@ -237,13 +237,13 @@ export function visibilidad({ matriz, ojo, alto, orto, fachada }: Campo) {
   };
 }
 
-export function nave(
+export function nave<R extends { dataset: { estado?: string }; textContent: string | null }>(
   grupo: T.Object3D,
   modelo: Planta,
   modelos: T.Object3D,
   // El gemelo no pasa los pilares: en Omniverse vienen con el edificio.
   { caminos, a_pie, fichas, implantacion, maquinas: cad, pilares }: Planos,
-  contenedor: Pick<HTMLElement,"append">,
+  crearRotulo: (texto: string) => R,
 ) {
   const { plano, unidades, dotacion, flota, ruta } = modelo;
   const maquinas = { ...cad };
@@ -270,7 +270,7 @@ export function nave(
     bosque.castShadow = bosque.receiveShadow = true;
     grupo.add(bosque);
   }
-  const rotulos: { ids: number[]; p: T.Vector3; label: HTMLElement; ancho: number }[] = [];
+  const rotulos: { ids: number[]; p: T.Vector3; label: R; ancho: number }[] = [];
   const paleta: Record<string, number> = {
     prod: 0xc9d2d4,
     aisle: 0x718493,
@@ -330,10 +330,7 @@ export function nave(
       }
     const ids = unidades.flatMap((u, j) => (u.bloque === b.id ? [j] : []));
     if (ids.length || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
-      const label = document.createElement("span");
-      label.textContent = b.id === "SUP-08-PB" ? "SUP-08 · Oficinas" : b.id;
-      label.className = "rotulo";
-      contenedor.append(label);
+      const label = crearRotulo(b.id === "SUP-08-PB" ? "SUP-08 · Oficinas" : b.id);
       rotulos.push({
         ids,
         p: p.clone().setY(b.id === "SUP-08-PB" ? 11 : 4),

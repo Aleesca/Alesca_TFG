@@ -1,7 +1,17 @@
+import type { Postura } from "./personas.mjs";
+import type { Object3D } from "three";
+import { json, RECURSOS } from "./recursos.mjs";
+import { situar } from "./informe.mjs";
+type Medidas = Record<string, number[]>;
+interface Captura {
+  ejecucion: string; nodos: Record<string, Medidas>; formas: Record<string, [number[], number[]]>;
+  huecos: Record<string, Record<string, string>>; sitios: Medidas;
+  piezas: { t: number; puesto: number; triangulos: number[] }[];
+}
 // Compara lo que hay en la escena de Omniverse con las poses, el plano y los GLB, sin pasar por el dibujo.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { Box3, Matrix4, Vector3 } from "three";
+import { Mesh, Box3, Matrix4, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esquemas } from "./esquemas.mjs";
 import { carretillas } from "./carretillas.mjs";
@@ -17,11 +27,9 @@ import { piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
 import { clave, faseEn, leer } from "./turno.mjs";
 import { HORQUILLAS_M, trafico } from "./vehiculos.mjs";
 
-const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
 // La aplicación guarda las matrices en coma flotante de 32 bits: a 100 m del origen, saltos de 0,008 mm.
 const TOLERANCIA_MM = 0.02;
-const { ejecucion, nodos, formas, huecos, sitios, piezas: enPieza } = JSON.parse(readFileSync(process.argv[2]));
-const json = (nombre) => JSON.parse(readFileSync(new URL(nombre, RECURSOS)));
+const { ejecucion, nodos, formas, huecos, sitios, piezas: enPieza }: Captura = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const fichas = json("maquinas.json");
 const turno = await leer(readFileSync(new URL("jornada.jsonl.gz", RECURSOS)));
 if (ejecucion !== turno.meta.runId) throw Error("La escena es de otra jornada");
@@ -30,34 +38,34 @@ const { puestos } = repartir(unidades, json("implantacion.json"));
 const vehiculos = trafico(turno.modelo, fichas, puestos, json("pasillos.json"), turno);
 const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno, vehiculos);
 const recinto = json("logistica.json");
-const existencias = historia(turno.logistica);
+const existencias = historia(turno.logistica!);
 const enPlano = new Matrix4().setPosition(-plano.largo_m / 2, 0, plano.ancho_m / 2);
 
 const cuenta = { comparaciones: 0, puertas: 0, trabajando: 0, caminando: 0, oficina: 0, vehiculos: 0, camiones: 0, huecos: 0, cargas: 0, superficies: 0 };
 let peor = 0;
-const fallos = [];
-function comparar(donde, a, b) {
+const fallos: string[] = [];
+function comparar(donde: string, a: number[] | null | undefined, b: number[] | null | undefined) {
   cuenta.comparaciones++;
   const error = a?.length && b ? Math.max(...a.map((v, i) => Math.abs(v - b[i]))) : a || b ? Infinity : 0;
   peor = Math.max(peor, error);
   if (!(error <= TOLERANCIA_MM)) fallos.push(donde + ": " + error);
 }
-const mm = (m) => m?.map((v) => v * 1000);
+const mm = (m: number[]) => m?.map((v) => v * 1000);
 
-const modelos = {};
+const modelos: Record<string, Object3D> = {};
 for (const id of Object.keys(fichas).filter((k) => !(k in esquemas))) {
   const glb = gunzipSync(readFileSync(new URL("maquinas/" + id + ".glb.gz", RECURSOS)));
   const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(glb).buffer, "");
   modelos[id] = scene;
 }
 // Escala de los vértices de cada modelo a milímetros.
-const escalar = (id) => {
-  const e = modelos[id] ? modelos[id].getObjectByName("maquina").scale.x * 1000 : 1;
+const escalar = (id: string) => {
+  const e = modelos[id] ? modelos[id].getObjectByName("maquina")!.scale.x * 1000 : 1;
   return new Matrix4().makeScale(e, e, e);
 };
 
 // Pose en la escena de algo que apoya en unas cotas de la nave.
-const enNave = ({ x, y, z = 0, giro = 0 }) =>
+const enNave = ({ x, y, z = 0, giro = 0 }: { x: number; y: number; z?: number; giro?: number }) =>
   new Matrix4()
     .makeTranslation(x - plano.largo_m / 2, z, plano.ancho_m / 2 - y)
     .multiply(new Matrix4().makeRotationY((giro * Math.PI) / 180))
@@ -65,7 +73,7 @@ const enNave = ({ x, y, z = 0, giro = 0 }) =>
 const PATIO_Z = recinto.patio_z_m;
 const ELEVA_AGV_M = 0.12;
 const EN_MARCHA = { mision: 1, agv: 1, retractil: 1, contrapesada: 1 };
-const camiones = new Map(turno.logistica.camiones.map((c) => [c.id, c]));
+const camiones = new Map(turno.logistica!.camiones.map((c) => [c.id, c]));
 const equipo = carretillas({
   ...recinto,
   camiones,
@@ -80,22 +88,22 @@ const agendas = equipo
   .agendas(
     Object.entries(
       Object.groupBy(
-        filas(turno.logistica.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
+        filas(turno.logistica!.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
         (m) => m.medio + "/" + m.unidad,
       ),
     ).map(([clave, lista]) => {
       const [medio, unidad] = clave.split("/");
-      return { clave, medio, unidad, movimientos: lista.toSorted((a, b) => a.toma_s - b.toma_s) };
+      return { clave, medio, unidad, movimientos: lista!.toSorted((a, b) => a.toma_s - b.toma_s) };
     }),
   )
-  .map(({ clave, linea }) => [clave, linea]);
+  .map(({ clave, linea }) => [clave, linea] as const);
 for (const [sitio, medido] of Object.entries(sitios)) {
   const [x, y, z] = recinto.sitios[sitio];
   comparar("Hueco " + sitio, mm(medido), mm([x - plano.largo_m / 2, z, plano.ancho_m / 2 - y]));
 }
 
 /** Camiones, carretillas, AGV y bastidores de un instante. */
-function contrastarLogistica(t, medidos, ocupados) {
+function contrastarLogistica(t: number, medidos: Medidas, ocupados: Record<string, string>) {
   const { sitios: donde, piezas: cuantas } = existencias(t);
   const soportes = new Map();
   for (const [quien, linea] of agendas) {
@@ -113,7 +121,7 @@ function contrastarLogistica(t, medidos, ocupados) {
     if (v.viaje && (v.vuelta || turno.identificadas.has(v.viaje.id))) {
       const a = (v.giro * Math.PI) / 180;
       const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
-      soportes.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
+      soportes.set((v.vuelta ? "agv/" : "mision/") + v.viaje.id, { x, y, z: v.alza! * ELEVA_AGV_M, giro: v.giro - 90 });
     }
     if (v.apoyada) continue;
     const [x, z] = [v.xy[0] - plano.largo_m / 2, plano.ancho_m / 2 - v.xy[1]];
@@ -148,7 +156,7 @@ function contrastarLogistica(t, medidos, ocupados) {
   const sobran = new Set(Object.keys(ocupados));
   let llevados = 0;
   donde.forEach((sitio, b) => {
-    const c = clase(turno.logistica.bastidores[b], cuantas[b]);
+    const c = clase(turno.logistica!.bastidores[b], cuantas[b]);
     if (sitio in recinto.sitios) {
       if (ocupados[sitio] !== c) fallos.push(`${sitio} en ${t}: ${ocupados[sitio]} en vez de ${c}`);
       sobran.delete(sitio);
@@ -156,14 +164,14 @@ function contrastarLogistica(t, medidos, ocupados) {
       return;
     }
     const [zona, id, k] = sitio.split("/");
-    const lugar = zona !== "CAMION" ? soportes.get(sitio) : enPlaya.has(id) && enCaja(enPlaya.get(id), recinto.caja[camiones.get(id).plazas][k], recinto.enganche_m);
+    const lugar = zona !== "CAMION" ? soportes.get(sitio) : enPlaya.has(id) && enCaja(enPlaya.get(id), recinto.caja[camiones.get(id)!.plazas][Number(k)], recinto.enganche_m);
     if (!lugar) {
       if (zona in EN_MARCHA) fallos.push(`Bastidor ${b} sin ${zona} que lo lleve en ${t}`);
       return;
     }
     const esperado = enNave(lugar).elements;
     const suyas = cargas.get(c) ?? [];
-    const distancia = ([, m]) => Math.max(...m.map((v, i) => Math.abs(v - esperado[i])));
+    const distancia = ([, m]: [string, number[]]) => Math.max(...m.map((v, i) => Math.abs(v - esperado[i])));
     const cerca = suyas.map(distancia);
     const k_ = cerca.indexOf(Math.min(...cerca));
     comparar(`Bastidor ${b} en ${sitio} en ${t}`, [cerca[k_] * 1000], [0]);
@@ -186,7 +194,7 @@ for (const { t, puesto: j, triangulos } of enPieza) {
   const suyos = proceso ? rasgosDe(solido, proceso.op) : [];
   const esperados = [solido.base];
   for (const { rasgos } of solido.grupos) {
-    const hechos = rasgos.reduce((n, r) => n + (suyos.includes(r) ? trabajados(r, suyos.indexOf(r), proceso) : 0), 0);
+    const hechos = rasgos.reduce((n, r) => n + (suyos.includes(r) ? trabajados(r, suyos.indexOf(r), proceso!) : 0), 0);
     esperados.push(hechos, rasgos.reduce((n, r) => n + r.triangulos, 0) - hechos);
   }
   // Además de la pieza se dibuja la herramienta, así que lo esperado tiene que estar entre lo medido.
@@ -203,11 +211,11 @@ for (const [instante, medidos] of Object.entries(nodos)) {
   const t = Number(instante);
   contrastarLogistica(t, medidos, huecos[instante]);
   const pendientes = new Set(Object.keys(medidos).filter((k) => /^(Puestos|Personal|Oficinas)\//.test(k)));
-  const medido = (ruta_) => {
+  const medido = (ruta_: string) => {
     pendientes.delete(ruta_);
     return medidos[ruta_];
   };
-  const persona = (ruta_, postura, base) => {
+  const persona = (ruta_: string, postura: Postura | null, base: Matrix4) => {
     const huesos = postura && esqueleto(postura);
     return PARTES.map((parte, i) => {
       const m = medido(ruta_ + "/" + parte);
@@ -216,16 +224,14 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     });
   };
   for (const { nombre, postura, lugar } of oficinistas(t)) {
-    persona("Oficinas/" + nombre, postura, new Matrix4().setPosition(...lugar));
+    persona("Oficinas/" + nombre, postura, new Matrix4().setPosition(new Vector3(...lugar)));
     cuenta.oficina++;
   }
   for (const { nombre, destino, postura } of libres(t)) {
     persona("Personal/" + nombre, postura, enPlano);
     if (postura && destino !== undefined) cuenta.caminando++;
   }
-  const ocupadas = new Map(
-    turno.activos(t).flatMap((e) => (e.recurso && e.tipo !== "colas" ? [[clave(e), e]] : [])),
-  );
+  const { ocupadas } = situar(turno, t);
   unidades.forEach((u, j) => {
     const { modelo, x_m, y_m, giro_grados } = puestos[j];
     const nombre = "Puestos/" + nombrePuesto(u);
@@ -244,17 +250,17 @@ for (const [instante, medidos] of Object.entries(nodos)) {
         const se_ve = pose && (base || k === 0);
         const esperado = se_ve && lugar.clone().multiply(new Matrix4().fromArray(pose)).multiply(escalar(id));
         const donde = `${nombre}/${k ? "Amarre " + id : "Máquina"}/${nodo}`;
-        comparar(`${donde} en ${t}`, mm(medido(donde)), esperado && mm(esperado.elements));
+        comparar(`${donde} en ${t}`, mm(medido(donde)), esperado ? mm(esperado.elements) : null);
         if (/puerta/i.test(nodo) && s.apertura > 0 && s.apertura < 1) cuenta.puertas++;
       }
     });
     // Las manos medidas en la escena tienen que estar en lo que tocan, y los pies, en su sitio.
     if (!quien) return;
     cuenta.trabajando++;
-    const matrices = persona(`Personal/${u.grupo}/${e.persona}`, quien, suelo);
+    const matrices = persona(`Personal/${u.grupo}/${e!.persona}`, quien, suelo);
     if (!matrices.every(Boolean)) return;
     const alPuesto = suelo.clone().invert();
-    const enPuesto = (v) => {
+    const enPuesto = (v: Vector3) => {
       const p = v.applyMatrix4(alPuesto);
       return [p.x * 1000, -p.z * 1000, p.y * 1000];
     };
@@ -282,11 +288,11 @@ for (const [ruta_, [min, max]] of Object.entries(formas)) {
 for (const [id, caja] of cajas) {
   if (!modelos[id]) continue;
   const local = new Box3();
-  modelos[id].getObjectByName("maquina").traverse((o) => {
-    if (o.isMesh) local.union(new Box3().setFromBufferAttribute(o.geometry.attributes.position));
+  modelos[id].getObjectByName("maquina")!.traverse((o) => {
+    if (o instanceof Mesh) local.union(new Box3().setFromBufferAttribute(o.geometry.attributes.position));
   });
-  const { x: e } = modelos[id].getObjectByName("maquina").scale;
-  const cotas = (c) => c.getSize(new Vector3()).multiplyScalar(e * 1000).toArray();
+  const { x: e } = modelos[id].getObjectByName("maquina")!.scale;
+  const cotas = (c: Box3) => c.getSize(new Vector3()).multiplyScalar(e * 1000).toArray();
   comparar("Cotas de " + id, cotas(caja), cotas(local));
 }
 console.log(
