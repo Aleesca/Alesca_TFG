@@ -60,6 +60,8 @@ Las máquinas, los vehículos y las cargas siguen trayectorias calculadas. Para 
 
 Los modelos de camiones, remolques y tráfico disponibles en este equipo son solo para uso local. Los permisos para incluirlos en el TFG o en un vídeo siguen pendientes de comprobación.
 
+**Uso local de los modelos de vehículos.** Antes de integrarlos, añadir a `.gitignore` las rutas del proyecto que vayan a contener esos archivos, incluidos los modelos y las texturas que se extraigan o conviertan. Comprobar que Git los ignora y mantenerlos fuera de los commits.
+
 Empezar con una tractora y un semirremolque propios ajustados al vehículo de estudio. Para incorporar un modelo autorizado en USD, GLB o FBX, comprobar escala, batalla, pivote de la quinta rueda, ejes, altura del piso, apertura de puertas, materiales y niveles de detalle. Separar las mallas visuales de los volúmenes usados para comprobar la maniobra. Si el vehículo tiene otra geometría, revisar su barrido antes de atribuirle los resultados del convencional.
 
 ## Referencias visuales
