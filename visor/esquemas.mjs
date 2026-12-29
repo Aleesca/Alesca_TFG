@@ -77,7 +77,7 @@ const patas = (x0, x1, y0, y1, alto) =>
 
 // Peana de la pluma ligera, a 1050 mm de la columna y 190 grados.
 const [PX, PY] = [-1034, -182];
-const columna = (x) => caja([x - 70, -70, 0], [x + 70, 70, 3300], AMARILLO);
+const columna = (x) => caja([x - 70, -70, 0], [x + 70, 70, 3440], AMARILLO);
 // El pie se estira hasta la altura de la pieza de cada máquina.
 const pie = (x) => [
   ...[-240, 240].map((d) => caja([x + d - 30, -30, 0], [x + d + 30, 30, 1000], AZUL)),
@@ -165,15 +165,28 @@ export const esquemas = {
       "Columna izquierda": [columna(-950)],
       "Columna derecha": [columna(950)],
       // Detrás de la viga, para que la pieza pase por delante de una cuna a la otra.
-      "Columna retirada": [columna(950).translate(0, 300, 0), caja([880, 70, 3300], [1020, 370, 3440], AMARILLO)],
-      Viga: [caja([-1010, -70, 3300], [1010, 70, 3440], AMARILLO)],
-      "Viga transversal": [caja([-70, -70, 3440], [70, 1500, 3560], AMARILLO)],
-      Prolongación: [caja([1010, -70, 3300], [2960, 70, 3440], AMARILLO), columna(2900)],
+      "Columna retirada": [columna(950).translate(0, 300, 0), caja([880, 210, 3300], [1020, 230, 3440], AMARILLO)],
+      // La viga va al lado del mástil, que corre por ella en un carro.
+      Viga: [caja([-1020, 70, 3300], [1020, 210, 3440], AMARILLO)],
+      Carro: [
+        caja([-110, 56, 3260], [110, 70, 3480], OSCURO),
+        ...[-1, 1].map((l) => caja([l * 66 - 10, -55, 3300], [l * 66 + 10, 56, 3440], OSCURO)),
+      ],
+      // Con carga por arriba el mástil cruza hacia la máquina, así que la viga principal queda al otro lado.
+      "Viga cenital": [
+        caja([-1020, -210, 3300], [1020, -70, 3440], AMARILLO),
+        caja([70, -210, 3440], [210, 1500, 3560], AMARILLO),
+      ],
+      "Carro cenital": [
+        caja([56, -110, 3400], [70, 110, 3600], OSCURO),
+        ...[-1, 1].map((l) => caja([-55, l * 66 - 10, 3440], [56, l * 66 + 10, 3560], OSCURO)),
+      ],
+      Prolongación: [caja([1020, 70, 3300], [2970, 210, 3440], AMARILLO), columna(2900)],
       "Pie de la cuna": pie(0),
       "Apoyos de la cuna": enUves(0),
       "Pie de la cuna de salida": pie(2000),
       "Apoyos de la cuna de salida": enUves(2000),
-      Mástil: [caja([-55, -55, 250], [55, 55, 2400], ACERO)],
+      Mástil: [caja([-55, -55, 250], [55, 55, 2850], ACERO)],
       "Brazo telescópico": [caja([-45, 0, 265], [45, 1000, 325], AZUL)],
       Pinza: [caja([-280, -45, 235], [280, 45, 265], AZUL)],
       Dedos: dedos(230, 92, 18),

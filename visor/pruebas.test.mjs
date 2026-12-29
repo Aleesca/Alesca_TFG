@@ -690,7 +690,7 @@ test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", as
   }
 });
 
-test("el pórtico no toca ninguna máquina ni se clava en la pieza en todo el ciclo", async () => {
+test("el pórtico no se toca, ni toca las máquinas, ni se clava en la pieza en todo el ciclo", async () => {
   // Cada caja del esquema, en mm. Un roce de 1 mm no cuenta.
   const cajas = esquemas["cargador-portico"]().getObjectByName("maquina").children.flatMap((n) => {
     const p = n.geometry.attributes.position;
@@ -730,6 +730,8 @@ test("el pórtico no toca ninguna máquina ni se clava en la pieza en todo el ci
       const puestas = cajas
         .filter(([n]) => portico.nodos[n] !== null)
         .map(([n, c]) => [n, new Box3().setFromPoints([c.min, c.max].map((p) => punto(portico.base, punto(portico.nodos[n], p))))]);
+      const [fijas, moviles] = [/^(Viga|Columna|Prolongación)/, /^(Mástil|Brazo|Pinza|Dedos)/].map((r) => puestas.filter(([n]) => r.test(n)));
+      for (const [n, c] of moviles) for (const [k, f] of fijas) if (c.intersectsBox(f)) toques.add(`${op}: ${n} con ${k}`);
       for (const malla of mallas) {
         const m = nodos[malla.nodo];
         if (m === null) continue;
