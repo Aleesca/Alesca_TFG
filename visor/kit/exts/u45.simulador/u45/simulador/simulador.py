@@ -34,7 +34,9 @@ class Simulador:
         self.al_cambiar = {"turno": [], "vista": [], "objeto": [], "cuadro": [], "error": []}
         self._por_ver = self._por_dibujar = True
         self._ancla = (0.0, 0.0)
-        self._evento = None
+        self._pendientes = deque()  # cuadros pedidos que aún no se han mostrado
+        # Abrir un archivo y cambiar de vista esperan a los cuadros en marcha.
+        self._turno = asyncio.Lock()
 
     def _avisar(self, que, *args):
         for f in self.al_cambiar[que]:
@@ -45,9 +47,15 @@ class Simulador:
         self.reproducir(False)
         self.ocupado = True
         try:
-            self.turno = await self.gemelo.pedir("turno", archivo=str(archivo))
+            async with self._turno:
+                await self._mostrar_pendientes()
+                self.turno = await self.gemelo.pedir("turno", archivo=str(archivo))
+                await self._preparar(archivo)
         finally:
             self.ocupado = False
+        self.ver("planta")
+
+    async def _preparar(self, archivo):
         self.archivo = archivo
         if self.escena is None:
             contexto = omni.usd.get_context()
@@ -67,7 +75,6 @@ class Simulador:
             self.marcas = ""
         self.escena.logistica.preparar_marcas(self.turno["marcas"])
         self._avisar("turno")
-        self.ver("planta")
 
     def ver(self, modo):
         if self.ocupado:
@@ -101,14 +108,29 @@ class Simulador:
             if prefijo in self.puesto_de:
                 self.elegir(self.puesto_de[prefijo])
                 return
-        objeto = (await self.gemelo.pedir("tocar", punto=list(punto)))["objeto"]
-        if objeto:
+        if self.modo == "pieza":
+            return
+        turno = self.turno
+        objeto = (await self.gemelo.pedir("tocar", punto=list(punto), t=self.cuadro["t"]))["objeto"]
+        if objeto and turno is self.turno:
             self.elegir_objeto(objeto)
+
+    async def _al_recinto(self):
+        """La vista Pieza esconde la planta. Antes de mirar algo del recinto se vuelve a ella."""
+        if self.modo == "pieza":
+            self.ver("planta")
+            async with self._turno:
+                await self._mostrar_pendientes()
+                await self.actualizar_vista()
 
     async def acercar(self):
         """Lleva la cámara al bastidor o al camión elegido, si está en el recinto."""
+        if self.ocupado or not self.objeto:
+            return
+        turno = self.turno
+        await self._al_recinto()
         camara = (await self.gemelo.pedir("acercar", objeto=self.objeto))["camara"]
-        if camara:
+        if camara and turno is self.turno:
             self.encuadrar(camara)
             self.escena.logistica.ver(True, True)
 
@@ -127,6 +149,7 @@ class Simulador:
             revision.cerrar()
 
     async def ir_a_contacto(self, contacto):
+        await self._al_recinto()
         self.saltar(contacto["t"])
         largo, ancho = self.escena.logistica.geo["nave_m"]
         x, y, z = contacto["donde"]
@@ -168,13 +191,14 @@ class Simulador:
     async def actualizar_vista(self):
         velocidad, self._por_ver = self._por_ver == "velocidad", False
         self.vista = await self.gemelo.pedir("vista", modo=self.modo, seleccion=self.seleccion)
-        if velocidad:
-            self.velocidad = self.vista["velocidades"]["inicial"]
-        self._evento = None
+        velocidades = self.vista["velocidades"]
+        if velocidad or self.velocidad not in velocidades["valores"]:
+            self.velocidad = velocidades["inicial"]
         # Construir una pieza tarda un momento. La cámara espera a que esté.
         cuadro = await self.pedir_cuadro()
         self.encuadrar(self.vista["camara"])
-        self.escena.logistica.ver(self.turno["jornada"], self.vista["camara"].get("dentro", False))
+        recinto = self.turno["jornada"] and self.modo != "pieza"
+        self.escena.logistica.ver(recinto, self.vista["camara"].get("dentro", False))
         self.mover(self.t)
         self._avisar("vista")
         self.mostrar(cuadro)
@@ -205,7 +229,6 @@ class Simulador:
             modo=self.modo,
             seleccion=self.seleccion,
             zancada=self.pausa or self.velocidad < self.turno["sin_zancada"],
-            conocido=self._evento,
             objeto=self.objeto,
             marcas=self.marcas,
         )
@@ -213,9 +236,21 @@ class Simulador:
     def mostrar(self, cuadro):
         self.escena.aplicar(cuadro)
         self.cuadro = cuadro
-        if cuadro["ficha"]:
-            self._evento = cuadro["evento"]
         self._avisar("cuadro")
+
+    def leyenda(self):
+        """Con marcas en los huecos, su leyenda ocupa el sitio de la de los puestos."""
+        marcas = self.turno["marcas"][self.marcas]["clases"] if self.modo != "pieza" else []
+        return [{"texto": m[1], "tono": m[2]} for m in marcas] or self.vista["leyenda"]
+
+    async def _mostrar_pendientes(self):
+        while self._pendientes:
+            self.mostrar(await self._pendientes.popleft())
+
+    async def vaciar(self):
+        """Muestra los cuadros ya pedidos, para que los siguientes no se les adelanten."""
+        async with self._turno:
+            await self._mostrar_pendientes()
 
     async def dibujar(self, t):
         """Un instante completo, para grabar y medir."""
@@ -226,30 +261,33 @@ class Simulador:
 
     async def bucle(self):
         """Reloj de la aplicación. Los cuadros se muestran todos y en orden, porque cada uno solo trae lo que cambia."""
-        pendientes = deque()
         while True:
             await omni.kit.app.get_app().next_update_async()
             try:
-                while pendientes and (pendientes[0].done() or self._por_ver or self.ocupado):
-                    self.mostrar(await pendientes.popleft())
-                if self.ocupado:
-                    continue
-                if self._por_ver:
-                    await self.actualizar_vista()
-                if len(pendientes) == EN_VUELO or (self.pausa and not self._por_dibujar):
-                    continue
-                self._por_dibujar = False
-                if not self.pausa:
-                    ahora, desde = self._ancla
-                    self.t = min(
-                        self.turno["fin_s"], desde + (time.perf_counter() - ahora) * self.velocidad
-                    )
-                    if self.t == self.turno["fin_s"]:
-                        self.reproducir(False)
-                pendientes.append(asyncio.ensure_future(self.pedir_cuadro()))
+                async with self._turno:
+                    await self._avanzar()
             except ValueError as error:
                 self.pausa, self._por_dibujar = True, False
                 self._avisar("error", str(error))
+
+    async def _avanzar(self):
+        while self._pendientes and (self._pendientes[0].done() or self._por_ver):
+            self.mostrar(await self._pendientes.popleft())
+        if self.ocupado:
+            return
+        if self._por_ver:
+            await self.actualizar_vista()
+        if len(self._pendientes) == EN_VUELO or (self.pausa and not self._por_dibujar):
+            return
+        self._por_dibujar = False
+        if not self.pausa:
+            ahora, desde = self._ancla
+            self.t = min(
+                self.turno["fin_s"], desde + (time.perf_counter() - ahora) * self.velocidad
+            )
+            if self.t == self.turno["fin_s"]:
+                self.reproducir(False)
+        self._pendientes.append(asyncio.ensure_future(self.pedir_cuadro()))
 
     async def simular(self, *fallo):
         """Vuelve a calcular el turno o la jornada con el motor. `fallo` es el centro, la hora en segundos y la reparación."""

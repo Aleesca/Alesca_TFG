@@ -64,6 +64,7 @@ const enNave = ({ x, y, z = 0, giro = 0 }) =>
     .multiply(new Matrix4().makeRotationX(-Math.PI / 2));
 const PATIO_Z = recinto.patio_z_m;
 const ELEVA_AGV_M = 0.12;
+const EN_MARCHA = { mision: 1, retractil: 1, contrapesada: 1 };
 const camiones = new Map(turno.logistica.camiones.map((c) => [c.id, c]));
 const equipo = carretillas({
   ...recinto,
@@ -122,6 +123,10 @@ function contrastarLogistica(t, medidos, ocupados) {
     if (p) enPlaya.set(id, p);
     if (p) cuenta.camiones++;
   }
+  // Las misiones sin bastidor identificado llevan la carga genérica, y las demás no.
+  const sueltas = rodando.filter((v) => v.viaje && v.cargado && !v.apoyada && v.flota !== "termico" && !turno.identificadas.has(v.viaje.id)).length;
+  const genericas = Object.keys(medidos).filter((k) => k.startsWith("Vehículos/Carga")).length;
+  if (genericas !== sueltas) fallos.push(`${genericas} cargas genéricas en ${t} en vez de ${sueltas}`);
   // Cada bastidor está en su hueco o sobre lo que lo lleva, y no hay ninguno más.
   const cargas = Map.groupBy(
     Object.entries(medidos).filter(([k]) => k.startsWith("Logística/Cargas/")),
@@ -139,16 +144,22 @@ function contrastarLogistica(t, medidos, ocupados) {
     }
     const [zona, id, k] = sitio.split("/");
     const lugar = zona !== "CAMION" ? soportes.get(sitio) : enPlaya.has(id) && enCaja(enPlaya.get(id), recinto.caja[camiones.get(id).plazas][k], recinto.enganche_m);
-    if (!lugar) return;
+    if (!lugar) {
+      if (zona in EN_MARCHA) fallos.push(`Bastidor ${b} sin ${zona} que lo lleve en ${t}`);
+      return;
+    }
     const esperado = enNave(lugar).elements;
     const suyas = cargas.get(c) ?? [];
     const distancia = ([, m]) => Math.max(...m.map((v, i) => Math.abs(v - esperado[i])));
-    comparar(`Bastidor ${b} en ${sitio} en ${t}`, [Math.min(...suyas.map(distancia)) * 1000], [0]);
+    const cerca = suyas.map(distancia);
+    const k_ = cerca.indexOf(Math.min(...cerca));
+    comparar(`Bastidor ${b} en ${sitio} en ${t}`, [cerca[k_] * 1000], [0]);
+    // Cada bastidor dibujado responde por uno solo.
+    if (cerca.length) suyas.splice(k_, 1);
     llevados++;
   });
   for (const s of sobran) fallos.push(`${s} ocupado de más en ${t}`);
-  const dibujadas = [...cargas.values()].flat().length;
-  if (dibujadas !== llevados) fallos.push(`${dibujadas} bastidores en marcha en ${t} en vez de ${llevados}`);
+  for (const [k] of [...cargas.values()].flat()) fallos.push(`${k} sobra en ${t}`);
   cuenta.cargas += llevados;
 }
 

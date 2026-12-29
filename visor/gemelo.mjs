@@ -120,10 +120,10 @@ const ordenes = {
     const nuevo = await leer(readFileSync(archivo));
     if (turno)
       exigir(JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo), "Ese turno es de otro modelo de planta");
-    turno = nuevo;
-    escena ??= await planta(turno.modelo);
-    jornada = turno.logistica && consultas(turno, escena.almacenes.de(turno).estado, escena.sitios);
-    enviado = {};
+    escena ??= await planta(nuevo.modelo);
+    // Si el archivo no vale, se queda abierto el anterior.
+    const consulta = nuevo.logistica && consultas(nuevo, escena.almacenes.de(nuevo).estado, escena.sitios);
+    [turno, jornada, enviado] = [nuevo, consulta, {}];
     const { unidades } = turno.modelo;
     const { inicio_s, fin_s } = turno.config;
     return {
@@ -160,6 +160,7 @@ const ordenes = {
     const { posiciones, pisos } = escena.mapa;
     const c = camara(modo, posiciones[seleccion], esTapa(modo, u), turno.modelo.plano);
     pisos.forEach((g, i) => (g.visible = c.piso < 0 || i <= c.piso));
+    delete enviado.evento;
     return {
       camara: c,
       leyenda: leyenda(modo, u),
@@ -168,8 +169,8 @@ const ordenes = {
       pista: tramos(turno, u),
     };
   },
-  // `conocido` es el último evento cuyos datos ya tiene la interfaz. `objeto` es el bastidor o el camión elegido.
-  cuadro({ t, modo, seleccion, zancada, conocido, objeto, marcas }) {
+  // `objeto` es el bastidor o el camión elegido.
+  cuadro({ t, modo, seleccion, zancada, objeto, marcas }) {
     const { modelo } = turno;
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
@@ -196,8 +197,7 @@ const ordenes = {
       estados: situacion.estados,
       produccion: turno.indicadores(t),
       ...avance(elegido ? null : e, t),
-      evento,
-      ficha: evento === conocido ? null : datos(),
+      ficha: siCambia("evento", evento) && datos(),
       saltos: objeto ? jornada.saltos(objeto, t) : null,
       senal: objeto ? [objeto, escena.almacenes.donde(objeto)] : null,
       resumen: jornada ? siCambia("resumen", jornada.resumen(t)) : null,
@@ -210,8 +210,8 @@ const ordenes = {
       ocultas,
     };
   },
-  /** Bastidor o camión que hay en un punto de la escena, según el último cuadro. */
-  tocar: ({ punto }) => ({ objeto: jornada ? escena.almacenes.tocado(punto) : null }),
+  /** Bastidor o camión que hay en un punto de la escena, según el cuadro de ese instante. */
+  tocar: ({ punto, t }) => ({ objeto: jornada ? escena.almacenes.tocado(punto, t) : null }),
   acercar({ objeto }) {
     const objetivo = escena.almacenes.donde(objeto);
     return { camara: objetivo && { orto: false, dentro: true, piso: -1, objetivo, desde: escena.almacenes.cerca(objeto) } };

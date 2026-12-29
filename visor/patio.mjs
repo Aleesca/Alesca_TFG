@@ -70,7 +70,7 @@ export function enPatio(camion, rutas, t) {
     caja,
     marchaAtras: f.nombre === "maniobra" && f.ruta && pausa === 1,
     muelle: { hoja: abierta(5, PUERTA_S), rampa: abierta(5 + PUERTA_S, RAMPA_S) },
-    atracado: t >= a && t < b,
+    atracado: t >= a && f.nombre !== "salida",
   };
 }
 /** Sitio de un punto de la caja y su giro, con el camión en esa pose. El `[0, 0, 0]` es el pivote de enganche. */

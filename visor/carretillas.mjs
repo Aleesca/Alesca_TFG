@@ -121,7 +121,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     let anterior = frente(medio, origen);
     let pose = { x: anterior.acceso[0], y: anterior.acceso[1], giro: anterior.mira, z: 0, r: 0 };
     let libre_s = -Infinity;
-    const apartar = (p, f) => salir(pasos(medio, p), f).elevar(0).andar(f.espera ? [f.espera] : []).fin();
+    const apartar = (p, f, espera = f.espera) => salir(pasos(medio, p), f).elevar(0).andar(espera ? [espera] : []).fin();
     const linea = [{ t: movimientos[0].toma_s - 60, ...pose }];
     function poner({ lista, pose: final, dura }, a, b, cabe) {
       // Con tiempo de sobra espera antes de moverse. Si no llega, abrevia.
@@ -133,18 +133,21 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     }
     for (const m of movimientos) {
       const [de, a] = [frente(medio, m.origen), frente(medio, m.destino)];
-      const ida = pasos(medio, pose);
-      if (libre_s > -Infinity) salir(ida, anterior).elevar(0).andar(entre(medio, anterior, de));
-      ida.girar(de.mira).elevar(de.z).andar([de.dentro]).alcanzar(de.alcance);
-      const plan = ida.fin();
-      const desde_s = libre_s > -Infinity ? libre_s : m.toma_s - plan.dura;
-      // Aparta la carretilla del sitio en cuanto suelta la carga y espera fuera.
-      if (m.toma_s - desde_s > plan.dura && libre_s > -Infinity) {
-        const fuera = apartar(pose, anterior);
-        poner(fuera, desde_s, desde_s + fuera.dura, true);
-        const resto = pasos(medio, pose).andar(entre(medio, anterior, de)).girar(de.mira).elevar(de.z).andar([de.dentro]).alcanzar(de.alcance).fin();
-        poner(resto, desde_s + fuera.dura, m.toma_s, resto.dura <= m.toma_s - desde_s - fuera.dura);
-      } else poner(plan, desde_s, m.toma_s, libre_s === -Infinity);
+      const acercar = (p) => p.girar(de.mira).elevar(de.z).andar([de.dentro]).alcanzar(de.alcance).fin();
+      if (libre_s === -Infinity) {
+        const plan = acercar(pasos(medio, pose));
+        poner(plan, m.toma_s - plan.dura, m.toma_s, true);
+      } else {
+        // Sale del sitio en cuanto suelta la carga y, si le da tiempo, espera apartada.
+        const desde = (fuera) => acercar(pasos(medio, fuera.pose).andar(entre(medio, anterior, de)));
+        const cabe = (fuera) => fuera.dura + desde(fuera).dura <= m.toma_s - libre_s;
+        const fuera = [apartar(pose, anterior), apartar(pose, anterior, null)].find(cabe);
+        if (fuera) {
+          const resto = desde(fuera);
+          poner(fuera, libre_s, libre_s + fuera.dura, true);
+          poner(resto, libre_s + fuera.dura, m.toma_s, true);
+        } else poner(acercar(salir(pasos(medio, pose), anterior).elevar(0).andar(entre(medio, anterior, de))), libre_s, m.toma_s, false);
+      }
       linea.push({ ...linea.at(-1), t: m.toma_s });
       const lleva = pasos(medio, pose).elevar(alto(de));
       salir(lleva, de).elevar(VIAJE_M).andar(entre(medio, de, a)).girar(a.mira);

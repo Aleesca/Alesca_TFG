@@ -66,7 +66,7 @@ class Planta : Form {
             StandardErrorEncoding = System.Text.Encoding.UTF8,
             FileName = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
             WorkingDirectory = Path.GetFullPath(Path.Combine(Application.StartupPath, @"..\..\..")),
-            Arguments = @"-NoProfile -ExecutionPolicy Bypass -Command ""[Console]::OutputEncoding=[Text.Encoding]::UTF8; $env:PYTHONUTF8=1; & .\scripts\uv.ps1 run --locked python scripts\simulacion\exportar_turno.py --destino build\u45\app\ui"
+            Arguments = @"-NoProfile -ExecutionPolicy Bypass -Command ""[Console]::OutputEncoding=[Text.Encoding]::UTF8; $env:PYTHONUTF8=1; & .\scripts\uv.ps1 run --locked --group geometria python scripts\simulacion\exportar_turno.py --destino build\u45\app\ui"
                 + (orden == "base" ? "" : " --fallo " + orden) + @"; exit $LASTEXITCODE""",
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true
         };

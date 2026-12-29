@@ -85,7 +85,8 @@ def _entradas(nombre, carpeta):
         return
     clase, metros = textura
     yield "project_uvw", F.Bool, True
-    yield "world_or_object", F.Bool, True
+    # El relieve va pegado a lo que se mueve. Los suelos siguen los ejes del mundo.
+    yield "world_or_object", F.Bool, "diffuse_texture" in TEXTURAS[clase]
     yield "texture_scale", F.Float2, Gf.Vec2f(1 / metros)
     for entrada, archivo in TEXTURAS[clase].items():
         yield entrada, F.Asset, Sdf.AssetPath(str(carpeta / f"{archivo}.png"))

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import usdrt
-from pxr import Gf, Sdf, Tf, Usd, UsdGeom, UsdLux, Vt
+from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
 
 from .exterior import Exterior
 from .gemelo import RAIZ, RECURSOS
@@ -33,6 +33,7 @@ UNIFORMES = {
 ACABADOS = RAIZ / "visor/kit/exts/u45.simulador/data/planta.mdl"
 TEXTURAS = RECURSOS / "logistica/texturas"
 TEXTURA_DE = {"Nave": ("textura", "hormigon.png"), "Pintado": ("relieve", "pintura_relieve.png")}
+DESNUDO = 0.5  # metal a partir del cual una superficie se ve sin pintar
 BRILLO = 0.75  # el trazado de rayos pide algo menos de rugosidad que el navegador para dar el mismo aspecto
 
 
@@ -82,20 +83,25 @@ class Escena:
         UsdGeom.Xform.Define(etapa, PLANTA)
         # Encima de la capa raíz, porque esconde nodos que esa capa muestra.
         self.sin_estados = Sdf.Layer.CreateAnonymous("sin_estados.usda")
+        self.ocultos = []
         etapa.GetSessionLayer().subLayerPaths.append(self.sin_estados.identifier)
         self.logistica = Logistica(etapa, BASE, PLANTA)
         self.exterior = Exterior(self.logistica, sol, cielo, mirar)
 
     def colorear(self, puestos, visible):
         """Muestra o esconde la peana y la baliza con el estado de cada puesto. Son sobreescrituras en su propia capa."""
-        with Usd.EditContext(self.etapa, self.sin_estados), Sdf.ChangeBlock():
+        self.ocultos = [
+            ruta.AppendChild(nombre_usd(parte))
+            for ruta in (() if visible else puestos)
+            for parte in ("Suelo", "Baliza")
+        ]
+        with Sdf.ChangeBlock():
             self.sin_estados.Clear()
-            for ruta in () if visible else puestos:
-                for parte in ("Suelo", "Baliza"):
-                    prim = Sdf.CreatePrimInLayer(
-                        self.sin_estados, ruta.AppendChild(nombre_usd(parte))
-                    )
-                    atributo(prim, "visibility", F.Token, "invisible")
+            self._esconder(self.sin_estados)
+
+    def _esconder(self, capa):
+        for ruta in self.ocultos:
+            atributo(Sdf.CreatePrimInLayer(capa, ruta), "visibility", F.Token, "invisible")
 
     def _vincular(self):
         """Fabric recibe un nodo nuevo al dibujar el cuadro siguiente a su alta."""
@@ -119,6 +125,7 @@ class Escena:
         self.movidas.clear()
         principal = Sdf.Layer.CreateAnonymous()
         principal.TransferContent(self.capa)
+        self._esconder(principal)
         capas = {f"{ruta.stem}-{k}.usdc": c for k, c in self.logistica.capas.items()}
         principal.subLayerPaths = [f"./{nombre}" for nombre in reversed(capas)]
         try:
@@ -324,7 +331,7 @@ class Escena:
         ruta = self.materiales[clave] = MATERIALES.AppendChild(f"_{len(self.materiales) + 1}")
         self._prim(ruta, "Material")
         if not transparente and not plano:
-            self._acabado(ruta, "Pintado" if metal else "Nave", rugosidad)
+            self._acabado(ruta, "Pintado" if metal else "Nave", metal, rugosidad)
             return ruta
         salida = atributo(self.capa.GetPrimAtPath(ruta), "outputs:surface", F.Token, None)
         sombreado = self._prim(ruta.AppendChild("Sombreado"), "Shader")
@@ -352,16 +359,20 @@ class Escena:
             atributo(sombreado, "inputs:opacity", F.Float, opacidad)
         return ruta
 
-    def _acabado(self, ruta, nombre, rugosidad):
+    def _acabado(self, ruta, nombre, metal, rugosidad):
         """Material con textura de `planta.mdl`, que toma el color de la malla."""
         sombreado = self._prim(ruta.AppendChild("Sombreado"), "Shader")
         atributo(sombreado, "info:implementationSource", F.Token, "sourceAsset")
         atributo(sombreado, "info:mdl:sourceAsset", F.Asset, Sdf.AssetPath(ACABADOS.as_posix()))
         atributo(sombreado, "info:mdl:sourceAsset:subIdentifier", F.Token, nombre)
         salida = Sdf.AttributeSpec(sombreado, "outputs:out", F.Token)
-        entrada, archivo = TEXTURA_DE[nombre]
-        textura = Sdf.AssetPath((TEXTURAS / archivo).as_posix())
-        atributo(sombreado, f"inputs:{entrada}", F.Asset, textura)
+        if metal:
+            atributo(sombreado, "inputs:metal", F.Float, metal)
+        # El acero y el aluminio vistos no llevan el relieve de la pintura.
+        if metal < DESNUDO:
+            entrada, archivo = TEXTURA_DE[nombre]
+            textura = Sdf.AssetPath((TEXTURAS / archivo).as_posix())
+            atributo(sombreado, f"inputs:{entrada}", F.Asset, textura)
         atributo(sombreado, "inputs:rugosidad", F.Float, rugosidad * BRILLO)
         atributo(
             self.capa.GetPrimAtPath(ruta), "outputs:mdl:surface", F.Token, None

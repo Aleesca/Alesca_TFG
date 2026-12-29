@@ -1,7 +1,6 @@
 // Datos de los bastidores y de los camiones de la jornada: ficha del elegido, resumen por familia y marcas de los huecos.
 import { filas } from "./logistica.mjs";
 import { LINEAS } from "./nombres.mjs";
-import { cuantos } from "./turno.mjs";
 
 const HORA_S = 3600;
 const PROXIMOS = 6; // camiones del panel de existencias
@@ -117,17 +116,19 @@ export function consultas({ logistica, config, origen_s }, estado, nombres) {
     const suyos = deCamion.get(id) ?? [];
     const f = c.fases.findLast((x) => x.inicio_s <= t && t < x.fin_s);
     const [baja, sube] = ["origen", "destino"].map((lado) => suyos.filter((m) => m[lado].startsWith("CAMION/")));
-    const hechos = (lista) => cuantos(lista, (m) => m.deja_s <= t);
+    // Lo que se movió antes de la apertura no está en la tabla, así que se cuenta lo que falta.
+    const faltan = (lista) => lista.filter((m) => m.deja_s > t).length;
+    const estado = f ? FASE[f.nombre] : t >= salida(c) ? "Ha salido" : t < c.llegada_s ? "Por llegar" : "Espera fuera del recinto";
     return {
       nombre: "Camión " + id,
       equipo: `${FLUJO[c.flujo]}, ${LINEAS[c.familia].toLowerCase()}`,
-      estado: f ? FASE[f.nombre] : t < c.fases[0].inicio_s ? "Por llegar" : "Ha salido",
+      estado,
       datos: [
         ["Cita", reloj(c.cita_s)],
         ["Llegada", reloj(c.llegada_s)],
         ["Puerta", c.puerta],
-        ["Descarga", `${hechos(baja)} de ${c.trae}`],
-        ["Carga", `${hechos(sube)} de ${c.lleva}`],
+        ["Descarga", `${c.trae - faltan(baja)} de ${c.trae}`],
+        ["Carga", `${c.lleva - faltan(sube)} de ${c.lleva}`],
       ],
       titulo: "Visita",
       filas: c.fases.map((x) => ({
@@ -135,7 +136,7 @@ export function consultas({ logistica, config, origen_s }, estado, nombres) {
         texto: FASE[x.nombre],
         actual: x === f,
       })),
-      marca: [f?.nombre, hechos(baja), hechos(sube)],
+      marca: [estado, faltan(baja), faltan(sube)],
     };
   }
 
@@ -153,7 +154,8 @@ export function consultas({ logistica, config, origen_s }, estado, nombres) {
     /** Instante del movimiento anterior y del siguiente. En un camión, de cada fase de su visita. */
     saltos([tipo, id], t) {
       const instantes = tipo === "camion" ? camiones.find((c) => c.id === id).fases.map((f) => f.inicio_s) : (deBastidor.get(id) ?? []).map((m) => m.toma_s);
-      const utiles = instantes.filter(dentro);
+      // Lo que ya estaba en marcha empieza con la jornada, como en la ficha.
+      const utiles = instantes.map((x) => Math.max(config.inicio_s, x)).filter(dentro);
       return [utiles.findLast((x) => x < t - 0.5) ?? null, utiles.find((x) => x > t + 0.5) ?? null];
     },
     /** Bastidores por familia y huecos libres de cada almacén. Lo expedido y lo recibido cuentan desde la apertura. */

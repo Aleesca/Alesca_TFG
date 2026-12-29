@@ -42,14 +42,16 @@ async def guardar_imagen(ruta):
 async def guardar_presentacion(ruta):
     """Imagen con trazado de caminos. Con la escena quieta da más calidad, y en movimiento se llena de ruido."""
     ajustes = carb.settings.get_settings()
-    previo = ajustes.get("/rtx/rendermode")
-    ajustes.set("/rtx/pathtracing/totalSpp", MUESTRAS_PIXEL)
-    ajustes.set("/rtx/rendermode", "PathTracing")
+    de_paso = {"/rtx/pathtracing/totalSpp": MUESTRAS_PIXEL, "/rtx/rendermode": "PathTracing"}
+    previos = {k: ajustes.get(k) for k in de_paso}
+    for k, valor in de_paso.items():
+        ajustes.set(k, valor)
     try:
         await next_viewport_frame_async(get_active_viewport(), MUESTRAS_PIXEL + 10)
         await guardar_imagen(ruta)
     finally:
-        ajustes.set("/rtx/rendermode", previo)
+        for k, valor in previos.items():
+            ajustes.set(k, valor)
 
 
 def rotulos(simulador, carpeta, desde, ancho):
@@ -70,7 +72,7 @@ def rotulos(simulador, carpeta, desde, ancho):
         texto("nota.txt", simulador.turno["aviso"], margen, 34, 20, ":expansion=none"),
     ]
     x, lado = margen, f"{20 * k:.0f}"
-    for i, marca in enumerate(simulador.vista["leyenda"]):
+    for i, marca in enumerate(simulador.leyenda()):
         filtros.append(
             f"drawbox=x={x * k:.0f}:y=ih-{66 * k:.0f}:w={lado}:h={lado}:color=0x{marca['tono']:06x}:t=fill"
         )
@@ -146,6 +148,7 @@ class Video:
 
 async def grabar(simulador, ruta, velocidad, seguir, recorrido=False):
     """Graba desde el instante actual mientras `seguir()` lo permita o hasta el fin del turno."""
+    await simulador.vaciar()
     video = Video(simulador, ruta, velocidad)
     inicio, n = simulador.t, 0
     try:

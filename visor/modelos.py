@@ -23,6 +23,7 @@ SALIDA = RECURSOS / "logistica"
 PATIO_Z = -1.3
 ALTO_NAVE = 11.0
 PUERTA = (3.0, 3.3)
+MURO = 0.2  # grueso de la fachada, hacia fuera
 
 
 class Forma:
@@ -304,7 +305,7 @@ def contrapesada():
         f.tubo("acero_oscuro", (0.62, s * 0.5, 0.75), (0.32, s * 0.5, 2.1), 0.035)
         f.tubo("acero_oscuro", (-0.75, s * 0.5, 1.0), (-0.6, s * 0.5, 2.1), 0.035)
         f.caja("acero_oscuro", (-0.62, 0.34), sorted((s * 0.46, s * 0.54)), (2.08, 2.14), 0.012)
-        f.caja("faro", (0.5, 0.56), sorted((s * 0.36, s * 0.48)), (1.95, 2.06), 0.012)
+        f.caja("faro", (0.33, 0.39), sorted((s * 0.36, s * 0.48)), (1.95, 2.06), 0.012)
         f.caja("piloto_rojo", (-1.02, -0.99), sorted((s * 0.36, s * 0.5)), (0.72, 0.82), 0.008)
     for k in range(8):
         x = -0.58 + 0.12 * k
@@ -369,9 +370,10 @@ def piezas():
     salto = datos.index(b"\n")
     byte = salto + 1
     for familia, m in json.loads(datos[:salto]).items():
-        t = np.frombuffer(datos, "<i2", m["base"] * 9, byte).reshape(-1, 3) * (m["paso"] / 1000)
+        t = np.frombuffer(datos, "<i2", m["triangulos"] * 9, byte).reshape(-1, 3)
+        t = t * (m["paso"] / 1000)
         byte += m["triangulos"] * 18
-        # El lado largo va a lo largo del bastidor y la pieza apoya en z = 0.
+        # El lado largo va a lo largo del bastidor y la pieza, centrada en planta, apoya en z = 0.
         t = np.stack((-t[:, 1], t[:, 0], t[:, 2] - t[:, 2].min()), axis=1)
         o = Forma("Pieza" + familia).malla("pieza", t).objeto()
         reductor = o.modifiers.new("Aligerar", "DECIMATE")
@@ -428,7 +430,7 @@ def puerta_muelle():
         )
         f.caja("lona_negra", (-0.62, 0), sorted((s * 1.28, s * 1.85)), (-0.35, 3.45), 0.06)
         f.caja("amarillo", (-0.64, -0.62), sorted((s * 1.5, s * 1.58)), (0.1, 2.9))
-        f.caja("goma", (-0.14, 0), sorted((s * 0.75, s * 1.0)), (-0.55, -0.05), 0.02)
+        f.caja("goma", (-MURO - 0.01, 0), sorted((s * 0.75, s * 1.0)), (-0.55, -0.05), 0.02)
         f.tubo(
             "amarillo",
             (0.45, s * (ancho / 2 + 0.25), 0),
@@ -439,7 +441,7 @@ def puerta_muelle():
         f.tubo("amarillo", (-5.0, s * 1.4, PATIO_Z + 0.2), (-2.0, s * 1.4, PATIO_Z + 0.2), 0.08, 20)
         f.tubo("amarillo", (-5.0, s * 1.4, PATIO_Z), (-5.0, s * 1.4, PATIO_Z + 0.2), 0.08, 16)
     f.caja("lona_negra", (-0.62, 0), (-1.85, 1.85), (3.0, 3.75), 0.06)
-    f.caja("faro", (-0.2, -0.05), (1.95, 2.1), (3.1, 3.25), 0.01)
+    f.caja("faro", (-0.35, -MURO), (1.95, 2.1), (3.1, 3.25), 0.01)
     f.objeto(raiz)
     h = Forma("Hoja", (0.25, 0, 0))
     for k in range(6):
@@ -463,10 +465,10 @@ def puerta_muelle():
     r.caja("chapa_lagrimada", (-0.4, 0.0), (-0.95, 0.95), (-0.02, 0.0), 0.003)
     r.objeto(raiz)
     s = Forma("SemaforoRojo")
-    s.cilindro("luz_roja", (-0.08, -2.0, 2.0), 0.09, 0.05, "x", 24)
+    s.cilindro("luz_roja", (-0.08 - MURO, -2.0, 2.0), 0.09, 0.05, "x", 24)
     s.objeto(raiz)
     s = Forma("SemaforoVerde")
-    s.cilindro("luz_verde", (-0.08, -2.0, 1.75), 0.09, 0.05, "x", 24)
+    s.cilindro("luz_verde", (-0.08 - MURO, -2.0, 1.75), 0.09, 0.05, "x", 24)
     s.objeto(raiz)
 
 
@@ -492,7 +494,7 @@ def luminaria():
 def edificio(geo):
     largo, ancho = geo["nave_m"]
     puertas = geo["puertas"].values()
-    g, z0, z1 = 0.2, PATIO_Z, ALTO_NAVE
+    g, z0, z1 = MURO, PATIO_Z, ALTO_NAVE
     muros = Forma("Fachadas")
     muros.caja("panel_fachada", (0, largo), (-g, 0), (z0, z1))
     muros.caja("panel_fachada", (0, largo), (ancho, ancho + g), (z0, z1))
@@ -553,8 +555,8 @@ def patio(geo, plano):
     largo, ancho = geo["nave_m"]
     suelo.objeto()
     firme = Forma("Firme")
-    ox, oy = -58, -8
-    firme.plano("hormigon_patio", [(ox, 0), (0, 0), (0, ancho), (ox, ancho)], z)
+    oy = -8
+    firme.plano("hormigon_patio", plano["patio"][0][:-1], z)
     exterior, interior = sorted(plano["pci"], key=lambda c: min(x for x, _ in c))
     firme.plano("asfalto", exterior, z - 0.01, [interior])
     firme.plano("asfalto", [(0, oy), (largo, oy), (largo, -60), (0, -60)], z - 0.005)

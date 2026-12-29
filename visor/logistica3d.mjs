@@ -11,6 +11,7 @@ const SUBE_M = 0.12; // elevación del AGV de taller
 const ALTO_BASTIDOR_M = 1.45;
 const HOJA_M = 3.2; // recorrido vertical de la puerta de muelle
 const GRADO = Math.PI / 180;
+const CUADROS = 4; // los que la aplicación puede llevar de retraso
 const ESPERA_A_BORDO_S = 120; // en las paradas más largas se dibuja la carretilla sin conductor
 
 const trasladar = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z);
@@ -146,7 +147,7 @@ export function logistica(grupo, geo) {
       const [medio, unidad] = clave.split("/");
       return { clave, medio, unidad, linea: equipo.agenda(medio, lista.toSorted((a, b) => a.toma_s - b.toma_s)) };
     });
-    for (const [, sitio] of cambios.map((c) => [c[0], c[2]]))
+    for (const sitio of [...apertura.map((a) => a[0]), ...cambios.map((c) => c[2])])
       exigir(indice.has(sitio) || !/^(ENT|PT|LLENOS|VACIOS|PEDIDO|RETORNO)/.test(sitio), "Sitio desconocido: " + sitio);
     return { bastidores, camiones, agendas, equipo, estado: historia({ bastidores, apertura, cambios }) };
   }
@@ -156,9 +157,11 @@ export function logistica(grupo, geo) {
   };
 
   let dibujados = [];
-  // Dónde quedó cada bastidor y cada camión en el último cuadro, en metros de nave.
-  const sitioDe = new Map(),
-    camionEn = new Map();
+  // Dónde quedó cada bastidor y cada camión en el último cuadro, en metros de nave. Los anteriores se guardan
+  // porque la aplicación puede preguntar por el que aún tiene en pantalla.
+  let sitioDe = new Map(),
+    camionEn = new Map(),
+    recientes = [];
   const alMundo = ({ x, y, z = 0 }) => [x - largo / 2, z, ancho / 2 - y];
   /** Coordenadas de un punto en los ejes de otro sitio. */
   const enEjes = ({ x, y, giro = 0 }, p) => {
@@ -182,8 +185,9 @@ export function logistica(grupo, geo) {
       const { pasillo } = sitioDe.get(id) ?? {};
       return pasillo ? [2.6, 0.9, 3.4 * pasillo] : [4.5, 2.2, 3];
     },
-    /** Bastidor o camión al que pertenece un punto de la escena. */
-    tocado([x, z, y]) {
+    /** Bastidor o camión al que pertenece un punto de la escena en el cuadro del instante `t`. */
+    tocado([x, z, y], t) {
+      const [, sitioDe, camionEn] = recientes.findLast((c) => c[0] === t) ?? recientes.at(-1);
       const p = { x: x + largo / 2, y: ancho / 2 - y };
       for (const [b, l] of sitioDe) {
         const [u, v] = enEjes(l, p).map(Math.abs);
@@ -228,8 +232,9 @@ export function logistica(grupo, geo) {
           poses.set("mision/" + v.viaje.id, { x, y, z: v.alza * SUBE_M, giro: v.giro - 90 });
         }
       const puertas = Object.fromEntries(Object.keys(geo.puertas).map((p) => [p, { hoja: 0, rampa: 0, ocupada: false }]));
-      sitioDe.clear();
-      camionEn.clear();
+      sitioDe = new Map();
+      camionEn = new Map();
+      recientes = [...recientes.slice(1 - CUADROS), [t, sitioDe, camionEn]];
       for (const c of camiones.values()) {
         const p = enPatio(c, geo.rutas, t);
         if (!p) continue;

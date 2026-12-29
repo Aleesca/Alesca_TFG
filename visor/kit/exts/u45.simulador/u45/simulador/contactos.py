@@ -5,6 +5,7 @@ revisión construye su propia escena desde el primer instante del tramo. No acre
 """
 
 import time
+from collections import defaultdict
 
 import carb
 import numpy as np
@@ -15,6 +16,7 @@ TRAMO_S = 120
 PASO_S = 0.1
 HOLGURA_M = 0.01  # lo que se encoge cada volumen para no contar un apoyo como contacto
 BARRIDO_M = 0.02  # con menos avance basta el solape
+GIRANDO_M = 0.05  # lo que se deja mover la esquina de una caja que gira entre dos comprobaciones
 LEJOS_M = -500.0  # donde esperan los cuerpos que aún no han entrado
 CADA_CUADRO_S = 0.03  # tiempo que se toma la revisión antes de dejar dibujar
 
@@ -43,7 +45,9 @@ class Revision:
         self.pasos, self.desde = volumenes["pasos"], desde
         self.moviles = volumenes["moviles"]
         self.poses = np.stack([m["poses"].reshape(-1, 4) for m in self.moviles], axis=1)
-        self.lleva = {(k, b) for k, suyos in volumenes["lleva"].items() for b in suyos}
+        self.lleva = defaultdict(list)
+        for equipo, bastidor, desde_s, hasta_s in volumenes["lleva"]:
+            self.lleva[equipo, bastidor].append((desde_s, hasta_s))
         self.contactos = {}
         self.dura_s = 0.0
         self._escena(volumenes["fijos"])
@@ -98,13 +102,16 @@ class Revision:
                 self.sitios[k][1].Set(giro)
         return cambian
 
+    def _lo_lleva(self, equipo, bastidor, t):
+        return any(a <= t <= b for a, b in self.lleva.get((equipo, bastidor), ()))
+
     def _anotar(self, k, ruta, t):
         otro, equipo, i = self.quien[ruta]
         yo = self.moviles[k]
         if (
             equipo == yo["equipo"]
-            or (equipo, yo["nombre"]) in self.lleva
-            or (yo["equipo"], otro) in self.lleva
+            or self._lo_lleva(equipo, yo["nombre"], t)
+            or self._lo_lleva(yo["equipo"], otro, t)
         ):
             return
         # Dos cuerpos que se mueven se encuentran uno al otro: se queda una sola pareja.
@@ -113,29 +120,39 @@ class Revision:
         self.contactos.setdefault(pareja, [t, t, punto])[1] = t
 
     def _consultar(self, paso, k, t):
-        x, y, z, giro = self.poses[paso, k].tolist()
-        a = np.radians(giro)
-        c, s = float(np.cos(a)), float(np.sin(a))
-        rot = carb.Float4(0, 0, float(np.sin(a / 2)), float(np.cos(a / 2)))
-        avance = self.poses[paso, k, :3] - self.poses[paso - 1, k, :3] if paso else np.zeros(3)
-        largo = float(np.linalg.norm(avance))
+        cajas = self.moviles[k]["cajas"]
+        pose = self.poses[paso, k]
+        cambio = pose - self.poses[paso - 1, k] if paso else np.zeros(4)
+        if np.isnan(cambio[0]):
+            cambio = np.zeros(4)  # acaba de entrar
+        cambio[3] = (cambio[3] + 180) % 360 - 180
+        largo = float(np.linalg.norm(cambio[:3]))
+        alcance = max(np.hypot(max(-c[0], c[1]), max(-c[2], c[3])) for c in cajas)
+        arco = float(np.radians(abs(cambio[3])) * alcance)
 
         def visto(choque):
             self._anotar(k, choque.collision, t)
             return True
 
-        for x0, x1, y0, y1, z0, z1 in self.moviles[k]["cajas"]:
-            medio = carb.Float3(
-                *((b - a) / 2 - HOLGURA_M for a, b in ((x0, x1), (y0, y1), (z0, z1)))
-            )
-            u, v = (x0 + x1) / 2, (y0 + y1) / 2
-            centro = np.array([x + c * u - s * v, y + s * u + c * v, z + (z0 + z1) / 2])
-            self.consulta.overlap_box(medio, carb.Float3(*centro.tolist()), rot, visto, False)
-            if largo > BARRIDO_M:
-                origen, rumbo = (centro - avance).tolist(), (avance / largo).tolist()
-                self.consulta.sweep_box_all(
-                    medio, carb.Float3(*origen), rot, carb.Float3(*rumbo), largo, visto
+        # Un barrido no gira. Quien gira se comprueba en poses intermedias.
+        partes = int(np.ceil((largo + arco) / GIRANDO_M)) if arco > BARRIDO_M else 1
+        for i in range(partes):
+            x, y, z, giro = (pose - cambio * i / partes).tolist()
+            a = np.radians(giro)
+            c, s = float(np.cos(a)), float(np.sin(a))
+            rot = carb.Float4(0, 0, float(np.sin(a / 2)), float(np.cos(a / 2)))
+            for x0, x1, y0, y1, z0, z1 in cajas:
+                medio = carb.Float3(
+                    *((b - a) / 2 - HOLGURA_M for a, b in ((x0, x1), (y0, y1), (z0, z1)))
                 )
+                u, v = (x0 + x1) / 2, (y0 + y1) / 2
+                centro = np.array([x + c * u - s * v, y + s * u + c * v, z + (z0 + z1) / 2])
+                self.consulta.overlap_box(medio, carb.Float3(*centro.tolist()), rot, visto, False)
+                if partes == 1 and largo > BARRIDO_M:
+                    origen, rumbo = (centro - cambio[:3]).tolist(), (cambio[:3] / largo).tolist()
+                    self.consulta.sweep_box_all(
+                        medio, carb.Float3(*origen), rot, carb.Float3(*rumbo), largo, visto
+                    )
 
     async def revisar(self, al_avanzar=lambda parte: None):
         """Devuelve las parejas que se tocan con su primer y su último instante."""

@@ -18,7 +18,9 @@ from .superficies import pintar, tono
 VEHICULOS = RAIZ / "visor/modelos-locales/vehiculos.usdc"
 DE_VEHICULOS = ("Tractora", "Semirremolque", "Turismo")
 BANDEJAS_M = (0.2, 0.6, 1.0)
-POR_BANDEJA = 4
+# Centros de las cuatro piezas de una bandeja. El cigüeñal es el más largo y va en paralelo.
+EN_BANDEJA_M = [(x, y) for x in (-0.235, 0.235) for y in (-0.28, 0.28)]
+EN_BANDEJA_CIG_M = [(x, 0) for x in (-0.3, -0.1, 0.1, 0.3)]
 PASO_COLUMNA_M = 1.1
 CAMPANA_M = 9.6
 # Una campana cada 12 × 12 m. La distribución y el flujo son de aspecto.
@@ -134,9 +136,10 @@ class Logistica:
                 UsdGeom.Xformable(prim).AddTranslateOp(opSuffix="sitio").Set(Gf.Vec3d(*lugar))
 
         poner("Bastidor", "Bastidor" + circuito.capitalize())
+        centros = EN_BANDEJA_CIG_M if familia == "CIG" else EN_BANDEJA_M
         for k in range(int(piezas)):
-            z, (i, j) = BANDEJAS_M[k // POR_BANDEJA], divmod(k % POR_BANDEJA, 2)
-            poner(f"Pieza{k + 1}", "Pieza" + familia, (0.235 * (2 * i - 1), 0.28 * (2 * j - 1), z))
+            bandeja, i = divmod(k, len(centros))
+            poner(f"Pieza{k + 1}", "Pieza" + familia, (*centros[i], BANDEJAS_M[bandeja]))
         return ruta
 
     def instancias(self, nombre, modelos, indices, posiciones, giros):

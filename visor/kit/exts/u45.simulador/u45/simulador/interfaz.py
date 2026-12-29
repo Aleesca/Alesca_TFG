@@ -117,7 +117,7 @@ class Interfaz:
         self.apretado, self.tocada = 0, None
         self.pulsado = self.soltado = (0, 0)
         self.grabando = self.arrastra = False
-        self.menu = self.caso = self.lista_contactos = None
+        self.menu = self.caso = self.lista_contactos = self.revision = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
         ajustes.set("/persistent/app/viewport/displayOptions", 0)
@@ -160,6 +160,7 @@ class Interfaz:
         t = asyncio.ensure_future(vigilar())
         self.tareas.add(t)
         t.add_done_callback(self.tareas.discard)
+        return t
 
     def avisar(self, texto):
         self.visor._post_toast_message(texto, "u45")
@@ -455,6 +456,8 @@ class Interfaz:
     # Contenido
     def _turno(self):
         turno = self.s.turno
+        if self.revision:
+            self._dejar_contactos(self.revision)
         self.titulo.text = turno["titulo"]
         self.produccion.clear()
         self.n_familia = {}
@@ -611,13 +614,11 @@ class Interfaz:
         self._pista(s.vista["pista"])
 
     def _leyenda(self):
-        marcas = self.s.turno["marcas"][self.s.marcas]["clases"] if self.s.modo != "pieza" else []
         self.leyenda.clear()
         self.cuentas, self.ultimos = {}, None
         with self.leyenda:
             ui.Spacer(width=0)
-            # Con marcas en los huecos, su leyenda ocupa el sitio de la de los puestos.
-            for x in [{"texto": m[1], "tono": m[2]} for m in marcas] or self.s.vista["leyenda"]:
+            for x in self.s.leyenda():
                 with ui.HStack(width=0, spacing=6):
                     if "k" in x:
                         self._forma(x["k"])
@@ -971,13 +972,17 @@ class Interfaz:
     async def _contactos(self):
         """Busca contactos en el tramo que empieza ahora y los deja en una lista que lleva a cada uno."""
         s = self.s
+        # PhysX tiene una sola escena activa, así que una revisión nueva espera a que se cierre la anterior.
+        previa, self.revision = self.revision, asyncio.current_task()
+        if previa:
+            self._dejar_contactos(previa)
+            await asyncio.wait({previa})
         s.reproducir(False)
         desde, origen = s.t, s.turno["origen_s"]
-        if self.lista_contactos:
-            self.lista_contactos.destroy()
         v = self.lista_contactos = ui.Window(
             "Contactos", width=470, height=400, flags=ui.WINDOW_FLAGS_NO_DOCKING
         )
+        v.set_visibility_changed_fn(lambda visible, t=self.revision: visible or t.cancel())
         v.frame.set_style(ESTILO)
         with v.frame, ui.ZStack():
             ui.Rectangle(style={"background_color": PAPEL})
@@ -1022,6 +1027,12 @@ class Interfaz:
                         )
                         ui.Label(f"{c['hasta'] - c['t']:.0f} s", name="tenue", width=0)
 
+    def _dejar_contactos(self, tarea):
+        tarea.cancel()
+        if self.lista_contactos:
+            self.lista_contactos.destroy()
+            self.lista_contactos = None
+
     async def _abrir(self):
         ruta = elegir(False, "", "*.gz")
         if ruta:
@@ -1051,9 +1062,17 @@ class Interfaz:
 
     async def _presentacion(self):
         ruta = elegir(True, "U45.png", "*.png")
-        if ruta:
-            self.s.reproducir(False)
+        s = self.s
+        if not ruta or s.ocupado:
+            return
+        s.reproducir(False)
+        self._habilitar(False)
+        try:
+            await s.vaciar()
+            await s.dibujar(s.t)
             await guardar_presentacion(ruta)
+        finally:
+            self._habilitar(True)
 
     async def _video(self):
         ruta = elegir(True, "U45.mp4", "*.mp4")
@@ -1071,9 +1090,13 @@ class Interfaz:
 
     def _grabando(self, activo):
         """Mientras se graba solo se puede detener la grabación o mover la cámara."""
-        self.s.ocupado = self.grabando = self.detener.visible = activo
+        self.grabando = self.detener.visible = activo
+        self._habilitar(not activo)
+
+    def _habilitar(self, activo):
+        self.s.ocupado = not activo
         for w in (*(v.frame for v in self.ventanas.values()), self.vistas, self.pisos):
-            w.enabled = not activo
+            w.enabled = activo
 
     def _dialogo(self):
         s = self.s
