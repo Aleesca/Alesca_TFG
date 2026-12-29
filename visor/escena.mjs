@@ -120,6 +120,7 @@ export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ..
   });
   return {
     vista,
+    conCarcasa: mapa.conCarcasa,
     planta(...args) {
       const lectura = mapa.actualizar(...args);
       render.shadowMap.needsUpdate ||= cerca;

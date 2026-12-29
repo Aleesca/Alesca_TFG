@@ -300,13 +300,16 @@ class Escena:
         else:
             m["color"] = color[None]
         self._color(m["malla"], m["color"])
+        if aspecto["transparente"] and not aspecto["porVertice"]:
+            # Con sombra, lo que hay detrás de la carcasa translúcida queda a oscuras.
+            atributo(m["malla"], "primvars:doNotCastShadows", F.Bool, True)
         clave = (
             aspecto["metal"],
             aspecto["rugosidad"],
             aspecto["transparente"],
             aspecto["opacidad"],
             aspecto["plano"],
-            g["canales"],
+            g["canales"] if aspecto["porVertice"] else 0,
         )
         enlace = m["malla"].relationships.get("material:binding") or Sdf.RelationshipSpec(
             m["malla"], "material:binding", False

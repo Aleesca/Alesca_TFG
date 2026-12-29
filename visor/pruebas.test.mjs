@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
-import { repartir, visibilidad } from "./nave.mjs";
+import { nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
@@ -132,8 +132,10 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
       dotacion = [],
       utillaje = [],
       anexos: anejos = [],
+      carcasa = [],
     } = fichas[id];
     const citados = [
+      ...carcasa,
       ...utillaje.flatMap((u) => u.nodos),
       ...anejos.flatMap((a) => Object.values(a.nodos ?? {})),
       ...movimientos.flatMap((m) => m.nodos),
@@ -690,6 +692,43 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
   }
   assert.deepEqual([...retirada.get(false)], [0]);
   assert.deepEqual([...retirada.get(true)], [-70]);
+});
+
+test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
+  globalThis.document ??= { createElement: () => ({ dataset: {} }) };
+  const grupo = new Group(),
+    maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)])));
+  const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
+  const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, { append() {} });
+  const cambios = espejo({ Planta: grupo });
+  const rutas = new Map(),
+    vistas = new Map();
+  // Matriz de cada nodo de carcasa que se ve, opaco o translúcido.
+  function foto(t, elegida, vidrio) {
+    const ocupadas = new Map(turno.activos(t).flatMap((e) => (e.recurso && e.tipo !== "colas" ? [[clave(e), e]] : [])));
+    mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, vidrio);
+    const { nuevas, ids, matrices, ocultas } = cambios();
+    for (const m of nuevas.mallas) m.rutas.forEach((r, i) => rutas.set(m.primero + i, r.slice(1).join("/")));
+    for (const i of ocultas) vistas.delete(i);
+    ids.forEach((id, i) => vistas.set(id, [...matrices.subarray(16 * i, 16 * i + 16)]));
+    return new Map([...vistas].map(([id, m]) => [rutas.get(id), m]).filter(([r]) => /^(Puestos|Carcasas)\//.test(r)));
+  }
+  const t = inicio_s + 5000,
+    [a, b] = ["komatsu-gpm320", "junker-jucrank-3s"].map((id) => mapa.posiciones.findIndex((p) => p.modelo === id));
+  const opaca = foto(t, a, false);
+  assert.ok(![...opaca.keys()].some((r) => r.startsWith("Carcasas/")));
+  for (const j of [a, b]) {
+    const id = mapa.posiciones[j].modelo,
+      conVidrio = foto(t, j, true);
+    const faltan = [...opaca.keys()].filter((r) => !conVidrio.has(r));
+    const suyos = [...conVidrio.keys()].filter((r) => r.startsWith("Carcasas/"));
+    assert.ok(faltan.length && faltan.length === suyos.length);
+    assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1);
+    assert.ok(suyos.every((r) => r.startsWith(`Carcasas/${id}/`)));
+    // El cristal está donde estaba la chapa.
+    assert.deepEqual(suyos.map((r) => conVidrio.get(r).join()).sort(), faltan.map((r) => opaca.get(r).join()).sort());
+  }
+  assert.deepEqual(foto(t, b, false), opaca);
 });
 
 test("una avería a mitad del corte detiene el útil, la pieza y los giros donde estaban", () => {

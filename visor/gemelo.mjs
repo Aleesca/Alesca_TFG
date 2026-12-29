@@ -92,9 +92,9 @@ async function planta(modelo) {
     almacenes,
     sitios: Object.keys(sitios.sitios),
     graficos: {
-      planta(suyo, ocupadas, viajes, t, seleccion, zancada, campo) {
+      planta(suyo, ocupadas, viajes, t, seleccion, zancada, campo, vidrio) {
         mostrar("Planta");
-        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, seleccion, zancada, campo);
+        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, seleccion, zancada, campo, vidrio);
         huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t, campo));
         return lectura;
       },
@@ -154,6 +154,7 @@ const ordenes = {
         nombre: puesto(u),
         bloque: u.bloque,
         equipo: nombreModelo(escena.mapa.posiciones[j].modelo),
+        carcasa: escena.mapa.conCarcasa(j),
         centro_tapa: u.recurso === "centro_tapa" ? u.unidad : null,
       })),
       lineas: [...lineas(turno.modelo)],
@@ -181,7 +182,7 @@ const ordenes = {
     };
   },
   // `objeto` es el bastidor o el camión elegido.
-  cuadro({ t, modo, seleccion, zancada, objeto, marcas, campo }) {
+  cuadro({ t, modo, seleccion, zancada, objeto, marcas, campo, interior }) {
     const { modelo } = turno;
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
@@ -197,7 +198,7 @@ const ordenes = {
     const lectura =
       modo === "pieza"
         ? verPieza(escena.graficos, turno, u, t)
-        : verPlanta(escena.graficos, turno, situacion, t, modo, seleccion, zancada, campo && visibilidad(campo));
+        : verPlanta(escena.graficos, turno, situacion, t, modo, seleccion, zancada, campo && visibilidad(campo), interior);
     const { nuevas, ids, matrices, ocultas, ...resto } = escena.cambios();
     return {
       t,

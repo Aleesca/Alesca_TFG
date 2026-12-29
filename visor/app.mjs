@@ -48,6 +48,7 @@ let turno,
 let modo = "planta",
   pausa = true,
   velocidad,
+  interior = false,
   cuadro,
   retirada;
 const celda = () => modo === "pieza";
@@ -155,6 +156,7 @@ function vista(destino) {
   for (const id of [...Object.keys(VISTAS), ...Object.keys(PISOS)]) pulsado(id, modo === id);
   pulsado("oficinas", oficinas);
   $("pisos").hidden = !oficinas;
+  $("interior").hidden = modo !== "foco" || !graficos.conCarcasa(seleccion);
   if (cambio || !$("vel").length) {
     const { inicial, valores } = velocidades(modo);
     $("vel").replaceChildren(...valores.map((v) => new Option(formato(v) + "×", v)));
@@ -224,7 +226,7 @@ function actualizar() {
   }
   $("lectura").textContent = celda()
     ? verPieza(graficos, turno, unidad(), t)
-    : verPlanta(graficos, turno, situacion, t, modo, seleccion, pausa || velocidad < SIN_ZANCADA);
+    : verPlanta(graficos, turno, situacion, t, modo, seleccion, pausa || velocidad < SIN_ZANCADA, undefined, interior);
   for (const [f, en_curso, acabadas] of turno.indicadores(t))
     $("p_" + f).textContent = en_curso + " en curso, " + acabadas + " acabadas";
 }
@@ -455,6 +457,11 @@ async function iniciar() {
   pulsar("captura", () => canvas.toBlob((b) => descargar(b, "U45.png")));
   pulsar("csv", guardarBalance);
   pulsar("video", grabar);
+  pulsar("interior", () => {
+    interior = !interior;
+    pulsado("interior", interior);
+    mover(t);
+  });
   pulsar("detener", grabar);
   pulsar("codigo", async () => {
     await navigator.clipboard.writeText(turno.meta.runId);

@@ -468,15 +468,24 @@ class Interfaz:
                     ui.Rectangle(name="papel")
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
                 ui.Spacer(width=6)
+                conmutador = {
+                    "Button": {"background_color": PAPEL},
+                    "Button:checked": {"background_color": TINTA},
+                }
                 self.inventario = ui.Button(
                     "Inventario",
                     width=0,
                     visible=False,
                     clicked_fn=self._inventario,
-                    style={
-                        "Button": {"background_color": PAPEL},
-                        "Button:checked": {"background_color": TINTA},
-                    },
+                    style=conmutador,
+                )
+                self.interior = ui.Button(
+                    "Ver interior",
+                    width=0,
+                    visible=False,
+                    tooltip="Carcasa translúcida para ver el mecanizado",
+                    clicked_fn=self._interior,
+                    style=conmutador,
                 )
                 ui.Spacer()
             ui.Spacer(height=8)
@@ -662,8 +671,13 @@ class Interfaz:
         self.ver_inventario = not self.existencias.visible
         self.inventario.checked = self.existencias.visible = self.ver_inventario
 
+    def _interior(self):
+        self.interior.checked = not self.s.interior
+        self.s.ver_interior(self.interior.checked)
+
     def _vista(self):
         s = self.s
+        self.interior.visible = s.modo == "foco" and s.turno["puestos"][s.seleccion]["carcasa"]
         dentro = s.modo in s.turno["pisos"]
         for k, b in self.b_vista.items():
             b.checked = k == s.modo or (dentro and k in s.turno["pisos"])
@@ -927,6 +941,7 @@ class Interfaz:
                     self.leyenda,
                     self.marcado,
                     self.inventario,
+                    self.interior,
                     self.existencias,
                 )
             ):

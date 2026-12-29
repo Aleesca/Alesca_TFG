@@ -1,5 +1,10 @@
 {
   "lagun-l2000": {
+    "carcasa": [
+      "07 Cerramiento y registros",
+      "08 Puerta izquierda · abierta",
+      "09 Puerta derecha · abierta"
+    ],
     "operario_mm": [
       2400,
       -450
@@ -772,6 +777,11 @@
     }
   },
   "haas-st-30l": {
+    "carcasa": [
+      "Enclosure (ST-30L-LY-35L-LY)",
+      "Puerta izquierda - 673 mm",
+      "Puerta derecha - 857 mm"
+    ],
     "operario_mm": [
       2300,
       -400
@@ -1637,6 +1647,12 @@
     ]
   },
   "junker-jucrank-3s": {
+    "carcasa": [
+      "03 Cerramiento gris, techo y armazón",
+      "04 Módulo amarillo con rótulo",
+      "05 Puerta corredera · posición abierta",
+      "05 Puerta corredera · posición abierta / hoja"
+    ],
     "operario_mm": [
       1600,
       -450
@@ -1867,6 +1883,12 @@
     ]
   },
   "komatsu-gpm320": {
+    "carcasa": [
+      "10 Cerramiento, ventanas y mamparos",
+      "11 Puerta corredera abierta",
+      "11 Puerta corredera abierta / hoja",
+      "12 Techo, registros y capó central"
+    ],
     "operario_mm": [
       3280,
       -450
@@ -2211,6 +2233,12 @@
     ]
   },
   "widma-oh900": {
+    "carcasa": [
+      "02 Cerramiento exterior",
+      "03 Techo y dinteles",
+      "04 Puertas correderas abiertas / hoja izquierda",
+      "04 Puertas correderas abiertas / hoja derecha"
+    ],
     "operario_mm": [
       1400,
       -450
@@ -2497,6 +2525,13 @@
     ]
   },
   "cemb-zbk200-ta": {
+    "carcasa": [
+      "02 Torres laterales y frente",
+      "03 Trasera y techo fijo",
+      "04 Capó corredero superior",
+      "04 Capó corredero superior / hoja",
+      "05 Laterales y puertas"
+    ],
     "operario_mm": [
       1300,
       -450
@@ -3080,6 +3115,13 @@
     ]
   },
   "inductoheat-crankpro": {
+    "carcasa": [
+      "02 Cerramiento y techo",
+      "03 Puertas correderas",
+      "03 Puertas correderas / puerta 1",
+      "03 Puertas correderas / puerta 2",
+      "04 Dintel e interruptores de seguridad"
+    ],
     "operario_mm": [
       1700,
       -450

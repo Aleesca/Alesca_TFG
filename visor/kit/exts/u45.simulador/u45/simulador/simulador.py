@@ -29,6 +29,7 @@ class Simulador:
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
+        self.interior = False  # en «Puesto», carcasa translúcida para ver el mecanizado
         self.pausa, self.velocidad = True, 60
         self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
         self.al_cambiar = {"turno": [], "vista": [], "objeto": [], "cuadro": [], "error": []}
@@ -168,6 +169,9 @@ class Simulador:
         )
         self.escena.logistica.ver(True, True)
 
+    def ver_interior(self, activo):
+        self.interior, self._por_dibujar = activo, True
+
     def marcar(self, modo):
         self.marcas, self._por_dibujar = modo, True
 
@@ -259,6 +263,8 @@ class Simulador:
             zancada=self.pausa or self.velocidad < self.turno["sin_zancada"],
             objeto=self.objeto,
             marcas=self.marcas,
+            # El USD que se exporta lleva las carcasas opacas.
+            interior=self.interior and not self.detalle_completo,
         )
 
     def mostrar(self, cuadro):

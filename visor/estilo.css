@@ -55,6 +55,7 @@ main>:not(canvas,.rotulo){position:absolute;z-index:1}
 #vistas{top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#vistas>*{pointer-events:auto}
 .tramos{display:flex;gap:2px;background:var(--papel);border-radius:6px;padding:3px}
 .tramos button{padding:5px 11px}.tramos button[aria-pressed=true]{background:var(--tinta);color:#fff}
+#interior[aria-pressed=true]{background:var(--tinta);color:#fff}
 #detener{margin-left:auto;background:var(--incidentes);color:#fff}
 #leyenda{left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;background:var(--papel);border-radius:6px;padding:6px 11px;font-size:12px;max-width:calc(100% - 24px)}
 #leyenda span{display:flex;align-items:center;gap:6px}#leyenda output{min-width:3ch}
