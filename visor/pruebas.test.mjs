@@ -17,7 +17,7 @@ import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { piezas } from "./pieza.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
-import { trafico } from "./vehiculos.mjs";
+import { separacion, trafico } from "./vehiculos.mjs";
 
 const archivos = "../build/u45/app/ui/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
@@ -295,7 +295,6 @@ test("cada misión tiene un recorrido entre accesos", () => {
 });
 
 test("los vehículos no saltan ni corren y la carretilla deja la cesta antes de que empiece la carga", () => {
-  const vehiculos = trafico(turno.modelo, fichas, instalados, json("pasillos.json"), turno);
   const en = (t) => vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t);
   const PASO_S = 0.5;
   let antes = [];
@@ -611,9 +610,11 @@ test("al andar, el pie de apoyo no resbala", () => {
   assert.deepEqual(apoyos(5, 1, huella).map((p) => p[1]), [2000, 2000]);
 });
 
+const vehiculos = trafico(turno.modelo, fichas, instalados, json("pasillos.json"), turno);
+const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno, vehiculos);
 // Dónde está cada persona del turno en un instante, en mm del plano. Quien va corriendo no tiene sitio.
-function personal(historiales = turno.porPuesto) {
-  const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), historiales);
+function personal() {
+  const historiales = turno.porPuesto;
   return (t) => {
     const sitios = libres(t).map(({ nombre, postura }) => [nombre, postura?.sitio.slice(0, 2)]);
     turno.modelo.unidades.forEach((u, j) => {
@@ -660,7 +661,6 @@ test("al andar nadie atraviesa un pórtico, una pluma ni una mesa", () => {
     ),
   );
   assert.ok(huellas.length > 100);
-  const libres = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno.porPuesto);
   for (let t = inicio_s; t < fin_s; t += 7.3)
     for (const { nombre, postura } of libres(t, false)) {
       const [x, y] = postura.sitio;
@@ -668,9 +668,24 @@ test("al andar nadie atraviesa un pórtico, una pluma ni una mesa", () => {
     }
 });
 
+test("quien va a pie deja pasar a los vehículos y espera sin salirse de su camino", () => {
+  const sinTrafico = plantilla(turno.modelo, fichas, instalados, json("a_pie.json"), turno, () => []);
+  const rozados = (gente) => {
+    const pares = new Set();
+    for (let t = inicio_s; t < fin_s; t += 1.5) {
+      const cerca = vehiculos(turno.misiones.filter((m) => m.inicio_s <= t && t < m.fin_s), t).filter((v) => !v.apoyada);
+      for (const { nombre, postura } of gente(t, false))
+        for (const v of cerca)
+          if (postura && separacion(v, postura.sitio.map((x) => x / 1000)) < 0.25) pares.add([nombre, v.flota, v.viaje?.inicio_s].join());
+    }
+    return pares.size;
+  };
+  // Puede quedar alguno, cuando el motor no deja tiempo para esperar.
+  assert.ok(rozados(libres) < rozados(sinTrafico));
+});
+
 test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {
   const caminos = json("a_pie.json");
-  const libres = plantilla(turno.modelo, fichas, instalados, caminos, turno.porPuesto);
   let t = inicio_s,
     viaje;
   while (!viaje) viaje = libres((t += 5)).find((x) => x.destino !== undefined);
@@ -680,7 +695,7 @@ test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indic
   const i = todos.findIndex((e) => e.inicio_s > t && viaje.nombre.endsWith("/" + e.persona));
   const tarde = { ...todos[i], solicitud_s: todos[i].inicio_s - 0.3 };
   const historiales = new Map(turno.porPuesto).set(k, todos.with(i, tarde));
-  const { postura, destino } = plantilla(turno.modelo, fichas, instalados, caminos, historiales)(tarde.inicio_s - 0.1).find(
+  const { postura, destino } = plantilla(turno.modelo, fichas, instalados, caminos, { ...turno, porPuesto: historiales }, vehiculos)(tarde.inicio_s - 0.1).find(
     (x) => x.nombre === viaje.nombre,
   );
   assert.deepEqual([postura, destino], [null, viaje.destino]);

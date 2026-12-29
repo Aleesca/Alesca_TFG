@@ -402,7 +402,7 @@ export function nave(
   const plantillas = new WeakMap();
   // Personas sin tarea en el instante t, con la matriz de cada parte. Quien no se dibuja no la lleva.
   function libres(turno, t, zancada) {
-    if (!plantillas.has(turno)) plantillas.set(turno, personal(modelo, fichas, puestos, a_pie, turno.porPuesto));
+    if (!plantillas.has(turno)) plantillas.set(turno, personal(modelo, fichas, puestos, a_pie, turno, (viajes, s) => transportes(turno, viajes, s)));
     return plantillas.get(turno)(t, zancada).map(({ nombre, destino, postura }) => ({
       nombre,
       destino,

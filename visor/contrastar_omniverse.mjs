@@ -11,6 +11,7 @@ import { plantilla } from "./personal.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { clave, leer } from "./turno.mjs";
+import { trafico } from "./vehiculos.mjs";
 
 const UI = new URL("../build/u45/app/ui/", import.meta.url);
 // La aplicación guarda las matrices en coma flotante de 32 bits: a 100 m del origen, saltos de 0,008 mm.
@@ -22,7 +23,7 @@ const turno = await leer(readFileSync(new URL("turno.jsonl.gz", UI)));
 if (ejecucion !== turno.meta.runId) throw Error("La escena es de otro turno");
 const { unidades, ruta, plano } = turno.modelo;
 const { puestos } = repartir(unidades, json("implantacion.json"));
-const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno.porPuesto);
+const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno, trafico(turno.modelo, fichas, puestos, json("pasillos.json"), turno));
 const enPlano = new Matrix4().setPosition(-plano.largo_m / 2, 0, plano.ancho_m / 2);
 
 const cuenta = { comparaciones: 0, puertas: 0, trabajando: 0, caminando: 0, oficina: 0 };

@@ -258,6 +258,24 @@ export function enAgenda({ linea, posadas }, t) {
   };
 }
 
+// Contorno en planta de cada vehículo desde su origen: de atrás adelante y media anchura. La cesta va de través.
+export const CONTORNO_M = {
+  Al: [-0.792, 0.792, 0.455],
+  Fe: [-0.792, 0.792, 0.455],
+  termico: [-2.363, 1.166, 0.625],
+  CUL01_CELDA: [-0.652, 0.445, 0.33],
+};
+const CONTORNO_CESTA_M = [-2.314, -1.362, 1.1];
+/** Distancia en planta de un punto al vehículo y a su cesta. */
+export function separacion({ flota, xy, giro, cargado }, [x, y]) {
+  const a = (giro * Math.PI) / 180,
+    [dx, dy] = [x - xy[0], y - xy[1]];
+  const [u, v] = [dx * Math.cos(a) + dy * Math.sin(a), Math.abs(dy * Math.cos(a) - dx * Math.sin(a))];
+  const hasta = ([atras, delante, medio]) => Math.hypot(Math.max(atras - u, 0, u - delante), Math.max(v - medio, 0));
+  const cuerpo = hasta(CONTORNO_M[flota]);
+  return flota === "termico" && cargado ? Math.min(cuerpo, hasta(CONTORNO_CESTA_M)) : cuerpo;
+}
+
 /** Vehículos del turno en un instante, con los viajes en marcha. `apoyada` marca una cesta que espera sin carretilla. */
 export function trafico(modelo, fichas, puestos, caminos, turno) {
   const vias = new Map(Object.entries(caminos).map(([k, xy]) => [k, via(xy)]));
