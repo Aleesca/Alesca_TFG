@@ -130,7 +130,7 @@ function mover(movimientos: Movimiento[], s: Mandos) {
   }
   return m;
 }
-const desplazar = (d: number[]) => [...IDENTIDAD.slice(0, 12), ...d, 1];
+const desplazar = ([x, y, z]: number[]) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
 // Alarga un tramo de cadena o un brazo telescópico a lo largo de un eje, desde una cota fija.
 const estirar = (eje: number, desde: number, k: number) =>
   IDENTIDAD.map((v, i) => (i === 5 * eje ? k : i === 12 + eje ? desde * (1 - k) : v));
@@ -143,11 +143,11 @@ export const aplicar = (m: Matriz, [x, y, z]: number[]) =>
   [0, 1, 2].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
 // Las dos son movimientos: su última fila es siempre 0, 0, 0, 1.
 function producto(a: Matriz, b: Matriz) {
-  const r = [];
+  const r = new Array<number>(16);
   for (let j = 0; j < 16; j += 4) {
-    const [x, y, z, w] = [b[j], b[j + 1], b[j + 2], b[j + 3]];
-    for (let i = 0; i < 3; i++) r.push(a[i] * x + a[4 + i] * y + a[8 + i] * z + a[12 + i] * w);
-    r.push(w);
+    const x = b[j], y = b[j + 1], z = b[j + 2], w = b[j + 3];
+    for (let i = 0; i < 3; i++) r[j + i] = a[i] * x + a[4 + i] * y + a[8 + i] * z + a[12 + i] * w;
+    r[j + 3] = w;
   }
   return r;
 }
@@ -200,8 +200,13 @@ const colocada = ([x, y, z, giro]: number[], { centro_mm, giro_grados = 0 }: Pie
 const piezas = (ficha: Ficha, s: Situacion) =>
   (ficha.piezas ?? []).filter((p) => compatible(p, [s.operacion!]));
 
+const contactosDe = new WeakMap<Pieza, Map<string, Puntos>>();
 // Puntos de la pieza que toca la persona, según sus medidas y los cuartos de vuelta que lleva dados en el divisor.
-function puntosPieza({ centro_mm, medio_mm, giro_grados = 0, agarre_mm }: Pieza, nodo: string, cuartos: number) {
+function puntosPieza(pieza: Pieza, nodo: string, cuartos: number) {
+  const suyos = contactosDe.getOrInsertComputed(pieza, () => new Map());
+  return suyos.getOrInsertComputed(nodo + "/" + cuartos, () => calcularPuntos(pieza, nodo, cuartos));
+}
+function calcularPuntos({ centro_mm, medio_mm, giro_grados = 0, agarre_mm }: Pieza, nodo: string, cuartos: number) {
   const [a, b, c] = cuartos % 2 ? [medio_mm[0], medio_mm[2], medio_mm[1]] : medio_mm;
   const [ga, gb, gc] = agarre_mm ?? [a + 12, 0.8 * b, 0];
   const giro = cuartos ? girar(EJE_X, ORIGEN, (-cuartos * Math.PI) / 2) : giroZ(giro_grados);
@@ -256,13 +261,22 @@ function lugares({ puesto }: Ficha, pieza: Pieza, i: number, asiento: Matriz, en
   };
 }
 
-const movida = ({ movimientos = [] }: Pick<Ficha, "movimientos">, nodo: string, mandos: Mandos) => mover(movimientos.filter((m) => m.nodos.includes(nodo)), mandos);
+const SIN_MOVIMIENTOS: Movimiento[] = [];
+const porNodo = new WeakMap<Movimiento[], Map<string, Movimiento[]>>();
+/** Movimientos que llevan a cada nodo, en el orden de la ficha. */
+const movimientosDe = (movimientos = SIN_MOVIMIENTOS) =>
+  porNodo.getOrInsertComputed(movimientos, () => {
+    const nodos = new Set(movimientos.flatMap((m) => m.nodos));
+    return new Map([...nodos].map((n) => [n, movimientos.filter((m) => m.nodos.includes(n))]));
+  });
+const movida = ({ movimientos }: Pick<Ficha, "movimientos">, nodo: string, mandos: Mandos) => mover(movimientosDe(movimientos).get(nodo) ?? SIN_MOVIMIENTOS, mandos);
 
 /** Pose de cada nodo móvil de una ficha con unos mandos. */
-export const posesDe = ({ movimientos = [] }: Ficha, mandos: Mandos) =>
-  Object.fromEntries(
-    movimientos.flatMap((m) => m.nodos.filter((n) => n !== "amarre").map((n) => [n, movida({ movimientos }, n, mandos)])),
-  );
+export function posesDe({ movimientos }: Ficha, mandos: Mandos) {
+  const poses: Record<string, Matriz> = {};
+  for (const [nodo, suyos] of movimientosDe(movimientos)) if (nodo !== "amarre") poses[nodo] = mover(suyos, mandos);
+  return poses;
+}
 
 // Pieza en su asiento a partir del STEP: `step_grados` es su giro sobre X y después sobre Z.
 const delStep = ({ centro_mm, step_grados: [x, z] }: Pieza, { centro }: Solido) =>

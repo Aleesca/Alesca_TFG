@@ -409,11 +409,12 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   function animar(j: number, s: Situacion) {
     const p = posiciones[j];
     const { partes, persona } = puesto(fichas, p.modelo, p.operaciones, s);
+    const montados = amarres(fichas[p.modelo], p.operaciones).length;
     partes.forEach(({ base, nodos }, k) => {
       const { nodos: mallas, paso, i } = p.partes[k];
       const suelo = base && enPuesto(p.base, base);
       // La máquina y los esquemas no se mueven enteros. El amarre viaja con la mesa.
-      const viaja = k > 0 && k <= amarres(fichas[p.modelo], p.operaciones).length;
+      const viaja = k > 0 && k <= montados;
       for (const [nodo, m] of viaja ? mallas : Object.keys(nodos).map((n) => [n, mallas.get(n)!] as const))
         colocar(m, i, suelo, nodo in nodos ? nodos[nodo] : QUIETA, paso);
     });

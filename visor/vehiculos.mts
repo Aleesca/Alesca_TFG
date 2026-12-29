@@ -60,8 +60,9 @@ export function via(puntos: XY[]) {
 function enVia({ xy, acumulado, largo: total }: Via, s: Metros) {
   const punto = (d: Metros) => {
     const i = Math.min(xy.length - 1, Math.max(1, cuantos(acumulado, (v) => v < d)));
-    const u = (d - acumulado[i - 1]) / (acumulado[i] - acumulado[i - 1]);
-    return xy[i].map((v, k) => xy[i - 1][k] + (v - xy[i - 1][k]) * u);
+    const [a, b] = [xy[i - 1], xy[i]],
+      u = (d - acumulado[i - 1]) / (acumulado[i] - acumulado[i - 1]);
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
   };
   return { xy: punto(s), giro: rumbo(punto(Math.max(0, s - 0.3)), punto(Math.min(total, s + 0.3))) };
 }
@@ -324,6 +325,10 @@ export function trafico(modelo: Modelo, fichas: Record<string, FichaHorno>, pues
   const vias = new Map(Object.entries(caminos).map(([k, xy]) => [k, via(xy)]));
   // Una misión que lleva un bastidor identificado llega hasta su sitio.
   const propias = new Map((turno.logistica?.vias ?? []).map(([id, xy]) => [id, via(bajoLaCarga(xy))]));
+  // Las consultas se repiten en cada cuadro y al decidir quién cede el paso.
+  const caminoDe = new Map(
+    turno.misiones.flatMap((m) => (m.flota === "termico" ? [] : [[m.id, propias.get(m.id) ?? vias.get(m.origen + "/" + m.destino)]])),
+  );
   const vueltas = new Map(
     (turno.logistica?.vueltas ?? []).map(([id, toma_s, deja_s, flota, xy]) => [id, { id, toma_s, deja_s, flota, camino: via(bajoLaCarga(xy)) }]),
   );
@@ -362,7 +367,7 @@ export function trafico(modelo: Modelo, fichas: Record<string, FichaHorno>, pues
         const pos = t < vuelta.toma_s ? enVia(vuelta.camino, 0) : enVia(vuelta.camino, vuelta.camino.largo);
         return t < e.retorno_s ? [{ flota: e.flota, viaje: e, ...pos, cargado: false, alza: 0 }] : [];
       }
-      const camino = e.flota !== "termico" && (propias.get(e.id) ?? vias.get(e.origen + "/" + e.destino));
+      const camino = caminoDe.get(e.id);
       const v = camino && enMision(e, camino, t, propias.has(e.id));
       return v ? [{ flota: e.flota, viaje: e, ...v }] : [];
     });
