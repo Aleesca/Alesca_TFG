@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esquemas } from "./esquemas.mjs";
 import { repartir } from "./nave.mjs";
 import { puesto as nombrePuesto } from "./nombres.mjs";
+import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { puesto, situacion } from "./poses.mjs";
@@ -46,13 +47,14 @@ for (const [codigo, medidos] of Object.entries(nodos)) {
   const t = escena.inicio_s + codigo * escena.segundos_por_codigo;
   // Quien no está en una tarea, con la cadera, las manos y los pies donde los pone la aplicación.
   if (!escena.solo)
-    for (const { nombre, destino, postura } of libres(t)) {
+    for (const { nombre, destino, postura, lugar } of [...libres(t), ...oficinistas(t)]) {
       const huesos = postura && esqueleto(postura);
+      const base = lugar ? new Matrix4().setPosition(...lugar) : enPlano;
       PARTES.forEach((parte, i) =>
         comparar(
           `${nombre}/${parte} en ${t}`,
           medidos[`${nombre}/${parte}`]?.slice(12, 15).map((v) => v * 1000),
-          huesos && huesos[i].premultiply(enPlano).elements.slice(12, 15).map((v) => v * 1000),
+          huesos && huesos[i].premultiply(base).elements.slice(12, 15).map((v) => v * 1000),
         ),
       );
       if (postura && destino !== undefined) andando++;

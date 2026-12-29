@@ -1,7 +1,8 @@
 import * as T from "three";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
-import { cuerpo, esqueleto } from "./personas.mjs";
+import { oficinistas } from "./oficinas.mjs";
+import { CAMISA, OFICINA, PARTES, cuerpo, esqueleto } from "./personas.mjs";
 import { amarres, anexos, puesto, situacion } from "./poses.mjs";
 import { ALERTAS } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
@@ -332,6 +333,25 @@ export function nave(
     Object.values(dotacion).reduce((a, b) => a + b),
   );
   for (const m of personas) m.castShadow = true;
+  // Cada piso lleva a su gente, así que se oculta con él.
+  const oficina = cuerpo(OFICINA).map((geometry) => ({ geometry, material: tela, userData: {} }));
+  const porPiso = pisos.map((piso, i) => serie(piso, oficina, oficinistas(0).filter((x) => x.piso === i).length));
+  function sentados(t, detalle) {
+    return oficinistas(t, detalle).map(({ postura, lugar, ...x }) => ({
+      ...x,
+      huesos: esqueleto(postura).map((m) => m.premultiply(matriz.makeTranslation(...lugar))),
+    }));
+  }
+  function llenarOficinas(t, detalle) {
+    const n = pisos.map(() => 0);
+    for (const { piso, huesos, camisa } of sentados(t, detalle)) {
+      huesos.forEach((m, k) => {
+        desplazar([porPiso[piso][k]], n[piso], m);
+        if (CAMISA.has(PARTES[k])) porPiso[piso][k].setColorAt(n[piso], tono.setHex(camisa));
+      });
+      n[piso]++;
+    }
+  }
   const enPlano = new T.Matrix4().setPosition(origen(0, 0));
   const plantillas = new WeakMap();
   // Personas sin tarea en el instante t, con la matriz de cada parte. Quien no se dibuja no la lleva.
@@ -407,6 +427,7 @@ export function nave(
     baliza,
     transporte,
     libres,
+    sentados,
     rotulos,
     volumenes,
     posiciones,
@@ -440,6 +461,7 @@ export function nave(
           marca.matrixWorldNeedsUpdate = true;
         }
       });
+      llenarOficinas(t, zancada);
       const sueltas = libres(historiales, t, zancada);
       sueltas
         .filter((x) => x.huesos)

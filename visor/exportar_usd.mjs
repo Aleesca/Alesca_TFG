@@ -16,7 +16,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esquemas } from "./esquemas.mjs";
 import { METROS, colores, encuadre, estado, nave } from "./nave.mjs";
 import { ESTADOS, modelo as nombreModelo, puesto as nombrePuesto } from "./nombres.mjs";
-import { PARTES, cuerpo, esqueleto } from "./personas.mjs";
+import { CAMISAS } from "./oficinas.mjs";
+import { CAMISA, OFICINA, PARTES, cuerpo, esqueleto } from "./personas.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
@@ -287,6 +288,14 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
   const formas = [
     ["carga", mallas(plantilla("carga"))],
     ...cuerpo().map((g, i) => ["operario_" + PARTES[i], malla("malla", g, 1, "opaco")]),
+    ...CAMISAS.flatMap((camisa, k) =>
+      cuerpo(OFICINA).map((g, i) => {
+        // La aplicación tiñe la camisa al dibujar. Aquí el color va en la propia malla.
+        const { r, g: verde, b } = new T.Color(CAMISA.has(PARTES[i]) ? camisa : 0xffffff);
+        g.attributes.color.applyMatrix4(new T.Matrix4().makeScale(r, verde, b));
+        return [`oficina_${k}_${PARTES[i]}`, malla("malla", g, 1, "opaco")];
+      }),
+    ),
   ];
   // «nave» solo usa el documento para los rótulos, que no se exportan.
   globalThis.document = { createElement: () => ({}) };
@@ -407,10 +416,11 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
       );
     }
     if (solo === undefined)
-      for (const { nombre, huesos } of mapa.libres(turno.porPuesto, t, true)) {
+      for (const { nombre, huesos, camisa } of [...mapa.libres(turno.porPuesto, t, true), ...mapa.sentados(t, true)]) {
         const nodo = personal.hijo(nombre);
         nodo.usado = c;
-        PARTES.forEach((parte, i) => nodo.hijo(parte, forma("operario_" + parte)).anotar(c, huesos?.[i] ?? null));
+        const ropa = camisa === undefined ? "operario_" : `oficina_${CAMISAS.indexOf(camisa)}_`;
+        PARTES.forEach((parte, i) => nodo.hijo(parte, forma(ropa + parte)).anotar(c, huesos?.[i] ?? null));
       }
     for (const nodo of personal.hijos.values()) nodo.vista.anotar(c, nodo.usado === c ? "inherited" : "invisible");
     // Cada misión conserva su vehículo mientras dura. El número es solo de la escena.

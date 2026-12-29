@@ -5,7 +5,7 @@ Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y
 ## Manejo
 
 - **Puestos.** La lista de la izquierda reúne los 116 por línea. El buscador admite el nombre o el código de bloque, y **Solo alertas** deja los puestos en parada, bloqueo o espera de personal. También puedes pulsar una máquina en la planta. El número de cada puesto es la unidad del motor más uno y sigue el orden del [plano comercial](../src/distribucion_elegida.py).
-- **Vistas.** **Puesto** acerca la máquina y **Pieza** enseña lo que se trabaja en ella. **Oficinas** recorre las tres plantas de SUP-08. Las figuras administrativas son decorativas y quedan fuera del recuento de operarios.
+- **Vistas.** **Puesto** acerca la máquina y **Pieza** enseña lo que se trabaja en ella. **Oficinas** recorre las tres plantas de SUP-08. Las catorce figuras administrativas teclean, leen, paran o se reúnen en la segunda planta. Son decorativas y quedan fuera del recuento de operarios.
 - **Estados.** Cada uno tiene color y forma. El suelo y la baliza de la máquina repiten el color, y la baliza crece en las alertas.
 - **Tiempo.** La pista muestra el turno del puesto elegido. Los triángulos marcan las averías de toda la planta, y **Avería anterior** y **Avería siguiente** saltan a ellas y eligen su puesto. Pulsa una fase de la derecha para ir a su inicio.
 - **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
@@ -21,6 +21,7 @@ Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/REA
 - [`maquinas.json`](maquinas.json) es la ficha de cada modelo. Dice qué nodo se mueve, en qué eje, cuánto y qué lo manda. También indica la pieza, la dotación y el amarre de cada operación. Las cotas están en milímetros con Z hacia arriba, como en Fusion.
 - [`poses.mjs`](poses.mjs) calcula la posición de cada parte y la postura de quien atiende el puesto a partir del historial, sin gráficos. El mismo instante da siempre la misma vista.
 - [`tareas.mjs`](tareas.mjs) reparte cada fase en gestos con su duración. Un solo reparto mueve a la persona, la puerta, el amarre, la pieza y el equipo de elevación. La ficha asigna un gesto a cada fase en `tareas` y guarda los sitios y los puntos de contacto en `puesto`.
+- [`oficinas.mjs`](oficinas.mjs) sienta a las figuras de oficina, cada una con su ritmo.
 - [`ejes.mjs`](ejes.mjs) mueve la máquina durante el corte y [`esquemas.mjs`](esquemas.mjs) dibuja el equipo sin CAD.
 
 El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null`, la carrera es ilustrativa: ocurre con los ejes durante el corte, los giros de pieza y tambor y la puerta de la MecWash. Durante el corte, cada pasada tiene aproximación rápida, avance y retirada, y los giros arrancan y paran con rampa. La vista no acredita holguras ni colisiones.
