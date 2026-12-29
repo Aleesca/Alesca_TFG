@@ -17,6 +17,10 @@ try {
     if ($LASTEXITCODE) { throw 'Fallo al simular el turno' }
     ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_a_pie.py
     if ($LASTEXITCODE) { throw 'Fallo al calcular los caminos a pie' }
+    ./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_logistica.py
+    if ($LASTEXITCODE) { throw 'Fallo al preparar almacenes y patio' }
+    & $Blender --background --factory-startup --python-exit-code 1 --python visor/modelos.py
+    if ($LASTEXITCODE) { throw 'Fallo al modelar almacenes y patio' }
     pnpm --dir visor test
     if ($LASTEXITCODE) { throw 'Fallo en las pruebas del visor' }
     Write-Output (Resolve-Path $recursos).Path

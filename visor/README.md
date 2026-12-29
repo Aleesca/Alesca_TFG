@@ -97,6 +97,8 @@ node visor/aligerar.mjs
 
 Si cambia el plano, [`extraer_implantacion.py`](../scripts/simulacion/extraer_implantacion.py) vuelve a leerlo con la consola de AutoCAD 2027. Después hay que repetir `calcular_recorridos_a_pie.py`.
 
+El patio de [`patio.json`](patio.json) sale del [plano de maniobras](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg) de I-12 con [`extraer_patio.py`](../scripts/simulacion/extraer_patio.py). [`recorridos_camion.py`](../scripts/distribucion_planta/recorridos_camion.py) reproduce sus barridos y añade los enlaces que el plano no dibuja, que son ilustrativos. [`modelos.py`](modelos.py) modela en Blender la tractora, el semirremolque, las carretillas, las estanterías, los bastidores, las puertas, el edificio y el patio. Son modelos propios sin CAD de fabricante.
+
 ## Omniverse
 
 No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicación con
