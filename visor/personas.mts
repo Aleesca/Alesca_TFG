@@ -1,6 +1,6 @@
 import type { Milimetros, Metros } from "./datos.mjs";
 export interface Postura {
-  sitio: number[]; pies: number[][]; manos: Milimetros[][]; mira: Milimetros[];
+  sitio: number[]; pies: number[][]; manos: Milimetros[][]; mira?: Milimetros[];
   alto?: Milimetros; inclina?: number;
 }
 interface Ropa { pantalon: number; camisa: number; manos: number; calzado: number; manga?: number; chaleco?: number; gorra?: number; pelo?: number }

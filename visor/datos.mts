@@ -91,6 +91,11 @@ export interface Camion {
   trae: number; lleva: number; cita_s: Segundos; llegada_s: Segundos; admision_s: Segundos;
   fases: (Intervalo & { nombre: string; ruta: string | null })[];
 }
+export type Objeto = ["camion", string] | ["bastidor", number];
+export interface Movimiento {
+  bastidor: number; toma_s: Segundos; deja_s: Segundos; origen: string; destino: string;
+  medio: string; unidad: string; piezas: number; ref: string;
+}
 export interface Logistica {
   bastidores: Bastidor[];
   apertura: [string, number, string][];
@@ -99,7 +104,7 @@ export interface Logistica {
   vias: [number, PuntoM[]][];
   vueltas: [number, Segundos, Segundos, string, PuntoM[]][];
   camiones: Camion[];
-  avisos: [Segundos, string, string | null, string][];
+  avisos: [Segundos, string, Familia | null, string][];
 }
 export interface Paquete {
   modelo: Modelo;

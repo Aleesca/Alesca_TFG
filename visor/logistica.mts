@@ -1,4 +1,4 @@
-import type { Bastidor, Cambio, Logistica, Segundos, Tabla } from "./datos.mjs";
+import type { Bastidor, Cambio, Logistica, Movimiento, Segundos, Tabla } from "./datos.mjs";
 interface Inventario { sitios: string[]; piezas: number[]; estados: string[] }
 // Dónde está cada bastidor en un instante. El exportador guarda la apertura y los cambios de sitio, de piezas y de
 // estado en su orden. Aquí se aplican desde el corte más cercano, así que retroceder da lo mismo que avanzar.
@@ -9,7 +9,7 @@ const LLENO = 12;
 
 /** Filas de una tabla con sus columnas en la primera. */
 export const filas = ([campos, ...valores]: Tabla) =>
-  valores.map((v) => Object.fromEntries(campos.map((k, i) => [k, v[i]])));
+  valores.map((v) => Object.fromEntries(campos.map((k, i) => [k, v[i]])) as unknown as Movimiento);
 
 /** Un lugar en movimiento no es un hueco: `CAMION/id/k`, o el medio que lleva la carga y su unidad. */
 export function historia({ bastidores, apertura, cambios }: Logistica) {

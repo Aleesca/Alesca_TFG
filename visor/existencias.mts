@@ -1,12 +1,15 @@
+import type { Camion, Familia, Movimiento, Objeto, Segundos } from "./datos.mjs";
+import type { Turno } from "./turno.mjs";
+import type { historia } from "./logistica.mjs";
 // Datos de los bastidores y de los camiones de la jornada: ficha del elegido, resumen por familia y marcas de los huecos.
 import { filas } from "./logistica.mjs";
 import { LINEAS } from "./nombres.mjs";
 
 const HORA_S = 3600;
 const PROXIMOS = 6; // camiones del panel de existencias
-const CIRCUITO = { preforma: "preformas", terminado: "terminado" };
-const ESTADO = { libre: "Disponible", retenido: "Retenido por calidad", no_apto: "No apto", vacio: "Vacío" };
-const ZONA = {
+const CIRCUITO: Record<string, string> = { preforma: "preformas", terminado: "terminado" };
+const ESTADO: Record<string, string> = { libre: "Disponible", retenido: "Retenido por calidad", no_apto: "No apto", vacio: "Vacío" };
+const ZONA: Record<string, string> = {
   ENT: "Almacén de preformas",
   PT: "Almacén de terminado",
   LLENOS: "Llenos de recepción",
@@ -35,7 +38,7 @@ export const MARCAS = {
     ],
   },
 };
-const FASE = {
+const FASE: Record<string, string> = {
   acceso: "Entrando al recinto",
   espera: "En una plaza de espera",
   maniobra: "Maniobra de atraque",
@@ -47,16 +50,16 @@ const FASE = {
   salida: "Saliendo",
 };
 // Lo que falta para que un traslado o una carga salga a su hora. Las transferencias contiguas no son una falta.
-const AVISO = {
+const AVISO: Record<string, string> = {
   material: "Falta material",
   espacio: "Falta sitio",
   pedido: "Camión a la espera del pedido",
   aplazado: "Pedido aplazado",
 };
-const FLUJO = { IN: "Entrega de preformas", OUT: "Recogida de terminado" };
+const FLUJO: Record<string, string> = { IN: "Entrega de preformas", OUT: "Recogida de terminado" };
 
 /** Lugar en palabras. Los huecos llevan pasillo, lado, columna y nivel. */
-export function lugar(sitio) {
+export function lugar(sitio: string) {
   const [zona, ...resto] = sitio.split("/");
   if (zona === "ENT" || zona === "PT")
     return `${zona === "ENT" ? "Preformas" : "Terminado"} ${resto[0]}${resto[1]}, col. ${resto[2]}, nivel ${resto[3]}`;
@@ -69,7 +72,8 @@ export function lugar(sitio) {
 }
 
 /** Consultas de una jornada. `estado` es la historia de `logistica.mjs`. */
-export function consultas({ logistica, config, origen_s, misiones = [] }, estado, nombres) {
+export function consultas({ logistica, config, origen_s, misiones = [] }: Turno, estado: ReturnType<typeof historia>, nombres: string[]) {
+  if (!logistica) throw Error("Falta la logística de la jornada");
   const indice = new Map(nombres.map((s, i) => [s, i]));
   const { bastidores, camiones } = logistica;
   const familiaMision = new Map(misiones.map((m) => [String(m.id), m.familia]));
@@ -82,18 +86,18 @@ export function consultas({ logistica, config, origen_s, misiones = [] }, estado
     (m) => m.id,
   );
   const capacidad = Object.groupBy(nombres, (s) => s.split("/")[0]);
-  const reloj = (t) => new Date((t + origen_s) * 1000).toISOString().slice(11, 16);
-  const dentro = (t) => t >= config.inicio_s && t < config.fin_s;
+  const reloj = (t: Segundos) => new Date((t + origen_s) * 1000).toISOString().slice(11, 16);
+  const dentro = (t: Segundos) => t >= config.inicio_s && t < config.fin_s;
 
-  const salida = (c) => c.fases.at(-1).fin_s;
+  const salida = (c: Camion) => c.fases.at(-1)!.fin_s;
 
-  function bastidor(k, t) {
+  function bastidor(k: number, t: Segundos) {
     const [id, circuito, familia] = bastidores[k];
     const { sitios, piezas, estados } = estado(t);
     const suyos = deBastidor.get(k) ?? [];
     const enCurso = suyos.find((m) => m.toma_s <= t && t < m.deja_s);
     const proximo = suyos.find((m) => m.toma_s > t);
-    const notaMision = (m) => {
+    const notaMision = (m: Movimiento) => {
       if (m?.medio !== "mision") return "";
       const fm = familiaMision.get(String(m.ref));
       return fm && fm !== familia ? ` (misión de ${LINEAS[fm].toLowerCase()})` : "";
@@ -117,13 +121,13 @@ export function consultas({ logistica, config, origen_s, misiones = [] }, estado
       marca: [sitios[k], piezas[k], estados[k], proximo?.toma_s],
     };
   }
-  function camion(id, t) {
-    const c = camiones.find((x) => x.id === id);
+  function camion(id: string, t: Segundos) {
+    const c = camiones.find((x) => x.id === id)!;
     const suyos = deCamion.get(id) ?? [];
     const f = c.fases.findLast((x) => x.inicio_s <= t && t < x.fin_s);
-    const [baja, sube] = ["origen", "destino"].map((lado) => suyos.filter((m) => m[lado].startsWith("CAMION/")));
+    const [baja, sube] = (["origen", "destino"] as const).map((lado) => suyos.filter((m) => m[lado].startsWith("CAMION/")));
     // Lo que se movió antes de la apertura no está en la tabla, así que se cuenta lo que falta.
-    const faltan = (lista) => lista.filter((m) => m.deja_s > t).length;
+    const faltan = (lista: Movimiento[]) => lista.filter((m) => m.deja_s > t).length;
     const estado = f ? FASE[f.nombre] : t >= salida(c) ? "Ha salido" : t < c.llegada_s ? "Por llegar" : "Espera fuera del recinto";
     return {
       nombre: "Camión " + id,
@@ -148,29 +152,29 @@ export function consultas({ logistica, config, origen_s, misiones = [] }, estado
 
   const incompatibles = logistica.avisos.filter(([, clase]) => clase in AVISO);
   /** Primera incompatibilidad de la jornada, con su familia y su cita o misión. */
-  function primero(t) {
+  function primero(t: Segundos) {
     if (!incompatibles.length || incompatibles[0][0] > t) return "";
     const [cuando, clase, familia, ref] = incompatibles[0];
-    return `${reloj(cuando)}  ${AVISO[clase]}, ${[LINEAS[familia]?.toLowerCase(), ref].filter(Boolean).join(", ")}`;
+    return `${reloj(cuando)}  ${AVISO[clase]}, ${[familia && LINEAS[familia]?.toLowerCase(), ref].filter(Boolean).join(", ")}`;
   }
 
   return {
     /** Ficha del objeto elegido. `marca` cambia cuando cambian sus datos. */
-    ficha: ([tipo, id], t) => (tipo === "camion" ? camion : bastidor)(id, t),
+    ficha: ([tipo, id]: Objeto, t: Segundos) => tipo === "camion" ? camion(id, t) : bastidor(id, t),
     /** Instante del movimiento anterior y del siguiente. En un camión, de cada fase de su visita. */
-    saltos([tipo, id], t) {
-      const instantes = tipo === "camion" ? camiones.find((c) => c.id === id).fases.map((f) => f.inicio_s) : (deBastidor.get(id) ?? []).map((m) => m.toma_s);
+    saltos([tipo, id]: Objeto, t: Segundos) {
+      const instantes = tipo === "camion" ? camiones.find((c) => c.id === id)!.fases.map((f) => f.inicio_s) : (deBastidor.get(id) ?? []).map((m) => m.toma_s);
       // Lo que ya estaba en marcha empieza con la jornada, como en la ficha.
       const utiles = instantes.map((x) => Math.max(config.inicio_s, x)).filter(dentro);
       return [utiles.findLast((x) => x < t - 0.5) ?? null, utiles.find((x) => x > t + 0.5) ?? null];
     },
     /** Bastidores por familia y huecos libres de cada almacén. Lo expedido y lo recibido cuentan desde la apertura. */
-    resumen(t) {
+    resumen(t: Segundos) {
       const { sitios, piezas } = estado(t);
       const tabla = Object.fromEntries(
         Object.keys(LINEAS).map((f) => [f, { preformas: 0, terminado: 0, vacios: 0, transito: 0, recibidos: 0, expedidos: 0 }]),
       );
-      const ocupados = { ENT: 0, PT: 0 };
+      const ocupados: Record<string, number> = { ENT: 0, PT: 0 };
       sitios.forEach((sitio, k) => {
         const [, circuito, familia] = bastidores[k];
         const zona = sitio.split("/")[0];
@@ -189,7 +193,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }, estado
           if (m.destino.startsWith("CAMION/")) tabla[familia].expedidos++;
         }
       return {
-        familias: Object.entries(tabla).map(([f, v]) => [LINEAS[f], ...Object.values(v)]),
+        familias: Object.entries(tabla).map(([f, v]) => [LINEAS[f as Familia], ...Object.values(v)]),
         // Los que están en el recinto y los siguientes, en orden de llegada.
         camiones: camiones
           .filter((c) => salida(c) > t && c.fases[0].inicio_s < config.fin_s)
@@ -197,13 +201,13 @@ export function consultas({ logistica, config, origen_s, misiones = [] }, estado
           .slice(0, PROXIMOS)
           .map((c) => [c.id, camion(c.id, t).estado, reloj(c.cita_s)]),
         aviso: primero(t),
-        libres: Object.entries(ocupados).map(([z, n]) => [ZONA[z], capacidad[z].length - n, capacidad[z].length]),
+        libres: Object.entries(ocupados).map(([z, n]) => [ZONA[z], capacidad[z]!.length - n, capacidad[z]!.length]),
       };
     },
     /** Índice de los sitios que se marcan y su clase: los que han cambiado en la última hora o todos los ocupados con su estado de calidad. */
-    marcas(modo, t) {
+    marcas(modo: string, t: Segundos) {
       if (modo === "cambios") {
-        const reciente = (x) => x > t - HORA_S && x <= t;
+        const reciente = (x: Segundos) => x > t - HORA_S && x <= t;
         const tocados = viajes.flatMap((m) => [
           ...(reciente(m.toma_s) ? [m.origen] : []),
           ...(reciente(m.deja_s) ? [m.destino] : []),

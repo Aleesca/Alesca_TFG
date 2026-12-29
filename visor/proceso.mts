@@ -1,3 +1,29 @@
+import type { Familia, Milimetros, Modelo, Segundos } from "./datos.mjs";
+import type { Avance } from "./turno.mjs";
+type Caja = [Milimetros[], Milimetros[]];
+export interface Rasgo {
+  centro: Milimetros[]; eje: number[]; radio: Milimetros; largo: Milimetros; plano: boolean;
+  triangulos: number; desde: number; caja: Caja;
+}
+export interface Solido {
+  centro: Milimetros[]; paso: Milimetros; triangulos: number; base: number; vertices: Int16Array;
+  grupos: { ops: string[]; rasgos: Rasgo[] }[]; libre_mm: Milimetros; caja: Caja;
+}
+export interface Planta extends Modelo { piezas: Record<Familia, Solido> }
+interface Util { fresa?: number; nombre?: string; giro?: number; radio?: number; calor?: boolean; canal?: boolean }
+export interface Estado {
+  op: string; k: number; g: number; retirada: number; rasgo: Rasgo;
+  eje?: number[]; A?: number; p?: Milimetros[]; x?: Milimetros;
+}
+export interface Proceso {
+  solido: Solido; op: string; a: Estado | null; b: Estado | null; u: number; A?: number;
+  i: number; hasta: number; g: number; giro: number; vueltas_util: number; corta: boolean;
+}
+type Retorno = string | false | undefined;
+type Cache<K, V> = WeakMap<Solido, Map<K, V>>;
+type Tramo = { fijo?: Segundos; s?: Segundos } & (
+  { k: number; hasta: number } | { a: Estado | null; b: Estado | null }
+);
 // Movimiento del útil y de la pieza en las operaciones cuyas superficies salen del CAD, sin gráficos. «Pieza» y las
 // máquinas de la planta leen de aquí el mismo instante. Cotas en mm y ángulos en grados, en los ejes del STEP.
 import { girado, suave } from "./ejes.mjs";
@@ -6,7 +32,7 @@ import { ENTRADA_S, INDUCCION } from "./tareas.mjs";
 // Diámetros de herramienta de docs/rutas-fabricacion.md. `giro` son las vueltas por segundo que da la pieza en la
 // vista. `radio` es el del útil que toca la pieza girando: el de la corona de la Komatsu, que corta por dentro, es el de
 // su CAD, y el de la muela está reducido para dejar ver la superficie. Sin radio, corta una plaquita.
-export const UTILES = {
+export const UTILES: Record<string, Util> = {
   "CUL-01.1": { fresa: 25, nombre: "Fresa Ø25" },
   "CUL-01.2": { fresa: 125, nombre: "Plato Ø125" },
   "CUL-01.3": { fresa: 63, nombre: "Plato Ø63" },
@@ -40,28 +66,28 @@ const SOLAPE = 0.7;
 const VUELTAS_INTERPOLADAS = 3;
 const VUELTAS_UTIL_S = 1.5;
 
-const grados = (a) => (a * 180) / Math.PI;
+const grados = (a: number) => (a * 180) / Math.PI;
 /** Giro sobre X que pone un eje de herramienta hacia +Z, entre -135 y 225 grados. */
-const indexado = ([, y, z]) => ((grados(Math.atan2(y, z)) + 495) % 360) - 135;
+const indexado = ([, y, z]: number[]) => ((grados(Math.atan2(y, z)) + 495) % 360) - 135;
 
 // Pasadas paralelas a X sobre una cara plana, de ida y vuelta.
-function filas({ caja: [min, max], eje }, diametro) {
+function filas({ caja: [min, max], eje }: Rasgo, diametro: Milimetros) {
   const w = Math.abs(eje[2]) > 0.5 ? 1 : 2;
   const n = Math.ceil((max[w] - min[w]) / (SOLAPE * diametro));
   return { w, n, x: [max[0], min[0]], desde: min[w], paso: (max[w] - min[w]) / n };
 }
 
 /** Sólidos de cada familia: vértices y superficies trabajadas, en el orden en que las recorre la herramienta. */
-export function piezas(datos) {
+export function piezas(datos: Uint8Array) {
   const salto = datos.indexOf(10);
-  const modelos = JSON.parse(new TextDecoder().decode(datos.subarray(0, salto)));
+  const modelos: Planta["piezas"] = JSON.parse(new TextDecoder().decode(datos.subarray(0, salto)));
   let byte = salto + 1;
   for (const m of Object.values(modelos)) {
     const fin = byte + m.triangulos * 18;
     const v = (m.vertices = new Int16Array(datos.slice(byte, fin).buffer));
     byte = fin;
     let i = 9 * m.base;
-    const cota = (j) => v[j] * m.paso + m.centro[j % 3];
+    const cota = (j: number) => v[j] * m.paso + m.centro[j % 3];
     m.libre_mm = 0;
     for (let j = 2; j < i; j += 3) m.libre_mm = Math.max(m.libre_mm, Math.abs(cota(j)));
     m.caja = [Array(3).fill(Infinity), Array(3).fill(-Infinity)];
@@ -80,22 +106,22 @@ export function piezas(datos) {
       const { fresa } = UTILES[ops[0]] ?? {};
       if (!fresa) continue;
       // Seguido, todo lo que se trabaja con el mismo indexado. El último deja la culata junto a la puerta para medirla.
-      const vuelta = (r) => Math.round(indexado(r.eje) + 360) % 360;
+      const vuelta = (r: Rasgo) => Math.round(indexado(r.eje) + 360) % 360;
       rasgos.sort((a, b) => vuelta(b) - vuelta(a));
       const nuevos = new Int16Array(i - desde);
       let k = 0;
       for (const r of rasgos) {
         const lista = Array.from({ length: r.triangulos }, (_, n) => r.desde + 9 * n);
         const f = r.plano && filas(r, fresa);
-        if (f?.n > 1) {
+        if (f && f.n > 1) {
           // La superficie se colorea por donde ya ha pasado la herramienta.
-          const medio = (j, eje) => (cota(j + eje) + cota(j + 3 + eje) + cota(j + 6 + eje)) / 3;
+          const medio = (j: number, eje: number) => (cota(j + eje) + cota(j + 3 + eje) + cota(j + 6 + eje)) / 3;
           const orden = new Map(lista.map((j) => {
             const fila = Math.min(f.n - 1, Math.floor((medio(j, f.w) - f.desde) / f.paso));
             const u = (f.x[0] - medio(j, 0)) / (f.x[0] - f.x[1]);
             return [j, fila + (fila % 2 ? 1 - u : u)];
           }));
-          lista.sort((a, b) => orden.get(a) - orden.get(b));
+          lista.sort((a, b) => orden.get(a)! - orden.get(b)!);
         }
         r.desde = desde + k;
         for (const j of lista) {
@@ -110,7 +136,8 @@ export function piezas(datos) {
 }
 
 // Punta de la herramienta en la parte `g` de un rasgo.
-function punta(rasgo, g, { fresa, canal }) {
+function punta(rasgo: Rasgo, g: number, { fresa, canal }: Util) {
+  if (!fresa) throw Error("Falta el diámetro de fresa");
   const { centro, eje, radio, largo, plano, caja } = rasgo;
   if (plano) {
     const { w, n, x, desde, paso } = filas(rasgo, fresa);
@@ -145,27 +172,27 @@ function punta(rasgo, g, { fresa, canal }) {
 }
 
 // Lo que hay que retirar la herramienta por su eje para salir de la pieza.
-const salida = ([min, max], p, eje) =>
+const salida = ([min, max]: Caja, p: number[], eje: number[]) =>
   Math.max(0, Math.min(...eje.flatMap((e, i) => (Math.abs(e) > 1e-3 ? [((e > 0 ? max : min)[i] - p[i]) / e] : []))));
 
-const memoria = (mapas, solido, clave, calcular) => {
+const memoria = <K, V>(mapas: Cache<K, V>, solido: Solido, clave: K, calcular: () => V) => {
   if (!mapas.has(solido)) mapas.set(solido, new Map());
-  const mapa = mapas.get(solido);
+  const mapa = mapas.get(solido)!;
   if (!mapa.has(clave)) mapa.set(clave, calcular());
-  return mapa.get(clave);
+  return mapa.get(clave)!;
 };
-const listas = new WeakMap();
+const listas: Cache<string, Rasgo[]> = new WeakMap();
 /** Superficies de la operación en el orden en que se trabajan. */
-export const rasgosDe = (solido, op) =>
+export const rasgosDe = (solido: Solido, op: string) =>
   memoria(listas, solido, op, () => {
     const suyos = solido.grupos.flatMap((g) => (g.ops.includes(op) ? g.rasgos : []));
     // La célula templa las muñequillas en su primera estación y los apoyos en la segunda.
-    return UTILES[op]?.calor ? suyos.toSorted((a, b) => enApoyo(a) - enApoyo(b)) : suyos;
+    return UTILES[op]?.calor ? suyos.toSorted((a, b) => Number(enApoyo(a)) - Number(enApoyo(b))) : suyos;
   });
-const enApoyo = ({ centro }) => Math.abs(centro[2]) < 1;
+const enApoyo = ({ centro }: Rasgo) => Math.abs(centro[2]) < 1;
 
 // El útil sobre el rasgo `k` con la parte `g` hecha. Con `retirada` 1 está fuera de la pieza.
-function estado(solido, op, k, g, retirada) {
+function estado(solido: Solido, op: string, k: number, g: number, retirada: number): Estado {
   const cfg = UTILES[op],
     rasgo = rasgosDe(solido, op)[k],
     { centro, eje, largo } = rasgo;
@@ -176,12 +203,13 @@ function estado(solido, op, k, g, retirada) {
   return { ...base, eje, A: indexado(eje), p: p.map((v, i) => v + eje[i] * fuera) };
 }
 
-const mismoApoyo = (r, { centro: [x2, , z2] }) =>
+const mismoApoyo = (r: Rasgo, { centro: [x2, , z2] }: Rasgo) =>
   Math.abs(r.centro[0] - x2) < (enApoyo(r) ? MISMO_APOYO_MM : MISMA_MUNEQUILLA_MM) && Math.abs(r.centro[2] - z2) < 1;
 
-const huecos = new WeakMap();
+const huecos: Cache<Rasgo, number[]> = new WeakMap();
 /** Cota X del centro de un útil de cierto ancho, que no cabe más allá de los hombros del apoyo que trabaja. */
-export function encajar(solido, { x, rasgo }, ancho = 0) {
+export function encajar(solido: Solido, { x: centro, rasgo }: Estado, ancho = 0) {
+  const x = centro!;
   if (!ancho) return x;
   const [min, max] = memoria(huecos, solido, rasgo, () => {
     // El hueco llega hasta los acuerdos, 1,5 mm mayores que el apoyo. Lo que tiene más radio queda fuera.
@@ -191,24 +219,24 @@ export function encajar(solido, { x, rasgo }, ancho = 0) {
   return max - min < ancho ? (min + max) / 2 : Math.max(min + ancho / 2, Math.min(max - ancho / 2, x));
 }
 
-const programas = new WeakMap();
+const programas: Cache<string, (Tramo & { inicio: number; dura: number })[]> = new WeakMap();
 // Tramos de la operación durante su fase de corte. `vuelve` es la operación cuyo comienzo espera la máquina al acabar.
 // Es falso si espera donde acaba y no está definido si la máquina vuelve a su reposo.
-const programa = (solido, op, total, vuelve) =>
+const programa = (solido: Solido, op: string, total: Segundos, vuelve: Retorno) =>
   memoria(programas, solido, [op, total.toFixed(3), vuelve].join(), () => {
     const cfg = UTILES[op],
       rasgos = rasgosDe(solido, op),
       n = rasgos.length,
-      en = (k, g, retirada) => estado(solido, op, k, g, retirada);
-    const tramos = [];
-    const espera = (a, b, fijo) => tramos.push({ a, b, fijo });
-    function vacio(a, b) {
+      en = (k: number, g: number, retirada: number) => estado(solido, op, k, g, retirada);
+    const tramos: Tramo[] = [];
+    const espera = (a: Estado | null, b: Estado | null, fijo: Segundos) => tramos.push({ a, b, fijo });
+    function vacio(a: Estado, b: Estado) {
       const mm = cfg.fresa
-        ? Math.hypot(...a.p.map((v, i) => v - b.p[i]))
-        : Math.abs(a.x - b.x) + Math.abs(a.retirada - b.retirada) * (solido.libre_mm - a.rasgo.radio);
+        ? Math.hypot(...a.p!.map((v, i) => v - b.p![i]))
+        : Math.abs(a.x! - b.x!) + Math.abs(a.retirada - b.retirada) * (solido.libre_mm - a.rasgo.radio);
       tramos.push({ a, b, s: 0.1 + Math.max(mm / RAPIDO_MM_S, Math.abs((b.A ?? 0) - (a.A ?? 0)) / INDEXA_GRADOS_S) });
     }
-    const corta = (k, hasta = k + 1) => tramos.push({ k, hasta });
+    const corta = (k: number, hasta = k + 1) => tramos.push({ k, hasta });
     if (cfg.calor) {
       // Cada estación calienta a la vez todo lo suyo.
       const segunda = rasgos.findIndex(enApoyo);
@@ -236,31 +264,31 @@ const programa = (solido, op, total, vuelve) =>
       if (vuelve) vacio(en(n - 1, 1, 1), estado(solido, vuelve, 0, 0, 1));
     }
     // Lo que no es vacío se reparte por igual entre los cortes.
-    const suma = (k) => tramos.reduce((t, x) => t + (x[k] ?? 0), 0);
+    const suma = (k: "fijo" | "s") => tramos.reduce((t, x) => t + (x[k] ?? 0), 0);
     const queda = total - suma("fijo"),
       escala = Math.min(1, (0.7 * queda) / (suma("s") || 1)),
-      corte = (queda - suma("s") * escala) / tramos.filter((x) => x.hasta).length;
+      corte = (queda - suma("s") * escala) / tramos.filter((x) => "hasta" in x).length;
     let t = 0;
-    for (const x of tramos) {
-      x.inicio = t;
-      x.dura = x.hasta ? corte : (x.fijo ?? x.s * escala);
-      t += x.dura;
-    }
-    return tramos;
+    return tramos.map((x) => {
+      const inicio = t;
+      const dura = "hasta" in x ? corte : (x.fijo ?? x.s! * escala);
+      t += dura;
+      return { ...x, inicio, dura };
+    });
   });
 
-const quieto = (e) => ({ a: e, b: e, u: 0, A: e?.A });
+const quieto = (e: Estado | null) => ({ a: e, b: e, u: 0, A: e?.A });
 // Estado del programa a los `hecho` segundos de su fase. Van hechos `i` rasgos y, del corte en curso, la parte `g`.
-function enPrograma(solido, op, hecho, total, vuelve) {
+function enPrograma(solido: Solido, op: string, hecho: Segundos, total: Segundos, vuelve: Retorno) {
   const x = programa(solido, op, total, vuelve).findLast((y) => y.inicio <= hecho);
   if (!x) return { ...quieto(null), i: 0, hasta: 0, g: 0 };
   const u = x.dura ? Math.min(1, (hecho - x.inicio) / x.dura) : 1;
-  if (x.hasta) return { ...quieto(estado(solido, op, x.k, u, 0)), corta: hecho < total, i: x.k, hasta: x.hasta, g: u };
+  if ("hasta" in x) return { ...quieto(estado(solido, op, x.k, u, 0)), corta: hecho < total, i: x.k, hasta: x.hasta, g: u };
   const { a, b } = x,
     v = suave(u),
-    de = a ?? b,
+    de = (a ?? b)!,
     i = de.g === 1 ? de.k + 1 : de.k;
-  return { a, b, u: v, A: de.A === undefined ? undefined : de.A + ((b ?? a).A - de.A) * v, i, hasta: i, g: 0 };
+  return { a, b, u: v, A: de.A === undefined ? undefined : de.A + ((b ?? a)!.A! - de.A) * v, i, hasta: i, g: 0 };
 }
 
 /**
@@ -268,7 +296,7 @@ function enPrograma(solido, op, hecho, total, vuelve) {
  * vueltas de la pieza y del útil y la superficie en curso. Un estado nulo es la máquina en reposo. Es nulo si la
  * operación no tiene superficies ni giro.
  */
-export function procesoEn({ piezas: solidos, ruta }, { e, hecho, total }) {
+export function procesoEn({ piezas: solidos, ruta }: Planta, { e, hecho, total }: Avance): Proceso | null {
   const { familia, fases } = ruta[e.operacion],
     solido = solidos[familia],
     subs = e.operacion.split("+");
@@ -277,10 +305,10 @@ export function procesoEn({ piezas: solidos, ruta }, { e, hecho, total }) {
   const j = e.fase - 1,
     previas = cortes.filter((c) => c < j).length;
   const culata = familia === "CUL";
-  const hechos = previas === cortes.length ? rasgosDe(solido, subs.at(-1)).length : 0;
+  const hechos = previas === cortes.length ? rasgosDe(solido, subs.at(-1)!).length : 0;
   const comun = { solido, giro: 0, vueltas_util: 0, corta: false, i: hechos, hasta: hechos, g: 0 };
   // La culata queda como se cargó al acabar el último corte del amarre.
-  const enCorte = (k, hecho_, total_) =>
+  const enCorte = (k: number, hecho_: Segundos, total_: Segundos) =>
     enPrograma(solido, subs[k], hecho_, total_, culata ? k === subs.length - 1 && subs[0] : undefined);
   if (cortes[previas] === j) {
     const op = subs[previas],
@@ -288,7 +316,7 @@ export function procesoEn({ piezas: solidos, ruta }, { e, hecho, total }) {
       entrada = culata ? 0 : ENTRADA_S,
       dura = total - 2 * entrada;
     // Gira lo que queda entre la entrada y la salida, y un número entero de vueltas la deja como la amarró el pórtico.
-    const vueltas = (por_s) =>
+    const vueltas = (por_s: number) =>
       dura > 0 ? Math.round(por_s * dura) * girado(Math.max(0, Math.min(dura, hecho - entrada)), dura) : 0;
     return {
       ...comun,
@@ -308,19 +336,19 @@ export function procesoEn({ piezas: solidos, ruta }, { e, hecho, total }) {
   const viaje = fases.findLastIndex((f, k) => k < cortes[previas] && /^(aproximacion|indexado_A)$/.test(f.nombre));
   if (j !== viaje) return { ...comun, op, ...quieto(j < viaje ? acaba : empieza) };
   const u = suave((hecho - 1) / 4);
-  return { ...comun, op, a: acaba, b: empieza, u, A: acaba.A + (empieza.A - acaba.A) * u };
+  return { ...comun, op, a: acaba, b: empieza, u, A: acaba!.A! + (empieza.A! - acaba!.A!) * u };
 }
 
 /** Triángulos ya trabajados de la superficie `k` de la operación. Lo que se templa a la vez se calienta entero. */
-export const trabajados = ({ triangulos }, k, { op, i, hasta, g }) =>
+export const trabajados = ({ triangulos }: Rasgo, k: number, { op, i, hasta, g }: Proceso) =>
   k < i ? triangulos : k < hasta ? (UTILES[op].calor ? triangulos : Math.round(triangulos * g)) : 0;
 
 /** Lo que se aparta de más el útil a mitad de un giro de la pieza, para no tocarla. */
-export const aparta = (giro, u) => Math.min(APARTA_MM, 3 * Math.abs(giro)) * Math.sin(Math.PI * u);
+export const aparta = (giro: number, u: number) => Math.min(APARTA_MM, 3 * Math.abs(giro)) * Math.sin(Math.PI * u);
 
 /** Punto entre los dos estados del proceso. `poseDe` coloca la pieza con un indexado y el útil baja por Z. */
-export function apuntar({ a, b, u }, poseDe) {
-  const [de, hasta] = [a ?? b, b ?? a].map((e) => ({ A: e.A, p: poseDe(e) }));
+export function apuntar({ a, b, u }: Proceso, poseDe: (e: Estado) => number[]) {
+  const [de, hasta] = [a ?? b, b ?? a].map((e) => ({ A: e!.A!, p: poseDe(e!) }));
   const p = de.p.map((v, i) => v + (hasta.p[i] - v) * u);
   p[2] += aparta(hasta.A - de.A, u);
   return p;
@@ -330,7 +358,7 @@ export function apuntar({ a, b, u }, poseDe) {
  * Distancia del eje de giro de la pieza al centro del útil, hacia él. El centro del rasgo está a `hacia` y `traves` del
  * eje, así que en una muñequilla el útil sigue su órbita. `radio` es el del útil, negativo si corta por dentro.
  */
-export function separacion({ rasgo, retirada }, radio, hacia, traves, libre_mm) {
+export function separacion({ rasgo, retirada }: Estado, radio: number, hacia: number, traves: number, libre_mm: Milimetros) {
   const toca = hacia + (radio < 0 ? -1 : 1) * Math.sqrt((radio + rasgo.radio) ** 2 - traves ** 2);
   return toca + (libre_mm + VACIO_MM + radio - toca) * retirada;
 }

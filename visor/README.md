@@ -24,7 +24,7 @@ Los 116 puestos usan los 15 modelos de [maquinaria 3D](../data/maquinaria-3d/REA
 - [`poses.mjs`](poses.mjs) calcula la posición de cada parte y la postura de quien atiende el puesto a partir del historial, sin gráficos. El mismo instante da siempre la misma vista.
 - [`tareas.mts`](tareas.mts) reparte cada fase en gestos con su duración. Un solo reparto mueve a la persona, la puerta, el amarre, la pieza y el equipo de elevación. La ficha asigna un gesto a cada fase en `tareas` y guarda los sitios y los puntos de contacto en `puesto`.
 - [`oficinas.mts`](oficinas.mts) sienta a las figuras de oficina, cada una con su ritmo.
-- [`proceso.mjs`](proceso.mjs) dice qué superficie se trabaja en cada instante, dónde está el útil y cuánto ha girado la pieza en la culata y el cigüeñal. **Pieza** y las máquinas lo leen de ahí. [`ejes.mts`](ejes.mts) guarda el ciclo de TAP-01 y el lavado, y [`esquemas.mjs`](esquemas.mjs) dibuja el equipo sin CAD.
+- [`proceso.mts`](proceso.mts) dice qué superficie se trabaja en cada instante, dónde está el útil y cuánto ha girado la pieza en la culata y el cigüeñal. **Pieza** y las máquinas lo leen de ahí. [`ejes.mts`](ejes.mts) guarda el ciclo de TAP-01 y el lavado, y [`esquemas.mjs`](esquemas.mjs) dibuja el equipo sin CAD.
 
 El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null`, la carrera es ilustrativa: ocurre con los ejes durante el corte, los giros de pieza y tambor y la puerta de la MecWash. Los giros arrancan y paran con rampa. El campo `utiles` da el punto de corte de cada carro, `radio_mm` si es redondo y `alcance_mm` si comparte guías con otro. `estorba_mm` es la zona de trabajo en la que se retira una luneta fija, y `carcasa`, los nodos que **Ver interior** vuelve translúcidos. `step_grados` es el giro de la pieza montada respecto a su STEP. La vista no acredita holguras ni colisiones.
 
@@ -34,7 +34,7 @@ La pieza es la preforma o el estado que trae cada modelo, no el que corresponde 
 
 El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, las oficinas y el almacén del prototipo local de motorización. Proceden de `buildFactory.ts` y de `src/scene/models`. Los pilares siguen la [retícula supuesta](../docs/distribucion-planta.md#retícula-de-pilares). La ocupación de los almacenes es ilustrativa. Los AGV de taller usan el modelo [PUDU MP2000](../data/maquinaria-3d/pudu-mp2000/README.md); los de célula, el [PUDU T300](../data/maquinaria-3d/pudu-t300/README.md), y el del horno, la contrapesada [MaxMover CB D 2000](../data/maquinaria-3d/maxmover-cb-d-2000/README.md). Su carga es genérica, salvo la cesta del horno.
 
-[`vehiculos.mjs`](vehiculos.mjs) calcula dónde está cada vehículo. Los AGV van y vuelven por un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión, y se paran a recoger y a depositar. La vista no resuelve los cruces entre vehículos, y un AGV sin misión no se dibuja.
+[`vehiculos.mts`](vehiculos.mts) calcula dónde está cada vehículo. Los AGV van y vuelven por un camino corto entre accesos del [grafo de pasillos](../scripts/distribucion_planta/_encaje_iu_grafo.py) durante el intervalo de cada misión, y se paran a recoger y a depositar. La vista no resuelve los cruces entre vehículos, y un AGV sin misión no se dibuja.
 
 La carretilla del horno se ve todo el turno y hace la [maniobra de carga del carro](../docs/intralogistica-automatizada.md#carga-del-carro-de-op-80). El motor solo fija cuándo está lista cada cesta y cuándo empieza la carga. El resto de la agenda es del simulador: anda, gira, eleva, deja la cesta antes de la carga y vuelve a su cargador si le da tiempo. Si llega justa, abrevia sin pasar de 2 m/s. El motor carga el horno justo después de descargarlo o cuando llega otra cesta. Por eso entre dos cestas la puerta queda abierta y el carro, fuera, aunque en planta convendría cerrarla.
 
@@ -176,7 +176,7 @@ Cada almacén mantiene los cuatro huecos de suelo `P&D` del diseño (dos por int
 
 El conductor de un camión que espera sitio o pedido hace mientras tanto los traslados pendientes del almacén de terminado. Si el suelo de recepción no tiene accesible ningún bastidor de la familia del viaje, el AGV se lleva el más antiguo y la ficha del bastidor anota la familia de la misión. Las 14 calles de llenos se mantienen mezcladas: los cambios de familia se deben casi siempre a falta temporal de existencias de esa familia entre camiones, y separar calles por familia fragmenta el suelo y deja camiones esperando sitio en el muelle sin reducir esas excepciones en la jornada.
 
-[`existencias.mjs`](existencias.mjs) prepara las fichas, el panel y las marcas.
+[`existencias.mts`](existencias.mts) prepara las fichas, el panel y las marcas.
 
 ### Ambientación
 
