@@ -48,6 +48,8 @@ Cada persona es la misma todo el turno. Al acabar una tarea se aparta junto al p
 
 El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, por ejemplo en un turno guardado antes de cobrar los tiempos a pie, la figura desaparece del origen y vuelve a verse en el destino. A partir de 30× no se dibuja la zancada. El recuento de operarios trabajando no incluye a quien espera o camina. La vista no resuelve los cruces entre personas y vehículos.
 
+El orden de los gestos y la ropa de trabajo siguen lo que se ve en vídeos de fábricas. De ahí salen el [cigüeñal colgado que guía una persona](https://www.youtube.com/watch?v=wm7HxVq9OMI) en Toyota Alabama, el [pórtico de una línea de cigüeñales](https://www.youtube.com/watch?v=NGjrOxdThHw) de NSH para BMW, el [banco de control](https://www.youtube.com/watch?v=jiiaHCMVZjA) de Honda, el [cambio con doble brazo](https://www.youtube.com/watch?v=vHsW3LM633U) de Haas, el [rebabado neumático](https://www.youtube.com/watch?v=mkK6V5fd5jk) de Nitto Kohki y la [medición de cilindros](https://www.youtube.com/watch?v=VXiN1lNZ7TY) con reloj comparador. Son vídeos promocionales y montados, así que no respaldan ningún tiempo. En esas líneas cargan sobre todo robots y pórticos; aquí cargan personas porque así lo asigna el motor.
+
 ## Pieza
 
 **Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
