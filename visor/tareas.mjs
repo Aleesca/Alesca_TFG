@@ -129,16 +129,17 @@ const ENTREGAR = [
   { s: 0.5, ...SUELTA },
 ];
 // El pórtico mete la forja sin nadie en el puesto. `sube` y `cruza` son los segundos de cada tramo, y `amarra`, los que
-// tardan las garras y la luneta en abrirse o cerrarse en las máquinas en las que se mueven.
+// tardan en abrirse o cerrarse las garras y los `apoyos`, que son la luneta y los brazos de medición. Los apoyos se cierran
+// cuando la pinza ya ha salido.
 const entrar = (sube, cruza, amarra = 0) => [
-  { s: Math.max(0.6, amarra), en: null, mueve: { puerta: 1, garras: 1 }, pinza: "cuna" },
+  { s: Math.max(0.6, amarra), en: null, mueve: { puerta: 1, garras: 1, apoyos: 1 }, pinza: "cuna" },
   { s: sube, pieza: "sobre_cuna", pinza: "pieza" },
   { s: cruza, pieza: "sobre_asiento" },
   { s: sube, pieza: "asiento" },
   { s: amarra, mueve: { garras: 0 } },
   { s: sube, pinza: "sobre_asiento" },
   { s: cruza, pinza: "sobre_cuna" },
-  { s: 0.6, pinza: "colgada", mueve: { puerta: 0 } },
+  { s: Math.max(0.6, amarra), pinza: "colgada", mueve: { puerta: 0, apoyos: 0 } },
   {},
 ];
 // Con carga por arriba el recorrido vertical es mayor. La pinza se queda en alto sobre la cuna durante el proceso.
@@ -149,13 +150,13 @@ const ENTRAR_CENITAL = [
   {},
 ];
 const extraer = (sube, cruza, amarra = 0) => [
-  { haz: "Espera la pieza", s: 0.5, ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1 } },
+  { haz: "Espera la pieza", s: Math.max(0.5, amarra), ...SUELTA, en: "cuna_s", mira: "pieza", pinza: "sobre_cuna_s", mueve: { puerta_s: 1, apoyos: 1 } },
   { s: cruza, pinza: "sobre_asiento_s" },
   { s: sube, pinza: "asiento_s" },
   { s: amarra, mueve: { garras: 1 } },
   { s: sube, pieza: "sobre_asiento_s", pinza: "pieza" },
   { s: cruza, pieza: "sobre_cuna_s" },
-  { s: sube, pieza: "cuna_s", mueve: { puerta_s: 0, garras: 0 } },
+  { s: sube, pieza: "cuna_s", mueve: { puerta_s: 0, garras: 0, apoyos: 0 } },
   { haz: "Comprueba la pieza", izq: "pieza_i", der: "pieza_d" },
   ...ENTREGAR,
 ];
@@ -170,18 +171,19 @@ const EXTRAER_CENITAL = [
 // Lo que tardan el útil, el contrapunto y la mordaza en llegar a su sitio al empezar el proceso, y en salir al acabar.
 export const ENTRADA_S = 2;
 const CERRAR_BOBINAS = [{ haz: "", s: 1.5, en: null, mueve: { bobinas: 1 }, pinza: "sobre_cuna" }];
+// Las dos puertas se solapan al abrirse, así que solo una deja libre su hueco cada vez.
 const CAMBIAR_ESTACION = [
-  { s: 1.5, mueve: { bobinas: 0, puerta: 1, puerta_s: 1 } },
+  { s: 1.5, mueve: { bobinas: 0, puerta: 1 } },
   { s: 1.6, pinza: "sobre_asiento" },
   { s: 0.4, pinza: "asiento" },
   { s: 0.4, pieza: "sobre_asiento", pinza: "pieza" },
   { s: 1.6, pieza: "sobre_cuna" },
-  { s: 1.6, pieza: "sobre_cuna_s" },
+  { s: 1.6, pieza: "sobre_cuna_s", mueve: { puerta: 0, puerta_s: 1 } },
   { s: 1.6, pieza: "sobre_asiento_s" },
   { s: 0.4, pieza: "asiento_s" },
   { s: 0.4, pinza: "sobre_asiento_s" },
   { s: 1.6, pinza: "sobre_cuna_s" },
-  { s: 1.5, mueve: { bobinas_s: 1, puerta: 0, puerta_s: 0 } },
+  { s: 1.5, mueve: { bobinas_s: 1, puerta_s: 0 } },
 ];
 const ABRIR_BOBINAS = [{ s: 1.5, mueve: { bobinas_s: 0 } }];
 const suma = (acciones) => acciones.reduce((t, x) => t + (x.s ?? 0), 0);

@@ -690,6 +690,69 @@ test("el pórtico mete y saca el cigüeñal con las garras fuera de su paso", as
   }
 });
 
+test("el pórtico no toca ninguna máquina ni se clava en la pieza en todo el ciclo", async () => {
+  // Cada caja del esquema, en mm. Un roce de 1 mm no cuenta.
+  const cajas = esquemas["cargador-portico"]().getObjectByName("maquina").children.flatMap((n) => {
+    const p = n.geometry.attributes.position;
+    return Array.from({ length: p.count / 24 }, (_, i) => [
+      n.userData.name,
+      new Box3().setFromPoints(Array.from({ length: 24 }, (_, j) => new Vector3().fromBufferAttribute(p, 24 * i + j))).expandByScalar(-1),
+    ]);
+  });
+  const punto = (m, p) => new Vector3(...(m ? aplicar(m, p.toArray()) : p));
+  const tri = new Triangle(),
+    toques = new Set();
+  for (const [op, { recurso }] of Object.entries(turno.modelo.ruta)) {
+    const id = modeloDe[recurso];
+    if (!fichas[id].puesto?.portico) continue;
+    const mallas = [];
+    const escena = await leerGlb(id);
+    escena.updateMatrixWorld(true);
+    for (const n of escena.getObjectByName("maquina").children)
+      n.traverse((o) => {
+        if (!o.isMesh) return;
+        const { index, attributes } = o.geometry;
+        const puntos = Array.from({ length: index.count }, (_, i) => {
+          const { x, y, z } = new Vector3().fromBufferAttribute(attributes.position, index.getX(i)).applyMatrix4(o.matrixWorld);
+          return new Vector3(1000 * x, -1000 * z, 1000 * y);
+        });
+        mallas.push({ nodo: n.userData.name, puntos });
+      });
+    const historial = cicloDe(op);
+    let antes;
+    for (let t = 0; t < historial.at(-1).fin_s; t += 0.1) {
+      const { partes } = enPuesto(op, historial, t),
+        [{ nodos }] = partes,
+        portico = partes.find((p) => p.modelo === "cargador-portico");
+      const ahora = JSON.stringify([nodos, portico.nodos]);
+      if (ahora === antes) continue;
+      antes = ahora;
+      const puestas = cajas
+        .filter(([n]) => portico.nodos[n] !== null)
+        .map(([n, c]) => [n, new Box3().setFromPoints([c.min, c.max].map((p) => punto(portico.base, punto(portico.nodos[n], p))))]);
+      for (const malla of mallas) {
+        const m = nodos[malla.nodo];
+        if (m === null) continue;
+        const pose = JSON.stringify(m ?? 0);
+        if (malla.pose !== pose) {
+          malla.pose = pose;
+          malla.en = malla.puntos.map((p) => punto(m, p));
+          malla.caja = new Box3().setFromPoints(malla.en);
+        }
+        for (const [n, c] of puestas) {
+          if (!c.intersectsBox(malla.caja)) continue;
+          for (let i = 0; i < malla.en.length; i += 3)
+            if (c.intersectsTriangle(tri.set(malla.en[i], malla.en[i + 1], malla.en[i + 2]))) {
+              toques.add(`${op}: ${n} con ${malla.nodo}`);
+              break;
+            }
+        }
+      }
+    }
+  }
+  assert.deepEqual([...toques], []);
+});
+
 test("la cadena portacables de la Junker no se rompe al correr el carro", async () => {
   const cajas = await cajasDe(modeloDe[turno.modelo.ruta["OP-90"].recurso], /eslabón \d+$/),
     // Del ramal de abajo al de arriba, pasando por el codo.

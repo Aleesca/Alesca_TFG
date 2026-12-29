@@ -85,8 +85,15 @@ const pie = (x) => [
 ];
 const enUves = (x) => [
   caja([x - 300, -40, -124], [x + 300, 40, -100], AZUL),
-  ...[-240, 240].flatMap((d) => [-1, 1].map((l) => caja([x + d - 15, l * 70 - 14, -100], [x + d + 15, l * 70 + 14, -20], OSCURO))),
+  ...[-180, 180].flatMap((d) => [-1, 1].map((l) => caja([x + d - 15, l * 70 - 14, -100], [x + d + 15, l * 70 + 14, -20], OSCURO))),
 ];
+
+// Dos pares de dedos a `x` del centro de la pieza y a `y` de su eje, con un travesaño cada par.
+const dedos = (x, y, medio) =>
+  [-x, x].flatMap((d) => [
+    ...[-y, y].map((l) => caja([d - medio, l - 8, -50], [d + medio, l + 8, 240], OSCURO)),
+    caja([d - medio, -y, 215], [d + medio, y, 240], OSCURO),
+  ]);
 
 export const esquemas = {
   "soporte-piezas": () =>
@@ -157,6 +164,8 @@ export const esquemas = {
     modelo({
       "Columna izquierda": [columna(-950)],
       "Columna derecha": [columna(950)],
+      // Detrás de la viga, para que la pieza pase por delante de una cuna a la otra.
+      "Columna retirada": [columna(950).translate(0, 300, 0), caja([880, 70, 3300], [1020, 370, 3440], AMARILLO)],
       Viga: [caja([-1010, -70, 3300], [1010, 70, 3440], AMARILLO)],
       "Viga transversal": [caja([-70, -70, 3440], [70, 1500, 3560], AMARILLO)],
       Prolongación: [caja([1010, -70, 3300], [2960, 70, 3440], AMARILLO), columna(2900)],
@@ -166,13 +175,10 @@ export const esquemas = {
       "Apoyos de la cuna de salida": enUves(2000),
       Mástil: [caja([-55, -55, 250], [55, 55, 2400], ACERO)],
       "Brazo telescópico": [caja([-45, 0, 265], [45, 1000, 325], AZUL)],
-      Pinza: [
-        caja([-280, -45, 235], [280, 45, 265], AZUL),
-        ...[-230, 230].flatMap((x) =>
-          [-92, 92].map((y) => caja([x - 18, y - 8, -50], [x + 18, y + 8, 240], OSCURO)),
-        ),
-        ...[-230, 230].map((x) => caja([x - 18, -92, 215], [x + 18, 92, 240], OSCURO)),
-      ],
+      Pinza: [caja([-280, -45, 235], [280, 45, 265], AZUL)],
+      Dedos: dedos(230, 92, 18),
+      // Caben entre los inductores de las dos estaciones de temple.
+      "Dedos estrechos": dedos(265, 76, 8),
     }),
   // Origen en el centro de la mano y frente hacia +Y.
   "utiles-de-mano": () =>

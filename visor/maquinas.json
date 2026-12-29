@@ -1856,9 +1856,9 @@
         "nodos": [
           "11 Medición en proceso y reavivador / brazo de medición 1"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0.3, 1],
-        "giro_grados": -20,
+        "giro_grados": -45,
         "eje": [1, 0, 0],
         "centro_mm": [0, 1010, 1431],
         "fuente": null
@@ -1867,9 +1867,9 @@
         "nodos": [
           "11 Medición en proceso y reavivador / brazo de medición 2"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0.3, 1],
-        "giro_grados": -20,
+        "giro_grados": -45,
         "eje": [1, 0, 0],
         "centro_mm": [0, 1330, 1415],
         "fuente": null
@@ -1950,7 +1950,7 @@
         "nodos": [
           "08 Luneta autocentrante de tres puntos / brazo superior"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0, 0.3],
         "giro_grados": 3,
         "eje": [1, 0, 0],
@@ -1961,7 +1961,7 @@
         "nodos": [
           "08 Luneta autocentrante de tres puntos / brazo inferior"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0, 0.3],
         "giro_grados": -2,
         "eje": [1, 0, 0],
@@ -1985,7 +1985,7 @@
           "08 Luneta autocentrante de tres puntos / brazo inferior",
           "08 Luneta autocentrante de tres puntos / cuerpo"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0.3, 1],
         "desplaza_mm": [0, -75.8, -63.7],
         "fuente": null
@@ -2715,7 +2715,7 @@
         "nodos": [
           "07 Luneta central / apoyo 3"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0, 0.3],
         "desplaza_mm": [0, 57.8, 15.9],
         "fuente": null
@@ -2725,7 +2725,7 @@
           "07 Luneta central / arco",
           "07 Luneta central / apoyo 1"
         ],
-        "mando": "garras",
+        "mando": "apoyos",
         "entre": [0, 1],
         "giro_grados": 120,
         "eje": [1, 0, 0],
@@ -4084,7 +4084,8 @@
       "portico": {
         "y_mm": -600,
         "alto_mm": 150,
-        "columna": "derecha",
+        "columna": "retirada",
+        "dedos": "Dedos estrechos",
         "salida_mm": [
           2000,
           0,
@@ -4149,7 +4150,7 @@
           ],
           "giro_grados": 0
         },
-        "suelo_mm": [[2570, -670, 2710, -530], [4520, -670, 4660, -530], [1390, -760, 1990, -440], [3390, -760, 3990, -440]]
+        "suelo_mm": [[2570, -370, 2710, -230], [4520, -670, 4660, -530], [1390, -760, 1990, -440], [3390, -760, 3990, -440]]
       }
     ],
     "ocultar": [

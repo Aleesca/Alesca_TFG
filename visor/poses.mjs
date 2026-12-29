@@ -364,15 +364,17 @@ function cambiador({ altura, herramienta: { sale, entra, cambio } } = LIBRE, cab
 }
 
 // Pórtico esquemático: el mástil sube y baja, y el brazo telescópico entra en la máquina con la pinza.
-function cargador({ cenital, cuna, columna = "izquierda", salida_mm }, base, pinza, z) {
+function cargador({ cenital, cuna, columna = "izquierda", salida_mm, dedos = "Dedos" }, base, pinza, z) {
   const [x, y, alto] = aplicar(inversa(base), pinza);
-  const enMastil = [x, cenital ? y : 0, alto];
+  const enMastil = [x, cenital ? y : 0, alto],
+    enPinza = desplazar([x, y, alto]);
   const si = (visible, pose = IDENTIDAD) => (visible ? pose : null);
   const pie = estirar(2, 0, (z - 120) / 1000),
     apoyos = desplazar([0, 0, z]);
   return {
     "Columna izquierda": si(columna === "izquierda"),
     "Columna derecha": si(columna === "derecha"),
+    "Columna retirada": si(columna === "retirada"),
     "Viga transversal": si(cenital),
     Prolongación: si(salida_mm),
     "Pie de la cuna": si(cuna !== false, pie),
@@ -381,7 +383,9 @@ function cargador({ cenital, cuna, columna = "izquierda", salida_mm }, base, pin
     "Apoyos de la cuna de salida": si(salida_mm, apoyos),
     Mástil: desplazar(enMastil),
     "Brazo telescópico": cenital || y < 1 ? null : producto(desplazar([x, 0, alto]), estirar(1, 0, y / 1000)),
-    Pinza: desplazar([x, y, alto]),
+    Pinza: enPinza,
+    Dedos: si(dedos === "Dedos", enPinza),
+    "Dedos estrechos": si(dedos === "Dedos estrechos", enPinza),
   };
 }
 
