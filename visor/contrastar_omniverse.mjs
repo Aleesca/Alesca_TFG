@@ -4,29 +4,36 @@ import { gunzipSync } from "node:zlib";
 import { Box3, Matrix4, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esquemas } from "./esquemas.mjs";
+import { carretillas } from "./carretillas.mjs";
+import { clase, filas, historia } from "./logistica.mjs";
 import { METROS, repartir } from "./nave.mjs";
 import { puesto as nombrePuesto } from "./nombres.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
+import { enCaja, enPatio } from "./patio.mjs";
+import { piezas, reparto } from "./pieza.mjs";
 import { puesto, situacion } from "./poses.mjs";
-import { clave, leer } from "./turno.mjs";
-import { trafico } from "./vehiculos.mjs";
+import { avanceEn, clave, faseEn, leer } from "./turno.mjs";
+import { HORQUILLAS_M, trafico } from "./vehiculos.mjs";
 
 const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
 // La aplicación guarda las matrices en coma flotante de 32 bits: a 100 m del origen, saltos de 0,008 mm.
 const TOLERANCIA_MM = 0.02;
-const { ejecucion, nodos, formas } = JSON.parse(readFileSync(process.argv[2]));
+const { ejecucion, nodos, formas, huecos, sitios, piezas: enPieza } = JSON.parse(readFileSync(process.argv[2]));
 const json = (nombre) => JSON.parse(readFileSync(new URL(nombre, RECURSOS)));
 const fichas = json("maquinas.json");
-const turno = await leer(readFileSync(new URL("turno.jsonl.gz", RECURSOS)));
-if (ejecucion !== turno.meta.runId) throw Error("La escena es de otro turno");
+const turno = await leer(readFileSync(new URL("jornada.jsonl.gz", RECURSOS)));
+if (ejecucion !== turno.meta.runId) throw Error("La escena es de otra jornada");
 const { unidades, ruta, plano } = turno.modelo;
 const { puestos } = repartir(unidades, json("implantacion.json"));
-const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno, trafico(turno.modelo, fichas, puestos, json("pasillos.json"), turno));
+const vehiculos = trafico(turno.modelo, fichas, puestos, json("pasillos.json"), turno);
+const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno, vehiculos);
+const recinto = json("logistica.json");
+const existencias = historia(turno.logistica);
 const enPlano = new Matrix4().setPosition(-plano.largo_m / 2, 0, plano.ancho_m / 2);
 
-const cuenta = { comparaciones: 0, puertas: 0, trabajando: 0, caminando: 0, oficina: 0 };
+const cuenta = { comparaciones: 0, puertas: 0, trabajando: 0, caminando: 0, oficina: 0, vehiculos: 0, camiones: 0, huecos: 0, cargas: 0, superficies: 0 };
 let peor = 0;
 const fallos = [];
 function comparar(donde, a, b) {
@@ -49,8 +56,129 @@ const escalar = (id) => {
   return new Matrix4().makeScale(e, e, e);
 };
 
+// Pose en la escena de algo que apoya en unas cotas de la nave.
+const enNave = ({ x, y, z = 0, giro = 0 }) =>
+  new Matrix4()
+    .makeTranslation(x - plano.largo_m / 2, z, plano.ancho_m / 2 - y)
+    .multiply(new Matrix4().makeRotationY((giro * Math.PI) / 180))
+    .multiply(new Matrix4().makeRotationX(-Math.PI / 2));
+const PATIO_Z = -1.3;
+const ELEVA_AGV_M = 0.12;
+const camiones = new Map(turno.logistica.camiones.map((c) => [c.id, c]));
+const equipo = carretillas({
+  ...recinto,
+  camiones,
+  atraques: Object.fromEntries(
+    Object.keys(recinto.puertas).map((p) => {
+      const [, x, y, tractora, semirremolque] = recinto.rutas["salida/" + p].poses[0];
+      return [p, { x, y, tractora, semirremolque }];
+    }),
+  ),
+});
+const agendas = Object.entries(
+  Object.groupBy(
+    filas(turno.logistica.movimientos).filter((m) => ["retractil", "contrapesada"].includes(m.medio)),
+    (m) => m.medio + "/" + m.unidad,
+  ),
+).map(([quien, lista]) => [quien, equipo.agenda(quien.split("/")[0], lista.toSorted((a, b) => a.toma_s - b.toma_s))]);
+for (const [sitio, medido] of Object.entries(sitios)) {
+  const [x, y, z] = recinto.sitios[sitio];
+  comparar("Hueco " + sitio, mm(medido), mm([x - plano.largo_m / 2, z, plano.ancho_m / 2 - y]));
+}
+
+/** Camiones, carretillas, AGV y bastidores de un instante. */
+function contrastarLogistica(t, medidos, ocupados) {
+  const { sitios: donde, piezas: cuantas } = existencias(t);
+  const soportes = new Map();
+  for (const [quien, linea] of agendas) {
+    const [medio, unidad] = quien.split("/");
+    const p = equipo.enLinea(linea, t);
+    soportes.set(quien, equipo.sobre(medio, p));
+    const nombre = `Logística/Carretillas/${medio === "retractil" ? "Retractil" : "Contrapesada"} ${unidad}/`;
+    comparar(`${nombre} en ${t}`, mm(medidos[nombre + "Cuerpo"]), mm(enNave({ x: p.x, y: p.y, giro: p.giro }).elements));
+    comparar(`${nombre} horquillas en ${t}`, [medidos[nombre + "Horquillas"][13] * 1000], [p.z * 1000]);
+    cuenta.vehiculos++;
+  }
+  const rodando = vehiculos(turno.activos(t).filter((e) => e.tipo === "misiones"), t);
+  const dibujados = Object.entries(medidos).filter(([k]) => /^Vehículos\/(?!Carga|cesta)/.test(k));
+  for (const v of rodando) {
+    if (v.viaje && turno.identificadas.has(v.viaje.id)) {
+      const a = (v.giro * Math.PI) / 180;
+      const [x, y] = [v.xy[0] + HORQUILLAS_M * Math.cos(a), v.xy[1] + HORQUILLAS_M * Math.sin(a)];
+      soportes.set("mision/" + v.viaje.id, { x, y, z: v.alza * ELEVA_AGV_M, giro: v.giro - 90 });
+    }
+    if (v.apoyada) continue;
+    const [x, z] = [v.xy[0] - plano.largo_m / 2, plano.ancho_m / 2 - v.xy[1]];
+    const error = Math.min(...dibujados.map(([, m]) => Math.hypot(m[12] - x, m[14] - z)));
+    comparar(`${v.flota} en ${t}`, [error * 1000], [0]);
+    cuenta.vehiculos++;
+  }
+  const enPlaya = new Map();
+  for (const [id, c] of camiones) {
+    const p = enPatio(c, recinto.rutas, t);
+    const caja = p && { ...enCaja(p, [0, 0, 0], recinto.enganche_m), z: PATIO_Z };
+    comparar(`Tractora ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Tractora/Cuerpo`]), p && mm(enNave({ x: p.x, y: p.y, z: PATIO_Z, giro: (p.tractora * 180) / Math.PI }).elements));
+    comparar(`Semirremolque ${id} en ${t}`, mm(medidos[`Logística/Camiones/${id}/Semirremolque/Cuerpo`]), p && mm(enNave(caja).elements));
+    if (p) enPlaya.set(id, p);
+    if (p) cuenta.camiones++;
+  }
+  // Cada bastidor está en su hueco o sobre lo que lo lleva, y no hay ninguno más.
+  const cargas = Map.groupBy(
+    Object.entries(medidos).filter(([k]) => k.startsWith("Logística/Cargas/")),
+    ([k]) => k.split("/")[2],
+  );
+  const sobran = new Set(Object.keys(ocupados));
+  let llevados = 0;
+  donde.forEach((sitio, b) => {
+    const c = clase(turno.logistica.bastidores[b], cuantas[b]);
+    if (sitio in recinto.sitios) {
+      if (ocupados[sitio] !== c) fallos.push(`${sitio} en ${t}: ${ocupados[sitio]} en vez de ${c}`);
+      sobran.delete(sitio);
+      cuenta.huecos++;
+      return;
+    }
+    const [zona, id, k] = sitio.split("/");
+    const lugar = zona !== "CAMION" ? soportes.get(sitio) : enPlaya.has(id) && enCaja(enPlaya.get(id), recinto.caja[camiones.get(id).plazas][k], recinto.enganche_m);
+    if (!lugar) return;
+    const esperado = enNave(lugar).elements;
+    const suyas = cargas.get(c) ?? [];
+    const distancia = ([, m]) => Math.max(...m.map((v, i) => Math.abs(v - esperado[i])));
+    comparar(`Bastidor ${b} en ${sitio} en ${t}`, [Math.min(...suyas.map(distancia)) * 1000], [0]);
+    llevados++;
+  });
+  for (const s of sobran) fallos.push(`${s} ocupado de más en ${t}`);
+  const dibujadas = [...cargas.values()].flat().length;
+  if (dibujadas !== llevados) fallos.push(`${dibujadas} bastidores en marcha en ${t} en vez de ${llevados}`);
+  cuenta.cargas += llevados;
+}
+
+// Triángulos ya trabajados y pendientes de cada grupo de superficies de la pieza.
+const solidos = piezas(new Uint8Array(gunzipSync(readFileSync(new URL("piezas.bin.gz", RECURSOS)))));
+for (const { t, puesto: j, triangulos } of enPieza) {
+  const actual = faseEn(turno.porPuesto.get(clave(unidades[j])) ?? [], t);
+  if (!actual || actual.e.operacion === "TAP-01") continue;
+  const { op, f } = avanceEn(ruta, actual);
+  const { base, grupos } = solidos[actual.e.familia];
+  const { i, g } = reparto(grupos, op, f);
+  let visto = 0;
+  const esperados = [base];
+  for (const { ops, rasgos } of grupos) {
+    const hechos = ops.includes(op) ? rasgos.reduce((n, r) => n + (visto < i ? r.triangulos : visto === i ? Math.round(r.triangulos * g) : 0) * (visto++ >= 0), 0) : 0;
+    esperados.push(hechos, rasgos.reduce((n, r) => n + r.triangulos, 0) - hechos);
+  }
+  // Además de la pieza se dibuja la herramienta, así que lo esperado tiene que estar entre lo medido.
+  const quedan = [...triangulos];
+  for (const n of esperados.filter(Boolean)) {
+    const k = quedan.indexOf(n);
+    if (k < 0) fallos.push(`${nombrePuesto(unidades[j])} en ${t}: falta una superficie de ${n} triángulos`);
+    else quedan.splice(k, 1);
+    cuenta.superficies++;
+  }
+}
+
 for (const [instante, medidos] of Object.entries(nodos)) {
   const t = Number(instante);
+  contrastarLogistica(t, medidos, huecos[instante]);
   const pendientes = new Set(Object.keys(medidos).filter((k) => /^(Puestos|Personal|Oficinas)\//.test(k)));
   const medido = (ruta_) => {
     pendientes.delete(ruta_);
@@ -139,7 +267,7 @@ for (const [id, caja] of cajas) {
   comparar("Cotas de " + id, cotas(caja), cotas(local));
 }
 console.log(
-  `${cuenta.comparaciones} comparaciones con ${cuenta.trabajando} personas trabajando, ${cuenta.caminando} caminando, ${cuenta.oficina} en oficinas y ${cuenta.puertas} puertas a medio abrir. Diferencia máxima ${peor.toFixed(4)} mm.`,
+  `${cuenta.comparaciones} comparaciones con ${cuenta.trabajando} personas trabajando, ${cuenta.caminando} caminando, ${cuenta.oficina} en oficinas, ${cuenta.puertas} puertas a medio abrir, ${cuenta.vehiculos} vehículos, ${cuenta.camiones} camiones, ${cuenta.huecos} huecos ocupados, ${cuenta.cargas} bastidores en marcha y ${cuenta.superficies} superficies en Pieza. Diferencia máxima ${peor.toFixed(4)} mm.`,
 );
 if (fallos.length || !Object.values(cuenta).every(Boolean)) {
   console.error(fallos.slice(0, 20).join("\n"));

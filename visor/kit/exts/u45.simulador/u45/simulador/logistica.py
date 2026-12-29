@@ -10,12 +10,11 @@ from collections import defaultdict
 import carb
 import carb.settings
 import numpy as np
-from pxr import Gf, UsdGeom, UsdLux, Vt
+from pxr import Gf, Sdf, UsdGeom, UsdLux, UsdShade, Vt
 
-from .gemelo import RAIZ
+from .gemelo import RAIZ, RECURSOS
 from .superficies import pintar, tono
 
-RECURSOS = RAIZ / "build/u45/recursos"
 VEHICULOS = RAIZ / "visor/modelos-locales/vehiculos.usdc"
 DE_VEHICULOS = ("Tractora", "Semirremolque", "Turismo")
 BANDEJAS_M = (0.2, 0.6, 1.0)
@@ -25,6 +24,9 @@ CAMPANA_M = 9.6
 # Una campana cada 12 × 12 m y una farola cada 24 m. La distribución y el flujo son de aspecto.
 CAMPANAS_CADA_M = 12
 VACIO = 0
+# Marco que rodea la base de un bastidor de 1,0 × 1,2 m. Se ve desde los dos lados del hueco.
+MARCA_M = (1.06, 1.26, 0.07)
+SENAL_M = {"bastidor": 0.13, "camion": 0.6}  # radio del cono que señala lo elegido
 
 
 def _yaw(grados):
@@ -71,6 +73,8 @@ class Logistica:
         self._estanterias()
         self._huecos()
         self._luces()
+        self.marcos = None
+        self._senal()
         self.ver(None, False)
 
     def _cargar(self, ruta, archivo, oculto=False):
@@ -197,6 +201,92 @@ class Logistica:
             tocados[id(grupo)] = grupo
         for grupo in tocados.values():
             grupo["instancias"].GetProtoIndicesAttr().Set(Vt.IntArray.FromNumpy(grupo["indices"]))
+
+    def contenido(self):
+        """Clase de bastidor que se dibuja en cada hueco ocupado, leída de la escena."""
+        lleno = {}
+        for i, (grupo, k) in self.grupo_de.items():
+            clase = grupo["instancias"].GetProtoIndicesAttr().Get()[k]
+            if clase != VACIO:
+                lleno[self.sitios[i][0]] = list(grupo["clases"])[clase]
+        return lleno
+
+    def posiciones(self):
+        """Posición de cada hueco en la escena, en metros."""
+        al_mundo = UsdGeom.XformCache().GetLocalToWorldTransform(
+            self.etapa.GetPrimAtPath(self.raiz)
+        )
+        lugares = {id(g): g["instancias"].GetPositionsAttr().Get() for g in self.grupos}
+        return {
+            self.sitios[i][0]: list(al_mundo.Transform(Gf.Vec3d(lugares[id(g)][k])))
+            for i, (g, k) in self.grupo_de.items()
+        }
+
+    def _luminoso(self, nombre, rgb):
+        """Color que se distingue también con poca luz, para señales que no son de la planta."""
+        material = UsdShade.Material.Define(
+            self.etapa, self.senales.AppendPath("Colores/" + nombre)
+        )
+        sombreado = UsdShade.Shader.Define(self.etapa, material.GetPath().AppendChild("Sombreado"))
+        sombreado.CreateIdAttr("UsdPreviewSurface")
+        sombreado.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(tono(rgb))
+        sombreado.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(tono(rgb) * 0.08)
+        material.CreateSurfaceOutput().ConnectToSource(sombreado.ConnectableAPI(), "surface")
+        return material
+
+    def _senal(self):
+        """Cono sobre lo elegido. Se mueve en la capa USD porque es un solo elemento."""
+        self.senales = self.raiz.AppendChild("Senales")
+        UsdGeom.Scope.Define(self.etapa, self.senales)
+        cono = UsdGeom.Cone.Define(self.etapa, self.senales.AppendChild("Elegido"))
+        cono.CreateRadiusAttr(1)
+        cono.CreateHeightAttr(2)
+        cono.CreateAxisAttr("Z")
+        self.cono, self.sitio_cono = cono, cono.AddTranslateOp()
+        cono.AddRotateXOp().Set(180)
+        self.tamano_cono = cono.AddScaleOp()
+        UsdShade.MaterialBindingAPI.Apply(cono.GetPrim()).Bind(self._luminoso("Elegido", 0xD6246E))
+
+    def senalar(self, objeto, punto):
+        """``punto`` llega en ejes de la escena y el recinto usa los de la nave."""
+        self.cono.CreateVisibilityAttr().Set("inherited" if punto else "invisible")
+        if punto:
+            largo, ancho = self.geo["nave_m"]
+            x, y, z = punto
+            radio = SENAL_M[objeto[0]]
+            self.tamano_cono.Set(Gf.Vec3f(radio))
+            self.sitio_cono.Set(Gf.Vec3d(x + largo / 2, ancho / 2 - z, y + radio))
+
+    def preparar_marcas(self, modos):
+        """Un marco de cada color para todos los huecos. Solo se dibujan los marcados."""
+        if self.marcos:
+            return
+        self.marcos = UsdGeom.PointInstancer.Define(self.etapa, self.senales.AppendChild("Marcas"))
+        self.clases = {}
+        for clase, _, rgb in (c for m in modos.values() for c in m["clases"]):
+            k = self.clases[clase] = len(self.clases)
+            caja = UsdGeom.Cube.Define(
+                self.etapa, self.marcos.GetPath().AppendPath(f"Modelos/_{k}")
+            )
+            caja.CreateSizeAttr(1)
+            caja.AddTranslateOp().Set(Gf.Vec3d(0, 0, MARCA_M[2] / 2))
+            caja.AddScaleOp().Set(Gf.Vec3f(*MARCA_M))
+            UsdShade.MaterialBindingAPI.Apply(caja.GetPrim()).Bind(self._luminoso(clase, rgb))
+            self.marcos.GetPrototypesRel().AddTarget(caja.GetPath())
+        self.marcar([])
+
+    def marcar(self, marcas):
+        lugares = [self.sitios[i][1] for i, _ in marcas]
+        with Sdf.ChangeBlock():
+            self.marcos.CreateProtoIndicesAttr().Set(
+                Vt.IntArray([self.clases[c] for _, c in marcas])
+            )
+            self.marcos.CreatePositionsAttr().Set(
+                Vt.Vec3fArray([Gf.Vec3f(*map(float, p[:3])) for p in lugares])
+            )
+            self.marcos.CreateOrientationsAttr().Set(
+                _yaw([p[3] for p in lugares]) if lugares else Vt.QuathArray()
+            )
 
     def _luces(self):
         """Campanas en la nave y farolas en el patio, con una luz cada una."""

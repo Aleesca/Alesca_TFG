@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[6]
+RECURSOS = RAIZ / "build/u45/recursos"
 
 
 class Gemelo:

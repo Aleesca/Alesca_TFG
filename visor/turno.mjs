@@ -135,6 +135,8 @@ export async function leer(bytes) {
     porPuesto,
     misiones,
     logistica,
+    // Lo que hay que sumar a una marca para tener su fecha civil. Un turno suelto no la lleva.
+    origen_s: config.calendario ? Date.parse(config.calendario.inicio + "Z") / 1000 - a : 0,
     // Misiones cuya carga es un bastidor con nombre y lo dibuja la logística.
     identificadas: new Set(logistica?.vias.map(([id]) => id)),
     indicadores: (t) =>

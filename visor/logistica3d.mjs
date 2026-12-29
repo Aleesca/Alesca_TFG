@@ -8,6 +8,7 @@ import { HORQUILLAS_M } from "./vehiculos.mjs";
 
 const PATIO_Z = -1.3; // el patio queda por debajo de la nave
 const SUBE_M = 0.12; // elevación del AGV de taller
+const ALTO_BASTIDOR_M = 1.45;
 const HOJA_M = 3.2; // recorrido vertical de la puerta de muelle
 const GRADO = Math.PI / 180;
 
@@ -111,8 +112,45 @@ export function logistica(grupo, geo) {
   };
 
   let dibujados = [];
+  // Dónde quedó cada bastidor y cada camión en el último cuadro, en metros de nave.
+  const sitioDe = new Map(),
+    camionEn = new Map();
+  const alMundo = ({ x, y, z = 0 }) => [x - largo / 2, z, ancho / 2 - y];
+  /** Coordenadas de un punto en los ejes de otro sitio. */
+  const enEjes = ({ x, y, giro = 0 }, p) => {
+    const [c, s] = [Math.cos(giro * GRADO), Math.sin(giro * GRADO)];
+    return [(p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s];
+  };
+  const centro = (p) => ({ ...enCaja(p, [-5.5, 0, 0], geo.enganche_m), z: PATIO_Z + 4.2 });
   return {
     de,
+    /** Punto de la escena sobre un bastidor o un camión. Nada si no está en el recinto. */
+    donde([tipo, id]) {
+      if (tipo === "camion") return camionEn.has(id) ? alMundo(centro(camionEn.get(id))) : null;
+      const l = sitioDe.get(id);
+      return l ? alMundo({ ...l, z: (l.z ?? 0) + ALTO_BASTIDOR_M }) : null;
+    },
+    /** Desde dónde se mira de cerca, respecto a ese punto. En una estantería, desde su pasillo. */
+    cerca([tipo, id]) {
+      if (tipo === "camion") return [16, 7, 14];
+      const { pasillo } = sitioDe.get(id) ?? {};
+      return pasillo ? [2.6, 0.9, 3.4 * pasillo] : [4.5, 2.2, 3];
+    },
+    /** Bastidor o camión al que pertenece un punto de la escena. */
+    tocado([x, z, y]) {
+      const p = { x: x + largo / 2, y: ancho / 2 - y };
+      for (const [b, l] of sitioDe) {
+        const [u, v] = enEjes(l, p).map(Math.abs);
+        const alto = z - (l.z ?? 0);
+        if (u < 0.53 && v < 0.63 && alto > -0.02 && alto < ALTO_BASTIDOR_M + 0.1) return ["bastidor", b];
+      }
+      for (const [id, c] of camionEn) {
+        const [u, v] = enEjes(enCaja(c, [0, 0, 0], geo.enganche_m), p);
+        const [w, k] = enEjes({ x: c.x, y: c.y, giro: c.tractora / GRADO }, p);
+        if ((u > -12.4 && u < 1.6 && Math.abs(v) < 1.4) || (w > -1.5 && w < 5.6 && Math.abs(k) < 1.5)) return ["camion", id];
+      }
+      return null;
+    },
     /** Coloca lo que se mueve y devuelve los huecos cuyo contenido ha cambiado desde la llamada anterior. */
     actualizar(turno, vehiculos, t) {
       raiz.visible = Boolean(turno.logistica);
@@ -125,6 +163,7 @@ export function logistica(grupo, geo) {
         const c = clase(bastidores[b], piezas);
         const k = cuenta.get(c) ?? 0;
         cuenta.set(c, k + 1);
+        sitioDe.set(b, lugar);
         poner(["Cargas", c, `Bastidor ${k + 1}`], "Cargas/" + c, suelo(lugar));
       }
       const poses = new Map();
@@ -140,11 +179,12 @@ export function logistica(grupo, geo) {
           poses.set("mision/" + v.viaje.id, { x, y, z: v.alza * SUBE_M, giro: v.giro - 90 });
         }
       const puertas = Object.fromEntries(Object.keys(geo.puertas).map((p) => [p, { hoja: 0, rampa: 0, ocupada: false }]));
-      const enPlaya = new Map();
+      sitioDe.clear();
+      camionEn.clear();
       for (const c of camiones.values()) {
         const p = enPatio(c, geo.rutas, t);
         if (!p) continue;
-        enPlaya.set(c.id, p);
+        camionEn.set(c.id, p);
         vehiculo(["Camiones", c.id, "Tractora"], "Tractora", suelo({ x: p.x, y: p.y, z: PATIO_Z, giro: p.tractora / GRADO }), p);
         const pivote = { ...enCaja(p, [0, 0, 0], geo.enganche_m), z: PATIO_Z };
         vehiculo(["Camiones", c.id, "Semirremolque"], "Semirremolque", suelo(pivote), p);
@@ -165,11 +205,14 @@ export function logistica(grupo, geo) {
         const i = indice.get(sitio);
         if (i !== undefined) {
           huecos[i] = clase(bastidores[b], ahora.piezas[b]);
+          const [x, y, z, giro] = geo.sitios[sitio];
+          const [zona, , lado] = sitio.split("/");
+          sitioDe.set(b, { x, y, z, giro, pasillo: zona in geo.almacenes && (lado === "N" ? 1 : -1) });
           return;
         }
         if (sitio.startsWith("CAMION/")) {
           const [, id, k] = sitio.split("/");
-          const p = enPlaya.get(id);
+          const p = camionEn.get(id);
           if (p) carga(b, ahora.piezas[b], enCaja(p, geo.caja[camiones.get(id).plazas][k], geo.enganche_m));
         } else if (poses.has(sitio)) carga(b, ahora.piezas[b], poses.get(sitio));
       });

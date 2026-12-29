@@ -1,6 +1,6 @@
 # Simulador U-45 para Windows
 
-El simulador tiene dos aplicaciones con el mismo turno, las mismas máquinas y los mismos gestos. `U45.exe` es la ligera y funciona en cualquier Windows. La de [Omniverse](#omniverse) dibuja la planta con trazado de rayos y necesita una tarjeta RTX.
+El simulador tiene dos aplicaciones con las mismas máquinas y los mismos gestos. `U45.exe` es la ligera, funciona en cualquier Windows y abre turnos de 8 h. La de [Omniverse](#omniverse) dibuja la planta con trazado de rayos, necesita una tarjeta RTX y abre además una [jornada entera](#jornada) con sus almacenes, muelles y camiones.
 
 Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y Three.js para dibujar la planta. **Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
 
@@ -112,6 +112,8 @@ No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicac
 ./visor/omniverse.ps1
 ```
 
+Se abre con la jornada. **Abrir segundo turno**, en el **Menú**, cambia al turno de 8 h, y `-Archivo` arranca con otro paquete.
+
 Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento.
 
 Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
@@ -121,26 +123,48 @@ Las poses, los estados y los textos salen de los mismos módulos que usa `U45.ex
 - [`logistica3d.mjs`](logistica3d.mjs) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mjs`](logistica.mjs) guarda dónde está cada bastidor, [`carretillas.mjs`](carretillas.mjs) mueve las de almacén y muelle y [`patio.mjs`](patio.mjs), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
 - [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 
+### Jornada
+
+El [exportador](../scripts/simulacion/exportar_turno.py) guarda con `--jornada` un día productivo, de las 22 h a las 22 h siguientes. Reúne en una sola historia las misiones del motor, una réplica de los [muelles](../scripts/simulacion/dimensionar_muelles_des.py) y los traslados de almacén. [`jornada_logistica.py`](../scripts/simulacion/jornada_logistica.py) sigue cada bastidor con su nombre desde el arranque de la planta, así que a las 22 h las cargas en marcha y los camiones atracados están donde los dejó el día anterior.
+
+- **Vistas.** **Recepción**, **Expedición**, **Pasillo** y **Patio** añaden un panel con los bastidores de cada familia, los huecos libres, los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
+- **Bastidores.** Pulsa uno para ver su familia, sus piezas, su estado, su lugar y su próximo traslado. **Movimiento anterior** y **Movimiento siguiente** recorren su historia y **Acercar** lleva la cámara hasta él.
+- **Camiones.** Púlsalos en el patio o en el panel. La ficha lleva la cita, la puerta y la carga pendiente, y los botones de tiempo recorren las fases de la visita.
+- **Marcas.** El desplegable de la derecha señala los huecos con movimiento en la última hora o el estado de calidad de cada bastidor.
+
+Los tiempos no tienen todos el mismo origen, y el paquete lo anota en `procedencia`.
+
+| Movimiento | De dónde salen las horas |
+| --- | --- |
+| AGV con carga | Registradas por el motor |
+| Retráctiles | Calculadas con el ciclo publicado de cada almacén |
+| Contrapesadas | Repartidas dentro de la manipulación que da el modelo de muelles |
+| AGV que devuelve vacíos | Sin registro. El bastidor cambia de sitio a la hora de llegada y el viaje no se dibuja |
+
+Entre la toma y la entrega, el camino, los giros y la elevación son ilustrativos. Los camiones siguen el [plano de maniobras](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg). El que llega espera fuera del recinto mientras otro sale. El reproductor no cambia ninguna hora: si una carga no cabe en su sitio de transferencia o le falta material, lo guarda en `avisos` y sigue.
+
+[`existencias.mjs`](existencias.mjs) prepara las fichas, el panel y las marcas.
+
 ### Comprobación
 
 ```powershell
 ./visor/omniverse.ps1 -Comprobar
 ```
 
-Recorre 31 instantes del turno en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. Falla si algo difiere más de 0,02 mm. No mide los vehículos ni la vista **Pieza**.
+Recorre 31 instantes de la jornada en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. También los AGV, las carretillas, los camiones, el bastidor de cada hueco y los que van en marcha. En **Pieza** cuenta los triángulos de cada superficie, salvo en TAP-01. Falla si algo difiere más de 0,02 mm.
 
 ### Vídeo
 
-La opción del menú graba la vista actual. Sin abrir la ventana, este comando graba el turno completo a 120 veces su velocidad con un recorrido por la nave
+La opción del menú graba la vista actual. Sin abrir la ventana, este comando graba la jornada completa a 120 veces su velocidad con un recorrido por la nave
 
 ```powershell
 ./visor/omniverse.ps1 -Video build/u45/omniverse/turno.mp4
 ```
 
-A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de golpe. Para ver una carga a velocidad real, elige un puesto por su índice en `modelo.unidades` y un tramo en segundos del día
+A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de golpe. Para ver una carga a velocidad real, elige un puesto por su índice en `modelo.unidades` y un tramo en segundos del paquete
 
 ```powershell
-./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
+./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Archivo build/u45/recursos/turno.jsonl.gz -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
 ```
 
 El vídeo lleva la hora, los colores de estado y el aviso sobre los movimientos ilustrativos. El recorrido de la cámara está en [`recorrido.mjs`](recorrido.mjs). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.

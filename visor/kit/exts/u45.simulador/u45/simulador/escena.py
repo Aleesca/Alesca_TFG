@@ -60,6 +60,7 @@ class Escena:
         sol.AddTransformOp().Set(mirar(Gf.Vec3d(-80, 165, 65), Gf.Vec3d(0)))
         self.geometrias = {}
         self.mallas = {}
+        self.de_modelo = {}  # número de instancia: ruta de lo que se carga de un archivo
         self.instancias = {}  # número de instancia: su prim
         self.matrices = {}  # número de instancia: el atributo con su matriz
         self.vivas = {}  # número de instancia: su matriz en Fabric
@@ -106,6 +107,9 @@ class Escena:
             self.geometrias[g["id"]] = g
         modelos = [(m, self.logistica.modelo(m["modelo"])) for m in nuevas["modelos"]]
         self.logistica.llenar(cuadro["huecos"])
+        self.logistica.senalar(*(cuadro["senal"] or (None, None)))
+        if cuadro["marcas"] is not None:
+            self.logistica.marcar(cuadro["marcas"])
         # Un solo aviso de cambio por cuadro, también para miles de instancias.
         with Sdf.ChangeBlock():
             aspectos = {a["id"]: a for a in cuadro["aspectos"]}
@@ -228,6 +232,7 @@ class Escena:
             dentro.referenceList.prependedItems = [Sdf.Reference("", modelo)]
             dentro.instanceable = True
         self._registrar(m["primero"], prim)
+        self.de_modelo[m["primero"]] = m["ruta"]
 
     def _recortar(self, m, desde, n):
         indices = m["g"]["indices"][desde : desde + n].astype(np.int32)
