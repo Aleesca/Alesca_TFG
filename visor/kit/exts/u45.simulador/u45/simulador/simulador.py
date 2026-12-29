@@ -118,6 +118,7 @@ class Simulador:
         # Construir una pieza tarda un momento. La cámara espera a que esté.
         cuadro = await self.pedir_cuadro()
         self.encuadrar(self.vista["camara"])
+        self.escena.logistica.ver(self.turno["jornada"], self.vista["camara"].get("dentro", False))
         self.mover(self.t)
         self._avisar("vista")
         self.mostrar(cuadro)

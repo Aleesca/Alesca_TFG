@@ -26,12 +26,14 @@ PASO_COLUMNA_M, PASO_FILA_M = BASTIDOR_M[0] + 0.1, BASTIDOR_M[1] + 0.1
 PASO_NIVEL_M = 7.2 / 4
 PD_POR_ALMACEN = 4
 # OP-OUT no tiene replanteo. Este reparto es ilustrativo: por puerta, una zona para el pedido
-# preparado y otra para los vacíos que trae el camión, con un pasillo central.
+# preparado, servida desde el oeste, y otra para los vacíos que trae el camión, servida desde el este.
 ACOPIO_CALLES, ACOPIO_FONDO = 3, 9
 # La banda de aparcamiento empieza al sur del vial de bomberos. Los cruces peatonales son ilustrativos.
 BANDA_SUR_Y_M, MARGEN_FILA_M = -8.0, 6.0
 CRUCES_X_M = (63.5, 148.5)
-ACOPIO_X_M = {"PEDIDO": 8.0, "RETORNO": 24.0}
+ACOPIO_X_M = {"PEDIDO": 8.0, "RETORNO": 20.0}
+# Cara interior del testero delante del pivote de enganche.
+TESTERO_M = 1.35
 
 
 def _elementos():
@@ -131,13 +133,22 @@ def suelo():
 
 
 def caja_camion():
-    """Bastidores dentro del semirremolque atracado, desde el testero: dos por fila y 13 filas."""
-    ancho = BASTIDOR_M[1] + 0.03
-    return [
-        (-13.7 + 0.2 + (i + 0.5) * (BASTIDOR_M[0] + 0.02), lado * ancho / 2)
-        for i in range(op_in.VACIOS_POR_CAMION // 2)
-        for lado in (-1, 1)
-    ]
+    """Bastidores en el semirremolque, desde el testero: ``x`` hacia la cabeza desde el pivote, ``y`` y giro.
+
+    Hasta 22 van con los 1,2 m a lo largo, como los toman la contrapesada y las calles de suelo. Los 26 solo
+    caben con los 1,2 m a lo ancho, así que la contrapesada tendría que tomarlos por el otro lado.
+    """
+    return {
+        2 * filas: [
+            (TESTERO_M - (i + 0.5) * paso, lado * separacion / 2, giro)
+            for i in range(filas)
+            for lado in (-1, 1)
+        ]
+        for filas, paso, separacion, giro in (
+            (11, BASTIDOR_M[1] + 0.02, BASTIDOR_M[0] + 0.2, 90),
+            (op_in.VACIOS_POR_CAMION // 2, BASTIDOR_M[0] + 0.02, BASTIDOR_M[1] + 0.03, 0),
+        )
+    }
 
 
 def aparcamiento():
@@ -195,7 +206,7 @@ def calcular():
         "almacenes": almacenes(),
         "sitios": redondo,
         "transferencias": {"/".join(k): v for k, v in transferencias().items()},
-        "caja": [[round(v, 4) for v in s] for s in caja_camion()],
+        "caja": {n: [[round(v, 4) for v in s] for s in c] for n, c in caja_camion().items()},
         "puertas": puertas(),
         "aparcamiento": [[round(v, 3) for v in p] for p in aparcamiento()],
     }

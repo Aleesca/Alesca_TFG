@@ -353,7 +353,8 @@ def bastidor(nombre, material):
         f.caja("plastico_negro", (-0.45, 0.45), (-0.55, 0.55), (z - 0.03, z - 0.01))
         for y in (-0.57, 0.57):
             f.caja(material, (-0.47, 0.47), (y - 0.015, y + 0.015), (z - 0.04, z))
-    f.caja("matricula", (-0.13, 0.13), (-0.605, -0.6), (1.2, 1.34))
+    for y in ((-0.605, -0.6), (0.6, 0.605)):
+        f.caja("matricula", (-0.13, 0.13), y, (1.2, 1.34))
     f.objeto()
 
 
@@ -606,6 +607,55 @@ def guardar(nombre):
     )
 
 
+def ruido(n, octavas, semilla):
+    """Ruido entre 0 y 1 que se repite sin costura, de menor a mayor frecuencia."""
+    azar = np.random.default_rng(semilla)
+    k = np.minimum(np.arange(n), n - np.arange(n))
+    radio = np.hypot(*np.meshgrid(k, k))
+    fase = np.fft.fft2(azar.standard_normal((n, n)))
+    suma = sum(
+        peso * np.real(np.fft.ifft2(fase * np.exp(-((radio / f - 1) ** 2) * 4)))
+        for f, peso in octavas
+    )
+    bajo, alto = np.percentile(suma, (0.5, 99.5))
+    return np.clip((suma - bajo) / (alto - bajo), 0, 1)
+
+
+def imagen(nombre, valores, color=True):
+    n = len(valores)
+    if valores.ndim == 2:
+        valores = np.repeat(valores[..., None], 3, axis=2)
+    pixeles = np.concatenate([valores, np.ones((n, n, 1))], axis=2).astype(np.float32)
+    im = bpy.data.images.new(nombre, n, n)
+    im.colorspace_settings.name = "sRGB" if color else "Non-Color"
+    im.pixels.foreach_set(pixeles.ravel())
+    im.filepath_raw, im.file_format = str(SALIDA / "texturas" / f"{nombre}.png"), "PNG"
+    im.save()
+
+
+def relieve(altura, fuerza):
+    """Mapa de normales de una superficie que se repite."""
+    dx, dy = (np.roll(altura, 1, k) - np.roll(altura, -1, k) for k in (1, 0))
+    normal = np.dstack((dx * fuerza, dy * fuerza, np.ones_like(altura)))
+    return normal / np.linalg.norm(normal, axis=2, keepdims=True) / 2 + 0.5
+
+
+def texturas():
+    """Superficies procedurales que se repiten: color alrededor de su tono medio, rugosidad y relieve."""
+    (SALIDA / "texturas").mkdir(parents=True, exist_ok=True)
+    n = 1024
+    manchas = ruido(n, ((3, 1), (9, 0.7), (30, 0.3)), 1)
+    grano = ruido(n, ((120, 0.6), (260, 1)), 2)
+    imagen("hormigon", 0.62 + 0.16 * manchas + 0.06 * grano)
+    imagen("hormigon_rugoso", 0.55 + 0.3 * manchas + 0.1 * grano, color=False)
+    imagen("asfalto", 0.36 + 0.1 * manchas + 0.3 * grano**2)
+    imagen("asfalto_relieve", relieve(grano, 1.4), color=False)
+    imagen("terreno", 0.42 + 0.3 * manchas[..., None] * [1, 0.9, 0.7] + 0.2 * grano[..., None])
+    onda = np.tile(np.clip(np.sin(np.arange(n) * 2 * np.pi * 4 / n) * 2, -1, 1), (n, 1))
+    imagen("chapa_relieve", relieve(onda, 12), color=False)
+    imagen("pintura_relieve", relieve(ruido(n, ((60, 1), (140, 0.6)), 3), 0.25), color=False)
+
+
 def vaciar():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -614,6 +664,7 @@ def main():
     geo = json.loads((RECURSOS / "logistica.json").read_text(encoding="utf-8"))
     plano = json.loads((RAIZ / "visor/patio.json").read_text(encoding="utf-8"))
     vaciar()
+    texturas()
     retractil()
     contrapesada()
     bastidor("BastidorPreforma", "bastidor_preforma")

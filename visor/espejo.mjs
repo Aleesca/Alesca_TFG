@@ -1,4 +1,5 @@
 // Refleja una escena de Three.js fuera del navegador. Cada llamada devuelve solo lo que ha cambiado desde la anterior.
+// Un nodo con `userData.modelo` no lleva malla: la aplicación carga ese modelo de su archivo y aquí solo viaja su pose.
 import * as T from "three";
 
 // Con más instancias que estas, la malla viaja como una nube de puntos fija y solo cambia cuántos se ven.
@@ -27,9 +28,17 @@ const rutaDe = (o) => {
 export function espejo(raices) {
   const geometrias = new Map(),
     mallas = new Map();
-  let siguiente = 0;
+  let siguiente = 0,
+    siguienteMalla = 0;
 
+  function altaModelo(o, raiz, nuevas) {
+    const x = { primero: siguiente++, n: 1, nube: false, matrices: new Float32Array(16), visibles: new Uint8Array(1) };
+    mallas.set(o, x);
+    nuevas.modelos.push({ primero: x.primero, ruta: [raiz, ...o.userData.ruta()], modelo: o.userData.modelo });
+    return x;
+  }
   function alta(o, raiz, nuevas) {
+    if (o.userData.modelo) return altaModelo(o, raiz, nuevas);
     let geometria = geometrias.get(o.geometry);
     if (geometria === undefined) {
       geometrias.set(o.geometry, (geometria = geometrias.size));
@@ -47,7 +56,7 @@ export function espejo(raices) {
     }
     const capacidad = o.isInstancedMesh ? o.instanceMatrix.count : 1;
     const nube = capacidad > NUBE;
-    const x = { id: mallas.size, primero: siguiente, n: nube ? 1 : capacidad, nube };
+    const x = { id: siguienteMalla++, primero: siguiente, n: nube ? 1 : capacidad, nube };
     x.matrices = new Float32Array(16 * x.n);
     x.visibles = new Uint8Array(x.n);
     siguiente += x.n;
@@ -64,7 +73,7 @@ export function espejo(raices) {
   }
 
   return function cambios() {
-    const nuevas = { geometrias: [], mallas: [] };
+    const nuevas = { geometrias: [], mallas: [], modelos: [] };
     const ids = [],
       matrices = [],
       ocultas = [],
@@ -109,6 +118,7 @@ export function espejo(raices) {
         }
         Object.assign(x, { version, visible });
       }
+      if (o.userData.modelo) return;
       if (x.nube && x.count !== o.count) cuentas.push([x.id, o.count]);
       x.count = o.count;
       if (o.instanceColor && x.tinte !== o.instanceColor.version) {
@@ -137,7 +147,7 @@ export function espejo(raices) {
     }
     function recorrer(o, raiz, visible) {
       const se_ve = visible && o.visible;
-      if (o.isMesh && !o.material.map) revisar(o, raiz, se_ve);
+      if (o.userData.modelo || (o.isMesh && !o.material.map)) revisar(o, raiz, se_ve);
       for (const h of o.children) recorrer(h, raiz, se_ve);
     }
     for (const [nombre, raiz] of Object.entries(raices)) {

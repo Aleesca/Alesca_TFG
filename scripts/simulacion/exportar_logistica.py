@@ -28,7 +28,12 @@ def calzada(rutas):
 
 if __name__ == "__main__":
     rutas = recorridos.exportar()
-    datos = {**geometria.calcular(), "rutas": rutas, "calzada": calzada(rutas)}
+    datos = {
+        **geometria.calcular(),
+        "enganche_m": recorridos.ENGANCHE,
+        "rutas": rutas,
+        "calzada": calzada(rutas),
+    }
     ruta = DESTINO / "logistica.json"
     ruta.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(

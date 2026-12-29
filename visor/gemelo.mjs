@@ -7,11 +7,13 @@ import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { espejo } from "./espejo.mjs";
+import { logistica } from "./logistica3d.mjs";
 import {
   AVISO,
   PISOS,
   SIN_ZANCADA,
   VISTAS,
+  VISTAS_RECINTO,
   apertura,
   avance,
   balance,
@@ -67,16 +69,22 @@ async function planta(modelo) {
   const junta = bytes("junta.bin");
   const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer));
   const pieza = celdaPieza(raices.Pieza, new Uint8Array(gunzipSync(bytes("piezas.bin.gz"))));
+  const almacenes = logistica(raices.Planta, json("logistica.json"));
+  const huecos = [];
   const mostrar = (nombre) => {
     for (const [k, r] of Object.entries(raices)) r.visible = k === nombre;
   };
   return {
     mapa,
     cambios: espejo(raices),
+    // Contenido nuevo de los huecos de almacén y las calles de suelo desde el cuadro anterior.
+    huecos: () => huecos.splice(0),
     graficos: {
-      planta(...args) {
+      planta(suyo, ocupadas, viajes, t, ...resto) {
         mostrar("Planta");
-        return mapa.actualizar(...args);
+        const lectura = mapa.actualizar(suyo, ocupadas, viajes, t, ...resto);
+        huecos.push(...almacenes.actualizar(suyo, lectura.enMarcha, t));
+        return lectura;
       },
       tapa(...args) {
         mostrar("Tapa");
@@ -106,11 +114,12 @@ const ordenes = {
       inicio_s,
       fin_s,
       ...apertura(turno),
+      jornada: Boolean(turno.logistica),
       colores,
       estados: ESTADOS,
       alertas: [...ALERTAS],
       familias: LINEAS,
-      vistas: VISTAS,
+      vistas: turno.logistica ? { ...VISTAS, ...VISTAS_RECINTO } : VISTAS,
       pisos: PISOS,
       sin_zancada: SIN_ZANCADA,
       aviso: AVISO,
@@ -128,7 +137,7 @@ const ordenes = {
   vista({ modo, seleccion }) {
     const u = turno.modelo.unidades[seleccion];
     const { posiciones, pisos } = escena.mapa;
-    const c = camara(modo, posiciones[seleccion], esTapa(modo, u));
+    const c = camara(modo, posiciones[seleccion], esTapa(modo, u), turno.modelo.plano);
     pisos.forEach((g, i) => (g.visible = c.piso < 0 || i <= c.piso));
     return {
       camara: c,
@@ -160,6 +169,7 @@ const ordenes = {
       evento,
       ficha: evento === conocido ? null : ficha(turno, u, e, t),
       ...resto,
+      huecos: escena.huecos(),
       nuevas,
       ids,
       matrices,

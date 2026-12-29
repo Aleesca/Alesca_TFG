@@ -11,10 +11,13 @@ import numpy as np
 import usdrt
 from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
 
+from .logistica import Logistica
+
 BASE = Sdf.Path("/U45")
 FORMAS = BASE.AppendChild("Formas")
 MATERIALES = BASE.AppendChild("Materiales")
 CAMARA = BASE.AppendChild("Camara")
+PLANTA = BASE.AppendChild("_Planta")
 F = Sdf.ValueTypeNames
 UNIFORMES = {"subdivisionScheme", "info:id", "xformOpOrder"}
 
@@ -66,6 +69,8 @@ class Escena:
         self.escondidas = set()
         self.materiales = {}
         self.raices = {}
+        UsdGeom.Xform.Define(etapa, PLANTA)
+        self.logistica = Logistica(etapa, BASE, PLANTA)
 
     def _vincular(self):
         """Fabric recibe un nodo nuevo al dibujar el cuadro siguiente a su alta."""
@@ -99,11 +104,15 @@ class Escena:
         nuevas = cuadro["nuevas"]
         for g in nuevas["geometrias"]:
             self.geometrias[g["id"]] = g
+        modelos = [(m, self.logistica.modelo(m["modelo"])) for m in nuevas["modelos"]]
+        self.logistica.llenar(cuadro["huecos"])
         # Un solo aviso de cambio por cuadro, también para miles de instancias.
         with Sdf.ChangeBlock():
             aspectos = {a["id"]: a for a in cuadro["aspectos"]}
             for m in nuevas["mallas"]:
                 self._alta(m, aspectos.pop(m["id"]))
+            for m, modelo in modelos:
+                self._alta_modelo(m, modelo)
             for a in aspectos.values():
                 self._pintar(self.mallas[a["id"]], a)
             for k, visible in cuadro["raices"].items():
@@ -202,11 +211,23 @@ class Escena:
             else:
                 prim.referenceList.prependedItems = [Sdf.Reference("", cuerpo)]
                 prim.instanceable = not m["tenida"]
-            self.instancias[i] = prim
-            self.matrices[i] = self._colocar(prim)
-            self.vistas[i] = self._ver(prim, False)
-            self.escondidas.add(i)
-            self.por_vincular.append(i)
+            self._registrar(i, prim)
+
+    def _registrar(self, i, prim):
+        self.instancias[i] = prim
+        self.matrices[i] = self._colocar(prim)
+        self.vistas[i] = self._ver(prim, False)
+        self.escondidas.add(i)
+        self.por_vincular.append(i)
+
+    def _alta_modelo(self, m, modelo):
+        """Nodo de un modelo que se carga de su archivo. Lleva dentro su propio desplazamiento."""
+        prim = self._nodo(m["ruta"])
+        if modelo:
+            dentro = self._prim(prim.path.AppendChild("Modelo"), "Xform")
+            dentro.referenceList.prependedItems = [Sdf.Reference("", modelo)]
+            dentro.instanceable = True
+        self._registrar(m["primero"], prim)
 
     def _recortar(self, m, desde, n):
         indices = m["g"]["indices"][desde : desde + n].astype(np.int32)

@@ -47,16 +47,18 @@ function enVia({ xy, acumulado, largo: total }, s) {
   return { xy: punto(s), giro: rumbo(punto(Math.max(0, s - 0.3)), punto(Math.min(total, s + 0.3))) };
 }
 
-/** Vehículo de una misión. Va y vuelve por el mismo camino y está parado mientras recoge y deposita. `alza` va de 0 a 1. */
-export function enMision(e, camino, t) {
+/** Vehículo de una misión. Va y vuelve por el mismo camino y está parado mientras recoge y deposita. `alza` va de 0 a 1.
+ * Un bastidor `propia` cambia de sitio en `recogida_s`, así que el vehículo lo levanta desde entonces y no antes. */
+export function enMision(e, camino, t, propia = false) {
   if (t >= e.retorno_s) return null;
   const anda_s = Math.max(1, e.entrega_s - e.recogida_s - (e.deposito_s ?? 0)),
     rampa = Math.min(1 / 3, ACELERAR_S / anda_s);
+  const antes_s = propia ? 0 : ELEVAR_S;
   if (t < e.entrega_s)
     return {
       ...enVia(camino, camino.largo * marcha(acotar((t - e.recogida_s) / anda_s), rampa)),
-      cargado: t >= e.recogida_s - ELEVAR_S,
-      alza: suave(acotar(Math.min(t - e.recogida_s + ELEVAR_S, e.entrega_s - t) / ELEVAR_S)),
+      cargado: t >= e.recogida_s - antes_s,
+      alza: suave(acotar(Math.min(t - e.recogida_s + antes_s, e.entrega_s - t) / ELEVAR_S)),
     };
   // Lo que sobra de la vuelta se reparte entre los dos extremos. Si da tiempo, se vuelve antes de salir.
   const vuelta_s = Math.min(anda_s, e.retorno_s - e.entrega_s),
@@ -276,9 +278,18 @@ export function separacion({ flota, xy, giro, cargado }, [x, y]) {
   return flota === "termico" && cargado ? Math.min(cuerpo, hasta(CONTORNO_CESTA_M)) : cuerpo;
 }
 
+// Centro de las horquillas del AGV de taller respecto a su origen.
+export const HORQUILLAS_M = -0.265;
+/** El camino une los centros de dos sitios. Sus extremos se corrigen para que ahí quede la carga y no el vehículo. */
+function bajoLaCarga(xy) {
+  const mover = (p, de, a) => p.map((v, k) => v - (HORQUILLAS_M * (a[k] - de[k])) / largo(de, a));
+  return [mover(xy[0], xy[0], xy[1]), ...xy.slice(1, -1), mover(xy.at(-1), xy.at(-2), xy.at(-1))];
+}
 /** Vehículos del turno en un instante, con los viajes en marcha. `apoyada` marca una cesta que espera sin carretilla. */
 export function trafico(modelo, fichas, puestos, caminos, turno) {
   const vias = new Map(Object.entries(caminos).map(([k, xy]) => [k, via(xy)]));
+  // Una misión que lleva un bastidor identificado llega hasta su sitio.
+  const propias = new Map((turno.logistica?.vias ?? []).map(([id, xy]) => [id, via(bajoLaCarga(xy))]));
   const hornos = modelo.unidades.flatMap((u, j) => {
     const { puesto, amarres } = fichas[puestos[j].modelo];
     if (!puesto?.carretilla_mm) return [];
@@ -296,8 +307,8 @@ export function trafico(modelo, fichas, puestos, caminos, turno) {
     const { carretilla: suya, cestas } = enAgenda(agenda, t);
     return [
       ...viajes.flatMap((e) => {
-        const camino = e.flota !== "termico" && vias.get(e.origen + "/" + e.destino);
-        const v = camino && enMision(e, camino, t);
+        const camino = e.flota !== "termico" && (propias.get(e.id) ?? vias.get(e.origen + "/" + e.destino));
+        const v = camino && enMision(e, camino, t, propias.has(e.id));
         return v ? [{ flota: e.flota, viaje: e, ...v }] : [];
       }),
       { flota: "termico", ...suya },

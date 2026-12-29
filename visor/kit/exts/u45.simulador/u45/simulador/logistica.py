@@ -1,0 +1,236 @@
+"""Almacenes, muelles y patio. Los modelos se cargan de su archivo y de Node solo llegan poses y contenidos.
+
+Cada fila de estantería y cada zona de suelo es un `PointInstancer` con todos sus huecos en su sitio. Un hueco cambia de
+contenido sin mover a los demás.
+"""
+
+import json
+from collections import defaultdict
+
+import carb
+import carb.settings
+import numpy as np
+from pxr import Gf, UsdGeom, UsdLux, Vt
+
+from .gemelo import RAIZ
+from .superficies import pintar, tono
+
+RECURSOS = RAIZ / "build/u45/recursos"
+VEHICULOS = RAIZ / "visor/modelos-locales/vehiculos.usdc"
+DE_VEHICULOS = ("Tractora", "Semirremolque", "Turismo")
+BANDEJAS_M = (0.2, 0.6, 1.0)
+POR_BANDEJA = 4
+PASO_COLUMNA_M = 1.1
+CAMPANA_M = 9.6
+# Una campana cada 12 × 12 m y una farola cada 24 m. La distribución y el flujo son de aspecto.
+CAMPANAS_CADA_M = 12
+VACIO = 0
+
+
+def _yaw(grados):
+    a = np.radians(np.asarray(grados, float)) / 2
+    return Vt.QuathArray(
+        [Gf.Quath(float(c), 0, 0, float(s)) for c, s in zip(np.cos(a), np.sin(a), strict=True)]
+    )
+
+
+class Logistica:
+    def __init__(self, etapa, base, planta):
+        self.etapa = etapa
+        self.geo = json.loads((RECURSOS / "logistica.json").read_text("utf-8"))
+        self.sitios = list(self.geo["sitios"].items())
+        self.biblioteca = base.AppendChild("Modelos")
+        self.cargas = base.AppendChild("Cargas")
+        carpeta = RECURSOS / "logistica"
+        texturas = carpeta / "texturas"
+        UsdGeom.Imageable(UsdGeom.Scope.Define(etapa, self.cargas)).MakeInvisible()
+        self._cargar(self.biblioteca, carpeta / "modelos.usdc", oculto=True)
+        pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
+        self.vehiculos = None
+        if VEHICULOS.exists():
+            self.vehiculos = base.AppendChild("Vehiculos")
+            self._cargar(self.vehiculos, VEHICULOS, oculto=True)
+        else:
+            carb.log_warn(f"Sin camiones ni turismos: falta {VEHICULOS}")
+        self.raiz = planta.AppendChild("Recinto")
+        # Dentro de este nodo valen las cotas de la nave, con Z hacia arriba.
+        largo, ancho = self.geo["nave_m"]
+        nave = UsdGeom.Xform.Define(etapa, self.raiz)
+        nave.AddTranslateOp().Set(Gf.Vec3d(-largo / 2, 0, ancho / 2))
+        nave.AddRotateXOp().Set(-90)
+        for nombre in ("edificio", "patio"):
+            ruta = base.AppendChild(nombre.capitalize())
+            self._cargar(ruta, carpeta / f"{nombre}.usdc")
+            UsdGeom.Xformable(etapa.GetPrimAtPath(ruta)).ClearXformOpOrder()
+            x = UsdGeom.Xformable(etapa.GetPrimAtPath(ruta))
+            x.AddTranslateOp(opSuffix="nave").Set(Gf.Vec3d(-largo / 2, 0, ancho / 2))
+            x.AddRotateXOp(opSuffix="nave").Set(-90)
+            pintar(etapa, ruta.AppendChild("_materials"), texturas)
+        self.edificio = etapa.GetPrimAtPath(base.AppendChild("Edificio"))
+        self.patio = etapa.GetPrimAtPath(base.AppendChild("Patio"))
+        self._estanterias()
+        self._huecos()
+        self._luces()
+        self.ver(None, False)
+
+    def _cargar(self, ruta, archivo, oculto=False):
+        prim = self.etapa.DefinePrim(ruta, "Xform")
+        prim.GetReferences().AddReference(archivo.as_posix())
+        if oculto:
+            UsdGeom.Imageable(prim).MakeInvisible()
+
+    def modelo(self, nombre):
+        """Ruta de un modelo o de una de sus partes, o `None` si falta su archivo."""
+        cabeza, _, parte = nombre.partition("/")
+        if cabeza == "Cargas":
+            return self.carga(parte)
+        propio = cabeza.startswith(DE_VEHICULOS)
+        if propio and self.vehiculos is None:
+            return None
+        ruta = (self.vehiculos if propio else self.biblioteca).AppendChild(cabeza)
+        if not parte:
+            return ruta
+        # Blender añade un número a los nombres repetidos entre modelos.
+        return next(
+            h.GetPath()
+            for h in self.etapa.GetPrimAtPath(ruta).GetChildren()
+            if h.GetName() == parte or h.GetName().rpartition("_")[0] == parte
+        )
+
+    def carga(self, clase):
+        """Bastidor con sus piezas. Las clases que se repiten comparten el mismo prim."""
+        ruta = self.cargas.AppendChild("_" + clase.replace("-", "_"))
+        if self.etapa.GetPrimAtPath(ruta):
+            return ruta
+        circuito, familia, piezas = clase.split("-")
+        UsdGeom.Xform.Define(self.etapa, ruta)
+
+        def poner(nombre, modelo, lugar=None):
+            prim = self.etapa.DefinePrim(ruta.AppendChild(nombre), "Xform")
+            prim.GetReferences().AddInternalReference(self.biblioteca.AppendChild(modelo))
+            if lugar:
+                prim.SetInstanceable(True)
+                UsdGeom.Xformable(prim).ClearXformOpOrder()
+                UsdGeom.Xformable(prim).AddTranslateOp(opSuffix="sitio").Set(Gf.Vec3d(*lugar))
+
+        poner("Bastidor", "Bastidor" + circuito.capitalize())
+        for k in range(int(piezas)):
+            z, (i, j) = BANDEJAS_M[k // POR_BANDEJA], divmod(k % POR_BANDEJA, 2)
+            poner(f"Pieza{k + 1}", "Pieza" + familia, (0.235 * (2 * i - 1), 0.28 * (2 * j - 1), z))
+        return ruta
+
+    def _instancias(self, nombre, modelos, indices, posiciones, giros):
+        p = UsdGeom.PointInstancer.Define(self.etapa, self.raiz.AppendPath(nombre))
+        for k, modelo in enumerate(modelos):
+            self._prototipo(p, k, modelo)
+        p.CreateProtoIndicesAttr(Vt.IntArray(list(indices)))
+        p.CreatePositionsAttr(Vt.Vec3fArray([Gf.Vec3f(*map(float, x)) for x in posiciones]))
+        p.CreateOrientationsAttr(_yaw(giros))
+        return p
+
+    def _prototipo(self, instancias, k, modelo):
+        ruta = instancias.GetPath().AppendPath(f"Modelos/_{k}")
+        prim = self.etapa.DefinePrim(ruta, "Xform")
+        if modelo is not None:
+            prim.GetReferences().AddInternalReference(modelo)
+        instancias.GetPrototypesRel().AddTarget(ruta)
+
+    def _estanterias(self):
+        tramos, cierres, giros = [], [], []
+        filas = defaultdict(list)
+        for ruta, (x, y, z, _) in self.sitios:
+            zona, *resto = ruta.split("/")
+            if zona in self.geo["almacenes"] and not z:
+                filas[zona, resto[0], resto[1]].append((x, y))
+        for puntos in filas.values():
+            y = puntos[0][1]
+            x0 = min(x for x, _ in puntos) - PASO_COLUMNA_M / 2
+            for k in range(0, len(puntos), 2):
+                tramos.append((x0 + k * PASO_COLUMNA_M, y, 0))
+            cierres.append((x0 + len(puntos) * PASO_COLUMNA_M, y, 0))
+            giros += [(x0, y, 0, 0), (x0 + len(puntos) * PASO_COLUMNA_M, y, 0, 180)]
+        self._instancias(
+            "Estanterias",
+            [self.modelo("Tramo"), self.modelo("Cierre"), self.modelo("Proteccion")],
+            [0] * len(tramos) + [1] * len(cierres) + [2] * len(giros),
+            tramos + cierres + [g[:3] for g in giros],
+            [0] * (len(tramos) + len(cierres)) + [g[3] for g in giros],
+        )
+
+    def _huecos(self):
+        """Todos los sitios, repartidos por fila de estantería o por zona de suelo."""
+        grupos = defaultdict(list)
+        for i, (ruta, _) in enumerate(self.sitios):
+            trozos = ruta.split("/")
+            zona = "_".join(trozos[: 3 if trozos[0] in self.geo["almacenes"] else 1])
+            grupos[zona.replace("-", "_")].append(i)
+        self.grupo_de = {}
+        self.grupos = []
+        for nombre, suyos in grupos.items():
+            lugares = [self.sitios[i][1] for i in suyos]
+            instancias = self._instancias(
+                "Existencias/" + nombre,
+                [None],
+                [VACIO] * len(suyos),
+                [p[:3] for p in lugares],
+                [p[3] for p in lugares],
+            )
+            grupo = {
+                "instancias": instancias,
+                "indices": np.zeros(len(suyos), np.int32),
+                "clases": {"": VACIO},
+            }
+            self.grupos.append(grupo)
+            for k, i in enumerate(suyos):
+                self.grupo_de[i] = (grupo, k)
+
+    def llenar(self, huecos):
+        """Contenido nuevo de algunos huecos."""
+        tocados = {}
+        for i, clase in huecos:
+            grupo, k = self.grupo_de[i]
+            clases = grupo["clases"]
+            if clase not in clases:
+                clases[clase] = len(clases)
+                self._prototipo(grupo["instancias"], clases[clase], self.carga(clase))
+            grupo["indices"][k] = clases[clase]
+            tocados[id(grupo)] = grupo
+        for grupo in tocados.values():
+            grupo["instancias"].GetProtoIndicesAttr().Set(Vt.IntArray.FromNumpy(grupo["indices"]))
+
+    def _luces(self):
+        """Campanas en la nave y farolas en el patio, con una luz cada una."""
+        largo, ancho = self.geo["nave_m"]
+        n, m = round(largo / CAMPANAS_CADA_M), round(ancho / CAMPANAS_CADA_M)
+        campanas = [
+            ((i + 0.5) * largo / n, (j + 0.5) * ancho / m, CAMPANA_M)
+            for i in range(n)
+            for j in range(m)
+        ]
+        self._instancias(
+            "Campanas", [self.modelo("Campana")], [0] * len(campanas), campanas, [0] * len(campanas)
+        )
+        for k, (x, y, z) in enumerate(campanas):
+            luz = UsdLux.DiskLight.Define(self.etapa, self.raiz.AppendPath(f"Luces/Campana{k + 1}"))
+            luz.CreateRadiusAttr(0.2)
+            luz.CreateIntensityAttr(600000)
+            luz.CreateColorAttr(tono(0xFFF6E8))
+            luz.AddTranslateOp().Set(Gf.Vec3d(x, y, z - 0.05))
+        self.luces = UsdGeom.Imageable(self.etapa.GetPrimAtPath(self.raiz.AppendChild("Luces")))
+        self.campanas = UsdGeom.Imageable(
+            self.etapa.GetPrimAtPath(self.raiz.AppendChild("Campanas"))
+        )
+
+    def ver(self, jornada, dentro):
+        """El recinto solo aparece con una jornada abierta. La cubierta y las fachadas se quitan en las vistas aéreas."""
+        for prim, visible in (
+            (self.etapa.GetPrimAtPath(self.raiz), jornada),
+            (self.patio, jornada),
+            (self.edificio, jornada and dentro),
+        ):
+            UsdGeom.Imageable(prim).CreateVisibilityAttr().Set(
+                "inherited" if visible else "invisible"
+            )
+        self.campanas.CreateVisibilityAttr().Set("inherited" if dentro else "invisible")
+        # El interior recibe mucha menos luz que el patio.
+        carb.settings.get_settings().set("/rtx/post/histogram/enabled", bool(jornada))

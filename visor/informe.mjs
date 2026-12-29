@@ -5,11 +5,17 @@ import { COLOR } from "./pieza.mjs";
 import { avanceEn, clave, faseEn } from "./turno.mjs";
 
 export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
+// Vistas de almacenes, muelles y patio, con una jornada abierta.
+export const VISTAS_RECINTO = { recepcion: "Recepción", expedicion: "Expedición", pasillo: "Pasillo", patio: "Patio" };
 export const PISOS = { baja: "Baja", oficina2: "Segunda", oficina3: "Tercera" };
 // Desde esta velocidad las personas se desplazan sin mover las piernas.
 export const SIN_ZANCADA = 30;
 export const velocidades = (modo) =>
-  modo === "pieza" ? { inicial: 1, valores: [0.25, 1, 4, 10] } : { inicial: 60, valores: [1, 10, 30, 60, 120] };
+  modo === "pieza"
+    ? { inicial: 1, valores: [0.25, 1, 4, 10] }
+    : modo in VISTAS_RECINTO
+      ? { inicial: 10, valores: [1, 4, 10, 30, 60, 120] }
+      : { inicial: 60, valores: [1, 10, 30, 60, 120] };
 const COLORES_PIEZA = [
   ["En curso", COLOR.ahora],
   ["Bruto", COLOR.bruto],

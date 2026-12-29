@@ -1,4 +1,6 @@
 // Las marcas son segundos absolutos. Las ventanas son semiabiertas.
+// Duración de cada versión del paquete: un turno de 8 h o una jornada con su logística.
+const VENTANA_S = { 1: 28800, 2: 86400 };
 export function exigir(ok, motivo) {
   if (!ok) throw Error(motivo);
 }
@@ -13,19 +15,19 @@ export async function leer(bytes) {
   const salto = datos.indexOf(10);
   const dec = new TextDecoder();
   const meta = JSON.parse(dec.decode(datos.subarray(0, salto)));
-  exigir(meta.schemaVersion === 1 && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
+  exigir(meta.schemaVersion in VENTANA_S && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
   const cuerpo = datos.subarray(salto + 1);
   const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", cuerpo));
   exigir(
     sha.toHex() === meta.sha256 && meta.runId === meta.sha256.slice(0, 16),
     "Huella de ejecución incorrecta",
   );
-  const { modelo, config, balance, piezas, eventos } = JSON.parse(dec.decode(cuerpo));
+  const { modelo, config, balance, piezas, eventos, logistica } = JSON.parse(dec.decode(cuerpo));
   const { inicio_s: a, fin_s: b } = config;
   const bloques = new Set(modelo.plano.elementos.map((e) => e.id));
   const puestos = new Map(modelo.unidades.map((u) => [clave(u), u]));
   exigir(
-    b > a && b - a === 28800 && puestos.size === 116 && modelo.unidades.every((u) => bloques.has(u.bloque)),
+    b > a && b - a === VENTANA_S[meta.schemaVersion] && puestos.size === 116 && modelo.unidades.every((u) => bloques.has(u.bloque)),
     "Plano o turno incompleto",
   );
   const ids = new Set(piezas.map((p) => p.familia + p.pieza));
@@ -132,6 +134,9 @@ export async function leer(bytes) {
     ciclos,
     porPuesto,
     misiones,
+    logistica,
+    // Misiones cuya carga es un bastidor con nombre y lo dibuja la logística.
+    identificadas: new Set(logistica?.vias.map(([id]) => id)),
     indicadores: (t) =>
       indices.map(([f, entradas, salidas]) => {
         const n = contar(salidas, t);
