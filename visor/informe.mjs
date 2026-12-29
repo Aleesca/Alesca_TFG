@@ -1,0 +1,155 @@
+// Lo que cuenta la interfaz en cada instante, sin dibujarlo. Lo comparten U45.exe y la aplicación de Omniverse.
+import { colores, estado } from "./nave.mjs";
+import { ESTADOS, LINEAS, fase, puesto } from "./nombres.mjs";
+import { COLOR } from "./pieza.mjs";
+import { avanceEn, clave, faseEn } from "./turno.mjs";
+
+export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
+export const PISOS = { baja: "Baja", oficina2: "Segunda", oficina3: "Tercera" };
+// Desde esta velocidad las personas se desplazan sin mover las piernas.
+export const SIN_ZANCADA = 30;
+export const velocidades = (modo) =>
+  modo === "pieza" ? { inicial: 1, valores: [0.25, 1, 4, 10] } : { inicial: 60, valores: [1, 10, 30, 60, 120] };
+const COLORES_PIEZA = [
+  ["En curso", COLOR.ahora],
+  ["Bruto", COLOR.bruto],
+  ["Semiacabado", COLOR.semi],
+  ["Acabado", COLOR.final],
+];
+const COLORES_TAPA = [
+  ["Sobrematerial de junta", 0x138787],
+  ["Sobremedida de los alojamientos", 0xf19a18],
+  ["Aprietes", 0x365d9b],
+];
+export const hex = (tono) => "#" + tono.toString(16).padStart(6, "0");
+export const formato = (n) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
+const milimetros = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const hora = (t) => new Date(t * 1000).toISOString().slice(11, 19);
+const duracion = (s) =>
+  s < 120
+    ? Math.ceil(s) + " s"
+    : s < 3600
+      ? Math.ceil(s / 60) + " min"
+      : Math.floor(s / 3600) + " h " + Math.floor((s % 3600) / 60) + " min";
+
+export const esTapa = (modo, u) => modo === "pieza" && u.recurso === "centro_tapa";
+// Muestras de color de la vista. Las de estado llevan su clave y las de pieza, su tono.
+export function leyenda(modo, u) {
+  if (modo !== "pieza") return Object.entries(ESTADOS).map(([k, texto]) => ({ texto, k, tono: colores[k] }));
+  return (esTapa(modo, u) ? COLORES_TAPA : COLORES_PIEZA).map(([texto, tono]) => ({ texto, tono }));
+}
+export function nota(modo, u) {
+  if (esTapa(modo, u))
+    return "Las trayectorias son las de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. El doble brazo, los gestos y el momento de cada apriete dentro de la fase son ilustrativos.";
+  if (modo === "pieza")
+    return "Las superficies del CAD se agrupan por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor.";
+  if (modo in PISOS) return "La ocupación de las oficinas es ilustrativa.";
+  return "Los gestos, su reparto dentro de cada fase, el pórtico de los cigüeñales, las carreras sin fuente y la circulación por pasillos son ilustrativos. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
+}
+/** Título del turno e instante y puesto con los que se abre. */
+export function apertura({ config, modelo }) {
+  const averia = config.fallo;
+  const i = modelo.unidades.findIndex((u) =>
+    averia ? u.recurso === averia.recurso && u.unidad === averia.unidad : u.recurso === "centro_tapa",
+  );
+  const t = averia?.inicio_s ?? config.inicio_s;
+  const titulo = averia
+    ? "Avería en " + puesto(modelo.unidades[i]).toLowerCase() + " a las " + hora(t).slice(0, 5)
+    : "Turno de referencia";
+  return { i, t, titulo };
+}
+
+/** Qué ocupa cada puesto y qué transportes hay en marcha. */
+export function situar(turno, t) {
+  const ocupadas = new Map(),
+    viajes = [];
+  for (const e of turno.activos(t))
+    if (e.tipo === "misiones") viajes.push(e);
+    else if (e.tipo !== "colas" && e.recurso) ocupadas.set(clave(e), e);
+  return { ocupadas, viajes, estados: turno.modelo.unidades.map((u) => estado(ocupadas.get(clave(u)))) };
+}
+
+const tareaDe = (turno, e) =>
+  e.fase
+    ? fase(turno.modelo.ruta[e.operacion].fases[e.fase - 1].nombre)
+    : "Preparación o tarea auxiliar";
+function piezas({ familia, piezas: ids }) {
+  if (!ids?.length) return "";
+  return LINEAS[familia] + " " + (ids.length > 4 ? ids[0] + " y " + (ids.length - 1) + " más" : ids.join(", "));
+}
+/** Datos del puesto con el evento `e` en curso y sus próximas tareas. Solo cambian cuando cambia el evento. */
+export function ficha(turno, u, e, t) {
+  const tarea = !e
+    ? ""
+    : e.tipo === "incidentes"
+      ? e.decision === "reanudar"
+        ? "Al reparar sigue la misma pieza"
+        : "Al reparar queda libre"
+      : e.operacion
+        ? tareaDe(turno, e)
+        : "";
+  const ciclo = turno.ciclos.get(e?.ciclo);
+  const lista = ciclo ?? (turno.porPuesto.get(clave(u)) ?? []).filter((p) => p.inicio_s > t).slice(0, 20);
+  return {
+    estado: estado(e),
+    datos: [
+      ["Código", e?.operacion ?? u.bloque],
+      ["Tarea", tarea],
+      ["Pieza", e ? piezas(e) : ""],
+      ["Operario", e?.persona == null ? "" : String(e.persona + 1)],
+      ["Horario", e ? hora(e.inicio_s) + " a " + hora(e.fin_s) : ""],
+    ],
+    ciclo: e?.ciclo ? "Ciclo " + e.ciclo + " del motor." : "",
+    titulo: ciclo ? "Fases del ciclo" : "Próximas tareas",
+    filas: lista.map((f) => ({
+      t: f.inicio_s,
+      texto: f.tipo === "fases" ? tareaDe(turno, f) : ESTADOS[estado(f)],
+      actual: f === e,
+    })),
+  };
+}
+export const avance = (e, t) =>
+  e
+    ? { hecho: (t - e.inicio_s) / (e.fin_s - e.inicio_s), resto: "Quedan " + duracion(e.fin_s - t) }
+    : { hecho: 0, resto: "" };
+
+/** Dibuja la planta con `graficos` y devuelve su lectura. */
+export function verPlanta(graficos, turno, { ocupadas, viajes }, t, modo, seleccion, zancada) {
+  const { presentes, gesto } = graficos.planta(turno.porPuesto, ocupadas, viajes, t, seleccion, zancada);
+  return modo === "foco" && gesto
+    ? gesto
+    : presentes + " operarios trabajando, " + viajes.length + " transportes en marcha";
+}
+/** Dibuja la pieza del puesto con `graficos` y devuelve su lectura. */
+export function verPieza(graficos, turno, u, t) {
+  const historial = turno.porPuesto.get(clave(u)) ?? [];
+  const actual = faseEn(historial, t);
+  if (!actual) {
+    graficos.vacio();
+    return "Sin pieza todavía";
+  }
+  const { e } = actual;
+  const encurso = t < e.fin_s;
+  if (e.operacion === "TAP-01") {
+    const { v, pose, corte_s } = graficos.tapa(historial, t, encurso ? e : undefined);
+    const partes = [];
+    if (pose)
+      partes.push(
+        ["X", "Y", "Z"].map((eje, i) => eje + " " + milimetros(pose.xyz[i])).join("  "),
+        pose.avance && encurso ? formato(pose.avance) + " mm/min" : "Sin corte",
+      );
+    if (corte_s) partes.push(milimetros(v) + " cm³ de junta");
+    return partes.join(", ");
+  }
+  const { op, f, hechas } = avanceEn(turno.modelo.ruta, actual);
+  const pasada = graficos.pieza(e.familia, op, f, hechas, t);
+  return pasada && f > 0 && f < 1 ? "Superficie " + pasada.join(" de ") : "";
+}
+
+export const balance = (turno) =>
+  [
+    "familia,inicial,entradas,buenas,rechazos,final",
+    ...Object.entries(turno.balance).map(([f, v]) =>
+      [f, v.inicial, v.entradas, v.buenas, v.rechazos, v.final].join(","),
+    ),
+  ].join("\n");

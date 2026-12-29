@@ -4,7 +4,7 @@ import { plantilla as personal } from "./personal.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { CAMISA, OFICINA, PARTES, cuerpo, esqueleto } from "./personas.mjs";
 import { amarres, anexos, puesto, situacion } from "./poses.mjs";
-import { ALERTAS } from "./nombres.mjs";
+import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
 
 export const colores = {
@@ -32,6 +32,12 @@ function serie(grupo, partes, cantidad) {
     m.castShadow = m.receiveShadow = false;
     grupo.add(m);
     return m;
+  });
+}
+// Nombre de cada instancia en la escena de Omniverse, de lo general a lo particular.
+function nombrar(mallas, ruta) {
+  mallas.forEach((m, k) => {
+    m.userData.ruta = (i) => [...ruta(i), `Malla ${k + 1}`];
   });
 }
 function desplazar(lotes, i, base) {
@@ -68,16 +74,18 @@ const NADA = new T.Matrix4().makeScale(0, 0, 0);
 function lote(grupo, escena, cantidad) {
   const raiz = escena.getObjectByName("maquina");
   const paso = new T.Matrix4().makeScale(...Array(3).fill(raiz.scale.x * 1000));
-  const nodos = new Map();
+  const nodos = new Map(),
+    duenos = [];
   for (const nodo of raiz.children) {
     const mallas = serie(grupo, nodo.isMesh ? [nodo] : nodo.children, cantidad);
     for (const m of mallas) {
       m.castShadow = !m.material.transparent;
       m.receiveShadow = true;
     }
+    nombrar(mallas, (i) => [...duenos[i], nodo.userData.name]);
     nodos.set(nodo.userData.name, mallas);
   }
-  return { nodos, paso, caja: new T.Box3().setFromObject(escena), n: 0 };
+  return { nodos, paso, caja: new T.Box3().setFromObject(escena), duenos, n: 0 };
 }
 const enPuesto = (base, pose) =>
   new T.Matrix4().fromArray(pose).premultiply(METROS).premultiply(base);
@@ -151,6 +159,28 @@ export function encuadre({ base, centro, tam, desde }) {
   return { ancho, vuelta };
 }
 
+const PISOS = ["baja", "oficina2", "oficina3"];
+// Cámara de cada vista. `escala` y `ancho` son la media altura y la media anchura que deben caber.
+export function camara(modo, p, tapa) {
+  const piso = PISOS.indexOf(modo);
+  if (modo === "foco") {
+    const { ancho, vuelta } = encuadre(p);
+    return { orto: false, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
+  }
+  // La culata y el cigüeñal son más largos que la tapa y quedan centrados en el origen.
+  if (modo === "pieza")
+    return tapa
+      ? { orto: true, piso, escala: 2.45, ancho: 4.6, objetivo: [0, 0.5, 0], desde: [-2, 7, 5] }
+      : { orto: true, piso, escala: 2.6, ancho: 4.4, objetivo: [0, 0, 0], desde: [-2, 7, 5] };
+  if (piso >= 0)
+    return {
+      ...{ orto: true, piso, escala: piso ? 13 : 19, ancho: 22 },
+      ...{ objetivo: [72, piso * 3.55, piso ? 36.6 : 44.6], desde: [4, 38, 25] },
+    };
+  const desde = modo === "plano" ? [0, 240, 0.001] : [30, 230, 127];
+  return { orto: true, piso, escala: 75, ancho: 109, objetivo: [0, 0, 0], desde };
+}
+
 export function nave(
   grupo,
   modelo,
@@ -162,7 +192,7 @@ export function nave(
   const maquinas = { ...cad };
   for (const [id, dibujar] of Object.entries(esquemas)) maquinas[id] = dibujar();
   const plantilla = (id) => modelos.getObjectByName(id);
-  const pisos = ["baja", "oficina2", "oficina3"].map(plantilla);
+  const pisos = PISOS.map(plantilla);
   grupo.add(...pisos, plantilla("almacen"));
   for (const p of grupo.children)
     p.traverse((o) => {
@@ -268,6 +298,10 @@ export function nave(
     [...usos].map(([id, n]) => [id, lote(grupo, maquinas[id], n)]),
   );
   const vacio = (id) => situacion(modelo, fichas[id], [], 0);
+  const nombre = (j) => ["Puestos", unidades[j] ? nombrePuesto(unidades[j]) : `Equipo auxiliar ${j + 1}`];
+  nombrar([baldosas], (j) => [...nombre(j), "Suelo"]);
+  nombrar([balizas], (j) => [...nombre(j), "Baliza"]);
+  nombrar([suelo], (i) => ["Suelo", `Losa ${i + 1}`]);
   const posiciones = instaladas.map((m, j) => {
     const { caja: c } = lotes.get(m.modelo);
     const base = new T.Matrix4()
@@ -285,9 +319,10 @@ export function nave(
     sombras.setMatrixAt(j, auxiliar ? NADA : huella(0.9, 1, 0.045));
     const { partes: suyas } = puesto(fichas, m.modelo, operaciones[j] ?? [], vacio(m.modelo));
     const partes = suyas.map(
-      ({ modelo: id, base: lugar }) => {
+      ({ modelo: id, base: lugar }, k) => {
         const l = lotes.get(id),
           i = l.n++;
+        l.duenos[i] = [...nombre(j), k ? "Amarre " + id : "Máquina"];
         for (const mallas of l.nodos.values())
           colocar(mallas, i, enPuesto(base, lugar ?? QUIETA), QUIETA, l.paso);
         return { ...l, i };
@@ -332,10 +367,27 @@ export function nave(
     cuerpo().map((geometry) => ({ geometry, material: tela, userData: {} })),
     Object.values(dotacion).reduce((a, b) => a + b),
   );
-  for (const m of personas) m.castShadow = true;
+  // Cada persona ocupa siempre la misma instancia.
+  const gente = Object.entries(dotacion).flatMap(([equipo, n]) => Array.from({ length: n }, (_, i) => equipo + "/" + i));
+  const plaza = new Map(gente.map((quien, i) => [quien, i]));
+  personas.forEach((m, k) => {
+    m.castShadow = true;
+    nombrar([m], (i) => ["Personal", gente[i], PARTES[k]]);
+  });
+  function vestir(i, huesos) {
+    personas.forEach((m, k) => {
+      m.setMatrixAt(i, huesos ? huesos[k] : NADA);
+      m.instanceMatrix.needsUpdate = true;
+    });
+  }
   // Cada piso lleva a su gente, así que se oculta con él.
   const oficina = cuerpo(OFICINA).map((geometry) => ({ geometry, material: tela, userData: {} }));
-  const porPiso = pisos.map((piso, i) => serie(piso, oficina, oficinistas(0).filter((x) => x.piso === i).length));
+  const porPiso = pisos.map((piso, p) => {
+    const suyos = oficinistas(0).filter((x) => x.piso === p);
+    const mallas = serie(piso, oficina, suyos.length);
+    mallas.forEach((m, k) => nombrar([m], (i) => ["Oficinas", suyos[i].nombre, PARTES[k]]));
+    return mallas;
+  });
   function sentados(t, detalle) {
     return oficinistas(t, detalle).map(({ postura, lugar, ...x }) => ({
       ...x,
@@ -379,7 +431,9 @@ export function nave(
   );
   const cestas = lote(grupo, maquinas["cesta-revenido"], flota.termico);
   const rodantes = [...Object.values(vehiculos), cestas];
-  const moviles = [...personas, ...cargas];
+  for (const [id, l] of [...Object.entries(vehiculos), ["cesta-revenido", cestas]])
+    Object.assign(l.duenos, Array.from({ length: n }, (_, i) => ["Vehículos", `${id} ${i + 1}`]));
+  nombrar(cargas, (i) => ["Vehículos", `Carga ${i + 1}`]);
   function rodar(l, donde, nodos = {}) {
     const suelo = enPuesto(donde, QUIETA);
     for (const [nodo, mallas] of l.nodos) {
@@ -436,7 +490,8 @@ export function nave(
       let presentes = 0,
         c = 0,
         gesto = "";
-      for (const m of moviles) m.count = 0;
+      for (const m of cargas) m.count = 0;
+      const vistos = new Set();
       for (const l of rodantes) {
         l.n = 0;
         for (const mallas of l.nodos.values())
@@ -452,7 +507,9 @@ export function nave(
         balizas.setColorAt(j, tono);
         balizas.setMatrixAt(j, baliza(p, estado(e)));
         if (persona) {
-          esqueleto(persona).forEach((m, k) => desplazar([personas[k]], presentes, m.premultiply(p.base)));
+          const i = plaza.get(u.grupo + "/" + e.persona);
+          vestir(i, esqueleto(persona).map((m) => m.premultiply(p.base)));
+          vistos.add(i);
           presentes++;
         }
         if (j === seleccion) {
@@ -463,9 +520,11 @@ export function nave(
       });
       llenarOficinas(t, zancada);
       const sueltas = libres(historiales, t, zancada);
-      sueltas
-        .filter((x) => x.huesos)
-        .forEach(({ huesos }, i) => huesos.forEach((m, k) => desplazar([personas[k]], presentes + i, m)));
+      for (const { nombre: quien, huesos } of sueltas) {
+        vestir(plaza.get(quien), huesos);
+        vistos.add(plaza.get(quien));
+      }
+      for (const i of plaza.values()) if (!vistos.has(i)) vestir(i, null);
       if (sueltas.some((x) => x.destino === seleccion)) gesto ||= "En camino";
       for (const { ids, label } of rotulos) {
         const peor = AVISOS.find((k) =>
