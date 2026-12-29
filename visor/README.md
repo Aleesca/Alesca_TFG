@@ -105,6 +105,8 @@ El modelo tiene 3,73 m de batalla y el vehículo de estudio 3,60 m. Las poses si
 
 ## Omniverse
 
+En la cabecera, **Puestos** y **Ficha** pliegan y despliegan los paneles laterales. **Ctrl+B** alterna el izquierdo. Arrastra el borde interior de cada panel para ajustar su ancho. Al volver a abrirlo conserva el ancho elegido durante la sesión.
+
 No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicación con
 
 ```powershell
