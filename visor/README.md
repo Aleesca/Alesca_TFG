@@ -114,7 +114,9 @@ No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicac
 
 Se abre con la jornada. **Abrir segundo turno**, en el **Menú**, cambia al turno de 8 h, y `-Archivo` arranca con otro paquete.
 
-Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento.
+Hacen falta una tarjeta RTX, Node 26, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento. El edificio, el patio, las estanterías, los vehículos, la iluminación y la señalización van en capas aparte, en archivos que hay que conservar junto al principal. Los modelos siguen en este equipo, así que la escena no se abre en otro sin ellos.
+
+La navegación usa RTX Real-Time 2.0 con DLSS. **Guardar imagen de presentación** cambia a trazado de caminos y espera a que la imagen converja. Ese modo solo sirve con la escena quieta: durante una maniobra se llena de ruido.
 
 Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
 
@@ -127,10 +129,11 @@ Las poses, los estados y los textos salen de los mismos módulos que usa `U45.ex
 
 El [exportador](../scripts/simulacion/exportar_turno.py) guarda con `--jornada` un día productivo, de las 22 h a las 22 h siguientes. Reúne en una sola historia las misiones del motor, una réplica de los [muelles](../scripts/simulacion/dimensionar_muelles_des.py) y los traslados de almacén. [`jornada_logistica.py`](../scripts/simulacion/jornada_logistica.py) sigue cada bastidor con su nombre desde el arranque de la planta, así que a las 22 h las cargas en marcha y los camiones atracados están donde los dejó el día anterior.
 
-- **Vistas.** **Recepción**, **Expedición**, **Pasillo** y **Patio** añaden un panel con los bastidores de cada familia, los huecos libres, los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
+- **Vistas.** **Recepción**, **Expedición**, **Pasillo**, **Patio** y **Aparcamiento** añaden un panel con los bastidores de cada familia, los huecos libres, los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
 - **Bastidores.** Pulsa uno para ver su familia, sus piezas, su estado, su lugar y su próximo traslado. **Movimiento anterior** y **Movimiento siguiente** recorren su historia y **Acercar** lleva la cámara hasta él.
 - **Camiones.** Púlsalos en el patio o en el panel. La ficha lleva la cita, la puerta y la carga pendiente, y los botones de tiempo recorren las fases de la visita.
 - **Marcas.** El desplegable de la derecha señala los huecos con movimiento en la última hora o el estado de calidad de cada bastidor.
+- **Colores de estado.** Esta opción del **Menú** esconde la peana y la baliza de cada máquina para ver la planta sin colores de diagnóstico.
 
 Los tiempos no tienen todos el mismo origen, y el paquete lo anota en `procedencia`.
 
@@ -144,6 +147,18 @@ Los tiempos no tienen todos el mismo origen, y el paquete lo anota en `procedenc
 Entre la toma y la entrega, el camino, los giros y la elevación son ilustrativos. Los camiones siguen el [plano de maniobras](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg). El que llega espera fuera del recinto mientras otro sale. El reproductor no cambia ninguna hora: si una carga no cabe en su sitio de transferencia o le falta material, lo guarda en `avisos` y sigue.
 
 [`existencias.mjs`](existencias.mjs) prepara las fichas, el panel y las marcas.
+
+### Ambientación
+
+[`exterior.py`](kit/exts/u45.simulador/u45/simulador/exterior.py) coloca el sol según la fecha, la hora y la orientación de la nave, y enciende las farolas y los proyectores al caer. El motor no registra coches. La ocupación del aparcamiento sale de la plantilla y el reparto modal de su [dimensionado](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py), pero la plaza de cada uno y su hora de llegada son inventadas. En el relevo coinciden los dos turnos. Los coches aparecen y desaparecen en su plaza, sin circular. Quien conduce una carretilla se dibuja mientras trabaja y falta en las paradas de más de dos minutos.
+
+[`planta.mdl`](kit/exts/u45.simulador/data/planta.mdl) añade hormigón al suelo y relieve de pintura a las máquinas sin cambiar su color. Los materiales son de aspecto y no salen de fichas técnicas.
+
+### Contactos
+
+**Revisar contactos**, en el **Menú**, recorre los dos minutos siguientes a paso de 0,1 s y busca con PhysX qué se toca. Cada entrada de la lista lleva a su instante. [`contactos.mjs`](contactos.mjs) prepara cajas simplificadas de carretillas, AGV, bastidores, camiones, pilares, estanterías y puertas, y [`contactos.py`](kit/exts/u45.simulador/u45/simulador/contactos.py) las mueve con las poses ya calculadas y consulta solapes y barridos. Cada revisión empieza de cero.
+
+Un contacto no cambia ningún horario. Los cruces entre vehículos son esperables, porque cada uno sigue su camino sin ceder el paso a los demás. Quedan fuera las máquinas del taller, las personas, los apoyos entre cada equipo y la carga que mueve, y los bastidores de un camión en marcha. La revisión no acredita seguridad, estabilidad de la carga ni holguras reales.
 
 ### Comprobación
 

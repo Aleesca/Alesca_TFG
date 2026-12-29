@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import carb.settings
 import omni.kit.app
 from omni.kit.viewport.utility import (
     capture_viewport_to_buffer,
@@ -23,6 +24,7 @@ from .escena import FORMAS
 FPS = 30
 ARRANQUE = 60  # cuadros hasta que la imagen converge por primera vez
 MUESTRAS = 31
+MUESTRAS_PIXEL = 128  # de la imagen de presentación, una por cuadro
 ESPERA_IMAGEN = 600  # cuadros que se dan al disco
 _puntero = ctypes.pythonapi.PyCapsule_GetPointer
 _puntero.restype, _puntero.argtypes = ctypes.c_void_p, [ctypes.py_object, ctypes.c_char_p]
@@ -35,6 +37,19 @@ async def guardar_imagen(ruta):
             return
         await omni.kit.app.get_app().next_update_async()
     raise ValueError("No se ha podido guardar la imagen")
+
+
+async def guardar_presentacion(ruta):
+    """Imagen con trazado de caminos. Con la escena quieta da más calidad, y en movimiento se llena de ruido."""
+    ajustes = carb.settings.get_settings()
+    previo = ajustes.get("/rtx/rendermode")
+    ajustes.set("/rtx/pathtracing/totalSpp", MUESTRAS_PIXEL)
+    ajustes.set("/rtx/rendermode", "PathTracing")
+    try:
+        await next_viewport_frame_async(get_active_viewport(), MUESTRAS_PIXEL + 10)
+        await guardar_imagen(ruta)
+    finally:
+        ajustes.set("/rtx/rendermode", previo)
 
 
 def rotulos(simulador, carpeta, desde, ancho):

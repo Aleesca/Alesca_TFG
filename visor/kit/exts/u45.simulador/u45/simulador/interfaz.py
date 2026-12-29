@@ -17,7 +17,7 @@ from omni.kit.viewport.utility import get_active_viewport_window
 from omni.ui import scene as sc
 
 from .archivos import elegir
-from .captura import grabar, guardar_imagen
+from .captura import grabar, guardar_imagen, guardar_presentacion
 from .contactos import TRAMO_S
 from .gemelo import RECURSOS
 
@@ -944,6 +944,7 @@ class Interfaz:
             *([("Revisar contactos", self._contactos)] if self.s.turno["jornada"] else []),
             None,
             ("Guardar imagen PNG", self._imagen),
+            ("Guardar imagen de presentación", self._presentacion),
             ("Grabar vídeo", self._video),
             None,
             ("Copiar código de ejecución", self._copiar),
@@ -1047,6 +1048,12 @@ class Interfaz:
         ruta = elegir(True, "U45.png", "*.png")
         if ruta:
             await guardar_imagen(ruta)
+
+    async def _presentacion(self):
+        ruta = elegir(True, "U45.png", "*.png")
+        if ruta:
+            self.s.reproducir(False)
+            await guardar_presentacion(ruta)
 
     async def _video(self):
         ruta = elegir(True, "U45.mp4", "*.mp4")
