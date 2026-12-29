@@ -1,15 +1,16 @@
 import * as T from "three";
+import { BRAZO, dobleBrazo } from "./ejes.mjs";
+import { puesto, situacion } from "./poses.mjs";
 import { pendientes } from "./turno.mjs";
 
 const ESPESOR = 11.5;
 const matriz = new T.Matrix4();
 const acotar = (x) => Math.min(1, Math.max(0, x));
-// Fase en la que cierra y se retira cada apriete. En los relevos entra uno antes de salir el otro.
-const CIERRES = { JA: [1.5, 9.5], JI1: [9, 11.5], JI2: [11, 13] };
-const cierre = (nombre, avance) => {
-  const [entra, sale] = CIERRES[nombre.replace(/^JA.*/, "JA")];
-  return acotar((avance - entra) * 2) - acotar((avance - sale) * 2);
-};
+// Mando que cierra cada apriete, el mismo que en la vista del puesto.
+const mando = (nombre) => nombre.replace(/^JA.*/, "JA");
+const MODELO = "lagun-l2000";
+// A esta distancia del útil, la tapa que llevan las manos queda fuera del encuadre.
+const FUERA = 6;
 
 function lote(padre, geo, color, n) {
   const m = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color, roughness: 0.55 }), n);
@@ -19,7 +20,8 @@ function lote(padre, geo, color, n) {
 }
 
 // La escena de estudio usa 0,01 unidades por mm y Z de máquina apunta hacia abajo.
-export function celdaTapa(raiz, r, caras) {
+export function celdaTapa(raiz, modelo, fichas, caras) {
+  const r = modelo.tapa;
   const fresa = raiz.getObjectByName("Fresa");
   const [x0, y0] = r.recorrido.planeado_con_JI1[0];
   const { x: ox, y: junta, z: oz } = fresa.position;
@@ -51,6 +53,17 @@ export function celdaTapa(raiz, r, caras) {
     return lote(pieza, new T.LatheGeometry(perfil, 24), [0xf19a18, 0xf5b85a, 0xf9d79c][k], r.ejes.length);
   });
 
+  // Del modelo de la máquina, en mm con Z hacia arriba, a la escena de estudio.
+  const [cx, cy, cz] = fichas["amarre-tapa"].cero_mm;
+  const deModelo = new T.Matrix4().set(
+    ...[0.01, 0, 0, ox - (cx + x0) / 100],
+    ...[0, 0, 0.01, junta + (r.junta_z_mm - cz) / 100],
+    ...[0, -0.01, 0, oz + (cy - y0) / 100],
+    ...[0, 0, 0, 1],
+  );
+  const aModelo = deModelo.clone().invert();
+  pieza.matrixAutoUpdate = false;
+
   const barra = new T.Group();
   const metal = new T.MeshStandardMaterial({ color: 0x59636c, metalness: 0.5, roughness: 0.35 });
   for (const [radio, largo, desde] of [
@@ -61,7 +74,10 @@ export function celdaTapa(raiz, r, caras) {
     m.position.y = (desde + largo / 2) / 100;
     barra.add(m);
   }
-  raiz.add(barra);
+  const repuesto = barra.clone();
+  const brazo = new T.Mesh(new T.BoxGeometry((2 * BRAZO.radio) / 100, 0.3, 0.7), metal);
+  raiz.add(barra, repuesto, brazo);
+  const utiles = { fresa, mandrinado: barra };
 
   const aprietes = Object.entries(r.brazos).map(([nombre, b]) => {
     const grupo = new T.Group();
@@ -84,17 +100,33 @@ export function celdaTapa(raiz, r, caras) {
   });
 
   return {
-    // `avance` es el número de fase más su fracción hecha; `pose` sale de la receta y falta en las manuales.
-    actualizar(avance, pose, corte_s, taladros) {
-      const fase = Math.floor(avance);
-      const cambio = [4, 6, 8, 14].includes(fase) ? Math.sin(Math.PI * (avance - fase)) : 0;
-      const conFresa = avance > 8.5 && avance < 14.5;
-      fresa.visible = conFresa;
-      barra.visible = !conFresa;
-      const util = conFresa ? fresa : barra;
-      situar(util.position, pose?.xyz ?? [0, 0, 0]);
-      util.position.y += cambio * 1.5;
+    /** Dibuja el instante `t` del historial del puesto. Devuelve el volumen quitado y el punto de la receta. */
+    actualizar(historial, t, actual) {
+      const s = situacion(modelo, fichas[MODELO], historial, t, actual);
+      const { pose, corte_s, taladros, altura, herramienta } = s.ciclo;
+      const { sale, entra, cambio } = herramienta;
+      const cambiando = cambio > 0 && cambio < 1;
+      for (const u of [fresa, barra, repuesto, brazo]) u.visible = false;
+      const util = utiles[cambio >= 1 ? entra : sale];
+      situar(punto, pose?.xyz ?? [0, 0, 0]);
+      punto.y += (1 - altura) * 1.5;
+      util.visible = true;
+      util.position.copy(punto);
       util.rotation.y = pose ? (corte_s * r.fresa.n_rpm * Math.PI) / 30 : 0;
+      if (cambiando) {
+        const { giro, vuelta, baja } = dobleBrazo(cambio);
+        const radio = BRAZO.radio / 100;
+        const enBrazo = (o, grados) => {
+          const a = (grados * Math.PI) / 180;
+          o.position.set(punto.x - radio + radio * Math.cos(a), punto.y - baja / 100, punto.z - radio * Math.sin(a));
+          o.visible = true;
+        };
+        enBrazo(util, vuelta);
+        enBrazo(entra === sale ? repuesto : utiles[entra], vuelta + 180);
+        brazo.position.set(punto.x - radio, punto.y + (110 - baja) / 100, punto.z);
+        brazo.rotation.y = (giro * Math.PI) / 180;
+        brazo.visible = true;
+      }
       reserva.count = pendientes(caras, corte_s);
       anillos.forEach((m, k) => {
         r.ejes.forEach((xy, i) => {
@@ -105,12 +137,23 @@ export function celdaTapa(raiz, r, caras) {
         m.instanceMatrix.needsUpdate = true;
       });
       for (const { nombre, grupo, sentido } of aprietes) {
-        const suelto = 1 - cierre(nombre, avance);
+        const suelto = 1 - (s[mando(nombre)] ?? 0);
         grupo.position.set(0, Math.min(1, suelto * 20) * 0.02, (sentido * suelto * r.carrera_mm) / 100);
       }
-      pieza.visible = avance < 14;
-      pieza.position.y = 1.4 * (acotar(1 - (avance - 1) * 2) + acotar((avance - 13.5) * 2));
-      return ((caras.length / 4 - reserva.count) * 0.8 ** 2 * r.fresa.ap_mm) / 1000;
+      const amarre = puesto(fichas, MODELO, ["TAP-01"], s).partes.find((p) => p.modelo === "amarre-tapa");
+      const lugar = amarre.nodos[fichas["amarre-tapa"].piezas[0].nodo];
+      pieza.visible = Boolean(lugar);
+      if (lugar) {
+        pieza.matrix.fromArray(lugar).premultiply(deModelo).multiply(aModelo);
+        pieza.matrixWorldNeedsUpdate = true;
+        const { x, y, z } = punto.set(ox, junta, oz).applyMatrix4(pieza.matrix);
+        pieza.visible = Math.hypot(x - ox, y - junta, z - oz) < FUERA;
+      }
+      return {
+        pose,
+        corte_s,
+        v: ((caras.length / 4 - reserva.count) * 0.8 ** 2 * r.fresa.ap_mm) / 1000,
+      };
     },
   };
 }

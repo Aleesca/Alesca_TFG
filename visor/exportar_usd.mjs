@@ -13,9 +13,11 @@ import { gunzipSync } from "node:zlib";
 import { parseArgs } from "node:util";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { esquemas } from "./esquemas.mjs";
 import { METROS, colores, encuadre, estado, nave } from "./nave.mjs";
-import { ESTADOS, modelo as nombreModelo, puesto } from "./nombres.mjs";
-import { poses, situacion } from "./poses.mjs";
+import { ESTADOS, modelo as nombreModelo, puesto as nombrePuesto } from "./nombres.mjs";
+import { PARTES, cuerpo, esqueleto } from "./personas.mjs";
+import { puesto, situacion } from "./poses.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
 const UI = new URL("../build/u45/app/ui/", import.meta.url);
@@ -260,7 +262,7 @@ function rotular(carpeta, desde) {
 async function exportar({ salida, desde, hasta, velocidad, solo }) {
   const turno = await leer(readFileSync(new URL("turno.jsonl.gz", UI)));
   const { modelo, config } = turno;
-  const { unidades, ruta, plano } = modelo;
+  const { unidades, plano } = modelo;
   desde ??= config.inicio_s;
   hasta ??= config.fin_s;
   exigir(
@@ -282,12 +284,10 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
     k,
     mallas(plantilla(k)),
   ]);
-  const operario = Map.groupBy(plantilla("operario"), (o) => o.userData.parte);
-  const formas = Object.entries({
-    operario_base: operario.get("base"),
-    operario_brazo: operario.get("brazo"),
-    carga: plantilla("carga"),
-  }).map(([k, objetos]) => [k, mallas(objetos)]);
+  const formas = [
+    ["carga", mallas(plantilla("carga"))],
+    ...cuerpo().map((g, i) => ["operario_" + PARTES[i], malla("malla", g, 1, "opaco")]),
+  ];
   // «nave» solo usa el documento para los rótulos, que no se exportan.
   globalThis.document = { createElement: () => ({}) };
   const mapa = nave(
@@ -303,6 +303,7 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
     { append() {} },
   );
 
+  for (const [k, dibujar] of Object.entries(esquemas)) maquinas[k] = dibujar();
   const geometria = new Map();
   for (const [k, escena] of Object.entries(maquinas)) {
     const raiz = escena.getObjectByName("maquina");
@@ -342,16 +343,16 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
       const pose = new Canal();
       pose.anotar(0, mirar(p.centro.clone().add(vuelta), p.centro).elements);
       const nodo = puestos.hijo(
-        u ? puesto(u) : `Equipo auxiliar ${j + 1}`,
+        u ? nombrePuesto(u) : `Equipo auxiliar ${j + 1}`,
         `custom string u45:equipo = ${JSON.stringify(nombreModelo(p.modelo))}\n` +
           camara("Camara", pose),
       );
-      const partes = poses(
+      const partes = puesto(
         fichas,
         p.modelo,
         p.operaciones,
-        situacion(ruta, [], 0),
-      ).map(({ modelo: k }, i) =>
+        situacion(modelo, fichas[p.modelo], [], 0),
+      ).partes.map(({ modelo: k }, i) =>
         montar(nodo, i ? "Amarre " + k : "Máquina", k),
       );
       return [j, { p, u, nodo, partes, ancho }];
@@ -373,13 +374,15 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
       if (!u && c) continue;
       const e = u && ocupadas.get(clave(u));
       const s = situacion(
-        ruta,
+        modelo,
+        fichas[p.modelo],
         (u && turno.porPuesto.get(clave(u))) ?? [],
         t,
         e,
       );
       const base = p.base.clone().multiply(METROS);
-      poses(fichas, p.modelo, p.operaciones, s).forEach((x, i) =>
+      const { partes: poses, persona } = puesto(fichas, p.modelo, p.operaciones, s);
+      poses.forEach((x, i) =>
         mover(
           c,
           partes[i],
@@ -393,13 +396,13 @@ async function exportar({ salida, desde, hasta, velocidad, solo }) {
         nodo
           .hijo("Estado " + otro, forma("estado_" + otro))
           .anotar(c, otro === k ? mapa.baliza(p, otro) : null);
-      const persona = e?.persona != null;
-      nodo
-        .hijo("Operario", forma("operario_base"))
-        .anotar(c, persona ? p.operario : null);
-      nodo
-        .hijo("Brazo", forma("operario_brazo"))
-        .anotar(c, persona ? mapa.brazo(p, e, t) : null);
+      const operario = nodo.hijo("Operario");
+      const huesos = persona && esqueleto(persona);
+      PARTES.forEach((parte, i) =>
+        operario
+          .hijo(parte, forma("operario_" + parte))
+          .anotar(c, huesos ? huesos[i].premultiply(p.base) : null),
+      );
     }
     // Cada misión conserva su vehículo mientras dura. El número es solo de la escena.
     for (const e of activos.keys()) if (!viajes.has(e)) activos.delete(e);

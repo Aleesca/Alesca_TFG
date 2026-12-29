@@ -4,12 +4,118 @@
       2400,
       -450
     ],
+    "husillo_mm": [
+      2400,
+      910,
+      1940
+    ],
+    "acceso_mm": -200,
+    "puesto": {
+      "brazos_mm": [
+        0,
+        380,
+        1160
+      ],
+      "sitios": {
+        "boca": [
+          2400,
+          -40,
+          0
+        ],
+        "hoja_i": [
+          2060,
+          -120,
+          0
+        ],
+        "hoja_d": [
+          2740,
+          -120,
+          0
+        ],
+        "panel": [
+          3700,
+          -430,
+          0
+        ],
+        "soporte": [
+          1700,
+          -640,
+          90
+        ],
+        "salida": [
+          1700,
+          -1180,
+          90
+        ]
+      },
+      "sitios_pieza": {
+        "entrada": [
+          1200,
+          -640,
+          884,
+          90
+        ],
+        "salida": [
+          1200,
+          -1180,
+          884,
+          90
+        ],
+        "umbral": [
+          2390,
+          330,
+          1400,
+          0
+        ]
+      },
+      "puntos": {
+        "tirador_i": {
+          "nodo": "08 Puerta izquierda · abierta",
+          "xyz": [
+            1400,
+            185,
+            1300
+          ]
+        },
+        "tirador_d": {
+          "nodo": "09 Puerta derecha · abierta",
+          "xyz": [
+            3400,
+            185,
+            1380
+          ]
+        },
+        "marcha": {
+          "xyz": [
+            3694,
+            58,
+            1002
+          ]
+        },
+        "pantalla": {
+          "xyz": [
+            3820,
+            100,
+            1700
+          ]
+        }
+      }
+    },
+    "tareas": {
+      "TAP-01": {
+        "carga_y_amarre_JA": "tapa_carga",
+        "verificacion_referencias": "tapa_verificacion",
+        "cambio_de_apriete_JA_a_JI1": "tapa_relevo_JI1",
+        "traslado_de_apriete_JI1_a_JI2": "tapa_relevo_JI2",
+        "desamarre_y_descarga": "tapa_descarga"
+      }
+    },
     "movimientos": [
       {
         "nodos": [
           "08 Puerta izquierda · abierta"
         ],
-        "mando": "cierre",
+        "mando": "cierre_i",
         "desplaza_mm": [
           983,
           0,
@@ -21,7 +127,7 @@
         "nodos": [
           "09 Puerta derecha · abierta"
         ],
-        "mando": "cierre",
+        "mando": "cierre_d",
         "desplaza_mm": [
           -983,
           0,
@@ -53,6 +159,45 @@
           0
         ],
         "fuente": null
+      },
+      {
+        "nodos": [
+          "05 Cabezal BBT40 · nariz a 820 de la mesa"
+        ],
+        "mando": "cabezal_z",
+        "desplaza_mm": [
+          0,
+          0,
+          1
+        ],
+        "fuente": "Receta de TAP-01"
+      },
+      {
+        "nodos": [
+          "03 Mesa 2100 x 800 · referencia 1120",
+          "amarre"
+        ],
+        "mando": "mesa_x",
+        "desplaza_mm": [
+          1,
+          0,
+          0
+        ],
+        "fuente": "Receta de TAP-01"
+      },
+      {
+        "nodos": [
+          "02 Carro transversal y guías X",
+          "03 Mesa 2100 x 800 · referencia 1120",
+          "amarre"
+        ],
+        "mando": "mesa_y",
+        "desplaza_mm": [
+          0,
+          1,
+          0
+        ],
+        "fuente": "Receta de TAP-01"
       }
     ],
     "amarres": [
@@ -88,6 +233,26 @@
           "TAP-01"
         ]
       }
+    ],
+    "anexos": [
+      {
+        "modelo": "soporte-tapa",
+        "operaciones": [
+          "TAP-01"
+        ]
+      },
+      {
+        "modelo": "cambio-lagun",
+        "operaciones": [
+          "TAP-01"
+        ]
+      },
+      {
+        "modelo": "utiles-de-mano",
+        "operaciones": [
+          "TAP-01"
+        ]
+      }
     ]
   },
   "amarre-culata-base": {
@@ -119,11 +284,146 @@
     ]
   },
   "amarre-tapa": {
+    "cero_mm": [
+      2482,
+      940,
+      1379.641
+    ],
+    "separar": {
+      "Brazos retráctiles": {
+        "JA1": [
+          "Brazo de mandrinado 1 · cerrado",
+          "Brazo de mandrinado 1 · vástago"
+        ],
+        "JA2": [
+          "Brazo de mandrinado 2 · cerrado",
+          "Brazo de mandrinado 2 · vástago"
+        ],
+        "JA3": [
+          "Brazo de mandrinado 3 · cerrado",
+          "Brazo de mandrinado 3 · vástago"
+        ],
+        "JI1": [
+          "Brazo de planeado 1 · retirado",
+          "Brazo de planeado 1 · vástago"
+        ],
+        "JI2": [
+          "Brazo de planeado 2 · retirado",
+          "Brazo de planeado 2 · vástago"
+        ]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": [
+          "Brazos retráctiles / JA1"
+        ],
+        "mando": "JA_suelto",
+        "desplaza_mm": [
+          0,
+          -85,
+          0
+        ],
+        "fuente": "Útil de estudio de TAP-01"
+      },
+      {
+        "nodos": [
+          "Brazos retráctiles / JA2",
+          "Brazos retráctiles / JA3"
+        ],
+        "mando": "JA_suelto",
+        "desplaza_mm": [
+          0,
+          85,
+          0
+        ],
+        "fuente": "Útil de estudio de TAP-01"
+      },
+      {
+        "nodos": [
+          "Brazos retráctiles / JI1"
+        ],
+        "mando": "JI1",
+        "desplaza_mm": [
+          0,
+          -85,
+          0
+        ],
+        "fuente": "Útil de estudio de TAP-01"
+      },
+      {
+        "nodos": [
+          "Brazos retráctiles / JI2"
+        ],
+        "mando": "JI2",
+        "desplaza_mm": [
+          0,
+          -85,
+          0
+        ],
+        "fuente": "Útil de estudio de TAP-01"
+      }
+    ],
     "piezas": [
       {
-        "nodo": "Tapa de culata · junta arriba"
+        "nodo": "Tapa de culata · junta arriba",
+        "centro_mm": [
+          2390,
+          907,
+          1267
+        ]
       }
-    ]
+    ],
+    "puntos": {
+      "pieza_i": {
+        "nodo": "pieza",
+        "xyz": [
+          2090,
+          800,
+          1262
+        ]
+      },
+      "pieza_d": {
+        "nodo": "pieza",
+        "xyz": [
+          2690,
+          800,
+          1262
+        ]
+      },
+      "apriete": {
+        "nodo": "pieza",
+        "xyz": [
+          2250,
+          830,
+          1325
+        ]
+      },
+      "referencia": {
+        "nodo": "pieza",
+        "xyz": [
+          2470,
+          800,
+          1345
+        ]
+      },
+      "valvula": {
+        "nodo": "amarre",
+        "xyz": [
+          2560,
+          560,
+          1215
+        ]
+      },
+      "soplado": {
+        "nodo": "amarre",
+        "xyz": [
+          2390,
+          800,
+          1440
+        ]
+      }
+    }
   },
   "haas-st-30l": {
     "operario_mm": [

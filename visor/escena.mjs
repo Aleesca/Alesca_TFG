@@ -118,7 +118,7 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     control.update();
     ajustar();
   }
-  const celda = celdaTapa(tapa, modelo.tapa, caras);
+  const celda = celdaTapa(tapa, modelo, planos.fichas, caras);
   const taller = celdaPieza(suelta, piezas);
   // La culata y el cigüeñal son más largos que la tapa y quedan centrados en el origen.
   function mostrar(grupo) {
@@ -146,10 +146,10 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
   return {
     vista,
     planta(...args) {
-      const personal = mapa.actualizar(...args);
+      const lectura = mapa.actualizar(...args);
       render.shadowMap.needsUpdate ||= cerca;
       pintar();
-      return personal;
+      return lectura;
     },
     vacio() {
       tapa.visible = suelta.visible = false;
@@ -157,9 +157,9 @@ export async function escena(canvas, modelo, { glb, caras, piezas, catalogo, ...
     },
     tapa(...args) {
       mostrar(tapa);
-      const volumen = celda.actualizar(...args);
+      const lectura = celda.actualizar(...args);
       pintar();
-      return volumen;
+      return lectura;
     },
     pieza(...args) {
       mostrar(suelta);

@@ -1,5 +1,7 @@
 import * as T from "three";
-import { amarres, poses, situacion } from "./poses.mjs";
+import { esquemas } from "./esquemas.mjs";
+import { cuerpo, esqueleto } from "./personas.mjs";
+import { amarres, anexos, puesto, situacion } from "./poses.mjs";
 import { ALERTAS } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
 
@@ -19,15 +21,6 @@ const AVISOS = [...ALERTAS];
 const caja = new T.BoxGeometry(),
   tono = new T.Color(),
   matriz = new T.Matrix4();
-const giro = new T.Matrix4();
-function girar(base, [x, y, z], angulo) {
-  return matriz
-    .copy(base)
-    .multiply(giro.makeTranslation(x, y, z))
-    .multiply(giro.makeRotationX(angulo))
-    .multiply(giro.makeTranslation(-x, -y, -z));
-}
-
 // Una llamada de dibujo por parte y modelo, también para todo el personal.
 function serie(grupo, partes, cantidad) {
   return partes.map(({ geometry, material, userData }) => {
@@ -39,9 +32,9 @@ function serie(grupo, partes, cantidad) {
     return m;
   });
 }
-function desplazar(lotes, i, base, gesto) {
+function desplazar(lotes, i, base) {
   for (const m of lotes) {
-    m.setMatrixAt(i, m.name === "brazo" ? gesto : base);
+    m.setMatrixAt(i, base);
     m.count = i + 1;
     m.instanceMatrix.needsUpdate = true;
   }
@@ -84,15 +77,13 @@ function lote(grupo, escena, cantidad) {
   }
   return { nodos, paso, caja: new T.Box3().setFromObject(escena), n: 0 };
 }
-function colocar(mallas, i, puesto, pose, paso) {
-  if (pose)
-    matriz
-      .fromArray(pose)
-      .premultiply(METROS)
-      .premultiply(puesto)
-      .multiply(paso);
+const enPuesto = (base, pose) =>
+  new T.Matrix4().fromArray(pose).premultiply(METROS).premultiply(base);
+// `suelo` lleva las cotas en mm del modelo a la planta. Sin él o sin pose, el nodo no se ve.
+function colocar(mallas, i, suelo, pose, paso) {
+  if (suelo && pose) matriz.fromArray(pose).premultiply(suelo).multiply(paso);
   for (const m of mallas) {
-    m.setMatrixAt(i, pose ? matriz : NADA);
+    m.setMatrixAt(i, suelo && pose ? matriz : NADA);
     m.instanceMatrix.needsUpdate = true;
   }
 }
@@ -160,11 +151,14 @@ export function encuadre({ base, centro, tam }) {
 
 export function nave(
   grupo,
-  { plano, unidades, flota, ruta },
+  modelo,
   modelos,
-  { caminos, fichas, implantacion, maquinas },
+  { caminos, fichas, implantacion, maquinas: cad },
   contenedor,
 ) {
+  const { plano, unidades, flota, ruta } = modelo;
+  const maquinas = { ...cad };
+  for (const [id, dibujar] of Object.entries(esquemas)) maquinas[id] = dibujar();
   const plantilla = (id) => modelos.getObjectByName(id);
   const pisos = ["baja", "oficina2", "oficina3"].map(plantilla);
   grupo.add(...pisos, plantilla("almacen"));
@@ -262,8 +256,8 @@ export function nave(
   );
   const usos = new Map();
   instaladas.forEach((m, j) => {
-    const montados = amarres(fichas[m.modelo], operaciones[j] ?? []).map(
-      (a) => a.modelo,
+    const montados = [amarres, anexos].flatMap((de) =>
+      de(fichas[m.modelo], operaciones[j] ?? []).map((a) => a.modelo),
     );
     for (const id of [m.modelo, ...montados])
       usos.set(id, (usos.get(id) ?? 0) + 1);
@@ -271,7 +265,7 @@ export function nave(
   const lotes = new Map(
     [...usos].map(([id, n]) => [id, lote(grupo, maquinas[id], n)]),
   );
-  const vacio = situacion(ruta, [], 0);
+  const vacio = (id) => situacion(modelo, fichas[id], [], 0);
   const posiciones = instaladas.map((m, j) => {
     const { caja: c } = lotes.get(m.modelo);
     const base = new T.Matrix4()
@@ -287,12 +281,13 @@ export function nave(
     // Un equipo auxiliar no tiene puesto de operario ni ocupa toda su envolvente en el suelo.
     const auxiliar = !fichas[m.modelo].operario_mm;
     sombras.setMatrixAt(j, auxiliar ? NADA : huella(0.9, 1, 0.045));
-    const partes = poses(fichas, m.modelo, operaciones[j] ?? [], vacio).map(
-      ({ modelo }) => {
-        const l = lotes.get(modelo),
+    const { partes: suyas } = puesto(fichas, m.modelo, operaciones[j] ?? [], vacio(m.modelo));
+    const partes = suyas.map(
+      ({ modelo: id }) => {
+        const l = lotes.get(id),
           i = l.n++;
         for (const mallas of l.nodos.values())
-          colocar(mallas, i, base, QUIETA, l.paso);
+          colocar(mallas, i, enPuesto(base, QUIETA), QUIETA, l.paso);
         return { ...l, i };
       },
     );
@@ -300,7 +295,6 @@ export function nave(
       baldosas.setMatrixAt(j, huella(0.8, 0.045, 0.018));
       volumenes.setMatrixAt(j, huella(0, tam.y, tam.y / 2));
     }
-    const [x, y] = fichas[m.modelo].operario_mm ?? [0, 0];
     return {
       modelo: m.modelo,
       operaciones: operaciones[j] ?? [],
@@ -310,37 +304,31 @@ export function nave(
       centro: centro.clone().applyMatrix4(base),
       marca: huella(1, 0.02, 0.006),
       baliza: [centro.x, tam.y + 0.3, centro.z],
-      operario: new T.Matrix4()
-        .makeRotationY(Math.PI)
-        .setPosition(x / 1000, 0.05, -y / 1000)
-        .premultiply(base),
     };
   });
+  // Coloca las partes del puesto y devuelve la postura de quien lo atiende.
   function animar(j, s) {
     const p = posiciones[j];
-    poses(fichas, instaladas[j].modelo, operaciones[j] ?? [], s).forEach(
-      ({ base, nodos }, k) => {
-        const { nodos: mallas, paso, i } = p.partes[k];
-        // El amarre se mueve entero con la mesa. En la máquina solo cambian los nodos de su ficha.
-        if (k)
-          for (const [nodo, m] of mallas)
-            colocar(
-              m,
-              i,
-              p.base,
-              base && (nodo in nodos ? nodos[nodo] && base : base),
-              paso,
-            );
-        else
-          for (const nodo in nodos)
-            colocar(mallas.get(nodo), i, p.base, nodos[nodo], paso);
-      },
-    );
+    const { partes, persona } = puesto(fichas, p.modelo, p.operaciones, s);
+    partes.forEach(({ base, nodos }, k) => {
+      const { nodos: mallas, paso, i } = p.partes[k];
+      const suelo = base && enPuesto(p.base, base);
+      // La máquina y los esquemas no se mueven enteros. El amarre viaja con la mesa.
+      const viaja = k > 0 && k <= amarres(fichas[p.modelo], p.operaciones).length;
+      for (const [nodo, m] of viaja ? mallas : Object.keys(nodos).map((n) => [n, mallas.get(n)]))
+        colocar(m, i, suelo, nodo in nodos ? nodos[nodo] : QUIETA, paso);
+    });
+    return persona;
   }
-  reserva.forEach((_, k) => animar(unidades.length + k, vacio));
+  reserva.forEach((m, k) => animar(unidades.length + k, vacio(m.modelo)));
   marca.matrixAutoUpdate = false;
-  const operario = plantilla("operario");
-  const personas = serie(grupo, operario.children, unidades.length);
+  const tela = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  const personas = serie(
+    grupo,
+    cuerpo().map((geometry) => ({ geometry, material: tela, userData: {} })),
+    unidades.length,
+  );
+  for (const m of personas) m.castShadow = true;
   const n = Object.values(flota).reduce((a, b) => a + b);
   const cargas = serie(grupo, plantilla("carga").children, n);
   const parque = Map.groupBy(Object.keys(flota), (f) => VEHICULOS[f].modelo);
@@ -358,8 +346,9 @@ export function nave(
   const rodantes = [...Object.values(vehiculos), cestas];
   const moviles = [...personas, ...cargas];
   function rodar(l, donde, nodos = {}) {
+    const suelo = enPuesto(donde, QUIETA);
     for (const [nodo, mallas] of l.nodos) {
-      colocar(mallas, l.n, donde, nodos[nodo] ?? QUIETA, l.paso);
+      colocar(mallas, l.n, suelo, nodos[nodo] ?? QUIETA, l.paso);
       for (const m of mallas) m.count = l.n + 1;
     }
     l.n++;
@@ -373,12 +362,6 @@ export function nave(
       .setPosition(x, y + alerta * 0.16, z)
       .premultiply(p.base);
   }
-  const brazo = (p, e, t) =>
-    girar(
-      p.operario,
-      operario.userData.hombro,
-      -0.9 + 0.3 * Math.cos(4 * (t - e.inicio_s)),
-    );
   // Vehículo de una misión y su carga en el instante t, o nulo si no circula.
   function transporte(e, t) {
     const via = vias.get(e.origen + "/" + e.destino);
@@ -391,14 +374,14 @@ export function nave(
     const base = new T.Matrix4()
       .makeRotationY(Math.atan2(-d.z, d.x) + (vuelta ? Math.PI : 0))
       .setPosition(via.getPoint(f));
-    const { modelo, carga, escala, cesta } = VEHICULOS[e.flota],
+    const { modelo: vehiculo, carga, escala, cesta } = VEHICULOS[e.flota],
       cargado = !vuelta && t >= e.recogida_s;
     const lugar = cesta?.clone() ?? new T.Matrix4().makeTranslation(...carga);
     if (escala) lugar.scale(new T.Vector3(...escala));
     return {
-      modelo,
+      modelo: vehiculo,
       base,
-      nodos: poses(fichas, modelo, [], { elevacion: Number(cargado) })[0].nodos,
+      nodos: puesto(fichas, vehiculo, [], { elevacion: Number(cargado) }).partes[0].nodos,
       cesta: cargado && cesta ? lugar.premultiply(base) : null,
       carga: cargado && carga ? lugar.premultiply(base) : null,
     };
@@ -407,7 +390,6 @@ export function nave(
     suelo,
     baldosas,
     baliza,
-    brazo,
     transporte,
     rotulos,
     volumenes,
@@ -415,7 +397,8 @@ export function nave(
     pisos,
     actualizar(historiales, ocupadas, viajes, t, seleccion) {
       let presentes = 0,
-        c = 0;
+        c = 0,
+        gesto = "";
       for (const m of moviles) m.count = 0;
       for (const l of rodantes) {
         l.n = 0;
@@ -425,15 +408,18 @@ export function nave(
       unidades.forEach((u, j) => {
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
-        animar(j, situacion(ruta, historiales.get(clave(u)) ?? [], t, e));
+        const s = situacion(modelo, fichas[p.modelo], historiales.get(clave(u)) ?? [], t, e);
+        const persona = animar(j, s);
         tono.setHex(colores[estado(e)]);
         baldosas.setColorAt(j, tono);
         balizas.setColorAt(j, tono);
         balizas.setMatrixAt(j, baliza(p, estado(e)));
-        if (e?.persona != null) {
-          desplazar(personas, presentes++, p.operario, brazo(p, e, t));
+        if (persona) {
+          esqueleto(persona).forEach((m, k) => desplazar([personas[k]], presentes, m.premultiply(p.base)));
+          presentes++;
         }
         if (j === seleccion) {
+          if (persona) gesto = s.gesto?.b.haz ?? "";
           marca.matrix.copy(p.marca);
           marca.matrixWorldNeedsUpdate = true;
         }
@@ -456,7 +442,7 @@ export function nave(
         if (v.cesta) rodar(cestas, v.cesta);
         if (v.carga) desplazar(cargas, c++, v.carga);
       }
-      return presentes;
+      return { presentes, gesto };
     },
   };
 }

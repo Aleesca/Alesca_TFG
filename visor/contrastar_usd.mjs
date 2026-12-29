@@ -1,14 +1,16 @@
 // Compara lo medido en Omniverse con las poses, el plano y los GLB de la aplicación compilada.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { Box3, Vector3 } from "three";
+import { Box3, Matrix4, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { esquemas } from "./esquemas.mjs";
 import { repartir } from "./nave.mjs";
-import { puesto } from "./nombres.mjs";
+import { puesto as nombrePuesto } from "./nombres.mjs";
+import { PARTES, agarres } from "./personas.mjs";
+import { puesto, situacion } from "./poses.mjs";
+import { clave, leer } from "./turno.mjs";
 
 const UI = new URL("../build/u45/app/ui/", import.meta.url);
-const { poses, situacion } = await import(new URL("poses.mjs", UI));
-const { clave, leer } = await import(new URL("turno.mjs", UI));
 const TOLERANCIA_MM = 0.01;
 const { escena, nodos, cotas_mm } = JSON.parse(readFileSync(process.argv[2]));
 const json = (nombre) => JSON.parse(readFileSync(new URL(nombre, UI)));
@@ -21,6 +23,7 @@ const { puestos } = repartir(unidades, json("implantacion.json"));
 
 let comparados = 0,
   moviendo = 0,
+  manos = 0,
   peor = 0;
 const fallos = [];
 function comparar(donde, a, b) {
@@ -43,16 +46,16 @@ for (const [codigo, medidos] of Object.entries(nodos)) {
       .map((e) => [clave(e), e]),
   );
   unidades.forEach((u, j) => {
-    const m = medidos[puesto(u) + "/Máquina"];
+    const m = medidos[nombrePuesto(u) + "/Máquina"];
     // Una escena de prueba puede tener un solo puesto.
     if (!m) return;
     const { modelo, x_m, y_m, giro_grados } = puestos[j];
-    const nombre = puesto(u);
+    const nombre = nombrePuesto(u);
     const operaciones = Object.keys(ruta).filter(
       (op) => ruta[op].recurso === u.recurso,
     );
     const e = ocupadas.get(clave(u));
-    const s = situacion(ruta, turno.porPuesto.get(clave(u)) ?? [], t, e);
+    const s = situacion(turno.modelo, fichas[modelo], turno.porPuesto.get(clave(u)) ?? [], t, e);
     // La máquina mira al plano: la posición y el giro salen de la implantación, en mm.
     const g = (giro_grados * Math.PI) / 180;
     comparar(
@@ -66,7 +69,8 @@ for (const [codigo, medidos] of Object.entries(nodos)) {
         -Math.sin(g),
       ],
     );
-    const [maquina, ...montados] = poses(fichas, modelo, operaciones, s);
+    const { partes, persona } = puesto(fichas, modelo, operaciones, s);
+    const [maquina, ...montados] = partes;
     for (const [nodo, pose] of Object.entries(maquina.nodos)) {
       comparar(
         `${nombre}/${nodo} en ${t}`,
@@ -82,9 +86,30 @@ for (const [codigo, medidos] of Object.entries(nodos)) {
           medidos[`${nombre}/Amarre ${a.modelo}/${nodo}`],
           a.base && pose,
         );
+    // Las manos medidas en la escena tienen que estar en lo que tocan, y los pies, en su sitio.
+    const huesos = PARTES.map((parte) => medidos[`${nombre}/Operario/${parte}`]);
+    comparar(nombre + "/Operario en " + t, huesos[0] && [0], persona && [0]);
+    if (!persona || !huesos[0]) return;
+    manos++;
+    const alPuesto = new Matrix4()
+      .makeRotationY(g)
+      .setPosition(x_m - plano.largo_m / 2, 0, plano.ancho_m / 2 - y_m)
+      .invert();
+    const enPuesto = (v) => {
+      const p = v.applyMatrix4(alPuesto);
+      return [p.x * 1000, -p.z * 1000, p.y * 1000];
+    };
+    const matrices = huesos.map((h) => new Matrix4().fromArray(h));
+    agarres(matrices).forEach((mano, i) =>
+      comparar(`${nombre}/mano ${i} en ${t}`, enPuesto(mano), [...persona.manos[i]]),
+    );
+    const pelvis = enPuesto(new Vector3().setFromMatrixPosition(matrices[0]));
+    const lejos = Math.hypot(pelvis[0] - persona.sitio[0], pelvis[1] - persona.sitio[1]);
+    // La cadera retrocede al inclinarse, como mucho 12 cm.
+    if (!(lejos < 120)) fallos.push(`${nombre}/Operario fuera de su sitio: ${lejos}`);
   });
 }
-for (const id of Object.keys(fichas)) {
+for (const id of Object.keys(fichas).filter((k) => !(k in esquemas))) {
   const glb = gunzipSync(
     readFileSync(new URL("maquinas/" + id + ".glb.gz", UI)),
   );
@@ -100,7 +125,7 @@ for (const id of Object.keys(fichas)) {
   );
 }
 console.log(
-  `${comparados} comparaciones, ${moviendo} con la puerta a medio abrir. Diferencia máxima ${peor} mm.`,
+  `${comparados} comparaciones, ${moviendo} con la puerta a medio abrir y ${manos} personas. Diferencia máxima ${peor} mm.`,
 );
 if (fallos.length || !moviendo) {
   console.error(fallos.slice(0, 20).join("\n"));
