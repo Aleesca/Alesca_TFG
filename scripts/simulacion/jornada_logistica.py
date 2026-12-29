@@ -633,22 +633,31 @@ class Jornada:
                 (x1, y1),
             ]
         if origen in self.sitios:
-            nodos = self._desde_troncal(nodos, self.sitios[origen])
+            nodos = self._desde_troncal(nodos, origen)
         if destino in self.sitios:
-            nodos = self._desde_troncal(nodos[::-1], self.sitios[destino])[::-1]
+            nodos = self._desde_troncal(nodos[::-1], destino)[::-1]
         return nodos
 
-    @staticmethod
-    def _desde_troncal(nodos, sitio):
-        """Cambia el primer nodo, que es el acceso del almacén, por el sitio y su salida al troncal."""
-        x, y = sitio[:2]
+    def _desde_troncal(self, nodos, sitio):
+        """Cambia el primer nodo, que es el acceso del almacén, por el sitio y su salida al troncal.
+
+        Se entra al hueco por el pasillo, porque el montante cierra la cabecera de la fila.
+        """
+        zona, pasillo, *_ = sitio.split("/")
+        x, fondo = self.sitios[sitio][:2]
+        y = geometria.pasillo_y(geometria.almacenes()[zona], int(pasillo))
         troncal = nodos[0][0]
         nodos = nodos[1:]
         while (
             len(nodos) > 1 and nodos[1][0] == troncal and (nodos[0][1] - y) * (nodos[1][1] - y) < 0
         ):
             nodos = nodos[1:]
-        return [(x, y), (troncal, y), *(nodos if nodos[0] != (troncal, y) else nodos[1:])]
+        return [
+            (x, fondo),
+            (x, y),
+            (troncal, y),
+            *(nodos if nodos[0] != (troncal, y) else nodos[1:]),
+        ]
 
     def recibir(self, m):
         # El motor da los viajes por familia, pero el suelo se vacía por orden de llegada, sea cual sea la suya.

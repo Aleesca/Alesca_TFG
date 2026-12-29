@@ -234,13 +234,14 @@ def retractil():
             (0.02, 0.95),
             (0.02, 0.12),
         ],
-        (-0.63, 0.63),
+        (-0.69, 0.69),
         0.05,
     )
     f.caja("plastico_negro", (-1.02, -0.98), (-0.5, 0.5), (0.3, 0.85), 0.02)
     for s in (-1, 1):
-        f.caja("pintura_carretilla", (0.0, 0.92), sorted((s * 0.47, s * 0.63)), (0.1, 0.32), 0.03)
-        f.cilindro("neumatico", (0.78, s * 0.55, 0.15), 0.15, 0.12, lados=24, bisel=0.015)
+        # Los brazos abrazan el bastidor, que así viaja bajo y sale del primer nivel sin tocar el larguero.
+        f.caja("pintura_carretilla", (0.0, 0.92), sorted((s * 0.53, s * 0.69)), (0.1, 0.32), 0.03)
+        f.cilindro("neumatico", (0.78, s * 0.61, 0.15), 0.15, 0.12, lados=24, bisel=0.015)
         f.tubo("acero_oscuro", (-0.9, s * 0.56, 1.1), (-0.72, s * 0.56, 2.2), 0.035)
         f.tubo("acero_oscuro", (0.0, s * 0.56, 0.5), (-0.02, s * 0.56, 2.2), 0.035)
     for k in range(7):

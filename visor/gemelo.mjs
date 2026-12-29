@@ -6,6 +6,7 @@ import { once } from "node:events";
 import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { volumenes } from "./contactos.mjs";
 import { espejo } from "./espejo.mjs";
 import { MARCAS, consultas } from "./existencias.mjs";
 import { logistica } from "./logistica3d.mjs";
@@ -218,6 +219,11 @@ const ordenes = {
   recorrido({ t }) {
     const { inicio_s, fin_s } = turno.config;
     return recorrido(turno.modelo.plano)((t - inicio_s) / (fin_s - inicio_s));
+  },
+  /** Cajas y poses de un tramo de la jornada, a paso fijo, para buscar contactos. */
+  volumenes({ desde, hasta, paso }) {
+    const enMarcha = (t) => escena.mapa.transportes(turno, situar(turno, t).viajes, t);
+    return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
 };

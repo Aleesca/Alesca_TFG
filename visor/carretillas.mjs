@@ -9,10 +9,12 @@ const EQUIPO = {
   contrapesada: { anda: 2.2, gira: 70, sube: 0.35, alcanza: 0.35, carga: 1.585 },
 };
 const ALCANCE_M = 0.65; // carrera del mástil de la retráctil
-const VIAJE_M = { retractil: 0.36, contrapesada: 0.15 }; // altura de la carga al andar
+const VIAJE_M = 0.15; // altura de la carga al andar
 const HOLGURA_M = 0.1; // lo que se levanta sobre su apoyo
 const SEPARA_M = 1.3; // retroceso de la contrapesada antes de girar con la carga
-const DENTRO_PUERTA_M = 4;
+const DENTRO_PUERTA_M = 2.75; // gira entre la puerta y la primera calle de suelo
+const PASO_M = EQUIPO.contrapesada.carga + 1.4; // del centro de un bastidor a quien pasa por delante con otro
+const RETIRO_M = 5; // la retráctil espera apartada del hueco, que puede ser de entrega
 
 const suave = (u) => u * u * (3 - 2 * u);
 const corto = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
@@ -24,7 +26,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
   const xs = (zona) => Object.entries(sitios).flatMap(([k, s]) => (k.startsWith(zona) ? [s[0]] : []));
   // Ejes por los que la contrapesada va de una zona a otra: el pasillo central de OP-IN y el de OP-OUT.
   const eje = {
-    IN: Math.max(...ys("LLENOS/")) + 0.6 + EQUIPO.contrapesada.carga + 0.4,
+    IN: Math.max(...ys("LLENOS/")) + PASO_M,
     OUT: (Math.max(...ys("PEDIDO-1/")) + Math.min(...ys("PEDIDO-2/"))) / 2,
   };
   const borde = { vacios: Math.min(...xs("VACIOS/")), pedido: Math.min(...xs("PEDIDO-")), retorno: Math.max(...xs("RETORNO-")) };
@@ -48,7 +50,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
       const y = ejePasillo(a, Number(k)),
         sentido = lado === "N" ? 1 : -1;
       const entra = Math.abs(l.y - y) - EQUIPO.retractil.carga - ALCANCE_M;
-      return { ...l, almacen: zona, acceso: [l.x, y], mira: 90 * sentido, dentro: [l.x, y + sentido * entra], alcance: ALCANCE_M };
+      return { ...l, almacen: zona, acceso: [l.x, y], espera: [l.x + (l.x < a.x_m + a.ancho_m / 2 ? RETIRO_M : -RETIRO_M), y], mira: 90 * sentido, dentro: [l.x, y + sentido * entra], alcance: ALCANCE_M };
     }
     const c = EQUIPO.contrapesada.carga;
     const a = (mira, acceso) => {
@@ -57,10 +59,10 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     };
     if (zona === "CAMION") return { ...a(180, [DENTRO_PUERTA_M, l.y]), nave: camiones.get(k).flujo };
     if (zona === "LLENOS") return { ...a(-90, [l.x, eje.IN]), nave: "IN" };
-    if (zona === "VACIOS") return { ...a(0, [borde.vacios - 0.6 - c - 0.4, l.y]), nave: "IN" };
-    if (zona.startsWith("PEDIDO")) return { ...a(0, [borde.pedido - 0.6 - c - 0.4, l.y]), nave: "OUT" };
-    if (zona.startsWith("RETORNO")) return { ...a(180, [borde.retorno + 0.6 + c + 0.4, l.y]), nave: "OUT" };
-    return { ...a(-90, [l.x, l.y + c + SEPARA_M]), nave: "OUT" };
+    if (zona === "VACIOS") return { ...a(0, [borde.vacios - PASO_M, l.y]), nave: "IN" };
+    if (zona.startsWith("PEDIDO")) return { ...a(0, [borde.pedido - PASO_M, l.y]), nave: "OUT" };
+    if (zona.startsWith("RETORNO")) return { ...a(180, [borde.retorno + PASO_M, l.y]), nave: "OUT" };
+    return { ...a(-90, [l.x, l.y + c + SEPARA_M]), espera: [l.x, eje.OUT], nave: "OUT" };
   }
   function entre(medio, a, b) {
     if (medio === "retractil") {
@@ -111,7 +113,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     return yo;
   }
   const salir = (q, f) => q.alcanzar(0).andar([f.acceso]);
-  const alto = (medio, f) => Math.max(f.z + HOLGURA_M, VIAJE_M[medio]);
+  const alto = (f) => Math.max(f.z + HOLGURA_M, VIAJE_M);
 
   /** Poses con su hora para todos los movimientos de una carretilla. */
   function agenda(medio, movimientos) {
@@ -119,6 +121,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     let anterior = frente(medio, origen);
     let pose = { x: anterior.acceso[0], y: anterior.acceso[1], giro: anterior.mira, z: 0, r: 0 };
     let libre_s = -Infinity;
+    const apartar = (p, f) => salir(pasos(medio, p), f).elevar(0).andar(f.espera ? [f.espera] : []).fin();
     const linea = [{ t: movimientos[0].toma_s - 60, ...pose }];
     function poner({ lista, pose: final, dura }, a, b, cabe) {
       // Con tiempo de sobra espera antes de moverse. Si no llega, abrevia.
@@ -137,22 +140,23 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
       const desde_s = libre_s > -Infinity ? libre_s : m.toma_s - plan.dura;
       // Aparta la carretilla del sitio en cuanto suelta la carga y espera fuera.
       if (m.toma_s - desde_s > plan.dura && libre_s > -Infinity) {
-        const fuera = salir(pasos(medio, pose), anterior).elevar(0).fin();
+        const fuera = apartar(pose, anterior);
         poner(fuera, desde_s, desde_s + fuera.dura, true);
         const resto = pasos(medio, pose).andar(entre(medio, anterior, de)).girar(de.mira).elevar(de.z).andar([de.dentro]).alcanzar(de.alcance).fin();
         poner(resto, desde_s + fuera.dura, m.toma_s, resto.dura <= m.toma_s - desde_s - fuera.dura);
       } else poner(plan, desde_s, m.toma_s, libre_s === -Infinity);
       linea.push({ ...linea.at(-1), t: m.toma_s });
-      const lleva = pasos(medio, pose).elevar(alto(medio, de));
-      salir(lleva, de).elevar(VIAJE_M[medio]).andar(entre(medio, de, a)).girar(a.mira);
-      if (medio === "retractil") lleva.andar([a.dentro]).elevar(alto(medio, a)).alcanzar(a.alcance);
+      const lleva = pasos(medio, pose).elevar(alto(de));
+      salir(lleva, de).elevar(VIAJE_M).andar(entre(medio, de, a)).girar(a.mira);
+      // La retráctil sube la carga en el centro del pasillo, antes de acercarla a la estantería.
+      if (medio === "retractil") lleva.elevar(alto(a)).andar([a.dentro]).alcanzar(a.alcance);
       else lleva.andar([a.dentro]);
       poner(lleva.elevar(a.z).fin(), m.toma_s, m.deja_s, false);
       linea.at(-1).t = m.deja_s;
       libre_s = m.deja_s;
       anterior = a;
     }
-    const fuera = salir(pasos(medio, pose), anterior).elevar(0).fin();
+    const fuera = apartar(pose, anterior);
     poner(fuera, libre_s, libre_s + fuera.dura, true);
     return linea;
   }

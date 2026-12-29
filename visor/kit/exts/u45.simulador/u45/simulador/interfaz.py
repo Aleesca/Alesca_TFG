@@ -18,6 +18,7 @@ from omni.ui import scene as sc
 
 from .archivos import elegir
 from .captura import grabar, guardar_imagen
+from .contactos import TRAMO_S
 from .gemelo import RECURSOS
 
 DATOS = Path(__file__).resolve().parents[2] / "data"
@@ -116,7 +117,7 @@ class Interfaz:
         self.apretado, self.tocada = 0, None
         self.pulsado = self.soltado = (0, 0)
         self.grabando = self.arrastra = False
-        self.menu = self.caso = None
+        self.menu = self.caso = self.lista_contactos = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
         ajustes.set("/persistent/app/viewport/displayOptions", 0)
@@ -940,6 +941,7 @@ class Interfaz:
             ("Guardar turno", self._guardar_turno),
             ("Guardar balance en CSV", self._balance),
             ("Guardar escena USD", self._guardar_escena),
+            *([("Revisar contactos", self._contactos)] if self.s.turno["jornada"] else []),
             None,
             ("Guardar imagen PNG", self._imagen),
             ("Grabar vídeo", self._video),
@@ -964,6 +966,60 @@ class Interfaz:
     async def _copiar(self):
         omni.kit.clipboard.copy(self.s.turno["ejecucion"])
         self.avisar("Código de ejecución copiado")
+
+    async def _contactos(self):
+        """Busca contactos en el tramo que empieza ahora y los deja en una lista que lleva a cada uno."""
+        s = self.s
+        s.reproducir(False)
+        desde, origen = s.t, s.turno["origen_s"]
+        if self.lista_contactos:
+            self.lista_contactos.destroy()
+        v = self.lista_contactos = ui.Window(
+            "Contactos", width=470, height=400, flags=ui.WINDOW_FLAGS_NO_DOCKING
+        )
+        v.frame.set_style(ESTILO)
+        with v.frame, ui.ZStack():
+            ui.Rectangle(style={"background_color": PAPEL})
+            with ui.HStack():
+                ui.Spacer(width=12)
+                with ui.VStack(spacing=6):
+                    ui.Spacer(height=4)
+                    estado = ui.Label("Preparando el tramo", height=20)
+                    ui.Label(
+                        "Volúmenes simplificados y trayectorias ilustrativas. No acredita holguras ni seguridad.",
+                        name="tenue",
+                        word_wrap=True,
+                        height=36,
+                    )
+                    with ui.ScrollingFrame():
+                        lista = ui.VStack(height=0)
+                ui.Spacer(width=12)
+
+        def ir(contacto):
+            self.existencias.visible = False
+            self.lanzar(s.ir_a_contacto(contacto))
+
+        def avance(parte):
+            estado.text = f"Revisando, {parte:.0%}"
+
+        vistos = await s.revisar_contactos(desde, avance)
+        tramo = (
+            f"{reloj(desde + origen)} y {reloj(min(s.turno['fin_s'], desde + TRAMO_S) + origen)}"
+        )
+        estado.text = f"{len(vistos)} contactos entre {tramo}"
+        with lista:
+            for c in vistos:
+                with ui.ZStack(height=24):
+                    ui.Rectangle(
+                        name="fila",
+                        mouse_pressed_fn=lambda *_, c=c: ir(c),
+                    )
+                    with ui.HStack(spacing=12):
+                        ui.Label(reloj(c["t"] + origen), name="tenue", width=0)
+                        ui.Label(
+                            " y ".join(c["que"]).replace("Retractil", "Retráctil"), elided_text=True
+                        )
+                        ui.Label(f"{c['hasta'] - c['t']:.0f} s", name="tenue", width=0)
 
     async def _abrir(self):
         ruta = elegir(False, "", "*.gz")
@@ -1119,6 +1175,6 @@ class Interfaz:
             t.cancel()
         self.entrada.unsubscribe_to_keyboard_events(self.teclado, self.teclas)
         self.sondeo = self.eleccion = self.tamano = None
-        for v in (*self.ventanas.values(), self.caso):
+        for v in (*self.ventanas.values(), self.caso, self.lista_contactos):
             if v:
                 v.destroy()

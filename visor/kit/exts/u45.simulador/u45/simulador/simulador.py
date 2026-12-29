@@ -10,10 +10,12 @@ import omni.usd
 from omni.kit.viewport.utility import get_active_viewport
 from pxr import Gf, Sdf, UsdGeom
 
+from .contactos import PASO_S, TRAMO_S, Revision
 from .escena import BASE, CAMARA, Escena, mirar, nombre_usd
 from .gemelo import RAIZ, RECURSOS, Gemelo
 
 EN_VUELO = 2  # cuadros que se calculan mientras se dibujan los anteriores
+DESDE_CONTACTO_M = (6, 9, 8)
 FOCAL = 32.11  # con apertura de 20,25 mm da los 35° de altura de la vista «Puesto» de U45.exe
 
 
@@ -113,6 +115,29 @@ class Simulador:
     def colorear(self, visible):
         self.estados = visible
         self.escena.colorear(self.puesto_de, visible)
+
+    async def revisar_contactos(self, desde, al_avanzar=lambda parte: None):
+        """Contactos entre equipos, cargas y estructura en los dos minutos que siguen. No cambian la jornada."""
+        hasta = min(self.turno["fin_s"], desde + TRAMO_S)
+        volumenes = await self.gemelo.pedir("volumenes", desde=desde, hasta=hasta, paso=PASO_S)
+        revision = Revision(volumenes, desde)
+        try:
+            return await revision.revisar(al_avanzar)
+        finally:
+            revision.cerrar()
+
+    async def ir_a_contacto(self, contacto):
+        self.saltar(contacto["t"])
+        largo, ancho = self.escena.logistica.geo["nave_m"]
+        x, y, z = contacto["donde"]
+        self.encuadrar(
+            {
+                "orto": False,
+                "objetivo": [x - largo / 2, z + 1, ancho / 2 - y],
+                "desde": DESDE_CONTACTO_M,
+            }
+        )
+        self.escena.logistica.ver(True, True)
 
     def marcar(self, modo):
         self.marcas, self._por_dibujar = modo, True

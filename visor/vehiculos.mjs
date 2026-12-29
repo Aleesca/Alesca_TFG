@@ -65,7 +65,8 @@ export function enMision(e, camino, t, propia = false) {
     parada_s = (e.retorno_s - e.entrega_s - vuelta_s) / 2;
   const u = acotar((t - e.entrega_s - parada_s) / vuelta_s);
   const { xy, giro } = enVia(camino, camino.largo * (1 - marcha(u, Math.min(1 / 3, ACELERAR_S / vuelta_s))));
-  const gira = parada_s >= MEDIA_VUELTA_S;
+  // Bajo una estantería no hay sitio para girar y sale marcha atrás.
+  const gira = parada_s >= MEDIA_VUELTA_S && !/^ALM/.test(e.destino);
   return { xy, giro: giro + (gira ? 180 * suave(acotar((t - e.entrega_s) / MEDIA_VUELTA_S)) : 0), cargado: false, alza: 0 };
 }
 

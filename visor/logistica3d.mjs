@@ -48,7 +48,7 @@ const PARTES = {
     Horquillas: trasladar(0, 0, z),
   }),
 };
-const MODELO = { retractil: "Retractil", contrapesada: "Contrapesada" };
+export const MODELO = { retractil: "Retractil", contrapesada: "Contrapesada" };
 // Postura de quien conduce, en milímetros del modelo. En la retráctil va sentado de lado, con la palanca del mástil a la derecha.
 export const AL_MANDO = {
   contrapesada: {
@@ -168,6 +168,8 @@ export function logistica(grupo, geo) {
   const centro = (p) => ({ ...enCaja(p, [-5.5, 0, 0], geo.enganche_m), z: PATIO_Z + 4.2 });
   return {
     de,
+    /** Sitio de cada bastidor en el último cuadro, en metros de nave. */
+    bastidores: () => sitioDe,
     /** Punto de la escena sobre un bastidor o un camión. Nada si no está en el recinto. */
     donde([tipo, id]) {
       if (tipo === "camion") return camionEn.has(id) ? alMundo(centro(camionEn.get(id))) : null;
@@ -260,7 +262,7 @@ export function logistica(grupo, geo) {
         if (sitio.startsWith("CAMION/")) {
           const [, id, k] = sitio.split("/");
           const p = camionEn.get(id);
-          if (p) carga(b, ahora.piezas[b], enCaja(p, geo.caja[camiones.get(id).plazas][k], geo.enganche_m));
+          if (p) carga(b, ahora.piezas[b], { ...enCaja(p, geo.caja[camiones.get(id).plazas][k], geo.enganche_m), viaja: !p.atracado });
         } else if (poses.has(sitio)) carga(b, ahora.piezas[b], poses.get(sitio));
       });
       for (const nodo of antes) if (!usados.has(nodo)) nodo.visible = false;

@@ -15,6 +15,7 @@ import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
 import { filas, historia } from "./logistica.mjs";
+import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio } from "./patio.mjs";
@@ -929,4 +930,36 @@ test("quien conduce llega a los mandos y apoya los pies en su cabina", () => {
       assert.ok(Math.abs(alto - 0.08) < 0.02, medio + ": pie " + i);
     });
   }
+});
+
+test("la carga entra en su hueco a la altura del hueco y los AGV no cruzan la cabecera de la fila", () => {
+  const almacenes = logistica(new Group(), recinto);
+  let cerca = 0;
+  for (const m of movimientos.filter((x) => x.medio === "retractil" && dentro(x.toma_s) && dentro(x.deja_s)).filter((_, i) => i % 29 === 0))
+    for (let t = m.toma_s + 0.5; t < m.deja_s; t += 0.5) {
+      almacenes.actualizar(jornada, [], t);
+      const l = almacenes.bastidores().get(m.bastidor);
+      for (const [x, y, z] of [m.origen, m.destino].map((s) => recinto.sitios[s]).filter(Boolean)) {
+        if (Math.abs(l.x - x) > 0.05 || Math.abs(l.y - y) > 1.15) continue;
+        assert.ok(l.z > z - 1e-6, `${m.origen} a ${m.destino} en ${t}`);
+        cerca++;
+      }
+    }
+  assert.ok(cerca > 200);
+  const huecos = Object.entries(recinto.sitios).filter(([k]) => k.split("/")[0] in recinto.almacenes);
+  const [, via] = jornada.logistica.vias.find(([, v]) => huecos.some(([, s]) => Math.hypot(s[0] - v[0][0], s[1] - v[0][1]) < 0.01));
+  assert.ok(Math.abs(via[1][0] - via[0][0]) < 0.01 && Math.abs(via[1][1] - via[0][1]) > 1.8);
+});
+
+test("los volúmenes de un tramo llevan cada bastidor una vez y dejan fuera lo que queda lejos", () => {
+  const vias = trafico(jornada.modelo, fichas, instalados, json("pasillos.json"), jornada);
+  const desde = movimientos.find((m) => m.origen.startsWith("CAMION/") && dentro(m.toma_s)).toma_s;
+  const v = volumenes(jornada, recinto, (t) => vias(jornada.misiones.filter((x) => x.inicio_s <= t && t < x.fin_s), t), { desde, hasta: desde + 10, paso: 0.5 });
+  assert.equal(v.pasos, 21);
+  const bastidores = [...v.moviles, ...v.fijos].map((x) => x.nombre).filter((n) => n.startsWith("Bastidor"));
+  assert.equal(bastidores.length, new Set(bastidores).size);
+  const enSitios = historia(jornada.logistica)(desde).sitios.filter((s) => s in recinto.sitios).length;
+  assert.ok(bastidores.length > 20 && bastidores.length < enSitios);
+  assert.ok(v.moviles.every((m) => m.poses.length === 4 * v.pasos));
+  assert.ok(v.fijos.some((f) => f.nombre.startsWith("Estantería")));
 });
