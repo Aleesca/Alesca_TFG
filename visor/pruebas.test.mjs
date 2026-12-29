@@ -45,6 +45,42 @@ function cicloDe(op) {
   }));
 }
 const enCurso = (historial, t) => historial.find((e) => e.inicio_s <= t && t < e.fin_s);
+const { puestos: instalados } = repartir(turno.modelo.unidades, json("implantacion.json"));
+const modeloDe = Object.fromEntries(turno.modelo.unidades.map((u, i) => [u.recurso, instalados[i].modelo]));
+const distancia = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+
+// El puesto en cada instante de un ciclo. Se calcula en desorden, así que ninguno puede depender del anterior.
+function filmar(op, paso_s) {
+  const historial = cicloDe(op),
+    { recurso } = turno.modelo.ruta[op],
+    id = modeloDe[recurso],
+    operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === recurso);
+  function instante(t) {
+    const s = situacion(turno.modelo, fichas[id], historial, t, enCurso(historial, t));
+    const { partes, persona } = ver(fichas, id, operaciones, s);
+    // Centro de cada nodo visible, con las piezas aparte.
+    const piezas = new Map(),
+      equipo = new Map();
+    for (const { modelo, base, nodos } of partes)
+      for (const [nodo, m] of Object.entries(nodos)) {
+        const pieza = fichas[modelo]?.piezas?.find((p) => p.nodo === nodo);
+        if (base && m)
+          (pieza ? piezas : equipo).set(nodo, aplicar(base, aplicar(m, pieza?.centro_mm ?? [0, 0, 0])));
+      }
+    return {
+      s,
+      persona,
+      piezas,
+      equipo,
+      manos: persona && agarres(esqueleto(persona)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]),
+    };
+  }
+  const instantes = Array.from({ length: Math.floor(historial.at(-1).fin_s / paso_s) }, (_, i) => i * paso_s);
+  const vistos = new Map(
+    instantes.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b)).map((t) => [t, instante(t)]),
+  );
+  return { historial, instante, instantes, vistos };
+}
 
 test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha", async () => {
   const { puestos, reserva } = repartir(
@@ -145,17 +181,17 @@ test("la puerta abre en carga y descarga y la pieza solo está entre ambas", () 
     const e = historial.findLast((x) => x.nombre === nombre);
     return e.inicio_s + u * (e.fin_s - e.inicio_s);
   };
-  // La puerta se guarda abierta: 983 mm es cerrada. El amarre cambia durante el relevo.
+  // La puerta se guarda abierta: 983 mm es cerrada. El marco cuelga de la pluma hasta que se monta en el relevo.
   const esperado = [
-    [mitad("carga_y_amarre", 0), [983, false, null]],
-    [mitad("carga_y_amarre", 0.4), [0, false, null]],
-    [mitad("carga_y_amarre", 0.6), [0, true, null]],
-    [mitad("relevo_bridas", 0.4), [0, true, null]],
-    [mitad("relevo_bridas", 0.6), [0, null, true]],
+    [mitad("carga_y_amarre", 0), [983, true, false]],
+    [mitad("carga_y_amarre", 0.1), [0, true, false]],
+    [mitad("carga_y_amarre", 0.6), [0, true, false]],
+    [mitad("relevo_bridas", 0.4), [0, true, false]],
+    [mitad("relevo_bridas", 0.9), [0, null, true]],
     [mitad("mecanizado", 0.5), [983, null, true]],
-    [mitad("desamarre_y_descarga", 0.4), [0, null, true]],
-    [mitad("desamarre_y_descarga", 0.6), [0, false, null]],
-    [t + 100, [983, false, null]],
+    [mitad("desamarre_y_descarga", 0.2), [0, null, true]],
+    [mitad("desamarre_y_descarga", 0.4), [0, true, false]],
+    [t + 100, [983, false, false]],
   ];
   // En orden inverso para comprobar que el resultado no depende de lo mostrado antes.
   for (const [instante, estado] of esperado.toReversed())
@@ -193,12 +229,17 @@ test("un banco conserva la pieza bloqueada y un giro mantiene su eje", () => {
   assert.ok(m[0] * 2200 + m[4] * -1200 + m[12] < 700);
 });
 
+// Nadie trabaja y la pieza está en su asiento.
+const APOYADA = { piezas: ["asiento"], apoyos: ["asiento"], cual: 0 };
+const EN_SU_SITIO = { a: APOYADA, b: APOYADA, u: 1 };
 test("la cesta entra en el horno con el carro y solo está mientras hay piezas", () => {
   const cesta = (presente, cierre) =>
     poses(fichas, "nabertherm-w2200", ["OP-80"], {
       presente,
       cierre,
+      carro_dentro: cierre,
       operacion: "OP-80",
+      gesto: EN_SU_SITIO,
     })[1].base;
   assert.equal(cesta(false, 0), null);
   const fuera = cesta(true, 0),
@@ -347,51 +388,62 @@ test("cada operación de corte tiene superficies y las combinadas avanzan por or
   }
 });
 
-test("la tapa pasa de las manos al útil sin saltos y nadie queda dentro al cerrar", () => {
-  const LAGUN = "lagun-l2000",
-    TAPA = "Tapa de culata · junta arriba";
-  const historial = cicloDe("TAP-01");
-  const { centro_mm } = fichas["amarre-tapa"].piezas[0];
-  const ciclo = historial.at(-1).fin_s;
-  const PASO_S = 0.05;
-  function instante(t) {
-    const s = situacion(turno.modelo, fichas[LAGUN], historial, t, enCurso(historial, t));
-    const { partes, persona } = ver(fichas, LAGUN, ["TAP-01"], s);
-    const amarre = partes.find((p) => p.modelo === "amarre-tapa");
-    const tapa = amarre.nodos[TAPA];
-    const manos =
-      persona &&
-      agarres(esqueleto(persona)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]);
-    return {
-      s,
-      persona,
-      manos,
-      tapa: tapa && aplicar(amarre.base, aplicar(tapa, centro_mm)),
-    };
-  }
-  const distancia = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
-  const instantes = Array.from({ length: Math.floor(ciclo / PASO_S) }, (_, i) => i * PASO_S);
-  // En desorden, para comprobar que ningún instante depende del anterior.
-  const vistos = new Map(
-    instantes.toSorted((a, b) => Math.sin(1e4 * a) - Math.sin(1e4 * b)).map((t) => [t, instante(t)]),
-  );
-  let antes;
-  for (const t of instantes) {
-    const { s, persona, manos, tapa } = vistos.get(t);
-    if (manos) {
-      manos.forEach((m, i) =>
-        assert.ok(distancia(m, persona.manos[i]) < 0.1, `mano ${i} estirada en ${t}`),
-      );
-      // Con una hoja en movimiento, las manos están fuera del plano de las puertas.
-      if (s.puerta_i < 1 || s.puerta_d < 1)
-        assert.ok(manos.every((m) => m[1] < 200), `mano dentro en ${t}`);
-      if (antes?.manos && antes.s.gesto.b.haz === s.gesto.b.haz)
-        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3500 * PASO_S, `tirón en ${t}`));
+test("en todas las operaciones las manos alcanzan lo que tocan y nada da tirones", () => {
+  for (const [op, { fases }] of Object.entries(turno.modelo.ruta)) {
+    const paso_s = fases.some((f) => f.s > 1000) ? 0.5 : 0.1;
+    const { instantes, vistos } = filmar(op, paso_s);
+    let antes;
+    for (const t of instantes) {
+      const { s, persona, piezas, manos } = vistos.get(t);
+      const donde = `${op} en ${t}: ${s.gesto.b.haz}`;
+      manos?.forEach((m, i) => assert.ok(distancia(m, persona.manos[i]) < 0.1, "mano estirada, " + donde));
+      // Entre fases con persona distinta, la figura puede empezar en otro sitio.
+      if (antes?.manos && manos && antes.s.gesto.b.haz === s.gesto.b.haz)
+        manos.forEach((m, i) => assert.ok(distancia(m, antes.manos[i]) < 3500 * paso_s, "tirón, " + donde));
+      for (const [nodo, xyz] of piezas)
+        assert.ok(distancia(xyz, antes?.piezas.get(nodo) ?? xyz) < 3200 * paso_s, `salta ${nodo}, ${donde}`);
+      antes = vistos.get(t);
     }
-    if (tapa && antes?.tapa)
-      assert.ok(distancia(tapa, antes.tapa) < 2500 * PASO_S, `la tapa salta en ${t}`);
-    antes = vistos.get(t);
   }
+});
+
+test("ninguna forja se levanta a pulso", () => {
+  const ciguenal = Object.keys(turno.modelo.ruta).filter((op) => op.startsWith("OP-"));
+  for (const op of ciguenal) {
+    const { instantes, vistos } = filmar(op, op === "OP-80" ? 0.5 : 0.1);
+    for (let i = 1; i < instantes.length; i++) {
+      const [a, b] = [i - 1, i].map((k) => vistos.get(instantes[k]));
+      if (a.s.gesto.b !== b.s.gesto.b) continue;
+      const paso = (grupo, nodo) => {
+        const [de, hasta] = [a[grupo].get(nodo), b[grupo].get(nodo)];
+        return de && hasta ? hasta.map((v, n) => v - de[n]) : [0, 0, 0];
+      };
+      for (const nodo of b.piezas.keys()) {
+        const suyo = paso("piezas", nodo);
+        if (suyo[2] < 0.1) continue;
+        // Sube a la vez que la pinza del pórtico, el gancho o la mesa.
+        assert.ok(
+          [...b.equipo.keys()].some((n) => distancia(paso("equipo", n), suyo) < 1e-6),
+          `${op} en ${instantes[i]}`,
+        );
+      }
+    }
+  }
+});
+
+test("el cigüeñal sigue en la máquina entre OP-30, OP-40 y OP-50", () => {
+  const presente = (op, dentro) => {
+    const historial = cicloDe(op);
+    return situacion(turno.modelo, fichas["komatsu-gpm320"], historial, historial.at(-1).fin_s + dentro).presente;
+  };
+  assert.deepEqual(["OP-30", "OP-40", "OP-50"].map((op) => presente(op, 5)), [true, true, false]);
+});
+
+test("nadie queda dentro de la Lagun al cerrar y la tapa siempre está sujeta", () => {
+  const { historial, instante, instantes, vistos } = filmar("TAP-01", 0.05);
+  for (const { s, manos } of vistos.values())
+    // Con una hoja en movimiento, las manos están fuera del plano de las puertas.
+    if (manos && (s.puerta_i < 1 || s.puerta_d < 1)) assert.ok(manos.every((m) => m[1] < 200), `mano dentro en ${s.t}`);
   const fase = (nombre) => historial.find((e) => e.nombre === nombre);
   const verificacion = fase("verificacion_referencias");
   assert.equal(vistos.get(instantes.findLast((t) => t < verificacion.inicio_s + 10)).s.puerta_d, 1);
@@ -420,12 +472,12 @@ test("una avería a mitad de la carga deja la tapa apoyada y el gesto se retoma"
     ver(fichas, "lagun-l2000", ["TAP-01"], s(t))
       .partes.find((p) => p.modelo === "amarre-tapa")
       .nodos["Tapa de culata · junta arriba"];
-  assert.equal(s(50).gesto.b.pieza, "umbral");
-  const { centro_mm } = fichas["amarre-tapa"].piezas[0];
+  assert.equal(s(50).gesto.b.piezas[0], "umbral");
+  const { centro_mm, medio_mm } = fichas["amarre-tapa"].piezas[0];
   // Con la mesa en el sitio de carga, 200 mm más cerca de la puerta.
   const [x, y, z] = aplicar(tapa(50), centro_mm);
   assert.deepEqual(
-    [x, y - 200, z].map(Math.round),
+    [x, y - 200, z - medio_mm[2]].map(Math.round),
     fichas["lagun-l2000"].puesto.sitios_pieza.entrada.slice(0, 3),
   );
   assert.deepEqual(s(100).gesto, s(50).gesto);

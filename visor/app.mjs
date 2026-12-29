@@ -192,7 +192,7 @@ function vista(destino) {
       ? "Las superficies del CAD se agrupan por operación. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor."
       : oficinas
         ? "La ocupación de las oficinas es ilustrativa."
-        : "Los gestos, su reparto dentro de cada fase, las carreras sin fuente y la circulación por pasillos son ilustrativos. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
+        : "Los gestos, su reparto dentro de cada fase, el pórtico de los cigüeñales, las carreras sin fuente y la circulación por pasillos son ilustrativos. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
   ultimo = null;
   graficos.vista(modo, seleccion);
   mover(t);

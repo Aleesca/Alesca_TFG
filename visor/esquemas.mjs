@@ -65,8 +65,21 @@ const [BX, BY] = BRAZO.centro,
 const patas = (x0, x1, y0, y1, alto) =>
   [x0, x1].flatMap((x) => [y0, y1].map((y) => caja([x - 25, y - 25, 0], [x + 25, y + 25, alto], AZUL)));
 
+// Peana de la pluma ligera, a 1050 mm de la columna y 190 grados.
+const [PX, PY] = [-1034, -182];
+const columna = (x) => caja([x - 70, -70, 0], [x + 70, 70, 3300], AMARILLO);
+// El pie se estira hasta la altura de la pieza de cada máquina.
+const pie = (x) => [
+  ...[-240, 240].map((d) => caja([x + d - 30, -30, 0], [x + d + 30, 30, 1000], AZUL)),
+  caja([x - 300, -160, 0], [x + 300, 160, 14], AZUL),
+];
+const enUves = (x) => [
+  caja([x - 300, -40, -124], [x + 300, 40, -100], AZUL),
+  ...[-240, 240].flatMap((d) => [-1, 1].map((l) => caja([x + d - 15, l * 70 - 14, -100], [x + d + 15, l * 70 + 14, -20], OSCURO))),
+];
+
 export const esquemas = {
-  "soporte-tapa": () =>
+  "soporte-piezas": () =>
     modelo({
       Mesa: [
         ...patas(960, 1440, -1500, -320, 800),
@@ -102,6 +115,42 @@ export const esquemas = {
         }),
       ],
     }),
+  // Origen en el eje de la columna. El brazo, el polipasto y el gancho se dibujan hacia +X.
+  "pluma-ligera": () =>
+    modelo({
+      Columna: [tubo([0, 0, 0], [0, 0, 25], 265, OSCURO), tubo([0, 0, 25], [0, 0, 2420], 90, AMARILLO)],
+      // A donde el gancho deja el marco superior de la culata.
+      Peana: [
+        ...[-300, 300].flatMap((x) => [-110, 110].map((y) => caja([PX + x - 20, PY + y - 20, 0], [PX + x + 20, PY + y + 20, 760], AZUL))),
+        caja([PX - 360, PY - 150, 760], [PX + 360, PY + 150, 780], AZUL),
+      ],
+      Brazo: [caja([0, -45, 2300], [2900, 45, 2390], AMARILLO), tubo([0, 0, 2280], [0, 0, 2410], 110, OSCURO)],
+      Polipasto: [caja([-90, -70, 2110], [90, 70, 2300], OSCURO)],
+      Cable: [tubo([0, 0, 0], [0, 0, 1000], 6, ACERO)],
+      Gancho: [tubo([0, 0, -20], [0, 0, 50], 28, AMARILLO), ...[-1, 1].flatMap((x) => [-1, 1].map((y) => tubo([0, 0, 0], [230 * x, 80 * y, -96], 5, ACERO)))],
+    }),
+  // Origen en el suelo bajo la cuna, con la forja a lo largo de X y la máquina hacia +Y.
+  "cargador-portico": () =>
+    modelo({
+      "Columna izquierda": [columna(-950)],
+      "Columna derecha": [columna(950)],
+      Viga: [caja([-1010, -70, 3300], [1010, 70, 3440], AMARILLO)],
+      "Viga transversal": [caja([-70, -70, 3440], [70, 1500, 3560], AMARILLO)],
+      Prolongación: [caja([1010, -70, 3300], [2960, 70, 3440], AMARILLO), columna(2900)],
+      "Pie de la cuna": pie(0),
+      "Apoyos de la cuna": enUves(0),
+      "Pie de la cuna de salida": pie(2000),
+      "Apoyos de la cuna de salida": enUves(2000),
+      Mástil: [caja([-55, -55, 250], [55, 55, 2400], ACERO)],
+      "Brazo telescópico": [caja([-45, 0, 265], [45, 1000, 325], AZUL)],
+      Pinza: [
+        caja([-280, -45, 235], [280, 45, 265], AZUL),
+        ...[-230, 230].flatMap((x) =>
+          [-92, 92].map((y) => caja([x - 18, y - 8, -50], [x + 18, y + 8, 240], OSCURO)),
+        ),
+        ...[-230, 230].map((x) => caja([x - 18, -92, 215], [x + 18, 92, 240], OSCURO)),
+      ],
+    }),
   // Origen en el centro de la mano y frente hacia +Y.
   "utiles-de-mano": () =>
     modelo({
@@ -116,6 +165,15 @@ export const esquemas = {
         tubo([0, 14, 40], [0, 22, 40], 37, OSCURO),
         tubo([0, 38, 8], [0, 38, -36], 5, ACERO),
         tubo([0, 38, -36], [0, 38, -44], 3, 0xb33961),
+      ],
+      "Lima neumática": [
+        tubo([0, -60, 0], [0, 70, 0], 17, AZUL),
+        tubo([0, 70, 0], [0, 200, -8], 5, ACERO, 4),
+        tubo([0, -60, 0], [0, -150, -110], 7, OSCURO),
+      ],
+      Sonda: [
+        tubo([0, 0, -44], [0, 0, 40], 12, OSCURO),
+        tubo([0, 0, 40], [0, -120, 0], 4, OSCURO),
       ],
     }),
 };
