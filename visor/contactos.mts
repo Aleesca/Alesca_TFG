@@ -94,10 +94,11 @@ export function volumenes(turno: Turno, geo: Recinto, vehiculosEn: (t: Segundos)
   const [largo, ancho] = geo.nave_m;
   const cuerpos = new Map<string, Cuerpo>();
   const n = Math.floor((hasta - desde) / paso + 1e-6) + 1;
-  function poner(k: number, nombre: string, equipo: string, cajas: number[][], pose: number[]) {
-    if (!cuerpos.has(nombre)) cuerpos.set(nombre, { nombre, equipo, cajas, poses: new Float32Array(4 * n).fill(NaN) });
-    cuerpos.get(nombre)!.poses.set(pose, 4 * k);
-  }
+  const cuerpo = (nombre: string, equipo: string, cajas: number[][]) =>
+    cuerpos.getOrInsertComputed(nombre, () => ({ nombre, equipo, cajas, poses: new Float32Array(4 * n).fill(NaN) }));
+  const poner = (k: number, nombre: string, equipo: string, cajas: number[][], pose: number[]) => cuerpo(nombre, equipo, cajas).poses.set(pose, 4 * k);
+  // Son miles en cada instante, casi todos quietos.
+  const bastidores: Cuerpo[] = [];
   for (let k = 0; k < n; k++) {
     const t = desde + k * paso;
     const rodando = vehiculosEn(t);
@@ -119,7 +120,14 @@ export function volumenes(turno: Turno, geo: Recinto, vehiculosEn: (t: Segundos)
       poner(k, equipo, equipo, [[atras, delante, -medio, medio, 0.02, 0.12]], [...v.xy, 0, v.giro]);
     }
     // En un camión en marcha la carga va dentro de su caja.
-    for (const [b, l] of recinto.bastidores()) if (!l.viaja) poner(k, `Bastidor ${b}`, `Bastidor ${b}`, [BASTIDOR], [l.x, l.y, l.z ?? 0, l.giro ?? 0]);
+    for (const [b, l] of recinto.bastidores()) {
+      if (l.viaja) continue;
+      const { poses } = (bastidores[b] ??= cuerpo(`Bastidor ${b}`, `Bastidor ${b}`, [BASTIDOR]));
+      poses[4 * k] = l.x;
+      poses[4 * k + 1] = l.y;
+      poses[4 * k + 2] = l.z ?? 0;
+      poses[4 * k + 3] = l.giro ?? 0;
+    }
   }
 
   const pasa = new Set();

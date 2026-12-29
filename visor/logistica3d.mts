@@ -84,7 +84,15 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
   raiz.name = "Logística";
   grupo.add(raiz);
   const nombres = Object.keys(geo.sitios);
-  const indice = new Map(nombres.map((k, i) => [k, i]));
+  // Los huecos no se mueven, así que su sitio se calcula una vez.
+  const huecoDe = new Map(
+    nombres.map((nombre, i) => {
+      const [x, y, z, giro] = geo.sitios[nombre];
+      const [zona, , lado] = nombre.split("/");
+      const lugar: Carga = { x, y, z, giro, pasillo: zona in geo.almacenes && (lado === "N" ? 1 : -1) };
+      return [nombre, { i, lugar }];
+    }),
+  );
   const nodos = new Map<string, T.Object3D>();
   let usados = new Set<T.Object3D>();
   const suelo = ({ x, y, z = 0, giro = 0 }: Posicion) =>
@@ -158,7 +166,7 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
       }),
     );
     for (const sitio of [...apertura.map((a) => a[0]), ...cambios.map((c) => c[2])])
-      exigir(indice.has(sitio) || !/^(ENT|PT|LLENOS|VACIOS|PEDIDO|RETORNO)/.test(sitio), "Sitio desconocido: " + sitio);
+      exigir(huecoDe.has(sitio) || !/^(ENT|PT|LLENOS|VACIOS|PEDIDO|RETORNO)/.test(sitio), "Sitio desconocido: " + sitio);
     return { bastidores, camiones, agendas, equipo, estado: historia({ bastidores, apertura, cambios }) };
   }
   const de = (turno: Turno) => {
@@ -290,12 +298,10 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
       const ahora = estado(t);
       const huecos = new Array<string>(nombres.length).fill("");
       ahora.sitios.forEach((sitio, b) => {
-        const i = indice.get(sitio);
-        if (i !== undefined) {
-          huecos[i] = clase(bastidores[b], ahora.piezas[b]);
-          const [x, y, z, giro] = geo.sitios[sitio];
-          const [zona, , lado] = sitio.split("/");
-          sitioDe.set(b, { x, y, z, giro, pasillo: zona in geo.almacenes && (lado === "N" ? 1 : -1) });
+        const hueco = huecoDe.get(sitio);
+        if (hueco) {
+          huecos[hueco.i] = clase(bastidores[b], ahora.piezas[b]);
+          sitioDe.set(b, hueco.lugar);
           return;
         }
         if (sitio.startsWith("CAMION/")) {
@@ -305,7 +311,10 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
         } else if (poses.has(sitio)) carga(b, ahora.piezas[b], poses.get(sitio)!);
       });
       for (const nodo of antes) if (!usados.has(nodo)) nodo.visible = false;
-      const cambian = huecos.flatMap<[number, string]>((c, i) => (c === (dibujados[i] ?? "") ? [] : [[i, c]]));
+      const cambian: [number, string][] = [];
+      huecos.forEach((c, i) => {
+        if (c !== (dibujados[i] ?? "")) cambian.push([i, c]);
+      });
       dibujados = huecos;
       return cambian;
     },

@@ -43,15 +43,19 @@ export const hex = (tono: number) => "#" + tono.toString(16).padStart(6, "0");
 export const formato = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });
 const milimetros = (v: number) => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const hora = (t: Segundos) => new Date(t * 1000).toISOString().slice(11, 19);
-const enFecha = (t: Segundos, partes: Intl.DateTimeFormatOptions) => new Date(t * 1000).toLocaleDateString("es-ES", { timeZone: "UTC", ...partes });
+const formatoFecha = (partes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", ...partes });
+const DIA_SEMANA = formatoFecha({ weekday: "long", day: "numeric", month: "long" }),
+  DIA_MES = formatoFecha({ day: "numeric", month: "long" }),
+  DIA_CORTO = formatoFecha({ day: "numeric", month: "short" });
+const enFecha = (t: Segundos, formato_: Intl.DateTimeFormat) => formato_.format(t * 1000);
 /** Día civil de un instante. Un turno suelto no lo tiene. */
-export const fecha = (turno: Turno, t: Segundos) => (turno.origen_s ? enFecha(t + turno.origen_s, { weekday: "long", day: "numeric", month: "long" }) : "");
+export const fecha = (turno: Turno, t: Segundos) => (turno.origen_s ? enFecha(t + turno.origen_s, DIA_SEMANA) : "");
 /** Rótulos de la barra de tiempo, repartidos por igual. A medianoche va el día que empieza. */
 export function horario({ config: { inicio_s, fin_s }, origen_s }: Turno) {
   const paso = fin_s - inicio_s > 43200 ? 7200 : 3600;
   return Array.from({ length: (fin_s - inicio_s) / paso + 1 }, (_, k) => {
     const t = inicio_s + k * paso + origen_s;
-    return origen_s && t % 86400 === 0 ? enFecha(t, { day: "numeric", month: "short" }) : new Date(t * 1000).getUTCHours() + " h";
+    return origen_s && t % 86400 === 0 ? enFecha(t, DIA_CORTO) : new Date(t * 1000).getUTCHours() + " h";
   });
 }
 const duracion = (s: Segundos) =>
@@ -85,7 +89,7 @@ export function apertura({ config, modelo, origen_s }: Turno) {
   const titulo = averia
     ? "Avería en " + puesto(modelo.unidades[i]).toLowerCase() + " a las " + hora(t + origen_s).slice(0, 5)
     : config.calendario
-      ? "Jornada del " + enFecha(Date.parse(config.calendario.dia_productivo) / 1000, { day: "numeric", month: "long" })
+      ? "Jornada del " + enFecha(Date.parse(config.calendario.dia_productivo) / 1000, DIA_MES)
       : "Turno de referencia";
   return { i, t, titulo };
 }

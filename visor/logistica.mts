@@ -45,4 +45,9 @@ export function historia({ bastidores, apertura, cambios }: Pick<Logistica, "ape
 }
 
 /** Modelo con el que se dibuja un bastidor. Los que llevan lo mismo comparten geometría. */
-export const clase = ([, circuito, familia]: Bastidor, piezas: number) => `${circuito}-${familia}-${Math.min(piezas, LLENO)}`;
+export function clase(bastidor: Bastidor, piezas: number) {
+  const n = Math.min(piezas, LLENO),
+    suyas = clases.getOrInsertComputed(bastidor, () => []);
+  return (suyas[n] ??= `${bastidor[1]}-${bastidor[2]}-${n}`);
+}
+const clases = new WeakMap<Bastidor, string[]>();

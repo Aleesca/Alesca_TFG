@@ -4,6 +4,7 @@ import type { historia } from "./logistica.mjs";
 // Datos de los bastidores y de los camiones de la jornada: ficha del elegido, resumen por familia y marcas de los huecos.
 import { filas } from "./logistica.mjs";
 import { LINEAS } from "./nombres.mjs";
+import { cuantos } from "./turno.mjs";
 
 const HORA_S = 3600;
 const PROXIMOS = 6; // camiones del panel de existencias
@@ -69,6 +70,17 @@ export function lugar(sitio: string) {
   if (zona === "FUERA" || zona in { mision: 1, agv: 1 }) return nombre;
   const puerta = zona.includes("-") ? ` ${zona.split("-")[1]}` : "";
   return `${nombre}${puerta}, ${resto.join("-")}`;
+}
+
+/** Cálculo que solo cambia en unos `instantes`. Entre dos seguidos devuelve lo último que calculó. */
+function porTramos<R>(instantes: Segundos[], calcular: (t: Segundos) => R) {
+  const orden = instantes.toSorted((a, b) => a - b);
+  let ultimo: { tramo: number; valor: R } | undefined;
+  return (t: Segundos) => {
+    const tramo = cuantos(orden, (x) => x <= t);
+    if (ultimo?.tramo !== tramo) ultimo = { tramo, valor: calcular(t) };
+    return ultimo.valor;
+  };
 }
 
 /** Consultas de una jornada. `estado` es la historia de `logistica.mjs`. */
@@ -158,6 +170,12 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
     return `${reloj(cuando)}  ${AVISO[clase]}, ${[familia && LINEAS[familia]?.toLowerCase(), ref].filter(Boolean).join(", ")}`;
   }
 
+  const instantes = [
+    ...logistica.cambios.map(([t]) => t),
+    ...viajes.map((m) => m.deja_s),
+    ...camiones.flatMap((c) => [c.llegada_s, ...c.fases.flatMap((f) => [f.inicio_s, f.fin_s])]),
+    ...incompatibles.slice(0, 1).map(([t]) => t),
+  ];
   return {
     /** Ficha del objeto elegido. `marca` cambia cuando cambian sus datos. */
     ficha: ([tipo, id]: Objeto, t: Segundos) => tipo === "camion" ? camion(id, t) : bastidor(id, t),
@@ -169,7 +187,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
       return [utiles.findLast((x) => x < t - 0.5) ?? null, utiles.find((x) => x > t + 0.5) ?? null];
     },
     /** Bastidores por familia y huecos libres de cada almacén. Lo expedido y lo recibido cuentan desde la apertura. */
-    resumen(t: Segundos) {
+    resumen: porTramos(instantes, (t) => {
       const { sitios, piezas } = estado(t);
       const tabla = Object.fromEntries(
         Object.keys(LINEAS).map((f) => [f, { preformas: 0, terminado: 0, vacios: 0, transito: 0, recibidos: 0, expedidos: 0 }]),
@@ -203,7 +221,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
         aviso: primero(t),
         libres: Object.entries(ocupados).map(([z, n]) => [ZONA[z], capacidad[z]!.length - n, capacidad[z]!.length]),
       };
-    },
+    }),
     /** Índice de los sitios que se marcan y su clase: los que han cambiado en la última hora o todos los ocupados con su estado de calidad. */
     marcas(modo: string, t: Segundos) {
       if (modo === "cambios") {
