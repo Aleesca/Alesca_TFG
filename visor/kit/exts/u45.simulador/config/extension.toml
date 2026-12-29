@@ -1,5 +1,5 @@
 [package]
-version = "0.12.0"
+version = "0.13.0"
 title = "Simulador U-45"
 description = "Simulador de la planta en Omniverse."
 category = "Simulation"
