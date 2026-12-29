@@ -1,3 +1,15 @@
+import type { Turno } from "./turno.mjs";
+import type { Ocupacion } from "./datos.mjs";
+interface Canal {
+  postMessage(orden: string): void;
+  addEventListener(tipo: "message", recibir: (e: MessageEvent<string>) => void): void;
+}
+declare global { interface Window { chrome?: { webview?: Canal } } }
+type Elementos = Record<"barra" | "buscador" | "alertas" | "archivo" | "cuando" | "duracion", HTMLInputElement>
+  & Record<"vel" | "tipo" | "centro", HTMLSelectElement>
+  & Record<"escena" | "pista", HTMLCanvasElement>
+  & Record<"anterior" | "siguiente" | "nuevo" | "ejecutar" | "cerrar" | "video", HTMLButtonElement>
+  & { progreso: HTMLProgressElement; dialogo: HTMLDialogElement; incidencia: HTMLFieldSetElement };
 import {
   PISOS,
   SIN_ZANCADA,
@@ -24,46 +36,33 @@ import { lista } from "./lista.mjs";
 import { repartir } from "./nave.mjs";
 import { colores, ALERTAS, ESTADOS, LINEAS, modelo, puesto } from "./nombres.mjs";
 
-const $ = (id) => document.getElementById(id);
+const $ = <K extends string>(id: K) => document.getElementById(id) as K extends keyof Elementos ? Elementos[K] : HTMLElement;
 const canvas = $("escena");
 for (const [k, tono] of Object.entries(colores))
   document.documentElement.style.setProperty("--" + k, hex(tono));
-const json = async (archivo) => (await fetch(archivo)).json();
-async function recurso(ruta) {
+const json = async (archivo: string) => (await fetch(archivo)).json();
+async function recurso(ruta: string) {
   const respuesta = await fetch(ruta, { cache: "no-store" });
   exigir(respuesta.ok, "No se pudo leer " + ruta);
   return respuesta.arrayBuffer();
 }
-let turno,
-  graficos,
-  puestos,
-  equipos,
-  bytes,
-  seleccion,
-  t,
-  ancla,
-  instante,
-  grabacion,
-  ultimo;
-let modo = "planta",
-  pausa = true,
-  velocidad,
-  interior = false,
-  cuadro,
-  retirada;
+let turno: Turno, graficos: Awaited<ReturnType<typeof escena>>, puestos: ReturnType<typeof lista>,
+  equipos: ReturnType<typeof repartir>["puestos"], bytes: ArrayBuffer, seleccion: number, t: number,
+  ancla: number, instante: number, grabacion: MediaRecorder | null, ultimo: string | null;
+let modo = "planta", pausa = true, velocidad: number, interior = false, cuadro: number, retirada: number;
 const celda = () => modo === "pieza";
 const unidad = () => turno.modelo.unidades[seleccion];
-const pulsado = (id, activo) => $(id).setAttribute("aria-pressed", activo);
+const pulsado = (id: string, activo: boolean) => $(id).setAttribute("aria-pressed", String(activo));
 
-function avisar(texto) {
-  $("aviso").firstElementChild.textContent = texto;
+function avisar(texto: string) {
+  $("aviso").firstElementChild!.textContent = texto;
   $("aviso").showPopover();
   clearTimeout(retirada);
-  retirada = setTimeout(() => $("aviso").hidePopover(), 8000);
+  retirada = window.setTimeout(() => $("aviso").hidePopover(), 8000);
 }
-const fallo = (e) => avisar(e.message);
+const fallo = (e: Error) => avisar(e.message);
 
-function descargar(blob, archivo) {
+function descargar(blob: Blob, archivo: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = archivo;
@@ -71,7 +70,7 @@ function descargar(blob, archivo) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-function seleccionar(i) {
+function seleccionar(i: number) {
   seleccion = i;
   puestos.elegida(i);
   tiempo.puesto(unidad());
@@ -83,14 +82,14 @@ function seleccionar(i) {
   else actualizar();
 }
 
-function mover(valor) {
+function mover(valor: number) {
   t = Math.max(+$("barra").min, Math.min(valor, +$("barra").max));
   ancla = performance.now();
   instante = t;
   velocidad = Number($("vel").value);
   actualizar();
 }
-function saltar(destino) {
+function saltar(destino: number) {
   reproducir(false);
   mover(destino);
 }
@@ -115,7 +114,7 @@ function sincronizar() {
       instante + ((performance.now() - ancla) * velocidad) / 1000,
     );
 }
-function reproducir(activo) {
+function reproducir(activo: boolean) {
   sincronizar();
   cancelAnimationFrame(cuadro);
   if (activo) cuadro = requestAnimationFrame(fotograma);
@@ -148,7 +147,7 @@ function muestras() {
     }),
   );
 }
-function vista(destino) {
+function vista(destino: string) {
   sincronizar();
   const cambio = celda() !== (destino === "pieza");
   modo = destino;
@@ -159,8 +158,8 @@ function vista(destino) {
   $("interior").hidden = modo !== "foco" || !graficos.conCarcasa(seleccion);
   if (cambio || !$("vel").length) {
     const { inicial, valores } = velocidades(modo);
-    $("vel").replaceChildren(...valores.map((v) => new Option(formato(v) + "×", v)));
-    $("vel").value = inicial;
+    $("vel").replaceChildren(...valores.map((v) => new Option(formato(v) + "×", String(v))));
+    $("vel").value = String(inicial);
   }
   muestras();
   $("nota").textContent = nota(modo, unidad());
@@ -169,10 +168,10 @@ function vista(destino) {
   mover(t);
 }
 
-function panel(e) {
+function panel(e: Ocupacion | undefined) {
   const f = ficha(turno, unidad(), e, t);
-  $("ahora").querySelector("i").dataset.estado = f.estado;
-  $("ahora").querySelector("b").textContent = ESTADOS[f.estado];
+  $("ahora").querySelector("i")!.dataset.estado = f.estado;
+  $("ahora").querySelector("b")!.textContent = ESTADOS[f.estado];
   $("dato").replaceChildren(
     ...f.datos.flatMap(([titulo, valor]) => {
       const dt = document.createElement("dt"),
@@ -193,7 +192,7 @@ function panel(e) {
       cuando.textContent = hora(fila.t);
       texto.textContent = fila.texto;
       boton.append(cuando, texto);
-      boton.setAttribute("aria-current", fila.actual);
+      boton.setAttribute("aria-current", String(fila.actual));
       boton.addEventListener("click", () => saltar(fila.t));
       return boton;
     }),
@@ -204,17 +203,17 @@ function panel(e) {
 }
 function actualizar() {
   $("hora").textContent = hora(t);
-  $("barra").value = t;
+  $("barra").value = String(t);
   $("barra").setAttribute("aria-valuetext", hora(t));
   tiempo.instante(t);
   const situacion = situar(turno, t),
     { ocupadas, estados } = situacion;
   puestos.estados(estados);
   const cuenta = Object.groupBy(estados, (k) => k);
-  $("n_alertas").textContent = estados.filter((k) => ALERTAS.has(k)).length;
-  for (const s of $("leyenda").querySelectorAll("[data-estado]"))
-    s.parentElement.lastElementChild.textContent =
-      cuenta[s.dataset.estado]?.length ?? 0;
+  $("n_alertas").textContent = String(estados.filter((k) => ALERTAS.has(k)).length);
+  for (const s of $("leyenda").querySelectorAll<HTMLElement>("[data-estado]"))
+    s.parentElement!.lastElementChild!.textContent =
+      String(cuenta[s.dataset.estado as keyof typeof ESTADOS]?.length ?? 0);
   const actual = ocupadas.get(clave(unidad()));
   const { hecho, resto } = avance(actual, t);
   $("progreso").value = hecho;
@@ -231,7 +230,7 @@ function actualizar() {
     $("p_" + f).textContent = en_curso + " en curso, " + acabadas + " acabadas";
 }
 
-async function cargar(b) {
+async function cargar(b: ArrayBuffer) {
   const nuevo = await leer(b);
   if (nuevo.logistica) throw Error("Una jornada con logística se abre en la aplicación de Omniverse");
   if (turno)
@@ -305,12 +304,12 @@ async function cargar(b) {
   bytes = b;
   tiempo.cargar(turno);
   const inicio = apertura(turno);
-  $("barra").min = turno.config.inicio_s;
-  $("barra").max = turno.config.fin_s;
+  $("barra").min = String(turno.config.inicio_s);
+  $("barra").max = String(turno.config.fin_s);
   t = inicio.t;
   seleccion = inicio.i;
   $("run").textContent = inicio.titulo;
-  $("codigo").lastElementChild.textContent = turno.meta.runId.slice(0, 8);
+  $("codigo").lastElementChild!.textContent = turno.meta.runId.slice(0, 8);
   $("codigo").title = turno.meta.runId;
   modo = "planta";
   vista("planta");
@@ -321,7 +320,7 @@ function reproducir_en_pausa() {
   pausa = true;
   $("play").textContent = "Reproducir";
 }
-async function abrir(b) {
+async function abrir(b: Promise<ArrayBuffer>) {
   document.body.classList.add("cargando");
   try {
     await cargar(await b);
@@ -330,7 +329,7 @@ async function abrir(b) {
     avisar(
       e instanceof TypeError || e instanceof SyntaxError
         ? "El archivo no contiene un turno"
-        : e.message,
+        : e instanceof Error ? e.message : String(e),
     );
   } finally {
     document.body.classList.remove("cargando");
@@ -346,14 +345,14 @@ function simulador() {
   $("centro").replaceChildren(
     ...turno.modelo.unidades
       .filter((u) => u.recurso === "centro_tapa")
-      .map((u) => new Option(puesto(u), u.unidad)),
+      .map((u) => new Option(puesto(u), String(u.unidad))),
   );
   $("nuevo").disabled = false;
   $("nuevo").addEventListener("click", () => {
     reproducir(false);
     $("cuando").value = hora(Math.min(turno.config.fin_s - 1, t));
     $("centro").value =
-      unidad().recurso === "centro_tapa" ? unidad().unidad : 0;
+      unidad().recurso === "centro_tapa" ? String(unidad().unidad) : "0";
     $("estado").textContent = "";
     $("dialogo").showModal();
   });
@@ -388,7 +387,7 @@ function simulador() {
       );
       $("dialogo").close();
     } catch (error) {
-      $("estado").textContent = error.message;
+      $("estado").textContent = error instanceof Error ? error.message : String(error);
     } finally {
       for (const c of controles) c.disabled = false;
       incidencia();
@@ -401,7 +400,7 @@ function grabar() {
     grabacion.stop();
     return;
   }
-  const bloques = [];
+  const bloques: Blob[] = [];
   const stream = canvas.captureStream(30);
   grabacion = new MediaRecorder(stream, { mimeType: "video/webm" });
   grabacion.addEventListener("dataavailable", (e) => bloques.push(e.data));
@@ -421,8 +420,8 @@ function guardarBalance() {
   descargar(new Blob([balance(turno)], { type: "text/csv" }), "balance-turno.csv");
 }
 
-function teclado(e) {
-  if (!turno || $("dialogo").open || e.ctrlKey || e.altKey || e.metaKey) return;
+function teclado(e: KeyboardEvent) {
+  if (!(e.target instanceof Element) || !turno || $("dialogo").open || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.target.matches("input:not([type=range],[type=checkbox]),select"))
     return;
   if (e.key === "/") $("buscador").select();
@@ -439,11 +438,11 @@ function teclado(e) {
 async function iniciar() {
   await cargar(await recurso("turno.jsonl.gz"));
   simulador();
-  const pulsar = (id, accion) => $(id).addEventListener("click", accion);
+  const pulsar = (id: string, accion: () => void) => $(id).addEventListener("click", accion);
   for (const m of [...Object.keys(VISTAS), ...Object.keys(PISOS)]) pulsar(m, () => vista(m));
   pulsar("oficinas", () => vista("baja"));
   pulsar("play", () => reproducir(pausa));
-  $("barra").addEventListener("input", (e) => mover(+e.target.value));
+  $("barra").addEventListener("input", () => mover(+$("barra").value));
   $("vel").addEventListener("change", () => {
     sincronizar();
     mover(t);
@@ -451,12 +450,12 @@ async function iniciar() {
   pulsar("menu", () => $("menu").hidePopover());
   pulsar("guardar", () => descargar(new Blob([bytes]), "turno.jsonl.gz"));
   pulsar("abrir", () => $("archivo").click());
-  $("archivo").addEventListener("change", async (e) => {
-    const [archivo] = e.target.files;
+  $("archivo").addEventListener("change", async () => {
+    const archivo = $("archivo").files?.[0];
     if (archivo) await abrir(archivo.arrayBuffer());
-    e.target.value = "";
+    $("archivo").value = "";
   });
-  pulsar("captura", () => canvas.toBlob((b) => descargar(b, "U45.png")));
+  pulsar("captura", () => canvas.toBlob((b) => b && descargar(b, "U45.png")));
   pulsar("csv", guardarBalance);
   pulsar("video", grabar);
   pulsar("interior", () => {
@@ -473,11 +472,11 @@ async function iniciar() {
   // Tras pulsar con el ratón, el espacio vuelve a reproducir en vez de repetir el botón.
   document.addEventListener(
     "click",
-    (e) => e.detail && e.target.closest?.("button,summary")?.blur(),
+    (e) => e.detail && e.target instanceof Element && e.target.closest<HTMLElement>("button,summary")?.blur(),
   );
 }
 $("aviso")
-  .querySelector("button")
+  .querySelector("button")!
   .addEventListener("click", () => $("aviso").hidePopover());
 iniciar()
   .catch(fallo)

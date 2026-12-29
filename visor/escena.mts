@@ -1,3 +1,9 @@
+import type { Modelo } from "./datos.mjs";
+import type { Planos } from "./nave.mjs";
+interface Recursos extends Omit<Planos, "maquinas"> {
+  glb: ArrayBuffer; caras: Float32Array; solidos: Uint8Array; catalogo: ArrayBuffer;
+  maquinas: Record<string, ArrayBuffer>;
+}
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -7,7 +13,7 @@ import { celdaPieza } from "./pieza.mjs";
 import { piezas } from "./proceso.mjs";
 import { celdaTapa } from "./tapa.mjs";
 
-export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ...planos }, elegir) {
+export async function escena(canvas: HTMLCanvasElement, modelo: Modelo, { glb, caras, solidos, catalogo, ...planos }: Recursos, elegir: (i: number) => void) {
   const render = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   render.setPixelRatio(Math.min(1.5, devicePixelRatio));
   const mundo = new T.Scene(),
@@ -37,18 +43,18 @@ export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ..
   mundo.add(luz.target);
   mundo.add(planta, tapa, suelta, luz, lateral, new T.HemisphereLight(0xffffff, 0xadc2db, 0.35));
   const conPiezas = { ...modelo, piezas: piezas(solidos) };
-  const mapa = nave(planta, conPiezas, modelos, { ...planos, maquinas }, canvas.parentElement);
+  const mapa = nave(planta, conPiezas, modelos, { ...planos, maquinas }, canvas.parentElement!);
   const orto = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 1000),
     perspectiva = new T.PerspectiveCamera(35, 1, 0.1, 400);
-  let cam = orto;
-  const control = new OrbitControls(cam, canvas);
+  let cam: T.OrthographicCamera | T.PerspectiveCamera = orto;
+  const control = new OrbitControls<T.PerspectiveCamera | T.OrthographicCamera>(cam, canvas);
   control.maxPolarAngle = Math.PI / 2;
   const pintar = () => render.render(mundo, cam);
   function proyectar() {
     pintar();
     for (const { p, label, ancho } of mapa.rotulos) {
       label.hidden =
-        !planta.visible || cerca || (ancho * cam.zoom * canvas.clientWidth) / (cam.right * 2) < 50;
+        !planta.visible || cerca || (ancho * cam.zoom * canvas.clientWidth) / (orto.right * 2) < 50;
       if (!label.hidden) {
         const punto = p.clone().project(cam);
         label.style.left = (punto.x + 1) * 50 + "%";
@@ -75,20 +81,20 @@ export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ..
     proyectar();
   }
   new ResizeObserver(ajustar).observe(canvas);
-  function vista(modo, j) {
+  function vista(modo: string, j: number) {
     detalle = modo === "pieza";
     tapa.visible = suelta.visible = false;
     planta.visible = !detalle;
     const p = mapa.posiciones[j];
-    const { orto: plana, piso, ...encuadre } = camara(modo, p, p.operaciones.includes("TAP-01"));
+    const { orto: plana, piso, ...encuadre } = camara(modo, p, p.operaciones.includes("TAP-01"), modelo.plano);
     mapa.pisos.forEach((g, i) => (g.visible = piso < 0 || i <= piso));
     cerca = !plana || piso >= 0;
     cam = control.object = plana ? orto : perspectiva;
     const objetivo = control.target;
-    objetivo.set(...encuadre.objetivo);
-    ({ escala, ancho } = encuadre);
+    objetivo.fromArray(encuadre.objetivo);
+    if ("escala" in encuadre) ({ escala, ancho } = encuadre);
     cam.zoom = 1;
-    cam.position.set(...encuadre.desde).add(objetivo);
+    cam.position.fromArray(encuadre.desde).add(objetivo);
     const radio = cerca ? ancho * 1.45 : 128;
     luz.position.set(-80, 165, 65).add(objetivo);
     luz.target.position.copy(objetivo);
@@ -100,28 +106,28 @@ export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ..
   }
   const celda = celdaTapa(tapa, modelo, planos.fichas, caras, maquinas["amarre-tapa"]);
   const taller = celdaPieza(suelta, conPiezas, maquinas, planos.fichas);
-  function mostrar(grupo) {
+  function mostrar(grupo: T.Object3D) {
     if (grupo.visible) return;
     tapa.visible = grupo === tapa;
     suelta.visible = grupo === suelta;
   }
   const ray = new T.Raycaster();
-  let inicio;
+  let inicio: number[] | undefined;
   canvas.addEventListener("pointerdown", (e) => (inicio = [e.clientX, e.clientY]));
   canvas.addEventListener("click", (e) => {
     if (detalle || !inicio || Math.hypot(e.clientX - inicio[0], e.clientY - inicio[1]) > 5) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(
-      { x: (2 * (e.clientX - r.left)) / r.width - 1, y: 1 - (2 * (e.clientY - r.top)) / r.height },
+      new T.Vector2((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height),
       cam,
     );
     const hit = ray.intersectObject(mapa.volumenes)[0];
-    if (hit) elegir(hit.instanceId);
+    if (hit) elegir(hit.instanceId!);
   });
   return {
     vista,
     conCarcasa: mapa.conCarcasa,
-    planta(...args) {
+    planta(...args: Parameters<typeof mapa.actualizar>) {
       const lectura = mapa.actualizar(...args);
       render.shadowMap.needsUpdate ||= cerca;
       pintar();
@@ -131,13 +137,13 @@ export async function escena(canvas, modelo, { glb, caras, solidos, catalogo, ..
       tapa.visible = suelta.visible = false;
       pintar();
     },
-    tapa(...args) {
+    tapa(...args: Parameters<typeof celda.actualizar>) {
       mostrar(tapa);
       const lectura = celda.actualizar(...args);
       pintar();
       return lectura;
     },
-    pieza(...args) {
+    pieza(...args: Parameters<typeof taller.actualizar>) {
       mostrar(suelta);
       const pasada = taller.actualizar(...args);
       pintar();

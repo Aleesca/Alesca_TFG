@@ -63,7 +63,7 @@ const duracion = (s: Segundos) =>
 
 export const esTapa = (modo: string, u: Unidad) => modo === "pieza" && u.recurso === "centro_tapa";
 // Muestras de color de la vista. Las de estado llevan su clave y las de pieza, su tono.
-export function leyenda(modo: string, u: Unidad) {
+export function leyenda(modo: string, u: Unidad): { texto: string; k?: string; tono: number }[] {
   if (modo !== "pieza") return Object.entries(ESTADOS).map(([k, texto]) => ({ texto, k, tono: colores[k as keyof typeof colores] }));
   return (esTapa(modo, u) ? COLORES_TAPA : COLORES_PIEZA).map(([texto, tono]) => ({ texto, tono }));
 }
