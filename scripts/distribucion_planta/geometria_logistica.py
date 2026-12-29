@@ -1,0 +1,201 @@
+"""Sitios de cada bastidor en los almacenes y los frentes de muelle, en metros de nave.
+
+``x`` crece hacia el este desde la fachada de los muelles, ``y`` hacia el norte y ``z`` desde el suelo de la nave.
+Un sitio es el centro de la base del bastidor y su giro. Con giro 0 los 1,2 m quedan de sur a norte.
+"""
+
+import math
+from itertools import product
+
+import almacen_datos as datos
+import distribucion_elegida
+import replantear_op_in as op_in
+from calcular_aparcamiento_operativo import (
+    ANCHO_PLAZA_M,
+    ANCHO_PMR_M,
+    ZONA_TRANSFERENCIA_PMR_M,
+)
+from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO
+from calcular_encaje_comercial import PUERTA_SUP08_M
+from comprobar_maniobras import centros_cuatro_muelles
+
+ENCAJE = "data/distribucion-planta/resultados/encaje-comercial.json"
+BASTIDOR_M = (op_in.ANCHO_BASTIDOR_M, op_in.FONDO_BASTIDOR_M)
+PASO_COLUMNA_M, PASO_FILA_M = BASTIDOR_M[0] + 0.1, BASTIDOR_M[1] + 0.1
+# El quinto apoyo está a 7,20 m y el primero en el suelo.
+PASO_NIVEL_M = 7.2 / 4
+PD_POR_ALMACEN = 4
+# OP-OUT no tiene replanteo. Este reparto es ilustrativo: por puerta, una zona para el pedido
+# preparado y otra para los vacíos que trae el camión, con un pasillo central.
+ACOPIO_CALLES, ACOPIO_FONDO = 3, 9
+# La banda de aparcamiento empieza al sur del vial de bomberos. Los cruces peatonales son ilustrativos.
+BANDA_SUR_Y_M, MARGEN_FILA_M = -8.0, 6.0
+CRUCES_X_M = (63.5, 148.5)
+ACOPIO_X_M = {"PEDIDO": 8.0, "RETORNO": 24.0}
+
+
+def _elementos():
+    return {e["id"]: e for e in distribucion_elegida.cargar()["layout"]["elementos"]}
+
+
+def almacenes():
+    """Filas, columnas y pasillos de cada almacén según el encaje comercial."""
+    programa = datos.load(ENCAJE, pointer="/programa_comercial")
+    resultado = {}
+    for nombre, clave in (("ENT", "alm_ent"), ("PT", "alm_pt")):
+        d, e = programa[clave], _elementos()[f"ALM-{nombre}"]
+        pares = d["pasillos_longitudinales"] - 1
+        pasillo = (d["lados_m"][1] - 2 * pares * PASO_FILA_M) / (pares + 1)
+        resultado[nombre] = {
+            "x_m": e["x_m"],
+            "y_m": e["y_m"],
+            "ancho_m": e["ancho_m"],
+            "alto_m": e["alto_m"],
+            "columnas": d["posiciones_por_fila"],
+            "pares": pares,
+            "niveles": d["capacidad_bastidores"] // (2 * pares * d["posiciones_por_fila"]),
+            "pasillo_m": round(pasillo, 3),
+        }
+    return resultado
+
+
+def pasillo_y(a, k):
+    """Eje del pasillo longitudinal ``k``, que empieza en 1 por el sur."""
+    return a["y_m"] + a["pasillo_m"] / 2 + (k - 1) * (a["pasillo_m"] + 2 * PASO_FILA_M)
+
+
+def columna_x(a, c):
+    return a["x_m"] + a["pasillo_m"] + (c - 0.5) * PASO_COLUMNA_M
+
+
+def huecos():
+    """Cada hueco por almacén, pasillo desde el que se sirve, lado, columna y nivel."""
+    filas = {}
+    for nombre, a in almacenes().items():
+        for par, lado in product(range(1, a["pares"] + 1), "NS"):
+            # La fila sur de cada par mira al pasillo que tiene debajo, en su lado norte.
+            pasillo = par if lado == "N" else par + 1
+            eje = pasillo_y(a, pasillo)
+            y = eje + (1 if lado == "N" else -1) * (a["pasillo_m"] + PASO_FILA_M) / 2
+            for c, n in product(range(1, a["columnas"] + 1), range(1, a["niveles"] + 1)):
+                filas[f"{nombre}/{pasillo}/{lado}/{c}/{n}"] = (
+                    columna_x(a, c),
+                    y,
+                    (n - 1) * PASO_NIVEL_M,
+                    0,
+                )
+    return filas
+
+
+def transferencias():
+    """Los cuatro huecos de suelo reservados en cada almacén, dos por cada interfaz.
+
+    La de muelle queda en el centro de la fachada interior, como en las distancias medias
+    del dimensionado, y la de taller junto al acceso de los AGV.
+    """
+    ent, pt = almacenes().values()
+    centro = {n: a["columnas"] // 2 for n, a in (("ENT", ent), ("PT", pt))}
+    return {
+        ("ENT", "muelle"): [f"ENT/1/N/{centro['ENT'] + k}/1" for k in (0, 1)],
+        ("ENT", "taller"): [f"ENT/3/{lado}/{ent['columnas']}/1" for lado in "SN"],
+        ("PT", "muelle"): [f"PT/10/S/{centro['PT'] + k}/1" for k in (0, 1)],
+        ("PT", "taller"): [f"PT/{p}/{lado}/{pt['columnas']}/1" for p, lado in ((5, "N"), (6, "S"))],
+    }
+
+
+def suelo():
+    """Posiciones de suelo de OP-IN según su replanteo y las ilustrativas de OP-OUT."""
+    zonas = op_in.replanteo()["zonas"]
+    calle, fondo = PASO_COLUMNA_M + 0.1, PASO_FILA_M
+    llenos, vacios = zonas["llenos"], zonas["carril_vacios"]
+    sitios = {}
+    for i in range(round((llenos.x1 - llenos.x0) / calle)):
+        for j in range(op_in.FONDO_LLENOS):
+            x, y = llenos.x0 + (i + 0.5) * calle, llenos.y0 + (j + 0.5) * fondo
+            sitios[f"LLENOS/{i + 1}/{j + 1}"] = (x, y, 0, 0)
+    for i in range(round((vacios.y1 - vacios.y0) / calle)):
+        for j in range(round((vacios.x1 - vacios.x0) / fondo)):
+            x, y = vacios.x0 + (j + 0.5) * fondo, vacios.y0 + (i + 0.5) * calle
+            sitios[f"VACIOS/{i + 1}/{j + 1}"] = (x, y, 0, 90)
+    out = _elementos()["SUP-01-07-OP-OUT"]
+    for puerta, (zona, x0) in product((1, 2), ACOPIO_X_M.items()):
+        borde = out["y_m"] if puerta == 1 else out["y_m"] + out["alto_m"] - ACOPIO_CALLES * calle
+        for i, j in product(range(ACOPIO_CALLES), range(ACOPIO_FONDO)):
+            sitios[f"{zona}-{puerta}/{i + 1}/{j + 1}"] = (
+                x0 + (j + 0.5) * fondo,
+                borde + (i + 0.5) * calle,
+                0,
+                90,
+            )
+    return sitios
+
+
+def caja_camion():
+    """Bastidores dentro del semirremolque atracado, desde el testero: dos por fila y 13 filas."""
+    ancho = BASTIDOR_M[1] + 0.03
+    return [
+        (-13.7 + 0.2 + (i + 0.5) * (BASTIDOR_M[0] + 0.02), lado * ancho / 2)
+        for i in range(op_in.VACIOS_POR_CAMION // 2)
+        for lado in (-1, 1)
+    ]
+
+
+def aparcamiento():
+    """Plazas de la banda sur con los fondos y los recuentos del aparcamiento operativo.
+
+    Cada plaza es ``(x, y, ancho, giro)`` con el morro hacia la calle. Las accesibles van frente a la puerta
+    de personal, con la zona de transferencia compartida por parejas.
+    """
+    g = datos.load(APARCAMIENTO, pointer="/geometria_en_plano_banda_sur")
+    f = g["fondo_desglose_m"]
+    largo = f["cuatro_filas_bateria_5m"] / 4
+    calle = f["dos_calles_bidireccionales_6_5m"] / 2
+    anden = f["dos_andenes_peatonales_protegidos_2m"] / 2
+    y = BANDA_SUR_Y_M - f["acera_perimetral_enlace_sup08"]
+    filas = []
+    for siguiente in (calle, anden, calle, anden):
+        filas.append(y - largo / 2)
+        y -= largo + siguiente
+    x0, x1 = MARGEN_FILA_M, distribucion_elegida.cargar()["layout"]["largo_m"] - MARGEN_FILA_M
+    pmr = g["plazas_pmr_trazadas"]
+    plazas = []
+    ancho_pmr = pmr * ANCHO_PMR_M + math.ceil(pmr / 2) * ZONA_TRANSFERENCIA_PMR_M
+    x = x_pmr = x0 + ANCHO_PLAZA_M * int((PUERTA_SUP08_M[0] - ancho_pmr / 2 - x0) / ANCHO_PLAZA_M)
+    for k in range(pmr):
+        plazas.append((x + ANCHO_PMR_M / 2, filas[0], ANCHO_PMR_M, 270))
+        x += ANCHO_PMR_M + (0 if k % 2 else ZONA_TRANSFERENCIA_PMR_M)
+    for desde, hasta in ((x0, x_pmr), (x, x1)):
+        for k in range(int((hasta - desde) / ANCHO_PLAZA_M + 1e-9)):
+            plazas.append((desde + (k + 0.5) * ANCHO_PLAZA_M, filas[0], ANCHO_PLAZA_M, 270))
+    por_fila = (g["plazas_totales_trazadas"] - len(plazas)) // 3
+    for fila, giro in zip(filas[1:], (90, 270, 90), strict=True):
+        x, resto = x0, por_fila
+        while resto:
+            if any(p <= x < p + ANCHO_PLAZA_M for p in CRUCES_X_M):
+                x += ANCHO_PLAZA_M
+                continue
+            plazas.append((x + ANCHO_PLAZA_M / 2, fila, ANCHO_PLAZA_M, giro))
+            x, resto = x + ANCHO_PLAZA_M, resto - 1
+    return plazas
+
+
+def puertas():
+    return {
+        f"{flujo}-{n}": round(y, 3)
+        for flujo, ejes in centros_cuatro_muelles().items()
+        for n, y in enumerate(ejes, 1)
+    }
+
+
+def calcular():
+    redondo = {k: [round(v, 4) for v in s] for k, s in {**huecos(), **suelo()}.items()}
+    plano = distribucion_elegida.cargar()["layout"]
+    return {
+        "nave_m": [plano["largo_m"], plano["ancho_m"]],
+        "almacenes": almacenes(),
+        "sitios": redondo,
+        "transferencias": {"/".join(k): v for k, v in transferencias().items()},
+        "caja": [[round(v, 4) for v in s] for s in caja_camion()],
+        "puertas": puertas(),
+        "aparcamiento": [[round(v, 3) for v in p] for p in aparcamiento()],
+    }
