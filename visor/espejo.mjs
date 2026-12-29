@@ -88,7 +88,8 @@ export function espejo(raices) {
               m.fromArray(o.instanceMatrix.array, 16 * i);
               if (!quieta) m.premultiply(o.matrixWorld);
             } else m.copy(o.matrixWorld);
-            se_ve = m.elements[0] !== 0 || m.elements[1] !== 0 || m.elements[2] !== 0;
+            // Lo aplastado tampoco: Omniverse no admite una matriz sin inversa.
+            se_ve = m.determinant() !== 0;
           }
           if (!se_ve) {
             if (x.visibles[i]) ocultas.push(x.primero + i);

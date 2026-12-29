@@ -12,6 +12,7 @@ import {
   leyenda,
   nota,
   situar,
+  suceso,
   velocidades,
   verPieza,
   verPlanta,
@@ -216,9 +217,10 @@ function actualizar() {
   const { hecho, resto } = avance(actual, t);
   $("progreso").value = hecho;
   $("resto").textContent = resto;
-  if (ultimo !== actual) {
+  const ahora = suceso(turno, unidad(), actual, t);
+  if (ultimo !== ahora) {
     panel(actual);
-    ultimo = actual;
+    ultimo = ahora;
   }
   $("lectura").textContent = celda()
     ? verPieza(graficos, turno, unidad(), t)

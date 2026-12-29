@@ -79,7 +79,13 @@ function piezas({ familia, piezas: ids }) {
   if (!ids?.length) return "";
   return LINEAS[familia] + " " + (ids.length > 4 ? ids[0] + " y " + (ids.length - 1) + " más" : ids.join(", "));
 }
-/** Datos del puesto con el evento `e` en curso y sus próximas tareas. Solo cambian cuando cambia el evento. */
+const siguientes = (turno, u, t) => (turno.porPuesto.get(clave(u)) ?? []).filter((p) => p.inicio_s > t);
+/** Cambia cuando cambian los datos de `ficha`: con el evento en curso o, si el puesto está libre, con el siguiente. */
+export function suceso(turno, u, e, t) {
+  const { tipo, id, inicio_s } = e ?? siguientes(turno, u, t)[0] ?? {};
+  return [e ? "ahora" : "libre", tipo, id ?? inicio_s].join("/");
+}
+/** Datos del puesto con el evento `e` en curso y sus próximas tareas. */
 export function ficha(turno, u, e, t) {
   const tarea = !e
     ? ""
@@ -91,7 +97,7 @@ export function ficha(turno, u, e, t) {
         ? tareaDe(turno, e)
         : "";
   const ciclo = turno.ciclos.get(e?.ciclo);
-  const lista = ciclo ?? (turno.porPuesto.get(clave(u)) ?? []).filter((p) => p.inicio_s > t).slice(0, 20);
+  const lista = ciclo ?? siguientes(turno, u, t).slice(0, 20);
   return {
     estado: estado(e),
     datos: [

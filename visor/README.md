@@ -40,7 +40,7 @@ El operario tiene trece partes rígidas y sus articulaciones, con las medidas de
 
 Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos trae la pieza, mide o rebaba y la devuelve al soporte. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro.
 
-En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto son ilustrativos y caben en la fase del motor. Si la fase es más corta que sus gestos, se comprimen todos a la vez. Una avería congela la secuencia y la pieza vuelve a su último apoyo. Al reanudar, el gesto sigue donde estaba.
+En **Puesto** aparece el nombre del gesto. El orden y los segundos de cada gesto son ilustrativos y caben en la fase del motor. Si la fase es más corta que sus gestos, se comprimen todos a la vez. Una avería congela la secuencia. La pieza que iba en las manos vuelve a su último apoyo y la del pórtico queda colgada. Al reanudar, el gesto sigue donde estaba.
 
 En las fresadoras la mesa y el cabezal siguen en **Puesto** la receta de **Pieza** en TAP-01 y pasadas ilustrativas en la culata. El doble brazo cambia la herramienta en 2 s y el resto de la fase espera.
 
@@ -52,7 +52,7 @@ El orden de los gestos y la ropa de trabajo siguen lo que se ve en vídeos de f�
 
 ## Pieza
 
-**Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó.
+**Pieza** enseña lo que ocurre en el puesto seleccionado con el mismo reloj del turno. Puedes parar, retroceder o saltar a una fase sin perder la correspondencia con el motor. Un puesto libre conserva la última pieza que trabajó. En TAP-01, la tapa se ve desde que llega al útil hasta que la retiran.
 
 En TAP-01 se reproduce el ciclo completo, con los tres mandrinados, los cambios de herramienta, los relevos de aprietes y el planeado con arco R80. Las trayectorias salen de `recorrido_tap01` en el [cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py). El [programa de Fusion Manufacture](../scripts/definicion_piezas/fusion/generar_cam_tap01.py) las genera como operaciones CAM y contrasta el NC con ellas. Cada fase del motor dura más que sus movimientos. La herramienta espera esa diferencia en el punto de cambio. La retirada del sobrematerial se aproxima por celdas de 0,8 mm a partir de la [escena de Blender](../data/cad/estudio/TAP-01-R80.blend). Si cambia el planeado, hay que actualizar la escena y su mapa de contactos. Las posiciones y la carrera de los aprietes proceden del [útil de estudio](../scripts/fabricacion/amarres/util_tap01.py). Cada apriete nuevo sujeta antes de soltar el anterior, y su momento dentro de la fase es ilustrativo.
 
@@ -105,7 +105,7 @@ Las poses, los estados y los textos salen de los mismos módulos que usa `U45.ex
 ./visor/omniverse.ps1 -Comprobar
 ```
 
-Recorre 31 instantes del turno en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. Falla si algo difiere más de 0,02 mm. Los vehículos no se miden aparte.
+Recorre 31 instantes del turno en desorden, lee de Omniverse la posición final de cada nodo y [`contrastar_omniverse.mjs`](contrastar_omniverse.mjs) la compara con las poses, la implantación y los modelos. Mira las máquinas con sus puertas, ejes, amarres y piezas, dónde está cada persona, si sus manos tocan lo que deben y las figuras de oficina. Falla si algo difiere más de 0,02 mm. No mide los vehículos ni la vista **Pieza**.
 
 ### Vídeo
 

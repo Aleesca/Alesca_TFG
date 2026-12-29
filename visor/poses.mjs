@@ -345,7 +345,9 @@ export function puesto(fichas, modelo, operaciones, s) {
     piezas(suya, s).forEach((p, i) => {
       const asiento = producto(base, movida(suya, p.nodo));
       const lugar = lugares(ficha, p, i, asiento, en);
-      const [de, hasta] = [a, b].map((e) => (s.atendido ? e.piezas : e.apoyos)[i]);
+      // Si una avería corta el gesto, lo que iba en las manos espera en su último apoyo. Lo del pórtico sigue colgado.
+      const enManos = a.piezas[i] !== a.apoyos[i] && u < 1;
+      const [de, hasta] = s.atendido ? [a.piezas[i], b.piezas[i]] : [a.apoyos[i], (enManos ? a : b).apoyos[i]];
       const pose =
         de === "asiento" && hasta === "asiento" ? asiento : colocada(pasoCorto(lugar(de ?? hasta), lugar(hasta), u), p);
       nodos[p.nodo] = producto(inversa(base), pose);

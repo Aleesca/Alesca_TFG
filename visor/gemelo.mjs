@@ -21,6 +21,7 @@ import {
   leyenda,
   nota,
   situar,
+  suceso,
   velocidades,
   verPieza,
   verPlanta,
@@ -142,7 +143,7 @@ const ordenes = {
     const u = modelo.unidades[seleccion];
     const situacion = situar(turno, t);
     const e = situacion.ocupadas.get(clave(u));
-    const evento = e ? [e.tipo, e.id ?? e.inicio_s].join("/") : "";
+    const evento = suceso(turno, u, e, t);
     const lectura =
       modo === "pieza"
         ? verPieza(escena.graficos, turno, u, t)
