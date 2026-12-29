@@ -117,6 +117,7 @@ class Interfaz:
         self.apretado, self.tocada = 0, None
         self.pulsado = self.soltado = (0, 0)
         self.grabando = self.arrastra = False
+        self.ver_inventario = False
         self.menu = self.caso = self.lista_contactos = self.revision = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
@@ -466,6 +467,17 @@ class Interfaz:
                 with self.caja_lectura:
                     ui.Rectangle(name="papel")
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
+                ui.Spacer(width=6)
+                self.inventario = ui.Button(
+                    "Inventario",
+                    width=0,
+                    visible=False,
+                    clicked_fn=self._inventario,
+                    style={
+                        "Button": {"background_color": PAPEL},
+                        "Button:checked": {"background_color": TINTA},
+                    },
+                )
                 ui.Spacer()
             ui.Spacer(height=8)
             with ui.HStack(height=0):
@@ -646,6 +658,10 @@ class Interfaz:
                     }
                 )
 
+    def _inventario(self):
+        self.ver_inventario = not self.existencias.visible
+        self.inventario.checked = self.existencias.visible = self.ver_inventario
+
     def _vista(self):
         s = self.s
         dentro = s.modo in s.turno["pisos"]
@@ -656,7 +672,10 @@ class Interfaz:
         self.pisos.visible = dentro
         self.rotulos.visible = s.modo in ("planta", "plano")
         self.marcado.visible = s.turno["jornada"] and s.modo != "pieza"
-        self.existencias.visible = s.modo in s.turno["recinto"]
+        self.inventario.visible = s.modo in s.turno["recinto"]
+        self.inventario.checked = self.existencias.visible = (
+            self.inventario.visible and self.ver_inventario
+        )
         self._leyenda()
         self.nota.text = s.vista["nota"]
         self._elegir_velocidad(s.vista["velocidades"]["valores"])
@@ -907,6 +926,7 @@ class Interfaz:
                     self.detener,
                     self.leyenda,
                     self.marcado,
+                    self.inventario,
                     self.existencias,
                 )
             ):
@@ -955,7 +975,7 @@ class Interfaz:
 
     def _acercar(self):
         # El panel taparía lo que se quiere ver. Vuelve al cambiar de vista.
-        self.existencias.visible = False
+        self.inventario.checked = self.existencias.visible = False
         self.lanzar(self.s.acercar())
 
     def _salto(self, siguiente):
@@ -1075,7 +1095,7 @@ class Interfaz:
                 ui.Spacer(width=12)
 
         def ir(contacto):
-            self.existencias.visible = False
+            self.inventario.checked = self.existencias.visible = False
             self.lanzar(s.ir_a_contacto(contacto))
 
         def avance(parte):
