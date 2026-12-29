@@ -49,7 +49,7 @@ export function delCuerpo([x, y, giro], [izquierda, frente, z]) {
   return [x - izquierda * c - frente * s, y - izquierda * s + frente * c, z];
 }
 
-const pisar = (sitio, lado) => [
+export const pisar = (sitio, lado) => [
   ...delCuerpo(sitio, [lado * 110, 0, 0]),
   sitio[2],
 ];

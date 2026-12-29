@@ -1,5 +1,6 @@
 import * as T from "three";
 import { esquemas } from "./esquemas.mjs";
+import { plantilla as personal } from "./personal.mjs";
 import { cuerpo, esqueleto } from "./personas.mjs";
 import { amarres, anexos, puesto, situacion } from "./poses.mjs";
 import { ALERTAS } from "./nombres.mjs";
@@ -153,10 +154,10 @@ export function nave(
   grupo,
   modelo,
   modelos,
-  { caminos, fichas, implantacion, maquinas: cad },
+  { caminos, a_pie, fichas, implantacion, maquinas: cad },
   contenedor,
 ) {
-  const { plano, unidades, flota, ruta } = modelo;
+  const { plano, unidades, dotacion, flota, ruta } = modelo;
   const maquinas = { ...cad };
   for (const [id, dibujar] of Object.entries(esquemas)) maquinas[id] = dibujar();
   const plantilla = (id) => modelos.getObjectByName(id);
@@ -328,9 +329,21 @@ export function nave(
   const personas = serie(
     grupo,
     cuerpo().map((geometry) => ({ geometry, material: tela, userData: {} })),
-    unidades.length,
+    Object.values(dotacion).reduce((a, b) => a + b),
   );
   for (const m of personas) m.castShadow = true;
+  const enPlano = new T.Matrix4().setPosition(origen(0, 0));
+  const plantillas = new WeakMap();
+  // Personas sin tarea en el instante t, con la matriz de cada parte. Quien no se dibuja no la lleva.
+  function libres(historiales, t, zancada) {
+    if (!plantillas.has(historiales))
+      plantillas.set(historiales, personal(modelo, fichas, puestos, a_pie, historiales));
+    return plantillas.get(historiales)(t, zancada).map(({ nombre, destino, postura }) => ({
+      nombre,
+      destino,
+      huesos: postura && esqueleto(postura).map((m) => m.premultiply(enPlano)),
+    }));
+  }
   const n = Object.values(flota).reduce((a, b) => a + b);
   const cargas = serie(grupo, plantilla("carga").children, n);
   const parque = Map.groupBy(Object.keys(flota), (f) => VEHICULOS[f].modelo);
@@ -393,11 +406,12 @@ export function nave(
     baldosas,
     baliza,
     transporte,
+    libres,
     rotulos,
     volumenes,
     posiciones,
     pisos,
-    actualizar(historiales, ocupadas, viajes, t, seleccion) {
+    actualizar(historiales, ocupadas, viajes, t, seleccion, zancada) {
       let presentes = 0,
         c = 0,
         gesto = "";
@@ -426,6 +440,11 @@ export function nave(
           marca.matrixWorldNeedsUpdate = true;
         }
       });
+      const sueltas = libres(historiales, t, zancada);
+      sueltas
+        .filter((x) => x.huesos)
+        .forEach(({ huesos }, i) => huesos.forEach((m, k) => desplazar([personas[k]], presentes + i, m)));
+      if (sueltas.some((x) => x.destino === seleccion)) gesto ||= "En camino";
       for (const { ids, label } of rotulos) {
         const peor = AVISOS.find((k) =>
           ids.some((j) => estado(ocupadas.get(clave(unidades[j]))) === k),
