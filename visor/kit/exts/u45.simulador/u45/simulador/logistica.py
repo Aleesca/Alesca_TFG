@@ -5,6 +5,7 @@ contenido sin mover a los demás.
 """
 
 import json
+import zlib
 from collections import defaultdict
 
 import carb
@@ -58,10 +59,19 @@ class Logistica:
             self._cargar(self.biblioteca, carpeta / "modelos.usdc", oculto=True)
             pintar(etapa, self.biblioteca.AppendChild("_materials"), texturas)
         self.vehiculos = None
+        self._variantes = {p: [] for p in DE_VEHICULOS}
         if VEHICULOS.exists():
             self.vehiculos = base.AppendChild("Vehiculos")
             with self.capa("vehiculos"):
                 self._cargar(self.vehiculos, VEHICULOS, oculto=True)
+            for hijo in self.etapa.GetPrimAtPath(self.vehiculos).GetChildren():
+                nombre = hijo.GetName()
+                for prefijo in DE_VEHICULOS:
+                    if nombre.startswith(prefijo):
+                        self._variantes[prefijo].append(nombre)
+                        break
+            for lista in self._variantes.values():
+                lista.sort()
         else:
             carb.log_warn(f"Sin camiones ni turismos: falta {VEHICULOS}")
         self.raiz = planta.AppendChild("Recinto")
@@ -101,7 +111,13 @@ class Logistica:
         if oculto:
             UsdGeom.Imageable(prim).MakeInvisible()
 
-    def modelo(self, nombre):
+    def variantes(self, prefijo):
+        """Rutas de todas las variantes locales disponibles para ``prefijo`` (p. ej. Turismo)."""
+        if self.vehiculos is None:
+            return []
+        return [self.vehiculos.AppendChild(n) for n in self._variantes.get(prefijo, ())]
+
+    def modelo(self, nombre, ruta=None):
         """Ruta de un modelo o de una de sus partes, o `None` si falta su archivo."""
         cabeza, _, parte = nombre.partition("/")
         if cabeza == "Cargas":
@@ -109,13 +125,22 @@ class Logistica:
         propio = cabeza.startswith(DE_VEHICULOS)
         if propio and self.vehiculos is None:
             return None
-        ruta = (self.vehiculos if propio else self.biblioteca).AppendChild(cabeza)
+        if propio and cabeza in ("Tractora", "Semirremolque"):
+            lista = self._variantes.get(cabeza, ())
+            if not lista:
+                return None
+            if len(lista) > 1 and ruta and len(ruta) >= 3 and ruta[1] == "Camiones":
+                clave = f"{cabeza}:{ruta[2]}".encode("utf-8")
+                cabeza = lista[zlib.crc32(clave) % len(lista)]
+            else:
+                cabeza = lista[0]
+        base_ruta = (self.vehiculos if propio else self.biblioteca).AppendChild(cabeza)
         if not parte:
-            return ruta
+            return base_ruta
         # Blender añade un número a los nombres repetidos entre modelos.
         return next(
             h.GetPath()
-            for h in self.etapa.GetPrimAtPath(ruta).GetChildren()
+            for h in self.etapa.GetPrimAtPath(base_ruta).GetChildren()
             if h.GetName() == parte or h.GetName().rpartition("_")[0] == parte
         )
 

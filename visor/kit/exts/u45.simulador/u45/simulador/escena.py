@@ -143,7 +143,9 @@ class Escena:
         nuevas = cuadro["nuevas"]
         for g in nuevas["geometrias"]:
             self.geometrias[g["id"]] = g
-        modelos = [(m, self.logistica.modelo(m["modelo"])) for m in nuevas["modelos"]]
+        modelos = [
+            (m, self.logistica.modelo(m["modelo"], m.get("ruta"))) for m in nuevas["modelos"]
+        ]
         self.logistica.llenar(cuadro["huecos"])
         self.exterior.actualizar(cuadro["civil_s"])
         self.logistica.senalar(*(cuadro["senal"] or (None, None)))
