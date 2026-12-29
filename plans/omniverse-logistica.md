@@ -56,14 +56,6 @@ Probar [RTX Real-Time 2.0 y DLSS](https://docs.omniverse.nvidia.com/materials-an
 
 Las máquinas, los vehículos y las cargas siguen trayectorias calculadas. Para la revisión digital, activar PhysX en un tramo corto, con volúmenes de colisión simplificados para pilares, estantes, rampa, ruedas, remolque, mástil y carga. Sincronizar los cuerpos cinemáticos con las poses antes de consultar [solapes y barridos](https://docs.omniverse.nvidia.com/kit/docs/omni_physics/latest/extensions/runtime/source/omni.physx/docs/dev_guide/scene_queries.html). Revisar a paso fijo entre muestras, también si se reproduce a velocidad acelerada. Un salto de tiempo reconstruye el estado. Un contacto detectado genera un aviso y conserva el horario de la simulación. Esto no acredita seguridad, estabilidad de la carga ni holguras reales.
 
-### Vehículos disponibles
-
-Los modelos de camiones, remolques y tráfico disponibles en este equipo son solo para uso local. Los permisos para incluirlos en el TFG o en un vídeo siguen pendientes de comprobación.
-
-**Uso local de los modelos de vehículos.** Antes de integrarlos, añadir a `.gitignore` las rutas del proyecto que vayan a contener esos archivos, incluidos los modelos y las texturas que se extraigan o conviertan. Comprobar que Git los ignora y mantenerlos fuera de los commits.
-
-Empezar con una tractora y un semirremolque propios ajustados al vehículo de estudio. Para incorporar un modelo autorizado en USD, GLB o FBX, comprobar escala, batalla, pivote de la quinta rueda, ejes, altura del piso, apertura de puertas, materiales y niveles de detalle. Separar las mallas visuales de los volúmenes usados para comprobar la maniobra. Si el vehículo tiene otra geometría, revisar su barrido antes de atribuirle los resultados del convencional.
-
 ## Referencias visuales
 
 - [FlexSim y Omniverse, 3:12–3:40](https://www.youtube.com/watch?v=m3xdFom5qnk&t=192s). La pantalla partida muestra las cajas en la simulación de eventos discretos y en USD. En la cola aparecen y desaparecen de golpe. En U-45 conviene seguir la carga durante el cambio de soporte y comprobar que la última pose sobre la horquilla coincide con la primera sobre el estante.

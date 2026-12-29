@@ -1,6 +1,6 @@
 """Blender en segundo plano. Modela los equipos de logística, el edificio y el patio y los guarda en USD.
 
-Son modelos propios del estudio, sin CAD de fabricante. Cada equipo mira hacia +X, con Z hacia arriba y en metros;
+Son modelos propios del estudio, sin CAD de fabricante. Los camiones y los turismos se leen de ``modelos-locales``, fuera de Git. Cada equipo mira hacia +X, con Z hacia arriba y en metros;
 al exportar, Y queda hacia arriba. Las partes que se mueven son objetos con el origen en su eje. El nombre del
 material dice a la aplicación qué acabado le toca.
 """
@@ -20,8 +20,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 RECURSOS = RAIZ / "build/u45/recursos"
 SALIDA = RECURSOS / "logistica"
 # El patio queda por debajo de la nave para que la caja del camión enrase con el muelle.
-PATIO_Z = -1.1
-CAJA_Z = 1.15
+PATIO_Z = -1.3
 ALTO_NAVE = 11.0
 PUERTA = (3.0, 3.3)
 
@@ -186,183 +185,6 @@ def grupo(nombre):
     o = bpy.data.objects.new(nombre, None)
     bpy.context.scene.collection.objects.link(o)
     return o
-
-
-def rueda(nombre, centro, radio, ancho, padre, llanta=0.56):
-    x, y, z = centro
-    f = Forma(nombre, centro)
-    f.cilindro("neumatico", centro, radio, ancho, lados=40, bisel=min(0.05, ancho / 5))
-    for s in (-1, 1):
-        f.cilindro(
-            "aluminio",
-            (x, y + s * (ancho / 2 - 0.01), z),
-            radio * llanta,
-            0.05,
-            lados=32,
-            bisel=0.012,
-        )
-        f.cilindro(
-            "acero_oscuro",
-            (x, y + s * (ancho / 2 + 0.01), z),
-            radio * 0.2,
-            0.08,
-            lados=16,
-            bisel=0.01,
-        )
-        for k in range(8):
-            a = k * math.pi / 4
-            c = (
-                x + radio * 0.36 * math.cos(a),
-                y + s * (ancho / 2 + 0.018),
-                z + radio * 0.36 * math.sin(a),
-            )
-            f.cilindro("acero_oscuro", c, radio * 0.05, 0.02, lados=8)
-    return f.objeto(padre)
-
-
-def tractora():
-    raiz = grupo("Tractora")
-    f = Forma("Cuerpo")
-    for s in (-1, 1):
-        f.caja("acero_oscuro", (-0.8, 4.3), (s * 0.42 - 0.04, s * 0.42 + 0.04), (0.74, 1.0), 0.01)
-    f.caja("acero_oscuro", (-0.8, -0.7), (-0.5, 0.5), (0.7, 1.0), 0.01)
-    f.caja("acero_oscuro", (1.6, 2.5), (-0.4, 0.4), (0.7, 0.95), 0.02)
-    # Cabina.
-    cabina = [
-        *(
-            (2.56, 1.0),
-            (2.56, 3.55),
-            (2.72, 3.76),
-            (4.25, 3.8),
-            (4.52, 3.62),
-            (4.79, 2.05),
-            (4.83, 1.0),
-        ),
-    ]
-    f.perfil("pintura_camion", cabina, (-1.22, 1.22), 0.07)
-    f.perfil(
-        "pintura_camion",
-        [(2.62, 3.74), (2.62, 3.98), (2.95, 3.98), (4.0, 3.78)],
-        (-1.08, 1.08),
-        0.05,
-    )
-    f.perfil(
-        "vidrio_oscuro",
-        [(4.535, 3.42), (4.757, 2.12), (4.79, 2.12), (4.57, 3.42)],
-        (-1.09, 1.09),
-        0.012,
-    )
-    f.perfil(
-        "plastico_negro",
-        [(4.50, 3.62), (4.44, 3.5), (4.82, 3.42), (4.8, 3.47)],
-        (-1.05, 1.05),
-        0.01,
-    )
-    for s in (-1, 1):
-        y = sorted((s * 1.21, s * 1.232))
-        f.perfil("vidrio_oscuro", [(3.5, 2.2), (3.5, 3.2), (4.45, 3.2), (4.63, 2.2)], y, 0.006)
-        f.caja("plastico_negro", (3.36, 3.37), (y[0], y[1]), (1.1, 3.35))
-        f.caja("plastico_negro", (3.46, 3.62), sorted((s * 1.23, s * 1.255)), (1.98, 2.03), 0.006)
-        # Escalones, aleta y parachoques.
-        f.caja("plastico_negro", (2.6, 3.0), sorted((s * 0.85, s * 1.23)), (0.34, 1.02), 0.03)
-        f.caja("acero_oscuro", (2.66, 2.94), sorted((s * 1.2, s * 1.245)), (0.62, 0.66), 0.005)
-        for k in range(9):
-            a0, a1 = (math.pi * (0.02 + 0.107 * j) for j in (k, k + 1))
-            p = [
-                (3.6 + r * math.cos(a), 0.5 + r * math.sin(a))
-                for r, a in ((0.6, a0), (0.6, a1), (0.66, a1), (0.66, a0))
-            ]
-            f.perfil("plastico_negro", p, sorted((s * 0.88, s * 1.24)))
-        f.caja("faro", (4.76, 4.862), sorted((s * 0.72, s * 1.16)), (0.72, 0.9), 0.02)
-        f.caja("intermitente", (4.70, 4.85), sorted((s * 1.17, s * 1.235)), (0.72, 0.9), 0.015)
-        f.caja("plastico_negro", (4.42, 4.6), sorted((s * 1.27, s * 1.47)), (2.25, 3.05), 0.04)
-        f.caja("vidrio_oscuro", (4.41, 4.42), sorted((s * 1.29, s * 1.45)), (2.3, 3.0))
-        f.tubo("plastico_negro", (4.5, s * 1.2, 3.0), (4.52, s * 1.36, 2.95), 0.02)
-        f.caja("piloto_rojo", (-0.83, -0.79), sorted((s * 0.62, s * 0.98)), (0.78, 0.9), 0.01)
-        f.caja("plastico_negro", (-0.62, 0.62), sorted((s * 0.62, s * 1.25)), (1.04, 1.07), 0.012)
-        f.cilindro("aluminio", (1.75, s * 0.88, 0.66), 0.33, 1.1, "x", 40, 0.04)
-        f.caja("acero_oscuro", (1.3, 1.34), sorted((s * 0.5, s * 1.23)), (0.3, 1.0))
-    f.caja("plastico_negro", (4.42, 4.86), (-1.245, 1.245), (0.36, 0.98), 0.05)
-    f.caja("pintura_camion", (4.80, 4.865), (-0.7, 0.7), (0.62, 0.95), 0.02)
-    for k in range(6):
-        f.caja(
-            "plastico_negro", (4.79, 4.85), (-0.85, 0.85), (1.12 + 0.13 * k, 1.21 + 0.13 * k), 0.012
-        )
-    f.caja("matricula", (4.862, 4.872), (-0.26, 0.26), (0.44, 0.55))
-    f.cilindro("acero_oscuro", (0.375, 0, 1.06), 0.46, 0.08, "z", 40, 0.015)
-    f.tubo("acero_oscuro", (2.5, -0.5, 1.2), (2.5, -0.5, 3.6), 0.07)
-    f.objeto(raiz)
-    for nombre, x, y, ancho in (("RuedaI", 3.6, 1.04, 0.32), ("RuedaD", 3.6, -1.04, 0.32)):
-        rueda(nombre, (x, y, 0.5), 0.5, ancho, raiz)
-    eje = Forma("EjeMotriz", (0, 0, 0.5))
-    eje.cilindro("acero_oscuro", (0, 0, 0.5), 0.09, 1.9)
-    for s in (-1, 1):
-        for d in (0.76, 1.1):
-            eje.cilindro("neumatico", (0, s * d, 0.5), 0.5, 0.29, lados=40, bisel=0.05)
-        eje.cilindro("aluminio", (0, s * 1.2, 0.5), 0.27, 0.05, bisel=0.012)
-        eje.cilindro("acero_oscuro", (0, s * 1.21, 0.5), 0.13, 0.1, lados=20, bisel=0.012)
-    eje.objeto(raiz)
-
-
-def semirremolque():
-    raiz = grupo("Semirremolque")
-    f = Forma("Cuerpo")
-    x0, x1, s_z = -12.0, 1.7, CAJA_Z
-    f.caja("madera", (x0, x1 - 0.04), (-1.24, 1.24), (s_z - 0.04, s_z))
-    f.caja("acero_oscuro", (x0, x1), (-1.27, 1.27), (s_z - 0.16, s_z - 0.041))
-    for s in (-1, 1):
-        f.caja("lona", (x0 + 0.06, x1 - 0.06), sorted((s * 1.245, s * 1.272)), (s_z - 0.06, 3.92))
-        f.caja("lona_marca", (x0 + 1.6, x1 - 1.2), sorted((s * 1.272, s * 1.275)), (2.5, 2.95))
-        f.caja("aluminio", (x0, x1), sorted((s * 1.2, s * 1.275)), (3.88, 3.98), 0.012)
-        f.caja("aluminio", (x0, x1), sorted((s * 1.24, s * 1.275)), (s_z - 0.16, s_z - 0.02), 0.008)
-        for k in range(12):
-            x = x0 + 0.7 + k * 1.1
-            f.caja(
-                "plastico_negro", (x, x + 0.05), sorted((s * 1.272, s * 1.276)), (s_z - 0.1, 3.9)
-            )
-        f.caja("acero_oscuro", (-11.8, 1.2), (s * 0.5 - 0.06, s * 0.5 + 0.06), (0.72, s_z - 0.16))
-        f.caja("acero_oscuro", (-2.35, -2.2), (s * 0.78 - 0.06, s * 0.78 + 0.06), (0.3, 1.0), 0.01)
-        f.caja(
-            "acero_oscuro", (-2.4, -2.15), (s * 0.78 - 0.13, s * 0.78 + 0.13), (0.27, 0.31), 0.01
-        )
-        for z in (0.5, 0.78):
-            f.caja("aluminio", (-5.6, -2.7), sorted((s * 1.2, s * 1.235)), (z, z + 0.1), 0.01)
-        f.caja(
-            "piloto_rojo", (x0 - 0.02, x0 + 0.03), sorted((s * 0.78, s * 1.2)), (0.82, 0.94), 0.01
-        )
-        f.caja(
-            "intermitente", (x0 - 0.02, x0 + 0.03), sorted((s * 0.62, s * 0.76)), (0.82, 0.94), 0.01
-        )
-        f.caja("aluminio", (x0, x0 + 0.1), sorted((s * 1.17, s * 1.275)), (s_z, 3.98), 0.01)
-    f.caja("aluminio", (x1 - 0.05, x1), (-1.275, 1.275), (s_z - 0.16, 3.98), 0.02)
-    f.caja("lona", (x0, x1), (-1.25, 1.25), (3.96, 4.0))
-    f.caja("aluminio", (x0, x0 + 0.1), (-1.275, 1.275), (3.84, 3.98), 0.01)
-    f.caja("aluminio", (x0 + 0.05, x0 + 0.15), (-1.2, 1.2), (0.45, 0.57), 0.02)
-    f.caja("matricula", (x0 - 0.012, x0), (-0.26, 0.26), (0.98, 1.09))
-    f.cilindro("acero_oscuro", (0, 0, 0.96), 0.045, 0.12, "z")
-    f.objeto(raiz)
-    for n, d in enumerate((6.39, 7.7, 9.01), 1):
-        e = Forma(f"Eje{n}", (-d, 0, 0.5))
-        e.cilindro("acero_oscuro", (-d, 0, 0.5), 0.08, 2.0)
-        for s in (-1, 1):
-            e.cilindro("neumatico", (-d, s * 1.05, 0.5), 0.5, 0.39, lados=40, bisel=0.06)
-            e.cilindro("aluminio", (-d, s * 1.23, 0.5), 0.28, 0.05, bisel=0.012)
-            e.cilindro("acero_oscuro", (-d, s * 1.24, 0.5), 0.11, 0.08, lados=16, bisel=0.01)
-        e.objeto(raiz)
-    for nombre, s in (("PuertaI", 1), ("PuertaD", -1)):
-        p = Forma(nombre, (x0, s * 1.275, 0))
-        p.caja("lona", (x0 - 0.045, x0), sorted((s * 0.004, s * 1.27)), (s_z - 0.02, 3.94), 0.008)
-        for y in (0.3, 0.75):
-            p.tubo("aluminio", (x0 - 0.07, s * y, s_z), (x0 - 0.07, s * y, 3.9), 0.017)
-        for z in (1.5, 2.2, 2.9, 3.6):
-            p.caja(
-                "acero_oscuro",
-                (x0 - 0.06, x0 - 0.01),
-                sorted((s * 1.14, s * 1.27)),
-                (z, z + 0.06),
-                0.005,
-            )
-        p.objeto(raiz)
 
 
 def horquillas(f, x, largo, separacion, z=0.0):
@@ -642,60 +464,6 @@ def puerta_muelle():
     s.objeto(raiz)
 
 
-def coches():
-    """Dos carrocerías sencillas. El color lo pone la aplicación por instancia."""
-    perfiles = {
-        "Turismo": [
-            (-2.1, 0.35),
-            (-2.12, 0.85),
-            (-1.95, 1.0),
-            (-1.45, 1.05),
-            (-0.75, 1.44),
-            (0.35, 1.46),
-            (1.05, 1.02),
-            (1.9, 0.9),
-            (2.1, 0.7),
-            (2.12, 0.35),
-        ],
-        "Familiar": [
-            (-2.2, 0.38),
-            (-2.22, 0.95),
-            (-2.1, 1.12),
-            (-1.85, 1.56),
-            (0.25, 1.64),
-            (0.95, 1.12),
-            (1.95, 1.0),
-            (2.15, 0.75),
-            (2.18, 0.38),
-        ],
-    }
-    vidrios = {
-        "Turismo": [(-1.38, 1.07), (-0.74, 1.40), (0.32, 1.42), (0.93, 1.05)],
-        "Familiar": [(-1.95, 1.16), (-1.74, 1.51), (0.22, 1.59), (0.83, 1.15)],
-    }
-    for nombre, contorno in perfiles.items():
-        f = Forma(nombre)
-        f.perfil("pintura_coche", contorno, (-0.88, 0.88), 0.09)
-        f.perfil("vidrio_oscuro", vidrios[nombre], (-0.885, 0.885), 0.02)
-        largo = contorno[-1][0]
-        f.caja("vidrio_oscuro", (0.42, 0.44), (-0.7, 0.7), (1.1, 1.38))
-        for s in (-1, 1):
-            f.caja(
-                "faro", (largo - 0.14, largo - 0.02), sorted((s * 0.5, s * 0.8)), (0.68, 0.8), 0.02
-            )
-            f.caja(
-                "piloto_rojo",
-                (-largo - 0.02, -largo + 0.1),
-                sorted((s * 0.55, s * 0.83)),
-                (0.8, 0.92),
-                0.02,
-            )
-            for x in (-1.3, 1.32):
-                f.cilindro("neumatico", (x, s * 0.8, 0.32), 0.32, 0.2, lados=28, bisel=0.03)
-                f.cilindro("aluminio", (x, s * 0.9, 0.32), 0.2, 0.03, lados=20, bisel=0.008)
-        f.objeto()
-
-
 def luminaria():
     f = Forma("Campana")
     f.cilindro("aluminio", (0, 0, 0.1), 0.2, 0.14, "z", 28, 0.03)
@@ -846,8 +614,6 @@ def main():
     geo = json.loads((RECURSOS / "logistica.json").read_text(encoding="utf-8"))
     plano = json.loads((RAIZ / "visor/patio.json").read_text(encoding="utf-8"))
     vaciar()
-    tractora()
-    semirremolque()
     retractil()
     contrapesada()
     bastidor("BastidorPreforma", "bastidor_preforma")
@@ -855,7 +621,6 @@ def main():
     piezas()
     estanteria()
     puerta_muelle()
-    coches()
     luminaria()
     guardar("modelos.usdc")
     vaciar()
