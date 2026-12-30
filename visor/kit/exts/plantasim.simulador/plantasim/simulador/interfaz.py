@@ -223,13 +223,21 @@ class Interfaz:
             if boton == 0:
                 self.redimensionando = nombre
 
-        ui.Rectangle(
-            width=7,
-            opaque_for_mouse_events=True,
-            style={"background_color": RAYA},
-            tooltip="Arrastra para ajustar el ancho",
-            mouse_pressed_fn=empezar,
-        )
+        with ui.ZStack(width=24):
+            with ui.HStack():
+                ui.Spacer()
+                ui.Rectangle(width=1, name="raya")
+                ui.Spacer()
+            with ui.VStack():
+                ui.Spacer()
+                ui.Image(str(DATOS / "ancho.svg"), width=24, height=32)
+                ui.Spacer()
+            ui.Rectangle(
+                opaque_for_mouse_events=True,
+                style={"background_color": NADA},
+                tooltip="Arrastra para ajustar el ancho",
+                mouse_pressed_fn=empezar,
+            )
 
     def _panel(self, nombre):
         ventana = self.ventanas[nombre]
@@ -274,12 +282,17 @@ class Interfaz:
     def _cabecera(self):
         with ui.HStack(spacing=10):
             ui.Spacer(width=8)
-            ui.Button(
-                "Puestos",
-                width=0,
-                tooltip="Mostrar u ocultar puestos (Ctrl+B)",
-                clicked_fn=lambda: self._panel("Puestos"),
-            )
+            with ui.VStack(width=34):
+                ui.Spacer()
+                ui.Button(
+                    name="principal",
+                    image_url=str(DATOS / "izquierda.svg"),
+                    width=34,
+                    height=32,
+                    tooltip="Mostrar u ocultar puestos (Ctrl+B)",
+                    clicked_fn=lambda: self._panel("Puestos"),
+                )
+                ui.Spacer()
             ui.Label("Planta de Tarancón", name="titulo", width=0)
             self.titulo = ui.Label("", name="tenue", width=0)
             ui.Spacer()
@@ -289,13 +302,15 @@ class Interfaz:
                 ui.Spacer()
                 with ui.HStack(height=32, spacing=4):
                     self.nuevo = ui.Button("Nueva simulación", width=0, clicked_fn=self._dialogo)
+                    ui.Button("Menú", width=0, clicked_fn=self._menu)
                     ui.Button(
-                        "Ficha",
-                        width=0,
+                        name="principal",
+                        image_url=str(DATOS / "derecha.svg"),
+                        width=34,
+                        height=32,
                         tooltip="Mostrar u ocultar la ficha",
                         clicked_fn=lambda: self._panel("Puesto"),
                     )
-                    ui.Button("Menú", width=0, clicked_fn=self._menu)
                 ui.Spacer()
             ui.Spacer(width=8)
 
