@@ -53,8 +53,8 @@ export interface Mision extends Lote {
   retorno_s: Segundos;
   deposito_s: Segundos;
 }
-export type Evento = Ocupacion | Mision | (Lote & (
-  | (Puesto & { tipo: "colas"; id: number; ciclo: number })
+export type Cola = Lote & Puesto & { tipo: "colas"; id: number; ciclo: number };
+export type Evento = Ocupacion | Mision | Cola | (Lote & (
   | { tipo: "retenciones"; paso: number }
   | { tipo: "esperas_transporte"; origen: string }
   | { tipo: "esperas_destino"; destino: string }

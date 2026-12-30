@@ -33,7 +33,7 @@ class Simulador:
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
-        self.interior = False  # en «Puesto», carcasa translúcida para ver el mecanizado
+        self.interior = False  # en «Puesto», se oculta la carcasa de la máquina elegida
         self.pausa, self.velocidad = True, 60
         self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
         self.al_cambiar = {"turno": [], "vista": [], "objeto": [], "cuadro": [], "error": []}
@@ -292,6 +292,7 @@ class Simulador:
         if c["orto"]:
             # La apertura de una cámara ortográfica se mide en décimas de metro.
             alto = 20 * max(c["escala"], c["ancho"] / proporcion)
+        self.apertura_inicial = alto
         self.camara.CreateVerticalApertureAttr(alto)
         self.camara.CreateHorizontalApertureAttr(alto * proporcion)
         self.camara.CreateFocalLengthAttr(FOCAL)
@@ -303,6 +304,20 @@ class Simulador:
         visor = get_active_viewport()
         if str(visor.camera_path) != str(self.camara.GetPath()):
             visor.camera_path = str(self.camara.GetPath())
+
+    def zoom(self, pasos):
+        """Mantener la pose y la proporción incluso al acumular muchos pasos de rueda."""
+        if not pasos or self._por_ver or self.ocupado or self.paseo:
+            return
+        vertical = self.camara.GetVerticalApertureAttr()
+        horizontal = self.camara.GetHorizontalApertureAttr()
+        alto = vertical.Get()
+        factor = math.exp(-0.1 * max(-10, min(10, pasos)))
+        minimo = 0.005 if self.aerea else 0.05
+        escala = max(minimo, min(3, alto * factor / self.apertura_inicial))
+        nuevo = self.apertura_inicial * escala
+        horizontal.Set(horizontal.Get() * nuevo / alto)
+        vertical.Set(nuevo)
 
     def girar(self, dx, dy):
         # Kit solo permite desplazar y acercar las cámaras ortográficas.
@@ -427,7 +442,7 @@ class Simulador:
             )
             if self.t == self.turno["fin_s"]:
                 self.reproducir(False)
-        self._pendientes.append(asyncio.ensure_future(self.pedir_cuadro()))
+        self._pendientes.append(self.pedir_cuadro())
 
     async def simular(self, *fallo):
         """Vuelve a calcular el turno o la jornada con el motor. `fallo` es el centro, la hora en segundos y la reparación."""

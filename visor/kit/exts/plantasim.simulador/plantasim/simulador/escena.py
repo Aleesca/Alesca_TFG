@@ -4,10 +4,12 @@ Los nodos, su color y si se ven van en la capa USD. El movimiento se escribe en 
 porque pasar cada matriz por USD deja la reproducción a la mitad de imágenes por segundo.
 """
 
+import importlib.util
 import re
 import unicodedata
 from pathlib import Path
 
+import carb.settings
 import numpy as np
 import usdrt
 from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
@@ -15,7 +17,7 @@ from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
 from .exterior import Exterior
 from .gemelo import RAIZ, RECURSOS
 from .logistica import Logistica
-from .personajes import PREFIJO, Personajes
+from .personajes import PREFIJO, Personajes, cuaterniones
 
 BASE = Sdf.Path("/PlantaSim")
 FORMAS = BASE.AppendChild("Formas")
@@ -56,10 +58,37 @@ def atributo(prim, nombre, tipo, valor, interpolacion=None):
     return spec
 
 
+class _MatricesPython:
+    def __init__(self, fabric):
+        self.fabric = fabric
+        self.vivas = {}
+
+    def vincular(self, i, ruta):
+        matriz = self.fabric.GetPrimAtPath(ruta).GetAttribute("omni:fabric:localMatrix")
+        if not matriz.IsValid():
+            return False
+        self.vivas[i] = matriz
+        return True
+
+    def aplicar(self, ids, filas):
+        for i, fila in zip(ids.tolist(), filas.tolist(), strict=True):
+            self.vivas[i].Set(usdrt.Gf.Matrix4d(*fila))
+
+
 class Escena:
     def __init__(self, etapa, etapa_id):
         self.etapa = etapa
         self.fabric = usdrt.Usd.Stage.Attach(etapa_id)
+        ruta = carb.settings.get_settings().get("/plantasim/matrices")
+        convertir = cuaterniones
+        if ruta:
+            spec = importlib.util.spec_from_file_location("_matrices", ruta)
+            modulo = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(modulo)
+            self.lote = modulo.Matrices(etapa_id)
+            convertir = getattr(modulo, "cuaterniones", cuaterniones)
+        else:
+            self.lote = _MatricesPython(self.fabric)
         self.capa = etapa.GetRootLayer()
         UsdGeom.SetStageUpAxis(etapa, UsdGeom.Tokens.y)
         UsdGeom.SetStageMetersPerUnit(etapa, 1)
@@ -74,11 +103,11 @@ class Escena:
         self.de_modelo = {}  # número de instancia: ruta de lo que se carga de un archivo
         self.instancias = {}  # número de instancia: su prim
         self.matrices = {}  # número de instancia: el atributo con su matriz
-        self.vivas = {}  # número de instancia: su matriz en Fabric
         self.por_vincular = []
-        self.movidas = {}  # matrices que aún no están en la capa USD
+        self.ultimas = np.empty((0, 16))
+        self.movidas = np.empty(0, bool)  # matrices que aún no están en la capa USD
         self.vistas = {}  # número de instancia: el atributo con su visibilidad
-        self.escondidas = set()
+        self.escondidas = np.empty(0, bool)
         self.materiales = {}
         self.raices = {}
         UsdGeom.Xform.Define(etapa, PLANTA)
@@ -87,7 +116,7 @@ class Escena:
         self.ocultos = []
         etapa.GetSessionLayer().subLayerPaths.append(self.sin_estados.identifier)
         self.logistica = Logistica(etapa, BASE, PLANTA)
-        self.personajes = Personajes(etapa, self.fabric, BASE)
+        self.personajes = Personajes(etapa, self.fabric, BASE, convertir)
         self.exterior = Exterior(self.logistica, sol, cielo, mirar)
 
         self.apliques = []
@@ -120,25 +149,18 @@ class Escena:
 
     def _vincular(self):
         """Fabric recibe un nodo nuevo al dibujar el cuadro siguiente a su alta."""
-        faltan = []
-        for i in self.por_vincular:
-            matriz = self.fabric.GetPrimAtPath(str(self.instancias[i].path)).GetAttribute(
-                "omni:fabric:localMatrix"
-            )
-            if matriz.IsValid():
-                self.vivas[i] = matriz
-            else:
-                faltan.append(i)
-        self.por_vincular = faltan
+        self.por_vincular = [
+            i for i in self.por_vincular if not self.lote.vincular(i, str(self.instancias[i].path))
+        ]
 
     def exportar(self, ruta):
         """Guarda la escena en el instante que se ve, con cada capa en un archivo al lado del principal."""
         ruta = Path(ruta)
         with Sdf.ChangeBlock():
-            for i, fila in self.movidas.items():
-                self.matrices[i].default = Gf.Matrix4d(*fila)
+            for i in np.flatnonzero(self.movidas):
+                self.matrices[i].default = Gf.Matrix4d(*self.ultimas[i].tolist())
             self.personajes.guardar()
-        self.movidas.clear()
+        self.movidas.fill(False)
         principal = Sdf.Layer.CreateAnonymous()
         principal.TransferContent(self.capa)
         self._esconder(principal)
@@ -190,24 +212,7 @@ class Escena:
                 ):
                     self.raices[k] = visible
                     self._ver(self.capa.GetPrimAtPath(BASE.AppendChild(nombre_usd(k))), visible)
-            for i in cuadro["ocultas"].tolist():
-                self.vistas[i].default = "invisible"
-                self.escondidas.add(i)
-            self.personajes.ocultar(cuadro["ocultas"])
-            matrices = cuadro["matrices"].reshape(-1, 16).astype(float)
-            self.personajes.mover(cuadro["ids"], matrices.reshape(-1, 4, 4))
-            filas = matrices.tolist()
-            for i, fila in zip(cuadro["ids"].tolist(), filas, strict=True):
-                viva = self.vivas.get(i)
-                if viva:
-                    viva.Set(usdrt.Gf.Matrix4d(*fila))
-                    self.movidas[i] = fila
-                if not viva or i in self.escondidas:
-                    # Al volver a verse, Omniverse relee el nodo de la capa.
-                    self.matrices[i].default = Gf.Matrix4d(*fila)
-                    self.vistas[i].default = "inherited"
-                    self.escondidas.discard(i)
-                    self.movidas.pop(i, None)
+            self._mover(cuadro["ids"], cuadro["matrices"], cuadro["ocultas"])
             for i, *rgb in cuadro["tintes"]:
                 self._tenir(i, rgb)
             for k, desde, n in cuadro["tramos"]:
@@ -216,6 +221,39 @@ class Escena:
                 m = self.mallas[k]
                 m["puntos"].default = Vt.Vec3fArray.FromNumpy(m["nube"][:n])
                 m["prototipos"].default = Vt.IntArray(n)
+
+    def _mover(self, ids, datos, ocultas):
+        # espejo.mts asigna índices consecutivos al dar de alta cada grupo.
+        n = len(self.instancias)
+        if n > len(self.movidas):
+            antes = len(self.movidas)
+            self.ultimas.resize((n, 16))
+            self.movidas.resize(n)
+            self.escondidas.resize(n)
+            self.escondidas[antes:] = True
+        self.escondidas[ocultas] = True
+        for i in ocultas.tolist():
+            self.vistas[i].default = "invisible"
+        self.personajes.ocultar(ocultas)
+        matrices = datos.reshape(-1, 16).astype(float)
+        self.personajes.mover(ids, matrices.reshape(-1, 4, 4))
+        self.ultimas[ids] = matrices
+        self.movidas[ids] = True
+        # Hasta que Fabric reciba el alta solo se escribe en USD.
+        activos, filas = ids, matrices
+        mostrar = self.escondidas[ids]
+        if self.por_vincular:
+            pendientes = np.isin(ids, self.por_vincular)
+            mostrar |= pendientes
+            activos, filas = ids[~pendientes], matrices[~pendientes]
+        self.lote.aplicar(activos, filas)
+        # Al volver a verse, Omniverse relee el nodo de la capa.
+        altas = ids[mostrar]
+        for i in altas.tolist():
+            self.matrices[i].default = Gf.Matrix4d(*self.ultimas[i].tolist())
+            self.vistas[i].default = "inherited"
+        self.escondidas[altas] = False
+        self.movidas[altas] = False
 
     def _prim(self, ruta, tipo):
         prim = Sdf.CreatePrimInLayer(self.capa, ruta)
@@ -291,7 +329,6 @@ class Escena:
         self.instancias[i] = prim
         self.matrices[i] = self._colocar(prim)
         self.vistas[i] = self._ver(prim, False)
-        self.escondidas.add(i)
         self.por_vincular.append(i)
 
     def _alta_modelo(self, m, modelo):
@@ -332,7 +369,7 @@ class Escena:
             m["color"] = color[None]
         self._color(m["malla"], m["color"])
         if aspecto["transparente"] and not aspecto["porVertice"]:
-            # Con sombra, lo que hay detrás de la carcasa translúcida queda a oscuras.
+            # Con sombra, lo que hay detrás de una superficie transparente queda a oscuras.
             atributo(m["malla"], "primvars:doNotCastShadows", F.Bool, True)
         clave = (
             aspecto["metal"],

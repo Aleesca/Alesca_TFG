@@ -111,17 +111,6 @@ function colocar(mallas: Mallas, i: number, suelo: T.Matrix4 | null, pose?: numb
   }
 }
 
-// Copia translúcida de la carcasa de un modelo, para ver el interior de la máquina elegida.
-const VIDRIO = new T.MeshStandardMaterial({ color: 0xcfdde6, roughness: 0.3, transparent: true, opacity: 0.05, depthWrite: false });
-function vidriera(grupo: T.Object3D, { nodos }: Lote, id: string, carcasa: string[]) {
-  return carcasa.map((nodo) => {
-    const mallas = serie(grupo, nodos.get(nodo)!.map(({ geometry }) => ({ geometry, material: VIDRIO })), 1);
-    nombrar(mallas, () => ["Carcasas", id, nodo]);
-    for (const m of mallas) m.visible = false;
-    return { nodo, mallas };
-  });
-}
-
 // Vehículo de cada subflota y sitio de su carga, en metros respecto al vehículo elevado.
 // La carga genérica es ilustrativa. Las horquillas toman la cesta por su lado largo,
 // separada del talón lo que sobresale el carro del horno.
@@ -206,7 +195,7 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
   const piso = PISOS.indexOf(modo);
   if (modo === "foco") {
     const { ancho, vuelta } = encuadre(p);
-    return { orto: false, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
+    return { orto: false, dentro: true, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
   }
   if (modo === "pieza") {
     const estudio = { orto: true, piso, escala: 2.5, ancho: 4.65, objetivo: [0, 0, 0] };
@@ -227,6 +216,8 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
   const desde = modo === "plano" ? [0, 240, 0.001] : [30, 230, 127];
   return { orto: true, piso, escala: 88, ancho: 116, objetivo: [0, 0, 0], desde };
 }
+
+const OFICINAS = { centro: new T.Vector3(72, 5, 36.6), tam: new T.Vector3(36, 11, 20) };
 
 // En perspectiva, la altura de la ventana se mide a un metro del ojo.
 export function visibilidad({ matriz, ojo, alto, orto, fachada }: Campo) {
@@ -289,7 +280,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   const suelo = new T.InstancedMesh(
     caja,
     new T.MeshStandardMaterial(),
-    plano.elementos.length * 3,
+    plano.elementos.length * 3 + 1,
   );
   suelo.receiveShadow = true;
   suelo.count = 0;
@@ -316,6 +307,8 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     );
     suelo.setColorAt(suelo.count++, tono.setHex(color));
   }
+  // Solera continua dos milímetros por debajo del acabado de cada zona.
+  losa(0, 0, plano.largo_m, plano.ancho_m, paleta.prod, -0.162);
   for (const b of plano.elementos) {
     const { x_m: x, y_m: y, ancho_m: w, alto_m: h } = b;
     const p = origen(x + w / 2, y + h / 2);
@@ -359,10 +352,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   const lotes = new Map(
     [...usos].map(([id, n]) => [id, lote(grupo, maquinas[id], n)]),
   );
-  const vidrieras = new Map(
-    [...lotes].flatMap(([id, l]) => (fichas[id]?.carcasa ? [[id, vidriera(grupo, l, id, fichas[id].carcasa)]] : [])),
-  );
-  let conVidrio = -1; // puesto con la carcasa translúcida
+  let abierta = -1;
   const vacio = (id: string) => situacion(modelo, fichas[id], [], 0);
   const nombre = (j: number) => ["Puestos", unidades[j] ? nombrePuesto(unidades[j]) : `Equipo auxiliar ${j + 1}`];
   nombrar([baldosas], (j) => [...nombre(j), "Suelo"]);
@@ -423,28 +413,23 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
       for (const [nodo, m] of viaja ? mallas : Object.keys(nodos).map((n) => [n, mallas.get(n)!] as const))
         colocar(m, i, suelo, nodo in nodos ? nodos[nodo] : QUIETA, paso);
     });
-    if (j === conVidrio) {
-      const { nodos: mallas, paso, i } = p.partes[0];
-      for (const { nodo, mallas: suyas } of vidrieras.get(p.modelo)!) {
-        colocar(suyas, 0, enPuesto(p.base, QUIETA), partes[0].nodos[nodo] ?? QUIETA, paso);
-        colocar(mallas.get(nodo)!, i, null);
-      }
+    if (j === abierta) {
+      const { nodos, i } = p.partes[0];
+      for (const nodo of fichas[p.modelo].carcasa!) colocar(nodos.get(nodo)!, i, null);
     }
     return persona;
   }
-  function vidriar(j: number) {
-    if (j === conVidrio) return;
-    for (const k of [conVidrio, j]) {
-      if (k < 0) continue;
-      const { modelo: id, base, partes: [{ nodos, paso, i }] } = posiciones[k];
-      for (const { nodo, mallas } of vidrieras.get(id)!) {
-        for (const m of mallas) m.visible = k === j;
-        colocar(nodos.get(nodo)!, i, enPuesto(base, QUIETA), QUIETA, paso);
-      }
-      // Las puertas vuelven a su pose al animar el puesto.
-      posiciones[k].resumen = undefined;
+  function abrir(j: number) {
+    if (j === abierta) return;
+    if (abierta >= 0) {
+      const p = posiciones[abierta];
+      const { nodos, paso, i } = p.partes[0];
+      for (const nodo of fichas[p.modelo].carcasa!)
+        colocar(nodos.get(nodo)!, i, enPuesto(p.base, QUIETA), QUIETA, paso);
+      // La animación restituye las puertas móviles en su posición actual.
+      p.resumen = undefined;
     }
-    conVidrio = j;
+    abierta = j;
   }
   reserva.forEach((m, k) => animar(unidades.length + k, vacio(m.modelo)));
   marca.matrixAutoUpdate = false;
@@ -452,9 +437,10 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   const vestir = new Map([...personajes].map(([quien, suyo]) => [quien, figura(grupo, suyo, ["Personal", quien])]));
   // Cada piso lleva a su gente, así que se oculta con él.
   const oficina = oficinistas(0).map(({ piso, nombre, personaje }) => figura(pisos[piso], personaje, ["Oficinas", nombre]));
-  function llenarOficinas(t: Segundos, detalle: boolean) {
+  function llenarOficinas(t: Segundos, zancada: boolean, campo?: ReturnType<typeof visibilidad> | null) {
+    const detalle = zancada && (!campo || campo.detalle(OFICINAS));
     oficinistas(t, detalle).forEach(({ postura, lugar, personaje }, i) =>
-      oficina[i](esqueleto(postura, personaje.cuerpo).map((m) => m.premultiply(matriz.makeTranslation(...lugar as T.Vector3Tuple)))),
+      oficina[i](esqueleto(postura, personaje.cuerpo).map((m) => m.premultiply(matriz.makeTranslation(...lugar as T.Vector3Tuple))), campo),
     );
   }
   const enPlano = new T.Matrix4().setPosition(origen(0, 0));
@@ -535,15 +521,15 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     rotulos,
     posiciones,
     pisos,
-    conCarcasa: (j: number) => vidrieras.has(posiciones[j].modelo),
-    actualizar(turno: Turno, ocupadas: Map<string, Ocupacion>, viajes: Mision[], t: Segundos, seleccion: number, zancada: boolean, campo: ReturnType<typeof visibilidad> | undefined | null, vidrio: boolean) {
+    conCarcasa: (j: number) => !!fichas[posiciones[j].modelo].carcasa,
+    actualizar(turno: Turno, ocupadas: Map<string, Ocupacion>, viajes: Mision[], t: Segundos, seleccion: number, zancada: boolean, campo: ReturnType<typeof visibilidad> | undefined | null, interior: boolean) {
       let presentes = 0,
         c = 0,
         gesto = "";
       for (const m of cargas) m.count = 0;
       const vistos = new Set();
       const elegida = posiciones[seleccion];
-      vidriar(vidrio && vidrieras.has(elegida.modelo) && (!campo || campo.detalle(elegida)) ? seleccion : -1);
+      abrir(interior && fichas[elegida.modelo].carcasa ? seleccion : -1);
       for (const l of rodantes) {
         l.n = 0;
         for (const mallas of l.nodos.values())
@@ -553,7 +539,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         const e = ocupadas.get(clave(u)),
           p = posiciones[j];
         // En vista general basta una postura por fase manual y la máquina en reposo.
-        const detalle = !campo || campo.detalle(p);
+        const detalle = j === abierta || !campo || campo.detalle(p);
         const fase = e?.tipo === "fases" && e.persona != null ? e : null;
         if (detalle || p.resumen?.fase !== fase) {
           const s = detalle || fase
@@ -573,7 +559,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         balizas.setMatrixAt(j, baliza(p, estado(e)));
         if (huesos) {
           const quien = u.grupo + "/" + e!.persona;
-          vestir.get(quien)!(huesos);
+          vestir.get(quien)!(huesos, campo);
           vistos.add(quien);
           presentes++;
         }
@@ -583,10 +569,10 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
           marca.matrixWorldNeedsUpdate = true;
         }
       });
-      llenarOficinas(t, zancada);
+      llenarOficinas(t, zancada, campo);
       const sueltas = libres(turno, t, zancada);
       for (const { nombre: quien, huesos } of sueltas) {
-        vestir.get(quien)!(huesos);
+        vestir.get(quien)!(huesos, campo);
         vistos.add(quien);
       }
       for (const [quien, poner] of vestir) if (!vistos.has(quien)) poner(null);

@@ -49,8 +49,9 @@ class Gemelo:
             raise ValueError(respuesta["error"])
         return respuesta
 
-    async def pedir(self, orden, **datos):
-        return await asyncio.get_event_loop().run_in_executor(self.hilo, self._pedir, orden, datos)
+    def pedir(self, orden, **datos):
+        # Kit avanza asyncio una vez por ciclo: con una corrutina, la respuesta esperaría otro más.
+        return asyncio.get_event_loop().run_in_executor(self.hilo, self._pedir, orden, datos)
 
     def cerrar(self):
         # Node no guarda nada, y puede estar a medias de una respuesta que ya nadie lee.

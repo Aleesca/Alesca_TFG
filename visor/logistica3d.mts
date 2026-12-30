@@ -136,7 +136,7 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
   }
   const conductores = new Map<string, { poner: ReturnType<typeof figura>; huesos: T.Matrix4[] }>();
   /** Sienta a alguien en la carretilla mientras trabaja. En una espera larga queda vacía. */
-  function conducir(clave: string, medio: string, base: T.Matrix4, aBordo: boolean) {
+  function conducir(clave: string, medio: string, base: T.Matrix4, aBordo: boolean, campo?: Campo | null) {
     const { poner, huesos } = conductores.getOrInsertComputed(clave, () => {
       const suyo = personaje("logistica", conductores.size);
       return {
@@ -144,7 +144,7 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
         huesos: esqueleto(AL_MANDO[medio as keyof typeof AL_MANDO], suyo.cuerpo).map((h) => h.premultiply(PONER_EN_PIE)),
       };
     });
-    poner(aBordo ? huesos.map((h) => base.clone().multiply(h)) : null);
+    poner(aBordo ? huesos.map((h) => base.clone().multiply(h)) : null, campo);
   }
   const vehiculo = (ruta: string[], modelo: string, base: T.Matrix4, pose: Camion | Carretilla, centros: Centros = {}) => {
     for (const [parte, mueve] of Object.entries("ruedas" in pose ? (modelo === "Tractora" ? PARTES.Tractora(pose, centros) : { Cuerpo: null }) : (modelo === "Retractil" ? PARTES.Retractil : PARTES.Contrapesada)(pose)))
@@ -244,14 +244,15 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
         cuenta.set(c, k + 1);
         poner(["Cargas", c, `Bastidor ${k + 1}`], "Cargas/" + c, suelo(lugar));
       }
-      for (const { poner: sentar } of conductores.values()) sentar(null);
+      const enTurno = new Set(agendas.map((a) => a.clave));
+      for (const [clave, { poner: sentar }] of conductores) if (!enTurno.has(clave)) sentar(null);
       const poses = new Map<string, Lugar>();
       for (const { clave, medio, unidad, linea } of agendas) {
         const p = equipo.enLinea(linea, t);
         poses.set(clave, equipo.sobre(medio, p));
         const base = suelo({ x: p.x, y: p.y, giro: p.giro });
         vehiculo(["Carretillas", `${MODELO[medio]} ${unidad}`], MODELO[medio], base, p);
-        conducir(clave, medio, base, p.espera_s < ESPERA_A_BORDO_S);
+        conducir(clave, medio, base, p.espera_s < ESPERA_A_BORDO_S, campo);
       }
       for (const v of vehiculos)
         if (v.viaje) {

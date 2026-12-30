@@ -1,7 +1,6 @@
 """Ventanas de la aplicación. Los textos y los colores llegan de `informe.mjs`."""
 
 import asyncio
-import unicodedata
 from functools import partial
 from pathlib import Path
 
@@ -17,14 +16,18 @@ from omni.kit.viewport.utility import get_active_viewport_window
 from omni.ui import scene as sc
 
 from .archivos import elegir
+from .buscador import llano
+from .cabecera import Cabecera, icono
 from .captura import grabar, guardar_imagen, guardar_presentacion
 from .contactos import TRAMO_S
-from .gemelo import RECURSOS
+from .resultados import Resultados
 
 DATOS = Path(__file__).resolve().parents[2] / "data"
 NADA = ui.color(0, 0, 0, 0)
 PISTA = (1600, 24)
 PULSO_PX = 5
+ESTADO_PX = 28
+FRANJA_PX = 40  # panel lateral plegado
 CURSOR_PX = 3
 REPARACION_MAX_S = 28800
 DIA_S = 86400
@@ -52,13 +55,48 @@ def estilo(oscuro):
     seleccion = color("#d6e0e4", "#293e49")
     panel = color("#17242b", "#262b31")
     realce = color("#2c3f49", "#c5d2db")
+    cinta = color("#f4f6f7", "#14171a")
+    acento = ui.color("#1f8fd6")
     return {
         "Rectangle::fondo": {"background_color": papel},
-        "Rectangle::tirador": {"background_color": panel, "border_radius": 5},
-        "Button::panel": {"background_color": panel},
-        "Button::panel:hovered": {"background_color": ui.color("#47565e")},
-        "Button::conmutador": {"background_color": papel},
-        "Button::conmutador:checked": {"background_color": tinta},
+        "Rectangle::tirador": {"background_color": realce},
+        "Rectangle::titulo": {"background_color": panel},
+        "Rectangle::cinta": {"background_color": cinta},
+        "Rectangle::acento": {"background_color": acento},
+        "Image::acento": {"color": acento},
+        "Image::plegar": {"color": tenue},
+        "Label::marca": {"color": ui.color.white, "font_size": 16},
+        "Label::documento": {"color": ui.color("#b1bac1"), "font_size": 14},
+        "Label::pie": {"color": tenue, "font_size": 12},
+        "Label::cuello": {"color": acento, "font_size": 13},
+        "Label::cifra": {"color": tinta, "font_size": 20},
+        "Button::archivo": {"background_color": acento, "border_radius": 0, "padding": 10},
+        "Button::archivo:hovered": {"background_color": ui.color("#3aa3e6")},
+        "Button.Label::archivo": {"color": ui.color.white},
+        "Button::pestana": {"border_radius": 0, "padding": 10},
+        "Button::pestana:hovered": {"background_color": ui.color("#47565e")},
+        "Button::pestana:selected": {"background_color": cinta},
+        "Button.Label::pestana": {"color": ui.color("#d5dce0")},
+        "Button.Label::pestana:selected": {"color": tinta},
+        "Button::mando": {"border_radius": 0},
+        "Button::mando:hovered": {"background_color": ui.color("#47565e")},
+        "Button.Image::mando": {"color": ui.color("#d5dce0")},
+        "Button::salir": {"border_radius": 0},
+        "Button::salir:hovered": {"background_color": ui.color("#c42b1c")},
+        "Button.Image::salir": {"color": ui.color("#d5dce0")},
+        "Button::orden": {"padding": 4, "stack_direction": ui.Direction.TOP_TO_BOTTOM},
+        "Button::orden:hovered": {"background_color": pasa},
+        "Button::orden:selected": {"background_color": seleccion},
+        "Button.Label::orden": {"font_size": 13, "alignment": ui.Alignment.CENTER},
+        "Button.Label::orden:disabled": {"font_size": 13, "color": ui.color("#93a0a6")},
+        "Button.Image::orden": {"color": tinta, "alignment": ui.Alignment.CENTER},
+        "Button.Image::orden:selected": {"color": acento},
+        "Button.Image::orden:disabled": {"color": ui.color("#6d7a81")},
+        "Button.Image::paso": {"color": tinta},
+        "Button.Image::paso:disabled": {"color": ui.color("#6d7a81")},
+        "Button::marcha": {"background_color": acento, "border_radius": 6},
+        "Button::marcha:hovered": {"background_color": ui.color("#3aa3e6")},
+        "Button.Image::marcha": {"color": ui.color.white},
         "Label::aviso": {"color": ui.color("#ff8faa" if oscuro else "#b33961")},
         "CollapsableFrame": {
             "background_color": papel,
@@ -66,9 +104,8 @@ def estilo(oscuro):
             "color": tinta,
             "font_size": 15,
         },
-        "Menu": {"background_color": papel, "color": tinta},
-        "MenuItem": {"background_color": papel, "color": tinta},
-        "MenuItem:hovered": {"background_color": pasa},
+        "Rectangle::menu": {"background_color": cinta, "border_width": 1, "border_color": raya},
+        "Image::menu": {"color": tenue},
         "Window": {"background_color": papel, "border_width": 0, "padding": 0},
         "Label": {"color": tinta, "font_size": 15},
         "Label::tenue": {"color": tenue, "font_size": 13},
@@ -81,9 +118,9 @@ def estilo(oscuro):
         "Button.Label:disabled": {"color": ui.color("#93a0a6")},
         "Button:checked": {"background_color": tinta},
         "Button.Label:checked": {"color": papel},
-        "Button::principal": {"background_color": tinta},
-        "Button::principal:hovered": {"background_color": realce},
-        "Button.Label::principal": {"color": papel},
+        "Button::principal": {"background_color": acento},
+        "Button::principal:hovered": {"background_color": ui.color("#3aa3e6")},
+        "Button.Label::principal": {"color": ui.color.white},
         "Rectangle::raya": {"background_color": raya},
         "Rectangle::fila": {"background_color": NADA},
         "Rectangle::fila:hovered": {"background_color": pasa},
@@ -131,10 +168,6 @@ def formato(n):
     return f"{n:g}".replace(".", ",")
 
 
-def llano(texto):
-    return unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode().lower()
-
-
 class Interfaz:
     def __init__(self, simulador):
         self.s = simulador
@@ -145,7 +178,7 @@ class Interfaz:
         self.en_lienzo = self.girando = False
         self.grabando = self.arrastra = False
         self.ver_inventario = False
-        self.menu = self.caso = self.lista_contactos = self.revision = None
+        self.caso = self.lista_contactos = self.revision = None
         ajustes = carb.settings.get_settings()
         ajustes.set("/app/viewport/grid/enabled", False)
         ajustes.set("/persistent/app/viewport/displayOptions", 0)
@@ -156,8 +189,13 @@ class Interfaz:
         self.visor = get_active_viewport_window()
         self.oscuro = True
         self.estilo = estilo(self.oscuro)
+        self.cabecera = Cabecera(self)
+        self.resultados = Resultados(self)
+        self.modo_visto = None
+        self.filtrado = None  # estado elegido en la barra de estado
         self._ventanas()
         self._lienzo()
+        self.cabecera.integrar()
         simulador.al_cambiar["turno"].append(self._turno)
         simulador.al_cambiar["vista"].append(self._vista)
         simulador.al_cambiar["objeto"].append(self._objeto)
@@ -166,6 +204,9 @@ class Interfaz:
         ventana = omni.appwindow.get_default_app_window()
         self.teclado, self.raton = ventana.get_keyboard(), ventana.get_mouse()
         self.entrada = carb.input.acquire_input_interface()
+        # La rueda cambia solo la apertura. Evitar que Kit aplique otro zoom al mismo evento.
+        ajustes.destroy_item("/exts/omni.kit.viewport.window/bindings/camera/ZoomScrollGesture")
+        self.rueda = self.entrada.subscribe_to_input_events(self._rueda, device=self.raton, order=0)
         self.teclas = self.entrada.subscribe_to_keyboard_events(self.teclado, self._tecla)
         self.sondeo = (
             omni.kit.app.get_app()
@@ -199,7 +240,11 @@ class Interfaz:
         self._rotular_marcha()
 
     def _rotular_marcha(self):
-        self.marcha.text = "Reproducir" if self.s.pausa else "Pausar"
+        dibujo = "reproducir" if self.s.pausa else "pausar"
+        if dibujo != self.dibujo_marcha:
+            self.dibujo_marcha = dibujo
+            self.marcha.image_url = icono(dibujo)
+            self.marcha.tooltip = f"{dibujo.capitalize()} (espacio)"
 
     # Disposición
     def _ventanas(self):
@@ -212,14 +257,16 @@ class Interfaz:
             | ui.WINDOW_FLAGS_NO_COLLAPSE
         )
         construir = {
-            "Cabecera": self._cabecera,
+            "Cabecera": self.cabecera.construir,
             "Puestos": self._lista,
             "Puesto": self._ficha,
             "Turno": self._tiempo,
+            "Estado": self._barra_de_estado,
         }
         self.anchos = {"Puestos": None, "Puesto": None}
         self.redimensionando = None
         self.tiradores = {}
+        self.laterales = {}  # contenido de cada panel y franja que queda al plegarlo
         self.ventanas = {}
         for nombre, cuerpo in construir.items():
             v = self.ventanas[nombre] = ui.Window(
@@ -229,13 +276,14 @@ class Interfaz:
             with v.frame, ui.ZStack():
                 ui.Rectangle(name="fondo")
                 if nombre in self.anchos:
-                    with ui.HStack():
+                    with ui.HStack() as entero:
                         if nombre == "Puesto":
                             self._separador(nombre)
                         with ui.Frame():
                             cuerpo()
                         if nombre == "Puestos":
                             self._separador(nombre)
+                    self.laterales[nombre] = entero, self._franja(nombre)
                 else:
                     cuerpo()
         self.visor.flags = fijas | ui.WINDOW_FLAGS_NO_DOCKING
@@ -254,16 +302,14 @@ class Interfaz:
                 inicio = self.entrada.get_mouse_coords_pixel(self.raton)[0]
                 self.redimensionando = nombre, inicio, self.ventanas[nombre].width
 
-        with ui.ZStack(width=24):
+        with ui.ZStack(width=10):
             with ui.HStack():
                 ui.Spacer()
                 ui.Rectangle(width=1, name="raya")
                 ui.Spacer()
-            with ui.VStack():
+            with ui.HStack(visible=False) as tirador:
                 ui.Spacer()
-                with ui.ZStack(height=32, visible=False) as tirador:
-                    ui.Rectangle(name="tirador")
-                    ui.Image(str(DATOS / "ancho.svg"), width=24, height=32)
+                ui.Rectangle(width=2, name="tirador")
                 ui.Spacer()
             borde = ui.Rectangle(
                 opaque_for_mouse_events=True,
@@ -272,9 +318,45 @@ class Interfaz:
             )
             self.tiradores[nombre] = borde, tirador
 
-    def _panel(self, nombre):
-        ventana = self.ventanas[nombre]
-        ventana.visible = not ventana.visible
+    def _franja(self, nombre):
+        with ui.HStack(visible=False) as franja:
+            if nombre == "Puesto":
+                ui.Rectangle(width=1, name="raya")
+            with ui.VStack():
+                ui.Spacer(height=10)
+                with ui.HStack(height=32):
+                    ui.Spacer()
+                    self._plegador(nombre, "_plegada", "Mostrar")
+                    ui.Spacer()
+                ui.Spacer()
+            if nombre == "Puestos":
+                ui.Rectangle(width=1, name="raya")
+        return franja
+
+    def _plegador(self, nombre, variante="", verbo="Ocultar"):
+        dibujo, texto = {
+            "Puestos": ("izquierda", "la lista (Ctrl+B)"),
+            "Puesto": ("derecha", "la ficha"),
+        }[nombre]
+        ui.Button(
+            name="paso",
+            image_url=icono(dibujo + variante),
+            image_width=18,
+            image_height=18,
+            width=32,
+            tooltip=f"{verbo} {texto}",
+            clicked_fn=partial(self.panel, nombre),
+        )
+
+    def desplegado(self, nombre):
+        return self.laterales[nombre][0].visible
+
+    def panel(self, nombre):
+        entero, franja = self.laterales[nombre]
+        entero.visible, franja.visible = franja.visible, entero.visible
+        self.recolocar()
+
+    def recolocar(self):
         self._medida = None
         self._colocar()
 
@@ -287,24 +369,25 @@ class Interfaz:
         ):
             return
         self._medida = (ancho, alto)
+        self.cabecera.al_medir()
 
         def lateral(nombre, normal):
-            if not self.ventanas[nombre].visible:
-                return 0
+            if not self.desplegado(nombre):
+                return FRANJA_PX
             return min(self.anchos[nombre] or normal, int(ancho * 0.32))
 
         lista = lateral("Puestos", 272 if ancho > 1240 else 224)
         ficha = lateral("Puesto", 304 if ancho > 1240 else 250)
-        arriba, abajo = 50, 96
+        arriba, abajo = self.cabecera.alto, 86 + ESTADO_PX
         cajas = {
             "Cabecera": (0, 0, ancho, arriba),
             "Puestos": (0, arriba, lista, alto - arriba - abajo),
             "Puesto": (ancho - ficha, arriba, ficha, alto - arriba - abajo),
-            "Turno": (0, alto - abajo, ancho, abajo),
+            "Turno": (0, alto - abajo, ancho, abajo - ESTADO_PX),
+            "Estado": (0, alto - ESTADO_PX, ancho, ESTADO_PX),
         }
         for nombre, caja in cajas.items():
-            if self.ventanas[nombre].visible:
-                self._situar(self.ventanas[nombre], *caja)
+            self._situar(self.ventanas[nombre], *caja)
         self._situar(self.visor, lista, arriba, ancho - lista - ficha, alto - arriba - abajo)
         self.visor.viewport_api.fill_frame = True
 
@@ -312,46 +395,13 @@ class Interfaz:
     def _situar(ventana, x, y, ancho, alto):
         ventana.position_x, ventana.position_y, ventana.width, ventana.height = x, y, ancho, alto
 
-    def _cabecera(self):
-        with ui.HStack(spacing=10):
-            ui.Spacer(width=8)
-            with ui.VStack(width=34):
-                ui.Spacer()
-                ui.Button(
-                    name="panel",
-                    image_url=str(DATOS / "izquierda.svg"),
-                    width=34,
-                    height=32,
-                    tooltip="Mostrar u ocultar puestos (Ctrl+B)",
-                    clicked_fn=lambda: self._panel("Puestos"),
-                )
-                ui.Spacer()
-            ui.Label("Planta de Tarancón", name="titulo", width=0)
-            self.titulo = ui.Label("", name="tenue", width=0)
-            ui.Spacer()
-            self.produccion = ui.HStack(width=0, spacing=22)
-            ui.Spacer()
-            with ui.VStack(width=0):
-                ui.Spacer()
-                with ui.HStack(height=32, spacing=4):
-                    self.nuevo = ui.Button("Nueva simulación", width=0, clicked_fn=self._dialogo)
-                    ui.Button("Menú", width=0, clicked_fn=self._menu)
-                    ui.Button(
-                        name="panel",
-                        image_url=str(DATOS / "derecha.svg"),
-                        width=34,
-                        height=32,
-                        tooltip="Mostrar u ocultar la ficha",
-                        clicked_fn=lambda: self._panel("Puesto"),
-                    )
-                ui.Spacer()
-            ui.Spacer(width=8)
-
     def _lista(self):
         with ui.VStack():
             ui.Spacer(height=10)
             with ui.HStack(height=32):
-                ui.Spacer(width=12)
+                ui.Spacer(width=4)
+                self._plegador("Puestos")
+                ui.Spacer(width=4)
                 with ui.ZStack():
                     self.buscador = ui.StringField()
                     self.pista_busqueda = ui.Label("  Buscar puesto", name="tenue")
@@ -385,8 +435,8 @@ class Interfaz:
             ui.Rectangle(width=1, name="raya")
             ui.Spacer(width=16)
             with ui.VStack():
-                ui.Spacer(height=14)
-                with ui.HStack(height=24):
+                ui.Spacer(height=10)
+                with ui.HStack(height=32):
                     self.nombre = ui.Label("", name="titulo", elided_text=True)
                     self.acercar = ui.Button(
                         "Acercar",
@@ -394,11 +444,13 @@ class Interfaz:
                         visible=False,
                         clicked_fn=self._acercar,
                     )
-                    ui.Spacer(width=8)
+                    ui.Spacer(width=4)
+                    self._plegador("Puesto")
+                    ui.Spacer(width=4)
                 self.equipo = ui.Label("", name="tenue", height=20, elided_text=True)
                 ui.Spacer(height=12)
                 with ui.HStack(height=22, spacing=8):
-                    self.forma = self._forma("libre")
+                    self.forma = self.simbolo("libre")
                     self.estado = ui.Label("", width=0)
                     ui.Spacer()
                     self.resto = ui.Label("", width=0)
@@ -439,16 +491,24 @@ class Interfaz:
                 ui.Spacer(width=4)
                 with ui.VStack(width=0):
                     ui.Spacer()
-                    with ui.HStack(height=34, spacing=12):
-                        self.marcha = ui.Button(
-                            "Reproducir", name="principal", width=104, clicked_fn=self._alternar
-                        )
+                    with ui.HStack(height=36, spacing=12):
+                        with ui.HStack(width=0, spacing=2):
+                            self._paso("inicio", lambda: self.s.mover(self.s.turno["inicio_s"]))
+                            self.previa = self._paso("previa", lambda: self._salto(0))
+                            self.dibujo_marcha = None
+                            self.marcha = ui.Button(
+                                name="marcha",
+                                image_width=18,
+                                image_height=18,
+                                width=42,
+                                clicked_fn=self._alternar,
+                            )
+                            self.proxima = self._paso("proxima", lambda: self._salto(1))
+                            self._paso("fin", lambda: self.s.mover(self.s.turno["fin_s"]))
                         with ui.VStack(width=0):
                             self.reloj = ui.Label("", name="hora", width=88)
                             self.fecha = ui.Label("", name="tenue", width=0, height=14)
                         self.velocidades = ui.Frame(width=84)
-                        self.previa = ui.Button("", width=0, clicked_fn=lambda: self._salto(0))
-                        self.proxima = ui.Button("", width=0, clicked_fn=lambda: self._salto(1))
                     ui.Spacer()
                 with ui.VStack():
                     ui.Spacer(height=8)
@@ -478,102 +538,70 @@ class Interfaz:
                     ui.Spacer()
                 ui.Spacer(width=22)
 
+    @staticmethod
+    def _paso(dibujo, orden):
+        return ui.Button(
+            name="paso",
+            image_url=icono(dibujo),
+            image_width=18,
+            image_height=18,
+            width=32,
+            tooltip={"inicio": "Ir al principio", "fin": "Ir al final"}.get(dibujo, ""),
+            clicked_fn=orden,
+        )
+
+    def _barra_de_estado(self):
+        with ui.ZStack():
+            ui.Rectangle(name="cinta")
+            with ui.VStack():
+                ui.Rectangle(height=1, name="raya")
+                with ui.HStack():
+                    ui.Spacer(width=6)
+                    self.leyenda = ui.HStack(width=0)
+                    ui.Spacer()
+                    self.lectura = ui.Label("", name="tenue", width=0)
+                    ui.Spacer(width=14)
+
     def _lienzo(self):
-        """Botones de vista, lectura y leyenda sobre la imagen, y los rótulos de los bloques."""
+        """Rótulos de los bloques, panel de existencias y botón para detener la grabación, sobre la imagen."""
         with self.visor.get_frame("plantasim.rotulos"):
             self.rotulos = sc.SceneView()
             self.visor.viewport_api.add_scene_view(self.rotulos)
         marco = self.marco = self.visor.get_frame("plantasim.botones")
         marco.set_style(self.estilo)
-        with marco, ui.VStack():
-            ui.Spacer(height=12)
-            with ui.HStack(height=34, spacing=8):
-                ui.Spacer(width=4)
-                self.vistas = ui.ZStack(width=0)
-                self.pisos = ui.ZStack(width=0, visible=False)
-                self.cubierta = ui.Button(
-                    "Abrir nave",
-                    width=0,
-                    visible=False,
-                    name="conmutador",
-                    clicked_fn=self.s.alternar_cubierta,
-                )
+        with marco, ui.ZStack():
+            with ui.VStack():
+                ui.Spacer(height=12)
+                with ui.HStack(height=34):
+                    ui.Spacer()
+                    self.detener = ui.Button(
+                        "Detener grabación",
+                        width=0,
+                        visible=False,
+                        clicked_fn=lambda: setattr(self, "grabando", False),
+                        style={
+                            "Button": {"background_color": ui.color("#b33961")},
+                            "Button.Label": {"color": ui.color.white},
+                        },
+                    )
+                    ui.Spacer(width=12)
+                with ui.HStack(height=0):
+                    ui.Spacer(width=12)
+                    self.existencias = ui.ZStack(width=0, height=0, visible=False)
+                    with self.existencias:
+                        ui.Rectangle(name="papel")
+                        with ui.HStack(width=0):
+                            ui.Spacer(width=12)
+                            with ui.VStack(width=0, height=0):
+                                ui.Spacer(height=8)
+                                self.tabla = ui.VStack(width=0, height=0, spacing=2)
+                                ui.Spacer(height=8)
+                            ui.Spacer(width=12)
+                    ui.Spacer()
                 ui.Spacer()
-                self.marcado = ui.Frame(width=220, visible=False)
-                self.detener = ui.Button(
-                    "Detener grabación",
-                    width=0,
-                    visible=False,
-                    clicked_fn=lambda: setattr(self, "grabando", False),
-                    style={
-                        "Button": {"background_color": ui.color("#b33961")},
-                        "Button.Label": {"color": ui.color.white},
-                    },
-                )
-                ui.Spacer(width=4)
-            ui.Spacer(height=8)
-            with ui.HStack(height=26):
-                ui.Spacer(width=12)
-                self.caja_lectura = ui.ZStack(width=0)
-                with self.caja_lectura:
-                    ui.Rectangle(name="papel")
-                    self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
-                ui.Spacer(width=6)
-                self.subir = ui.Button(
-                    "Subir",
-                    width=0,
-                    visible=False,
-                    name="conmutador",
-                    clicked_fn=partial(self.s.escaleras, 1),
-                )
-                ui.Spacer(width=6)
-                self.bajar = ui.Button(
-                    "Bajar",
-                    width=0,
-                    visible=False,
-                    name="conmutador",
-                    clicked_fn=partial(self.s.escaleras, -1),
-                )
-                self.inventario = ui.Button(
-                    "Inventario",
-                    width=0,
-                    visible=False,
-                    clicked_fn=self._inventario,
-                    name="conmutador",
-                )
-                self.interior = ui.Button(
-                    "Ver interior",
-                    width=0,
-                    visible=False,
-                    tooltip="Carcasa translúcida para ver el mecanizado",
-                    clicked_fn=self._interior,
-                    name="conmutador",
-                )
-                ui.Spacer()
-            ui.Spacer(height=8)
-            with ui.HStack(height=0):
-                ui.Spacer(width=12)
-                self.existencias = ui.ZStack(width=0, height=0, visible=False)
-                with self.existencias:
-                    ui.Rectangle(name="papel")
-                    with ui.HStack(width=0):
-                        ui.Spacer(width=12)
-                        with ui.VStack(width=0, height=0):
-                            ui.Spacer(height=8)
-                            self.tabla = ui.VStack(width=0, height=0, spacing=2)
-                            ui.Spacer(height=8)
-                        ui.Spacer(width=12)
-                ui.Spacer()
-            ui.Spacer()
-            with ui.HStack(height=28):
-                ui.Spacer(width=12)
-                with ui.ZStack(width=0):
-                    ui.Rectangle(name="papel")
-                    self.leyenda = ui.HStack(width=0, spacing=14)
-                ui.Spacer()
-            ui.Spacer(height=12)
+            self.resultados.construir()
 
-    def _forma(self, estado, lado=11):
+    def simbolo(self, estado, lado=11):
         """Dibujo del estado, distinto en forma y en color. `source_url` y el estilo cambian con él."""
         with ui.VStack(width=lado):
             ui.Spacer()
@@ -591,18 +619,10 @@ class Interfaz:
         turno = self.s.turno
         if self.revision:
             self._dejar_contactos(self.revision)
-        self.titulo.text = turno["titulo"]
-        self.produccion.clear()
-        self.n_familia = {}
-        with self.produccion:
-            for k, texto in turno["familias"].items():
-                with ui.HStack(width=0, spacing=6):
-                    ui.Label(texto, name="tenue", width=0)
-                    self.n_familia[k] = ui.Label("", width=0)
+        self.cabecera.turno()
         if not self.filas:
             self._puestos()
             self._rotular()
-        self._botones()
         self.marcas.clear()
         largo = turno["fin_s"] - turno["inicio_s"]
         with self.marcas:
@@ -622,27 +642,18 @@ class Interfaz:
             for texto in horas:
                 ui.Label(texto, name="tenue", width=ui.Fraction(1))
             ui.Label(ultima, name="tenue", width=0)
-        self._elegir_marcas()
         self._objeto()
 
-    def _elegir_marcas(self):
-        modos = self.s.turno["marcas"]
-        with self.marcado:
-            combo = ui.ComboBox(
-                list(modos).index(self.s.marcas), *(m["texto"] for m in modos.values())
-            )
-
-        def cambiar(modelo, _):
-            self.s.marcar(list(modos)[modelo.get_item_value_model().as_int])
-            self._leyenda()
-
-        combo.model.add_item_changed_fn(cambiar)
+    def marcar_huecos(self, marcas):
+        self.s.marcar(marcas)
+        self._leyenda()
+        self.cabecera.marcar()
 
     def _objeto(self):
         """Lo elegido puede ser una máquina o un bastidor o un camión, que se recorre por sus movimientos."""
         s = self.s
         que = {"bastidor": "Movimiento", "camion": "Fase"}.get(s.objeto and s.objeto[0], "Avería")
-        self.previa.text, self.proxima.text = f"{que} anterior", f"{que} siguiente"
+        self.previa.tooltip, self.proxima.tooltip = f"{que} anterior", f"{que} siguiente"
         self.acercar.visible = bool(s.objeto)
         for i, f in enumerate(self.filas):
             f["fondo"].selected = i == s.seleccion and not s.objeto
@@ -654,10 +665,24 @@ class Interfaz:
         with self.grupos:
             for linea, indices in turno["lineas"]:
                 seccion = ui.VStack(height=0)
+                plegada = {"indices": indices, "marco": seccion, "abierta": True}
                 with seccion:
-                    with ui.HStack(height=32):
-                        ui.Spacer(width=14)
-                        ui.Label(linea, name="grupo")
+                    with ui.ZStack(height=32):
+                        ui.Rectangle(
+                            name="fila", mouse_pressed_fn=lambda *_, p=plegada: self._plegar(p)
+                        )
+                        with ui.HStack(spacing=4):
+                            ui.Spacer(width=4)
+                            with ui.VStack(width=14):
+                                ui.Spacer()
+                                plegada["flecha"] = ui.Image(
+                                    icono("abierto"), width=14, height=14, name="plegar"
+                                )
+                                ui.Spacer()
+                            ui.Label(linea, name="grupo", elided_text=True)
+                            plegada["alertas"] = ui.Label("", name="aviso", width=0)
+                            ui.Label(str(len(indices)), name="tenue", width=0)
+                            ui.Spacer(width=10)
                     for i in indices:
                         p = turno["puestos"][i]
                         caja = ui.ZStack(height=28)
@@ -666,8 +691,8 @@ class Interfaz:
                                 name="fila", mouse_pressed_fn=lambda *_, i=i: self.s.elegir(i)
                             )
                             with ui.HStack(spacing=9):
-                                ui.Spacer(width=6)
-                                forma = self._forma("libre")
+                                ui.Spacer(width=14)
+                                forma = self.simbolo("libre")
                                 ui.Label(p["nombre"], elided_text=True)
                                 dato = ui.Label(p["bloque"], name="tenue", width=0)
                                 ui.Spacer(width=6)
@@ -680,23 +705,20 @@ class Interfaz:
                             "estado": "libre",
                             "texto": llano(p["nombre"] + " " + p["bloque"]),
                         }
-                self.secciones.append((seccion, indices))
+                self.secciones.append(plegada)
 
-    def _botones(self):
-        def grupo(marco, opciones):
-            with marco:
-                ui.Rectangle(name="papel")
-                with ui.HStack(spacing=2):
-                    return {
-                        k: ui.Button(texto, width=0, clicked_fn=partial(self.s.ver, k))
-                        for k, texto in opciones.items()
-                    }
+    def _plegar(self, seccion):
+        seccion["abierta"] = not seccion["abierta"]
+        seccion["flecha"].source_url = icono("abierto" if seccion["abierta"] else "cerrado")
+        self._filtrar()
 
-        pisos = self.s.turno["pisos"]
-        self.vistas.clear()
-        self.b_vista = grupo(self.vistas, {**self.s.turno["vistas"], next(iter(pisos)): "Oficinas"})
-        self.pisos.clear()
-        self.b_piso = grupo(self.pisos, pisos)
+    def ir_a_vista(self, modo):
+        if modo == "foco" and not self.s.ocupado:
+            if self.s.modo == "foco":
+                self.s.elegir((self.s.seleccion + 1) % len(self.s.turno["puestos"]))
+                return
+            self.s.objeto = None
+        self.s.ver(modo)
 
     def _rotular(self):
         self.etiquetas = []
@@ -732,34 +754,27 @@ class Interfaz:
                     }
                 )
 
-    def _inventario(self):
+    def inventario(self):
         self.ver_inventario = not self.existencias.visible
-        self.inventario.checked = self.existencias.visible = self.ver_inventario
+        self.existencias.visible = self.ver_inventario
+        self.cabecera.marcar()
 
-    def _interior(self):
-        self.interior.checked = not self.s.interior
-        self.s.ver_interior(self.interior.checked)
+    def interior(self):
+        self.s.ver_interior(not self.s.interior)
+        self.cabecera.marcar()
+
+    def colorear(self, visible):
+        self.s.colorear(visible)
+        self.cabecera.marcar()
 
     def _vista(self):
         s = self.s
-        self.interior.visible = s.modo == "foco" and s.turno["puestos"][s.seleccion]["carcasa"]
-        dentro = s.modo in s.turno["pisos"]
-        for k, b in self.b_vista.items():
-            b.checked = k == s.modo or (dentro and k in s.turno["pisos"])
-        for k, b in self.b_piso.items():
-            b.checked = k == s.modo
-        self.pisos.visible = dentro
-        pisos = list(s.turno["pisos"])
-        self.subir.visible = dentro and not s.paseo and s.modo != pisos[-1]
-        self.bajar.visible = dentro and not s.paseo and s.modo != pisos[0]
-        self.cubierta.visible = s.aerea
-        self.cubierta.text = "Cerrar nave" if s.abierta else "Abrir nave"
+        if s.modo != self.modo_visto:
+            self.modo_visto = s.modo
+            self.cabecera.seguir(s.modo)
+        self.cabecera.marcar()
         self.rotulos.visible = s.aerea and s.abierta
-        self.marcado.visible = s.turno["jornada"] and s.modo != "pieza"
-        self.inventario.visible = s.modo in s.turno["recinto"]
-        self.inventario.checked = self.existencias.visible = (
-            self.inventario.visible and self.ver_inventario
-        )
+        self.existencias.visible = s.modo in s.turno["recinto"] and self.ver_inventario
         self._leyenda()
         self.nota.text = s.vista["nota"]
         self._elegir_velocidad(s.vista["velocidades"]["valores"])
@@ -768,25 +783,43 @@ class Interfaz:
 
     def _leyenda(self):
         self.leyenda.clear()
-        self.cuentas, self.ultimos = {}, None
+        self.cuentas, self.fichas, self.ultimos = {}, {}, None
         with self.leyenda:
-            ui.Spacer(width=0)
             for x in self.s.leyenda():
-                with ui.HStack(width=0, spacing=6):
-                    if "k" in x:
-                        self._forma(x["k"])
-                    else:
-                        with ui.VStack(width=11):
-                            ui.Spacer()
-                            ui.Rectangle(
-                                height=11,
-                                style={"background_color": tono(x["tono"]), "border_radius": 2},
-                            )
-                            ui.Spacer()
-                    ui.Label(x["texto"], width=0, style={"font_size": 14})
-                    if "k" in x:
-                        self.cuentas[x["k"]] = ui.Label("", width=20, style={"font_size": 14})
-            ui.Spacer(width=0)
+                k = x.get("k")
+                with ui.ZStack(width=0):
+                    if k:
+                        self.fichas[k] = ui.Rectangle(
+                            name="fila",
+                            selected=k == self.filtrado,
+                            tooltip="Dejar en la lista solo los puestos en este estado",
+                            mouse_pressed_fn=lambda *_, k=k: self._por_estado(k),
+                        )
+                    with ui.HStack(width=0, spacing=6):
+                        ui.Spacer(width=4)
+                        if k:
+                            self.simbolo(k)
+                        else:
+                            with ui.VStack(width=11):
+                                ui.Spacer()
+                                ui.Rectangle(
+                                    height=11,
+                                    style={"background_color": tono(x["tono"]), "border_radius": 2},
+                                )
+                                ui.Spacer()
+                        ui.Label(x["texto"], width=0, style={"font_size": 14})
+                        if k:
+                            self.cuentas[k] = ui.Label("", width=20, style={"font_size": 14})
+                        ui.Spacer(width=4)
+
+    def _por_estado(self, estado):
+        """Filtra la lista por un estado. Al repetirlo se quita el filtro."""
+        self.filtrado = None if estado == self.filtrado else estado
+        if self.filtrado and not self.desplegado("Puestos"):
+            self.panel("Puestos")
+        for k, ficha in self.fichas.items():
+            ficha.selected = k == self.filtrado
+        self._filtrar()
 
     def _elegir_velocidad(self, valores):
         s = self.s
@@ -827,9 +860,7 @@ class Interfaz:
             cabe * (c["t"] - turno["inicio_s"]) / (turno["fin_s"] - turno["inicio_s"])
         )
         self.lectura.text = c["lectura"]
-        self.caja_lectura.visible = bool(c["lectura"])
-        for k, en_curso, acabadas in c["produccion"]:
-            self.n_familia[k].text = f"{en_curso} en curso, {acabadas} acabadas"
+        self.cabecera.cuadro(c["produccion"])
         self.resto.text = c["resto"]
         self.hecho.width = ui.Percent(100 * c["hecho"])
         self._estados(c["estados"])
@@ -883,7 +914,10 @@ class Interfaz:
         self.n_alertas.text = str(sum(e in alertas for e in estados))
         for k, cuenta in self.cuentas.items():
             cuenta.text = str(estados.count(k))
-        if self.solo_alertas.model.as_bool:
+        for seccion in self.secciones:
+            n = sum(estados[i] in alertas for i in seccion["indices"])
+            seccion["alertas"].text = f"{n} en alerta  " if n else ""
+        if self.solo_alertas.model.as_bool or self.filtrado:
             self._filtrar()
         for r in self.etiquetas:
             suyos = {estados[i] for i in r["ids"]}
@@ -931,33 +965,40 @@ class Interfaz:
         self.pista_busqueda.visible = not texto
         palabras, solo = llano(texto).split(), self.solo_alertas.model.as_bool
         visibles = 0
-        for seccion, indices in self.secciones:
+        filtra = bool(palabras or solo or self.filtrado)
+        for seccion in self.secciones:
             n = 0
-            for i in indices:
+            for i in seccion["indices"]:
                 f = self.filas[i]
-                f["caja"].visible = all(p in f["texto"] for p in palabras) and (
-                    not solo or f["estado"] in self.s.turno["alertas"]
+                cumple = (
+                    all(p in f["texto"] for p in palabras)
+                    and (not solo or f["estado"] in self.s.turno["alertas"])
+                    and self.filtrado in (None, f["estado"])
                 )
-                n += f["caja"].visible
-            seccion.visible = n > 0
+                # Al buscar se ven también los puestos de las líneas plegadas.
+                f["caja"].visible = cumple and (filtra or seccion["abierta"])
+                n += cumple
+            seccion["marco"].visible = n > 0
             visibles += n
         self.vacio.visible = not visibles
         self.vacio.text = (
-            "Sin alertas a esta hora" if solo and not texto else "Ningún puesto coincide"
+            "Sin alertas a esta hora"
+            if solo and not texto and not self.filtrado
+            else "Ningún puesto coincide"
         )
 
     def _buscado(self, modelo):
         """Intro elige el primer puesto y Escape borra la búsqueda. Salir del campo de otro modo la conserva."""
         self.escribiendo = False
         tecla = carb.input.KeyboardInput
-        if self._baja(tecla.ESCAPE):
+        if self.apretada(tecla.ESCAPE):
             modelo.as_string = ""
-        elif modelo.as_string and (self._baja(tecla.ENTER) or self._baja(tecla.NUMPAD_ENTER)):
+        elif modelo.as_string and (self.apretada(tecla.ENTER) or self.apretada(tecla.NUMPAD_ENTER)):
             primera = next(
                 (
                     i
-                    for _, indices in self.secciones
-                    for i in indices
+                    for seccion in self.secciones
+                    for i in seccion["indices"]
                     if self.filas[i]["caja"].visible
                 ),
                 None,
@@ -965,12 +1006,24 @@ class Interfaz:
             if primera is not None:
                 self.s.elegir(primera)
 
-    def _baja(self, tecla):
+    def apretada(self, tecla):
         return self.entrada.get_keyboard_value(self.teclado, tecla)
+
+    def _rueda(self, entrada):
+        evento = entrada.event
+        # En SCROLL las coordenadas del evento pueden contener el delta de la rueda.
+        if (
+            evento.type == carb.input.MouseEventType.SCROLL
+            and not self.redimensionando
+            and self._en_lienzo(self.entrada.get_mouse_coords_pixel(self.raton))
+        ):
+            self.s.zoom(evento.scrollDelta[1])
+        return True
 
     def _raton(self, _):
         """Elige la máquina pulsada al soltar el botón, salvo si se ha arrastrado, que gira la cámara,
         o si había un botón encima. Se sondea porque Kit se queda con los eventos del ratón."""
+        self.cabecera.buscador.sondear()
         antes, self.apretado = (
             self.apretado,
             self.entrada.get_mouse_value(self.raton, carb.input.MouseInput.LEFT_BUTTON),
@@ -980,8 +1033,10 @@ class Interfaz:
             tirador.visible = (
                 panel == self.redimensionando[0]
                 if self.redimensionando
-                else self.ventanas[panel].visible and self._dentro(borde, punto)
+                else self.desplegado(panel) and self.dentro(borde, punto)
             )
+            if tirador.visible:
+                imgui.acquire_imgui().set_mouse_cursor(imgui.MouseCursor.RESIZE_EW)
         if self.redimensionando:
             nombre, inicio, anterior = self.redimensionando
             self.tocada = None
@@ -993,9 +1048,11 @@ class Interfaz:
             medida = (
                 max(192, anterior + delta) if nombre == "Puestos" else max(220, anterior - delta)
             )
-            self.anchos[nombre] = min(round(medida), int(ancho * 0.32))
-            self._medida = None
-            self._colocar()
+            medida = min(round(medida), int(ancho * 0.32))
+            if medida == self.anchos[nombre]:
+                return
+            self.anchos[nombre] = medida
+            self.recolocar()
             return
         self.arrastra = self.arrastra and bool(self.apretado)
         if self.s.ocupado:
@@ -1014,13 +1071,13 @@ class Interfaz:
                     escala = 0.005 / ui.Workspace.get_dpi_scale()
                     self.s.girar(dx * escala, dy * escala)
             self.soltado = punto
-        elif self.tocada:
+        elif antes:
             ruta, self.tocada = self.tocada, None
             if self.en_lienzo and not self.girando:
                 self._pulsar(ruta, *(v / ui.Workspace.get_dpi_scale() for v in self.pulsado))
 
     @staticmethod
-    def _dentro(w, punto):
+    def dentro(w, punto):
         x, y = (v / ui.Workspace.get_dpi_scale() for v in punto)
         return (
             w.visible
@@ -1029,39 +1086,28 @@ class Interfaz:
         )
 
     def _en_lienzo(self, punto):
-        return self._dentro(self.marco, punto) and not any(
-            self._dentro(w, punto)
-            for w in (
-                self.vistas,
-                self.pisos,
-                self.cubierta,
-                self.detener,
-                self.leyenda,
-                self.marcado,
-                self.subir,
-                self.bajar,
-                self.inventario,
-                self.interior,
-                self.existencias,
-            )
+        if self.cabecera.desplegado or self.resultados.visible:
+            return False
+        return self.dentro(self.marco, punto) and not any(
+            self.dentro(w, punto) for w in (self.detener, self.existencias)
         )
 
     def _pulsar(self, ruta, x, y):
         """Lee del dibujo el punto pulsado, que dice qué bastidor es entre los que comparten elemento."""
-        marco, api = self.rotulos, self.visor.viewport_api
+        marco, api = self.marco, self.visor.viewport_api
         ndc = (
             2 * (x - marco.screen_position_x) / marco.computed_width - 1,
             1 - 2 * (y - marco.screen_position_y) / marco.computed_height,
         )
         pixel, dentro = api.map_ndc_to_texture_pixel(ndc)
         if dentro:
-            api.request_query(
-                pixel,
-                lambda _ruta, punto, *_: self.lanzar(
-                    self.s.elegir_punto(ruta, [punto[k] for k in range(3)])
-                ),
-                query_name="plantasim",
-            )
+            turno = self.s.turno
+
+            def elegir(prim, punto, *_):
+                if (prim or ruta) and punto is not None and turno is self.s.turno:
+                    self.lanzar(self.s.elegir_punto(str(prim or ruta), list(punto)[:3]))
+
+            api.request_query(pixel, elegir, query_name="plantasim")
 
     def _elegido(self, _):
         seleccion = omni.usd.get_context().get_selection()
@@ -1089,7 +1135,7 @@ class Interfaz:
 
     def _acercar(self):
         # El panel taparía lo que se quiere ver. Vuelve al cambiar de vista.
-        self.inventario.checked = self.existencias.visible = False
+        self.existencias.visible = False
         self.lanzar(self.s.acercar())
 
     def _salto(self, siguiente):
@@ -1117,13 +1163,15 @@ class Interfaz:
             and not evento.modifiers & carb.input.KEYBOARD_MODIFIER_FLAG_ALT
         ):
             if evento.type == tipo.KEY_PRESS:
-                self._panel("Puestos")
+                self.panel("Puestos")
             return True
         # La tecla de la barra depende del teclado. El carácter, no.
         if evento.type == tipo.CHAR and evento.input == "/":
-            if not self.ventanas["Puestos"].visible:
-                self._panel("Puestos")
+            if not self.desplegado("Puestos"):
+                self.panel("Puestos")
             self.buscador.focus_keyboard()
+        if evento.type == tipo.CHAR and evento.input in ("s", "S"):
+            self.cabecera.buscador.abrir()
         if evento.type not in (tipo.KEY_PRESS, tipo.KEY_REPEAT) or evento.modifiers & (
             carb.input.KEYBOARD_MODIFIER_FLAG_CONTROL | carb.input.KEYBOARD_MODIFIER_FLAG_ALT
         ):
@@ -1140,74 +1188,31 @@ class Interfaz:
             self.s.mover(self.s.t + paso)
         return True
 
-    def _tema(self, oscuro):
+    def tema(self, oscuro):
         self.oscuro = oscuro
         self.estilo = estilo(oscuro)
         for ventana in (*self.ventanas.values(), self.caso, self.lista_contactos):
             if ventana:
                 ventana.frame.set_style(self.estilo)
         self.marco.set_style(self.estilo)
+        self.cabecera.marcar()
         for r in self.etiquetas:
             r["fondo"].color = self.estilo["Rectangle::fondo"]["background_color"]
             if r["peor"]:
                 r["label"].color = self.estilo["Label"]["color"]
 
-    def _retroceso(self, maniobra):
+    def retroceso(self, maniobra):
         self.s.saltar(maniobra["t"])
         self.s.ver("plano", muelle=maniobra["puerta"])
 
-    def _menu(self):
-        self.menu = ui.Menu("Menú", style=self.estilo)
-        opciones = [
-            ("Abrir jornada completa", partial(self.s.abrir, RECURSOS / "jornada.jsonl.gz")),
-            ("Abrir segundo turno", partial(self.s.abrir, RECURSOS / "turno.jsonl.gz")),
-            ("Abrir archivo", self._abrir),
-            ("Guardar turno", self._guardar_turno),
-            ("Guardar balance en CSV", self._balance),
-            ("Guardar escena USD", self._guardar_escena),
-            *([("Revisar contactos", self._contactos)] if self.s.turno["jornada"] else []),
-            None,
-            ("Guardar imagen PNG", self._imagen),
-            ("Guardar imagen de presentación", self._presentacion),
-            ("Grabar vídeo", self._video),
-            None,
-            ("Copiar código de ejecución", self._copiar),
-        ]
-        with self.menu:
-            for m in self.s.turno["retrocesos"]:
-                hora = reloj(m["t"] + self.s.turno["origen_s"])
-                ui.MenuItem(
-                    f"Retroceso {m['nombre']} · {hora}", triggered_fn=partial(self._retroceso, m)
-                )
-            if self.s.turno["retrocesos"]:
-                ui.Separator()
-            for o in opciones:
-                if o:
-                    ui.MenuItem(o[0], triggered_fn=lambda accion=o[1]: self.lanzar(accion()))
-                else:
-                    ui.Separator()
-            ui.Separator()
-            ui.MenuItem(
-                "Colores de estado",
-                checkable=True,
-                checked=self.s.estados,
-                checked_changed_fn=self.s.colorear,
-            )
-            ui.Separator()
-            for texto, oscuro in (("Tema claro", False), ("Tema oscuro", True)):
-                ui.MenuItem(
-                    texto,
-                    checkable=True,
-                    checked=self.oscuro == oscuro,
-                    triggered_fn=partial(self._tema, oscuro),
-                )
-        self.menu.show()
+    def hora(self, t):
+        return reloj(t + self.s.turno["origen_s"])
 
-    async def _copiar(self):
+    async def copiar(self):
         omni.kit.clipboard.copy(self.s.turno["ejecucion"])
         self.avisar("Código de ejecución copiado")
 
-    async def _contactos(self):
+    async def contactos(self):
         """Busca contactos en el tramo que empieza ahora y los deja en una lista que lleva a cada uno."""
         s = self.s
         # PhysX tiene una sola escena activa, así que una revisión nueva espera a que se cierre la anterior.
@@ -1240,7 +1245,7 @@ class Interfaz:
                 ui.Spacer(width=12)
 
         def ir(contacto):
-            self.inventario.checked = self.existencias.visible = False
+            self.existencias.visible = False
             self.lanzar(s.ir_a_contacto(contacto))
 
         def avance(parte):
@@ -1271,34 +1276,34 @@ class Interfaz:
             self.lista_contactos.destroy()
             self.lista_contactos = None
 
-    async def _abrir(self):
+    async def abrir(self):
         ruta = elegir(False, "", "*.gz")
         if ruta:
             await self.s.abrir(ruta)
 
-    async def _guardar_turno(self):
+    async def guardar_turno(self):
         origen = Path(self.s.archivo)
         ruta = elegir(True, origen.name, "*.gz")
         if ruta:
             Path(ruta).write_bytes(origen.read_bytes())
 
-    async def _balance(self):
+    async def balance(self):
         csv = (await self.s.gemelo.pedir("balance"))["csv"]
         ruta = elegir(True, "balance-turno.csv", "*.csv")
         if ruta:
             Path(ruta).write_text(csv, "utf-8")
 
-    async def _guardar_escena(self):
+    async def guardar_escena(self):
         ruta = elegir(True, f"PlantaSim-{self.s.cuadro['hora'].replace(':', '')}.usdc", "*.usdc")
         if ruta:
             await self.s.exportar(ruta)
 
-    async def _imagen(self):
+    async def imagen(self):
         ruta = elegir(True, "PlantaSim.png", "*.png")
         if ruta:
             await guardar_imagen(ruta)
 
-    async def _presentacion(self):
+    async def presentacion(self):
         ruta = elegir(True, "PlantaSim.png", "*.png")
         s = self.s
         if not ruta or s.ocupado:
@@ -1312,7 +1317,7 @@ class Interfaz:
         finally:
             self._habilitar(True)
 
-    async def _video(self):
+    async def video(self):
         ruta = elegir(True, "PlantaSim.mp4", "*.mp4")
         if not ruta:
             return
@@ -1333,17 +1338,11 @@ class Interfaz:
 
     def _habilitar(self, activo):
         self.s.ocupado = not activo
-        for w in (
-            *(v.frame for v in self.ventanas.values()),
-            self.vistas,
-            self.pisos,
-            self.cubierta,
-            self.subir,
-            self.bajar,
-        ):
+        self.cabecera.habilitar(activo)
+        for w in (v.frame for n, v in self.ventanas.items() if n != "Cabecera"):
             w.enabled = activo
 
-    def _dialogo(self):
+    def dialogo(self):
         s = self.s
         s.reproducir(False)
         if self.caso:
@@ -1448,8 +1447,10 @@ class Interfaz:
     def cerrar(self):
         for t in self.tareas:
             t.cancel()
+        self.entrada.unsubscribe_to_input_events(self.rueda)
         self.entrada.unsubscribe_to_keyboard_events(self.teclado, self.teclas)
         self.sondeo = self.eleccion = self.tamano = None
+        self.cabecera.cerrar()
         for v in (*self.ventanas.values(), self.caso, self.lista_contactos):
             if v:
                 v.destroy()

@@ -102,7 +102,9 @@ def cuaterniones(r):
         -2,
     )
     mayor = np.diagonal(tabla, axis1=-2, axis2=-1).argmax(-1)
-    return _unidad(np.take_along_axis(tabla, mayor[..., None, None], -2)[..., 0, :])
+    return _unidad(np.take_along_axis(tabla, mayor[..., None, None], -2)[..., 0, :]).astype(
+        np.float32
+    )
 
 
 def _pulgar(puntos, signo):
@@ -167,6 +169,9 @@ class Esqueletos:
         self.dedos = np.array(
             [[[j[lado + n] for n in dedo] for dedo in DEDOS] for lado in LADOS.values()]
         )
+        # Los dedos se encadenan desde la muñeca en _cerrar.
+        self.restantes = np.setdiff1d(np.arange(len(juntas)), self.dedos)
+        self.origen = np.asarray(self.sigue)[self.restantes]
         self.cuerpos = {}
         self.tablas = None
 
@@ -180,14 +185,21 @@ class Esqueletos:
                 n: np.stack([getattr(c, n) for c in todos]) for n in ("local", "caido", "recta")
             }
             self.tablas["pulgar"] = [np.stack([c.pulgar[k] for c in todos]) for k in (0, 1)]
+            local = self.tablas["local"]
+            puntos = local[:, self.dedos[:, 1:], 3, :3]
+            self.tablas["nudillos"] = puntos[..., :1, :]
+            self.tablas["tramos"] = np.diff(puntos, axis=-2)
+            self.tablas["local"] = local[:, self.restantes, :, :3]
         return self.cuerpos[clave][0]
 
     def posar(self, cual, partes):
         """Giros y posiciones de las juntas. `cual` da el cuerpo de cada persona y `partes`, sus matrices."""
-        local = self.tablas["local"][cual]
         r, t = partes[..., :3, :3], partes[..., 3, :3]
-        giro = local[..., :3, :3] @ r[:, self.sigue]
-        sitio = (local[..., 3:, :3] @ r[:, self.sigue])[..., 0, :] + t[:, self.sigue]
+        giro = np.empty((len(cual), len(self.juntas), 3, 3))
+        sitio = np.empty(giro.shape[:-1])
+        pose = self.tablas["local"][cual] @ r[:, self.origen]
+        giro[:, self.restantes] = pose[..., :3, :]
+        sitio[:, self.restantes] = pose[..., 3, :] + t[:, self.origen]
         giro[:, self.cuello] = _entre(r[:, self.torso], r[:, self.cabeza], 0.5)
         brazo, antebrazo, mano, pie = (
             r[:, self.p[n]] for n in ("brazo", "antebrazo", "mano", "pie")
@@ -214,10 +226,10 @@ class Esqueletos:
         arriba = np.broadcast_to(ARRIBA, frente.shape)
         plano = np.stack([_cruz(arriba, frente), arriba, frente], -2)
         giro[:, self.j["Toe0"]] = _entre(pie, plano, 0.6)
-        self._cerrar(cual, r, local, mano, t[:, self.p["mano"]], giro, sitio)
+        self._cerrar(cual, r, mano, t[:, self.p["mano"]], giro, sitio)
         return giro, sitio
 
-    def _cerrar(self, cual, r, local, mano, muneca, giro, sitio):
+    def _cerrar(self, cual, r, mano, muneca, giro, sitio):
         """Dedos encadenados desde el nudillo, con lo que se doblan el índice y los otros tres."""
         normal = mano[..., 2, :]
 
@@ -235,9 +247,9 @@ class Esqueletos:
         s, c = np.sin(total), np.cos(total)
         o, i = np.zeros_like(s), np.ones_like(s)
         giros = np.stack([c, s, o, -s, c, o, o, o, i], -1).reshape(*s.shape, 3, 3)
-        puntos = local[:, self.dedos[:, 1:], 3, :3]
-        pasos = (np.diff(puntos, axis=-2)[..., None, :] @ giros[..., :2, :, :])[..., 0, :]
-        sitios = np.concatenate([puntos[..., :1, :], puntos[..., :1, :] + np.cumsum(pasos, -2)], -2)
+        nudillos = self.tablas["nudillos"][cual]
+        pasos = (self.tablas["tramos"][cual][..., None, :] @ giros[..., :2, :, :])[..., 0, :]
+        sitios = np.concatenate([nudillos, nudillos + np.cumsum(pasos, -2)], -2)
         k = np.minimum(np.abs(cierre) / PASO + 0.5, self.tablas["pulgar"][0].shape[2] - 1).astype(
             int
         )
@@ -249,7 +261,8 @@ class Esqueletos:
 
 
 class Personajes:
-    def __init__(self, etapa, fabric, base):
+    def __init__(self, etapa, fabric, base, convertir):
+        self.convertir = convertir
         self.etapa, self.fabric = etapa, fabric
         self.biblioteca = base.AppendChild("Personajes")
         prim = etapa.DefinePrim(self.biblioteca, "Xform")
@@ -320,7 +333,7 @@ class Personajes:
         self.matrices[persona, parte] = matrices[suyas]
         tocadas = np.unique(persona)
         giros, sitios = self.esqueletos.posar(self.cual[tocadas], self.matrices[tocadas])
-        giros, sitios = cuaterniones(giros).astype(np.float32), sitios.astype(np.float32)
+        giros, sitios = self.convertir(giros), sitios.astype(np.float32)
         for k, q, s in zip(tocadas, giros, sitios, strict=True):
             self._poner(self.gente[k], q, s)
 
@@ -352,6 +365,10 @@ class Personajes:
         juntas = [self.esqueletos.juntas.index(j) for j in suyas.values()]
         partes = [self.esqueletos.sigue[k] for k in juntas]
         vistas = [k for k, p in enumerate(self.gente) if p["se_ve"]]
+        if self.convertir is not cuaterniones and vistas:
+            giros, _ = self.esqueletos.posar(self.cual[vistas], self.matrices[vistas])
+            guardados = np.stack([self.gente[k]["pose"][0] for k in vistas])
+            np.testing.assert_allclose(guardados, cuaterniones(giros), atol=1e-6, equal_nan=False)
         sitios = np.stack([self.gente[k]["pose"][1] for k in vistas])[:, juntas]
         return float(np.linalg.norm(sitios - self.matrices[vistas][:, partes, 3, :3], axis=2).max())
 

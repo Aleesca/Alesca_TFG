@@ -10,10 +10,11 @@ import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, BoxGeometry, Raycaster, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
-import { nave, repartir, visibilidad } from "./nave.mjs";
+import { camara, nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { equipar } from "./interiores.mjs";
+import { figura, personaje } from "./personajes.mjs";
 import { conectarPisos, oficinistas, tramo } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto, pisar, suelta } from "./personas.mjs";
@@ -29,6 +30,7 @@ import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
+import { resultados } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
@@ -181,6 +183,20 @@ test("la lista llega a los 116 puestos con su nombre y el de su máquina", () =>
   assert.ok(json("implantacion.json").every((m) => modelo(m.modelo)));
   assert.equal(fase("ATC_a_9_6"), "Cambio a 9,6");
   assert.equal(fase("verificacion_referencias"), "Verificación referencias");
+});
+
+test("los resultados reparten el turno entero de cada puesto y señalan un posible cuello por familia", () => {
+  const { grupos } = resultados(turno);
+  const puestos = grupos.flatMap((g) => g.puestos);
+  assert.equal(new Set(puestos.map((p) => p.i)).size, 116);
+  for (const p of puestos)
+    assert.ok(Math.abs(Object.values(p.reparto).reduce((a, b) => a + b) - 1) < 1e-9, p.nombre);
+  // Una parada que empieza antes del turno y acaba dentro solo cuenta desde que empieza el turno.
+  const u = turno.modelo.unidades[0];
+  const cortado = { ...turno, colas: [], porPuesto: new Map([[clave(u), [incidente(inicio_s - 3600, inicio_s + (fin_s - inicio_s) / 4)]]]) };
+  const suyo = resultados(cortado).grupos.flatMap((g) => g.puestos).find((p) => p.i === 0)!;
+  assert.deepEqual([suyo.reparto.incidentes, suyo.reparto.libre, suyo.trabajando], [0.25, 0.75, 0]);
+  assert.deepEqual(grupos.filter((g) => g.cuello).map((g) => g.linea), ["Culata", "Tapa", "Cigüeñal"]);
 });
 
 test("los saltos recorren todas las averías que empiezan en el turno", () => {
@@ -910,41 +926,55 @@ test("las cabinas y las guías de espera quedan dentro de sus zonas sin ocupar l
   }
 });
 
-test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
+test("la solera cubre los huecos y cada puesto se encuadra dentro de la nave", async () => {
+  const mapa = await montarNave();
+  const { largo_m, ancho_m } = planta.plano;
+  for (const x of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    const rayo = new Raycaster(new Vector3(x * (largo_m / 2 - 0.01), 1, z * (ancho_m / 2 - 0.01)), new Vector3(0, -1, 0));
+    assert.ok(rayo.intersectObject(mapa.suelo)[0]?.point.y > -0.02);
+  }
+  for (const p of mapa.posiciones) {
+    const c = camara("foco", p, false, planta.plano);
+    assert.ok("dentro" in c && c.dentro);
+    assert.deepEqual(c.objetivo, p.centro.toArray());
+  }
+});
 
-  const grupo = new Group(),
-    maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)] as const)));
+async function montarNave(grupo = new Group()) {
+  const maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)] as const)));
   const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
   const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, (textContent) => ({ textContent, dataset: {} }));
+  return mapa;
+}
+
+test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
+
+  const grupo = new Group(), mapa = await montarNave(grupo);
   const cambios = espejo({ Planta: grupo });
   const rutas = new Map<number, string>(),
     vistas = new Map<number, number[]>();
-  // Matriz de cada nodo de carcasa que se ve, opaco o translúcido.
-  function foto(t: number, elegida: number, vidrio: boolean) {
+  // Matriz de cada nodo de carcasa que se ve, con la máquina abierta o cerrada.
+  function foto(t: number, elegida: number, interior: boolean) {
     const ocupadas = situar(turno, t).ocupadas;
-    mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, vidrio);
+    mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, interior);
     const { nuevas, ids, matrices, ocultas } = cambios();
     for (const m of nuevas.mallas) m.rutas.forEach((r, i) => rutas.set(m.primero + i, r.slice(1).join("/")));
     for (const i of ocultas) vistas.delete(i);
     ids.forEach((id, i) => vistas.set(id, [...matrices.subarray(16 * i, 16 * i + 16)]));
     return new Map([...vistas].map(([id, m]) => [rutas.get(id)!, m] as const).filter(([r]) => /^(Puestos|Carcasas)\//.test(r)));
   }
-  const t = inicio_s + 5000,
-    [a, b] = ["komatsu-gpm320", "junker-jucrank-3s"].map((id) => mapa.posiciones.findIndex((p) => p.modelo === id));
-  const opaca = foto(t, a, false);
-  assert.ok(![...opaca.keys()].some((r) => r.startsWith("Carcasas/")));
-  for (const j of [a, b]) {
-    const id = mapa.posiciones[j].modelo,
-      conVidrio = foto(t, j, true);
-    const faltan = [...opaca.keys()].filter((r) => !conVidrio.has(r));
-    const suyos = [...conVidrio.keys()].filter((r) => r.startsWith("Carcasas/"));
-    assert.ok(faltan.length && faltan.length === suyos.length);
-    assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1);
-    assert.ok(suyos.every((r) => r.startsWith(`Carcasas/${id}/`)));
-    // El cristal está donde estaba la chapa.
-    assert.deepEqual(suyos.map((r) => conVidrio.get(r)!.join()).sort(), faltan.map((r) => opaca.get(r)!.join()).sort());
+  const t = inicio_s + 5000;
+  const opaca = foto(t, 0, false);
+  for (const id of new Set(mapa.posiciones.map((p) => p.modelo))) {
+    const j = mapa.posiciones.findIndex((p) => p.modelo === id);
+    if (!mapa.conCarcasa(j)) continue;
+    const abierta = foto(t, j, true);
+    const faltan = [...opaca.keys()].filter((r) => !abierta.has(r));
+    assert.ok(faltan.length, id);
+    assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1, id);
+    assert.equal(abierta.size, opaca.size - faltan.length, id);
   }
-  assert.deepEqual(foto(t, b, false), opaca);
+  assert.deepEqual(foto(t, 0, false), opaca);
 });
 
 test("una avería a mitad del corte detiene el útil, la pieza y los giros donde estaban", () => {
@@ -1574,6 +1604,29 @@ test("el zoom recupera la animación solo en los puestos dentro de campo", () =>
   assert.equal(vista(12).detalle(puesto), true);
   puesto.centro.x = 80;
   assert.equal(vista(12).detalle(puesto), false);
+});
+
+test("una persona fuera de cámara no se mueve, pero sale de la imagen y vuelve a su sitio al enfocarla", () => {
+  const grupo = new Group();
+  const poner = figura(grupo, personaje("mecanizado", 0), ["Personal", "0"]);
+  const partes = grupo.children[0] as InstancedMesh;
+  const en = (x: number) => PARTES.map(() => new Matrix4().makeTranslation(x, 1, 0));
+  const cerca = (centro: number) => ({ ve: ({ x }: Vector3, radio: number) => Math.abs(x - centro) < 10 + radio });
+  const sitio = () => partes.visible && partes.instanceMatrix.array[12];
+  poner(en(50), cerca(0));
+  assert.equal(sitio(), false);
+  poner(en(5), cerca(0));
+  assert.equal(sitio(), 5);
+  poner(en(50), cerca(0));
+  assert.equal(sitio(), 50);
+  poner(en(60), cerca(0));
+  assert.equal(sitio(), 50);
+  poner(en(200), cerca(50));
+  assert.equal(sitio(), 200);
+  poner(en(210), null);
+  assert.equal(sitio(), 210);
+  poner(null, cerca(0));
+  assert.equal(sitio(), false);
 });
 
 test("ningún camión cruza una barrera cerrada, ni la rodea, ni pisa la isleta o la garita", () => {
