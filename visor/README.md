@@ -6,6 +6,10 @@ Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. D
 
 ## Manejo
 
+- **Tema.** PlantaSim arranca en **Tema oscuro**. En **Menú** puedes elegir **Tema claro** o **Tema oscuro** para la sesión. La marca indica cuál está activo. El cambio conserva la cámara, el puesto, el instante del turno y la disposición de los paneles.
+- **Paneles.** Los iconos de los extremos de la cabecera ocultan y muestran la lista de puestos y la ficha. Para ajustar el ancho, arrastra el separador de las dos barras y las flechas. En el tema oscuro, los iconos blancos se apoyan sobre gris oscuro y los paneles tienen fondo negro. En el claro, los iconos conservan el fondo oscuro sobre los paneles blancos. Los colores de estado y la iluminación de la nave se mantienen en ambos temas.
+- **Cámara.** En **Planta** y **Cenital**, arrastra con el botón izquierdo para girar en horizontal o cambiar la inclinación. Desde la vertical, arrastra hacia arriba para inclinar la vista. El botón derecho desplaza el encuadre y la rueda cambia el zoom. Vuelve a pulsar la vista para recuperar el encuadre inicial.
+
 - **Puestos.** La lista de la izquierda reúne los 116 por línea. El buscador admite el nombre o el código de bloque, y **Solo alertas** deja los puestos en parada, bloqueo o espera de personal. También puedes pulsar una máquina en la planta. El número de cada puesto es la unidad del motor más uno y sigue el orden del [plano comercial](../src/distribucion_elegida.py).
 - **Vistas.** **Puesto** acerca la máquina y **Pieza** enseña lo que se trabaja en ella. En **Puesto**, las máquinas de corte, la de inducción y la equilibradora tienen el botón **Ver interior**, que vuelve translúcida la carcasa de la elegida. Empieza apagado, con la máquina cerrada como en planta. **Oficinas** recorre las tres plantas de SUP-08. Las catorce figuras administrativas teclean, leen, paran o se reúnen en la segunda planta. Son decorativas y quedan fuera del recuento de operarios.
 - **Estados.** Cada uno tiene color y forma. El suelo y la baliza de la máquina repiten el color, y la baliza crece en las alertas.
@@ -119,7 +123,7 @@ El modelo tiene 3,73 m de batalla y el vehículo de estudio 3,60 m. Las poses si
 
 ## Omniverse
 
-En la cabecera, **Puestos** y **Ficha** pliegan y despliegan los paneles laterales. **Ctrl+B** alterna el izquierdo. Arrastra el borde interior de cada panel para ajustar su ancho. Al volver a abrirlo conserva el ancho elegido durante la sesión.
+**Ctrl+B** alterna el panel izquierdo. Al volver a abrir un panel se conserva el ancho elegido durante la sesión.
 
 El visor adapta el detalle al encuadre, incluso al mover la cámara en pausa. Cuando la vista abarca 35 m o más de altura a la distancia del puesto, o el puesto queda fuera de campo, se omite la animación de sus mecanismos y se conserva una postura por fase manual. Los estados y el reloj siguen avanzando. Los camiones fuera de campo se ocultan junto con su carga. Desde el interior con fachada se muestran los atracados cuya puerta está abierta y en el encuadre. La exportación USD y la comprobación de posiciones mantienen el detalle completo.
 
