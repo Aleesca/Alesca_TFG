@@ -11,6 +11,7 @@ import omni.kit.app
 from .captura import grabar_turno, medir
 from .gemelo import RECURSOS
 from .interfaz import Interfaz
+from .marco import oscurecer
 from .simulador import Simulador
 
 
@@ -26,6 +27,7 @@ class PlantaSim(omni.ext.IExt):
             # La ventana gráfica se crea en los primeros cuadros.
             for _ in range(5):
                 await omni.kit.app.get_app().next_update_async()
+            oscurecer()
             await self.simulador.abrir(orden.get("archivo") or RECURSOS / "jornada.jsonl.gz")
             if "medir" in orden:
                 await medir(self.simulador, orden)
