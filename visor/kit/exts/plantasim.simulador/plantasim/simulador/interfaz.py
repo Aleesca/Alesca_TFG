@@ -685,13 +685,21 @@ class Interfaz:
                         }
                 self.secciones.append((seccion, indices))
 
+    def _ir_a_vista(self, modo):
+        if modo == "foco" and not self.s.ocupado:
+            if self.s.modo == "foco":
+                self.s.elegir((self.s.seleccion + 1) % len(self.s.turno["puestos"]))
+                return
+            self.s.objeto = None
+        self.s.ver(modo)
+
     def _botones(self):
         def grupo(marco, opciones):
             with marco:
                 ui.Rectangle(name="papel")
                 with ui.HStack(spacing=2):
                     return {
-                        k: ui.Button(texto, width=0, clicked_fn=partial(self.s.ver, k))
+                        k: ui.Button(texto, width=0, clicked_fn=partial(self._ir_a_vista, k))
                         for k, texto in opciones.items()
                     }
 
@@ -1026,7 +1034,7 @@ class Interfaz:
                     escala = 0.005 / ui.Workspace.get_dpi_scale()
                     self.s.girar(dx * escala, dy * escala)
             self.soltado = punto
-        elif self.tocada:
+        elif antes:
             ruta, self.tocada = self.tocada, None
             if self.en_lienzo and not self.girando:
                 self._pulsar(ruta, *(v / ui.Workspace.get_dpi_scale() for v in self.pulsado))
@@ -1060,20 +1068,20 @@ class Interfaz:
 
     def _pulsar(self, ruta, x, y):
         """Lee del dibujo el punto pulsado, que dice qué bastidor es entre los que comparten elemento."""
-        marco, api = self.rotulos, self.visor.viewport_api
+        marco, api = self.marco, self.visor.viewport_api
         ndc = (
             2 * (x - marco.screen_position_x) / marco.computed_width - 1,
             1 - 2 * (y - marco.screen_position_y) / marco.computed_height,
         )
         pixel, dentro = api.map_ndc_to_texture_pixel(ndc)
         if dentro:
-            api.request_query(
-                pixel,
-                lambda _ruta, punto, *_: self.lanzar(
-                    self.s.elegir_punto(ruta, [punto[k] for k in range(3)])
-                ),
-                query_name="plantasim",
-            )
+            turno = self.s.turno
+
+            def elegir(prim, punto, *_):
+                if (prim or ruta) and punto is not None and turno is self.s.turno:
+                    self.lanzar(self.s.elegir_punto(str(prim or ruta), list(punto)[:3]))
+
+            api.request_query(pixel, elegir, query_name="plantasim")
 
     def _elegido(self, _):
         seleccion = omni.usd.get_context().get_selection()
