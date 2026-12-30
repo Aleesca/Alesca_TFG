@@ -191,7 +191,7 @@ export const RECINTO: Record<string, number[][]> = {
   expedicion: [[21, 73, 6], [0, 64.5, 1]],
   pasillo: [[37, 90.2, 2.4], [12, 90.4, 2.6]],
   patio: [[-46, 44, 9], [-8, 76, 1]],
-  entrada: [[166, -24, 4], [176, 0, 2.8]],
+  entrada: [[170, -27, 4.3], [171, 0, 4.2]],
   aparcamiento: [[20, -62, 14], [75, -22, -1]],
 };
 const PISOS = ["baja", "oficina2", "oficina3"];

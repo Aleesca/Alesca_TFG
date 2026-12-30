@@ -31,6 +31,10 @@ SUPERFICIES = {
     "amarillo": (0xF2B705, 0.0, 0.5),
     "panel_puerta": (0xC8CDD0, 0.0, 0.45),
     "vidrio_oscuro": (0x10161A, 0.0, 0.06),
+    "grafito": (0x212D36, 0.45, 0.32),
+    "antepecho": (0x324753, 0.35, 0.22),
+    "lama": (0xDFE3E2, 0.32, 0.35),
+    "piedra": (0xBAB8AC, 0.02, 0.72, "hormigon", 3.0),
     "panel_fachada": (0xB9C0C4, 0.2, 0.45),
     "franja_fachada": (0x17446E, 0.2, 0.42),
     "chapa_cubierta": (0x9CA3A8, 0.6, 0.5),
@@ -69,6 +73,13 @@ def _entradas(nombre, carpeta):
         yield "enable_emission", F.Bool, True
         yield "emissive_color", F.Color3f, tono(rgb)
         yield "emissive_intensity", F.Float, intensidad
+        return
+    if nombre == "vidrio_azul":
+        yield "diffuse_color_constant", F.Color3f, tono(0x466976)
+        yield "enable_opacity", F.Bool, True
+        yield "opacity_constant", F.Float, 0.66
+        yield "reflection_roughness_constant", F.Float, 0.11
+        yield "metallic_constant", F.Float, 0.35
         return
     if nombre == "lucernario":
         yield "diffuse_color_constant", F.Color3f, Gf.Vec3f(0.85, 0.92, 0.95)

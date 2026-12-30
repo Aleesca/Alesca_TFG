@@ -526,33 +526,59 @@ ENTRADA = (175.0, 181.0)
 FONDO = 4.0
 
 
+def rotulo(texto, lugar, alto, giro=0):
+    """Letras en relieve en la fachada sur o giradas hacia el patio oeste."""
+    fuente = bpy.data.curves.new("Letras", "FONT")
+    fuente.body, fuente.size = texto, alto
+    fuente.align_x, fuente.align_y = "CENTER", "CENTER"
+    fuente.extrude = 0.012
+    fuente.space_character = 1.12
+    objeto = bpy.data.objects.new("Rotulo", fuente)
+    bpy.context.scene.collection.objects.link(objeto)
+    objeto.location = lugar
+    objeto.rotation_euler = (math.pi / 2, 0, giro)
+    fuente.materials.append(
+        bpy.data.materials.get("matricula") or bpy.data.materials.new("matricula")
+    )
+    bpy.context.view_layer.objects.active = objeto
+    objeto.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    objeto.select_set(False)
+
+
 def frente_oficinas(muros, largo):
     a, b = ENTRADA
-    panel, perfil = "panel_fachada", "franja_fachada"
+    panel, perfil = "panel_fachada", "grafito"
     frente = (-MURO, 0)
-    muros.caja(panel, (0, 150.5), frente, (PATIO_Z, ALTO_NAVE))
-    muros.caja(panel, (186.5, largo), frente, (PATIO_Z, ALTO_NAVE))
-    for izq, der in ((150.5, a), (b, 186.5)):
-        muros.caja(panel, (izq, der), frente, (PATIO_Z, 0.9))
-    margen = 2.0
-    for x in ((a - margen, a), (b, b + margen)):
-        muros.caja(panel, x, frente, (0.9, 3.3))
+    izq, der = 150.5, 186.5
+    muros.caja(panel, (0, izq), frente, (PATIO_Z, ALTO_NAVE))
+    muros.caja(panel, (der, largo), frente, (PATIO_Z, ALTO_NAVE))
+    # Muro cortina con antepechos opacos y lamas sobre los dos pisos de oficinas.
+    for inicio, fin in ((izq, a - 2), (b + 2, der)):
+        muros.caja("hormigon", (inicio, fin), frente, (PATIO_Z, 0.15))
+        muros.caja("vidrio_azul", (inicio, fin), (-0.12, -0.09), (0.15, 3.3))
+        muros.caja(perfil, (inicio, fin), (-0.32, 0), (0.1, 0.2))
+        for x in np.linspace(inicio, fin, round((fin - inicio) / 1.85) + 1):
+            muros.caja(perfil, (x - 0.04, x + 0.04), (-0.24, 0), (0.15, 3.3))
+    for x in ((a - 2, a), (b, b + 2)):
+        muros.caja("piedra", x, frente, (PATIO_Z, 3.3))
     for base in (3.3, 6.85):
-        muros.caja(panel, (150.5, 186.5), frente, (base, base + 1.5))
-        muros.caja("lucernario", (150.5, 186.5), (-0.12, -0.09), (base + 1.5, base + 3.55))
-        for x in np.linspace(150.5, 186.5, 25):
-            muros.caja(perfil, (x - 0.045, x + 0.045), frente, (base + 1.5, base + 3.55))
-        for z in (base + 1.5, base + 3.55):
-            muros.caja(perfil, (150.5, 186.5), (-0.24, 0), (z - 0.07, z + 0.07))
-    muros.caja(panel, (150.5, 186.5), frente, (10.4, ALTO_NAVE))
-    # Paños acristalados y montantes de la planta baja.
-    for izq, der in ((150.5, a - margen), (b + margen, 186.5)):
-        n = round((der - izq) / 1.5)
-        muros.caja("lucernario", (izq, der), (-0.12, -0.09), (0.9, 3.3))
-        for x in np.linspace(izq, der, n + 1):
-            muros.caja(perfil, (x - 0.04, x + 0.04), frente, (0.9, 3.3))
-        for z in (0.9, 2.75, 3.3):
-            muros.caja(perfil, (izq, der), (-0.22, 0), (z - 0.04, z + 0.04))
+        muros.caja("antepecho", (izq, der), frente, (base, base + 0.85))
+        muros.caja("vidrio_azul", (izq, der), (-0.12, -0.09), (base + 0.85, base + 3.55))
+        for z in (base + 0.85, base + 3.55):
+            muros.caja(perfil, (izq, der), (-0.26, 0), (z - 0.06, z + 0.06))
+    for i, x in enumerate(np.linspace(izq, der, 25)):
+        muros.caja(perfil, (x - 0.04, x + 0.04), (-0.25, 0), (3.3, 10.5))
+        if i % 2 == 0:
+            muros.caja("lama", (x - 0.085, x + 0.085), (-0.92, -0.23), (3.63, 10.56), 0.015)
+    muros.caja(panel, (izq, der), frente, (10.4, ALTO_NAVE))
+    muros.caja("lama", (izq - 0.1, der + 0.1), (-0.95, 0), (10.5, 10.68))
+    muros.caja(perfil, (izq - 0.1, der + 0.1), (-1.05, 0), (3.3, 3.65))
+    # Pórtico con dintel, intradós y líneas de luz hasta la puerta.
+    muros.caja(perfil, (a - 0.65, b + 0.65), (-2.15, -1.05), (3.3, 3.99))
+    rotulo("ACCESO", ((a + b) / 2, -2.18, 3.64), 0.57)
+    for x in (a + 0.6, b - 0.6):
+        muros.caja("luminaria", (x, x + 0.08), (-1.85, FONDO - 0.15), (3.24, 3.29))
     for x, lado in ((a, 1), (b, -1)):
         muros.caja(perfil, (x - 0.12, x + 0.12), (-0.3, FONDO), (PATIO_Z, 3.6))
         eje = x + lado * 0.23
