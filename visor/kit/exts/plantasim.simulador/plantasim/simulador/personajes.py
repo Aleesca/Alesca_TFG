@@ -22,6 +22,8 @@ MIEMBROS = {
     "pierna": "Calf",
     "pie": "Foot",
 }
+# Van por el eje del cuerpo, sin la profundidad de su junta. La cabeza ya trae la suya.
+EN_EJE = ("pelvis", "abdomen", "torso")
 LADOS = {"_i": "L_", "_d": "R_"}
 SIGNO = np.array([1.0, -1.0])
 DEDOS = [[f"Finger{d}{f}" for f in ("", 1, 2)] for d in range(5)]
@@ -35,7 +37,7 @@ for _fin, _lado in LADOS.items():
 # La última falange se dobla menos que la anterior.
 PUNTA = 0.6
 # Con la mano cerrada, en radianes: lo que gira el pulgar hacia la palma, lo que se acerca a los dedos y lo que se dobla.
-OPONE, JUNTA, PULGAR = 0.8, 0.45, (0.15, 0.35, 0.45)
+OPONE, JUNTA, PULGAR = 0.8, 0.45, (0.15, 0.5, 0.65)
 # El pulgar solo depende de lo cerrada que está la mano. Sus poses se calculan una vez, cada tantos radianes.
 PASO, CIERRE_MAXIMO = 0.02, 1.6
 ARRIBA = np.array([0.0, 1.0, 0.0])
@@ -125,8 +127,7 @@ class Cuerpo:
     def __init__(self, juntas, reposo):
         j = {nombre: k for k, nombre in enumerate(juntas)}
         partes = {p: reposo[j[k]].copy() for p, k in JUNTA_DE.items()}
-        for p in TRONCO:
-            # El tronco va por el eje del cuerpo, sin la profundidad de cada junta.
+        for p in EN_EJE:
             partes[p][3, :2] = 0
         inversa = {p: np.linalg.inv(m) for p, m in partes.items()}
         self.local = np.stack(
@@ -344,6 +345,15 @@ class Personajes:
         q, s = p["pose"]
         p["giros"].default = Vt.QuatfArray.FromNumpy(q)
         p["sitios"].default = Vt.Vec3fArray.FromNumpy(s)
+
+    def separacion(self):
+        """Lo que se aparta como mucho una junta del cuello o de los miembros de su parte, en metros."""
+        suyas = {p: j for p, j in JUNTA_DE.items() if p not in EN_EJE}
+        juntas = [self.esqueletos.juntas.index(j) for j in suyas.values()]
+        partes = [self.esqueletos.sigue[k] for k in juntas]
+        vistas = [k for k, p in enumerate(self.gente) if p["se_ve"]]
+        sitios = np.stack([self.gente[k]["pose"][1] for k in vistas])[:, juntas]
+        return float(np.linalg.norm(sitios - self.matrices[vistas][:, partes, 3, :3], axis=2).max())
 
     def guardar(self):
         """Lleva a la capa USD la última pose, para exportar la escena."""

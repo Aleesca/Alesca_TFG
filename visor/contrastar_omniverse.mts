@@ -5,7 +5,7 @@ import { situar } from "./informe.mjs";
 type Medidas = Record<string, number[]>;
 interface Captura {
   ejecucion: string; nodos: Record<string, Medidas>; formas: Record<string, [number[], number[]]>;
-  huecos: Record<string, Record<string, string>>; sitios: Medidas;
+  huecos: Record<string, Record<string, string>>; sitios: Medidas; juntas: Record<string, number>;
   piezas: { t: number; puesto: number; triangulos: number[] }[];
 }
 // Compara lo que hay en la escena de Omniverse con las poses, el plano y los GLB, sin pasar por el dibujo.
@@ -30,7 +30,7 @@ import { HORQUILLAS_M, trafico } from "./vehiculos.mjs";
 
 // La aplicación guarda las matrices en coma flotante de 32 bits: a 100 m del origen, saltos de 0,008 mm.
 const TOLERANCIA_MM = 0.02;
-const { ejecucion, nodos, formas, huecos, sitios, piezas: enPieza }: Captura = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const { ejecucion, nodos, formas, huecos, sitios, juntas, piezas: enPieza }: Captura = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const fichas = json("maquinas.json");
 const turno = await leer(readFileSync(new URL("jornada.jsonl.gz", RECURSOS)));
 if (ejecucion !== turno.meta.runId) throw Error("La escena es de otra jornada");
@@ -103,6 +103,9 @@ for (const [sitio, medido] of Object.entries(sitios)) {
   const [x, y, z] = recinto.sitios[sitio];
   comparar("Hueco " + sitio, mm(medido), mm([x - plano.largo_m / 2, z, plano.ancho_m / 2 - y]));
 }
+
+// La piel de las personas se dobla por las mismas juntas que calcula la postura.
+for (const [t, separadas] of Object.entries(juntas)) comparar("Juntas de las personas en " + t, mm([separadas]), [0]);
 
 /** Camiones, carretillas, AGV y bastidores de un instante. */
 function contrastarLogistica(t: number, medidos: Medidas, ocupados: Record<string, string>) {
