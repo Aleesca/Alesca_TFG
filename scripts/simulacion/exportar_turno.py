@@ -9,7 +9,6 @@ import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
@@ -23,7 +22,7 @@ from dimensionar_intralogistica import _trazar_ruta_corta
 from programacion_turnos import construir_calendario_anual_2025
 from simulador import motor, planta
 
-DESTINO = datos.ROOT / "build/u45/recursos"
+DESTINO = datos.ROOT / "build/plantasim/recursos"
 DIA_S = logistica.DIA_S
 # Día productivo que se exporta, interior a una semana, y margen para que salgan los camiones que quedan dentro.
 DIA_JORNADA = 8
@@ -395,11 +394,10 @@ if __name__ == "__main__":
         "--fallo", nargs=3, type=int, metavar=("UNIDAD_TAP01", "INICIO_S", "REPARACION_S")
     )
     cli.add_argument("--jornada", action="store_true", help="un día productivo con su logística")
-    cli.add_argument("--destino", type=Path, default=DESTINO)
     args = cli.parse_args()
     planta_elegida = planta.entradas()
     ventana = jornada(DIA_JORNADA, planta_elegida[2]) if args.jornada else TURNO
     fallo = motor.FalloExplicito("centro_tapa", *args.fallo) if args.fallo else None
     if fallo and not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s:
         cli.error("El fallo debe empezar dentro de la ventana")
-    guardar(calcular(fallo, ventana, planta_elegida), args.destino, ventana.version)
+    guardar(calcular(fallo, ventana, planta_elegida), DESTINO, ventana.version)

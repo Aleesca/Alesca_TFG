@@ -1,10 +1,10 @@
 [package]
-title = "Simulador U-45"
-version = "0.12.0"
-description = "Turno de la planta U-45 en Omniverse"
+title = "PlantaSim"
+version = "0.13.0"
+description = "Simulador de mecanizado e intralogística en Omniverse"
 
 [dependencies]
-"u45.simulador" = {}
+"plantasim.simulador" = {}
 "omni.kit.viewport.rtx" = {}
 
 [settings]
@@ -14,7 +14,7 @@ rtx.rendermode = "RealTimePathTracing"
 telemetry.enableAnonymousData = false
 
 [settings.app]
-window.title = "U-45  ·  Simulador de mecanizado  ·  Omniverse"
+window.title = "PlantaSim  ·  Simulador de mecanizado e intralogística"
 window.width = 1600
 window.height = 950
 extensions.registryEnabled = false
@@ -33,7 +33,7 @@ defaults.fillViewport = true
 [settings.persistent.app.viewport]
 displayOptions = 0
 
-# El ratón se maneja como en U45.exe: girar, desplazar, acercar y pulsar una máquina.
+# Controles de cámara y selección: girar, desplazar, acercar y pulsar una máquina.
 [settings.exts."omni.kit.viewport.window".bindings.camera]
 TumbleGesture = "LeftButton"
 PanGesture = "RightButton"

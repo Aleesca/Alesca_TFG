@@ -17,7 +17,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 RAIZ = Path(__file__).resolve().parents[1]
-RECURSOS = RAIZ / "build/u45/recursos"
+RECURSOS = RAIZ / "build/plantasim/recursos"
 SALIDA = RECURSOS / "logistica"
 # El patio queda por debajo de la nave para que la caja del camión enrase con el muelle.
 PATIO_Z = -1.3

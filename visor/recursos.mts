@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Planos } from "./nave.mjs";
 import type { Recinto } from "./carretillas.mjs";
 
-export const RECURSOS = new URL("../build/u45/recursos/", import.meta.url);
+export const RECURSOS = new URL("../build/plantasim/recursos/", import.meta.url);
 export const bytes = (nombre: string) => readFileSync(new URL(nombre, RECURSOS));
 export interface Archivos {
   "maquinas.json": Planos["fichas"];

@@ -15,7 +15,7 @@ import almacen_datos as datos
 from _comun import ENTREGA_TAPA, ROOT, cargar_solido_step
 
 RESULTADOS = ROOT / "data/definicion-piezas/resultados"
-DESTINO = ROOT / "build/u45/recursos/piezas.bin.gz"
+DESTINO = ROOT / "build/plantasim/recursos/piezas.bin.gz"
 # Paso de cuantificación y arista máxima en mm; lo trabajado se parte para que avance de forma gradual.
 PASO, ARISTA = 0.025, 9.0
 PISTAS_OP20 = ("F174", "F139", "F095")

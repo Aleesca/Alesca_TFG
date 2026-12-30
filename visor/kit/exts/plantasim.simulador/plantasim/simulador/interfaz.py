@@ -1,4 +1,4 @@
-"""Ventanas de la aplicación. Los textos y los colores llegan de `informe.mjs`, como en U45.exe."""
+"""Ventanas de la aplicación. Los textos y los colores llegan de `informe.mjs`."""
 
 import asyncio
 import unicodedata
@@ -141,11 +141,13 @@ class Interfaz:
         self.sondeo = (
             omni.kit.app.get_app()
             .get_update_event_stream()
-            .create_subscription_to_pop(self._raton, name="u45 ratón")
+            .create_subscription_to_pop(self._raton, name="plantasim ratón")
         )
         contexto = omni.usd.get_context()
         self.eleccion = contexto.get_stage_event_stream().create_subscription_to_pop_by_type(
-            int(omni.usd.StageEventType.SELECTION_CHANGED), self._elegido, name="u45 selección"
+            int(omni.usd.StageEventType.SELECTION_CHANGED),
+            self._elegido,
+            name="plantasim selección",
         )
         self._turno()
 
@@ -164,7 +166,7 @@ class Interfaz:
         return t
 
     def avisar(self, texto):
-        self.visor._post_toast_message(texto, "u45")
+        self.visor._post_toast_message(texto, "plantasim")
         self._rotular_marcha()
 
     def _rotular_marcha(self):
@@ -213,7 +215,7 @@ class Interfaz:
         self.tamano = (
             omni.kit.app.get_app()
             .get_update_event_stream()
-            .create_subscription_to_pop(self._colocar, name="u45 ventanas")
+            .create_subscription_to_pop(self._colocar, name="plantasim ventanas")
         )
 
     def _separador(self, nombre):
@@ -436,10 +438,10 @@ class Interfaz:
 
     def _lienzo(self):
         """Botones de vista, lectura y leyenda sobre la imagen, y los rótulos de los bloques."""
-        with self.visor.get_frame("u45.rotulos"):
+        with self.visor.get_frame("plantasim.rotulos"):
             self.rotulos = sc.SceneView()
             self.visor.viewport_api.add_scene_view(self.rotulos)
-        marco = self.visor.get_frame("u45.botones")
+        marco = self.visor.get_frame("plantasim.botones")
         marco.set_style(ESTILO)
         with marco, ui.VStack():
             ui.Spacer(height=12)
@@ -961,7 +963,7 @@ class Interfaz:
                 lambda _ruta, punto, *_: self.lanzar(
                     self.s.elegir_punto(ruta, [punto[k] for k in range(3)])
                 ),
-                query_name="u45",
+                query_name="plantasim",
             )
 
     def _elegido(self, _):
@@ -1159,17 +1161,17 @@ class Interfaz:
             Path(ruta).write_text(csv, "utf-8")
 
     async def _guardar_escena(self):
-        ruta = elegir(True, f"U45-{self.s.cuadro['hora'].replace(':', '')}.usdc", "*.usdc")
+        ruta = elegir(True, f"PlantaSim-{self.s.cuadro['hora'].replace(':', '')}.usdc", "*.usdc")
         if ruta:
             await self.s.exportar(ruta)
 
     async def _imagen(self):
-        ruta = elegir(True, "U45.png", "*.png")
+        ruta = elegir(True, "PlantaSim.png", "*.png")
         if ruta:
             await guardar_imagen(ruta)
 
     async def _presentacion(self):
-        ruta = elegir(True, "U45.png", "*.png")
+        ruta = elegir(True, "PlantaSim.png", "*.png")
         s = self.s
         if not ruta or s.ocupado:
             return
@@ -1183,7 +1185,7 @@ class Interfaz:
             self._habilitar(True)
 
     async def _video(self):
-        ruta = elegir(True, "U45.mp4", "*.mp4")
+        ruta = elegir(True, "PlantaSim.mp4", "*.mp4")
         if not ruta:
             return
         s = self.s

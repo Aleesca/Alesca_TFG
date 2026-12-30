@@ -1,9 +1,9 @@
-# Prepara los modelos y el turno que usan las dos aplicaciones. No necesita WebView2 ni .NET.
+﻿# Prepara los modelos y los datos de simulación para el visor de Omniverse.
 param([string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe')
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)
 try {
-    $recursos = 'build/u45/recursos'
+    $recursos = 'build/plantasim/recursos'
     New-Item -ItemType Directory -Force "$recursos/maquinas" | Out-Null
     pnpm --dir visor install --frozen-lockfile
     if ($LASTEXITCODE) { throw 'Fallo en pnpm' }

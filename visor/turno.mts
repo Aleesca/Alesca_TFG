@@ -11,7 +11,7 @@ export function exigir(ok: unknown, motivo: string): asserts ok {
   if (!ok) throw Error(motivo);
 }
 
-export async function inflar(bytes: BlobPart) {
+async function inflar(bytes: BlobPart) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Response(stream).arrayBuffer();
 }

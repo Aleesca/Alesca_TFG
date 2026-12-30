@@ -37,12 +37,12 @@ function incidente(inicio_s: number, fin_s: number) {
   assert.ok(parada);
   return { ...parada, inicio_s, fin_s };
 }
-const archivos = "../build/u45/recursos/";
+const archivos = "../build/plantasim/recursos/";
 const base = readFileSync(archivos + "turno.jsonl.gz");
 const turno = await leer(base);
 const { inicio_s, fin_s } = turno.config;
 
-// El modelo de la planta con los sólidos de las piezas, como lo reciben las dos aplicaciones.
+// El modelo de la planta con los sólidos de las piezas, como lo recibe el simulador.
 const planta = { ...turno.modelo, piezas: piezas(new Uint8Array(gunzipSync(readFileSync(archivos + "piezas.bin.gz")))) };
 
 const fichas = json("maquinas.json");

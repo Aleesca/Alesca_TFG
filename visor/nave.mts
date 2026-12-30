@@ -300,11 +300,8 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     unidades.length,
   );
   const sombras = contacto(instaladas.length);
-  // Solo recibe el puntero: la máquina entera sirve para elegir su puesto.
-  const volumenes = new T.InstancedMesh(caja, undefined, unidades.length);
-  volumenes.visible = false;
   const marca = new T.Mesh(caja, new T.MeshBasicMaterial({ color: 0x17242b }));
-  grupo.add(suelo, baldosas, balizas, sombras, volumenes, marca);
+  grupo.add(suelo, baldosas, balizas, sombras, marca);
   function losa(x: number, z: number, w: number, h: number, color: number, y = -0.16) {
     suelo.setMatrixAt(
       suelo.count,
@@ -390,7 +387,6 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     );
     if (j < unidades.length) {
       baldosas.setMatrixAt(j, huella(0.8, 0.045, 0.018));
-      volumenes.setMatrixAt(j, huella(0, tam.y, tam.y / 2));
     }
     return {
       modelo: m.modelo,
@@ -563,7 +559,6 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     libres,
     sentados,
     rotulos,
-    volumenes,
     posiciones,
     pisos,
     conCarcasa: (j: number) => vidrieras.has(posiciones[j].modelo),

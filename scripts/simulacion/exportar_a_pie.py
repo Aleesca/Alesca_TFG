@@ -21,7 +21,7 @@ import distribucion_elegida
 from comprobar_carga_horno import ANCHO_M as ANCHO_VEHICULO_M
 from comprobar_carga_horno import CARRO
 
-RECURSOS = datos.ROOT / "build/u45/recursos"
+RECURSOS = datos.ROOT / "build/plantasim/recursos"
 DESTINO = RECURSOS / "a_pie.json"
 # Medio cuerpo: quien camina no roza las esquinas de las máquinas ni el carril.
 SEPARACION_M = 0.3

@@ -16,7 +16,7 @@ from .exterior import Exterior
 from .gemelo import RAIZ, RECURSOS
 from .logistica import Logistica
 
-BASE = Sdf.Path("/U45")
+BASE = Sdf.Path("/PlantaSim")
 FORMAS = BASE.AppendChild("Formas")
 MATERIALES = BASE.AppendChild("Materiales")
 CAMARA = BASE.AppendChild("Camara")
@@ -30,7 +30,7 @@ UNIFORMES = {
     "info:mdl:sourceAsset",
     "info:mdl:sourceAsset:subIdentifier",
 }
-ACABADOS = RAIZ / "visor/kit/exts/u45.simulador/data/planta.mdl"
+ACABADOS = RAIZ / "visor/kit/exts/plantasim.simulador/data/planta.mdl"
 TEXTURAS = RECURSOS / "logistica/texturas"
 TEXTURA_DE = {"Nave": ("textura", "hormigon.png"), "Pintado": ("relieve", "pintura_relieve.png")}
 DESNUDO = 0.5  # metal a partir del cual una superficie se ve sin pintar
