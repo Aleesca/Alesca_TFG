@@ -3496,6 +3496,13 @@
     ]
   },
   "noyen-compact-800": {
+    "carcasa": [
+      "03 Paneles exteriores y techo",
+      "04 Puerta de carga y elevación / hoja",
+      "04 Puerta de carga y elevación",
+      "06 Puertas laterales y persiana trasera",
+      "07 Cámara cilíndrica de lavado"
+    ],
     "operario_mm": [
       1000,
       -450
@@ -3731,6 +3738,13 @@
     ]
   },
   "lpw-powerjet-1400": {
+    "carcasa": [
+      "02 Paneles, techo y sobreelevación",
+      "03 Puertas de mantenimiento",
+      "04 Cámara de lavado",
+      "05 Compuerta de guillotina · levantada / hoja",
+      "05 Compuerta de guillotina · levantada"
+    ],
     "operario_mm": [
       4100,
       -450
@@ -4158,6 +4172,11 @@
     ]
   },
   "mecwash-mwx600": {
+    "carcasa": [
+      "03 Paneles de cierre y techo",
+      "04 Puerta de proceso",
+      "05 Cámara de proceso"
+    ],
     "operario_mm": [
       2755,
       -1450
@@ -4347,6 +4366,14 @@
     }
   },
   "nabertherm-w2200": {
+    "carcasa": [
+      "03 Carcasa lateral izquierda",
+      "04 Carcasa derecha y trasera",
+      "05 Techo",
+      "06 Aislamiento y doble pared",
+      "07 Cámara y deflectores de aire",
+      "13 Puerta batiente · fuera de cuerpo"
+    ],
     "operario_mm": [
       160,
       -450

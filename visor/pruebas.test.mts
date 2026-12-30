@@ -919,32 +919,28 @@ test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarl
   const cambios = espejo({ Planta: grupo });
   const rutas = new Map<number, string>(),
     vistas = new Map<number, number[]>();
-  // Matriz de cada nodo de carcasa que se ve, opaco o translúcido.
-  function foto(t: number, elegida: number, vidrio: boolean) {
+  // Matriz de cada nodo de carcasa que se ve, con la máquina abierta o cerrada.
+  function foto(t: number, elegida: number, interior: boolean) {
     const ocupadas = situar(turno, t).ocupadas;
-    mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, vidrio);
+    mapa.actualizar(turno, ocupadas, [], t, elegida, false, undefined, interior);
     const { nuevas, ids, matrices, ocultas } = cambios();
     for (const m of nuevas.mallas) m.rutas.forEach((r, i) => rutas.set(m.primero + i, r.slice(1).join("/")));
     for (const i of ocultas) vistas.delete(i);
     ids.forEach((id, i) => vistas.set(id, [...matrices.subarray(16 * i, 16 * i + 16)]));
     return new Map([...vistas].map(([id, m]) => [rutas.get(id)!, m] as const).filter(([r]) => /^(Puestos|Carcasas)\//.test(r)));
   }
-  const t = inicio_s + 5000,
-    [a, b] = ["komatsu-gpm320", "junker-jucrank-3s"].map((id) => mapa.posiciones.findIndex((p) => p.modelo === id));
-  const opaca = foto(t, a, false);
-  assert.ok(![...opaca.keys()].some((r) => r.startsWith("Carcasas/")));
-  for (const j of [a, b]) {
-    const id = mapa.posiciones[j].modelo,
-      conVidrio = foto(t, j, true);
-    const faltan = [...opaca.keys()].filter((r) => !conVidrio.has(r));
-    const suyos = [...conVidrio.keys()].filter((r) => r.startsWith("Carcasas/"));
-    assert.ok(faltan.length && faltan.length === suyos.length);
-    assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1);
-    assert.ok(suyos.every((r) => r.startsWith(`Carcasas/${id}/`)));
-    // El cristal está donde estaba la chapa.
-    assert.deepEqual(suyos.map((r) => conVidrio.get(r)!.join()).sort(), faltan.map((r) => opaca.get(r)!.join()).sort());
+  const t = inicio_s + 5000;
+  const opaca = foto(t, 0, false);
+  for (const id of new Set(mapa.posiciones.map((p) => p.modelo))) {
+    const j = mapa.posiciones.findIndex((p) => p.modelo === id);
+    if (!mapa.conCarcasa(j)) continue;
+    const abierta = foto(t, j, true);
+    const faltan = [...opaca.keys()].filter((r) => !abierta.has(r));
+    assert.ok(faltan.length, id);
+    assert.equal(new Set(faltan.map((r) => r.split("/")[1])).size, 1, id);
+    assert.equal(abierta.size, opaca.size - faltan.length, id);
   }
-  assert.deepEqual(foto(t, b, false), opaca);
+  assert.deepEqual(foto(t, 0, false), opaca);
 });
 
 test("una avería a mitad del corte detiene el útil, la pieza y los giros donde estaban", () => {

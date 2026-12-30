@@ -545,7 +545,7 @@ class Interfaz:
                     "Ver interior",
                     width=0,
                     visible=False,
-                    tooltip="Carcasa translúcida para ver el mecanizado",
+                    tooltip="Retirar o reponer la carcasa de esta máquina",
                     clicked_fn=self._interior,
                     name="conmutador",
                 )

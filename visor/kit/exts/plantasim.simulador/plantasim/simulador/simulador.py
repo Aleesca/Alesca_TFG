@@ -33,7 +33,7 @@ class Simulador:
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
-        self.interior = False  # en «Puesto», carcasa translúcida para ver el mecanizado
+        self.interior = False  # en «Puesto», se oculta la carcasa de la máquina elegida
         self.pausa, self.velocidad = True, 60
         self.ocupado = False  # al abrir un turno o grabar un vídeo no cambian la vista ni la hora
         self.al_cambiar = {"turno": [], "vista": [], "objeto": [], "cuadro": [], "error": []}

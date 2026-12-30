@@ -332,7 +332,7 @@ class Escena:
             m["color"] = color[None]
         self._color(m["malla"], m["color"])
         if aspecto["transparente"] and not aspecto["porVertice"]:
-            # Con sombra, lo que hay detrás de la carcasa translúcida queda a oscuras.
+            # Con sombra, lo que hay detrás de una superficie transparente queda a oscuras.
             atributo(m["malla"], "primvars:doNotCastShadows", F.Bool, True)
         clave = (
             aspecto["metal"],
