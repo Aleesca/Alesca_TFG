@@ -457,7 +457,7 @@ class Interfaz:
         with self.visor.get_frame("plantasim.rotulos"):
             self.rotulos = sc.SceneView()
             self.visor.viewport_api.add_scene_view(self.rotulos)
-        marco = self.visor.get_frame("plantasim.botones")
+        marco = self.marco = self.visor.get_frame("plantasim.botones")
         marco.set_style(ESTILO)
         with marco, ui.VStack():
             ui.Spacer(height=12)
@@ -971,7 +971,7 @@ class Interfaz:
                 and 0 <= y - w.screen_position_y <= w.computed_height
             )
 
-        return dentro(self.rotulos) and not any(
+        return dentro(self.marco) and not any(
             dentro(w)
             for w in (
                 self.vistas,
