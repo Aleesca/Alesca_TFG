@@ -534,16 +534,19 @@ def frente_oficinas(muros, largo):
     muros.caja(panel, (186.5, largo), frente, (PATIO_Z, ALTO_NAVE))
     for izq, der in ((150.5, a), (b, 186.5)):
         muros.caja(panel, (izq, der), frente, (PATIO_Z, 0.9))
+    margen = 2.0
+    for x in ((a - margen, a), (b, b + margen)):
+        muros.caja(panel, x, frente, (0.9, 3.3))
     for base in (3.3, 6.85):
-        muros.caja(panel, (150.5, 186.5), frente, (base, base + 1.05))
-        muros.caja("lucernario", (150.5, 186.5), (-0.12, -0.09), (base + 1.05, base + 3.55))
+        muros.caja(panel, (150.5, 186.5), frente, (base, base + 1.5))
+        muros.caja("lucernario", (150.5, 186.5), (-0.12, -0.09), (base + 1.5, base + 3.55))
         for x in np.linspace(150.5, 186.5, 25):
-            muros.caja(perfil, (x - 0.045, x + 0.045), frente, (base + 1.05, base + 3.55))
-        for z in (base + 1.05, base + 3.55):
+            muros.caja(perfil, (x - 0.045, x + 0.045), frente, (base + 1.5, base + 3.55))
+        for z in (base + 1.5, base + 3.55):
             muros.caja(perfil, (150.5, 186.5), (-0.24, 0), (z - 0.07, z + 0.07))
     muros.caja(panel, (150.5, 186.5), frente, (10.4, ALTO_NAVE))
     # Paños acristalados y montantes de la planta baja.
-    for izq, der in ((150.5, a), (b, 186.5)):
+    for izq, der in ((150.5, a - margen), (b + margen, 186.5)):
         n = round((der - izq) / 1.5)
         muros.caja("lucernario", (izq, der), (-0.12, -0.09), (0.9, 3.3))
         for x in np.linspace(izq, der, n + 1):
