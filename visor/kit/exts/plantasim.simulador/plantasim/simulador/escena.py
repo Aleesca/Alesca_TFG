@@ -17,7 +17,7 @@ from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
 from .exterior import Exterior
 from .gemelo import RAIZ, RECURSOS
 from .logistica import Logistica
-from .personajes import PREFIJO, Personajes
+from .personajes import PREFIJO, Personajes, cuaterniones
 
 BASE = Sdf.Path("/PlantaSim")
 FORMAS = BASE.AppendChild("Formas")
@@ -80,11 +80,13 @@ class Escena:
         self.etapa = etapa
         self.fabric = usdrt.Usd.Stage.Attach(etapa_id)
         ruta = carb.settings.get_settings().get("/plantasim/matrices")
+        convertir = cuaterniones
         if ruta:
             spec = importlib.util.spec_from_file_location("_matrices", ruta)
             modulo = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(modulo)
             self.lote = modulo.Matrices(etapa_id)
+            convertir = getattr(modulo, "cuaterniones", cuaterniones)
         else:
             self.lote = _MatricesPython(self.fabric)
         self.capa = etapa.GetRootLayer()
@@ -114,7 +116,7 @@ class Escena:
         self.ocultos = []
         etapa.GetSessionLayer().subLayerPaths.append(self.sin_estados.identifier)
         self.logistica = Logistica(etapa, BASE, PLANTA)
-        self.personajes = Personajes(etapa, self.fabric, BASE)
+        self.personajes = Personajes(etapa, self.fabric, BASE, convertir)
         self.exterior = Exterior(self.logistica, sol, cielo, mirar)
 
         self.apliques = []
