@@ -166,6 +166,9 @@ class Interfaz:
         ventana = omni.appwindow.get_default_app_window()
         self.teclado, self.raton = ventana.get_keyboard(), ventana.get_mouse()
         self.entrada = carb.input.acquire_input_interface()
+        # La rueda cambia solo la apertura. Evitar que Kit aplique otro zoom al mismo evento.
+        ajustes.destroy_item("/exts/omni.kit.viewport.window/bindings/camera/ZoomScrollGesture")
+        self.rueda = self.entrada.subscribe_to_mouse_events(self.raton, self._rueda)
         self.teclas = self.entrada.subscribe_to_keyboard_events(self.teclado, self._tecla)
         self.sondeo = (
             omni.kit.app.get_app()
@@ -968,6 +971,15 @@ class Interfaz:
     def _baja(self, tecla):
         return self.entrada.get_keyboard_value(self.teclado, tecla)
 
+    def _rueda(self, evento):
+        if (
+            evento.type == carb.input.MouseEventType.SCROLL
+            and not self.redimensionando
+            and self._en_lienzo(evento.pixel_coords)
+        ):
+            self.s.zoom(evento.scrollDelta[1])
+        return True
+
     def _raton(self, _):
         """Elige la máquina pulsada al soltar el botón, salvo si se ha arrastrado, que gira la cámara,
         o si había un botón encima. Se sondea porque Kit se queda con los eventos del ratón."""
@@ -1448,6 +1460,7 @@ class Interfaz:
     def cerrar(self):
         for t in self.tareas:
             t.cancel()
+        self.entrada.unsubscribe_to_mouse_events(self.raton, self.rueda)
         self.entrada.unsubscribe_to_keyboard_events(self.teclado, self.teclas)
         self.sondeo = self.eleccion = self.tamano = None
         for v in (*self.ventanas.values(), self.caso, self.lista_contactos):

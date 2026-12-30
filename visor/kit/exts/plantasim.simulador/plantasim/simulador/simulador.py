@@ -292,6 +292,7 @@ class Simulador:
         if c["orto"]:
             # La apertura de una cámara ortográfica se mide en décimas de metro.
             alto = 20 * max(c["escala"], c["ancho"] / proporcion)
+        self.apertura_inicial = alto
         self.camara.CreateVerticalApertureAttr(alto)
         self.camara.CreateHorizontalApertureAttr(alto * proporcion)
         self.camara.CreateFocalLengthAttr(FOCAL)
@@ -303,6 +304,20 @@ class Simulador:
         visor = get_active_viewport()
         if str(visor.camera_path) != str(self.camara.GetPath()):
             visor.camera_path = str(self.camara.GetPath())
+
+    def zoom(self, pasos):
+        """Mantener la pose y la proporción incluso al acumular muchos pasos de rueda."""
+        if not pasos or self._por_ver or self.ocupado or self.paseo:
+            return
+        vertical = self.camara.GetVerticalApertureAttr()
+        horizontal = self.camara.GetHorizontalApertureAttr()
+        alto = vertical.Get()
+        factor = math.exp(-0.1 * max(-10, min(10, pasos)))
+        minimo = 0.005 if self.aerea else 0.05
+        escala = max(minimo, min(3, alto * factor / self.apertura_inicial))
+        nuevo = self.apertura_inicial * escala
+        horizontal.Set(horizontal.Get() * nuevo / alto)
+        vertical.Set(nuevo)
 
     def girar(self, dx, dy):
         # Kit solo permite desplazar y acercar las cámaras ortográficas.
