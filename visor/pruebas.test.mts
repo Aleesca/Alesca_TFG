@@ -24,7 +24,7 @@ import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
-import { AL_MANDO, logistica } from "./logistica3d.mjs";
+import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
@@ -1574,6 +1574,30 @@ test("el zoom recupera la animación solo en los puestos dentro de campo", () =>
   assert.equal(vista(12).detalle(puesto), true);
   puesto.centro.x = 80;
   assert.equal(vista(12).detalle(puesto), false);
+});
+
+test("ningún camión cruza una barrera cerrada ni pisa la isleta o la garita", () => {
+  const { barreras: sitios, isleta, garita } = recinto.cierre;
+  let cruces = 0;
+  for (const c of jornada.logistica!.camiones)
+    for (const f of c.fases.filter((f) => f.ruta && ["acceso", "salida"].includes(f.nombre)))
+      for (let t = f.inicio_s; t < f.fin_s; t += 0.5) {
+        const p = enPatio(c, recinto.rutas, t)!;
+        if (p.y > -60) continue;
+        const nombre = f.nombre === "salida" ? "Salida" : "Entrada";
+        const cuerpos: [number, number, number, number, number][] = [[p.x, p.y, p.tractora, -1, 5]];
+        for (const m of modulos(p, recinto.enganche_m)) if (m.nombre !== "Dolly") cuerpos.push([m.x, m.y, m.rumbo, m.modelo === "Link" ? -8.8 : -12.1, 1.5]);
+        for (const [x, y, a, atras, delante] of cuerpos)
+          for (let s = atras; s <= delante; s += 0.4)
+            for (const v of [-1.275, 1.275]) {
+              const [px, py] = [x + s * Math.cos(a) - v * Math.sin(a), y + s * Math.sin(a) + v * Math.cos(a)];
+              for (const [x0, y0, x1, y1] of [isleta, garita]) assert.ok(px < x0 || px > x1 || py < y0 || py > y1, `${c.id} pisa en ${px}, ${py}`);
+              if (Math.abs(py - sitios[nombre][1]) > 0.3) continue;
+              assert.equal(barreras([p], sitios, recinto.enganche_m)[nombre], 1, c.id);
+              cruces++;
+            }
+      }
+  assert.ok(cruces > 100);
 });
 
 test("ocultar el camión conserva su ubicación y al volver al patio se recupera la pose", () => {

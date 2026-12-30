@@ -5,6 +5,7 @@ interface Almacen { x_m: Metros; y_m: Metros; ancho_m: Metros; alto_m: Metros; p
 export interface Recinto {
   sitios: Record<string, number[]>; almacenes: Record<string, Almacen>; caja: Record<number, number[][]>;
   enganche_m: Metros; patio_z_m: Metros; nave_m: Metros[]; puertas: Record<string, Metros>;
+  cierre: { barreras: Record<string, number[]>; isleta: number[]; garita: number[] };
   pilares: { centros: Record<string, XY>; seccion_m: XY }; rutas: Parameters<typeof enPatio>[1];
 }
 interface Datos extends Recinto {

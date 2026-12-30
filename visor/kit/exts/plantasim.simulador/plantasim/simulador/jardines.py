@@ -52,14 +52,14 @@ def plantar(r):
         giros.append(azar.uniform(0, 360))
         escalas.append(Gf.Vec3f(escala, escala, escala * alto))
 
-    # Vial hasta y=-6, plazas desde y=-10,5. El paso longitudinal queda junto a las plazas.
-    centros = [*range(66, 135, 4), *range(150, 172, 4), 184]
-    centros = [x for x in centros if x not in (78, 98, 118, 158)]
+    # Vial hasta y=-6, plazas desde y=-10,5. Hay cortes frente a los pasos peatonales y a la entrada.
+    centros = [*range(6, 59, 4), *range(66, 135, 4), *range(150, 172, 4), 184]
+    centros = [x for x in centros if x not in (22, 42, 78, 98, 118, 158)]
     filas = [(x, -8.1, z) for x in centros]
     r.instancias("Jardineras", [r.modelo("Jardinera")], [0] * len(filas), filas, [0] * len(filas))
     for x, y, _ in filas:
         piso = z + 0.235
-        if x in (66, 86, 106, 126, 150, 162, 170, 184):
+        if x in (6, 26, 46, 66, 86, 106, 126, 150, 162, 170, 184):
             poner(0, x, y, piso, azar.uniform(0.96, 1.14), 1.15)
         for i in range(7):
             poner(1, x - 1.56 + i * 0.52, y, piso, azar.uniform(1.05, 1.42))
@@ -72,20 +72,17 @@ def plantar(r):
                     piso,
                     azar.uniform(2, 2.7),
                 )
-    # Grupos de árboles en la pradera y alineación al este, fuera del anillo de circulación.
-    for x, y in [(207.5, y) for y in range(8, 151, 9)] + [
-        (x + azar.uniform(-2, 2), y + azar.uniform(-2, 2))
-        for x in range(70, 161, 8)
-        for y in (-66, -86, -92)
-    ]:
-        poner(0, x, y, z - 0.04, azar.uniform(1, 1.44))
+    # El trazado de la parcela da el sitio de cada planta, fuera de los firmes y de los barridos.
+    cierre = r.geo["cierre"]
+    suelo = z - 0.04
+    for x, y in cierre["arboles"]:
+        poner(0, x, y, suelo, azar.uniform(1, 1.44))
         for _ in range(5):
-            poner(
-                1,
-                x + azar.uniform(-1.3, 1.3),
-                y + azar.uniform(-1, 1),
-                z - 0.04,
-                azar.uniform(1.2, 2.1),
-            )
+            dx, dy = azar.uniform(-1.3, 1.3), azar.uniform(-1, 1)
+            poner(1, x + dx, y + dy, suelo, azar.uniform(1.2, 2.1))
+    for x, y in cierre["setos"]:
+        poner(1, x, y, suelo, azar.uniform(2, 2.5), 1.15)
+    for x, y in cierre["matas"]:
+        poner(azar.choice((2, 2, 3)), x, y, suelo, azar.uniform(2, 3.4))
     jardin = r.instancias("Vegetacion", modelos, indices, posiciones, giros)
     jardin.CreateScalesAttr(Vt.Vec3fArray(escalas))

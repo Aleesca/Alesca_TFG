@@ -527,6 +527,170 @@ def jardinera():
     f.objeto()
 
 
+def cierre_parcela():
+    """Paños de 2,5 m con su poste y machón de remate. Murete de 0,5 m y 2,5 m de altura total."""
+    alto, medio = 2.5, 1.25
+
+    def murete(nombre):
+        f = Forma(nombre)
+        f.caja("hormigon", (-medio, medio), (-0.12, 0.12), (-0.3, 0.47))
+        f.caja("piedra", (-medio, medio), (-0.15, 0.15), (0.47, 0.52), 0.008)
+        f.caja("antracita", (-medio - 0.03, -medio + 0.03), (-0.03, 0.03), (0.52, alto + 0.03))
+        f.caja("antracita", (-medio - 0.07, -medio + 0.07), (-0.07, 0.07), (0.52, 0.53))
+        return f
+
+    # Verja de barrotes hacia la calle.
+    f = murete("CierreFrente")
+    for z in (0.62, alto - 0.05):
+        f.caja("antracita", (-medio, medio), (-0.02, 0.02), (z - 0.02, z + 0.02))
+    for k in range(1, 23):
+        x = -medio + 2 * medio * k / 23
+        f.caja("antracita", (x - 0.01, x + 0.01), (-0.01, 0.01), (0.56, alto))
+    f.objeto()
+    # Malla electrosoldada de varilla de 5 mm, paso de 200 × 55 mm y cuatro pliegues de 44 mm.
+    f = murete("CierreLindero")
+    pliegues = (0.66, 1.16, 1.76, 2.36)
+    perfil = [(0, 0.55)]
+    for z in pliegues:
+        perfil += [(0, z - 0.05), (0.044, z), (0, z + 0.05)]
+    perfil.append((0, alto))
+    for k in range(1, 46):
+        x = -medio + 2 * medio * k / 46
+        for (ya, za), (yb, zb) in itertools.pairwise(perfil):
+            f.tubo("antracita", (x, ya, za), (x, yb, zb), 0.0025, 4)
+    for y, z in {*perfil, *((0, z) for z in (0.91, 1.46, 2.06))}:
+        f.tubo("antracita", (-medio, y, z), (medio, y, z), 0.0025, 4)
+    f.objeto()
+    f = Forma("Machon")
+    f.caja("hormigon", (-0.22, 0.22), (-0.22, 0.22), (-0.3, alto + 0.05), 0.012)
+    f.caja("antracita", (-0.25, 0.25), (-0.25, 0.25), (alto + 0.05, alto + 0.11), 0.01)
+    f.objeto()
+
+
+def barrera(pluma):
+    """Barrera automática. El origen es el pie del armario y la pluma cerrada apunta a +X."""
+    raiz = grupo("Barrera")
+    f = Forma("Cuerpo")
+    f.caja("antracita", (-0.15, 0.15), (-0.15, 0.15), (0, 1.03), 0.02)
+    f.caja("aluminio", (-0.16, 0.16), (-0.16, 0.16), (1.03, 1.07), 0.015)
+    f.objeto(raiz)
+    f = Forma("Pluma", (0, 0, 0.9))
+    f.cilindro("aluminio", (0, 0.2, 0.9), 0.09, 0.1, "y", 24, 0.01)
+    f.caja("matricula", (-0.35, pluma), (0.19, 0.25), (0.85, 0.95), 0.015)
+    for k in range(6):
+        x = 0.5 + 0.95 * k
+        f.caja("rojo_senal", (x, x + 0.45), (0.186, 0.254), (0.846, 0.954), 0.015)
+    f.objeto(raiz)
+
+
+def porteria(cierre):
+    """Isleta, garita, señales y portones de los accesos. Los portones se dibujan abiertos."""
+    f = Forma("Porteria")
+    z = PATIO_Z
+    x0, y0, x1, y1 = cierre["isleta"]
+    f.caja("hormigon", (x0, x1), (y0, y1), (z - 0.1, z + 0.15), 0.04)
+    centro = (x0 + x1) / 2
+    for y in (y0 + 0.45, y1 - 0.35):
+        f.tubo("amarillo", (centro, y, z + 0.15), (centro, y, z + 1.15), 0.08, 20)
+        f.cilindro("goma", (centro, y, z + 0.85), 0.082, 0.14, "z", 20)
+    # Lector e interfono a dos alturas, para cabina de camión y para turismo.
+    y = -99.5
+    f.caja(
+        "antracita",
+        (centro - 0.12, centro + 0.12),
+        (y - 0.16, y + 0.16),
+        (z + 0.15, z + 2.25),
+        0.02,
+    )
+    for lado in (-1, 1):
+        for alto in (1.2, 2.0):
+            cara = sorted((centro + lado * 0.118, centro + lado * 0.128))
+            f.caja("aluminio", cara, (y - 0.11, y + 0.11), (z + alto - 0.16, z + alto + 0.16))
+            f.caja(
+                "luz_azul",
+                [v + lado * 0.004 for v in cara],
+                (y - 0.05, y + 0.05),
+                (z + alto, z + alto + 0.08),
+            )
+    # STOP a cada sentido.
+    for x, ys, cara in ((x1 - 0.25, -103.0, -1), (x0 + 0.25, -95.9 + 1.0, 1)):
+        f.tubo("acero_pulido", (x, ys, z + 0.15), (x, ys, z + 2.75), 0.03, 14)
+        placa = [
+            (
+                x + 0.36 * math.cos(math.pi * (k + 0.5) / 4),
+                z + 2.4 + 0.36 * math.sin(math.pi * (k + 0.5) / 4),
+            )
+            for k in range(8)
+        ]
+        f.perfil("rojo_senal", placa, sorted((ys + cara * 0.035, ys + cara * 0.05)))
+        rotulo("STOP", (x, ys + cara * 0.055, z + 2.4), 0.24, 0 if cara < 0 else math.pi)
+    # Garita de 4 × 2,4 m sobre su acera, con vidrio a los cuatro lados y marquesina hacia el carril.
+    a, b, c, d = cierre["acera_garita"]
+    f.caja("hormigon", (a, c), (b, d), (z - 0.1, z + 0.15), 0.04)
+    a, b, c, d = cierre["garita"]
+    piso, techo = z + 0.15, z + 2.83
+    f.caja("panel_fachada", (a, c), (b, d), (piso, piso + 0.95), 0.015)
+    f.caja("grafito", (a - 0.01, c + 0.01), (b - 0.01, d + 0.01), (piso, piso + 0.12))
+    f.caja("vidrio_azul", (a + 0.05, c - 0.05), (b + 0.05, d - 0.05), (piso + 0.95, techo - 0.3))
+    for x in (a, c - 0.09):
+        for y in np.linspace(b, d - 0.09, 4):
+            f.caja("antracita", (x, x + 0.09), (y, y + 0.09), (piso + 0.95, techo - 0.3))
+    for y in (b, d - 0.09):
+        f.caja(
+            "antracita",
+            ((a + c) / 2 - 0.045, (a + c) / 2 + 0.045),
+            (y, y + 0.09),
+            (piso + 0.95, techo - 0.3),
+        )
+    f.caja("antracita", (a - 0.02, c + 0.02), (b - 0.02, d + 0.02), (piso + 0.93, piso + 0.99))
+    f.caja("antracita", (a - 0.55, c + 0.25), (b - 0.25, d + 0.25), (techo - 0.3, techo), 0.02)
+    f.caja("luminaria", (a - 0.45, a - 0.35), (b + 0.3, d - 0.3), (techo - 0.312, techo - 0.3))
+    # Puerta en la cara este, fuera del carril.
+    f.caja("grafito", (c - 0.01, c + 0.03), (b + 0.45, b + 1.4), (piso + 0.02, piso + 2.1), 0.01)
+    f.tubo("aluminio", (c + 0.06, b + 1.28, piso + 0.95), (c + 0.06, b + 1.28, piso + 1.2), 0.015)
+    f.caja("grafito", (a + 0.35, c - 0.35), (b + 0.7, b + 1.2), (piso + 0.7, piso + 0.95))
+    rotulo("CONTROL", ((a + c) / 2 - 0.15, b - 0.27, techo - 0.15), 0.2)
+    for y in (cierre["acera_garita"][1] + 0.3, cierre["acera_garita"][3] - 0.3):
+        f.tubo("amarillo", (a - 0.3, y, z + 0.15), (a - 0.3, y, z + 1.15), 0.08, 20)
+
+    # Hojas correderas recogidas tras la verja, por el interior.
+    def hoja(p, q):
+        (ax, ay), (bx, by) = p, q
+        largo = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / largo, (by - ay) / largo
+        dentro = lambda s, h: (ax + ux * s - uy * 0.38, ay + uy * s + ux * 0.38, z + h)
+        for h, radio in ((0.2, 0.08), (2.4, 0.045)):
+            f.tubo("antracita", dentro(0, h), dentro(largo, h), radio, 8)
+        n = round(largo / 0.115)
+        for k in range(n + 1):
+            f.tubo(
+                "antracita",
+                dentro(largo * k / n, 0.2),
+                dentro(largo * k / n, 2.4),
+                0.03 if k % 15 == 0 else 0.012,
+                6,
+            )
+
+    def alargar(p, q, metros):
+        """Tramo de verja que sigue al hueco, desde su extremo ``q``."""
+        d = math.dist(p, q)
+        return tuple(b + (b - a) / d * metros for a, b in zip(p, q, strict=True))
+
+    camiones, turismos, peatones = (
+        cierre["huecos"][k] for k in ("camiones", "turismos", "peatones")
+    )
+    oeste, este = camiones[0], camiones[-1]
+    media = math.dist(oeste, este) / 2 + 0.3
+    hoja(alargar(este, oeste, media), oeste)
+    hoja(este, alargar(oeste, este, media))
+    # La de turismos se recoge al oeste porque al este está la puerta peatonal.
+    hoja(alargar(turismos[-1], turismos[0], 6.6), turismos[0])
+    (ax, ay), (bx, by) = peatones[0], peatones[-1]
+    f.caja("antracita", (ax + 0.24, ax + 0.3), (ay, ay + 0.8), (z + 0.1, z + 2.3), 0.01)
+    f.caja("aluminio", (bx - 0.3, bx - 0.22), (by - 0.27, by - 0.22), (z + 1.1, z + 1.4), 0.01)
+    f.objeto()
+
+
 def luminaria():
     f = Forma("Campana")
     f.cilindro("aluminio", (0, 0, 0.1), 0.2, 0.14, "z", 28, 0.03)
@@ -743,20 +907,28 @@ def patio(geo, plano):
     suelo.plano("terreno", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z - 0.06)
     suelo.plano("grava", plano["parcela"][0], z - 0.04)
     largo, ancho = geo["nave_m"]
-    # Franja ajardinada exterior al aparcamiento, sin ocupar la reserva de ampliación.
-    suelo.plano("pradera", [(65, -96), (163, -96), (163, -61), (65, -61)], z - 0.025)
+    cierre = geo["cierre"]
+    for material, capa, cota in (("pradera", "verde", 0.025), ("asfalto", "calle", 0.03)):
+        for zona in cierre[capa]:
+            suelo.plano(material, zona["contorno"], z - cota, zona["huecos"])
     suelo.objeto()
     firme = Forma("Firme")
     oy = -8
     firme.plano("hormigon_patio", plano["patio"][0][:-1], z)
     # Paseo a ras del patio, entre las plazas y el vial de la fachada sur.
-    firme.plano("piedra", [(64, -10.45), (186, -10.45), (186, -6.02), (64, -6.02)], z)
+    x0, y0, x1, y1 = cierre["paseo"]
+    firme.plano("piedra", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z)
     exterior, interior = sorted(plano["pci"], key=lambda c: min(x for x, _ in c))
     firme.plano("asfalto", exterior, z - 0.01, [interior])
     firme.plano("asfalto", [(0, oy), (largo, oy), (largo, -60), (0, -60)], z - 0.005)
-    # Calzada de acceso y salida, alrededor de los barridos del plano.
-    for contorno in geo["calzada"]:
-        firme.plano("asfalto", contorno["contorno"], z - 0.015, contorno["huecos"])
+    # Accesos desde la calle y calzada alrededor de los barridos del plano.
+    for material, capa, cota in (
+        ("asfalto", "firme", 0.015),
+        ("piedra", "senda", 0.01),
+        ("piedra", "acera", 0.01),
+    ):
+        for zona in cierre[capa]:
+            firme.plano(material, zona["contorno"], z - cota, zona["huecos"])
     firme.objeto()
     zocalo = Forma("Zocalo")
     a, b = ENTRADA
@@ -779,21 +951,14 @@ def patio(geo, plano):
     for k in range(6):
         x = -34 + 1.0 * k
         marcas.banda("pintura_blanca", [(x, -8.2), (x, -11.2)], 0.5, alto)
+    # Línea de detención ante cada barrera y eje discontinuo de la calle.
+    x0, _, x1, _ = cierre["isleta"]
+    for a, b, y in ((x1 + 0.3, x1 + 5.6, -98.2), (x0 - 7.2, x0 - 0.3, -93.8)):
+        marcas.banda("pintura_blanca", [(a, y), (b, y)], 0.4, alto)
+    for trazo in cierre["trazos_calle"]:
+        marcas.banda("pintura_blanca", trazo, 0.12, alto - 0.02)
     marcas.objeto()
-    vallas = Forma("Cierre")
-    contorno = plano["parcela"][0]
-    for (ax, ay), (bx, by) in itertools.pairwise(contorno):
-        # Queda abierto el tramo de la calle por el que entran y salen los camiones.
-        d = math.hypot(bx - ax, by - ay)
-        n = max(1, round(d / 3))
-        for k in range(n):
-            p, q = ((ax + (bx - ax) * j / n, ay + (by - ay) * j / n) for j in (k, k + 1))
-            if 40 < (p[0] + q[0]) / 2 < 66 and p[1] < -100:
-                continue
-            vallas.tubo("acero_pulido", (*p, z), (*p, z + 2.0), 0.025, 6)
-            for h in (0.1, 1.05, 1.95):
-                vallas.tubo("acero_pulido", (*p, z + h), (*q, z + h), 0.012, 5)
-    vallas.objeto()
+    porteria(cierre)
 
 
 def guardar(nombre):
@@ -882,6 +1047,8 @@ def main():
     puerta_muelle()
     luminaria()
     jardinera()
+    cierre_parcela()
+    barrera(geo["cierre"]["pluma_m"])
     guardar("modelos.usdc")
     vaciar()
     edificio(geo)

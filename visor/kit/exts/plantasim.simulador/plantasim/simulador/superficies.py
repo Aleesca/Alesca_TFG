@@ -32,6 +32,8 @@ SUPERFICIES = {
     "panel_puerta": (0xC8CDD0, 0.0, 0.45),
     "vidrio_oscuro": (0x10161A, 0.0, 0.06),
     "grafito": (0x212D36, 0.45, 0.32),
+    "antracita": (0x383E42, 0.3, 0.42),  # RAL 7016
+    "rojo_senal": (0xB4121B, 0.0, 0.45),
     "antepecho": (0x324753, 0.35, 0.22),
     "lama": (0xDFE3E2, 0.32, 0.35),
     "piedra": (0xBAB8AC, 0.02, 0.72, "hormigon", 3.0),
@@ -75,7 +77,9 @@ def _entradas(nombre, carpeta):
         prefijo = nombre.removesuffix("_trunk").replace("_branches", "_branch")
         if nombre.startswith("wild_rooibos_bush"):
             prefijo = "wild_rooibos_bush"
-            yield "diffuse_tint", F.Color3f, Gf.Vec3f(1.0, 1.5, 0.94)
+            yield "diffuse_tint", F.Color3f, Gf.Vec3f(1.5, 2.3, 1.3)
+        if nombre.startswith("grass_medium_01"):
+            yield "diffuse_tint", F.Color3f, Gf.Vec3f(2.2, 2.9, 1.7)
         for canal, entrada in (
             ("diff", "diffuse_texture"),
             ("nor_gl", "normalmap_texture"),

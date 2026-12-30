@@ -47,8 +47,12 @@ por situar puerta accesible, pasos entre filas y resguardos.
 Mantener en el acceso pesado un puesto de registro y vigilancia por turno,
 con visión de las dos barreras. Comprobar como reserva de estudio la
 [caseta de 4 × 2,4 m](../docs/costes-fabricacion.md#costes-complementarios-del-cierre)
-fuera del barrido y del vial de bomberos. Falta acotar su posición, el acceso
-a aseo, el relevo del vigilante y la longitud de cola antes de la barrera.
+fuera del barrido y del vial de bomberos. La [propuesta de portería](../scripts/distribucion_planta/cierre_parcela.py)
+la sitúa al este del carril de entrada, porque entre los barridos de entrada y
+salida solo cabe una isleta. Las barreras quedan retiradas de la calle para que un
+semirremolque de `16,5 m` espere dentro de la finca. Los barridos de salida se
+abren más que la pluma de `6 m`: queda por canalizar ese carril. Faltan también el
+acceso a aseo, el relevo del vigilante y la longitud de cola antes de la barrera.
 Las cuatro esperas del patio no acreditan capacidad de registro. Hasta medir
 ese tiempo, autorizar la llegada desde origen solo con destino libre y sin
 espera en calle París. Dar prioridad a bomberos en los cruces del vial y

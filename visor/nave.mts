@@ -193,6 +193,7 @@ export const RECINTO: Record<string, number[][]> = {
   patio: [[-46, 44, 9], [-8, 76, 1]],
   entrada: [[166, -34, 6], [170, 0, 3.8]],
   aparcamiento: [[20, -62, 14], [75, -22, -1]],
+  porteria: [[73, -137, 5.5], [53, -98, 0.2]],
 };
 const PISOS = ["baja", "oficina2", "oficina3"];
 // Cámara de cada vista. `escala` y `ancho` son la media altura y la media anchura que deben caber.
