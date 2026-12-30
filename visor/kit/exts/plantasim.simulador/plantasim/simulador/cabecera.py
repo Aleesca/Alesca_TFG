@@ -76,9 +76,6 @@ class Cabecera:
                     ui.Spacer()
                     self.mandos = ui.HStack(width=0)
                     with self.mandos:
-                        self._mando("izquierda", "Mostrar u ocultar la lista (Ctrl+B)", "Puestos")
-                        self._mando("derecha", "Mostrar u ocultar la ficha", "Puesto")
-                        ui.Spacer(width=8)
                         self._de_ventana("minimizar", lambda: self.ventana.minimizar())
                         self.ampliar = self._de_ventana(
                             "maximizar", lambda: self.ventana.alternar()
@@ -105,17 +102,6 @@ class Cabecera:
                 ui.Spacer()
                 raya = ui.Rectangle(height=2, name="acento", visible=False)
         return boton, raya
-
-    def _mando(self, dibujo, texto, panel):
-        ui.Button(
-            name="mando",
-            image_url=str(ICONOS.parent / f"{dibujo}.svg"),
-            image_width=18,
-            image_height=18,
-            width=34,
-            tooltip=texto,
-            clicked_fn=partial(self.i.panel, panel),
-        )
 
     def _de_ventana(self, dibujo, orden, estilo="mando"):
         return ui.Button(

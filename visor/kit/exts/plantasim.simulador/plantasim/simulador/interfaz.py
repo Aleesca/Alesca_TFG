@@ -2,6 +2,7 @@
 
 import asyncio
 import unicodedata
+from functools import partial
 from pathlib import Path
 
 import carb.input
@@ -25,6 +26,7 @@ NADA = ui.color(0, 0, 0, 0)
 PISTA = (1600, 24)
 PULSO_PX = 5
 ESTADO_PX = 28
+FRANJA_PX = 40  # panel lateral plegado
 CURSOR_PX = 3
 REPARACION_MAX_S = 28800
 DIA_S = 86400
@@ -265,6 +267,7 @@ class Interfaz:
         self.anchos = {"Puestos": None, "Puesto": None}
         self.redimensionando = None
         self.tiradores = {}
+        self.laterales = {}  # contenido de cada panel y franja que queda al plegarlo
         self.ventanas = {}
         for nombre, cuerpo in construir.items():
             v = self.ventanas[nombre] = ui.Window(
@@ -274,13 +277,14 @@ class Interfaz:
             with v.frame, ui.ZStack():
                 ui.Rectangle(name="fondo")
                 if nombre in self.anchos:
-                    with ui.HStack():
+                    with ui.HStack() as entero:
                         if nombre == "Puesto":
                             self._separador(nombre)
                         with ui.Frame():
                             cuerpo()
                         if nombre == "Puestos":
                             self._separador(nombre)
+                    self.laterales[nombre] = entero, self._franja(nombre)
                 else:
                     cuerpo()
         self.visor.flags = fijas | ui.WINDOW_FLAGS_NO_DOCKING
@@ -315,9 +319,42 @@ class Interfaz:
             )
             self.tiradores[nombre] = borde, tirador
 
+    def _franja(self, nombre):
+        with ui.HStack(visible=False) as franja:
+            if nombre == "Puesto":
+                ui.Rectangle(width=1, name="raya")
+            with ui.VStack():
+                ui.Spacer(height=10)
+                with ui.HStack(height=32):
+                    ui.Spacer()
+                    self._plegador(nombre, "_plegada", "Mostrar")
+                    ui.Spacer()
+                ui.Spacer()
+            if nombre == "Puestos":
+                ui.Rectangle(width=1, name="raya")
+        return franja
+
+    def _plegador(self, nombre, variante="", verbo="Ocultar"):
+        dibujo, texto = {
+            "Puestos": ("izquierda", "la lista (Ctrl+B)"),
+            "Puesto": ("derecha", "la ficha"),
+        }[nombre]
+        ui.Button(
+            name="paso",
+            image_url=icono(dibujo + variante),
+            image_width=18,
+            image_height=18,
+            width=32,
+            tooltip=f"{verbo} {texto}",
+            clicked_fn=partial(self.panel, nombre),
+        )
+
+    def desplegado(self, nombre):
+        return self.laterales[nombre][0].visible
+
     def panel(self, nombre):
-        ventana = self.ventanas[nombre]
-        ventana.visible = not ventana.visible
+        entero, franja = self.laterales[nombre]
+        entero.visible, franja.visible = franja.visible, entero.visible
         self.recolocar()
 
     def recolocar(self):
@@ -336,8 +373,8 @@ class Interfaz:
         self.cabecera.al_medir()
 
         def lateral(nombre, normal):
-            if not self.ventanas[nombre].visible:
-                return 0
+            if not self.desplegado(nombre):
+                return FRANJA_PX
             return min(self.anchos[nombre] or normal, int(ancho * 0.32))
 
         lista = lateral("Puestos", 272 if ancho > 1240 else 224)
@@ -351,8 +388,7 @@ class Interfaz:
             "Estado": (0, alto - ESTADO_PX, ancho, ESTADO_PX),
         }
         for nombre, caja in cajas.items():
-            if self.ventanas[nombre].visible:
-                self._situar(self.ventanas[nombre], *caja)
+            self._situar(self.ventanas[nombre], *caja)
         self._situar(self.visor, lista, arriba, ancho - lista - ficha, alto - arriba - abajo)
         self.visor.viewport_api.fill_frame = True
 
@@ -364,7 +400,9 @@ class Interfaz:
         with ui.VStack():
             ui.Spacer(height=10)
             with ui.HStack(height=32):
-                ui.Spacer(width=12)
+                ui.Spacer(width=4)
+                self._plegador("Puestos")
+                ui.Spacer(width=4)
                 with ui.ZStack():
                     self.buscador = ui.StringField()
                     self.pista_busqueda = ui.Label("  Buscar puesto", name="tenue")
@@ -398,8 +436,8 @@ class Interfaz:
             ui.Rectangle(width=1, name="raya")
             ui.Spacer(width=16)
             with ui.VStack():
-                ui.Spacer(height=14)
-                with ui.HStack(height=24):
+                ui.Spacer(height=10)
+                with ui.HStack(height=32):
                     self.nombre = ui.Label("", name="titulo", elided_text=True)
                     self.acercar = ui.Button(
                         "Acercar",
@@ -407,7 +445,9 @@ class Interfaz:
                         visible=False,
                         clicked_fn=self._acercar,
                     )
-                    ui.Spacer(width=8)
+                    ui.Spacer(width=4)
+                    self._plegador("Puesto")
+                    ui.Spacer(width=4)
                 self.equipo = ui.Label("", name="tenue", height=20, elided_text=True)
                 ui.Spacer(height=12)
                 with ui.HStack(height=22, spacing=8):
@@ -774,7 +814,7 @@ class Interfaz:
     def _por_estado(self, estado):
         """Filtra la lista por un estado. Al repetirlo se quita el filtro."""
         self.filtrado = None if estado == self.filtrado else estado
-        if self.filtrado and not self.ventanas["Puestos"].visible:
+        if self.filtrado and not self.desplegado("Puestos"):
             self.panel("Puestos")
         self._leyenda()
         if self.s.cuadro:
@@ -992,7 +1032,7 @@ class Interfaz:
             tirador.visible = (
                 panel == self.redimensionando[0]
                 if self.redimensionando
-                else self.ventanas[panel].visible and self.dentro(borde, punto)
+                else self.desplegado(panel) and self.dentro(borde, punto)
             )
             if tirador.visible:
                 imgui.acquire_imgui().set_mouse_cursor(imgui.MouseCursor.RESIZE_EW)
@@ -1126,7 +1166,7 @@ class Interfaz:
             return True
         # La tecla de la barra depende del teclado. El carácter, no.
         if evento.type == tipo.CHAR and evento.input == "/":
-            if not self.ventanas["Puestos"].visible:
+            if not self.desplegado("Puestos"):
                 self.panel("Puestos")
             self.buscador.focus_keyboard()
         if evento.type not in (tipo.KEY_PRESS, tipo.KEY_REPEAT) or evento.modifiers & (
