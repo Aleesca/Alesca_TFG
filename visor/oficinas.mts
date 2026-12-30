@@ -77,6 +77,9 @@ export function conectarPisos(pisos: T.Object3D[]) {
       for (const d of [FIN, z, PIE]) pieza(acero, x, arriba + 0.5, d, 0.05, 1, 0.05);
       for (const h of [0.55, 1]) pieza(acero, x, arriba + h, z, 0.05, 0.05, PIE - FIN);
     }
+    // En el rellano intermedio este borde da paso al siguiente tramo.
+    if (i === pisos.length - 1)
+      for (const h of [0.55, 1]) pieza(acero, X, arriba + h, PIE, 1.4, 0.05, 0.05);
     piso.add(c.malla("Forjado"));
     pisos[i - 1].add(escalera.malla("Escalera"));
   }

@@ -891,6 +891,8 @@ test("cada escalera atraviesa el forjado y desemboca sobre suelo firme", async (
     assert.ok(Math.abs(mitad.point.y - (y + h) / 2) < 0.2);
     assert.ok(Math.abs(suelo(fin - 0.5).point.y - h) < 0.01);
     assert.ok(Math.abs(suelo(z + 0.5, y).point.y - y) < 0.03);
+    const borde = new Raycaster(new Vector3(x, h + 1, z + 0.5), new Vector3(0, 0, -1), 0, 0.6);
+    assert.equal(borde.intersectObject(pisos[i + 1]).length > 0, i === 1);
   }
 });
 
