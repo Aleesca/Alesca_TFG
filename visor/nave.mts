@@ -195,7 +195,7 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
   const piso = PISOS.indexOf(modo);
   if (modo === "foco") {
     const { ancho, vuelta } = encuadre(p);
-    return { orto: false, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
+    return { orto: false, dentro: true, piso, escala: 75, ancho, objetivo: p.centro.toArray(), desde: vuelta.toArray() };
   }
   if (modo === "pieza") {
     const estudio = { orto: true, piso, escala: 2.5, ancho: 4.65, objetivo: [0, 0, 0] };
@@ -278,7 +278,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   const suelo = new T.InstancedMesh(
     caja,
     new T.MeshStandardMaterial(),
-    plano.elementos.length * 3,
+    plano.elementos.length * 3 + 1,
   );
   suelo.receiveShadow = true;
   suelo.count = 0;
@@ -305,6 +305,8 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     );
     suelo.setColorAt(suelo.count++, tono.setHex(color));
   }
+  // Solera continua dos milímetros por debajo del acabado de cada zona.
+  losa(0, 0, plano.largo_m, plano.ancho_m, paleta.prod, -0.162);
   for (const b of plano.elementos) {
     const { x_m: x, y_m: y, ancho_m: w, alto_m: h } = b;
     const p = origen(x + w / 2, y + h / 2);

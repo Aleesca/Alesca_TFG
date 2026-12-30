@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Box3, BoxGeometry, Raycaster, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
-import { nave, repartir, visibilidad } from "./nave.mjs";
+import { camara, nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { equipar } from "./interiores.mjs";
@@ -910,12 +910,30 @@ test("las cabinas y las guías de espera quedan dentro de sus zonas sin ocupar l
   }
 });
 
-test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
+test("la solera cubre los huecos y cada puesto se encuadra dentro de la nave", async () => {
+  const mapa = await montarNave();
+  const { largo_m, ancho_m } = planta.plano;
+  for (const x of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    const rayo = new Raycaster(new Vector3(x * (largo_m / 2 - 0.01), 1, z * (ancho_m / 2 - 0.01)), new Vector3(0, -1, 0));
+    assert.ok(rayo.intersectObject(mapa.suelo)[0]?.point.y > -0.02);
+  }
+  for (const p of mapa.posiciones) {
+    const c = camara("foco", p, false, planta.plano);
+    assert.ok("dentro" in c && c.dentro);
+    assert.deepEqual(c.objetivo, p.centro.toArray());
+  }
+});
 
-  const grupo = new Group(),
-    maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)] as const)));
+async function montarNave(grupo = new Group()) {
+  const maquinas = Object.fromEntries(await Promise.all(Object.keys(fichas).map(async (id) => [id, await leerGlb(id)] as const)));
   const catalogo = (await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "")).scene;
   const mapa = nave(grupo, planta, catalogo, { caminos: json("pasillos.json"), a_pie: json("a_pie.json"), fichas, implantacion: json("implantacion.json"), maquinas }, (textContent) => ({ textContent, dataset: {} }));
+  return mapa;
+}
+
+test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
+
+  const grupo = new Group(), mapa = await montarNave(grupo);
   const cambios = espejo({ Planta: grupo });
   const rutas = new Map<number, string>(),
     vistas = new Map<number, number[]>();
