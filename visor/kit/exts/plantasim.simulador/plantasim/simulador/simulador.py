@@ -1,6 +1,7 @@
 """Estado de la aplicación: el instante, la vista y el puesto elegido. Pide cada cuadro a Node y lo lleva a la escena."""
 
 import asyncio
+import math
 import subprocess
 import time
 from collections import deque
@@ -64,10 +65,13 @@ class Simulador:
             contexto = omni.usd.get_context()
             await contexto.new_stage_async()
             self.escena = Escena(contexto.get_stage(), contexto.get_stage_id())
-            self.camara = UsdGeom.Camera.Define(self.escena.etapa, CAMARA)
-            self.pose = self.camara.AddTransformOp()
-            self.camara.CreateClippingRangeAttr(Gf.Vec2f(0.1, 1000))
-            get_active_viewport().camera_path = str(CAMARA)
+            # Mantener fija la proyección de cada cámara al alternar las vistas en RTX.
+            self.camaras = {}
+            for orto, ruta in ((False, CAMARA), (True, BASE.AppendChild("Ortografica"))):
+                camara = UsdGeom.Camera.Define(self.escena.etapa, ruta)
+                camara.CreateProjectionAttr("orthographic" if orto else "perspective")
+                camara.CreateClippingRangeAttr(Gf.Vec2f(0.1, 1000))
+                self.camaras[orto] = camara, camara.AddTransformOp()
             rutas = (
                 BASE.AppendPath("_Planta/_Puestos").AppendChild(nombre_usd(p["nombre"]))
                 for p in self.turno["puestos"]
@@ -216,13 +220,13 @@ class Simulador:
         self.mostrar(cuadro)
 
     def encuadrar(self, c):
+        self.camara, self.pose = self.camaras[c["orto"]]
         self._fachada = c.get("dentro", False)
         objetivo, desde = Gf.Vec3d(*c["objetivo"]), Gf.Vec3d(*c["desde"])
         self.pose.Set(mirar(objetivo + desde, objetivo))
-        self.camara.CreateProjectionAttr("orthographic" if c["orto"] else "perspective")
         alto = 20.25
         ancho_px, alto_px = get_active_viewport().resolution
-        proporcion = ancho_px / alto_px
+        proporcion = ancho_px / alto_px if ancho_px and alto_px else 1
         if c["orto"]:
             # La apertura de una cámara ortográfica se mide en décimas de metro.
             alto = 20 * max(c["escala"], c["ancho"] / proporcion)
@@ -234,6 +238,30 @@ class Simulador:
             "omni:kit:centerOfInterest", Sdf.ValueTypeNames.Vector3d, True
         )
         centro.Set(Gf.Vec3d(0, 0, -desde.GetLength()))
+        visor = get_active_viewport()
+        if str(visor.camera_path) != str(self.camara.GetPath()):
+            visor.camera_path = str(self.camara.GetPath())
+
+    def girar(self, dx, dy):
+        # Kit solo permite desplazar y acercar las cámaras ortográficas.
+        if self.modo not in ("planta", "plano") or self._por_ver or self.ocupado:
+            return
+        if self.camara.GetProjectionAttr().Get() != "orthographic":
+            return
+        matriz = self.camara.GetLocalTransformation()
+        centro = self.camara.GetPrim().GetAttribute("omni:kit:centerOfInterest").Get()
+        objetivo = matriz.Transform(centro)
+        # El eje derecho conserva el rumbo incluso cuando miramos casi en vertical.
+        rumbo = math.atan2(-matriz[0][2], matriz[0][0]) - dx
+        altura = math.asin(max(-1, min(1, matriz[2][1]))) + dy
+        # Evitar el suelo y la vertical exacta, donde mirar() pierde el rumbo.
+        altura = max(math.radians(3), min(math.radians(89.9999), altura))
+        radio = centro.GetLength()
+        horizontal = radio * math.cos(altura)
+        desde = Gf.Vec3d(
+            horizontal * math.sin(rumbo), radio * math.sin(altura), horizontal * math.cos(rumbo)
+        )
+        self.pose.Set(mirar(objetivo + desde, objetivo))
 
     def campo(self):
         if self.detalle_completo or self.modo == "pieza":

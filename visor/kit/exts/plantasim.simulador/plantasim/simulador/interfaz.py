@@ -115,7 +115,7 @@ class Interfaz:
         self.filas = []
         self.escribiendo = False
         self.apretado, self.tocada = 0, None
-        self.pulsado = self.soltado = (0, 0)
+        self.en_lienzo = self.girando = False
         self.grabando = self.arrastra = False
         self.ver_inventario = False
         self.menu = self.caso = self.lista_contactos = self.revision = None
@@ -221,7 +221,8 @@ class Interfaz:
     def _separador(self, nombre):
         def empezar(x, y, boton, *_):
             if boton == 0:
-                self.redimensionando = nombre
+                inicio = self.entrada.get_mouse_coords_pixel(self.raton)[0]
+                self.redimensionando = nombre, inicio, self.ventanas[nombre].width
 
         with ui.ZStack(width=24):
             with ui.HStack():
@@ -924,14 +925,16 @@ class Interfaz:
         )
         punto = self.entrada.get_mouse_coords_pixel(self.raton)
         if self.redimensionando:
-            nombre = self.redimensionando
+            nombre, inicio, anterior = self.redimensionando
             self.tocada = None
             if not self.apretado or self.grabando:
                 self.redimensionando = None
                 return
-            x = punto[0] / ui.Workspace.get_dpi_scale()
             ancho = ui.Workspace.get_main_window_width()
-            medida = max(192, x) if nombre == "Puestos" else max(220, ancho - x)
+            delta = (punto[0] - inicio) / ui.Workspace.get_dpi_scale()
+            medida = (
+                max(192, anterior + delta) if nombre == "Puestos" else max(220, anterior - delta)
+            )
             self.anchos[nombre] = min(round(medida), int(ancho * 0.32))
             self._medida = None
             self._colocar()
@@ -939,30 +942,48 @@ class Interfaz:
         self.arrastra = self.arrastra and bool(self.apretado)
         if self.s.ocupado:
             self.tocada = None
+            self.en_lienzo = False
         if self.apretado:
             if not antes:
                 self.pulsado, self.tocada = punto, None
+                self.girando = False
+                self.en_lienzo = not self.s.ocupado and self._en_lienzo(punto)
+            elif self.en_lienzo and not self.s.ocupado:
+                origen = self.soltado if self.girando else self.pulsado
+                dx, dy = punto[0] - origen[0], punto[1] - origen[1]
+                if (dx or dy) and (self.girando or max(abs(dx), abs(dy)) > PULSO_PX):
+                    self.girando = True
+                    escala = 0.005 / ui.Workspace.get_dpi_scale()
+                    self.s.girar(dx * escala, dy * escala)
             self.soltado = punto
         elif self.tocada:
             ruta, self.tocada = self.tocada, None
-            movido = max(abs(a - b) for a, b in zip(self.soltado, self.pulsado, strict=True))
-            x, y = (v / ui.Workspace.get_dpi_scale() for v in self.pulsado)
-            if movido <= PULSO_PX and not any(
+            if self.en_lienzo and not self.girando:
+                self._pulsar(ruta, *(v / ui.Workspace.get_dpi_scale() for v in self.pulsado))
+
+    def _en_lienzo(self, punto):
+        x, y = (v / ui.Workspace.get_dpi_scale() for v in punto)
+
+        def dentro(w):
+            return (
                 w.visible
                 and 0 <= x - w.screen_position_x <= w.computed_width
                 and 0 <= y - w.screen_position_y <= w.computed_height
-                for w in (
-                    self.vistas,
-                    self.pisos,
-                    self.detener,
-                    self.leyenda,
-                    self.marcado,
-                    self.inventario,
-                    self.interior,
-                    self.existencias,
-                )
-            ):
-                self._pulsar(ruta, x, y)
+            )
+
+        return dentro(self.rotulos) and not any(
+            dentro(w)
+            for w in (
+                self.vistas,
+                self.pisos,
+                self.detener,
+                self.leyenda,
+                self.marcado,
+                self.inventario,
+                self.interior,
+                self.existencias,
+            )
+        )
 
     def _pulsar(self, ruta, x, y):
         """Lee del dibujo el punto pulsado, que dice qué bastidor es entre los que comparten elemento."""
