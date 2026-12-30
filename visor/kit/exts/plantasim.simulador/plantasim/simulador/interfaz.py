@@ -1122,6 +1122,10 @@ class Interfaz:
             if r["peor"]:
                 r["label"].color = self.estilo["Label"]["color"]
 
+    def _retroceso(self, maniobra):
+        self.s.saltar(maniobra["t"])
+        self.s.ver("plano", muelle=maniobra["puerta"])
+
     def _menu(self):
         self.menu = ui.Menu("Menú", style=self.estilo)
         opciones = [
@@ -1140,6 +1144,13 @@ class Interfaz:
             ("Copiar código de ejecución", self._copiar),
         ]
         with self.menu:
+            for m in self.s.turno["retrocesos"]:
+                hora = reloj(m["t"] + self.s.turno["origen_s"])
+                ui.MenuItem(
+                    f"Retroceso {m['nombre']} · {hora}", triggered_fn=partial(self._retroceso, m)
+                )
+            if self.s.turno["retrocesos"]:
+                ui.Separator()
             for o in opciones:
                 if o:
                     ui.MenuItem(o[0], triggered_fn=lambda accion=o[1]: self.lanzar(accion()))

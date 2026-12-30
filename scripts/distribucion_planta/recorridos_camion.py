@@ -178,10 +178,20 @@ def hasta_muelle(origen, puerta, directriz):
     return ida + [(*f[:2], f[2] + vueltas[2], f[3] + vueltas[3], *f[4:]) for f in atras[1:]]
 
 
-def salida(puerta):
+def salida(puerta, desvio=0.0):
     pose = _en_muelle(puerta)
-    fuera = [(*pose, 0.0, 1), *tramos(pose, f"salida/{puerta[-1]}")]
+    fuera = [(*pose, 0.0, 1)]
+    if desvio:
+        fuera += avanzar(pose, desvio, 0.0, 1)
+    fuera += tramos(list(fuera[-1][:4]), f"salida/{puerta[-1]}")
     corredor = [tuple(p) for p in patio()["corredores"][puerta] if p[1] < fuera[-1][1] - 8]
+    if desvio:
+        # Abrir el giro por delante de la tractora del dúo y recuperar el carril en 30 m.
+        def desplazar(x, y):
+            u = max(0.0, min(1.0, (y - 20) / 30))
+            return x - desvio * u * u * (3 - 2 * u), y
+
+        corredor = [desplazar(*p) for p in corredor]
     return fuera + seguir(list(fuera[-1][:4]), corredor[:-1], corredor[-1], redondeada=True)
 
 
@@ -225,6 +235,7 @@ def calcular():
             ],
         )
         legs[f"salida/{puerta}"] = salida(puerta)
+    legs["salida_duo_aparcado/IN-2"] = salida("IN-2", desvio=6.0)
     return legs
 
 

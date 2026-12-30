@@ -251,13 +251,7 @@ def dar_fases(lista, dura):
         (60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min) for v in lista
     )
     out2 = [(v.admitido_s, 60 * v.camion.salida_min) for v in lista if v.puerta == "OUT-2"]
-    patio_ajeno = [
-        (v.id, 60 * v.camion.entrada_playa_min, 60 * v.camion.atraque_min) for v in lista
-    ] + [
-        (v.id, 60 * (v.camion.salida_min - v.camion.t_man_out), 60 * v.camion.salida_min)
-        for v in lista
-    ]
-    especiales = 0
+    directas = []
     for v in sorted(lista, key=lambda v: v.admitido_s):
         entrada = 60 * v.camion.entrada_playa_min
         plaza = entra = None
@@ -276,16 +270,33 @@ def dar_fases(lista, dura):
             and "directo_ems/OUT-1" in dura
             and not any(a < 60 * v.camion.salida_min and v.admitido_s < b for a, b in out2)
         ):
-            ventana_exclusiva = not any(
-                oid != v.id and a < 60 * v.camion.salida_min and v.admitido_s < b
-                for oid, a, b in patio_ajeno
-            )
-            especiales += 1
-            if ventana_exclusiva:
-                v.conjunto = "duo"
-            elif especiales % 5 == 2:
-                v.conjunto = "ems"
+            directas.append(v)
         v.fases = fases_visita(v, plaza, dura, entra)
+
+    # El dúo necesita el patio libre al maniobrar. Ya atracado, admite la salida
+    # de IN-2 por el recorrido que rodea su tractora.
+    for v in directas:
+        inicio, fin = v.fases[0]["inicio_s"], v.fases[-1]["fin_s"]
+        cruces = [
+            f
+            for otra in lista
+            if otra is not v
+            for f in otra.fases
+            if f["ruta"] and f["inicio_s"] < fin and inicio < f["fin_s"]
+        ]
+        desvio = "salida_duo_aparcado/IN-2"
+        admite_duo = all(
+            f["ruta"] == "salida/IN-2"
+            and desvio in dura
+            and f["inicio_s"] >= 60 * v.camion.atraque_min
+            and f["fin_s"] <= v.fases[-1]["inicio_s"]
+            for f in cruces
+        )
+        v.conjunto = "duo" if admite_duo else "ems"
+        v.fases = fases_visita(v, None, dura, None)
+        if admite_duo:
+            for f in cruces:
+                f["ruta"] = desvio
 
 
 class Jornada:

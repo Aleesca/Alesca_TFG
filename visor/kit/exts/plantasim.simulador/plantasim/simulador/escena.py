@@ -137,7 +137,7 @@ class Escena:
         if not guardada:
             raise ValueError("No se ha podido guardar la escena")
 
-    def aplicar(self, cuadro):
+    def aplicar(self, cuadro, maniobra):
         if self.por_vincular:
             self._vincular()
         nuevas = cuadro["nuevas"]
@@ -147,7 +147,9 @@ class Escena:
             (m, self.logistica.modelo(m["modelo"], m.get("visita"))) for m in nuevas["modelos"]
         ]
         self.logistica.llenar(cuadro["huecos"])
-        self.exterior.actualizar(cuadro["civil_s"] if cuadro["raices"]["Planta"] else None)
+        self.exterior.actualizar(
+            cuadro["civil_s"] if cuadro["raices"]["Planta"] else None, maniobra
+        )
         self.logistica.senalar(*(cuadro["senal"] or (None, None)))
         if cuadro["marcas"] is not None:
             self.logistica.marcar(cuadro["marcas"])

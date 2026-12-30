@@ -25,7 +25,7 @@ import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
-import { enCaja, enPatio } from "./patio.mjs";
+import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
 import { celdaTapa } from "./tapa.mjs";
@@ -1310,14 +1310,18 @@ test("el EMS retrocede de una vez y el dúo corrige hacia delante antes del atra
     const ruta = "directo_" + conjunto + "/OUT-1";
     const { poses, parada } = recinto.rutas[ruta];
     assert.ok(parada);
-    const fin_s = poses.at(-1)![0] + 25;
-    const fases = [{ nombre: "maniobra", inicio_s: 0, fin_s, ruta }];
-    const camion = { ...jornada.logistica!.camiones[0], conjunto, puerta: "OUT-1", fases };
+    const camion = jornada.logistica!.camiones.find((c) => c.conjunto === conjunto);
+    assert.ok(camion, conjunto);
+    const fase = camion.fases.find((f) => f.ruta === ruta);
+    assert.ok(fase);
+    const { inicio_s, fin_s } = fase;
     const pose = (t: number) => enPatio(camion, recinto.rutas, t)!;
-    const alto = poses[parada][0];
+    const alto = inicio_s + poses[parada][0];
     assert.equal(pose(alto + 2).ruedas, pose(alto + 23).ruedas);
     const sentidos: number[] = [];
-    for (let t = alto + 25.1; t < fin_s; t += 0.1) {
+    const [salto] = retrocesos([camion], recinto.rutas);
+    assert.ok(pose(salto.t + 0.1).marchaAtras);
+    for (let t = salto.t + 0.1; t < fin_s; t += 0.1) {
       const p = pose(t);
       assert.equal(p.caja, 1);
       const sentido = Math.sign(p.ruedas - pose(t - 0.05).ruedas);
@@ -1354,7 +1358,9 @@ test("los camiones del recinto no se pisan", () => {
       const p = enPatio(c, recinto.rutas, t);
       if (!p) return [];
       const k = enCaja(p, [0, 0, 0], recinto.enganche_m);
-      return [{ id: c.id, cajas: [caja(p.x, p.y, p.tractora, [-0.9, 5.1], 1.25), caja(k.x, k.y, p.semirremolque, [-12, 1.5], 1.275)] }];
+      const intermedios = modulos(p, recinto.enganche_m).slice(0, -1).map((m) =>
+        caja(m.x, m.y, m.rumbo, m.nombre === "Link" ? [-8.8, 0.95] : m.nombre === "Dolly" ? [-5.1, 0] : [-12, 1.7], 1.28));
+      return [{ id: c.id, cajas: [caja(p.x, p.y, p.tractora, [-0.9, 5.1], 1.25), ...intermedios, caja(k.x, k.y, p.semirremolque, [-12, 1.5], 1.275)] }];
     });
     huellas.forEach((a, i) =>
       huellas.slice(i + 1).forEach((b) => {

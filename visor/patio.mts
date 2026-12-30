@@ -32,7 +32,18 @@ function marcha({ poses, parada }: Trayecto, s: Segundos, dura: Segundos) {
   const escala = Math.min(1, dura / (total + ABRIR_S));
   const espera = dura - total * escala, alto = poses[parada][0] * escala;
   const pausa = acotar((s - alto) / espera);
-  return { s: (s - pausa * espera) / escala, pausa, espera };
+  return { s: (s - pausa * espera) / escala, pausa, espera, retroceso: alto + espera };
+}
+
+export function retrocesos(camiones: Camion[], rutas: Record<string, Trayecto>) {
+  return camiones.flatMap((c) => {
+    if (c.conjunto !== "ems" && c.conjunto !== "duo") return [];
+    const f = c.fases.find((f) => f.nombre === "maniobra");
+    if (!f?.ruta) return [];
+    const { retroceso } = marcha(rutas[f.ruta], 0, f.fin_s - f.inicio_s);
+    if (retroceso === undefined) return [];
+    return [{ nombre: c.conjunto === "ems" ? "EMS" : "Dúo-tráiler", puerta: c.puerta, t: f.inicio_s + retroceso }];
+  });
 }
 
 /**

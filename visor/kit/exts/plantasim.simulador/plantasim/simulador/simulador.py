@@ -27,6 +27,7 @@ class Simulador:
         self.turno = self.cuadro = self.vista = self.archivo = None
         self.t = 0.0
         self.modo, self.seleccion = "planta", 0
+        self.muelle = None
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
@@ -86,7 +87,7 @@ class Simulador:
         self.escena.logistica.preparar_marcas(self.turno["marcas"])
         self._avisar("turno")
 
-    def ver(self, modo):
+    def ver(self, modo, muelle=None):
         if self.ocupado:
             return
         cambia_velocidad = (
@@ -95,6 +96,7 @@ class Simulador:
             or (modo == "pieza") != (self.modo == "pieza")
         )
         self.modo = modo
+        self.muelle = muelle
         self._por_ver = "velocidad" if cambia_velocidad else True
 
     def elegir(self, i):
@@ -208,6 +210,14 @@ class Simulador:
         velocidades = self.vista["velocidades"]
         if velocidad or self.velocidad not in velocidades["valores"]:
             self.velocidad = velocidades["inicial"]
+        if self.muelle:
+            geo = self.escena.logistica.geo
+            largo, ancho = geo["nave_m"]
+            y = geo["puertas"][self.muelle]
+            self.velocidad = 1
+            self.vista["camara"].update(
+                objetivo=[-24 - largo / 2, 0, ancho / 2 - (y - 20)], escala=33, ancho=31
+            )
         if self.modo != "pieza":
             self.encuadrar(self.vista["camara"])
         cuadro = await self.pedir_cuadro()
@@ -296,7 +306,7 @@ class Simulador:
         )
 
     def mostrar(self, cuadro):
-        self.escena.aplicar(cuadro)
+        self.escena.aplicar(cuadro, self.muelle is not None)
         self.cuadro = cuadro
         self._avisar("cuadro")
 
