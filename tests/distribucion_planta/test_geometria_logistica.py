@@ -85,6 +85,28 @@ def test_los_rumbos_no_dan_vueltas_de_mas(rutas):
             assert max(abs(a[i] - b[i]) for i in (2, 3)) < math.radians(5), nombre
 
 
+def test_giro_de_los_conjuntos_largos_en_out1():
+    rutas = recorridos.calcular_especiales()
+    for nombre, tipo in (("ems", "b_double"), ("duo", "duo")):
+        tractor, cadena, _ = recorridos.motor.make_vehicle(
+            {"geometria": tipo}, link_axle_m=6.4, dolly_delta_m=0.0
+        )
+        filas, n = rutas[f"directo_{nombre}/OUT-1"]
+        # La vuelta anterior llevaba el link del EMS a 75° con el segundo remolque.
+        for fila in filas:
+            assert all(abs(a - b) < math.pi / 4 for a, b in itertools.pairwise(fila[2:n]))
+        cuerpos = [
+            recorridos.motor.rectangle_for_pose(p)
+            for f in filas[::3]
+            for p in recorridos.motor.pose_geometry(f[:n], tractor, cadena)
+        ]
+        barrido = unary_union(cuerpos)
+        assert barrido.bounds[2] < 0.01
+        for puerta, y in geometria.puertas().items():
+            if puerta != "OUT-1":
+                assert barrido.distance(box(-recorridos.LARGO, y - 1.3, 0, y + 1.3)) > 1
+
+
 def test_recorridos_libran_la_nave_y_los_camiones_parados(rutas):
     nave = box(0, 0, *geometria.calcular()["nave_m"])
     ocupado = {

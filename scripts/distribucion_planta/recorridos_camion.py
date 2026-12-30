@@ -48,6 +48,8 @@ SEPARACION_PUERTAS_M = 3.0
 CARRIL_NORTE_X_M, GIRO_NORTE_M = -50.0, 44.0
 # Marcha en el recinto: avance recto, avance en curva y retroceso, en m/s, y aceleración en m/s².
 VELOCIDAD_M_S, EN_CURVA_M_S, RETROCESO_M_S, ACELERACION_M_S2 = 3.0, 1.8, 0.8, 0.4
+ALINEACION_M = 25.0
+CAMBIO_MARCHA_S = 1.5
 
 TRACTOR, CADENA, _ = motor.make_vehicle(maniobras.VEHICULO)
 LARGO_TRASERO, LARGO, ANCHO, _ = maniobras.unidades_estudio(TRACTOR, CADENA[0])
@@ -88,8 +90,8 @@ def avanzar(pose, metros, curvatura, sentido):
     return filas
 
 
-def redondear(puntos):
-    """La directriz con un arco en cada esquina, del mayor radio que cabe hasta ``RADIO_M``."""
+def redondear(puntos, radio_max=RADIO_M):
+    """La directriz con un arco en cada esquina, del mayor radio que cabe hasta el radio máximo."""
     curva = [puntos[0]]
     for a, p, b in zip(puntos, puntos[1:], puntos[2:], strict=False):
         entra, sale = (math.atan2(q[1] - o[1], q[0] - o[0]) for o, q in ((a, p), (p, b)))
@@ -97,7 +99,7 @@ def redondear(puntos):
         if abs(giro) < 1e-3:
             continue
         medio = math.tan(abs(giro) / 2)
-        corte = min(RADIO_M * medio, 0.48 * math.dist(a, p), 0.48 * math.dist(p, b))
+        corte = min(radio_max * medio, 0.48 * math.dist(a, p), 0.48 * math.dist(p, b))
         radio, signo = corte / medio, math.copysign(1, giro)
         cx = p[0] - corte * math.cos(entra) - signo * radio * math.sin(entra)
         cy = p[1] - corte * math.sin(entra) + signo * radio * math.cos(entra)
@@ -275,6 +277,28 @@ def _ajustar_cadena(filas, llegada, n_est):
     return corregidas
 
 
+def _retroceso_cadena(pose, arco, cadena):
+    """Desde el muelle hacia fuera: recta de atraque, cuarto de vuelta y alineación."""
+    # Dos rampas de volante. La integral de la curvatura debe seguir siendo 90 grados.
+    rampa = 3.0
+    # Se integra desde el atraque. En sentido real, el dúo avanza para enderezarse
+    # antes de retroceder en línea recta. El EMS enlaza directamente con la recta.
+    correccion = 3.0 if len(cadena) == 3 else 0.0
+    giro = math.radians(5) if correccion else 0.0
+    filas = [(*pose, 0.0, 1), *_tramos_cadena(pose, [(3.0 + correccion, 0.0)], cadena)]
+    if correccion:
+        for _ in range(round(correccion / PASO_M)):
+            p = motor.rk4_step(filas[-1][:-2], PASO_M, giro / correccion, -1, cadena, ENGANCHE)
+            filas.append((*p, giro / correccion, -1))
+    tramos = []
+    for k in range(round(arco / PASO_M)):
+        s = (k + 0.5) * PASO_M
+        factor = min(1.0, s / rampa, (arco - s) / rampa)
+        tramos.append((PASO_M, factor * (NORTE + giro) / (arco - rampa)))
+    tramos.append((ALINEACION_M, 0.0))
+    return filas + _tramos_cadena(filas[-1][:-2], tramos, cadena)
+
+
 def calcular_especiales():
     """Recorridos de EMS (25,36 m) y dúo-tráiler (32,10 m) en ventana exclusiva en ``OUT-1``."""
     specs = {
@@ -282,19 +306,19 @@ def calcular_especiales():
             {"geometria": "b_double"},
             {"link_axle_m": 6.4},
             ((3.0, 0.0), (14.0, 0.052), (16.0, 0.048), (12.0, 0.015)),
-            ((3.0, 0.0), (12.0, 0.055), (14.0, 0.052), (25.0, 0.0)),
+            29.0,
         ),
         "duo": (
             {"geometria": "duo"},
             {"dolly_delta_m": 0.0},
             ((1.0, 0.0), (12.0, 0.068), (13.0, 0.062), (10.0, 0.015)),
-            ((1.0, 0.0), (11.0, 0.070), (12.0, 0.065), (25.0, 0.0)),
+            26.0,
         ),
     }
     y_out1 = puertas()["OUT-1"]
     corredor_out1 = [tuple(p) for p in patio()["corredores"]["OUT-1"]]
     legs = {}
-    for nombre, (spec, kw, tramos_sal, tramos_ret) in specs.items():
+    for nombre, (spec, kw, tramos_sal, arco) in specs.items():
         _, cadena, _ = motor.make_vehicle(spec, **kw)
         n_est = 3 + len(cadena)
         largo_detras = sum(b["rear_hitch_m"] for b in cadena[:-1]) + cadena[-1]["rear_m"] - ENGANCHE
@@ -308,12 +332,22 @@ def calcular_especiales():
         parada = list(entero[corte][:n_est])
         carril = parada[0]
 
-        ret_f = [(*pose0, 0.0, 1), *_tramos_cadena(pose0, tramos_ret, cadena)]
-        atras = [(*f[:-1], -1) for f in reversed(ret_f)]
+        ret_f = _retroceso_cadena(pose0, arco, cadena)
+        # El sentido y la curvatura describen el paso que termina en la fila.
+        atras = [(*ret_f[-1][:-2], 0.0, -1)]
+        for a, b in itertools.pairwise(reversed(ret_f)):
+            atras.append((*b[:-2], a[-2], -a[-1]))
         previa = list(atras[0][:n_est])
-        tang = (previa[0] - 45.0 * math.cos(previa[2]), previa[1] - 45.0 * math.sin(previa[2]))
-        directriz = [(carril, -2.0), (-46.0, 32.0), (-46.0, tang[1]), tang]
-        ida = _ajustar_cadena(_seguir_cadena(parada, directriz, previa, cadena), previa, n_est)
+        x, y = previa[:2]
+        carril_ida = -10.0
+        radio = (carril_ida - x) / 2
+        # Media vuelta amplia delante de OUT-1 y recta tangente para desplegar la cadena.
+        alto = y + ALINEACION_M + radio
+        directriz = [(carril, -2.0), (carril_ida, 18.0), (carril_ida, alto), (x, alto)]
+        puntos = redondear([tuple(parada[:2]), *directriz, (x, y)], radio)
+        ida = _ajustar_cadena(
+            _seguir_cadena(parada, puntos[1:-1], previa, cadena, redondeada=True), previa, n_est
+        )
         vueltas = [
             math.tau * round((a - b) / math.tau)
             for a, b in zip(ida[-1][:n_est], previa, strict=True)
@@ -341,10 +375,10 @@ def parada_intermedia(nombre, filas, n_est=4):
     """Pose en que el conductor abre o cierra las puertas de la caja, o ``None``."""
     if nombre.startswith("salida"):
         return round(SEPARACION_PUERTAS_M / PASO_M)
-    return next((k for k, f in enumerate(filas) if f[n_est + 1] < 0), None)
+    return next((k - 1 for k, f in enumerate(filas) if f[n_est + 1] < 0), None)
 
 
-def cronometrar(filas, parada, n_est=4):
+def cronometrar(filas, paradas, n_est=4):
     """Segundos de marcha hasta cada pose, con arranque y frenada en los extremos y en la parada."""
     v = [
         RETROCESO_M_S
@@ -354,7 +388,14 @@ def cronometrar(filas, parada, n_est=4):
         else VELOCIDAD_M_S
         for f in filas
     ]
-    for k in {0, len(filas) - 1, parada or 0}:
+    if filas[-1][-1] < 0:
+        # Tras la primera inversión también se hace despacio la corrección hacia delante.
+        for k in range(min(paradas), len(filas)):
+            angulo = max(abs(a - b) for a, b in itertools.pairwise(filas[k][2:n_est]))
+            distancia = math.dist(filas[k][:2], filas[-1][:2])
+            limite = RETROCESO_M_S / (1 + angulo)
+            v[k] = min(limite, 0.25 + 0.15 * distancia)
+    for k in {0, len(filas) - 1, *paradas}:
         v[k] = 0.0
     paso = [math.dist(a[:2], b[:2]) for a, b in itertools.pairwise(filas)]
     for k, d in enumerate(paso):
@@ -375,28 +416,35 @@ def exportar():
     ]
     for nombre, filas, n_est in todos:
         parada = parada_intermedia(nombre, filas, n_est)
-        tiempos = cronometrar(filas, parada, n_est)
+        cambios = {i for i, (a, b) in enumerate(itertools.pairwise(filas)) if a[-1] != b[-1]}
+        paradas = cambios | ({parada} if parada is not None else set())
+        tiempos = cronometrar(filas, paradas, n_est)
         metros = [0.0]
         for a, b in itertools.pairwise(filas):
             metros.append(metros[-1] + b[n_est + 1] * math.dist(a[:2], b[:2]))
-        guardadas = sorted({*range(0, len(filas), CADA), len(filas) - 1, parada or 0})
+        guardadas = sorted({*range(0, len(filas), CADA), len(filas) - 1, *paradas})
+        poses = []
+        demora = 0.0
+        for k in guardadas:
+            f = filas[k]
+            fila = [
+                tiempos[k] + demora,
+                *f[:3],
+                f[n_est - 1],
+                f[n_est],
+                metros[k],
+                *f[3 : n_est - 1],
+            ]
+            poses.append([round(v, 4) for v in fila])
+            if k in cambios and k != parada:
+                # Mantener la pose al invertir y colocar la dirección para el siguiente tramo.
+                demora += CAMBIO_MARCHA_S
+                quieto = poses[-1].copy()
+                quieto[0] = round(tiempos[k] + demora, 4)
+                quieto[5] = round(filas[k + 1][n_est], 4)
+                poses.append(quieto)
         rutas[nombre] = {
-            "poses": [
-                [
-                    round(v, 4)
-                    for v in (
-                        tiempos[k],
-                        filas[k][0],
-                        filas[k][1],
-                        filas[k][2],
-                        filas[k][n_est - 1],
-                        filas[k][n_est],
-                        metros[k],
-                        *filas[k][3 : n_est - 1],
-                    )
-                ]
-                for k in guardadas
-            ],
+            "poses": poses,
             "parada": guardadas.index(parada) if parada else None,
         }
     return rutas

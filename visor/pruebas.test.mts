@@ -1305,6 +1305,35 @@ test("cada visita mueve la carga que declara y ocupa sola su puerta y el patio d
     sinSolape(camiones.filter((c) => c.puerta === puerta).map((c) => [c.fases.find((f) => f.nombre === "maniobra")!.inicio_s, c.fases.at(-1)!.inicio_s, c.id]), puerta);
 });
 
+test("el EMS retrocede de una vez y el dúo corrige hacia delante antes del atraque", () => {
+  for (const conjunto of ["ems", "duo"]) {
+    const ruta = "directo_" + conjunto + "/OUT-1";
+    const { poses, parada } = recinto.rutas[ruta];
+    assert.ok(parada);
+    const fin_s = poses.at(-1)![0] + 25;
+    const fases = [{ nombre: "maniobra", inicio_s: 0, fin_s, ruta }];
+    const camion = { ...jornada.logistica!.camiones[0], conjunto, puerta: "OUT-1", fases };
+    const pose = (t: number) => enPatio(camion, recinto.rutas, t)!;
+    const alto = poses[parada][0];
+    assert.equal(pose(alto + 2).ruedas, pose(alto + 23).ruedas);
+    const sentidos: number[] = [];
+    for (let t = alto + 25.1; t < fin_s; t += 0.1) {
+      const p = pose(t);
+      assert.equal(p.caja, 1);
+      const sentido = Math.sign(p.ruedas - pose(t - 0.05).ruedas);
+      if (sentido && sentido !== sentidos.at(-1)) {
+        assert.equal(p.marchaAtras, sentido < 0);
+        sentidos.push(sentido);
+      }
+    }
+    assert.deepEqual(sentidos, conjunto === "duo" ? [-1, 1, -1] : [-1]);
+    const final = pose(fin_s - 0.01);
+    const cola = enCaja(final, [-12, 0, 0], recinto.enganche_m);
+    assert.ok(Math.abs(cola.y - recinto.puertas["OUT-1"]) < 0.01 && Math.abs(cola.x) < 0.3);
+    assert.ok(final.extras.every((a) => Math.abs(a - final.tractora) < 0.001));
+  }
+});
+
 test("los camiones del recinto no se pisan", () => {
   const caja = (x: number, y: number, a: number, [x0, x1]: number[], medio: number) => {
     const [c, s] = [Math.cos(a), Math.sin(a)];
