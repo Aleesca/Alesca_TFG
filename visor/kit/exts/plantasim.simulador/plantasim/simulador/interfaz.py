@@ -787,13 +787,13 @@ class Interfaz:
 
     def _leyenda(self):
         self.leyenda.clear()
-        self.cuentas, self.ultimos = {}, None
+        self.cuentas, self.fichas, self.ultimos = {}, {}, None
         with self.leyenda:
             for x in self.s.leyenda():
                 k = x.get("k")
                 with ui.ZStack(width=0):
                     if k:
-                        ui.Rectangle(
+                        self.fichas[k] = ui.Rectangle(
                             name="fila",
                             selected=k == self.filtrado,
                             tooltip="Dejar en la lista solo los puestos en este estado",
@@ -821,9 +821,8 @@ class Interfaz:
         self.filtrado = None if estado == self.filtrado else estado
         if self.filtrado and not self.desplegado("Puestos"):
             self.panel("Puestos")
-        self._leyenda()
-        if self.s.cuadro:
-            self._estados(self.s.cuadro["estados"])
+        for k, ficha in self.fichas.items():
+            ficha.selected = k == self.filtrado
         self._filtrar()
 
     def _elegir_velocidad(self, valores):
