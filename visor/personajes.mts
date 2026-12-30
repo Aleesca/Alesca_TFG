@@ -36,13 +36,21 @@ export function reparto(dotacion: Record<string, number>) {
 }
 
 const VACIA = new T.BufferGeometry();
-/** Figura con una instancia por parte del cuerpo, sin malla. Devuelve la función que la coloca o la esconde. */
+const MARGEN_M = 3; // lo que abulta una persona, con su sombra
+/**
+ * Figura con una instancia por parte del cuerpo, sin malla. Devuelve la función que la coloca o la esconde.
+ * Con `campo`, quien está fuera de él se queda en su último sitio si tampoco se ve allí.
+ */
 export function figura(grupo: T.Object3D, { modelo }: Personaje, ruta: string[]) {
   const partes = new T.InstancedMesh(VACIA, undefined, PARTES.length);
   partes.userData = { modelo, ruta: (i: number) => [...ruta, PARTES[i]] };
   partes.visible = false;
   grupo.add(partes);
-  return (huesos: T.Matrix4[] | null) => {
+  const sitio = new T.Vector3();
+  return (huesos: T.Matrix4[] | null, campo?: { ve(centro: T.Vector3, radio: number): boolean } | null) => {
+    const { array } = partes.instanceMatrix;
+    if (huesos && campo && !campo.ve(sitio.setFromMatrixPosition(huesos[0]), MARGEN_M) &&
+      !(partes.visible && campo.ve(sitio.fromArray(array, 12), MARGEN_M))) return;
     partes.visible = Boolean(huesos);
     huesos?.forEach((m, i) => partes.setMatrixAt(i, m));
     partes.instanceMatrix.needsUpdate = true;

@@ -14,6 +14,7 @@ import { camara, nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { equipar } from "./interiores.mjs";
+import { figura, personaje } from "./personajes.mjs";
 import { conectarPisos, oficinistas, tramo } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto, pisar, suelta } from "./personas.mjs";
@@ -1588,6 +1589,29 @@ test("el zoom recupera la animación solo en los puestos dentro de campo", () =>
   assert.equal(vista(12).detalle(puesto), true);
   puesto.centro.x = 80;
   assert.equal(vista(12).detalle(puesto), false);
+});
+
+test("una persona fuera de cámara no se mueve, pero sale de la imagen y vuelve a su sitio al enfocarla", () => {
+  const grupo = new Group();
+  const poner = figura(grupo, personaje("mecanizado", 0), ["Personal", "0"]);
+  const partes = grupo.children[0] as InstancedMesh;
+  const en = (x: number) => PARTES.map(() => new Matrix4().makeTranslation(x, 1, 0));
+  const cerca = (centro: number) => ({ ve: ({ x }: Vector3, radio: number) => Math.abs(x - centro) < 10 + radio });
+  const sitio = () => partes.visible && partes.instanceMatrix.array[12];
+  poner(en(50), cerca(0));
+  assert.equal(sitio(), false);
+  poner(en(5), cerca(0));
+  assert.equal(sitio(), 5);
+  poner(en(50), cerca(0));
+  assert.equal(sitio(), 50);
+  poner(en(60), cerca(0));
+  assert.equal(sitio(), 50);
+  poner(en(200), cerca(50));
+  assert.equal(sitio(), 200);
+  poner(en(210), null);
+  assert.equal(sitio(), 210);
+  poner(null, cerca(0));
+  assert.equal(sitio(), false);
 });
 
 test("ningún camión cruza una barrera cerrada, ni la rodea, ni pisa la isleta o la garita", () => {

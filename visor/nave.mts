@@ -217,6 +217,8 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
   return { orto: true, piso, escala: 88, ancho: 116, objetivo: [0, 0, 0], desde };
 }
 
+const OFICINAS = { centro: new T.Vector3(72, 5, 36.6), tam: new T.Vector3(36, 11, 20) };
+
 // En perspectiva, la altura de la ventana se mide a un metro del ojo.
 export function visibilidad({ matriz, ojo, alto, orto, fachada }: Campo) {
   const campo = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().fromArray(matriz));
@@ -435,9 +437,10 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   const vestir = new Map([...personajes].map(([quien, suyo]) => [quien, figura(grupo, suyo, ["Personal", quien])]));
   // Cada piso lleva a su gente, así que se oculta con él.
   const oficina = oficinistas(0).map(({ piso, nombre, personaje }) => figura(pisos[piso], personaje, ["Oficinas", nombre]));
-  function llenarOficinas(t: Segundos, detalle: boolean) {
+  function llenarOficinas(t: Segundos, zancada: boolean, campo?: ReturnType<typeof visibilidad> | null) {
+    const detalle = zancada && (!campo || campo.detalle(OFICINAS));
     oficinistas(t, detalle).forEach(({ postura, lugar, personaje }, i) =>
-      oficina[i](esqueleto(postura, personaje.cuerpo).map((m) => m.premultiply(matriz.makeTranslation(...lugar as T.Vector3Tuple)))),
+      oficina[i](esqueleto(postura, personaje.cuerpo).map((m) => m.premultiply(matriz.makeTranslation(...lugar as T.Vector3Tuple))), campo),
     );
   }
   const enPlano = new T.Matrix4().setPosition(origen(0, 0));
@@ -556,7 +559,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         balizas.setMatrixAt(j, baliza(p, estado(e)));
         if (huesos) {
           const quien = u.grupo + "/" + e!.persona;
-          vestir.get(quien)!(huesos);
+          vestir.get(quien)!(huesos, campo);
           vistos.add(quien);
           presentes++;
         }
@@ -566,10 +569,10 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
           marca.matrixWorldNeedsUpdate = true;
         }
       });
-      llenarOficinas(t, zancada);
+      llenarOficinas(t, zancada, campo);
       const sueltas = libres(turno, t, zancada);
       for (const { nombre: quien, huesos } of sueltas) {
-        vestir.get(quien)!(huesos);
+        vestir.get(quien)!(huesos, campo);
         vistos.add(quien);
       }
       for (const [quien, poner] of vestir) if (!vistos.has(quien)) poner(null);
