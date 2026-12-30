@@ -8,6 +8,7 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 import almacen_datos as datos
+import cierre_parcela
 import geometria_logistica as geometria
 import recorridos_camion as recorridos
 
@@ -136,4 +137,20 @@ def test_los_dos_carriles_del_vial_admiten_el_cruce_de_conjuntos_largos():
         assert vial.contains(b.buffer(0.9).intersection(tramo)), nombre
     entradas = unary_union([b for n, b in barridos.items() if n.startswith("acceso")])
     salidas = unary_union([b for n, b in barridos.items() if n.startswith("salida")])
-    assert entradas.distance(salidas) > 1
+    assert entradas.distance(salidas) > 1.1
+
+
+def test_la_boca_admite_los_giros_desde_y_hacia_los_dos_sentidos_de_la_calle():
+    plano = recorridos.patio()
+    frente, _ = cierre_parcela._frente_y_lindero(Polygon(plano["parcela"][0]))
+    calzada = cierre_parcela._calle(frente.simplify(0.25))[0]["calzada"]
+    firme = [Polygon(plano[k][0]) for k in ("vial", "entronque")]
+    firme = unary_union([*firme, calzada]).buffer(0.05)
+    zona = box(20, -160, 85, -101)
+    isleta = box(*cierre_parcela.ISLETA_M)
+    giros = cierre_parcela.giros_calle()
+    assert len(giros) == 12
+    for nombre, barrido in giros.items():
+        # Medio metro hasta los bordillos y hasta la isleta de la portería.
+        assert zona.difference(firme).distance(barrido) > 0.5, nombre
+        assert barrido.distance(isleta) > 0.5, nombre

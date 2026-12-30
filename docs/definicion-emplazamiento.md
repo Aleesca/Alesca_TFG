@@ -337,9 +337,9 @@ ha encontrado un itinerario de
 emergencia que nombre la calle París, Senda de los Pastores o I-12. La
 relación de planes municipales homologados anota para Tarancón un PAM FEMAS
 de 22/07/2021 y solo publica tipo y fecha. El vial PCI interior medido sigue
-siendo el vial interior de la parcela. Tampoco se ha encontrado la sección,
-la anchura, el sentido, las rasantes ni un acceso medido de la calle París
-frente a I-12. Un solape nulo no acredita
+siendo el vial interior de la parcela. Tampoco se ha encontrado un proyecto
+que publique la sección, el sentido o las rasantes de la calle París frente a
+I-12. Un solape nulo no acredita
 simultaneidad y los barridos preliminares no constituyen certificación de
 acceso.
 [Relación de planes municipales homologados, p. 5](https://112.castillalamancha.es/sites/default/files/2025-06/Planes%20Municipales%20Homologados%20WEB%2017-06-25.pdf#page=5).
@@ -422,11 +422,12 @@ Salado, y no lista la parcela ni la EDARI industrial.
 [Censo de vertidos de la CHT a 31 de diciembre de 2025](https://www.chtajo.es/documents/d/guest/censo-vertidos-web-31_12_2025-pdf).
 
 La rehabilitación de la urbanización del parque consta como contrato
-formalizado en enero de 2025. No se ha encontrado la sección, la anchura,
-el sentido, las rasantes ni un acceso medido de la calle París frente a
-I-12. El parcelario provincial describe el polígono y recoge que I-10 e
+formalizado en enero de 2025. No se ha encontrado un proyecto que publique la
+sección, el sentido o las rasantes de la calle París frente a I-12. El parcelario provincial describe el polígono y recoge que I-10 e
 I-12 son propiedad de Liberbank, y no publica esas medidas. Los dos accesos
-dibujados siguen siendo trazas conceptuales. El formulario municipal de vado
+dibujados son un anteproyecto. El de camiones se define en los
+[planos 10 a 12](distribucion-planta.md#planos-de-implantación-y-maniobras) con la
+calle medida en la ortofoto PNOA y el terreno del MDT05. El formulario municipal de vado
 pide croquis de localización y memoria justificativa del paso.
 [Parcelario provincial, p. 4](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) ·
 [Expediente municipal de obras 12095/2024](https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BpV7YifSjIMtm4eBPtV6eQ%3D%3D) ·

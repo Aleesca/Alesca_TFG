@@ -101,6 +101,19 @@ def barrido(poses):
     )
 
 
+def barrido_directriz(pose, linea, cadena):
+    """Superficie que pisa un vehículo cuya tractora sigue una directriz ya redondeada."""
+    filas = _seguir_cadena(pose, linea[1:-1], linea[-1], cadena, RADIO_MINIMO_M, redondeada=True)
+    n = 3 + len(cadena)
+    return unary_union(
+        [
+            motor.rectangle_for_pose(cuerpo)
+            for f in filas[::3]
+            for cuerpo in motor.pose_geometry(list(f[:n]), TRACTOR, cadena)
+        ]
+    )
+
+
 def avanzar(pose, metros, curvatura, sentido):
     """Poses de un tramo de curvatura constante, cada ``PASO_M``."""
     n = max(1, round(metros / PASO_M))

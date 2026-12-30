@@ -22,6 +22,7 @@ CAPAS = {
     "aparcamiento": "APARCAMIENTO",
     "ampliacion": "AMPLIACION",
     "vial": "VIAL_ACCESO",
+    "entronque": "ENTRONQUE",
 }
 
 

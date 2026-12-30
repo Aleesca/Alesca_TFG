@@ -15,19 +15,37 @@ import geometria_logistica as geometria
 import recorridos_camion as recorridos
 
 MODULO_M = 2.5  # paño entre postes
-# Huecos del frente de calle, de oeste a este.
-HUECOS_X_M = {"camiones": (46.7, 58.6), "turismos": (168.9, 175.1), "peatones": (176.6, 177.8)}
+# Huecos del frente de calle, de oeste a este. El de camiones es el ancho de la boca del plano.
+HUECOS_X_M = {"turismos": (168.9, 175.1), "peatones": (176.6, 177.8)}
 # Entre la salida y la entrada solo cabe una isleta. La garita queda al este, junto al carril de entrada.
-ISLETA_M = (52.15, -112.0, 53.25, -95.0)
+ISLETA_M = (52.15, -109.0, 53.25, -93.0)
 GARITA_M = (60.0, -98.0, 62.4, -94.0)  # 4 × 2,4 m
 ACERA_GARITA_M = (59.4, -100.0, 63.2, -92.5)
-# La de salida va más al sur, donde la cola de los conjuntos largos ya sigue recta a la tractora.
-BARRERAS_M = {"Entrada": (53.05, -96.0, 0), "Salida": (52.35, -106.0, 180)}
+# El dúo-tráiler cabe entero entre la barrera de entrada y la calzada. La de salida va más al sur,
+# donde la cola de los conjuntos largos ya sigue recta a la tractora.
+BARRERAS_M = {"Entrada": (53.05, -94.0, 0), "Salida": (52.35, -106.0, 180)}
 PLUMA_M = 6.0
-FIRME_PORTERIA_M = (46.7, -124.0, 59.4, -92.5)
+FIRME_PORTERIA_M = (46.7, -104.0, 59.4, -92.5)
 SENDA_M = (176.0, -107.0, 178.4, -60.0)
 PASEO_M = (1.0, -10.45, 186.0, -6.02)
-ACERA_CALLE_M, CALZADA_CALLE_M, PROLONGA_CALLE_M = 2.2, 9.0, 220
+# Bandas de calle París desde el frente de la parcela, medidas en la ortofoto.
+CALLE_M = {
+    "acera": (0.0, 2.2),
+    "aparcamiento": (2.2, 7.0),
+    "calzada": (7.0, 16.0),
+    "aparcamiento_sur": (16.0, 19.0),
+    "acera_sur": (19.0, 21.3),
+}
+PROLONGA_CALLE_M = 220
+# Distancia al frente por la que circula la tractora en la calle y radio de su giro. Los conjuntos
+# largos abren el giro de salida hacia el oeste.
+GIROS_M = {
+    "entrada/este": (9.25, 13.0),
+    "entrada/oeste": (13.4, 13.0),
+    "salida/este": (13.4, 16.0),
+    "salida/oeste": (9.25, 12.0),
+}
+ABRE_SALIDA_OESTE_M = {"ems": 0.5, "duo": 1.0}
 PASO_ARBOL_M, PASO_SETO_M = 9.0, 0.9
 VISION_GARITA_M = 11.0  # sin árboles alrededor de la garita
 TRAZO_M, CADA_TRAZO_M = 3.5, 9.0
@@ -75,8 +93,8 @@ def _frente_y_lindero(parcela):
     return LineString(puntos[: sur + 1]), LineString([*puntos[sur:], puntos[0]])
 
 
-def _calle(frente, parcela):
-    """Acera, calzada y eje paralelos al frente, prolongadas para que la calle no acabe en los linderos."""
+def _calle(frente):
+    """Bandas y eje de la calle, paralelos al frente y prolongados para que no acaben en los linderos."""
     (ax, ay), (bx, by) = frente.coords[0], frente.coords[-1]
     (cx, cy), (dx, dy) = frente.coords[1], frente.coords[-2]
 
@@ -85,11 +103,50 @@ def _calle(frente, parcela):
         return x + (x - x0) / d * PROLONGA_CALLE_M, y + (y - y0) / d * PROLONGA_CALLE_M
 
     eje = LineString([seguir(ax, ay, cx, cy), *frente.coords, seguir(bx, by, dx, dy)])
-    # El frente va de este a oeste, así que la calle queda a su izquierda.
-    acera = eje.buffer(ACERA_CALLE_M, single_sided=True, join_style="mitre")
-    calle = eje.buffer(ACERA_CALLE_M + CALZADA_CALLE_M, single_sided=True, join_style="mitre")
-    centro = eje.offset_curve(ACERA_CALLE_M + CALZADA_CALLE_M / 2, join_style="mitre")
-    return acera.difference(parcela), calle.difference(acera).difference(parcela), centro
+
+    def hasta(d):
+        # El frente va de este a oeste, así que la calle queda a su izquierda.
+        return eje.buffer(d, single_sided=True, join_style="mitre") if d else Polygon()
+
+    bandas = {k: hasta(b).difference(hasta(a)) for k, (a, b) in CALLE_M.items()}
+    return bandas, eje.offset_curve(sum(CALLE_M["calzada"]) / 2, join_style="mitre")
+
+
+def _orejas(entronque, banda):
+    """Acera que avanza hasta la calzada a los lados de la boca, por detrás de sus bordillos curvos."""
+    return banda.intersection(entronque.minimum_rotated_rectangle).difference(entronque)
+
+
+def giros_calle():
+    """Superficie barrida al entrar desde cada sentido de calle París y al salir hacia él."""
+    parcela = Polygon(recorridos.patio()["parcela"][0])
+    frente = _frente_y_lindero(parcela)[0].simplify(0.25)
+    (bx, by), (ax, ay) = frente.coords[-2:]  # tramo de la boca, de oeste a este
+    rumbo = math.atan2(by - ay, bx - ax)
+    ux, uy = math.cos(rumbo), math.sin(rumbo)
+    entra, sale = recorridos.INICIO_ACCESO[0], recorridos.patio()["corredores"]["OUT-1"][-1][0]
+    vehiculos = {"articulado": (recorridos.TRACTOR, recorridos.CADENA), **recorridos.LARGOS}
+    barridos = {}
+    for giro, (fondo, radio) in GIROS_M.items():
+        paso, sentido = giro.split("/")
+        for nombre, (_, cadena) in vehiculos.items():
+            d = fondo + (ABRE_SALIDA_OESTE_M.get(nombre, 0) if giro == "salida/oeste" else 0)
+            # La entrada se abre 1,4 m para librar la isleta y vuelve al eje de su carril.
+            x = entra + 1.4 if paso == "entrada" else sale
+            s = (x - ax - d * uy) / ux
+            esquina = (x, ay + s * uy - d * ux)
+            lejos = 55 if sentido == "este" else -55
+            calle = (esquina[0] + lejos * ux, esquina[1] + lejos * uy)
+            puntos = (
+                [calle, esquina, (entra, -86.0), (entra, -60.0)]
+                if paso == "entrada"
+                else [(sale, -60.0), esquina, calle]
+            )
+            linea = recorridos.redondear(puntos, radio)
+            (px, py), (qx, qy) = linea[:2]
+            pose = [px, py, *[math.atan2(qy - py, qx - px)] * (1 + len(cadena))]
+            barridos[f"{giro}/{nombre}"] = recorridos.barrido_directriz(pose, linea, cadena)
+    return barridos
 
 
 def _separador(salida):
@@ -145,22 +202,24 @@ def calcular(calzada):
     parcela = Polygon(plano["parcela"][0])
     largo, ancho = geometria.calcular()["nave_m"]
     frente, lindero = (linea.simplify(0.25) for linea in _frente_y_lindero(parcela))
-    acera, calle, eje = _calle(frente, parcela)
-    bandas = {k: box(a, -140, b, -100) for k, (a, b) in HUECOS_X_M.items()}
+    entronque = Polygon(plano["entronque"][0])
+    calle, eje = _calle(frente)
+    a, _, b, _ = frente.intersection(entronque.buffer(0.2)).bounds
+    bandas = {k: box(a, -140, b, -100) for k, (a, b) in {"camiones": (a, b), **HUECOS_X_M}.items()}
     tramos = _partes(frente.difference(unary_union(list(bandas.values()))))
     huecos = {k: LineString(sorted(frente.intersection(b).coords)) for k, b in bandas.items()}
-    # Accesos rodados hasta la calzada de la calle, con el bordillo rebajado.
-    vados = unary_union(
-        [
-            bandas[k].intersection(unary_union([acera, calle.buffer(0.1)]))
-            for k in ("camiones", "turismos")
-        ]
-    )
+    # La acera cruza los accesos a su cota y el vado sube por la banda de aparcamiento.
+    accesos = unary_union([entronque, bandas["turismos"]])
+    vados = calle["aparcamiento"].intersection(accesos)
+    orejas = _orejas(entronque, calle["aparcamiento"])
+    acera = unary_union([calle["acera"], orejas]).difference(parcela)
+    aparcamiento = calle["aparcamiento"].difference(unary_union([accesos, orejas]))
     turismos = box(169, -108, 175, -59.9).intersection(parcela)
     porteria = box(*FIRME_PORTERIA_M).intersection(parcela)
     # El cierre morfológico une los firmes contiguos sin dejar juntas de milímetros.
     vial = Polygon(plano["vial"][0])
-    firme = unary_union([vial, calzada, porteria, turismos, vados]).buffer(0.15).buffer(-0.15)
+    firme = unary_union([vial, calzada.intersection(parcela), porteria, turismos])
+    firme = firme.buffer(0.15).buffer(-0.15).difference(calle["acera"])
     senda = box(*SENDA_M).intersection(parcela)
     exterior_pci = max((Polygon(c) for c in plano["pci"]), key=lambda p: p.area)
     ocupado = unary_union(
@@ -196,8 +255,10 @@ def calcular(calzada):
         "firme": _anillos(firme),
         "senda": _anillos(senda),
         "separador": _separador(plano["corredores"]["OUT-1"]),
-        "acera": _anillos(acera.difference(vados), 1),
-        "calle": _anillos(calle),
+        "acera": _anillos(acera, 1) + _anillos(calle["acera_sur"]),
+        "calle": _anillos(calle["calzada"]),
+        "vados": _anillos(vados, 1),
+        "aparcamiento_calle": _anillos(aparcamiento, 1) + _anillos(calle["aparcamiento_sur"]),
         "trazos_calle": [
             [[round(v, 2) for v in p] for p in substring(eje, s, s + TRAZO_M).coords]
             for s in (CADA_TRAZO_M * k for k in range(int(eje.length / CADA_TRAZO_M)))

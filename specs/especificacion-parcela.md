@@ -49,8 +49,9 @@ con visión de las dos barreras. Comprobar como reserva de estudio la
 [caseta de 4 × 2,4 m](../docs/costes-fabricacion.md#costes-complementarios-del-cierre)
 fuera del barrido y del vial de bomberos. La [propuesta de portería](../scripts/distribucion_planta/cierre_parcela.py)
 la sitúa al este del carril de entrada, porque entre los barridos de entrada y
-salida solo cabe una isleta. Las barreras quedan retiradas de la calle para que un
-semirremolque de `16,5 m` espere dentro de la finca. El [vial de acceso](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
+salida solo cabe una isleta. La barrera de entrada queda retirada de la calle para que un
+semirremolque de `16,5 m` espere dentro de la finca. Un dúo-tráiler parado ante ella
+libra la calzada, pero ocupa el paso de la acera. El [vial de acceso](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
 lleva la entrada y la salida por carriles separados. La barrera de salida va más
 cerca de la calle que la de entrada, donde los conjuntos largos ya están rectos, y
 su pluma de `6 m` cierra todo el carril. Faltan el acceso a aseo y el relevo del vigilante.
@@ -169,8 +170,8 @@ custom (`32,10 m`, frente a `31,99 m` del vehículo de estudio). Ambos se
 programan en ventanas exclusivas. El DWG incorpora los cuatro giros del
 vial PCI, los retrocesos desde pose prealineada y las entradas y salidas
 independientes de las esperas con las vecinas ocupadas. La aceptación de
-la implantación real requiere enlazar el acceso y la pose inicial de
-retroceso con calle París y acreditar la disponibilidad del PCI en los
+la implantación real requiere enlazar la pose inicial de retroceso con el
+acceso y acreditar la disponibilidad del PCI en los
 cruces, su gálibo y capacidad portante.
 
 Para una implantación real, la comprobación del acceso abarca la trayectoria

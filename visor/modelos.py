@@ -929,6 +929,8 @@ def patio(geo, plano):
         ("asfalto", "firme", 0.015),
         ("piedra", "senda", 0.01),
         ("piedra", "acera", 0.01),
+        ("hormigon_patio", "vados", 0.01),
+        ("hormigon_patio", "aparcamiento_calle", 0.02),
     ):
         for zona in cierre[capa]:
             firme.plano(material, zona["contorno"], z - cota, zona["huecos"])

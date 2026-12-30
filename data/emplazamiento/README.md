@@ -38,8 +38,9 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
 - [Plano de implantación y maniobras de I-12](resultados/tarancon-implantacion-maniobras.dwg) reúne el
   contorno catastral en metros, los cuatro muelles, las cuatro esperas, el patio
   de 49 m y las maniobras de los camiones. Sus
-  [láminas 06 a 09](../../docs/distribucion-planta.md#planos-de-implantación-y-maniobras)
-  separan la implantación, los muelles, las esperas y los vehículos largos. El
+  [láminas 06 a 12](../../docs/distribucion-planta.md#planos-de-implantación-y-maniobras)
+  separan la implantación, los muelles, las esperas, los vehículos largos y el
+  enlace con calle París. El
   [GML de I-12](geometria/tarancon-i12.gml)
   conserva el contorno catastral original. Las cotas y el alcance de los ensayos
   están en [distribución en planta](../../docs/distribucion-planta.md#jornada-punta-del-frente-oeste).

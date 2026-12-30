@@ -9,7 +9,7 @@ import geometria_logistica as geometria
 import recorridos_camion as recorridos
 from exportar_turno import DESTINO
 
-# Margen entre el barrido de cada camión y el borde de la calzada. Es un criterio propio.
+# Margen entre el barrido de cada camión y el borde de la calzada.
 RESGUARDO_M = 1.0
 PATIO_Z_M = -1.3  # cota del patio respecto a la nave
 
