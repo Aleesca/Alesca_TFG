@@ -2,6 +2,7 @@
 param(
     [string]$Kit = 'C:\Omniverse\kit-app-template\_build\windows-x86_64\release',
     [switch]$Comprobar,
+    [switch]$SinNativo,
     [string]$Video,
     [string]$Archivo,
     [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento', 'entrada', 'porteria')]
@@ -26,6 +27,10 @@ if ($LASTEXITCODE) { throw 'Fallo al compilar el simulador' }
 
 if ($Comprobar -and $Archivo) { throw 'La comprobación usa siempre la jornada y no admite -Archivo' }
 $orden = @("$PSScriptRoot/kit/plantasim.kit")
+$modulo = "$raiz/build/plantasim/nativo/_matrices.pyd"
+if (!$SinNativo -and (Test-Path $modulo)) {
+    $orden += "--/plantasim/matrices=$modulo"
+}
 $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-folder', "$Kit/$_" }
 if ($Archivo) { $orden += "--/plantasim/archivo=$((Resolve-Path $Archivo).Path)" }
 if ($Comprobar) {

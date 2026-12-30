@@ -176,6 +176,10 @@ Prepara los recursos una vez y abre la aplicación con
 
 Se abre con la jornada. **Abrir segundo turno**, en el **Menú**, cambia al turno de 8 h, y `-Archivo` arranca con otro paquete.
 
+Para acelerar el movimiento de las instancias, cierra el visor y ejecuta [`./visor/matrices.ps1`](matrices.ps1) con las herramientas de C++ para x64 de Visual Studio instaladas. Usa el SDK y las dependencias de la compilación de Kit. Si cambias de instalación, pasa la misma carpeta con `-Kit` a ambos scripts y vuelve a compilar.
+
+Al arrancar, `omniverse.ps1` carga `build/plantasim/nativo/_matrices.pyd` si existe. [`matrices.cpp`](matrices.cpp) recibe un lote por cuadro y escribe en Fabric las matrices que han cambiado. Sin el módulo o con `-SinNativo`, Python realiza esas escrituras. Para contrastar ambas rutas con el modelo, ejecuta `./visor/omniverse.ps1 -Comprobar` y `./visor/omniverse.ps1 -Comprobar -SinNativo`.
+
 Hacen falta una tarjeta RTX, Node 26, pnpm, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento. El edificio, el patio, las estanterías, los vehículos, la iluminación y la señalización van en capas aparte, en archivos que hay que conservar junto al principal. Los modelos siguen en este equipo, así que la escena no se abre en otro sin ellos.
 
 La navegación usa RTX Real-Time 2.0 con DLSS. **Guardar imagen de presentación** cambia a trazado de caminos y espera a que la imagen converja. Ese modo solo sirve con la escena quieta: durante una maniobra se llena de ruido.
