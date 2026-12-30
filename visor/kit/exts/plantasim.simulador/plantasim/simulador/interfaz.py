@@ -492,7 +492,11 @@ class Interfaz:
                 self.vistas = ui.ZStack(width=0)
                 self.pisos = ui.ZStack(width=0, visible=False)
                 self.cubierta = ui.Button(
-                    "Abrir nave", width=0, visible=False, clicked_fn=self.s.alternar_cubierta
+                    "Abrir nave",
+                    width=0,
+                    visible=False,
+                    name="conmutador",
+                    clicked_fn=self.s.alternar_cubierta,
                 )
                 ui.Spacer()
                 self.marcado = ui.Frame(width=220, visible=False)
@@ -516,10 +520,19 @@ class Interfaz:
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
                 ui.Spacer(width=6)
                 self.subir = ui.Button(
-                    "Subir", width=0, visible=False, clicked_fn=partial(self.s.escaleras, 1)
+                    "Subir",
+                    width=0,
+                    visible=False,
+                    name="conmutador",
+                    clicked_fn=partial(self.s.escaleras, 1),
                 )
+                ui.Spacer(width=6)
                 self.bajar = ui.Button(
-                    "Bajar", width=0, visible=False, clicked_fn=partial(self.s.escaleras, -1)
+                    "Bajar",
+                    width=0,
+                    visible=False,
+                    name="conmutador",
+                    clicked_fn=partial(self.s.escaleras, -1),
                 )
                 self.inventario = ui.Button(
                     "Inventario",
@@ -1325,6 +1338,8 @@ class Interfaz:
             self.vistas,
             self.pisos,
             self.cubierta,
+            self.subir,
+            self.bajar,
         ):
             w.enabled = activo
 

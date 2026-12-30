@@ -268,7 +268,9 @@ class Simulador:
             self.vista["camara"].update(
                 objetivo=[-24 - largo / 2, 0, ancho / 2 - (y - 20)], escala=33, ancho=31
             )
-        if self.modo != "pieza":
+        if self.paseo:
+            self._caminar()
+        elif self.modo != "pieza":
             self.encuadrar(self.vista["camara"])
         cuadro = await self.pedir_cuadro()
         if self.modo == "pieza":
@@ -411,7 +413,7 @@ class Simulador:
             return
         if self._por_ver:
             await self.actualizar_vista()
-        if self.paseo:
+        elif self.paseo:
             self._caminar()
         if len(self._pendientes) == EN_VUELO:
             return
