@@ -521,12 +521,59 @@ def cercha(forma, desde, hasta, tramos):
         forma.tubo("estructura", (*p, a), (*q, b), 0.045, 6)
 
 
+# Acceso ilustrativo frente a recepción. La escalera se retranquea para dejar libre el vial.
+ENTRADA = (175.0, 181.0)
+FONDO = 4.0
+
+
+def frente_oficinas(muros, largo):
+    a, b = ENTRADA
+    panel, perfil = "panel_fachada", "franja_fachada"
+    frente = (-MURO, 0)
+    muros.caja(panel, (0, 150.5), frente, (PATIO_Z, ALTO_NAVE))
+    muros.caja(panel, (186.5, largo), frente, (PATIO_Z, ALTO_NAVE))
+    for izq, der in ((150.5, a), (b, 186.5)):
+        muros.caja(panel, (izq, der), frente, (PATIO_Z, 0.9))
+    for base in (3.3, 6.85):
+        muros.caja(panel, (150.5, 186.5), frente, (base, base + 1.05))
+        muros.caja("lucernario", (150.5, 186.5), (-0.12, -0.09), (base + 1.05, base + 3.55))
+        for x in np.linspace(150.5, 186.5, 25):
+            muros.caja(perfil, (x - 0.045, x + 0.045), frente, (base + 1.05, base + 3.55))
+        for z in (base + 1.05, base + 3.55):
+            muros.caja(perfil, (150.5, 186.5), (-0.24, 0), (z - 0.07, z + 0.07))
+    muros.caja(panel, (150.5, 186.5), frente, (10.4, ALTO_NAVE))
+    # Paños acristalados y montantes de la planta baja.
+    for izq, der in ((150.5, a), (b, 186.5)):
+        n = round((der - izq) / 1.5)
+        muros.caja("lucernario", (izq, der), (-0.12, -0.09), (0.9, 3.3))
+        for x in np.linspace(izq, der, n + 1):
+            muros.caja(perfil, (x - 0.04, x + 0.04), frente, (0.9, 3.3))
+        for z in (0.9, 2.75, 3.3):
+            muros.caja(perfil, (izq, der), (-0.22, 0), (z - 0.04, z + 0.04))
+    for x in (a, b):
+        muros.caja(perfil, (x - 0.12, x + 0.12), (-0.3, FONDO), (PATIO_Z, 3.6))
+        muros.tubo("estructura", (x, 0.1, PATIO_Z + 1.1), (x, 2.4, 1.1), 0.045)
+    muros.caja(perfil, (a - 0.5, b + 0.5), (-1.9, FONDO), (3.3, 3.65))
+    muros.caja("luminaria", (a, b), (-1.85, -1.78), (3.27, 3.3))
+    for i in range(8):
+        muros.caja("hormigon", (a, b), (0.3 * i, 0.3 * (i + 1)), (PATIO_Z, PATIO_Z * (7 - i) / 8))
+    muros.caja("hormigon", (a, b), (2.4, FONDO), (PATIO_Z, 0))
+    # Dos hojas centrales, fijos laterales y tiradores.
+    muros.caja("lucernario", (a, b), (FONDO - 0.06, FONDO), (0, 3.3))
+    for x in (a + 1.6, a + 3, b - 1.6):
+        muros.caja(perfil, (x - 0.05, x + 0.05), (FONDO - 0.12, FONDO), (0, 3.3))
+    for z in (0.08, 2.5):
+        muros.caja(perfil, (a, b), (FONDO - 0.12, FONDO), (z - 0.05, z + 0.05))
+    for x in (a + 2.85, a + 3.15):
+        muros.cilindro("estructura", (x, FONDO - 0.14, 1.2), 0.035, 0.8, "z")
+
+
 def edificio(geo):
     largo, ancho = geo["nave_m"]
     puertas = geo["puertas"].values()
     g, z0, z1 = MURO, PATIO_Z, ALTO_NAVE
     muros = Forma("Fachadas")
-    muros.caja("panel_fachada", (0, largo), (-g, 0), (z0, z1))
+    frente_oficinas(muros, largo)
     muros.caja("panel_fachada", (0, largo), (ancho, ancho + g), (z0, z1))
     muros.caja("panel_fachada", (largo, largo + g), (-g, ancho + g), (z0, z1))
     y = -g
@@ -537,7 +584,8 @@ def edificio(geo):
     muros.caja("panel_fachada", (-g, 0), (-g, ancho + g), (PUERTA[1], z1))
     muros.caja("hormigon", (-g, 0), (-g, ancho + g), (z0, 0))
     muros.caja("franja_fachada", (-g - 0.02, -g), (-g, ancho + g), (8.6, 9.6))
-    muros.caja("franja_fachada", (0, largo), (-g - 0.02, -g), (8.6, 9.6))
+    for x in ((0, 150.5), (186.5, largo)):
+        muros.caja("franja_fachada", x, (-g - 0.02, -g), (8.6, 9.6))
     muros.objeto()
     pilares = Forma("Pilares")
     a, b = (v / 2 for v in geo["pilares"]["seccion_m"])
@@ -595,7 +643,9 @@ def patio(geo, plano):
         firme.plano("asfalto", contorno["contorno"], z - 0.015, contorno["huecos"])
     firme.objeto()
     zocalo = Forma("Zocalo")
-    zocalo.caja("hormigon", (0, largo), (-0.02, ancho), (z - 0.05, -0.32))
+    a, b = ENTRADA
+    for x, y in (((0, a), 0), ((a, b), FONDO), ((b, largo), 0)):
+        zocalo.caja("hormigon", x, (y, ancho), (z - 0.05, -0.32))
     zocalo.objeto()
     marcas = Forma("Marcas")
     alto = z + 0.004

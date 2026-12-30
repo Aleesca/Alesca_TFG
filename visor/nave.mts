@@ -190,6 +190,7 @@ export const RECINTO: Record<string, number[][]> = {
   expedicion: [[21, 73, 6], [0, 64.5, 1]],
   pasillo: [[37, 90.2, 2.4], [12, 90.4, 2.6]],
   patio: [[-46, 44, 9], [-8, 76, 1]],
+  entrada: [[166, -24, 4], [176, 0, 2.8]],
   aparcamiento: [[20, -62, 14], [75, -22, -1]],
 };
 const PISOS = ["baja", "oficina2", "oficina3"];
@@ -221,7 +222,7 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
       ...{ objetivo: [72, piso * 3.55, piso ? 36.6 : 44.6], desde: [4, 38, 25] },
     };
   const desde = modo === "plano" ? [0, 240, 0.001] : [30, 230, 127];
-  return { orto: true, piso, escala: 75, ancho: 109, objetivo: [0, 0, 0], desde };
+  return { orto: true, piso, escala: 88, ancho: 116, objetivo: [0, 0, 0], desde };
 }
 
 // En perspectiva, la altura de la ventana se mide a un metro del ojo.
