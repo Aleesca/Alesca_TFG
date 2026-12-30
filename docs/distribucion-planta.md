@@ -1216,7 +1216,9 @@ El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada fren
 `12,0 m`. El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 contiene en sus [láminas 06 a 09](#planos-de-implantación-y-maniobras) el giro
 al sur desde los cuatro muelles y su prolongación hasta el interior del lindero
-de calle París. El barrido de salida es el tramo de
+de calle París. Los cuatro corredores convencionales confluyen al sur del
+aparcamiento en el eje de `OUT-1`, para salir por un solo carril y una sola
+barrera. El barrido de salida es el tramo de
 maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
 La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
 escenario convencional, que comparten las seis salidas. El fondo se mide desde

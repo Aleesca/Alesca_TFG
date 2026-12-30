@@ -953,7 +953,7 @@ def patio(geo, plano):
         marcas.banda("pintura_blanca", [(x, -8.2), (x, -11.2)], 0.5, alto)
     # Línea de detención ante cada barrera y eje discontinuo de la calle.
     x0, _, x1, _ = cierre["isleta"]
-    for a, b, y in ((x1 + 0.3, x1 + 5.6, -98.2), (x0 - 7.2, x0 - 0.3, -93.8)):
+    for a, b, y in ((x1 + 0.3, x1 + 5.6, -98.2), (x0 - 5.35, x0 - 0.3, -93.8)):
         marcas.banda("pintura_blanca", [(a, y), (b, y)], 0.4, alto)
     for trazo in cierre["trazos_calle"]:
         marcas.banda("pintura_blanca", trazo, 0.12, alto - 0.02)

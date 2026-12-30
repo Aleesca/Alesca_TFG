@@ -16,14 +16,14 @@ import recorridos_camion as recorridos
 
 MODULO_M = 2.5  # paño entre postes
 # Huecos del frente de calle, de oeste a este.
-HUECOS_X_M = {"camiones": (44.2, 58.6), "turismos": (168.9, 175.1), "peatones": (176.6, 177.8)}
+HUECOS_X_M = {"camiones": (46.7, 58.6), "turismos": (168.9, 175.1), "peatones": (176.6, 177.8)}
 # Entre la salida y la entrada solo cabe una isleta. La garita queda al este, junto al carril de entrada.
 ISLETA_M = (52.15, -112.0, 53.25, -95.0)
 GARITA_M = (60.0, -98.0, 62.4, -94.0)  # 4 × 2,4 m
 ACERA_GARITA_M = (59.4, -100.0, 63.2, -92.5)
 BARRERAS_M = {"Entrada": (53.05, -96.0, 0), "Salida": (52.35, -96.0, 180)}
 PLUMA_M = 6.0
-FIRME_PORTERIA_M = (43.4, -124.0, 59.4, -92.5)
+FIRME_PORTERIA_M = (46.7, -124.0, 59.4, -92.5)
 SENDA_M = (176.0, -107.0, 178.4, -60.0)
 PASEO_M = (1.0, -10.45, 186.0, -6.02)
 ACERA_CALLE_M, CALZADA_CALLE_M, PROLONGA_CALLE_M = 2.2, 9.0, 220

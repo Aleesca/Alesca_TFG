@@ -1576,8 +1576,8 @@ test("el zoom recupera la animación solo en los puestos dentro de campo", () =>
   assert.equal(vista(12).detalle(puesto), false);
 });
 
-test("ningún camión cruza una barrera cerrada ni pisa la isleta o la garita", () => {
-  const { barreras: sitios, isleta, garita } = recinto.cierre;
+test("ningún camión cruza una barrera cerrada, ni la rodea, ni pisa la isleta o la garita", () => {
+  const { barreras: sitios, pluma_m, isleta, garita } = recinto.cierre;
   let cruces = 0;
   for (const c of jornada.logistica!.camiones)
     for (const f of c.fases.filter((f) => f.ruta && ["acceso", "salida"].includes(f.nombre)))
@@ -1594,6 +1594,7 @@ test("ningún camión cruza una barrera cerrada ni pisa la isleta o la garita", 
               for (const [x0, y0, x1, y1] of [isleta, garita]) assert.ok(px < x0 || px > x1 || py < y0 || py > y1, `${c.id} pisa en ${px}, ${py}`);
               if (Math.abs(py - sitios[nombre][1]) > 0.3) continue;
               assert.equal(barreras([p], sitios, recinto.enganche_m)[nombre], 1, c.id);
+              assert.ok(Math.abs(px - sitios[nombre][0]) < pluma_m, `${c.id} rodea la pluma en ${px}`);
               cruces++;
             }
       }

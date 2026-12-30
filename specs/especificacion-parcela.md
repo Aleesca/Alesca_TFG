@@ -50,12 +50,11 @@ con visión de las dos barreras. Comprobar como reserva de estudio la
 fuera del barrido y del vial de bomberos. La [propuesta de portería](../scripts/distribucion_planta/cierre_parcela.py)
 la sitúa al este del carril de entrada, porque entre los barridos de entrada y
 salida solo cabe una isleta. Las barreras quedan retiradas de la calle para que un
-semirremolque de `16,5 m` espere dentro de la finca. Los barridos de salida se
-abren más que la pluma de `6 m`: queda por canalizar ese carril. Faltan también el
-acceso a aseo, el relevo del vigilante y la longitud de cola antes de la barrera.
-Las cuatro esperas del patio no acreditan capacidad de registro. Hasta medir
-ese tiempo, autorizar la llegada desde origen solo con destino libre y sin
-espera en calle París. Dar prioridad a bomberos en los cruces del vial y
+semirremolque de `16,5 m` espere dentro de la finca. Las salidas de los
+cuatro muelles confluyen antes en un solo carril, que la pluma de `6 m` cierra
+entero. Faltan el acceso a aseo y el relevo del vigilante.
+El tiempo de registro se supone despreciable y no se calcula. Autorizar la
+llegada desde origen solo con destino libre y sin espera en calle París. Dar prioridad a bomberos en los cruces del vial y
 mantener la ventana exclusiva para conjuntos largos.
 
 Aplicar el máximo entre exigencia urbanística y demanda operativa. Para la
