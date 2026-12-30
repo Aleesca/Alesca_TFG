@@ -3,7 +3,8 @@
     "carcasa": [
       "07 Cerramiento y registros",
       "08 Puerta izquierda · abierta",
-      "09 Puerta derecha · abierta"
+      "09 Puerta derecha · abierta",
+      "11 Mando CNC y señalización"
     ],
     "operario_mm": [
       2400,
