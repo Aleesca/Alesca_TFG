@@ -2,7 +2,7 @@ import type { Milimetros, Paso, Segundos } from "./datos.mjs";
 type Mandos = Record<string, number | undefined>;
 interface Postura {
   haz?: string; en: string | null; mira: string | null; izq: string; der: string;
-  util: string | null; pinza: string; pluma: string; inclina: number; cual: number;
+  util: string | null; pinza: string; pluma: string; inclina: number; ladea: number; cual: number;
   mandos: Mandos; piezas: (string | null)[]; apoyos: (string | null)[];
   repite?: { mm: Milimetros[]; s: Segundos } | null;
 }
@@ -78,19 +78,19 @@ const relevoTapa = (nuevo: string, primero: string, segundo: string) => [
   ...MARCHA,
 ];
 
-// Al medir está quieta, lee y apunta el valor.
+// Una mano sujeta la pieza y la otra lleva el comparador. Se ladea para ver la esfera de frente, lee y apunta el valor.
 const medir = (apunta: { vuelve?: Accion; pasos: Accion[] }) => ({
   ciclo: [1, 2, 3].flatMap((k) => [
     { haz: "Coloca el comparador", s: 1.3, der: `medida_${k}`, util: "Comparador", mira: `medida_${k}`, inclina: 14, ...apunta.vuelve },
-    { haz: "Lee la medida", s: 4.5 },
+    { haz: "Lee la medida", s: 4.5, inclina: 20, ladea: 9 },
     ...apunta.pasos,
   ]),
 });
-const EN_MAQUINA = { pasos: [{ s: 0.8, der: "reposo", inclina: 0 }] };
+const EN_MAQUINA = { pasos: [{ s: 0.8, der: "reposo", inclina: 0, ladea: 0 }] };
 const EN_BANCO = {
-  vuelve: { en: "banco", izq: "reposo" },
+  vuelve: { en: "banco", izq: "sujeta" },
   pasos: [
-    { haz: "Va a la pantalla", s: 1.6, en: "pantalla", der: "teclado_d", izq: "teclado_i", util: null, mira: "pantalla", inclina: 0 },
+    { haz: "Va a la pantalla", s: 1.6, en: "pantalla", der: "teclado_d", izq: "teclado_i", util: null, mira: "pantalla", inclina: 0, ladea: 0 },
     { haz: "Registra la medida", s: 3.4, repite: { mm: [14, 0, 9], s: 0.45 } },
   ],
 };
@@ -511,6 +511,7 @@ const reposo = (llega: string | null) => ({
   pinza: "colgada",
   pluma: "peana",
   inclina: 0,
+  ladea: 0,
   util: null,
   mandos: { acceso: 1 },
 });

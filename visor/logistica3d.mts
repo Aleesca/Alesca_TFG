@@ -15,9 +15,10 @@ import * as T from "three";
 import { carretillas } from "./carretillas.mjs";
 import { clase, filas, historia } from "./logistica.mjs";
 import { enCaja, enPatio, modulos } from "./patio.mjs";
-import { PARTES as HUESOS, cuerpo, esqueleto } from "./personas.mjs";
+import { AGARRES, esqueleto } from "./personas.mjs";
 import { exigir } from "./turno.mjs";
 import { HORQUILLAS_M } from "./vehiculos.mjs";
+import { figura, personaje } from "./personajes.mjs";
 
 const SUBE_M = 0.12; // elevación del AGV de taller
 const ALTO_BASTIDOR_M = 1.45;
@@ -65,6 +66,7 @@ export const AL_MANDO = {
     alto: 1200,
     pies: [[110, 110, 580, -90], [110, -110, 580, -90]],
     manos: [[250, 120, 1300], [250, -120, 1300]],
+    agarre: [AGARRES.agarra, AGARRES.agarra],
     mira: [4000, 0, 1000],
   },
   retractil: {
@@ -72,6 +74,7 @@ export const AL_MANDO = {
     alto: 780,
     pies: [[-465, -120, 300, 180], [-685, -120, 300, 180]],
     manos: [[-250, -120, 1120], [-700, -60, 950]],
+    agarre: [AGARRES.agarra, AGARRES.agarra],
     mira: [1500, -1800, 900],
   },
 };
@@ -114,29 +117,17 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
     nodo.matrixWorldNeedsUpdate = true;
     usados.add(nodo);
   }
-  const posturas = Object.fromEntries(
-    Object.entries(AL_MANDO).map(([medio, p]) => [medio, esqueleto(p).map((h) => h.premultiply(PONER_EN_PIE))]),
-  );
-  const tela = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-  const formas = cuerpo();
-  const conductores = new Map<string, T.Mesh[]>();
+  const conductores = new Map<string, { poner: ReturnType<typeof figura>; huesos: T.Matrix4[] }>();
   /** Sienta a alguien en la carretilla mientras trabaja. En una espera larga queda vacía. */
   function conducir(clave: string, medio: string, base: T.Matrix4, aBordo: boolean) {
-    if (!conductores.has(clave)) {
-      const mallas = formas.map((geometria, k) => {
-        const malla = new T.Mesh(geometria, tela);
-        malla.matrixAutoUpdate = false;
-        malla.userData.ruta = () => ["Logística", "Conductores", clave.replace("/", " "), HUESOS[k], "Malla 1"];
-        raiz.add(malla);
-        return malla;
-      });
-      conductores.set(clave, mallas);
-    }
-    conductores.get(clave)!.forEach((malla, k) => {
-      malla.visible = aBordo;
-      malla.matrix.multiplyMatrices(base, posturas[medio][k]);
-      malla.matrixWorldNeedsUpdate = true;
+    const { poner, huesos } = conductores.getOrInsertComputed(clave, () => {
+      const suyo = personaje("logistica", conductores.size);
+      return {
+        poner: figura(raiz, suyo, ["Logística", "Conductores", clave.replace("/", " ")]),
+        huesos: esqueleto(AL_MANDO[medio as keyof typeof AL_MANDO], suyo.cuerpo).map((h) => h.premultiply(PONER_EN_PIE)),
+      };
     });
+    poner(aBordo ? huesos.map((h) => base.clone().multiply(h)) : null);
   }
   const vehiculo = (ruta: string[], modelo: string, base: T.Matrix4, pose: Camion | Carretilla, centros: Centros = {}) => {
     for (const [parte, mueve] of Object.entries("ruedas" in pose ? (modelo === "Tractora" ? PARTES.Tractora(pose, centros) : { Cuerpo: null }) : (modelo === "Retractil" ? PARTES.Retractil : PARTES.Contrapesada)(pose)))
@@ -236,7 +227,7 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
         cuenta.set(c, k + 1);
         poner(["Cargas", c, `Bastidor ${k + 1}`], "Cargas/" + c, suelo(lugar));
       }
-      for (const mallas of conductores.values()) for (const m of mallas) m.visible = false;
+      for (const { poner: sentar } of conductores.values()) sentar(null);
       const poses = new Map<string, Lugar>();
       for (const { clave, medio, unidad, linea } of agendas) {
         const p = equipo.enLinea(linea, t);

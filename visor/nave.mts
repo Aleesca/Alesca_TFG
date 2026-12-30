@@ -23,11 +23,12 @@ import * as T from "three";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
 import { oficinistas } from "./oficinas.mjs";
-import { CAMISA, OFICINA, PARTES, cuerpo, esqueleto } from "./personas.mjs";
+import { esqueleto } from "./personas.mjs";
 import { amarres, anexos, posesDe, puesto, situacion } from "./poses.mjs";
 import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
 import { trafico } from "./vehiculos.mjs";
+import { figura, reparto } from "./personajes.mjs";
 
 import { colores, estado } from "./nombres.mjs";
 const AVISOS = [...ALERTAS];
@@ -439,48 +440,14 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   }
   reserva.forEach((m, k) => animar(unidades.length + k, vacio(m.modelo)));
   marca.matrixAutoUpdate = false;
-  const tela = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-  const personas = serie(
-    grupo,
-    cuerpo().map((geometry) => ({ geometry, material: tela })),
-    Object.values(dotacion).reduce((a, b) => a + b),
-  );
-  // Cada persona ocupa siempre la misma instancia.
-  const gente = Object.entries(dotacion).flatMap(([equipo, n]) => Array.from({ length: n }, (_, i) => equipo + "/" + i));
-  const plaza = new Map(gente.map((quien, i) => [quien, i]));
-  personas.forEach((m, k) => {
-    m.castShadow = true;
-    nombrar([m], (i) => ["Personal", gente[i], PARTES[k]]);
-  });
-  function vestir(i: number, huesos: T.Matrix4[] | null) {
-    personas.forEach((m, k) => {
-      m.setMatrixAt(i, huesos ? huesos[k] : NADA);
-      m.instanceMatrix.needsUpdate = true;
-    });
-  }
+  const personajes = reparto(dotacion);
+  const vestir = new Map([...personajes].map(([quien, suyo]) => [quien, figura(grupo, suyo, ["Personal", quien])]));
   // Cada piso lleva a su gente, así que se oculta con él.
-  const oficina = cuerpo(OFICINA).map((geometry) => ({ geometry, material: tela }));
-  const porPiso = pisos.map((piso, p) => {
-    const suyos = oficinistas(0).filter((x) => x.piso === p);
-    const mallas = serie(piso, oficina, suyos.length);
-    mallas.forEach((m, k) => nombrar([m], (i) => ["Oficinas", suyos[i].nombre, PARTES[k]]));
-    return mallas;
-  });
-  function sentados(t: Segundos, detalle: boolean) {
-    return oficinistas(t, detalle).map(({ postura, lugar, ...x }) => ({
-      ...x,
-      huesos: esqueleto(postura).map((m) => m.premultiply(matriz.makeTranslation(...lugar as T.Vector3Tuple))),
-    }));
-  }
+  const oficina = oficinistas(0).map(({ piso, nombre, personaje }) => figura(pisos[piso], personaje, ["Oficinas", nombre]));
   function llenarOficinas(t: Segundos, detalle: boolean) {
-    const n = pisos.map(() => 0);
-    for (const { piso, huesos, camisa } of sentados(t, detalle)) {
-      huesos.forEach((m, k) => {
-        desplazar([porPiso[piso][k]], n[piso], m);
-        if (CAMISA.has(PARTES[k])) porPiso[piso][k].setColorAt(n[piso], tono.setHex(camisa));
-      });
-      n[piso]++;
-    }
+    oficinistas(t, detalle).forEach(({ postura, lugar, personaje }, i) =>
+      oficina[i](esqueleto(postura, personaje.cuerpo).map((m) => m.premultiply(matriz.makeTranslation(...lugar as T.Vector3Tuple)))),
+    );
   }
   const enPlano = new T.Matrix4().setPosition(origen(0, 0));
   const plantillas = new WeakMap<Turno, ReturnType<typeof personal>>();
@@ -490,7 +457,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     return plantillas.get(turno)!(t, zancada).map(({ nombre, destino, postura }) => ({
       nombre,
       destino,
-      huesos: postura && esqueleto(postura).map((m) => m.premultiply(enPlano)),
+      huesos: postura && esqueleto(postura, personajes.get(nombre)!.cuerpo).map((m) => m.premultiply(enPlano)),
     }));
   }
   const n = Object.values(flota).reduce((a, b) => a + b);
@@ -557,7 +524,6 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     baliza,
     transportes,
     libres,
-    sentados,
     rotulos,
     posiciones,
     pisos,
@@ -589,7 +555,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
           p.resumen = {
             fase: detalle ? undefined : fase,
             gesto: s.gesto?.b.haz,
-            huesos: persona && esqueleto(persona).map((m) => m.premultiply(p.base)),
+            huesos: persona && esqueleto(persona, personajes.get(u.grupo + "/" + e!.persona)!.cuerpo).map((m) => m.premultiply(p.base)),
           };
         }
         const { huesos } = p.resumen!;
@@ -598,9 +564,9 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         balizas.setColorAt(j, tono);
         balizas.setMatrixAt(j, baliza(p, estado(e)));
         if (huesos) {
-          const i = plaza.get(u.grupo + "/" + e!.persona)!;
-          vestir(i, huesos);
-          vistos.add(i);
+          const quien = u.grupo + "/" + e!.persona;
+          vestir.get(quien)!(huesos);
+          vistos.add(quien);
           presentes++;
         }
         if (j === seleccion) {
@@ -612,10 +578,10 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
       llenarOficinas(t, zancada);
       const sueltas = libres(turno, t, zancada);
       for (const { nombre: quien, huesos } of sueltas) {
-        vestir(plaza.get(quien)!, huesos);
-        vistos.add(plaza.get(quien)!);
+        vestir.get(quien)!(huesos);
+        vistos.add(quien);
       }
-      for (const i of plaza.values()) if (!vistos.has(i)) vestir(i, null);
+      for (const [quien, poner] of vestir) if (!vistos.has(quien)) poner(null);
       if (sueltas.some((x) => x.destino === seleccion)) gesto ||= "En camino";
       for (const { ids, label } of rotulos) {
         const peor = AVISOS.find((k) =>

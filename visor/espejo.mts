@@ -1,11 +1,12 @@
 // Refleja una escena de Three.js fuera del navegador. Cada llamada devuelve solo lo que ha cambiado desde la anterior.
-// Un nodo con `userData.modelo` no lleva malla: la aplicación carga ese modelo de su archivo y aquí solo viaja su pose.
+// Un nodo con `userData.modelo` no lleva malla: la aplicación carga ese modelo de su archivo y aquí solo viaja su pose,
+// o la de cada parte si es una persona.
 import * as T from "three";
 
 type Material = T.MeshStandardMaterial & { isMeshBasicMaterial?: boolean };
 type Malla = T.InstancedMesh<T.BufferGeometry, Material>;
 export interface Altas {
-  modelos: { primero: number; ruta: string[]; modelo: string; visita?: string }[];
+  modelos: { primero: number; rutas: string[][]; modelo: string; visita?: string }[];
   geometrias: { id: number; puntos: Float32Array; normales?: Float32Array; colores?: Float32Array; canales: number; indices: Uint32Array }[];
   mallas: { id: number; geometria: number; primero: number; rutas: string[][]; nube: Float32Array | null; tenida: boolean }[];
 }
@@ -49,12 +50,14 @@ export function espejo(raices: Record<string, T.Object3D>) {
   let siguiente = 0,
     siguienteMalla = 0;
 
-  function altaModelo(o: T.Object3D, raiz: string, nuevas: Altas) {
-    const x = { id: -1, primero: siguiente++, n: 1, nube: false, matrices: new Float32Array(16), visibles: new Uint8Array(1) };
+  function altaModelo(o: T.Object3D & { count?: number }, raiz: string, nuevas: Altas) {
+    const n = o.count ?? 1;
+    const x = { id: -1, primero: siguiente, n, nube: false, matrices: new Float32Array(16 * n), visibles: new Uint8Array(n) };
+    siguiente += n;
     mallas.set(o, x);
-    const ruta = o.userData.ruta();
-    const visita = ruta[1] === "Camiones" ? ruta[2] : undefined;
-    nuevas.modelos.push({ primero: x.primero, ruta: [raiz, ...ruta], modelo: o.userData.modelo, visita });
+    const rutas: string[][] = Array.from({ length: n }, (_, i) => [raiz, ...o.userData.ruta(i)]);
+    const visita = rutas[0][2] === "Camiones" ? rutas[0][3] : undefined;
+    nuevas.modelos.push({ primero: x.primero, rutas, modelo: o.userData.modelo, visita });
     return x;
   }
   function alta(o: Malla, raiz: string, nuevas: Altas) {

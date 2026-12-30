@@ -1,7 +1,8 @@
 import type { Segundos } from "./datos.mjs";
-type Acto = { manos: number[][]; mira: number[] };
+type Acto = { manos: number[][]; mira: number[]; agarre: Mano };
 // Figuras decorativas de SUP-08. No salen del motor ni cuentan como operarios. Su postura solo depende del instante.
-import { delCuerpo, pasoCorto, pisar } from "./personas.mjs";
+import { AGARRES, type Mano, delCuerpo, entreAgarres, pasoCorto, pisar } from "./personas.mjs";
+import { personaje } from "./personajes.mjs";
 
 // Silla de cada figura en la escena, en metros, con el piso y hacia dónde mira. Las diez del prototipo.
 const SILLAS = [
@@ -24,17 +25,16 @@ const REUNION = [
   [1, 85.1, 38.1, 0],
 ];
 const PISOS_M = [0.075, 3.71, 7.26];
-export const CAMISAS = [0xdde5ee, 0x7f9bb8, 0x3f5f7f, 0xb9c4b1, 0xc9a98a];
 const ASIENTO_MM = 560;
 
 // Manos y mirada desde la silla: izquierda, frente y altura en mm.
 const ACTOS = {
-  teclea: { manos: [[170, 500, 842], [-70, 500, 842]], mira: [-150, 960, 1090] },
-  lee: { manos: [[210, 440, 835], [-280, 520, 842]], mira: [340, 960, 1100] },
-  para: { manos: [[140, 310, 655], [-140, 310, 655]], mira: [0, 1600, 1250] },
-  escucha: { manos: [[190, 470, 850], [-190, 470, 850]] },
-  habla: { manos: [[230, 420, 960], [-230, 440, 1010]] },
-};
+  teclea: { manos: [[170, 500, 842], [-70, 500, 842]], mira: [-150, 960, 1090], agarre: "teclea" },
+  lee: { manos: [[210, 440, 835], [-280, 520, 842]], mira: [340, 960, 1100], agarre: "teclea" },
+  para: { manos: [[140, 310, 655], [-140, 310, 655]], mira: [0, 1600, 1250], agarre: "apoya" },
+  escucha: { manos: [[190, 470, 850], [-190, 470, 850]], agarre: "apoya" },
+  habla: { manos: [[230, 420, 960], [-230, 440, 1010]], agarre: "sostiene" },
+} satisfies Record<string, Partial<Acto>>;
 const A_SOLAS = ["teclea", "lee", "teclea", "para"] as const;
 const azar = (i: number, n: number) => Math.floor(1e4 * Math.abs(Math.sin(12.9898 * i + 78.233 * n))) % 97;
 
@@ -58,6 +58,7 @@ function sentada([piso, x, z, giro]: number[], a: Acto, b: Acto, u: number, muev
       inclina: 4,
       pies: [1, -1].map((lado) => pisar(delCuerpo(sitio, [0, 410, 0]).with(2, giro), lado)),
       manos: [0, 1].map((k) => punto(mano(k))),
+      agarre: [0, 1].map(() => entreAgarres(AGARRES[a.agarre], AGARRES[b.agarre], u)),
       mira: punto(pasoCorto(a.mira, b.mira, u)),
     },
   };
@@ -87,5 +88,5 @@ export function oficinistas(t: Segundos, detalle = true) {
       i === ahora && detalle ? [30, 25, 45].map((mm, e) => mm * u * Math.sin(2.1 * t + 1.7 * k + e)) : [0, 0, 0];
     return sentada(silla, acto(antes), acto(ahora), u, [gesto(0), gesto(1)]);
   });
-  return [...solas, ...reunidas].map((x, i) => ({ ...x, nombre: "Oficina " + (i + 1), camisa: CAMISAS[i % CAMISAS.length] }));
+  return [...solas, ...reunidas].map((x, i) => ({ ...x, nombre: "Oficina " + (i + 1), personaje: personaje("oficina", i) }));
 }

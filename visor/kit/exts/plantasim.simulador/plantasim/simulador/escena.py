@@ -15,6 +15,7 @@ from pxr import Gf, Sdf, Tf, UsdGeom, UsdLux, Vt
 from .exterior import Exterior
 from .gemelo import RAIZ, RECURSOS
 from .logistica import Logistica
+from .personajes import PREFIJO, Personajes
 
 BASE = Sdf.Path("/PlantaSim")
 FORMAS = BASE.AppendChild("Formas")
@@ -86,6 +87,7 @@ class Escena:
         self.ocultos = []
         etapa.GetSessionLayer().subLayerPaths.append(self.sin_estados.identifier)
         self.logistica = Logistica(etapa, BASE, PLANTA)
+        self.personajes = Personajes(etapa, self.fabric, BASE)
         self.exterior = Exterior(self.logistica, sol, cielo, mirar)
 
     def colorear(self, puestos, visible):
@@ -122,6 +124,7 @@ class Escena:
         with Sdf.ChangeBlock():
             for i, fila in self.movidas.items():
                 self.matrices[i].default = Gf.Matrix4d(*fila)
+            self.personajes.guardar()
         self.movidas.clear()
         principal = Sdf.Layer.CreateAnonymous()
         principal.TransferContent(self.capa)
@@ -144,7 +147,13 @@ class Escena:
         for g in nuevas["geometrias"]:
             self.geometrias[g["id"]] = g
         modelos = [
-            (m, self.logistica.modelo(m["modelo"], m.get("visita"))) for m in nuevas["modelos"]
+            (
+                m,
+                self.personajes.cuerpo(m)
+                if m["modelo"].startswith(PREFIJO)
+                else self.logistica.modelo(m["modelo"], m.get("visita")),
+            )
+            for m in nuevas["modelos"]
         ]
         self.logistica.llenar(cuadro["huecos"])
         self.exterior.actualizar(
@@ -171,7 +180,10 @@ class Escena:
             for i in cuadro["ocultas"].tolist():
                 self.vistas[i].default = "invisible"
                 self.escondidas.add(i)
-            filas = cuadro["matrices"].reshape(-1, 16).astype(float).tolist()
+            self.personajes.ocultar(cuadro["ocultas"])
+            matrices = cuadro["matrices"].reshape(-1, 16).astype(float)
+            self.personajes.mover(cuadro["ids"], matrices.reshape(-1, 4, 4))
+            filas = matrices.tolist()
             for i, fila in zip(cuadro["ids"].tolist(), filas, strict=True):
                 viva = self.vivas.get(i)
                 if viva:
@@ -270,14 +282,18 @@ class Escena:
         self.por_vincular.append(i)
 
     def _alta_modelo(self, m, modelo):
-        """Nodo de un modelo que se carga de su archivo. Lleva dentro su propio desplazamiento."""
-        prim = self._nodo(m["ruta"])
-        if modelo:
-            dentro = self._prim(prim.path.AppendChild("Modelo"), "Xform")
-            dentro.referenceList.prependedItems = [Sdf.Reference("", modelo)]
-            dentro.instanceable = True
-        self._registrar(m["primero"], prim)
-        self.de_modelo[m["primero"]] = m["ruta"]
+        """Nodo de un modelo que se carga de su archivo, o uno por cada parte del cuerpo de una persona."""
+        for k, ruta in enumerate(m["rutas"]):
+            i = m["primero"] + k
+            prim = self._nodo(ruta)
+            if modelo and not m["modelo"].startswith(PREFIJO):
+                dentro = self._prim(prim.path.AppendChild("Modelo"), "Xform")
+                dentro.referenceList.prependedItems = [Sdf.Reference("", modelo)]
+                dentro.instanceable = True
+            self._registrar(i, prim)
+            self.de_modelo[i] = ruta
+        if m["modelo"].startswith(PREFIJO):
+            self.personajes.alta(m, self._nodo(m["rutas"][0][:-1]), modelo)
 
     def _recortar(self, m, desde, n):
         indices = m["g"]["indices"][desde : desde + n].astype(np.int32)

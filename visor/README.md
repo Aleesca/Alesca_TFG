@@ -46,7 +46,21 @@ Las flotas sin identificador individual conservan la identidad de la misión. La
 
 ## Personas
 
-El operario tiene trece partes rígidas y sus articulaciones, con las medidas de una persona de 1,76 m. [`personas.mts`](personas.mts) calcula la postura en cada instante. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, la persona se acerca y se inclina, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Lleva gorra, gafas, guantes y chaleco.
+Las personas son personajes con piel, ropa y cara de la biblioteca [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), con licencia MIT. [`personajes.py`](personajes.py) descarga una versión fija y los adapta en Blender: tiñe la ropa, pone los guantes, la gorra y las gafas, quita los rótulos y deja un esqueleto reducido. La licencia se guarda junto a los modelos, en `build/plantasim/recursos/personas`.
+
+[`personas.mts`](personas.mts) calcula la postura en cada instante con las medidas del cuerpo que lleva cada persona, de hombre o de mujer. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, adelanta el hombro, se inclina y mueve la cadera, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Cada mano toma lo que toca según lo que es: empuña un tirador o una pistola, sostiene la pieza, sujeta el comparador, pulsa o teclea. En Omniverse, [`personajes.py`](kit/exts/plantasim.simulador/plantasim/simulador/personajes.py) completa las clavículas, la torsión de las mangas y los dedos, y mueve la piel.
+
+[`personajes.mts`](personajes.mts) da a cada persona su personaje y la ropa de su equipo, que conserva todo el turno aunque cambie de tarea:
+
+| Equipo | Ropa |
+| --- | --- |
+| Mecanizado y bancos de culata y tapa | Uniforme azul marino |
+| Recepción y bancos de cigüeñal | Uniforme claro y gorra azul |
+| Lavado de culata y tratamiento del cigüeñal | Uniforme gris y guantes de cuero |
+| Carretillas | Chaleco de alta visibilidad y casco |
+| Oficinas | Ropa de calle |
+
+Los colores y las prendas son una propuesta visual. No indican qué equipos de protección exige cada puesto. Hay cinco personajes por uniforme de taller, así que algunas caras se repiten. La cara no gesticula, la ropa se deforma con el cuerpo sin simular la tela y los dedos se cierran según el tipo de agarre, sin ajustarse a la forma exacta de cada objeto.
 
 Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos pasa la pieza del apoyo libre al de trabajo, mide o rebaba y la devuelve. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro. Si el motor cobra una preparación entre dos ciclos, la persona la hace en el panel.
 
@@ -60,7 +74,19 @@ El puesto al que va indica **En camino**. Si un viaje obliga a pasar de 2 m/s, p
 
 Quien va a pie [deja pasar a los vehículos](../docs/intralogistica-automatizada.md#navegación-y-adaptaciones-sobre-el-plano). Espera en el borde y recupera el tiempo andando más deprisa, sin pasar de 2 m/s, porque la hora de llegada es la del motor. Si no queda tiempo para esperar, cruza igual y la figura puede rozar el vehículo. Los vehículos no se paran por las personas, tampoco en los pasos protegidos donde ellas tendrían prioridad.
 
-El orden de los gestos y la ropa de trabajo siguen lo que se ve en vídeos de fábricas. De ahí salen el [cigüeñal colgado que guía una persona](https://www.youtube.com/watch?v=wm7HxVq9OMI) en Toyota Alabama, el [pórtico de una línea de cigüeñales](https://www.youtube.com/watch?v=NGjrOxdThHw) de NSH para BMW, el [banco de control](https://www.youtube.com/watch?v=jiiaHCMVZjA) de Honda, el [cambio con doble brazo](https://www.youtube.com/watch?v=vHsW3LM633U) de Haas, el [rebabado neumático](https://www.youtube.com/watch?v=mkK6V5fd5jk) de Nitto Kohki y la [medición de cilindros](https://www.youtube.com/watch?v=VXiN1lNZ7TY) con reloj comparador. Son vídeos promocionales y montados, así que no respaldan ningún tiempo. En esas líneas cargan sobre todo robots y pórticos; aquí cargan personas porque así lo asigna el motor.
+El orden de los gestos, las posturas y la ropa se inspiran en vídeos de fábricas:
+
+| Vídeo | Momento | Qué se ve |
+| --- | --- | --- |
+| [Toyota Alabama](https://www.youtube.com/watch?v=wm7HxVq9OMI) | 00:20–00:30 | Gorra, gafas y guantes claros. Una mano va al gancho y la otra guía el cigüeñal hasta sus cunas |
+| | 03:40 | Conductor de un tren logístico con chaleco de alta visibilidad |
+| [BPM](https://www.youtube.com/watch?v=UQfmKAotG6Q) | 00:09–00:39 | Uniforme azul marino. Se inclina al enganchar y lleva la carga suspendida a la altura del pecho con una mano en el mando |
+| [Honda](https://www.youtube.com/watch?v=jiiaHCMVZjA) | 05:40 | Chaqueta clara y gafas. Una mano fija la base y la otra mide, con la cabeza baja |
+| | 06:19–06:27 | Balancín guiado con las dos manos y la mirada en la cesta |
+| [Nitto Kohki](https://www.youtube.com/watch?v=mkK6V5fd5jk) | 00:03–00:21 | Guantes de punto. La derecha lleva la lima y la izquierda estabiliza |
+| [Medición de cilindros](https://www.youtube.com/watch?v=VXiN1lNZ7TY) | 03:18 y 07:12 | Se inclina hacia un lado para leer el reloj comparador. Es un taller divulgativo |
+
+También se han mirado el [pórtico de una línea de cigüeñales](https://www.youtube.com/watch?v=NGjrOxdThHw) de NSH para BMW y el [cambio con doble brazo](https://www.youtube.com/watch?v=vHsW3LM633U) de Haas. Casi todos son promocionales y están montados, así que no respaldan ningún tiempo. En ninguno se ve entero un ciclo manual de carga de una fresadora ni la carga de una lavadora: esos gestos son una propuesta. En esas líneas cargan sobre todo robots y pórticos; aquí cargan personas porque así lo asigna el motor.
 
 ## Pieza
 
@@ -91,7 +117,7 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 
 Para recompilar los módulos TypeScript sin regenerar los modelos, ejecuta `pnpm --dir visor install --frozen-lockfile` y `pnpm --dir visor build`. El compilador escribe los módulos `.mjs` junto a los fuentes `.mts`. Con `pnpm --dir visor test` se compila y se ejecutan las pruebas sobre los recursos guardados.
 
-Los modelos, la jornada y el turno se preparan en `build/plantasim/recursos`. Este comando necesita Git, uv, Node 26, pnpm y Blender 5.3 y termina con las pruebas del visor
+Los modelos, la jornada y el turno se preparan en `build/plantasim/recursos`. Este comando necesita Git, uv, Node 26, pnpm, Blender 5.3 y conexión para descargar los personajes la primera vez, y termina con las pruebas del visor
 
 ```powershell
 ./visor/recursos.ps1

@@ -20,6 +20,7 @@ import { METROS, repartir } from "./nave.mjs";
 import { puesto as nombrePuesto } from "./nombres.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
+import { type Personaje, reparto } from "./personajes.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { enCaja, enPatio, modulos } from "./patio.mjs";
 import { puesto, situacion } from "./poses.mjs";
@@ -36,6 +37,7 @@ if (ejecucion !== turno.meta.runId) throw Error("La escena es de otra jornada");
 const { unidades, ruta, plano } = turno.modelo;
 const { puestos } = repartir(unidades, json("implantacion.json"));
 const vehiculos = trafico(turno.modelo, fichas, puestos, json("pasillos.json"), turno);
+const personajes = reparto(turno.modelo.dotacion);
 const libres = plantilla(turno.modelo, fichas, puestos, json("a_pie.json"), turno, vehiculos);
 const recinto = json("logistica.json");
 const existencias = historia(turno.logistica!);
@@ -215,20 +217,20 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     pendientes.delete(ruta_);
     return medidos[ruta_];
   };
-  const persona = (ruta_: string, postura: Postura | null, base: Matrix4) => {
-    const huesos = postura && esqueleto(postura);
+  const persona = (ruta_: string, postura: Postura | null, base: Matrix4, { cuerpo }: Personaje) => {
+    const huesos = postura && esqueleto(postura, cuerpo);
     return PARTES.map((parte, i) => {
       const m = medido(ruta_ + "/" + parte);
       comparar(`${ruta_}/${parte} en ${t}`, mm(m), huesos && mm(huesos[i].premultiply(base).elements));
       return m;
     });
   };
-  for (const { nombre, postura, lugar } of oficinistas(t)) {
-    persona("Oficinas/" + nombre, postura, new Matrix4().setPosition(new Vector3(...lugar)));
+  for (const { nombre, postura, lugar, personaje } of oficinistas(t)) {
+    persona("Oficinas/" + nombre, postura, new Matrix4().setPosition(new Vector3(...lugar)), personaje);
     cuenta.oficina++;
   }
   for (const { nombre, destino, postura } of libres(t)) {
-    persona("Personal/" + nombre, postura, enPlano);
+    persona("Personal/" + nombre, postura, enPlano, personajes.get(nombre)!);
     if (postura && destino !== undefined) cuenta.caminando++;
   }
   const { ocupadas } = situar(turno, t);
@@ -257,7 +259,7 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     // Las manos medidas en la escena tienen que estar en lo que tocan, y los pies, en su sitio.
     if (!quien) return;
     cuenta.trabajando++;
-    const matrices = persona(`Personal/${u.grupo}/${e!.persona}`, quien, suelo);
+    const matrices = persona(`Personal/${u.grupo}/${e!.persona}`, quien, suelo, personajes.get(`${u.grupo}/${e!.persona}`)!);
     if (!matrices.every(Boolean)) return;
     const alPuesto = suelo.clone().invert();
     const enPuesto = (v: Vector3) => {
@@ -265,7 +267,7 @@ for (const [instante, medidos] of Object.entries(nodos)) {
       return [p.x * 1000, -p.z * 1000, p.y * 1000];
     };
     const huesos = matrices.map((m) => new Matrix4().fromArray(m));
-    agarres(huesos).forEach((mano, i) => comparar(`${nombre}/mano ${i} en ${t}`, enPuesto(mano), [...quien.manos[i]]));
+    agarres(huesos, quien.agarre).forEach((mano, i) => comparar(`${nombre}/mano ${i} en ${t}`, enPuesto(mano), [...quien.manos[i]]));
     // La cadera retrocede al inclinarse, como mucho 12 cm.
     const [x, y] = enPuesto(new Vector3().setFromMatrixPosition(huesos[0]));
     const lejos = Math.hypot(x - quien.sitio[0], y - quien.sitio[1]);

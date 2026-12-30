@@ -15,7 +15,7 @@ import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs"
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
-import { agarres, apoyos, delCuerpo, esqueleto } from "./personas.mjs";
+import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
 import { carretillas } from "./carretillas.mjs";
 import { consultas } from "./existencias.mjs";
@@ -48,6 +48,9 @@ const planta = { ...turno.modelo, piezas: piezas(new Uint8Array(gunzipSync(readF
 const fichas = json("maquinas.json");
 const poses = (...args: Parameters<typeof ver>) => ver(...args).partes;
 
+// Dónde quedan las manos de esa persona, en mm del puesto.
+const manosDe = (postura: Postura, cuerpo: Cuerpo = "hombre") =>
+  agarres(esqueleto(postura, cuerpo), postura.agarre).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]);
 // Un ciclo de la operación con las duraciones de la ruta. Las fases con persona salen del turno.
 function cicloDe(op: string) {
   const { recurso, fases } = turno.modelo.ruta[op];
@@ -99,7 +102,7 @@ function filmar(op: string, paso_s: number) {
       persona,
       piezas,
       equipo,
-      manos: persona && agarres(esqueleto(persona)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]),
+      manos: persona && cuerpos.map((c) => manosDe(persona, c)),
     };
   }
   const instantes = Array.from({ length: Math.floor(historial.at(-1)!.fin_s / paso_s) }, (_, i) => i * paso_s);
@@ -495,10 +498,10 @@ test("en todas las operaciones las manos alcanzan lo que tocan y nada da tirones
     for (const t of instantes) {
       const { s, persona, piezas, manos } = vistos.get(t)!;
       const donde = `${op} en ${t}: ${s.gesto!.b.haz}`;
-      manos?.forEach((m, i) => assert.ok(distancia(m, persona!.manos[i]) < 0.1, "mano estirada, " + donde));
+      manos?.forEach((suyas, c) => suyas.forEach((m, i) => assert.ok(distancia(m, persona!.manos[i]) < 0.1, `mano estirada, ${cuerpos[c]}, ${donde}`)));
       // Entre fases con persona distinta, la figura puede empezar en otro sitio.
       if (antes?.manos && manos && antes.s.gesto!.b.haz === s.gesto!.b.haz)
-        manos.forEach((m, i) => assert.ok(distancia(m, antes!.manos![i]) < 3000 * paso_s, "tirón, " + donde));
+        manos[0].forEach((m, i) => assert.ok(distancia(m, antes!.manos![0][i]) < 3000 * paso_s, "tirón, " + donde));
       for (const [nodo, xyz] of piezas)
         assert.ok(distancia(xyz, antes?.piezas.get(nodo) ?? xyz) < 3200 * paso_s, `salta ${nodo}, ${donde}`);
       antes = vistos.get(t)!;
@@ -984,7 +987,7 @@ test("nadie queda dentro de la Lagun al cerrar y la tapa siempre está sujeta", 
   const { historial, instante, instantes, vistos } = filmar("TAP-01", 0.05);
   for (const { s, manos } of vistos.values())
     // Con una hoja en movimiento, las manos están fuera del plano de las puertas.
-    if (manos && (s.puerta_i! < 1 || s.puerta_d! < 1)) assert.ok(manos.every((m) => m[1] < 200), `mano dentro en ${s.t}`);
+    if (manos && (s.puerta_i! < 1 || s.puerta_d! < 1)) assert.ok(manos.flat().every((m) => m[1] < 200), `mano dentro en ${s.t}`);
   const fase = (nombre: string) => historial.find((e) => e.nombre === nombre);
   const verificacion = fase("verificacion_referencias")!;
   assert.equal(vistos.get(instantes.findLast((t) => t < verificacion.inicio_s + 10)!)!.s.puerta_d, 1);
@@ -1191,10 +1194,10 @@ test("las figuras de oficina siguen sentadas en su silla y mueven las manos sin 
   );
   const actos = new Set();
   instantes.slice(1).forEach((t, i) =>
-    vistos.get(t)!.forEach(({ nombre, lugar, postura }, k) => {
+    vistos.get(t)!.forEach(({ nombre, lugar, postura, personaje }, k) => {
       const antes = vistos.get(instantes[i])![k];
       assert.deepEqual([lugar, postura.sitio], [antes.lugar, antes.postura.sitio]);
-      const manos = agarres(esqueleto(postura)).map((p) => [p.x * 1000, -p.z * 1000, p.y * 1000]);
+      const manos = manosDe(postura, personaje.cuerpo);
       manos.forEach((m, lado) => {
         assert.ok(distancia(m, postura.manos[lado]) < 0.1, `${nombre} no llega en ${t}`);
         assert.ok(distancia(m, antes.postura.manos[lado]) < 80, `${nombre} da un tirón en ${t}`);
@@ -1411,9 +1414,8 @@ test("todas las preparaciones de la jornada tienen a la persona delante de su ma
     for (const e of historial.filter((x) => x.tipo === "fases" && x.fase === 0 && x.persona != null)) {
       const s = situacion({ ...jornada.modelo, piezas: planta.piezas }, fichas[id], historial, (e.inicio_s + e.fin_s) / 2, e);
       const { persona } = ver(fichas, id, operaciones, s);
-      agarres(esqueleto(persona!)).forEach((p, i) =>
-        assert.ok(distancia([p.x * 1000, -p.z * 1000, p.y * 1000], persona!.manos[i]) < 0.1, `${puesto(u)} en ${e.inicio_s}`),
-      );
+      for (const c of cuerpos)
+        manosDe(persona!, c).forEach((m, i) => assert.ok(distancia(m, persona!.manos[i]) < 0.1, `${puesto(u)} en ${e.inicio_s}, ${c}`));
       vistas++;
     }
   });
@@ -1428,15 +1430,17 @@ test("la barra de la jornada lleva la hora civil y el día que empieza a mediano
 
 test("quien conduce llega a los mandos y apoya los pies en su cabina", () => {
   for (const [medio, postura] of Object.entries(AL_MANDO)) {
-    const huesos = esqueleto(postura);
-    agarres(huesos).forEach((mano, i) => {
-      const [x, y, z] = postura.manos[i];
-      assert.ok(mano.distanceTo({ x: x / 1000, y: z / 1000, z: -y / 1000 }) < 0.01, medio + ": mano " + i);
-    });
-    [9, 12].forEach((k, i) => {
-      const alto = huesos[k].elements[13] - postura.pies[i][2] / 1000;
-      assert.ok(Math.abs(alto - 0.08) < 0.02, medio + ": pie " + i);
-    });
+    for (const cuerpo of cuerpos) {
+      const huesos = esqueleto(postura, cuerpo);
+      agarres(huesos, postura.agarre).forEach((mano, i) => {
+        const [x, y, z] = postura.manos[i];
+        assert.ok(mano.distanceTo({ x: x / 1000, y: z / 1000, z: -y / 1000 }) < 0.01, medio + ": mano " + i);
+      });
+      ["pie_i", "pie_d"].map((p) => PARTES.indexOf(p)).forEach((k, i) => {
+        const alto = huesos[k].elements[13] - postura.pies[i][2] / 1000;
+        assert.ok(Math.abs(alto - 0.1) < 0.01, medio + ": pie " + i);
+      });
+    }
   }
 });
 
@@ -1535,7 +1539,7 @@ test("ocultar el camión conserva su ubicación y al volver al patio se recupera
   assert.ok(tractora);
   const inicial = tractora.matrix.clone();
   const { nuevas } = espejo({ Planta: grupo })();
-  const partes = nuevas.modelos.filter((m) => m.ruta[2] === "Camiones" && m.ruta[3] === c.id);
+  const partes = nuevas.modelos.filter(({ rutas: [ruta] }) => ruta[2] === "Camiones" && ruta[3] === c.id);
   assert.ok(partes.length > 1 && partes.every((m) => m.visita === c.id));
   almacen.actualizar(jornada, [], t + 1, { ve: () => false });
   assert.equal(tractora.visible, false);
