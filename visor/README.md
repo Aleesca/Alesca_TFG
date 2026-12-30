@@ -1,8 +1,8 @@
-# Simulador U-45 para Windows
+# PlantaSim
 
-El simulador tiene dos aplicaciones con las mismas máquinas y los mismos gestos. `U45.exe` es la ligera, funciona en cualquier Windows y abre turnos de 8 h. La de [Omniverse](#omniverse) dibuja la planta con trazado de rayos, necesita una tarjeta RTX y abre además una [jornada entera](#jornada) con sus almacenes, muelles y camiones.
+Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. Dibuja la nave y el patio con trazado de rayos RTX y reproduce tanto una [jornada entera](#jornada) (24 h con almacenes, muelles y camiones) como el segundo turno de 8 h.
 
-Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y Three.js para dibujar la planta. **Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
+**Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
 
 ## Manejo
 
@@ -13,7 +13,7 @@ Abre `build/u45/app/U45.exe` desde el repositorio. La aplicación usa WebView2 y
 - **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
 - **Menú.** Abre y guarda turnos, exporta la imagen, el vídeo y el balance, y copia el código de ejecución.
 
-Los textos de la interfaz están en [`nombres.mts`](nombres.mts), los de cada puesto y los colores de estado en [`informe.mts`](informe.mts), la lista en [`lista.mts`](lista.mts) y la línea de tiempo en [`linea.mts`](linea.mts).
+Los textos de la interfaz están en [`nombres.mts`](nombres.mts), los de cada puesto y los colores de estado en [`informe.mts`](informe.mts) y los tramos y averías de la línea de tiempo en [`linea.mts`](linea.mts).
 
 ## Máquinas
 
@@ -87,19 +87,13 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 
 Para recompilar los módulos TypeScript sin regenerar los modelos, ejecuta `pnpm --dir visor install --frozen-lockfile` y `pnpm --dir visor build`. El compilador escribe los módulos `.mjs` junto a los fuentes `.mts`. Con `pnpm --dir visor test` se compila y se ejecutan las pruebas sobre los recursos guardados.
 
-Las dos aplicaciones comparten los modelos y el turno de `build/u45/recursos`. Los prepara este comando, que necesita Git, uv, Node 26, pnpm y Blender 5.3 y termina con las pruebas del visor
+Los modelos, la jornada y el turno se preparan en `build/plantasim/recursos`. Este comando necesita Git, uv, Node 26, pnpm y Blender 5.3 y termina con las pruebas del visor
 
 ```powershell
 ./visor/recursos.ps1
 ```
 
-Para compilar además `U45.exe`, con Windows x64, WebView2 y .NET Framework 4.8, cierra la aplicación y ejecuta
-
-```powershell
-./visor/compilar.ps1
-```
-
-`compilar.ps1` prepara antes los recursos. El número de versión se cambia en `package.json` y aparece en el título de la ventana. Usa `-Blender` para indicar otra ruta al ejecutable. La primera vez se descargan Three.js y, para `U45.exe`, el SDK de WebView2. El ejecutable necesita la carpeta `ui` y sus DLL. Para recalcular necesita además el repositorio, uv y el almacén local. La compilación genera las mallas y el turno en `build/`. El paquete comprimido contiene dos líneas JSON, una con los metadatos y otra con el modelo y los eventos en segundos absolutos. Cada tabla empieza por sus nombres de columna. El CSV resume el turno completo y la captura y el vídeo recogen la vista 3D.
+Usa `-Blender` para indicar otra ruta al ejecutable. El número de versión se mantiene alineado entre [`package.json`](package.json), [`plantasim.kit`](kit/plantasim.kit) y [`extension.toml`](kit/exts/plantasim.simulador/config/extension.toml) (comprobado en CI por [`test_version_visor.py`](../tests/simulacion/test_version_visor.py)) y aparece en el título de la ventana al abrir con `omniverse.ps1`. Para recalcular hacen falta el repositorio, uv y el almacén local. El paquete comprimido contiene dos líneas JSON, una con los metadatos y otra con el modelo y los eventos en segundos absolutos. Cada tabla empieza por sus nombres de columna. El CSV resume el turno completo y la captura y el vídeo recogen la vista 3D.
 
 ### Modelos de máquina
 
@@ -129,7 +123,7 @@ En la cabecera, **Puestos** y **Ficha** pliegan y despliegan los paneles lateral
 
 El visor adapta el detalle al encuadre, incluso al mover la cámara en pausa. Cuando la vista abarca 35 m o más de altura a la distancia del puesto, o el puesto queda fuera de campo, se omite la animación de sus mecanismos y se conserva una postura por fase manual. Los estados y el reloj siguen avanzando. Los camiones fuera de campo se ocultan junto con su carga. Desde el interior con fachada se muestran los atracados cuya puerta está abierta y en el encuadre. La exportación USD y la comprobación de posiciones mantienen el detalle completo.
 
-No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicación con
+Prepara los recursos una vez y abre la aplicación con
 
 ```powershell
 ./visor/recursos.ps1
@@ -138,16 +132,16 @@ No hace falta compilar `U45.exe`. Prepara los recursos una vez y abre la aplicac
 
 Se abre con la jornada. **Abrir segundo turno**, en el **Menú**, cambia al turno de 8 h, y `-Archivo` arranca con otro paquete.
 
-Hacen falta una tarjeta RTX, Node 26, pnpm, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El manejo es el de `U45.exe`: la lista con buscador, las vistas, la pista del tiempo, el teclado y **Nueva simulación**. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento. El edificio, el patio, las estanterías, los vehículos, la iluminación y la señalización van en capas aparte, en archivos que hay que conservar junto al principal. Los modelos siguen en este equipo, así que la escena no se abre en otro sin ellos.
+Hacen falta una tarjeta RTX, Node 26, pnpm, ffmpeg para los vídeos y Kit en `C:\Omniverse\kit-app-template\_build\windows-x86_64\release`, o su carpeta en `-Kit`. El botón izquierdo gira la cámara, el derecho la desplaza y la rueda la acerca. El **Menú** guarda además la escena USD del instante que se ve, que se abre en USD Composer y no lleva movimiento. El edificio, el patio, las estanterías, los vehículos, la iluminación y la señalización van en capas aparte, en archivos que hay que conservar junto al principal. Los modelos siguen en este equipo, así que la escena no se abre en otro sin ellos.
 
 La navegación usa RTX Real-Time 2.0 con DLSS. **Guardar imagen de presentación** cambia a trazado de caminos y espera a que la imagen converja. Ese modo solo sirve con la escena quieta: durante una maniobra se llena de ruido.
 
-Las poses, los estados y los textos salen de los mismos módulos que usa `U45.exe`, así que un cambio en ellos vale para las dos aplicaciones.
+Las poses, los estados y los textos se calculan en Node sobre un grafo Three.js sin ventana y se sincronizan hacia Omniverse:
 
 - [`gemelo.mts`](gemelo.mts) corre en Node sin ventana. Abre el turno, coloca la planta en el instante pedido y responde a la aplicación.
 - [`espejo.mts`](espejo.mts) compara la escena con la anterior y envía solo lo que ha cambiado.
-- [`logistica3d.mts`](logistica3d.mts) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mts`](carretillas.mts) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/u45.simulador/u45/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/u45.simulador/u45/simulador/superficies.py).
-- [`kit/`](kit) contiene la extensión de Omniverse. [`escena.py`](kit/exts/u45.simulador/u45/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
+- [`logistica3d.mts`](logistica3d.mts) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mts`](carretillas.mts) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/plantasim.simulador/plantasim/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/plantasim.simulador/plantasim/simulador/superficies.py).
+- [`kit/`](kit) contiene la aplicación (`plantasim.kit`) y la extensión de Omniverse (`plantasim.simulador`). [`escena.py`](kit/exts/plantasim.simulador/plantasim/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 
 ### Jornada
 
@@ -180,13 +174,13 @@ El conductor de un camión que espera sitio o pedido hace mientras tanto los tra
 
 ### Ambientación
 
-[`exterior.py`](kit/exts/u45.simulador/u45/simulador/exterior.py) coloca el sol según la fecha, la hora y la orientación de la nave, y enciende las farolas y los proyectores al caer. El motor no registra coches. La ocupación del aparcamiento sale de la plantilla y el reparto modal de su [dimensionado](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py), pero la plaza de cada uno y su hora de llegada son inventadas. En el relevo coinciden los dos turnos. Los coches aparecen y desaparecen en su plaza, sin circular. Quien conduce una carretilla se dibuja mientras trabaja y falta en las paradas de más de dos minutos.
+[`exterior.py`](kit/exts/plantasim.simulador/plantasim/simulador/exterior.py) coloca el sol según la fecha, la hora y la orientación de la nave, y enciende las farolas y los proyectores al caer. El motor no registra coches. La ocupación del aparcamiento sale de la plantilla y el reparto modal de su [dimensionado](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py), pero la plaza de cada uno y su hora de llegada son inventadas. En el relevo coinciden los dos turnos. Los coches aparecen y desaparecen en su plaza, sin circular. Quien conduce una carretilla se dibuja mientras trabaja y falta en las paradas de más de dos minutos.
 
-[`planta.mdl`](kit/exts/u45.simulador/data/planta.mdl) añade hormigón al suelo y relieve a la pintura de las máquinas sin cambiar su color. Los materiales son de aspecto y no salen de fichas técnicas.
+[`planta.mdl`](kit/exts/plantasim.simulador/data/planta.mdl) añade hormigón al suelo y relieve a la pintura de las máquinas sin cambiar su color. Los materiales son de aspecto y no salen de fichas técnicas.
 
 ### Contactos
 
-**Revisar contactos**, en el **Menú**, recorre los dos minutos siguientes a paso de 0,1 s y busca con PhysX qué se toca. Cada entrada de la lista lleva a su instante. [`contactos.mts`](contactos.mts) prepara cajas simplificadas de carretillas, AGV, bastidores, camiones, pilares, estanterías, puertas y rampas de muelle, y [`contactos.py`](kit/exts/u45.simulador/u45/simulador/contactos.py) las mueve con las poses ya calculadas y consulta solapes y barridos. Cada revisión empieza de cero.
+**Revisar contactos**, en el **Menú**, recorre los dos minutos siguientes a paso de 0,1 s y busca con PhysX qué se toca. Cada entrada de la lista lleva a su instante. [`contactos.mts`](contactos.mts) prepara cajas simplificadas de carretillas, AGV, bastidores, camiones, pilares, estanterías, puertas y rampas de muelle, y [`contactos.py`](kit/exts/plantasim.simulador/plantasim/simulador/contactos.py) las mueve con las poses ya calculadas y consulta solapes y barridos. Cada revisión empieza de cero.
 
 Un contacto no cambia ningún horario. Cada retráctil y cada contrapesada tiene una plaza de espera propia (ilustrativa; las contrapesadas siguen sin estacionamiento asignado en la [intralogística](../docs/intralogistica-automatizada.md)) y las retráctiles eligen el pasillo transversal libre cuando cambian de pasillo, de modo que no hay carretillas paradas unas dentro de otras. Los cruces que quedan en movimiento tienen dos causas: (1) entre carretillas en pasillos o huecos `P&D` compartidos, cuando la jornada despacha tareas solapadas sin margen para esperar entre toma y entrega; y (2) entre AGV o de AGV con carretillas, porque las horas de los AGV salen del motor de planta, que no aplica las reservas de cantón y nodo del estudio separado de [tráfico dinámico](../scripts/distribucion_planta/simular_trafico.py) (retener un AGV en el visor falsearía su entrega, y llevar esas reservas al motor exigiría modificarlo y repetir las simulaciones anuales). Quedan fuera las máquinas del taller, la carretilla del horno, las personas, los apoyos entre cada equipo y la carga que mueve, y los bastidores de un camión en marcha. La revisión no acredita seguridad, estabilidad de la carga ni holguras reales.
 
@@ -203,13 +197,13 @@ Recorre 31 instantes de la jornada en desorden, lee de Omniverse la posición fi
 La opción del menú graba la vista actual. Sin abrir la ventana, este comando graba la jornada completa a 120 veces su velocidad con un recorrido por la nave
 
 ```powershell
-./visor/omniverse.ps1 -Video build/u45/omniverse/turno.mp4
+./visor/omniverse.ps1 -Video build/plantasim/omniverse/turno.mp4
 ```
 
 A esa velocidad pasan 4 s entre dos fotogramas y una puerta puede abrirse de golpe. Para ver una carga a velocidad real, elige un puesto por su índice en `modelo.unidades` y un tramo en segundos del paquete
 
 ```powershell
-./visor/omniverse.ps1 -Video build/u45/omniverse/lagun.mp4 -Archivo build/u45/recursos/turno.jsonl.gz -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
+./visor/omniverse.ps1 -Video build/plantasim/omniverse/lagun.mp4 -Archivo build/plantasim/recursos/turno.jsonl.gz -Vista foco -Puesto 29 -Velocidad 1 -Desde 28951 -Hasta 28981
 ```
 
 El vídeo lleva la hora y los colores de estado. El recorrido de la cámara está en [`recorrido.mts`](recorrido.mts). El controlador 616.87 con el que se ha probado no figura en la lista de versiones validadas por NVIDIA.
