@@ -18,7 +18,8 @@ Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. D
   - **Trabajando** suma automático y manual, en media de las máquinas del grupo. **Cola media** es el número medio de piezas que esperan máquina.
   - **Posible cuello** señala el grupo de cada familia que más trabaja. Como en el [método de Roser, Nakano y Tanaka](https://www.informs-sim.org/wsc01papers/126.PDF), la espera de personal y el bloqueo no cuentan como actividad. A diferencia de él, aquí tampoco cuentan las paradas y se comparan porcentajes, no la duración de los periodos activos. Es un indicio: contrástalo con la cola y con los bloqueos de los puestos anteriores.
 - **Tiempo.** La pista muestra el turno del puesto elegido. Los triángulos marcan las averías de toda la planta, y las flechas dobles saltan a la anterior o a la siguiente y eligen su puesto. Los botones de los extremos llevan al principio y al final. Pulsa una fase de la derecha para ir a su inicio.
-- **Teclado.** Espacio reproduce o pausa, `/` busca y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
+- **Buscador de órdenes.** Pulsa `S`, como en Fusion, o la lupa de la cabecera. Escribe parte del nombre de la orden, de su pestaña o de su descripción, con o sin tildes. Elige con las flechas y ejecuta con Intro, o pulsa la orden. Escape lo cierra. Las órdenes que no se pueden usar en la vista actual salen atenuadas.
+- **Teclado.** Espacio reproduce o pausa, `/` busca un puesto, `S` busca una orden y las flechas izquierda y derecha mueven un minuto, o un segundo en **Pieza**. Con mayúsculas avanzan diez veces más.
 
 Los textos de la interfaz están en [`nombres.mts`](nombres.mts), los de cada puesto y los colores de estado en [`informe.mts`](informe.mts) los tramos y averías de la línea de tiempo en [`linea.mts`](linea.mts) y el cálculo de **Resultados** en [`resultados.mts`](resultados.mts).
 

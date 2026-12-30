@@ -5,6 +5,7 @@ from pathlib import Path
 
 from omni import ui
 
+from .buscador import Buscador
 from .gemelo import RECURSOS
 from .marco import Marco
 
@@ -36,6 +37,7 @@ class Cabecera:
             "Presentación": self._presentacion,
         }
         self.ventana = None
+        self.buscador = Buscador(interfaz, self._todas, icono)
 
     @property
     def alto(self):
@@ -77,6 +79,9 @@ class Cabecera:
                     ui.Spacer()
                     self.mandos = ui.HStack(width=0)
                     with self.mandos:
+                        self.lupa = self._de_ventana("buscar", self.buscador.abrir)
+                        self.lupa.tooltip = "Buscar una orden (S)"
+                        ui.Spacer(width=8)
                         self._de_ventana("minimizar", lambda: self.ventana.minimizar())
                         self.ampliar = self._de_ventana(
                             "maximizar", lambda: self.ventana.alternar()
@@ -132,8 +137,11 @@ class Cabecera:
             if modo in t["recinto"] or self.s.muelle
             else "Planta"
         )
-        if suya != self.abierta:
-            self.abierta = suya
+        self._mostrar(suya)
+
+    def _mostrar(self, nombre):
+        if nombre != self.abierta:
+            self.abierta = nombre
             self.rellenar()
 
     # Cinta
@@ -173,8 +181,6 @@ class Cabecera:
     def marcar(self):
         """Pone al día qué órdenes están activas y cuáles se pueden usar."""
         s, i = self.s, self.i
-        pisos = list(s.turno["pisos"])
-        escalera = s.modo in pisos and not s.paseo
         activas = {
             s.modo,
             "marca/" + s.marcas,
@@ -183,16 +189,67 @@ class Cabecera:
             *(k for k, v in (("nave", s.abierta and s.aerea), ("estados", s.estados)) if v),
             *(k for k, v in (("interior", s.interior), ("inventario", i.ver_inventario)) if v),
         }
-        usables = {
+        for clave, boton in self.botones.items():
+            boton.enabled = self._usable(clave)
+            boton.selected = clave in activas and boton.enabled
+
+    def _usable(self, clave):
+        s = self.s
+        pisos = list(s.turno["pisos"])
+        escalera = s.modo in pisos and not s.paseo
+        condiciones = {
             "nave": s.aerea,
             "interior": s.modo == "foco" and s.turno["puestos"][s.seleccion]["carcasa"],
             "subir": escalera and s.modo != pisos[-1],
             "bajar": escalera and s.modo != pisos[0],
             "inventario": s.modo in s.turno["recinto"],
         }
-        for clave, boton in self.botones.items():
-            boton.enabled = bool(usables.get(clave, True))
-            boton.selected = clave in activas and boton.enabled
+        return bool(condiciones.get(clave, True))
+
+    def _todas(self):
+        """Órdenes de todas las pestañas y del menú Archivo, para el buscador."""
+        todas = []
+
+        def anadir(lugar, texto, dibujo, usar, ayuda="", usable=True):
+            todas.append(
+                {
+                    "texto": texto,
+                    "dibujo": dibujo,
+                    "usar": usar,
+                    "ayuda": ayuda,
+                    "usable": usable,
+                    "lugar": lugar,
+                    "busca": (texto, lugar, ayuda),
+                }
+            )
+
+        def en_su_pestana(pestana, orden):
+            self._mostrar(pestana)
+            orden()
+
+        for pestana, grupos in self.pestanas.items():
+            for titulo, ordenes in grupos():
+                for clave, texto, dibujo, orden, ayuda in ordenes:
+                    if clave == "retroceso":  # su menú cuelga del botón
+                        continue
+                    anadir(
+                        f"{pestana}  ·  {titulo}",
+                        texto,
+                        dibujo,
+                        partial(en_su_pestana, pestana, orden),
+                        ayuda,
+                        self._usable(clave),
+                    )
+        for texto, dibujo, orden in self._maniobras():
+            anadir("Logística  ·  Patio", "Retroceso " + texto, dibujo, orden)
+        anadir("Pestaña", "Resultados", "orden_carga", partial(self._mostrar, "Resultados"))
+        anadir("Panel", "Lista de puestos", "izquierda", partial(self.i.panel, "Puestos"))
+        anadir("Panel", "Ficha del puesto", "derecha", partial(self.i.panel, "Puesto"))
+        # Las órdenes de abrir ya están en Simulación.
+        for grupo in self._de_archivo()[1:]:
+            for texto, dibujo, orden in grupo:
+                anadir("Archivo", texto, dibujo, orden)
+        return todas
 
     def _vistas(self, *claves):
         nombres = {**self.s.turno["vistas"], **self.s.turno["pisos"]}
@@ -463,40 +520,46 @@ class Cabecera:
 
     @property
     def desplegado(self):
-        return bool(self.menu and self.menu.visible)
+        return bool(self.menu and self.menu.visible) or self.buscador.abierto
 
     def _abrir_archivo(self):
+        primero, *otros = self._de_archivo()
+        self._desplegar(self.archivo, sum(([None, *grupo] for grupo in otros), primero))
+
+    def _de_archivo(self):
         i, abrir = self.i, self.s.abrir
         jornada, turno = (partial(abrir, RECURSOS / f"{n}.jsonl.gz") for n in ("jornada", "turno"))
-        self._desplegar(
-            self.archivo,
+        return [
             [
                 ("Abrir jornada completa", "jornada", self._orden(jornada)),
                 ("Abrir segundo turno", "turno", self._orden(turno)),
                 ("Abrir archivo…", "abrir", self._orden(i.abrir)),
-                None,
+            ],
+            [
                 ("Guardar turno…", "guardar", self._orden(i.guardar_turno)),
                 ("Guardar balance en CSV…", "inventario", self._orden(i.balance)),
                 ("Guardar escena USD…", "pieza", self._orden(i.guardar_escena)),
-                None,
+            ],
+            [
                 ("Copiar código de ejecución", "contactos", self._orden(i.copiar)),
-                None,
+            ],
+            [
                 ("Salir", "cerrar", self.ventana.cerrar),
             ],
-        )
+        ]
 
     def _retrocesos(self):
-        self._desplegar(
-            self.botones["retroceso"],
-            [
-                (
-                    f"{m['nombre']}, {self.i.hora(m['t'])}",
-                    "retroceso",
-                    partial(self.i.retroceso, m),
-                )
-                for m in self.s.turno["retrocesos"]
-            ],
-        )
+        self._desplegar(self.botones["retroceso"], self._maniobras())
+
+    def _maniobras(self):
+        return [
+            (
+                f"{m['nombre']}, {self.i.hora(m['t'])}",
+                "retroceso",
+                partial(self.i.retroceso, m),
+            )
+            for m in self.s.turno["retrocesos"]
+        ]
 
     # Datos
     def turno(self):
@@ -526,7 +589,7 @@ class Cabecera:
         self.ampliar.image_url = icono(dibujo)
 
     def habilitar(self, activo):
-        for w in (self.archivo, self.marco_pestanas, self.cinta):
+        for w in (self.archivo, self.marco_pestanas, self.lupa, self.cinta):
             w.enabled = activo
 
     def cerrar(self):
@@ -534,3 +597,4 @@ class Cabecera:
             self.ventana.soltar()
         if self.menu:
             self.menu.destroy()
+        self.buscador.cerrar()

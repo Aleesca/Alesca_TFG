@@ -1,7 +1,6 @@
 """Ventanas de la aplicación. Los textos y los colores llegan de `informe.mjs`."""
 
 import asyncio
-import unicodedata
 from functools import partial
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from omni.kit.viewport.utility import get_active_viewport_window
 from omni.ui import scene as sc
 
 from .archivos import elegir
+from .buscador import llano
 from .cabecera import Cabecera, icono
 from .captura import grabar, guardar_imagen, guardar_presentacion
 from .contactos import TRAMO_S
@@ -166,10 +166,6 @@ def reloj(t):
 
 def formato(n):
     return f"{n:g}".replace(".", ",")
-
-
-def llano(texto):
-    return unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode().lower()
 
 
 class Interfaz:
@@ -995,9 +991,9 @@ class Interfaz:
         """Intro elige el primer puesto y Escape borra la búsqueda. Salir del campo de otro modo la conserva."""
         self.escribiendo = False
         tecla = carb.input.KeyboardInput
-        if self._baja(tecla.ESCAPE):
+        if self.apretada(tecla.ESCAPE):
             modelo.as_string = ""
-        elif modelo.as_string and (self._baja(tecla.ENTER) or self._baja(tecla.NUMPAD_ENTER)):
+        elif modelo.as_string and (self.apretada(tecla.ENTER) or self.apretada(tecla.NUMPAD_ENTER)):
             primera = next(
                 (
                     i
@@ -1010,7 +1006,7 @@ class Interfaz:
             if primera is not None:
                 self.s.elegir(primera)
 
-    def _baja(self, tecla):
+    def apretada(self, tecla):
         return self.entrada.get_keyboard_value(self.teclado, tecla)
 
     def _rueda(self, entrada):
@@ -1027,6 +1023,7 @@ class Interfaz:
     def _raton(self, _):
         """Elige la máquina pulsada al soltar el botón, salvo si se ha arrastrado, que gira la cámara,
         o si había un botón encima. Se sondea porque Kit se queda con los eventos del ratón."""
+        self.cabecera.buscador.sondear()
         antes, self.apretado = (
             self.apretado,
             self.entrada.get_mouse_value(self.raton, carb.input.MouseInput.LEFT_BUTTON),
@@ -1173,6 +1170,8 @@ class Interfaz:
             if not self.desplegado("Puestos"):
                 self.panel("Puestos")
             self.buscador.focus_keyboard()
+        if evento.type == tipo.CHAR and evento.input in ("s", "S"):
+            self.cabecera.buscador.abrir()
         if evento.type not in (tipo.KEY_PRESS, tipo.KEY_REPEAT) or evento.modifiers & (
             carb.input.KEYBOARD_MODIFIER_FLAG_CONTROL | carb.input.KEYBOARD_MODIFIER_FLAG_ALT
         ):
