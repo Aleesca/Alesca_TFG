@@ -68,6 +68,11 @@ class Logistica:
                 self._cargar(self.vehiculos, VEHICULOS, oculto=True)
             for hijo in self.etapa.GetPrimAtPath(self.vehiculos).GetChildren():
                 nombre = hijo.GetName()
+                # Los nombres TurismoNNN cambian al regenerar el catálogo local.
+                if nombre.startswith("Turismo") and any(
+                    "buggy" in m.GetName().lower() for m in Usd.PrimRange(hijo)
+                ):
+                    continue
                 if nombre.startswith("Semirremolque"):
                     # Solo cajas con hojas traseras a la altura de la plataforma del muelle.
                     puerta = hijo.GetChild("PuertaI")
