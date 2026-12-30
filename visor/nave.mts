@@ -23,7 +23,7 @@ import * as T from "three";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
 import { equipar } from "./interiores.mjs";
-import { oficinistas } from "./oficinas.mjs";
+import { conectarPisos, oficinistas, tramo } from "./oficinas.mjs";
 import { esqueleto } from "./personas.mjs";
 import { amarres, anexos, posesDe, puesto, situacion } from "./poses.mjs";
 import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
@@ -219,6 +219,7 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
   }
   if (piso >= 0)
     return {
+      escalera: piso ? tramo(piso - 1) : null,
       ...{ orto: true, piso, escala: piso ? 13 : 19, ancho: 22 },
       ...{ objetivo: [72, piso * 3.55, piso ? 36.6 : 44.6], desde: [4, 38, 25] },
     };
@@ -253,6 +254,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   for (const [id, dibujar] of Object.entries(esquemas)) maquinas[id] = dibujar();
   const plantilla = (id: string) => modelos.getObjectByName(id)!;
   const pisos = PISOS.map(plantilla);
+  conectarPisos(pisos);
   const almacen = plantilla("almacen");
   grupo.add(...pisos, almacen);
   for (const p of grupo.children)

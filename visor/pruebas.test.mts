@@ -9,12 +9,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
+import { Box3, BoxGeometry, Raycaster, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
 import { nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
 import { equipar } from "./interiores.mjs";
-import { oficinistas } from "./oficinas.mjs";
+import { conectarPisos, oficinistas, tramo } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto, pisar, suelta } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
@@ -876,6 +876,22 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
   }
   assert.deepEqual([...retirada.get(false)], [0]);
   assert.deepEqual([...retirada.get(true)], [-75.8]);
+});
+
+test("cada escalera atraviesa el forjado y desemboca sobre suelo firme", async () => {
+  const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "");
+  const pisos = ["baja", "oficina2", "oficina3"].map(nombre => scene.getObjectByName(nombre)!);
+  conectarPisos(pisos);
+  scene.updateMatrixWorld();
+  for (let i = 0; i < 2; i++) {
+    const [[x, y, z], [, h, fin]] = tramo(i);
+    const suelo = (d: number, altura = h) => new Raycaster(new Vector3(x, altura + 0.3, d), new Vector3(0, -1, 0)).intersectObjects(pisos.slice(0, i + 2))[0];
+    const mitad = suelo((z + fin) / 2);
+    assert.equal(mitad.object.name, "Escalera");
+    assert.ok(Math.abs(mitad.point.y - (y + h) / 2) < 0.2);
+    assert.ok(Math.abs(suelo(fin - 0.5).point.y - h) < 0.01);
+    assert.ok(Math.abs(suelo(z + 0.5, y).point.y - y) < 0.03);
+  }
 });
 
 test("las cabinas y las guías de espera quedan dentro de sus zonas sin ocupar los pasillos", () => {

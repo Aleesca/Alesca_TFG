@@ -1,3 +1,5 @@
+import * as T from "three";
+import { Conjunto } from "./interiores.mjs";
 import type { Segundos } from "./datos.mjs";
 type Acto = { manos: number[][]; mira: number[]; agarre: Mano };
 // Figuras decorativas de SUP-08. No salen del motor ni cuentan como operarios. Su postura solo depende del instante.
@@ -26,6 +28,59 @@ const REUNION = [
 ];
 const PISOS_M = [0.075, 3.71, 7.26];
 const ASIENTO_MM = 560;
+
+// Tramos superpuestos en la franja libre entre la mampara y las salas de reunión.
+const X = 77.95, RADIO = 0.78, PIE = 37.5, FIN = 31.5;
+export function tramo(piso: number) {
+  return [[X, PISOS_M[piso], PIE], [X, PISOS_M[piso + 1], FIN]];
+}
+
+export function conectarPisos(pisos: T.Object3D[]) {
+  for (let i = 1; i < pisos.length; i++) {
+    const piso = pisos[i], c = new Conjunto(), pieza = c.pieza.bind(c);
+    const [[, abajo], [, arriba]] = tramo(i - 1);
+    // Sustituir solo las caras horizontales del forjado y su acabado en el GLB.
+    piso.traverse(o => {
+      if (!(o instanceof T.Mesh) || o.material.transparent) return;
+      const g = o.geometry, a = g.attributes.position, t = g.index.array;
+      const conservar: number[] = [];
+      for (let j = 0; j < t.length; j += 3) {
+        const ids = [t[j], t[j + 1], t[j + 2]];
+        const xs = ids.map(k => a.getX(k)), zs = ids.map(k => a.getZ(k));
+        if (Math.min(...xs) < X - RADIO && Math.max(...xs) > X + RADIO &&
+            Math.min(...zs) < FIN && Math.max(...zs) > PIE &&
+            ids.every(k => Math.abs(a.getY(k) - arriba) < 0.31)) continue;
+        conservar.push(...ids);
+      }
+      g.setIndex(conservar);
+    });
+    function losa(x0: number, x1: number, z0: number, z1: number) {
+      pieza(0xd0d5d4, (x0 + x1) / 2, arriba - 0.15, (z0 + z1) / 2, x1 - x0, 0.3, z1 - z0);
+    }
+    losa(53.9, X - RADIO, 26.5, 46.7);
+    losa(X + RADIO, 90.1, 26.5, 46.7);
+    losa(X - RADIO, X + RADIO, 26.5, FIN);
+    losa(X - RADIO, X + RADIO, PIE, 46.7);
+    const escalera = new Conjunto(), peldaños = 20, huella = (PIE - FIN) / peldaños;
+    const alto = arriba - abajo, acero = 0x274358;
+    for (let k = 1; k <= peldaños; k++) {
+      const z = PIE - (k - 0.5) * huella, y = abajo + alto * k / peldaños;
+      escalera.pieza(0xb9c2c7, X, y - 0.05, z, 1.48, 0.1, huella);
+      escalera.pieza(0xeaa22a, X, y + 0.003, z + 0.12, 1.48, 0.006, 0.045);
+      if (k % 4 === 1 || k === peldaños)
+        for (const lado of [-1, 1]) escalera.pieza(acero, X + lado * 0.7, y + 0.46, z, 0.04, 1.06, 0.04);
+    }
+    for (const lado of [-1, 1]) {
+      const x = X + lado * 0.7, z = (PIE + FIN) / 2;
+      for (const h of [-0.08, 1.04])
+        escalera.pieza(acero, x, abajo + alto / 2 + h, z, 0.075, 0.075, Math.hypot(alto, PIE - FIN), Math.atan2(alto, PIE - FIN));
+      for (const d of [FIN, z, PIE]) pieza(acero, x, arriba + 0.5, d, 0.05, 1, 0.05);
+      for (const h of [0.55, 1]) pieza(acero, x, arriba + h, z, 0.05, 0.05, PIE - FIN);
+    }
+    piso.add(c.malla("Forjado"));
+    pisos[i - 1].add(escalera.malla("Escalera"));
+  }
+}
 
 // Manos y mirada desde la silla: izquierda, frente y altura en mm.
 const ACTOS = {
