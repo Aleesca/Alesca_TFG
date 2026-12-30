@@ -479,7 +479,7 @@ def _distancia_grafo_comercial():
 @cache
 def _matrices_vacio_agv() -> dict[str, dict[tuple[str, str], float]]:
     """Matrices OD de aproximación vacía ``t_vacio(a, b)`` para las subflotas de nave Al y Fe."""
-    import replantear_op_in as op_in
+    import replantear_muelles as op_in
     from contrastar_manutencion_comercial_iu import marcha_agv_s
 
     dist_fn = _distancia_grafo_comercial()
@@ -530,7 +530,7 @@ def _matrices_vacio_agv() -> dict[str, dict[tuple[str, str], float]]:
 
 def _tramos_frontera_op_in(ret_flujo: dict[str, float]) -> dict[str, Tramo]:
     """Misiones de frontera L-01 (Al) y L-03A (Fe) desde OP-IN hasta ALM-ENT."""
-    import replantear_op_in as op_in
+    import replantear_muelles as op_in
     from contrastar_manutencion_comercial_iu import (
         DEPOSITO_AGV_S,
         RECOGIDA_AGV_S,

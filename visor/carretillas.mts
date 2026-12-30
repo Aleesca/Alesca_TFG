@@ -48,9 +48,9 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
   // Ejes por los que la contrapesada va de una zona a otra: el pasillo central de OP-IN y el de OP-OUT.
   const eje: Record<string, number> = {
     IN: Math.max(...ys("LLENOS/")) + PASO_M,
-    OUT: (Math.max(...ys("PEDIDO-1/")) + Math.min(...ys("PEDIDO-2/"))) / 2,
+    OUT: Math.min(...ys("PEDIDO-")) - PASO_M,
   };
-  const borde = { vacios: Math.min(...xs("VACIOS/")), pedido: Math.min(...xs("PEDIDO-")), retorno: Math.max(...xs("RETORNO-")) };
+  const borde = { vacios: Math.min(...xs("VACIOS/")) };
 
   /** Sitio de un bastidor quieto: un hueco, una calle de suelo o la caja de un camión atracado. */
   function lugar(nombre: string) {
@@ -81,8 +81,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
     if (zona === "CAMION") return { ...a(180, [DENTRO_PUERTA_M, l.y]), nave: camiones.get(k)!.flujo };
     if (zona === "LLENOS") return { ...a(-90, [l.x, eje.IN]), nave: "IN" };
     if (zona === "VACIOS") return { ...a(0, [borde.vacios - PASO_M, l.y]), nave: "IN" };
-    if (zona.startsWith("PEDIDO")) return { ...a(0, [borde.pedido - PASO_M, l.y]), nave: "OUT" };
-    if (zona.startsWith("RETORNO")) return { ...a(180, [borde.retorno + PASO_M, l.y]), nave: "OUT" };
+    if (zona.startsWith("PEDIDO") || zona.startsWith("RETORNO")) return { ...a(90, [l.x, eje.OUT]), nave: "OUT" };
     return { ...a(-90, [l.x, l.y + c + SEPARA_M]), espera: [l.x, eje.OUT], nave: "OUT" };
   }
   function entre(medio: string, a: Acceso, b: Acceso, alt = 0) {
@@ -114,8 +113,8 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
       return { almacen, acceso: [x, y], dentro: [x, y], giro: 0 };
     }
     const k = Math.max(0, Number(unidad) - 1);
-    const x = 40.5 + k * 3.5;
-    return { nave: "OUT", acceso: [x, eje.OUT], dentro: [x, 61.8], giro: 90 };
+    const x = 42.5 + k * 2.5;
+    return { nave: "OUT", acceso: [x, eje.OUT], dentro: [x, 65.0], giro: 90 };
   }
 
   // Cada paso lleva la pose de llegada y lo que tarda sin prisa.
@@ -294,7 +293,7 @@ export function carretillas({ sitios, almacenes, caja, enganche_m, atraques, cam
         if (cambiaCara) {
           // Bastidor de 4 entradas (remolque de 26 plazas): se apoya en la banda norte libre y se retoma por la cara perpendicular.
           const c = EQUIPO.contrapesada.carga;
-          const pSuelo = a.nave === "IN" ? [10.0, 83.4] : [35.0, eje.OUT];
+          const pSuelo = a.nave === "IN" ? [10.0, 83.4] : [10.0, eje.OUT];
           const [r0, r1] = de.mira === 180 ? [0, -90] : [-90, 180];
           const enCara = (ang: number, dist: number) => [pSuelo[0] - dist * Math.cos((ang * Math.PI) / 180), pSuelo[1] - dist * Math.sin((ang * Math.PI) / 180)];
           const apoyo = { x: pSuelo[0], y: pSuelo[1], z: 0, giro: r0 + dOrig };

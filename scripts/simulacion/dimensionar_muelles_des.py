@@ -6,9 +6,8 @@ Publica `data/distribucion-planta/resultados/dimensionado-muelles-des.json` en S
 from __future__ import annotations
 
 import argparse
-import heapq
 import math
-from collections import Counter, defaultdict, deque
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, replace
 
 import numpy as np
@@ -18,9 +17,11 @@ import distribucion_elegida
 import paralelo
 from comprobar_jornada_muelles import JORNADA_MIN, citas_dia
 from comprobar_maniobras import salidas_cuatro_muelles
-from replantear_op_in import recorridos_m
+from replantear_muelles import recorridos_m as recorridos_in_m
+from replantear_muelles import recorridos_out_m
 from simulacion_estocastica.muestreo import duracion
 from simulacion_estocastica.resultados import estimar
+from simulador.muelles import Muelles, Reglas
 
 ROOT = datos.ROOT
 DESTINO = ROOT / "data/distribucion-planta/resultados/dimensionado-muelles-des.json"
@@ -59,17 +60,18 @@ SEPARACION_EJES_CENTRADOS_M = 6.0
 MARGEN_EXTREMO_CENTRADO_M = 3.0
 M2_BRUTOS_POR_BASTIDOR_PLAYA = 2.2
 
-# Con una sola puerta IN las visitas no caben en la jornada: ver ``ocupacion_puerta_unica_pct``.
-CONFIGURACIONES_MUELLES = {"2IN_1OUT": (2, 1), "2IN_2OUT": (2, 2), "3IN_3OUT": (3, 3)}
+# Con una sola puerta IN u OUT las visitas no caben en la jornada (> 100 %): ver ``ocupacion_puerta_unica_pct``.
+CONFIGURACIONES_MUELLES = {"2IN_2OUT": (2, 2), "3IN_3OUT": (3, 3)}
 
 
 def _tiempos_cita() -> dict[str, tuple[float, float]]:
     """Minutos de descarga y de carga de una cita con intercambio 1:1 de llenos y vacíos.
 
-    En IN se añade el recorrido hasta los llenos y el carril de vacíos de OP-IN. En OUT el acopio
-    está junto a la rampa y S-01/S-02 llevan los bastidores desde y hasta ALM-PT.
+    En IN se añade el recorrido hasta los llenos y el carril de vacíos de OP-IN. En OUT se añade
+    el recorrido hasta el retorno de vacíos y los pedidos de OP-OUT; S-01/S-02 conectan con ALM-PT.
     """
-    recorridos = recorridos_m()
+    recorridos_in = recorridos_in_m()
+    recorridos_out = recorridos_out_m()
 
     def minutos(segundos: float, distancia_m: float) -> float:
         extra_s = 2.0 * (distancia_m - ACOPIO_EN_RAMPA_M) / VELOCIDAD_CARRETILLA_M_S
@@ -77,12 +79,12 @@ def _tiempos_cita() -> dict[str, tuple[float, float]]:
 
     return {
         "IN": (
-            minutos(DESCARGA_S_BASTIDOR, recorridos["llenos"]),
-            minutos(CARGA_S_BASTIDOR, recorridos["vacios"]),
+            minutos(DESCARGA_S_BASTIDOR, recorridos_in["llenos"]),
+            minutos(CARGA_S_BASTIDOR, recorridos_in["vacios"]),
         ),
         "OUT": (
-            minutos(DESCARGA_S_BASTIDOR, ACOPIO_EN_RAMPA_M),
-            minutos(CARGA_S_BASTIDOR, ACOPIO_EN_RAMPA_M),
+            minutos(DESCARGA_S_BASTIDOR, recorridos_out["retorno"]),
+            minutos(CARGA_S_BASTIDOR, recorridos_out["pedido"]),
         ),
     }
 
@@ -244,7 +246,8 @@ def leer_entradas_repositorio() -> dict:
             f: {"descarga": round(d, 2), "carga": round(c, 2)}
             for f, (d, c) in TIEMPOS_CITA_MIN.items()
         },
-        "recorridos_op_in_m": recorridos_m(),
+        "recorridos_op_in_m": recorridos_in_m(),
+        "recorridos_op_out_m": recorridos_out_m(),
         "ocupacion_puerta_unica_pct": {
             f: round(
                 100.0
@@ -347,8 +350,16 @@ def generar_camiones_campana(
     return camiones
 
 
-class _SimuladorMuelles:
-    """Motor DES continuo de playa única, espera finita/externa, muelles y operarios."""
+def _sorteos_averia(esc: EscenarioDES, rng):
+    """Minutos hasta el siguiente fallo de una puerta y minutos que está parada."""
+    return (
+        lambda: rng.exponential(esc.mttf_muelle_min),
+        lambda: max(10.0, duracion(rng, esc.mttr_muelle_min, esc.cv_mttr)),
+    )
+
+
+class SimuladorMuelles(Muelles):
+    """DES continuo de playa única, espera finita/externa, muelles y operarios."""
 
     def __init__(
         self,
@@ -365,341 +376,106 @@ class _SimuladorMuelles:
         averias: tuple[EscenarioDES, np.random.Generator] | None = None,
         averia_puntual: tuple[str, float, float] | None = None,
         incluir_pausas: bool = True,
+        avisos=None,
     ) -> None:
         """``averia_puntual`` da el flujo de la puerta que falla, el instante y los minutos parada."""
-        self.camiones = camiones
-        self.n_in = n_in
-        self.n_out = n_out
-        self.total_muelles = n_in + n_out
-        self.n_operarios = n_operarios
-        self.carga_out = carga_out_por_camion_min
-        self.plazas_espera = plazas_espera
-        self.dias_medidos = range(dias_warmup, dias_warmup + dias_medicion)
-        self.t_inicio_med = dias_warmup * float(JORNADA_MIN)
-        self.t_fin_med = self.dias_medidos.stop * float(JORNADA_MIN)
-        self.t_fin_averias = self.t_fin_med + 2 * JORNADA_MIN
-        self.averias = averias
-
-        self.estado_muelle = ["libre"] * self.total_muelles
-        # Avería que espera a que salga el camión: minutos de parada y si es la puntual.
-        self.averia_pendiente: list[tuple[float, bool] | None] = [None] * self.total_muelles
-        self.averias_diferidas = 0
-        self.detalle_averia_puntual: dict | None = None
-
-        # Tiempos y máximos en la ventana de medida; los de cada muelle, por su estado.
-        self.tiempo: Counter = Counter()
-        self.maximo: Counter = Counter()
-        self.bast_act = {"IN": 0, "OUT": 0}
-        self.playa_ocupada = False
-        self.op_muelle = self.op_aux = self.op_en_pausa = self.op_pausa_pendiente = 0
-
-        self.cola_espera: list[Camion] = []
-        self.cola_externa: dict[int, Camion] = {}
-        self.cola_salidas: deque[Camion] = deque()
-        self.cola_ops_muelle: deque[Camion] = deque()
-        self.cola_almacen: deque[float] = deque()
-        self.ultimo_t = 0.0
-        self.fin_dia_max = 0.0
-        self.cola_elegible_0000: list[int] = []
-        self.pendientes_fin = len(camiones)
-
-        self.eventos: list[tuple] = []
-        self.seq = 0
-        for cam in camiones:
-            self.push(cam.llegada_min, 5, self._llegada, cam)
-        for d in self.dias_medidos:
-            self.push((d + 1) * float(JORNADA_MIN), 6, self._corte_0000)
-        if carga_aux_planta_dia_min > 0.0:
-            dur_lote = carga_aux_planta_dia_min / LOTES_AUXILIARES_PLANTA_DIA
-            paso = float(JORNADA_MIN) / LOTES_AUXILIARES_PLANTA_DIA
-            for d in range(self.dias_medidos.stop):
-                for k in range(LOTES_AUXILIARES_PLANTA_DIA):
-                    t_lote = d * float(JORNADA_MIN) + (k + 0.5) * paso
-                    self.push(t_lote, 3, self._lote_auxiliar, dur_lote)
-        if incluir_pausas:
-            for turno in range(self.dias_medidos.stop * 3 + 2):
-                t_pausa = turno * TURNO_MIN + INICIO_PAUSA_TURNO_MIN
-                for op_i in range(n_operarios):
-                    self.push(t_pausa + op_i * SEPARACION_PAUSAS_MIN, 3, self._inicio_pausa)
-        if averias:
-            for m_idx in range(self.total_muelles):
-                self._programar_fallo(m_idx, 0.0)
-        if averia_puntual:
-            flujo, t_averia, parada_min = averia_puntual
-            self.push(t_averia, 3, self._fallo_muelle, 0 if flujo == "IN" else n_in, parada_min)
-
-    def push(self, t: float, prio: int, accion, *args) -> None:
-        heapq.heappush(self.eventos, (t, prio, self.seq, accion, args))
-        self.seq += 1
-
-    def _acumular_hasta(self, t_nuevo: float) -> None:
-        dt = min(t_nuevo, self.t_fin_med) - max(self.ultimo_t, self.t_inicio_med)
-        self.ultimo_t = t_nuevo
-        if dt <= 0:
-            return
-        fisica, externa = len(self.cola_espera), len(self.cola_externa)
-        self.tiempo["cola_elegible"] += dt * (fisica + externa)
-        self.tiempo["playa"] += dt * self.playa_ocupada
-        self.tiempo["op_trabajo"] += dt * (self.op_muelle + self.op_aux)
-        self.tiempo["op_pausa"] += dt * self.op_en_pausa
-        for m_idx, estado in enumerate(self.estado_muelle):
-            self.tiempo[estado, m_idx] += dt
-            if estado == "averiado" or self.averia_pendiente[m_idx]:
-                self.tiempo["cerrado", m_idx] += dt
-        for clave, valor in (
-            ("fisica", fisica),
-            ("externa", externa),
-            ("elegible", fisica + externa),
-            ("en_pausa", self.op_en_pausa),
-            *self.bast_act.items(),
-        ):
-            self.maximo[clave] = max(self.maximo[clave], valor)
-
-    def _despachar_operarios(self, t: float) -> None:
-        while self.op_muelle + self.op_aux + self.op_en_pausa < self.n_operarios:
-            if self.cola_ops_muelle:
-                cam = self.cola_ops_muelle.popleft()
-                self.op_muelle += 1
-                cam.inicio_manip_min = t
-                self.push(t + cam.t_manip, 1, self._fin_manip, cam)
-            elif self.op_pausa_pendiente and not self.op_en_pausa:
-                self.op_pausa_pendiente -= 1
-                self.op_en_pausa = 1
-                self.push(t + PAUSA_MIN, 1, self._fin_pausa)
-            elif self.cola_almacen:
-                self.op_aux += 1
-                self.push(t + self.cola_almacen.popleft(), 2, self._fin_almacen)
-            else:
-                break
-
-    def _muelle_libre_para(self, flujo: str) -> int | None:
-        rango = range(self.n_in) if flujo == "IN" else range(self.n_in, self.total_muelles)
-        return next((m for m in rango if self.estado_muelle[m] == "libre"), None)
-
-    def _ocupar_muelle(self, cam: Camion, m_idx: int, t: float) -> None:
-        self.bast_act[cam.flujo] += cam.bastidores * 2
-        self.playa_ocupada = True
-        self.estado_muelle[m_idx] = "ocupado"
-        cam.muelle_idx = m_idx
-        cam.entrada_playa_min = t
-        self.push(t + cam.t_man_in, 1, self._fin_entrada_playa, cam)
-
-    def _despachar_playa(self, t: float) -> None:
-        if self.playa_ocupada:
-            return
-        if self.cola_salidas:
-            cam = self.cola_salidas.popleft()
-            self.playa_ocupada = True
-            self.push(t + cam.t_man_out, 0, self._fin_salida_playa, cam)
-            return
-        candidatos = [c for c in self.cola_espera if self._muelle_libre_para(c.flujo) is not None]
-        if candidatos:
-            cam = min(candidatos, key=lambda c: (c.elegible_min, c.vid))
-            self.cola_espera.remove(cam)
-            self._ocupar_muelle(cam, self._muelle_libre_para(cam.flujo), t)
-
-    def _admitir(self, t: float, cam: Camion) -> None:
-        """Lleva el camión al muelle, a una plaza de espera o, si no hay, fuera de la planta."""
-        desde_fuera = self.cola_externa.pop(cam.vid, None)
-        m_directo = self._muelle_libre_para(cam.flujo)
-        if (
-            not self.playa_ocupada
-            and not self.cola_salidas
-            and m_directo is not None
-            and not any(self._muelle_libre_para(c.flujo) is not None for c in self.cola_espera)
-            and (desde_fuera or not any(c.flujo == cam.flujo for c in self.cola_externa.values()))
-        ):
-            self._ocupar_muelle(cam, m_directo, t)
-        elif len(self.cola_espera) < self.plazas_espera:
-            self.cola_espera.append(cam)
-            self._despachar_playa(t)
-        else:
-            cam.reintentos_externos += 1
-            self.cola_externa[cam.vid] = cam
-            self.push(t + REINTENTO_EXTERNO_MIN, 4, self._admitir, cam)
-
-    def _programar_fallo(self, m_idx: int, t: float) -> None:
-        esc, rng = self.averias
-        t_fallo = t + float(rng.exponential(esc.mttf_muelle_min))
-        if t_fallo < self.t_fin_averias:
-            self.push(t_fallo, 3, self._fallo_muelle, m_idx)
-
-    def _parar_muelle(self, t: float, m_idx: int, parada_min: float, puntual: bool) -> None:
-        self.estado_muelle[m_idx] = "averiado"
-        if puntual:
-            self.detalle_averia_puntual["duracion_cierre_entradas_min"] += (
-                t + parada_min - self.detalle_averia_puntual["t_averia_min"]
-            )
-        self.push(t + parada_min, 2, self._fin_reparacion_muelle, m_idx, puntual)
-
-    # Eventos
-
-    def _llegada(self, t: float, cam: Camion) -> None:
-        if cam.elegible_min > t + 1e-9:
-            self.push(cam.elegible_min, 4, self._admitir, cam)
-        else:
-            self._admitir(t, cam)
-
-    def _fin_entrada_playa(self, t: float, cam: Camion) -> None:
-        self.playa_ocupada = False
-        cam.atraque_min = t
-        self.push(t + cam.t_setup, 2, self._fin_setup, cam)
-
-    def _fin_setup(self, t: float, cam: Camion) -> None:
-        cam.fin_setup_min = t
-        self.cola_ops_muelle.append(cam)
-
-    def _fin_manip(self, t: float, cam: Camion) -> None:
-        self.op_muelle -= 1
-        # S-01/S-02 se reparten entre las citas: un camión sin cita no trae carga propia.
-        if cam.flujo == "OUT" and not cam.es_sin_cita and self.carga_out > 0.0:
-            self.cola_almacen.append(self.carga_out)
-        self.push(t + cam.t_cierre, 0, self._fin_cierre, cam)
-
-    def _fin_cierre(self, t: float, cam: Camion) -> None:
-        cam.listo_salida_min = t
-        self.cola_salidas.append(cam)
-
-    def _fin_salida_playa(self, t: float, cam: Camion) -> None:
-        self.playa_ocupada = False
-        cam.salida_min = t
-        self.bast_act[cam.flujo] -= cam.bastidores * 2
-        self.pendientes_fin -= 1
-        self.fin_dia_max = max(self.fin_dia_max, t - cam.cita_min // JORNADA_MIN * JORNADA_MIN)
-        pendiente = self.averia_pendiente[cam.muelle_idx]
-        self.averia_pendiente[cam.muelle_idx] = None
-        if pendiente:
-            self._parar_muelle(t, cam.muelle_idx, *pendiente)
-        else:
-            self.estado_muelle[cam.muelle_idx] = "libre"
-
-    def _inicio_pausa(self, t: float) -> None:
-        self.op_pausa_pendiente += 1
-
-    def _fin_pausa(self, t: float) -> None:
-        self.op_en_pausa = 0
-
-    def _lote_auxiliar(self, t: float, minutos: float) -> None:
-        self.cola_almacen.append(minutos)
-
-    def _fin_almacen(self, t: float) -> None:
-        self.op_aux -= 1
-
-    def _fallo_muelle(self, t: float, m_idx: int, puntual_min: float | None = None) -> None:
-        """Para la puerta o, si la ocupa un camión, la deja pendiente de su salida."""
-        ocupado = self.estado_muelle[m_idx] == "ocupado"
-        puntual = puntual_min is not None
-        if puntual:
-            parada_min = puntual_min
-            self.detalle_averia_puntual = {
-                "t_averia_min": t,
-                "duracion_parada_efectiva_min": parada_min,
-                "duracion_cierre_entradas_min": 0.0,
-                "fue_diferida_por_camion_ocupado": ocupado,
-            }
-        else:
-            esc, rng = self.averias
-            parada_min = max(10.0, duracion(rng, esc.mttr_muelle_min, esc.cv_mttr))
-        if self.estado_muelle[m_idx] == "libre":
-            self._parar_muelle(t, m_idx, parada_min, puntual)
-        elif ocupado and self.averia_pendiente[m_idx] is None:
-            self.averia_pendiente[m_idx] = parada_min, puntual
-            self.averias_diferidas += self.t_inicio_med <= t < self.t_fin_med
-        elif not puntual:
-            self._programar_fallo(m_idx, t)
-
-    def _fin_reparacion_muelle(self, t: float, m_idx: int, puntual: bool) -> None:
-        self.estado_muelle[m_idx] = "libre"
-        if not puntual:
-            self._programar_fallo(m_idx, t)
-
-    def _corte_0000(self, t: float) -> None:
-        self.cola_elegible_0000.append(len(self.cola_espera) + len(self.cola_externa))
-
-    def _ejecutar_eventos(self, t: float, prio_max: int):
-        """Procesa los eventos de ``t`` hasta la prioridad dada y se detiene tras cada uno."""
-        while (
-            self.eventos and abs(self.eventos[0][0] - t) <= 1e-12 and self.eventos[0][1] <= prio_max
-        ):
-            _, _, _, accion, args = heapq.heappop(self.eventos)
-            accion(t, *args)
-            yield
-
-    def avanzar(self) -> None:
-        """Procesa todos los eventos del siguiente instante."""
-        t = self.eventos[0][0]
-        self._acumular_hasta(t)
-        if sum(1 for _ in self._ejecutar_eventos(t, 3)):
-            self._despachar_operarios(t)
-            self._despachar_playa(t)
-        for _ in self._ejecutar_eventos(t, 5):
-            self._despachar_playa(t)
-            self._despachar_operarios(t)
-        deque(self._ejecutar_eventos(t, 6), maxlen=0)
+        flujo, t_averia, parada_min = averia_puntual or (None, 0.0, 0.0)
+        self.reglas = Reglas(
+            n_in=n_in,
+            n_out=n_out,
+            operarios=n_operarios,
+            plazas_espera=plazas_espera,
+            dia_inicio=dias_warmup,
+            dia_fin=dias_warmup + dias_medicion,
+            jornada=JORNADA_MIN,
+            reintento_externo=REINTENTO_EXTERNO_MIN,
+            carga_out=carga_out_por_camion_min,
+            lotes_dia=LOTES_AUXILIARES_PLANTA_DIA,
+            lote=carga_aux_planta_dia_min / LOTES_AUXILIARES_PLANTA_DIA,
+            pausas_dia=3 if incluir_pausas else 0,
+            turno=TURNO_MIN,
+            inicio_pausa=INICIO_PAUSA_TURNO_MIN,
+            separacion_pausas=SEPARACION_PAUSAS_MIN,
+            pausa=PAUSA_MIN,
+            con_averias=averias is not None,
+            muelle_puntual={None: -1, "IN": 0, "OUT": n_in}[flujo],
+            t_puntual=t_averia,
+            parada_puntual=parada_min,
+        )
+        super().__init__(camiones, self.reglas, averias and _sorteos_averia(*averias), avisos)
 
     def ejecutar(self) -> dict:
-        while self.eventos:
-            self.avanzar()
-        return self._resumir()
-
-    def _resumir(self) -> dict:
-        medidos = [c for c in self.camiones if self.t_inicio_med <= c.cita_min < self.t_fin_med]
-        espera = np.array([c.entrada_playa_min - c.elegible_min for c in medidos])
-        desviados = sum(c.reintentos_externos > 0 for c in medidos)
-        sin_salir = [
-            sum(
-                not c.es_sin_cita and c.cita_min < medianoche and c.salida_min > medianoche + 1e-9
-                for c in self.camiones
-            )
-            for medianoche in ((d + 1) * float(JORNADA_MIN) for d in self.dias_medidos)
-        ]
-        dias = len(self.dias_medidos)
+        """Corre hasta el final y resume la ventana de medida."""
+        self.correr()
+        r, m = self.reglas, self.medida()
+        cita, salida = self.columna("cita_min"), self.columna("salida_min")
+        reintentos = self.columna("reintentos_externos")
+        dias = r.dia_fin - r.dia_inicio
         minutos = dias * float(JORNADA_MIN)
+        medidos = (r.dia_inicio * JORNADA_MIN <= cita) & (cita < r.dia_fin * JORNADA_MIN)
 
-        def uso(clave: str, muelles: range) -> float:
-            total = sum(self.tiempo[clave, m] for m in muelles)
-            return 100.0 * total / (len(muelles) * minutos)
+        def espera(desde: str, hasta: np.ndarray) -> np.ndarray:
+            return (hasta - self.columna(desde))[medidos]
 
-        todos = range(self.total_muelles)
-        trabajo = self.tiempo["op_trabajo"]
+        elegible = espera("elegible_min", self.columna("entrada_playa_min"))
+        desviados = int(np.count_nonzero(reintentos[medidos]))
+        citados = self.columna("es_sin_cita") == 0
+        sin_salir = [
+            int(np.count_nonzero(citados & (cita < medianoche) & (salida > medianoche + 1e-9)))
+            for medianoche in ((d + 1) * JORNADA_MIN for d in range(r.dia_inicio, r.dia_fin))
+        ]
+        cola_0000 = [int(n) for n in m.cola_medianoche]
+        ocupado, averiado, cerrado = m.por_muelle.T.tolist()
+
+        def uso(tiempos: list[float]) -> float:
+            return 100.0 * sum(tiempos) / (len(tiempos) * minutos)
+
         return {
-            "espera_elegible_media_min": float(np.mean(espera)),
-            "espera_elegible_p95_min": float(np.percentile(espera, 95)),
-            "espera_elegible_max_min": float(np.max(espera)),
+            "espera_elegible_media_min": float(np.mean(elegible)),
+            "espera_elegible_p95_min": float(np.percentile(elegible, 95)),
+            "espera_elegible_max_min": float(np.max(elegible)),
             "espera_salida_apron_media_min": float(
-                np.mean([c.salida_min - c.t_man_out - c.listo_salida_min for c in medidos])
+                np.mean(espera("listo_salida_min", salida - self.columna("t_man_out")))
             ),
             "espera_operario_media_min": float(
-                np.mean([c.inicio_manip_min - c.fin_setup_min for c in medidos])
+                np.mean(espera("fin_setup_min", self.columna("inicio_manip_min")))
             ),
-            "estancia_total_media_min": float(
-                np.mean([c.salida_min - c.llegada_min for c in medidos])
-            ),
-            "cola_elegible_media_veh": self.tiempo["cola_elegible"] / minutos,
-            "cola_fisica_max_veh": self.maximo["fisica"],
-            "demanda_pendiente_externa_max_veh": self.maximo["externa"],
-            "cola_elegible_max_veh": self.maximo["elegible"],
+            "estancia_total_media_min": float(np.mean(espera("llegada_min", salida))),
+            "cola_elegible_media_veh": m.cola_elegible / minutos,
+            "cola_fisica_max_veh": m.fisica_max,
+            "demanda_pendiente_externa_max_veh": m.externa_max,
+            "cola_elegible_max_veh": m.elegible_max,
             "camiones_desviados_externo": desviados,
-            "pct_camiones_desviados_externo": 100.0 * desviados / len(medidos),
-            "reintentos_externos_totales": sum(c.reintentos_externos for c in medidos),
-            "pct_dias_cola_elegible_0000": 100.0 * sum(map(bool, self.cola_elegible_0000)) / dias,
-            "cola_elegible_0000_max_veh": max(self.cola_elegible_0000),
+            "pct_camiones_desviados_externo": 100.0 * desviados / len(elegible),
+            "reintentos_externos_totales": int(reintentos[medidos].sum()),
+            "pct_dias_cola_elegible_0000": 100.0 * sum(map(bool, cola_0000)) / dias,
+            "cola_elegible_0000_max_veh": max(cola_0000),
             "pct_dias_visitas_cita_sin_salir_0000": 100.0 * sum(map(bool, sin_salir)) / dias,
             "visitas_cita_sin_salir_0000_max_veh": max(sin_salir),
-            "utilizacion_muelles_in_pct": uso("ocupado", todos[: self.n_in]),
-            "utilizacion_muelles_out_pct": uso("ocupado", todos[self.n_in :]),
-            "indisponibilidad_media_muelles_pct": uso("averiado", todos),
-            "cierre_entradas_medio_muelles_pct": uso("cerrado", todos),
-            "averias_diferidas_en_ocupado": self.averias_diferidas,
-            "utilizacion_playa_pct": 100.0 * self.tiempo["playa"] / minutos,
-            "utilizacion_operarios_total_pct": 100.0 * trabajo / (self.n_operarios * minutos),
+            "utilizacion_muelles_in_pct": uso(ocupado[: r.n_in]),
+            "utilizacion_muelles_out_pct": uso(ocupado[r.n_in :]),
+            "indisponibilidad_media_muelles_pct": uso(averiado),
+            "cierre_entradas_medio_muelles_pct": uso(cerrado),
+            "averias_diferidas_en_ocupado": m.averias_diferidas,
+            "utilizacion_playa_pct": 100.0 * m.playa / minutos,
+            "utilizacion_operarios_total_pct": 100.0 * m.op_trabajo / (r.operarios * minutos),
             "utilizacion_operarios_con_pausas_pct": 100.0
-            * (trabajo + self.tiempo["op_pausa"])
-            / (self.n_operarios * minutos),
-            "max_operarios_en_pausa_simultaneos": self.maximo["en_pausa"],
-            "pico_bastidores_op_in": self.maximo["IN"],
-            "pico_bastidores_op_out": self.maximo["OUT"],
-        } | {clave: getattr(self, clave) for clave in SIN_RESUMEN}
+            * (m.op_trabajo + m.op_pausa)
+            / (r.operarios * minutos),
+            "max_operarios_en_pausa_simultaneos": m.en_pausa_max,
+            "pico_bastidores_op_in": m.bastidores_max[0],
+            "pico_bastidores_op_out": m.bastidores_max[1],
+            "pendientes_fin": int(np.count_nonzero(salida == 0)),
+            "fin_dia_max": float(np.max(salida - cita // JORNADA_MIN * JORNADA_MIN, initial=0.0)),
+            "detalle_averia_puntual": {
+                "t_averia_min": r.t_puntual,
+                "duracion_parada_efectiva_min": r.parada_puntual,
+                "duracion_cierre_entradas_min": m.cierre_puntual,
+                "fue_diferida_por_camion_ocupado": bool(m.puntual_diferida),
+            }
+            if m.hubo_puntual
+            else None,
+        }
 
 
 # Datos de una réplica que no se promedian entre réplicas.
@@ -708,7 +484,7 @@ SIN_RESUMEN = ("pendientes_fin", "fin_dia_max", "detalle_averia_puntual")
 
 def simular_muelles(camiones: list[Camion], **opciones) -> dict:
     """Ejecuta el DES continuo de playa, espera física/externa, muelles y operarios."""
-    return _SimuladorMuelles(camiones, **opciones).ejecutar()
+    return SimuladorMuelles(camiones, **opciones).ejecutar()
 
 
 def cargas_auxiliares(carga: dict) -> dict[str, float]:
@@ -731,7 +507,7 @@ def _correr_replica_crn(tarea: tuple) -> dict[tuple[str, int, str], dict]:
         for cfg in configs:
             n_in, n_out = CONFIGURACIONES_MUELLES[cfg]
             salida[esc.id, plazas, cfg] = simular_muelles(
-                [replace(c) for c in camiones],
+                camiones,
                 n_in=n_in,
                 n_out=n_out,
                 n_operarios=esc.n_operarios,
@@ -810,7 +586,7 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
         ("2IN_2OUT_2_plazas", 2, PLAZAS_ESPERA_BASE),
     ):
         r = simular_muelles(
-            [replace(c) for c in citas_solape],
+            citas_solape,
             n_in=n_mu,
             n_out=n_mu,
             plazas_espera=plazas,
@@ -825,28 +601,29 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
     cam_d2 = generar_camiones_campana(d0, 8, rng_cero, rng_cero, rng_cero)
     d2_out = {}
     for flujo, t_off in (("IN", 380.0), ("OUT", 425.0)):
-        por_config = d2_out[f"D2_parada_aislada_8h_muelle_{flujo}"] = {}
-        for cfg in ("2IN_1OUT", "2IN_2OUT"):
-            n_in, n_out = CONFIGURACIONES_MUELLES[cfg]
-            r = simular_muelles(
-                [replace(c) for c in cam_d2],
-                n_in=n_in,
-                n_out=n_out,
-                n_operarios=CONDUCTORES_TURNO,
-                plazas_espera=PLAZAS_ESPERA_SENS,
-                dias_warmup=1,
-                dias_medicion=7,
-                averia_puntual=(flujo, 2 * JORNADA_MIN + t_off, 480.0),
-                **cargas_auxiliares(entradas["carga_residual_agv"]),
-            )
-            averia = r["detalle_averia_puntual"]
-            por_config[cfg] = _colas(r, 2) | {
+        n_in, n_out = CONFIGURACIONES_MUELLES["2IN_2OUT"]
+        r = simular_muelles(
+            cam_d2,
+            n_in=n_in,
+            n_out=n_out,
+            n_operarios=CONDUCTORES_TURNO,
+            plazas_espera=PLAZAS_ESPERA_SENS,
+            dias_warmup=1,
+            dias_medicion=7,
+            averia_puntual=(flujo, 2 * JORNADA_MIN + t_off, 480.0),
+            **cargas_auxiliares(entradas["carga_residual_agv"]),
+        )
+        averia = r["detalle_averia_puntual"]
+        d2_out[f"D2_parada_aislada_8h_muelle_{flujo}"] = {
+            "2IN_2OUT": _colas(r, 2)
+            | {
                 "fue_diferida_por_camion_ocupado": averia["fue_diferida_por_camion_ocupado"],
                 **{
                     clave: round(averia[clave], 2)
                     for clave in ("duracion_cierre_entradas_min", "duracion_parada_efectiva_min")
                 },
             }
+        }
 
     return {
         "D0_citas_base_1IN_1OUT": {
@@ -956,6 +733,7 @@ def ejecutar_campana(
             "playa_interior_op_in_m2": entradas["op_in_m2"],
             "playa_interior_op_out_m2": entradas["op_out_m2"],
             "acopios_op_in": "data/distribucion-planta/resultados/replanteo-op-in.json",
+            "acopios_op_out": "data/distribucion-planta/resultados/replanteo-op-in.json#/op_out",
             "acopios_op_out_verificados": False,
             "pico_bastidores_op_in_s4": pico_bast_in,
             "superficie_bruta_pico_op_in_m2": round(pico_bast_in * M2_BRUTOS_POR_BASTIDOR_PLAYA, 2),

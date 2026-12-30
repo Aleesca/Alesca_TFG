@@ -19,7 +19,7 @@ import colas_almacen as colas
 import comprobar_reposicion as repo
 import evaluar_traslado_vacios_alm_pt as traslado
 import paralelo
-import replantear_op_in as op_in
+import replantear_muelles as op_in
 import servicio_manutencion as servicio
 import simular_trafico as trafico
 

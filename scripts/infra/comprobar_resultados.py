@@ -31,7 +31,7 @@ PRODUCTORES = (
     "distribucion_planta/comprobar_reservas.py",
     "distribucion_planta/dimensionar_servicios_personal.py",
     "distribucion_planta/medir_giros_pci.py",
-    "distribucion_planta/replantear_op_in.py",
+    "distribucion_planta/replantear_muelles.py",
     "distribucion_planta/simular_trafico.py",
     "distribucion_planta/validar_sup08.py",
     "emplazamiento/calcular_sensibilidad_ahp.py",

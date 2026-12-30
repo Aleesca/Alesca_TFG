@@ -62,7 +62,7 @@ PROCEDENCIA = {
     "agv": "sin registro: vuelta con un vacío a marcha nominal",
 }
 # Zonas de suelo: hacia dónde se llena cada calle y por qué extremo se vacía.
-ZONAS = {"LLENOS": (1, min), "VACIOS": (1, min), "PEDIDO": (-1, min), "RETORNO": (1, max)}
+ZONAS = {"LLENOS": (1, min), "VACIOS": (1, min), "PEDIDO": (-1, min), "RETORNO": (-1, min)}
 
 
 @dataclass
@@ -125,52 +125,23 @@ class Tarea:
     visita: Visita | None = None
 
 
-class _Muelles(muelles._SimuladorMuelles):
+def _muelles(jornada, camiones, escenario, rng_averias, dias):
     """El DES de muelles con la manipulación de cada cita y los traslados S-01 y S-02 hechos bastidor a bastidor
-    en la jornada. Los conductores se cuentan aquí para todo."""
-
-    def __init__(self, jornada, camiones, escenario, rng_averias, dias):
-        self.jornada = jornada
-        carga = muelles.cargas_auxiliares(muelles.leer_entradas_repositorio()["carga_residual_agv"])
-        del carga["carga_out_por_camion_min"]  # S-01 y S-02
-        super().__init__(
-            camiones,
-            n_in=2,
-            n_out=2,
-            n_operarios=escenario.n_operarios,
-            plazas_espera=len(PLAZAS_ESPERA["IN"]),
-            dias_warmup=0,
-            dias_medicion=dias,
-            averias=(escenario, rng_averias),
-            **carga,
-        )
-
-    def push(self, t, prio, accion, *args):
-        if accion == self._fin_manip:
-            self.jornada.empezar_cita(60 * self.ultimo_t, args[0].vid)
-        else:
-            super().push(t, prio, accion, *args)
-
-    def queda_conductor(self):
-        return self.op_muelle + self.op_aux + self.op_en_pausa < self.n_operarios
-
-    def trasladar(self, hasta_s):
-        """Ocupa a un conductor en un traslado de almacén."""
-        self.op_aux += 1
-        super().push(hasta_s / 60, 2, self._fin_almacen)
-
-    def acabar(self, t_s, cam):
-        cam.t_manip = t_s / 60 - cam.inicio_manip_min
-        super().push(t_s / 60, 1, self._fin_manip, cam)
-
-    def _admitir(self, t, cam):
-        super()._admitir(t, cam)
-        if cam.vid not in self.cola_externa:
-            self.jornada.llegar(60 * t, cam.vid)
-
-    def _fin_salida_playa(self, t, cam):
-        super()._fin_salida_playa(t, cam)
-        self.jornada.marchar(60 * t, cam.vid)
+    en la jornada. Los conductores se cuentan en el DES para todo."""
+    carga = muelles.cargas_auxiliares(muelles.leer_entradas_repositorio()["carga_residual_agv"])
+    del carga["carga_out_por_camion_min"]  # S-01 y S-02
+    return muelles.SimuladorMuelles(
+        camiones,
+        n_in=2,
+        n_out=2,
+        n_operarios=escenario.n_operarios,
+        plazas_espera=len(PLAZAS_ESPERA["IN"]),
+        dias_warmup=0,
+        dias_medicion=dias,
+        averias=(escenario, rng_averias),
+        avisos=(jornada.llegar, jornada.empezar_cita, jornada.marchar),
+        **carga,
+    )
 
 
 def camiones_replica(dias, escenario=muelles.ESCENARIOS[0], replica=0):
@@ -366,6 +337,7 @@ class Jornada:
         self.tareas = {z: [] for z in RETRACTILES}
         self.traslados = {"S-01": deque(), "S-02": deque()}
         self.zonas_pedido = {}
+        self.cola_pedidos = []
         self.contrapesada = dict.fromkeys(range(1, muelles.CONDUCTORES_TURNO + 1), 0.0)
         # Un día más que la historia, para que los últimos camiones no salgan a un recinto vacío.
         dias = math.ceil(fin_s / DIA_S) + 1
@@ -389,7 +361,7 @@ class Jornada:
         )  # bastidores aplazados de cada familia, que salen con sus citas siguientes
         self.en_recinto = set()
         vienen = [v.camion for v in self.visitas.values()]
-        self.muelles = _Muelles(self, vienen, escenario, averias, dias)
+        self.muelles = _muelles(self, vienen, escenario, averias, dias)
         self._poblar(existencias or existencias_iniciales(preformas))
         self._programar(misiones, consumos)
 
@@ -455,7 +427,7 @@ class Jornada:
         """Avanza a la vez los muelles, que cuentan en minutos, y los movimientos de bastidores."""
         while True:
             suyo = self.cola[0][0] if self.cola else math.inf
-            muelle = 60 * self.muelles.eventos[0][0] if self.muelles.eventos else math.inf
+            muelle = 60 * self.muelles.siguiente_t
             if min(suyo, muelle) >= self.fin_s:
                 break
             if muelle <= suyo:
@@ -657,7 +629,7 @@ class Jornada:
         for k, libre in self.contrapesada.items():
             if libre <= self.t and self.muelles.queda_conductor() and (hasta := self._trasladar(k)):
                 self.contrapesada[k] = hasta
-                self.muelles.trasladar(hasta)
+                self.muelles.trasladar(hasta / 60)
                 self.en(hasta, lambda: None)
 
     # Misiones de los AGV
@@ -824,10 +796,10 @@ class Jornada:
         )
 
     # Camiones y contrapesadas
-    def llegar(self, t, vid):
-        self.t = t
+    def llegar(self, t_min, vid):
+        self.t = 60 * t_min
         v = self.visitas[vid]
-        v.admitido_s = t
+        v.admitido_s = self.t
         self.en_recinto.add(vid)
         entra = v.camion.flujo == "IN"
         # Quien entrega se lleva los vacíos listos que le quepan, aunque traiga menos llenos.
@@ -851,8 +823,8 @@ class Jornada:
             if s.startswith("VACIOS/")
         )
 
-    def marchar(self, t, vid):
-        self.t = t
+    def marchar(self, t_min, vid):
+        self.t = 60 * t_min
         v = self.visitas[vid]
         self.en_recinto.remove(vid)
         for b in v.dentro:
@@ -860,20 +832,26 @@ class Jornada:
             self.fuera[b.circuito, b.familia].append(b)
 
     def pedir(self, v):
-        """Baja el pedido a una zona de preparación que no tenga otro."""
+        """Encola el pedido y lo baja a una zona libre por orden de cita."""
         if v.aplazada:
-            return None
-        libre = [z for z in ("PEDIDO-1", "PEDIDO-2") if z not in self.zonas_pedido]
-        if not libre:
-            return self.en(self.t + REINTENTO_S, self.pedir, v)
-        v.zona = libre[0]
-        self.zonas_pedido[v.zona] = v
-        aplazados = min(self.saldo[v.familia], reposicion.CARGA_MAX - v.lleva)
-        self.saldo[v.familia] -= aplazados
-        v.lleva += aplazados
-        for _ in range(v.lleva):
-            self.encargar("PT", Tarea("pedido", v.cita_s, v.familia, visita=v))
-        return None
+            return
+        self.cola_pedidos.append(v)
+        self._asignar_pedidos()
+
+    def _asignar_pedidos(self):
+        self.cola_pedidos = [v for v in self.cola_pedidos if not v.aplazada and not v.zona]
+        for z in ("PEDIDO-1", "PEDIDO-2"):
+            if z in self.zonas_pedido or not self.cola_pedidos:
+                continue
+            v = min(self.cola_pedidos, key=lambda x: (x.cita_s, x.id))
+            self.cola_pedidos.remove(v)
+            v.zona = z
+            self.zonas_pedido[z] = v
+            aplazados = min(self.saldo[v.familia], reposicion.CARGA_MAX - v.lleva)
+            self.saldo[v.familia] -= aplazados
+            v.lleva += aplazados
+            for _ in range(v.lleva):
+                self.encargar("PT", Tarea("pedido", v.cita_s, v.familia, visita=v))
 
     def al_pedido(self, b, v):
         """Un bastidor bajado para un pedido que ya se ha cerrado vuelve a su hueco."""
@@ -918,8 +896,8 @@ class Jornada:
         )
         return self.t + c
 
-    def empezar_cita(self, t, vid):
-        self.t = t
+    def empezar_cita(self, t_min, vid):
+        self.t = 60 * t_min
         self.servir(self.visitas[vid])
 
     def servir(self, v):
@@ -962,8 +940,9 @@ class Jornada:
             if not entra:
                 self.cerrar_pedido(v)
         self.zonas_pedido.pop(v.zona, None)
+        self._asignar_pedidos()
         self.contrapesada[v.contrapesada] = self.t
-        self.muelles.acabar(self.t, v.camion)
+        self.muelles.acabar(self.t / 60, v.camion)
         return None
 
     def _esperar(self, v, motivo):

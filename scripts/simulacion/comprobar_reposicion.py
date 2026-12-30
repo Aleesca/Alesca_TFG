@@ -23,7 +23,7 @@ import corte_anual
 import dimensionar_muelles_des as muelles
 import paralelo
 import reparto as diseno
-import replantear_op_in as op_in
+import replantear_muelles as op_in
 import validar_plazo_cobertura_continua as continua
 import validar_plazo_reparto as plazo
 from simulador import planta

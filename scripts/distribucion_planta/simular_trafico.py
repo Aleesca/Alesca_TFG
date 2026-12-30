@@ -21,14 +21,14 @@ import almacen_datos as datos
 import distribucion_elegida
 from _comun import media, p95
 from _encaje_iu_grafo import construir_red
-from replantear_op_in import BANDA_PEATONAL_M
+from replantear_muelles import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
 import cobertura_turno as sim
 import contrastar_manutencion_comercial_iu as man
 import dimensionar_intralogistica as des
 import dimensionar_relevistas as rel
-import replantear_op_in as op_in
+import replantear_muelles as op_in
 from simulador import planta
 
 DESTINO = "data/distribucion-planta/resultados/trafico-dinamico.json"

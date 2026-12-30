@@ -1,20 +1,18 @@
 """Compara dos y tres conductores residuales por turno sobre la jornada de muelles.
 
 Reutiliza el DES de `dimensionar_muelles_des.py` (camiones, playa, muelles,
-pausas y servicios auxiliares) y añade la espera de cada servicio auxiliar.
+pausas y servicios auxiliares) y resume la espera de cada servicio auxiliar.
 Publica `data/fabricacion/resultados/conductores-residuales.json`.
 """
 
 from __future__ import annotations
-
-from collections import deque
-from dataclasses import replace
 
 import numpy as np
 
 import almacen_datos as datos
 import dimensionar_muelles_des as muelles
 import paralelo
+import replantear_muelles as op_in
 
 DESTINO = "data/fabricacion/resultados/conductores-residuales.json"
 
@@ -28,9 +26,11 @@ ESTRES = muelles.ESCENARIOS[-1].id
 UMBRAL_USO_PCT = 80.0
 CARGA_BASE = "con_bolsa_1500_h"
 CITA_BASE = "intercambio_1a1"
-# Sensibilidades de la cita: inspección orientativa de cada vacío y camión lleno en una recuperación.
+# Sensibilidades de la cita: inspección orientativa de cada vacío en IN/OUT y camión de preformas
+# lleno en una recuperación tras corte. S-01/S-02 en base usan 2,0 m de paso directo.
 INSPECCION_S_BASTIDOR = 15.0
 BASTIDORES_RECUPERACION = 26
+PASO_DIRECTO_S01_S02_M = 2.0
 
 METRICAS_CAMION = (
     "espera_operario_media_min",
@@ -39,26 +39,6 @@ METRICAS_CAMION = (
     "pct_camiones_desviados_externo",
     "utilizacion_operarios_con_pausas_pct",
 )
-
-
-class _ColaMedida(deque):
-    """Cola de servicios auxiliares que anota lo que espera cada uno."""
-
-    def __init__(self, sim) -> None:
-        super().__init__()
-        self.sim = sim
-        self.llegadas: deque[float] = deque()
-        self.esperas_min: list[float] = []
-
-    def append(self, duracion_min: float) -> None:
-        super().append(duracion_min)
-        self.llegadas.append(self.sim.ultimo_t)
-
-    def popleft(self) -> float:
-        llegada = self.llegadas.popleft()
-        if llegada >= self.sim.t_inicio_med:
-            self.esperas_min.append(self.sim.ultimo_t - llegada)
-        return super().popleft()
 
 
 def cargas_auxiliares(carga: dict) -> dict[str, float]:
@@ -82,27 +62,46 @@ def citas_min() -> dict[str, dict[str, float]]:
         CITA_BASE: base,
         "supuesta_55_45_min": muelles.MANIP_CITA_SUPUESTA_MIN,
         "acopio_en_la_rampa": dict.fromkeys(base, en_rampa),
-        "con_inspeccion": base | {"IN": base["IN"] + inspeccion},
+        "con_inspeccion": {f: m + inspeccion for f, m in base.items()},
+        # Solo IN: responde a la recuperación de preformas tras un corte de suministro.
         "recuperacion_26_bastidores": base
         | {"IN": base["IN"] * BASTIDORES_RECUPERACION / muelles.BASTIDORES_CITA},
     }
 
 
-def variantes(carga: dict) -> dict[str, tuple[dict[str, float], float]]:
-    """Cita y minutos auxiliares de cada variante: cambia una de las dos cosas respecto a la base."""
+def _carga_out_con_recorrido_op_out(carga: dict) -> float:
+    """Minutos de S-01/S-02 por camión OUT sumando el recorrido interior de OP-OUT sobre los 2,0 m."""
+    dist = op_in.recorridos_alm_pt_m()
+    extra_s = sum(
+        2.0 * (d - PASO_DIRECTO_S01_S02_M) / muelles.VELOCIDAD_CARRETILLA_M_S for d in dist.values()
+    )
+    return carga["s01_s02_min_por_lote_camion_out"] + muelles.BASTIDORES_CITA * extra_s / 60.0
+
+
+def variantes(carga: dict) -> dict[str, tuple[dict[str, float], float, float]]:
+    """Cita, carga S-01/S-02 por camión OUT y minutos auxiliares de planta de cada variante."""
     auxiliares = cargas_auxiliares(carga)
     citas = citas_min()
-    return {k: (v, auxiliares[CARGA_BASE]) for k, v in citas.items()} | {
-        k: (citas[CITA_BASE], v) for k, v in auxiliares.items() if k != CARGA_BASE
-    }
+    out_base = carga["s01_s02_min_por_lote_camion_out"]
+    return (
+        {k: (v, out_base, auxiliares[CARGA_BASE]) for k, v in citas.items()}
+        | {k: (citas[CITA_BASE], out_base, v) for k, v in auxiliares.items() if k != CARGA_BASE}
+        | {
+            "s01_s02_con_recorrido_op_out": (
+                citas[CITA_BASE],
+                _carga_out_con_recorrido_op_out(carga),
+                auxiliares[CARGA_BASE],
+            )
+        }
+    )
 
 
 def simular(
     camiones: list, conductores: int, carga_out_min: float, aux_min_dia: float, **opciones
 ) -> dict:
     """Una réplica: métricas de camión y esperas de los servicios auxiliares."""
-    sim = muelles._SimuladorMuelles(
-        [replace(c) for c in camiones],
+    sim = muelles.SimuladorMuelles(
+        camiones,
         n_in=MUELLES_POR_FLUJO,
         n_out=MUELLES_POR_FLUJO,
         n_operarios=conductores,
@@ -111,12 +110,11 @@ def simular(
         plazas_espera=muelles.PLAZAS_ESPERA_SENS,
         **opciones,
     )
-    cola = _ColaMedida(sim)
-    sim.cola_almacen = cola
     res = sim.ejecutar()
-    esperas = np.array(cola.esperas_min or [0.0])
+    servicios = sim.medida().esperas_auxiliares
+    esperas = servicios if servicios.size else np.zeros(1)
     return {k: res[k] for k in METRICAS_CAMION} | {
-        "servicios_auxiliares": len(cola.esperas_min),
+        "servicios_auxiliares": len(servicios),
         "espera_auxiliar_media_min": float(esperas.mean()),
         "espera_auxiliar_p95_min": float(np.percentile(esperas, 95)),
         "espera_auxiliar_max_min": float(esperas.max()),
@@ -128,7 +126,7 @@ def _replica(tarea: tuple) -> tuple[str, dict]:
     esc, semilla, carga, dias_warmup, dias_medicion = tarea
     *s_camiones, s_averias = semilla.spawn(4)
     salida = {}
-    for variante, (cita, aux_min) in variantes(carga).items():
+    for variante, (cita, carga_out, aux_min) in variantes(carga).items():
         camiones = muelles.generar_camiones_campana(
             esc,
             dias_warmup + dias_medicion,
@@ -139,7 +137,7 @@ def _replica(tarea: tuple) -> tuple[str, dict]:
             salida[variante, n] = simular(
                 camiones,
                 n,
-                carga["s01_s02_min_por_lote_camion_out"],
+                carga_out,
                 aux_min,
                 dias_warmup=dias_warmup,
                 dias_medicion=dias_medicion,
@@ -187,11 +185,11 @@ def calcular(
         }
 
     uso_s4 = {
-        cita: {
-            n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"]
-            for n in escenarios[ESTRES][cita]
+        v: {
+            n: escenarios[ESTRES][v][n]["utilizacion_operarios_con_pausas_pct"]
+            for n in escenarios[ESTRES][v]
         }
-        for cita in citas_min()
+        for v in (*citas_min(), "s01_s02_con_recorrido_op_out")
     }
     return {
         "horizonte": {
@@ -211,7 +209,8 @@ def calcular(
             "umbral_uso_pct": UMBRAL_USO_PCT,
             "uso_s4_pct": uso_s4,
             "conductores_turno": next(
-                n for n in CONDUCTORES if uso_s4[CITA_BASE][f"{n}_conductores"] <= UMBRAL_USO_PCT
+                (n for n in CONDUCTORES if uso_s4[CITA_BASE][f"{n}_conductores"] <= UMBRAL_USO_PCT),
+                None,
             ),
         },
         "alcance": (
