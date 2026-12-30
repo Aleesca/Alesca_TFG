@@ -46,7 +46,7 @@ Las flotas sin identificador individual conservan la identidad de la misión. La
 
 ## Personas
 
-Las personas son personajes con piel, ropa y cara de la biblioteca [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), con licencia MIT. [`personajes.py`](personajes.py) descarga una versión fija y los adapta en Blender: tiñe la ropa, pone los guantes, la gorra y las gafas, quita los rótulos y deja un esqueleto reducido. La licencia se guarda junto a los modelos, en `build/plantasim/recursos/personas`.
+Las personas son personajes con piel, ropa y cara de la biblioteca [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), con licencia MIT. [`personajes.py`](personajes.py) descarga una versión fija y los adapta en Blender: tiñe la ropa, pone los guantes, la gorra y las gafas, quita los rótulos y deja un esqueleto reducido. También ajusta la gorra a cada cabeza y suaviza cómo sigue la ropa a las articulaciones. La licencia se guarda junto a los modelos, en `build/plantasim/recursos/personas`.
 
 [`personas.mts`](personas.mts) calcula la postura en cada instante con las medidas del cuerpo que lleva cada persona, de hombre o de mujer. El codo y la rodilla salen por trigonometría a partir de dónde están la mano y el pie. Si algo queda lejos, adelanta el hombro, se inclina y mueve la cadera, y el brazo no se estira. Al moverse da pasos y el pie de apoyo no resbala. Cada mano toma lo que toca según lo que es: empuña un tirador o una pistola, sostiene la pieza, sujeta el comparador, pulsa o teclea. En Omniverse, [`personajes.py`](kit/exts/plantasim.simulador/plantasim/simulador/personajes.py) completa las clavículas, la torsión de las mangas y los dedos, y mueve la piel.
 
@@ -60,7 +60,7 @@ Las personas son personajes con piel, ropa y cara de la biblioteca [Microsoft Ro
 | Carretillas | Chaleco de alta visibilidad y casco |
 | Oficinas | Ropa de calle |
 
-Los colores y las prendas son una propuesta visual. No indican qué equipos de protección exige cada puesto. Hay cinco personajes por uniforme de taller, así que algunas caras se repiten. La cara no gesticula, la ropa se deforma con el cuerpo sin simular la tela y los dedos se cierran según el tipo de agarre, sin ajustarse a la forma exacta de cada objeto.
+Los colores y las prendas son una propuesta visual. No indican qué equipos de protección exige cada puesto. Hay cinco personajes por uniforme de taller, así que algunas caras se repiten. La cara no gesticula, la ropa se deforma con el cuerpo sin simular la tela, así que con el codo muy plegado queda un pliegue marcado, y los dedos se cierran según el tipo de agarre, sin ajustarse a la forma exacta de cada objeto.
 
 Cada fase manual tiene la secuencia de su tarea. En las fresadoras la persona abre, sopla, carga, amarra, comprueba, cierra y da marcha. En los bancos pasa la pieza del apoyo libre al de trabajo, mide o rebaba y la devuelve. En las lavadoras de culata y tapa saca la cesta, la llena y la mete. Las forjas del cigüeñal nunca van a pulso. En las máquinas las lleva el pórtico y la persona solo las guía, y en los bancos se mueven con el polipasto. Al horno entran en su carro. Si el motor cobra una preparación entre dos ciclos, la persona la hace en el panel.
 

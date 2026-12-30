@@ -12,6 +12,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdSkel, Vt
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -57,7 +58,13 @@ ROPAS = {
 }
 GORRA = "Wood_Male_01"
 VIGILANTE = "Security_Female_01"
-HOLGURA_M = 0.006  # entre el pelo y la gorra
+HOLGURA_M = 0.004  # entre el pelo y la gorra
+GORRA_CEDE = 1.12  # lo que se agranda como mucho la gorra
+PASADAS = 8  # de suavizado de los pesos
+BAJO_M = 0.05  # desde el tobillo, lo que tarda el pantalón en dejar de seguir al pie
+CAPAS_M = 0.03  # hasta la prenda que tapa a otra
+REMETE_M = 0.012  # lo que se mete la de debajo
+BORDE_M = 0.03  # por debajo de la gorra, lo que tarda el pelo en recuperar su sitio
 LADOS = ("L", "R")
 DEDOS = [f"Finger{d}{f}" for d in range(5) for f in ("", 1, 2)]
 TRONCO = ["Pelvis", "Spine", "Spine1", "Spine2", "Neck", "Head"]
@@ -182,16 +189,40 @@ def vestir(modelo, malla, ropa, guantes):
 
 
 def calar(cabeza, gorra, centro):
-    """Mete bajo la gorra el pelo que sobresale de ella."""
+    """Ajusta la gorra al tamaño de la cabeza y mete debajo el pelo que aún sobresale."""
     arbol = BVHTree.FromPolygons(gorra.puntos.tolist(), gorra.caras.tolist())
-    puntos = cabeza.puntos.copy()
-    for i, p in enumerate(puntos):
-        hacia = p - centro
-        d = np.linalg.norm(hacia)
-        *_, tope = arbol.ray_cast(centro.tolist(), (hacia / d).tolist())
-        if tope and d > tope - HOLGURA_M:
-            puntos[i] = centro + hacia * (tope - HOLGURA_M) / d
-    return Malla(puntos, cabeza.normales, cabeza.caras, cabeza.uv, cabeza.pesos)
+    hacia = cabeza.puntos - centro
+    d = np.linalg.norm(hacia, axis=1)
+    hacia /= d[:, None]
+    tope = np.array(
+        [arbol.ray_cast(centro.tolist(), h)[3] or np.inf for h in hacia.tolist()], np.float32
+    )
+    escala = np.clip(np.quantile(((d + HOLGURA_M) / tope)[tope < np.inf], 0.9), 1, GORRA_CEDE)
+    entra = np.maximum(d - (tope * escala - HOLGURA_M), 0)
+    # El pelo del borde entra poco a poco. Así asoma liso por debajo y no en picos.
+    dentro = np.flatnonzero(tope < np.inf)
+    cerca = KDTree(len(dentro))
+    for k, i in enumerate(dentro):
+        cerca.insert(cabeza.puntos[i], k)
+    cerca.balance()
+    for i in np.flatnonzero(tope == np.inf):
+        _, k, lejos = cerca.find(cabeza.puntos[i])
+        entra[i] = entra[dentro[k]] * max(1 - lejos / BORDE_M, 0) ** 2
+    pelo = Malla(
+        cabeza.puntos - entra[:, None] * hacia,
+        cabeza.normales,
+        cabeza.caras,
+        cabeza.uv,
+        cabeza.pesos,
+    )
+    puesta = Malla(
+        centro + escala * (gorra.puntos - centro),
+        gorra.normales,
+        gorra.caras,
+        gorra.uv,
+        gorra.pesos,
+    )
+    return pelo, puesta
 
 
 class Malla:
@@ -216,6 +247,46 @@ class Malla:
             self.uv[elegidas],
             self.pesos[usados],
         )
+
+
+def suavizar(puntos, caras, pesos):
+    """Reparte los pesos entre vecinos, para que codos, rodillas y cuellos se doblen en curva y no en pico."""
+    # Los bordes de dos materiales repiten los vértices. Se tratan como uno para que no se separen.
+    _, primero, uno = np.unique(puntos.round(5), axis=0, return_index=True, return_inverse=True)
+    uno, n = uno.ravel(), len(primero)
+    lados = np.unique(np.sort(uno[caras[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)], 1), axis=0)
+    a, b = np.concatenate([lados, lados[:, ::-1]]).T
+    w = pesos[primero].astype(float)
+    # Los dedos y la cara se quedan como están. La cadera también: su pliegue va por debajo de la chaqueta y el chaleco.
+    fijas = [JUNTAS.index(f"{lado} {j}") for lado in LADOS for j in DEDOS]
+    fijas += [JUNTAS.index("Head"), JUNTAS.index("Pelvis")]
+    libre = np.clip(1 - 2 * w[:, fijas].sum(1, keepdims=True), 0, 1)
+    cuantos = np.maximum(np.bincount(a, minlength=n), 1)[:, None]
+    for _ in range(PASADAS):
+        media = np.stack([np.bincount(a, c[b], n) for c in w.T], 1) / cuantos
+        w += 0.5 * libre * (media - w)
+    return w[uno].astype(np.float32)
+
+
+def remeter(puntos, normales, caras, pesos):
+    """Mete hacia dentro el pantalón y la bota que quedan debajo de otra prenda y los mueve con ella.
+
+    Así no la atraviesan al sentarse ni al levantar el talón.
+    """
+    arbol = BVHTree.FromPolygons(puntos.tolist(), caras.tolist())
+    suyas = [JUNTAS.index("Pelvis")]
+    suyas += [JUNTAS.index(f"{lado} {j}") for lado in LADOS for j in ("Thigh", "Calf", "Foot")]
+    dentro, con = puntos.copy(), pesos.copy()
+    for i in np.flatnonzero(pesos[:, suyas].sum(1) > 0.5):
+        # Se empieza algo separado para no contar los bolsillos ni las costuras.
+        _, normal, cara, _ = arbol.ray_cast(
+            (puntos[i] + 0.004 * normales[i]).tolist(), normales[i].tolist(), CAPAS_M
+        )
+        # El forro mira al cuerpo, así que lo que tiene delante no lo tapa.
+        if cara is not None and np.dot(normal, normales[i]) > 0.3:
+            dentro[i] -= REMETE_M * normales[i]
+            con[i] = pesos[caras[cara]].mean(0)
+    return dentro, con
 
 
 def importar(modelo):
@@ -263,6 +334,14 @@ def importar(modelo):
         for g in v.groups:
             pesos[v.index, grupos[g.group]] += g.weight
     pesos /= np.maximum(pesos.sum(1, keepdims=True), 1e-9)
+    for lado in LADOS:
+        # El bajo del pantalón viene pegado al pie. Por encima del tobillo sigue a la pierna.
+        pie, pierna = (JUNTAS.index(f"{lado} {j}") for j in ("Foot", "Calf"))
+        sube = np.clip((puntos[:, 2] - en[f"{lado} Foot"][2]) / BAJO_M + 0.2, 0, 1)
+        pesos[:, pierna] += sube * pesos[:, pie]
+        pesos[:, pie] *= 1 - sube
+    puntos, pesos = remeter(puntos, normales, caras.reshape(-1, 3), pesos)
+    pesos = suavizar(puntos, caras.reshape(-1, 3), pesos)
     for lado in LADOS:
         for de, (parte, hasta) in REPARTE.items():
             a, b = en[f"{lado} {de}"], en[f"{lado} {hasta}"]
@@ -404,7 +483,11 @@ class Escena:
             s.SetSourceAssetSubIdentifier("OmniPBR", "mdl")
             for k, valor in entradas.items():
                 tipo = {str: "Asset", bool: "Bool", float: "Float", tuple: "Color3f"}[type(valor)]
-                s.CreateInput(k, getattr(Sdf.ValueTypeNames, tipo)).Set(valor)
+                entrada = s.CreateInput(k, getattr(Sdf.ValueTypeNames, tipo))
+                entrada.Set(valor)
+                if k == "normalmap_texture":
+                    # Son direcciones. Leídas como color, inclinan la luz de toda la tela y marcan las costuras.
+                    entrada.GetAttr().SetColorSpace("raw")
             m.CreateSurfaceOutput("mdl").ConnectToSource(
                 s.CreateOutput("out", Sdf.ValueTypeNames.Token)
             )
@@ -454,6 +537,7 @@ class Escena:
             )
             st.Set(Vt.Vec2fArray.FromNumpy(m.uv.reshape(-1, 2).astype(np.float32)))
             union = UsdSkel.BindingAPI.Apply(malla.GetPrim())
+            union.CreateSkinningMethodAttr(UsdSkel.Tokens.dualQuaternion)
             union.CreateSkeletonRel().SetTargets([esqueleto.GetPath()])
             union.CreateGeomBindTransformAttr(Gf.Matrix4d(1))
             juntas = np.argsort(-m.pesos, axis=1)[:, :4]
@@ -548,12 +632,10 @@ def principal():
                         acabado(f"{prefijo}_hat", 0.8, f"_{ropa}", color),
                     )
                 else:
-                    partes["Cabeza"] = (
-                        calar(mallas["head"], gorra, en["Head"] + (0, -0.02, 0.09)),
-                        partes["Cabeza"][1],
-                    )
+                    pelo, puesta = calar(mallas["head"], gorra, en["Head"] + (0, -0.02, 0.09))
+                    partes["Cabeza"] = (pelo, partes["Cabeza"][1])
                     partes["Gorra"] = (
-                        gorra,
+                        puesta,
                         escena.material(
                             f"gorra_{ropa}",
                             diffuse_texture=textura("m110_head", "color"),
