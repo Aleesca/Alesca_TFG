@@ -65,7 +65,7 @@ export const AL_MANDO = {
     sitio: [-300, 0, -90],
     alto: 1200,
     pies: [[110, 110, 580, -90], [110, -110, 580, -90]],
-    manos: [[250, 120, 1300], [250, -120, 1300]],
+    manos: [[165, 120, 1290], [165, -120, 1290]],
     agarre: [AGARRES.agarra, AGARRES.agarra],
     mira: [4000, 0, 1000],
   },

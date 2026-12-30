@@ -48,13 +48,15 @@ const MANO = 0.095,
 const HOMBRO_CEDE = 0.05,
   CADERA_CEDE = 0.1,
   // Con la mano más cerca del hombro, el codo quedaría plegado del todo.
-  CERCA = 0.25;
+  CERCA = 0.4;
 // Lo que la muñeca se dobla como mucho respecto al antebrazo.
 const MUNECA = 0.8;
 const PASO_CORTO_MM = 450;
 const LADOS = [1, -1];
 // Las punteras se abren un poco.
 const PUNTERAS = 0.12;
+// Lo que un pie apoyado se queda girado como mucho respecto al cuerpo.
+const PIVOTA = 0.5;
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const X = V(1, 0, 0),
@@ -88,7 +90,7 @@ export const AGARRES = {
   pinza: agarre([0.25, 1, -0.3], [0.9, -0.2, -0.45], 0.5, 0.42, [0.034, 0.125]),
   // Reloj comparador, tomado por el costado.
   reloj: agarre([0.25, 1, -0.2], [0.95, -0.1, -0.3], 0.45, 0.4, [0.046, 0.082]),
-  apoya: agarre([0.15, 1, -0.3], [0.1, -0.3, -1], 0.16, 0.1, [0.018, 0.1]),
+  apoya: agarre([0.15, 1, -0.1], [0.1, -0.1, -1], 0.06, 0.04, [0.018, 0.1]),
   teclea: agarre([0.1, 1, -0.15], [0.1, -0.1, -1], 0.38, 0.3, [0.05, 0.15]),
   pulsa: agarre([0.05, 1, 0], [0.45, 0, -1], 0.85, 0.06, [0, 0.182]),
 };
@@ -317,12 +319,15 @@ export function esqueleto({ sitio, pies, manos, mira, alto, inclina = 0, ladea =
   });
   const piernas = LADOS.map((lado, i) => {
     const arriba = V(lado * ANCHO_CADERA).applyQuaternion(cuerpo).add(cadera);
-    const rodilla = V(lado * 0.12, 0, 1).applyQuaternion(cuerpo);
+    // El pie pivota con el cuerpo si se queda más girado de lo que da la pierna. La rodilla mira entre los dos.
+    const desvio = ((((pies[i][3] - sitio[2]) % 360) + 540) % 360) - 180;
+    const rumboPie = rumbo + acotar((desvio * Math.PI) / 180, -PIVOTA, PIVOTA) + lado * PUNTERAS;
+    const rodilla = V(0, 0, 1).applyAxisAngle(Y, (rumbo + rumboPie) / 2);
     const { fin, partes } = articular(arriba, tobillos[i], muslo, pierna, rodilla, -1);
     // Si la pierna no llega, el pie se apoya en la punta.
     const talon = fin.y - tobillos[i].y;
     const pie = new T.Quaternion()
-      .setFromAxisAngle(Y, Math.PI + (pies[i][3] * Math.PI) / 180 + lado * PUNTERAS)
+      .setFromAxisAngle(Y, rumboPie)
       .multiply(new T.Quaternion().setFromAxisAngle(X, acotar(talon * 5 + Math.max(0, pies[i][2] - pies[1 - i][2]) / 260, 0, 0.7)));
     return [...partes, new T.Matrix4().compose(fin, pie, uno)];
   });

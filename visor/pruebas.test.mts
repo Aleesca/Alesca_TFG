@@ -15,7 +15,7 @@ import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs"
 import { espejo } from "./espejo.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
-import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto } from "./personas.mjs";
+import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto, pisar, suelta } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
 import { carretillas } from "./carretillas.mjs";
 import { consultas } from "./existencias.mjs";
@@ -1094,6 +1094,22 @@ test("al andar, el pie de apoyo no resbala", () => {
   }
   assert.ok(quietos >= 400);
   assert.deepEqual(apoyos(5, 1, huella).map((p) => p[1]), [2000, 2000]);
+});
+
+test("al girar, ni el tobillo ni la cadera se retuercen", () => {
+  const frente = (m: Matrix4) => Math.atan2(m.elements[8], m.elements[10]);
+  for (const cuerpo of cuerpos)
+    for (const giro of [0, 90, 179, -179, 270]) {
+      // Los pies siguen donde estaban y el cuerpo ya mira a otro lado.
+      const pies = [1, -1].map((lado) => pisar([0, 0, 0], lado));
+      const huesos = esqueleto({ sitio: [0, 0, giro], pies, manos: [1, -1].map((lado) => suelta([0, 0, giro], lado)) }, cuerpo);
+      const parte = (nombre: string) => huesos[PARTES.indexOf(nombre)];
+      for (const lado of ["_i", "_d"])
+        for (const [a, b] of [["pelvis", "muslo" + lado], ["pierna" + lado, "pie" + lado]]) {
+          const tuerce = Math.abs(Math.atan2(Math.sin(frente(parte(a)) - frente(parte(b))), Math.cos(frente(parte(a)) - frente(parte(b)))));
+          assert.ok(tuerce < 0.7, `${b} a ${tuerce.toFixed(2)} rad de ${a} con el cuerpo a ${giro}°`);
+        }
+    }
 });
 
 const vehiculos = trafico(turno.modelo, fichas, instalados, json("pasillos.json"), turno);
