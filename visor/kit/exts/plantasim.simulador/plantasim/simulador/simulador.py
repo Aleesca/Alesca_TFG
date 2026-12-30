@@ -442,7 +442,7 @@ class Simulador:
             )
             if self.t == self.turno["fin_s"]:
                 self.reproducir(False)
-        self._pendientes.append(asyncio.ensure_future(self.pedir_cuadro()))
+        self._pendientes.append(self.pedir_cuadro())
 
     async def simular(self, *fallo):
         """Vuelve a calcular el turno o la jornada con el motor. `fallo` es el centro, la hora en segundos y la reparación."""
