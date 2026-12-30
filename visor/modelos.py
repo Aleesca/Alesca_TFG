@@ -553,9 +553,12 @@ def frente_oficinas(muros, largo):
             muros.caja(perfil, (x - 0.04, x + 0.04), frente, (0.9, 3.3))
         for z in (0.9, 2.75, 3.3):
             muros.caja(perfil, (izq, der), (-0.22, 0), (z - 0.04, z + 0.04))
-    for x in (a, b):
+    for x, lado in ((a, 1), (b, -1)):
         muros.caja(perfil, (x - 0.12, x + 0.12), (-0.3, FONDO), (PATIO_Z, 3.6))
-        muros.tubo("estructura", (x, 0.1, PATIO_Z + 1.1), (x, 2.4, 1.1), 0.045)
+        eje = x + lado * 0.23
+        muros.tubo("estructura", (eje, 0.1, PATIO_Z + 1.1), (eje, 2.4, 1.1), 0.045)
+        for y, z in ((0.1, PATIO_Z + 1.1), (2.4, 1.1)):
+            muros.tubo("estructura", (x, y, z), (eje, y, z), 0.035)
     muros.caja(perfil, (a - 0.5, b + 0.5), (-1.9, FONDO), (3.3, 3.65))
     muros.caja("luminaria", (a, b), (-1.85, -1.78), (3.27, 3.3))
     for i in range(8):
