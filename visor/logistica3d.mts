@@ -9,7 +9,7 @@ export type Ejes = Record<string, Record<string, Centros>>;
 type Posicion = Pick<Lugar, "x" | "y"> & Partial<Lugar>;
 type Carga = Lugar & { viaja?: boolean; pasillo?: number | false };
 type Partes = Record<string, T.Matrix4 | null>;
-interface Campo { fachada?: boolean; ojo?: T.Vector3; ve(centro: T.Vector3, radio: number): boolean }
+interface Campo { orto?: boolean; fachada?: boolean; ojo?: T.Vector3; ve(centro: T.Vector3, radio: number): boolean }
 // Almacenes, muelles y patio para Omniverse. Solo hay nodos con su modelo y su pose: la malla la carga la aplicación.
 import * as T from "three";
 import { carretillas } from "./carretillas.mjs";
@@ -247,7 +247,9 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
       camionEn = new Map();
       recientes = [...recientes.slice(1 - CUADROS), [t, sitioDe, camionEn]];
       const visibles = new Set();
-      const interior = campo?.fachada && campo.ojo && campo.ojo.x > -largo / 2 && campo.ojo.x < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
+      // En las vistas aéreas el ojo se proyecta dentro de la planta, pero está sobre la cubierta.
+      const interior = campo?.fachada && !campo.orto && campo.ojo &&
+        Math.abs(campo.ojo.x) < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
       for (const c of camiones.values()) {
         const p = enPatio(c, geo.rutas, t);
         if (!p) continue;

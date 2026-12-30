@@ -1593,6 +1593,12 @@ test("ocultar el camión conserva su ubicación y al volver al patio se recupera
   assert.ok(almacen.donde(["camion", c.id]));
   almacen.actualizar(jornada, [], t + 2, { fachada: true, ojo: new Vector3(), ve: () => true });
   assert.equal(tractora.visible, false);
+  const cenital = visibilidad({
+    matriz: new Matrix4().makeScale(0.002, 0.002, 0.002).toArray(),
+    ojo: [0, 240, 0], alto: 176, orto: true, fachada: true,
+  });
+  almacen.actualizar(jornada, [], t + 2, cenital);
+  assert.equal(tractora.visible, true);
   almacen.actualizar(jornada, [], fase.fin_s - 1, { ve: () => true });
   assert.equal(tractora.visible, true);
   assert.ok(!tractora.matrix.equals(inicial));

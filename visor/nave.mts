@@ -234,6 +234,7 @@ export function visibilidad({ matriz, ojo, alto, orto, fachada }: Campo) {
   const ve = (centro: T.Vector3, radio: number) => campo.intersectsSphere(new T.Sphere(centro, radio));
   return {
     ojo: origen,
+    orto,
     fachada,
     ve,
     detalle: ({ centro, tam }: Pick<Posicion, "centro" | "tam">) =>
