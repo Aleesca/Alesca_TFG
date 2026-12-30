@@ -18,7 +18,8 @@ import distribucion_elegida
 import paralelo
 from comprobar_jornada_muelles import JORNADA_MIN, citas_dia
 from comprobar_maniobras import salidas_cuatro_muelles
-from replantear_op_in import recorridos_m
+from replantear_op_in import recorridos_m as recorridos_in_m
+from replantear_op_in import recorridos_out_m
 from simulacion_estocastica.muestreo import duracion
 from simulacion_estocastica.resultados import estimar
 
@@ -59,17 +60,18 @@ SEPARACION_EJES_CENTRADOS_M = 6.0
 MARGEN_EXTREMO_CENTRADO_M = 3.0
 M2_BRUTOS_POR_BASTIDOR_PLAYA = 2.2
 
-# Con una sola puerta IN las visitas no caben en la jornada: ver ``ocupacion_puerta_unica_pct``.
-CONFIGURACIONES_MUELLES = {"2IN_1OUT": (2, 1), "2IN_2OUT": (2, 2), "3IN_3OUT": (3, 3)}
+# Con una sola puerta IN u OUT las visitas no caben en la jornada (> 100 %): ver ``ocupacion_puerta_unica_pct``.
+CONFIGURACIONES_MUELLES = {"2IN_2OUT": (2, 2), "3IN_3OUT": (3, 3)}
 
 
 def _tiempos_cita() -> dict[str, tuple[float, float]]:
     """Minutos de descarga y de carga de una cita con intercambio 1:1 de llenos y vacíos.
 
-    En IN se añade el recorrido hasta los llenos y el carril de vacíos de OP-IN. En OUT el acopio
-    está junto a la rampa y S-01/S-02 llevan los bastidores desde y hasta ALM-PT.
+    En IN se añade el recorrido hasta los llenos y el carril de vacíos de OP-IN. En OUT se añade
+    el recorrido hasta el retorno de vacíos y los pedidos de OP-OUT; S-01/S-02 conectan con ALM-PT.
     """
-    recorridos = recorridos_m()
+    recorridos_in = recorridos_in_m()
+    recorridos_out = recorridos_out_m()
 
     def minutos(segundos: float, distancia_m: float) -> float:
         extra_s = 2.0 * (distancia_m - ACOPIO_EN_RAMPA_M) / VELOCIDAD_CARRETILLA_M_S
@@ -77,12 +79,12 @@ def _tiempos_cita() -> dict[str, tuple[float, float]]:
 
     return {
         "IN": (
-            minutos(DESCARGA_S_BASTIDOR, recorridos["llenos"]),
-            minutos(CARGA_S_BASTIDOR, recorridos["vacios"]),
+            minutos(DESCARGA_S_BASTIDOR, recorridos_in["llenos"]),
+            minutos(CARGA_S_BASTIDOR, recorridos_in["vacios"]),
         ),
         "OUT": (
-            minutos(DESCARGA_S_BASTIDOR, ACOPIO_EN_RAMPA_M),
-            minutos(CARGA_S_BASTIDOR, ACOPIO_EN_RAMPA_M),
+            minutos(DESCARGA_S_BASTIDOR, recorridos_out["retorno"]),
+            minutos(CARGA_S_BASTIDOR, recorridos_out["pedido"]),
         ),
     }
 
@@ -244,7 +246,8 @@ def leer_entradas_repositorio() -> dict:
             f: {"descarga": round(d, 2), "carga": round(c, 2)}
             for f, (d, c) in TIEMPOS_CITA_MIN.items()
         },
-        "recorridos_op_in_m": recorridos_m(),
+        "recorridos_op_in_m": recorridos_in_m(),
+        "recorridos_op_out_m": recorridos_out_m(),
         "ocupacion_puerta_unica_pct": {
             f: round(
                 100.0
@@ -825,28 +828,29 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
     cam_d2 = generar_camiones_campana(d0, 8, rng_cero, rng_cero, rng_cero)
     d2_out = {}
     for flujo, t_off in (("IN", 380.0), ("OUT", 425.0)):
-        por_config = d2_out[f"D2_parada_aislada_8h_muelle_{flujo}"] = {}
-        for cfg in ("2IN_1OUT", "2IN_2OUT"):
-            n_in, n_out = CONFIGURACIONES_MUELLES[cfg]
-            r = simular_muelles(
-                [replace(c) for c in cam_d2],
-                n_in=n_in,
-                n_out=n_out,
-                n_operarios=CONDUCTORES_TURNO,
-                plazas_espera=PLAZAS_ESPERA_SENS,
-                dias_warmup=1,
-                dias_medicion=7,
-                averia_puntual=(flujo, 2 * JORNADA_MIN + t_off, 480.0),
-                **cargas_auxiliares(entradas["carga_residual_agv"]),
-            )
-            averia = r["detalle_averia_puntual"]
-            por_config[cfg] = _colas(r, 2) | {
+        n_in, n_out = CONFIGURACIONES_MUELLES["2IN_2OUT"]
+        r = simular_muelles(
+            [replace(c) for c in cam_d2],
+            n_in=n_in,
+            n_out=n_out,
+            n_operarios=CONDUCTORES_TURNO,
+            plazas_espera=PLAZAS_ESPERA_SENS,
+            dias_warmup=1,
+            dias_medicion=7,
+            averia_puntual=(flujo, 2 * JORNADA_MIN + t_off, 480.0),
+            **cargas_auxiliares(entradas["carga_residual_agv"]),
+        )
+        averia = r["detalle_averia_puntual"]
+        d2_out[f"D2_parada_aislada_8h_muelle_{flujo}"] = {
+            "2IN_2OUT": _colas(r, 2)
+            | {
                 "fue_diferida_por_camion_ocupado": averia["fue_diferida_por_camion_ocupado"],
                 **{
                     clave: round(averia[clave], 2)
                     for clave in ("duracion_cierre_entradas_min", "duracion_parada_efectiva_min")
                 },
             }
+        }
 
     return {
         "D0_citas_base_1IN_1OUT": {
@@ -956,6 +960,7 @@ def ejecutar_campana(
             "playa_interior_op_in_m2": entradas["op_in_m2"],
             "playa_interior_op_out_m2": entradas["op_out_m2"],
             "acopios_op_in": "data/distribucion-planta/resultados/replanteo-op-in.json",
+            "acopios_op_out": "data/distribucion-planta/resultados/replanteo-op-in.json#/op_out",
             "acopios_op_out_verificados": False,
             "pico_bastidores_op_in_s4": pico_bast_in,
             "superficie_bruta_pico_op_in_m2": round(pico_bast_in * M2_BRUTOS_POR_BASTIDOR_PLAYA, 2),

@@ -764,31 +764,45 @@ del régimen de cobertura continua del taller y de las retráctiles de almacén 
 aplican `10+20+10 min` con relevo compartido).
 
 **Tiempo de cada cita.** La descarga de `22` bastidores llenos y la carga de otros
-tantos vacíos se calculan con los tiempos por palé medidos en
+tantos vacíos (y el intercambio inverso en salida) se calculan con los tiempos
+por palé medidos en
 [Burdzik, Cieśla y Sładkowski (2014)](https://doi.org/10.7307/ptt.v26i4.1356)
 para un semirremolque de `13,6 m` (`33` palés: `30,4 min` de descarga y
-`38,4 min` de carga) y el recorrido adicional hasta los acopios de `OP-IN` a
-`1,5 m/s`. Resultan `70` y `46 min` (`#/citas_manipulacion_min`). La fuente mide
+`38,4 min` de carga) y el recorrido adicional hasta los acopios en suelo de
+`OP-IN` y `OP-OUT` a `1,5 m/s` (`replanteo-op-in.json`,
+`conductores-residuales.json#/citas_manipulacion_min`). La fuente mide
 europalés de `181 kg`, no bastidores de hasta `1.000 kg`, por lo que el tiempo
 real puede ser mayor. `S-01` y `S-02` se atienden tras cada camión de salida.
 
-**Se adoptan `3` conductores por turno** (`#/decision`). El criterio era no pasar
-del `80 %` de uso en el estrés combinado `S4`:
+**Se adoptan `3` conductores por turno** (`#/decision`), condicionados al modelo
+base de `S-01/S-02` a `2,0 m`. El criterio era no pasar del `80 %` de uso en el
+estrés combinado `S4`:
 
 - Con dos, el uso llega a la saturación y la cola de tareas auxiliares crece sin
-  límite. Con tres se cumple el criterio (`#/escenarios/S4_estres_combinado/intercambio_1a1`).
-- La decisión se mantiene con los acopios pegados a la rampa, sin la bolsa de
-  `1.500 h`, con `15 s` de inspección por vacío y con `26` bastidores por camión en
-  una recuperación. Solo con una cita de `55/45 min` bastarían dos.
+  límite. Con tres se cumple el criterio en la base
+  (`#/escenarios/S4_estres_combinado/intercambio_1a1`), con acopios en rampa y
+  sin la bolsa de `1.500 h`.
+- Con el replanteo de `OP-OUT`, el margen en `S4` queda ajustado: las
+  sensibilidades de `15 s` de inspección por vacío en `IN` y `OUT`, recuperación
+  a `26` bastidores en `IN`, cargas extra de `180/360 min/jornada` y el
+  recorrido interior de `S-01/S-02` en `OP-OUT` (`s01_s02_con_recorrido_op_out`)
+  superan el umbral del `80 %` (`#/decision/uso_s4_pct`). Solo con la cita
+  supuesta de `55/45 min` bastarían dos.
 - El tercero añade nómina y una contrapesada, incluidas en la base de
   [costes](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - Aun con tres, las tareas auxiliares en `S4` no cumplirían una respuesta inferior
-  a `10 min` si alguna cuarentena la exigiera. Se ensaya también una carga extra
-  de `360 min/jornada`.
+  a `10 min` si alguna cuarentena la exigiera.
 
 La bolsa de `1.500 h/año` y las horas de `S-01/S-02` son hipótesis, igual que los
-`15 s` de inspección; `S-01/S-02` solo cuentan `2,0 m` de recorrido, porque los acopios de
-`OP-OUT` no se han replanteado. El modelo no incluye cruces ni compatibilidad de equipos.
+`15 s` de inspección; en la base, `S-01/S-02` siguen contando `2,0 m` de paso
+directo entre `ALM-PT` y `OP-OUT`, y el efecto de incorporar el recorrido interior
+medido en `replanteo-op-in.json#/op_out/recorridos_desde_paso_alm_pt_m` queda
+cuantificado en `#/escenarios/S4_estres_combinado/s01_s02_con_recorrido_op_out`
+(si se integra en el caso base sin ciclo doble `S-01/S-02`, habría que revisar
+el criterio o ampliar dotación). El modelo no incluye cruces ni compatibilidad de
+equipos, y los balances dependientes de los tiempos de muelle
+(`comprobar_reposicion.py`, `comprobar_salvaguardas_retractiles.py`) quedan
+pendientes de re-ejecución al cierre.
 
 **Un grupo único no ahorra un puesto.** Juntar a los `3` conductores residuales con los `4`
 de las retráctiles y dejar `6` superaría el tope de uso del `85 %` en `S4` con

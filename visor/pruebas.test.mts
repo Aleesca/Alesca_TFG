@@ -1562,6 +1562,7 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
   const { agendas, equipo } = almacenes.de(jornada);
   const porUnidad = new Map(agendas.map((a) => [a.unidad, a.linea]));
   const llenosNorte = Math.max(...Object.entries(recinto.sitios).filter(([k]) => k.startsWith("LLENOS/")).map(([, s]) => s[1])) + 0.6;
+  const outSur = Math.min(...Object.entries(recinto.sitios).filter(([k]) => k.startsWith("PEDIDO-") || k.startsWith("RETORNO-")).map(([, s]) => s[1])) - 0.6;
   for (const m of de26.filter((_, i) => i % 5 === 0)) {
     let prev = en(m.toma_s - 0.01).get(m.bastidor);
     for (let t = m.toma_s + 0.01; t <= m.deja_s + 0.01; t += 0.2) {
@@ -1574,6 +1575,21 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
         if (p.x > 3.5 && p.x < 21.5) assert.ok(p.y - 1.05 > llenosNorte, `contrapesada invade LLENOS en ${t} (y=${p.y.toFixed(2)})`);
       }
       prev = act;
+    }
+  }
+  const deOut = movimientos.filter(
+    (m) =>
+      m.medio === "contrapesada" &&
+      dentro(m.toma_s) &&
+      dentro(m.deja_s) &&
+      (m.origen.startsWith("RETORNO-") || m.destino.startsWith("RETORNO-")),
+  );
+  for (const m of deOut.filter((_, i) => i % 10 === 0)) {
+    for (let t = m.toma_s + 2; t < m.deja_s - 2; t += 0.5) {
+      const p = equipo.enLinea(porUnidad.get(String(m.unidad))!, t);
+      if (p.x > 3.5 && p.x < 20.8 && p.y < 70.0) {
+        assert.ok(p.y + 1.05 < outSur, `contrapesada invade PEDIDO en ${t} (y=${p.y.toFixed(2)})`);
+      }
     }
   }
 });

@@ -46,7 +46,7 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Reposición de preformas | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `fab/reposicion-consumo-real.json` y `fab/reposicion-colas-criticas.json` |
 | Traslado de vacíos a `ALM-PT` | [`evaluar_traslado_vacios_alm_pt.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt.py) | `fab/traslado-vacios-alm-pt.json` |
 | Salvaguardas de retráctiles | [`comprobar_salvaguardas_retractiles.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles.py) | `fab/salvaguardas-retractiles.json` |
-| Replanteo de `OP-IN` | [`replantear_op_in.py`](../scripts/distribucion_planta/replantear_op_in.py) | `dp/replanteo-op-in.json` |
+| Replanteo de `OP-IN` y `OP-OUT` | [`replantear_op_in.py`](../scripts/distribucion_planta/replantear_op_in.py) | `dp/replanteo-op-in.json` |
 | Reparto local de culata | [`simular_reparto_local_culata.py`](../scripts/simulacion/simular_reparto_local_culata.py) | `dp/reparto-local-culata.json` |
 | Parada en `CUL-A` | [`contrastar_parada_cul_a.py`](../scripts/simulacion/contrastar_parada_cul_a.py) | `dp/parada-cul-a.json` |
 | Laboratorio `SUP-03` | [`analizar_metodo_humano_sup03.py`](../scripts/plantilla/analizar_metodo_humano_sup03.py) | `fab/metodo-humano-sup03.json` |
@@ -933,10 +933,11 @@ excluye las urgencias.
   coste no está valorado porque los
   [costes de fabricación](costes-fabricacion.md#frontera-capas-y-bloques) toman
   la preforma a salida de fábrica, sin flete.
-- *Descarga.* El balance alarga los 70 min de cita (descarga de llenos y carga de
-  vacíos) en proporción a los bastidores que pasan de 22, y cuenta
-  siempre ese añadido al ritmo de `S4`, un `15 %` más lento. El uso de los tres
-  conductores residuales en `S4` está en
+- *Descarga.* El balance alarga el tiempo de manipulación de la cita de entrada
+  (`dimensionado-muelles-des.json#/entradas_repositorio/tiempos_cita_min/IN`) en
+  proporción a los bastidores que pasan de 22, y cuenta siempre ese añadido al
+  ritmo de `S4`, un `15 %` más lento. El uso de los tres conductores residuales
+  en `S4` está en
   `conductores-residuales.json#/escenarios/S4_estres_combinado/recuperacion_26_bastidores`.
 
 Si el transportista no acepta los 26, la alternativa es un viaje urgente
@@ -1106,10 +1107,24 @@ de envíos firmes:
      retirada contractual `1:1` e interfaz AGV–`OP-IN` segregada de peatones. El
      diseño, la tara y la placa del bastidor de preforma siguen pendientes del
      fabricante.
-- *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
-  `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
-  (inspección y acondicionamiento) respecto al producto terminado limpio. El DES
-  de muelles ya recibe por la salida los vacíos del cliente.
+- *Cruces, limpieza y replanteo de `OP-OUT`:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
+  `OP-OUT`, y exige separar físicamente mediante barrera y señalización la zona
+  de vacíos (inspección y acondicionamiento) respecto al producto terminado
+  limpio. El DES de muelles ya recibe por la salida los vacíos del cliente. El
+  [replanteo](../scripts/distribucion_planta/replantear_op_in.py)
+  (`replanteo-op-in.json#/op_out`) resuelve el encaje geométrico de `OP-OUT`
+  (`600 m²`) a `1` altura con los mismos criterios y anchos que `OP-IN`: pasillo
+  central sur de `3,80 m` (`NTP 434`) junto a `ALM-PT` (libre de pilares y
+  abierto directamente a la transferencia de `ALM-PT`), dos frentes de `pedido`
+  limpio junto a las puertas (`4` de fondo) separados mediante pasillo de
+  `3,60 m` de dos frentes de `retorno` de vacíos (los pilares `1/3` y `2/3` solo
+  anulan una posición trasera por bloque), `6` puestos de inspección y
+  acondicionamiento en la reserva este y banda peatonal norte de `1,20 m`. Al
+  igual que en `OP-IN`, el frente de `4,0 m` ante las puertas exige niveladoras
+  en caseta exterior y barrera peatonal junto a `OUT-2` y `TRUNK-DIV-W`. La
+  segregación es de zonas (puertas, pasillo central y contrapesadas se
+  comparten) y la ocupación dinámica de `retorno` ante retrasos de `S-02` no se
+  ha simulado (`acopios_op_out_verificados: false`).
 
 ### Jornada punta del frente oeste
 
@@ -1162,9 +1177,10 @@ automatizada](intralogistica-automatizada.md). La avería cierra la puerta a
 nuevas entradas. Si ya hay un camión atracado, la reparación empieza al
 completar su servicio y liberar la puerta.
 
-Cada camión descarga y carga sus `22` bastidores: `70 min` en las entradas y
-`46 min` en las salidas, más preparación y cierre
-([origen de los tiempos](dimensionado-plantilla.md#dos-frente-a-tres-conductores)).
+Cada camión descarga y carga sus `22` bastidores con los recorridos interiores
+de `OP-IN` y `OP-OUT`, más preparación y cierre
+([origen de los tiempos](dimensionado-plantilla.md#dos-frente-a-tres-conductores),
+`dimensionado-muelles-des.json#/entradas_repositorio/tiempos_cita_min`).
 El caso normal `S1` usa desviación de cita de `12 min` y `CV = 0,15` en ese
 servicio. `S2` añade incidencias de tráfico (retraso de
 `30–90 min` en el `25 %`, media de `1,5` camiones sin cita por jornada y
@@ -1180,10 +1196,11 @@ Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`
 (`data/distribucion-planta/resultados/dimensionado-muelles-des.json`,
 `/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`):
 
-- **Una sola puerta no basta.** En la entrada, las visitas diarias ocuparían
-  más de una jornada completa
-  (`/entradas_repositorio/ocupacion_puerta_unica_pct`). Con una en la salida,
-  buena parte de las visitas de `S4` se desvía y la cola no se recupera.
+- **Una sola puerta no basta.** Tanto en entrada como en salida, las visitas
+  diarias ocuparían más de una jornada completa
+  (`/entradas_repositorio/ocupacion_puerta_unica_pct`), por lo que la
+  simulación estocástica compara directamente `2 IN + 2 OUT` frente a
+  `3 IN + 3 OUT`.
 - **Con `2+2`** la espera media en `S4` se mantiene corta y casi no se desvían
   visitas, sobre todo con cuatro plazas de espera. En `S1` y `S3` la espera es
   mínima.

@@ -25,13 +25,9 @@ PASO_COLUMNA_M, PASO_FILA_M = BASTIDOR_M[0] + 0.1, BASTIDOR_M[1] + 0.1
 # El quinto apoyo está a 7,20 m y el primero en el suelo.
 PASO_NIVEL_M = 7.2 / 4
 PD_POR_ALMACEN = 4
-# OP-OUT no tiene replanteo. Este reparto es ilustrativo: por puerta, una zona para el pedido
-# preparado, servida desde el oeste, y otra para los vacíos que trae el camión, servida desde el este.
-ACOPIO_CALLES, ACOPIO_FONDO = 3, 9
 # La banda de aparcamiento empieza al sur del vial de bomberos. Los cruces peatonales son ilustrativos.
 BANDA_SUR_Y_M, MARGEN_FILA_M = -8.0, 6.0
 CRUCES_X_M = (63.5, 148.5)
-ACOPIO_X_M = {"PEDIDO": 8.0, "RETORNO": 20.0}
 # Retícula de pilares supuesta, sin cálculo de estructura (docs/distribucion-planta.md). Dentro de un almacén
 # cada pilar ocupa un hueco por nivel de una hilera y deja libres los largueros y los pasillos.
 PILAR_M = (0.3, 0.4)
@@ -174,10 +170,11 @@ def transferencias_contiguas():
 
 
 def suelo():
-    """Posiciones de suelo de OP-IN según su replanteo y las ilustrativas de OP-OUT."""
-    zonas = op_in.replanteo()["zonas"]
-    calle, fondo = PASO_COLUMNA_M + 0.1, PASO_FILA_M
-    llenos, vacios = zonas["llenos"], zonas["carril_vacios"]
+    """Posiciones de suelo de OP-IN y OP-OUT según sus replanteos, sin las que pisa un pilar."""
+    zonas_in = op_in.replanteo()["zonas"]
+    calle = op_in.ANCHO_BASTIDOR_M + op_in.SEPARACION_M[0]
+    fondo = op_in.FONDO_BASTIDOR_M + op_in.SEPARACION_M[1]
+    llenos, vacios = zonas_in["llenos"], zonas_in["carril_vacios"]
     sitios = {}
     for i in range(round((llenos.x1 - llenos.x0) / calle)):
         for j in range(op_in.FONDO_LLENOS):
@@ -187,16 +184,17 @@ def suelo():
         for j in range(round((vacios.x1 - vacios.x0) / fondo)):
             x, y = vacios.x0 + (j + 0.5) * fondo, vacios.y0 + (i + 0.5) * calle
             sitios[f"VACIOS/{i + 1}/{j + 1}"] = (x, y, 0, 90)
-    out = _elementos()["SUP-01-07-OP-OUT"]
-    for puerta, (zona, x0) in product((1, 2), ACOPIO_X_M.items()):
-        borde = out["y_m"] if puerta == 1 else out["y_m"] + out["alto_m"] - ACOPIO_CALLES * calle
-        for i, j in product(range(ACOPIO_CALLES), range(ACOPIO_FONDO)):
-            sitios[f"{zona}-{puerta}/{i + 1}/{j + 1}"] = (
-                x0 + (j + 0.5) * fondo,
-                borde + (i + 0.5) * calle,
-                0,
-                90,
-            )
+    r_out = op_in.replanteo_out()
+    por_puerta = r_out["calles_por_puerta"]
+    for nombre, clave in (("PEDIDO", "pedido"), ("RETORNO", "retorno")):
+        zona = r_out["zonas"][clave]
+        for puerta in (1, 2):
+            for i in range(por_puerta):
+                x = zona.x0 + ((puerta - 1) * por_puerta + i + 0.5) * calle
+                for j in range(op_in.FONDO_LLENOS):
+                    y = zona.y0 + (j + 0.5) * fondo
+                    if not _con_pilar(x, y):
+                        sitios[f"{nombre}-{puerta}/{i + 1}/{j + 1}"] = (x, y, 0, 0)
     return sitios
 
 
