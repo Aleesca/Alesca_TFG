@@ -13,12 +13,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot
-$carpeta = "$raiz/build/u45/omniverse"
+$carpeta = "$raiz/build/plantasim/omniverse"
 if (!(Test-Path "$Kit/kit/kit.exe")) { throw "No está Kit en $Kit. Indica su carpeta con -Kit" }
 foreach ($programa in @('node', 'pnpm') + $(if ($Video) { 'ffmpeg' })) {
     if (!(Get-Command $programa -ErrorAction Ignore)) { throw "No se encuentra $programa. Instálalo y vuelve a abrir la terminal" }
 }
-if (!(Test-Path "$raiz/build/u45/recursos/jornada.jsonl.gz")) { throw 'Prepara antes los recursos con visor/recursos.ps1' }
+if (!(Test-Path "$raiz/build/plantasim/recursos/jornada.jsonl.gz")) { throw 'Prepara antes los recursos con visor/recursos.ps1' }
 New-Item -ItemType Directory -Force $carpeta | Out-Null
 
 pnpm --dir $PSScriptRoot build
@@ -26,21 +26,21 @@ if ($LASTEXITCODE) { throw 'Fallo al compilar el simulador' }
 
 if ($Comprobar -and $Archivo) { throw 'La comprobación usa siempre la jornada y no admite -Archivo' }
 $version = (Get-Content "$PSScriptRoot/package.json" -Raw | ConvertFrom-Json).version
-$orden = @("$PSScriptRoot/kit/u45.kit")
+$orden = @("$PSScriptRoot/kit/plantasim.kit")
 $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-folder', "$Kit/$_" }
-if ($Archivo) { $orden += "--/u45/archivo=$((Resolve-Path $Archivo).Path)" }
+if ($Archivo) { $orden += "--/plantasim/archivo=$((Resolve-Path $Archivo).Path)" }
 if ($Comprobar) {
-    $orden += '--no-window', "--/u45/medir=$carpeta/medidas.json"
+    $orden += '--no-window', "--/plantasim/medir=$carpeta/medidas.json"
 } elseif ($Video) {
     $ruta = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Video)
-    $orden += '--no-window', "--/u45/video=$ruta", "--/u45/vista=$Vista"
+    $orden += '--no-window', "--/plantasim/video=$ruta", "--/plantasim/vista=$Vista"
     $cultura = [Globalization.CultureInfo]::InvariantCulture
-    $orden += "--/u45/velocidad=$($Velocidad.ToString($cultura))"
-    if ($Puesto -ge 0) { $orden += "--/u45/puesto=$Puesto" }
-    if ($Desde -ge 0) { $orden += "--/u45/desde=$($Desde.ToString($cultura))" }
-    if ($Hasta -ge 0) { $orden += "--/u45/hasta=$($Hasta.ToString($cultura))" }
+    $orden += "--/plantasim/velocidad=$($Velocidad.ToString($cultura))"
+    if ($Puesto -ge 0) { $orden += "--/plantasim/puesto=$Puesto" }
+    if ($Desde -ge 0) { $orden += "--/plantasim/desde=$($Desde.ToString($cultura))" }
+    if ($Hasta -ge 0) { $orden += "--/plantasim/hasta=$($Hasta.ToString($cultura))" }
 } else {
-    $orden += "--/app/window/title=Simulador U-45  v$version"
+    $orden += "--/app/window/title=PlantaSim  ·  Simulador de mecanizado e intralogística  v$version"
 }
 & "$Kit/kit/kit.exe" @orden > "$carpeta/kit.txt"
 if ($LASTEXITCODE) { throw "Fallo en Omniverse. Consulta $carpeta/kit.txt" }

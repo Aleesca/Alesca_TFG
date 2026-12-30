@@ -22,7 +22,7 @@ from dimensionar_intralogistica import _trazar_ruta_corta
 from programacion_turnos import construir_calendario_anual_2025
 from simulador import motor, planta
 
-DESTINO = datos.ROOT / "build/u45/recursos"
+DESTINO = datos.ROOT / "build/plantasim/recursos"
 DIA_S = logistica.DIA_S
 # Día productivo que se exporta, interior a una semana, y margen para que salgan los camiones que quedan dentro.
 DIA_JORNADA = 8

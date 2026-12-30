@@ -1,7 +1,7 @@
 [package]
 version = "0.13.0"
-title = "Simulador U-45"
-description = "Simulador de la planta en Omniverse."
+title = "PlantaSim"
+description = "Simulador de mecanizado e intralogística en Omniverse."
 category = "Simulation"
 
 [dependencies]
@@ -21,4 +21,4 @@ category = "Simulation"
 "omni.kit.manipulator.selection" = {}
 
 [[python.module]]
-name = "u45.simulador"
+name = "plantasim.simulador"

@@ -14,14 +14,14 @@ from .interfaz import Interfaz
 from .simulador import Simulador
 
 
-class SimuladorU45(omni.ext.IExt):
+class PlantaSim(omni.ext.IExt):
     def on_startup(self, _):
         self.simulador = Simulador()
         self.interfaz = None
         self.tarea = asyncio.ensure_future(self._arrancar())
 
     async def _arrancar(self):
-        orden = carb.settings.get_settings().get("/u45") or {}
+        orden = carb.settings.get_settings().get("/plantasim") or {}
         try:
             # La ventana gráfica se crea en los primeros cuadros.
             for _ in range(5):

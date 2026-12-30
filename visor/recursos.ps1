@@ -3,7 +3,7 @@ param([string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blende
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)
 try {
-    $recursos = 'build/u45/recursos'
+    $recursos = 'build/plantasim/recursos'
     New-Item -ItemType Directory -Force "$recursos/maquinas" | Out-Null
     pnpm --dir visor install --frozen-lockfile
     if ($LASTEXITCODE) { throw 'Fallo en pnpm' }
