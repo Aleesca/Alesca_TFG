@@ -613,7 +613,10 @@ def porteria(cierre):
                 (z + alto, z + alto + 0.08),
             )
     # STOP a cada sentido.
-    for x, ys, cara in ((x1 - 0.25, -103.0, -1), (x0 + 0.25, -95.9 + 1.0, 1)):
+    for x, ys, cara in (
+        (x1 - 0.25, -103.0, -1),
+        (x0 + 0.25, cierre["barreras"]["Salida"][1] + 1.3, 1),
+    ):
         f.tubo("acero_pulido", (x, ys, z + 0.15), (x, ys, z + 2.75), 0.03, 14)
         placa = [
             (
@@ -948,13 +951,15 @@ def patio(geo, plano):
         m, f = ancho_plaza / 2, 2.5
         marcas.banda("pintura_blanca", [(x - m, y - f), (x - m, y + f)], 0.1, alto)
         marcas.banda("pintura_blanca", [(x + m, y - f), (x + m, y + f)], 0.1, alto)
-    for k in range(6):
-        x = -34 + 1.0 * k
+    for k in range(10):
+        x = -35.3 + 1.0 * k
         marcas.banda("pintura_blanca", [(x, -8.2), (x, -11.2)], 0.5, alto)
     # Línea de detención ante cada barrera y eje discontinuo de la calle.
     x0, _, x1, _ = cierre["isleta"]
-    for a, b, y in ((x1 + 0.3, x1 + 5.6, -98.2), (x0 - 5.35, x0 - 0.3, -93.8)):
+    entrada, salida = (cierre["barreras"][k][1] for k in ("Entrada", "Salida"))
+    for a, b, y in ((x1 + 0.3, x1 + 5.6, entrada - 2.2), (x0 - 4.8, x0 - 0.3, salida + 2.2)):
         marcas.banda("pintura_blanca", [(a, y), (b, y)], 0.4, alto)
+    marcas.banda("pintura_blanca", cierre["separador"], 0.15, alto)
     for trazo in cierre["trazos_calle"]:
         marcas.banda("pintura_blanca", trazo, 0.12, alto - 0.02)
     marcas.objeto()

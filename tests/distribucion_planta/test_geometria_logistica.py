@@ -121,3 +121,19 @@ def test_recorridos_libran_la_nave_y_los_camiones_parados(rutas):
         ajenos = [v for k, v in ocupado.items() if k not in nombre.split("/")[1:]]
         assert all(barrido.distance(v) > 1 for v in ajenos), nombre
         assert max(abs(math.degrees(f[2] - f[3])) for f in filas) < 90
+
+
+def test_los_dos_carriles_del_vial_admiten_el_cruce_de_conjuntos_largos():
+    rutas = recorridos.exportar()
+    tramo = box(-80, -118, 75, -14)
+    barridos = {
+        n: recorridos.barrido(r["poses"]).intersection(tramo)
+        for n, r in rutas.items()
+        if n.startswith(("acceso", "salida"))
+    }
+    vial = Polygon(recorridos.patio()["vial"][0])
+    for nombre, b in barridos.items():
+        assert vial.contains(b.buffer(0.9).intersection(tramo)), nombre
+    entradas = unary_union([b for n, b in barridos.items() if n.startswith("acceso")])
+    salidas = unary_union([b for n, b in barridos.items() if n.startswith("salida")])
+    assert entradas.distance(salidas) > 1

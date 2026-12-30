@@ -21,7 +21,8 @@ HUECOS_X_M = {"camiones": (46.7, 58.6), "turismos": (168.9, 175.1), "peatones": 
 ISLETA_M = (52.15, -112.0, 53.25, -95.0)
 GARITA_M = (60.0, -98.0, 62.4, -94.0)  # 4 × 2,4 m
 ACERA_GARITA_M = (59.4, -100.0, 63.2, -92.5)
-BARRERAS_M = {"Entrada": (53.05, -96.0, 0), "Salida": (52.35, -96.0, 180)}
+# La de salida va más al sur, donde la cola de los conjuntos largos ya sigue recta a la tractora.
+BARRERAS_M = {"Entrada": (53.05, -96.0, 0), "Salida": (52.35, -106.0, 180)}
 PLUMA_M = 6.0
 FIRME_PORTERIA_M = (46.7, -124.0, 59.4, -92.5)
 SENDA_M = (176.0, -107.0, 178.4, -60.0)
@@ -91,6 +92,18 @@ def _calle(frente, parcela):
     return acera.difference(parcela), calle.difference(acera).difference(parcela), centro
 
 
+def _separador(salida):
+    """Línea entre el carril de salida y el de entrada, del patio a la isleta."""
+    entrada = LineString([f[:2] for f in recorridos.acceso()])
+    norte = -14.0  # al sur del paso de peatones y del vial de bomberos
+    medios = []
+    for x, y in salida:
+        p = entrada.interpolate(entrada.project(Point(x, y)))
+        medios.append(((x + p.x) / 2, (y + p.y) / 2))
+    linea = LineString([p for p in medios if ISLETA_M[3] + 0.5 < p[1] < norte]).simplify(0.03)
+    return [[round(v, 2) for v in p] for p in linea.coords]
+
+
 def _plantas(verde, parcela, frente, azar):
     """Árboles junto al cierre y al aparcamiento, setos en el frente y matas en el prado del sur."""
     fila = parcela.buffer(-4.5).exterior
@@ -146,7 +159,8 @@ def calcular(calzada):
     turismos = box(169, -108, 175, -59.9).intersection(parcela)
     porteria = box(*FIRME_PORTERIA_M).intersection(parcela)
     # El cierre morfológico une los firmes contiguos sin dejar juntas de milímetros.
-    firme = unary_union([calzada, porteria, turismos, vados]).buffer(0.15).buffer(-0.15)
+    vial = Polygon(plano["vial"][0])
+    firme = unary_union([vial, calzada, porteria, turismos, vados]).buffer(0.15).buffer(-0.15)
     senda = box(*SENDA_M).intersection(parcela)
     exterior_pci = max((Polygon(c) for c in plano["pci"]), key=lambda p: p.area)
     ocupado = unary_union(
@@ -181,6 +195,7 @@ def calcular(calzada):
         "paseo": PASEO_M,
         "firme": _anillos(firme),
         "senda": _anillos(senda),
+        "separador": _separador(plano["corredores"]["OUT-1"]),
         "acera": _anillos(acera.difference(vados), 1),
         "calle": _anillos(calle),
         "trazos_calle": [

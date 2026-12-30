@@ -185,7 +185,7 @@ la nave hay que volver a insertarlo.
 
 | Plano | Contenido | Escala |
 | --- | --- | --- |
-| 06 | Implantación en la parcela, superficies y accesos | 1:1000 |
+| 06 | Implantación en la parcela, superficies y vial de acceso acotado | 1:1000 |
 | 07 | Retroceso y salida del articulado en cada muelle | 1:500 |
 | 08 | Entrada y salida de las esperas, acceso y salida a calle París | 1:500 y 1:1000 |
 | 09 | EMS, dúo-tráiler y detalle de un muelle | 1:500, 1:1000 y 1:100 |
@@ -193,7 +193,7 @@ la nave hay que volver a insertarlo.
 Todas las ventanas miran la misma base y cada una muestra solo las capas de su
 maniobra. El azul indica avance y el naranja, retroceso. El contorno continuo
 corresponde a los barridos de salida; el discontinuo, a los de retroceso, esperas
-y acceso; y la trama, a las prolongaciones dibujadas. En las láminas, `R1` y `R2`
+y acceso; y la trama, a las prolongaciones hasta la calle. En las láminas, `R1` y `R2`
 son los muelles `IN-1` e `IN-2`, y `E1` y `E2`, los muelles `OUT-1` y `OUT-2`.
 
 Los barridos de salida se obtuvieron en su día con AutoTURN Pro 12.2, en versión
@@ -1216,22 +1216,31 @@ El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada fren
 `12,0 m`. El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 contiene en sus [láminas 06 a 09](#planos-de-implantación-y-maniobras) el giro
 al sur desde los cuatro muelles y su prolongación hasta el interior del lindero
-de calle París. Los cuatro corredores convencionales confluyen al sur del
-aparcamiento en el eje de `OUT-1`, para salir por un solo carril y una sola
-barrera. El barrido de salida es el tramo de
-maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
-La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
+de calle París. Los seis corredores confluyen antes del vial de bomberos sur en
+un solo carril de salida. El barrido de salida es el tramo de
+maniobra junto al muelle. La prolongación de los convencionales está dibujada como
+polilínea auxiliar de ancho fijo. La de EMS y dúo-tráiler es su barrido calculado.
+La tabla recoge ambos, medidos sobre el DWG en las coordenadas del
 escenario convencional, que comparten las seis salidas. El fondo se mide desde
 la fachada `x = -77 m`.
 
 | Salida | Fondo del barrido de salida (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
 | --- | ---: | ---: | ---: | ---: |
-| `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 31,950 | 24,331 | 17,550 |
+| `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 34,950 | 24,331 | 14,598 |
 | `OUT-2` · MdF 2016 ES (`A53F` / `10E42`) | 34,883 | 34,950 | 21,341 | 14,550 |
-| `IN-1` · MdF 2016 ES (`AB03` / `10E4F`) | 31,883 | 31,950 | 24,339 | 17,550 |
+| `IN-1` · MdF 2016 ES (`AB03` / `10E4F`) | 31,883 | 34,950 | 24,339 | 14,598 |
 | `IN-2` · MdF 2016 ES (`B19C` / `10E5C`) | 34,883 | 34,950 | 21,340 | 14,550 |
-| `OUT-1` · Custom EMS Fliegl-Schmitz 390 (`C17F` / `10F13`) | 40,992 | 41,610 | 14,676 | 7,890 |
-| `OUT-1` · Custom Duo Krone Schmitz 390 (`D856` / `10F1F`) | 48,573 | 48,050 | 8,241 | 1,450 |
+| `OUT-1` · Custom EMS Fliegl-Schmitz 390 (`C17F` / `10F13`) | 40,992 | 41,180 | 15,106 | 8,320 |
+| `OUT-1` · Custom Duo Krone Schmitz 390 (`D856` / `10F1F`) | 48,573 | 47,269 | 9,051 | 2,231 |
+
+El vial de acceso (`1235F`) une el patio con calle París y tiene un carril de
+entrada y otro de salida, cada uno a su derecha. Se dimensiona con los barridos del
+articulado, el EMS y el dúo-tráiler, no con un ancho fijo alrededor del eje, porque
+en curva los remolques se abren hacia dentro. Cada barrido conserva `1 m` hasta el
+borde, por criterio propio, y los dos carriles se separan en las curvas para que
+también quepa el cruce de dos conjuntos largos. Lo comprueba
+[`test_geometria_logistica.py`](../tests/distribucion_planta/test_geometria_logistica.py).
+El patio sigue reservado a los conjuntos largos durante su maniobra.
 
 Los convencionales (`16,50 m`) salieron con las puertas contiguas ocupadas en el
 ensayo, aunque las puertas exteriores necesitan avance recto y rebasan la playa de
@@ -1296,7 +1305,8 @@ Las reservas `D1`–`D3` (`11410`, `11412`, `11414`) alojan una
 huella de `16,49 × 3,00 m` dentro de la parcela y a `2,00 m` del PCI.
 La comprobación de solapes confirma espacio para detenerse. Las reservas
 son de estudio porque falta verificar su conexión con cada trayectoria:
-`D2` queda fuera de varios corredores de salida y `D3` solo se
+`D2` coincide solo en parte con los corredores de salida, que ahí aún se
+están juntando, y `D3` solo se
 superpone al corredor de entrada de la plaza 2. Se requiere una ruta hasta el
 punto de detención de cada cruce antes de implantar el paso alternado con
 prioridad de bomberos. El vial queda libre de espera y estacionamiento.

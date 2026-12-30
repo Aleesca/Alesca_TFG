@@ -11,6 +11,7 @@ import json
 import math
 
 from shapely.geometry import LineString
+from shapely.ops import unary_union
 
 import calcular_maniobras_preliminares as motor
 import comprobar_maniobras as maniobras
@@ -27,8 +28,8 @@ NORTE = math.pi / 2
 # Tramos (metros, curvatura en 1/m) recorridos hacia delante. El retroceso es el suyo al revés.
 MANIOBRAS = {
     "acceso": (
-        *((18.67, 0), (14.08, 0.0608), (12.02, 0.0603), (49.57, 0)),
-        *((13.72, -0.0581), (11.93, -0.0657), (104.43, 0)),
+        *((23.17, 0), (14.08, 0.0608), (12.02, 0.0603), (49.57, 0)),
+        *((13.72, -0.0581), (11.93, -0.0657), (99.93, 0)),
     ),
     "retroceso/1": ((2.0, 0), (10.05, 0.0666), (12.26, 0.0672), (2.25, 0.0348), (15.0, 0)),
     "retroceso/2": ((4.0, 0), (10.05, 0.0666), (12.26, 0.0672), (2.25, 0.0348), (15.0, 0)),
@@ -54,6 +55,11 @@ CAMBIO_MARCHA_S = 1.5
 TRACTOR, CADENA, _ = motor.make_vehicle(maniobras.VEHICULO)
 LARGO_TRASERO, LARGO, ANCHO, _ = maniobras.unidades_estudio(TRACTOR, CADENA[0])
 ENGANCHE = TRACTOR["hitch_from_rear_axle_m"]
+# Tractora y remolques de los conjuntos largos.
+LARGOS = {
+    "ems": motor.make_vehicle({"geometria": "b_double"}, link_axle_m=6.4)[:2],
+    "duo": motor.make_vehicle({"geometria": "duo"}, dolly_delta_m=0.0)[:2],
+}
 
 
 def patio():
@@ -78,6 +84,21 @@ def cuerpos(pose):
     """Contornos en planta de la tractora y del semirremolque."""
     filas = motor.pose_geometry(list(pose[:4]), TRACTOR, CADENA)
     return [motor.rectangle_for_pose(f) for f in filas]
+
+
+def barrido(poses):
+    """Superficie que pisa el conjunto en un recorrido de ``exportar``."""
+    remolques = len(poses[0]) - 6
+    tractora, cadena = next(
+        (v for v in LARGOS.values() if len(v[1]) == remolques), (TRACTOR, CADENA)
+    )
+    return unary_union(
+        [
+            motor.rectangle_for_pose(f)
+            for p in poses
+            for f in motor.pose_geometry([*p[1:4], *p[7:], p[4]], tractora, cadena)
+        ]
+    )
 
 
 def avanzar(pose, metros, curvatura, sentido):
@@ -195,9 +216,13 @@ def salida(puerta, desvio=0.0):
     return fuera + seguir(list(fuera[-1][:4]), corredor[:-1], corredor[-1], redondeada=True)
 
 
+def acceso():
+    return tramos([*INICIO_ACCESO, NORTE, NORTE], "acceso")
+
+
 def calcular():
     """Poses de cada recorrido: ``x``, ``y``, rumbos de tractora y semirremolque, curvatura y sentido."""
-    entero = tramos([*INICIO_ACCESO, NORTE, NORTE], "acceso")
+    entero = acceso()
     corte = next(k for k, f in enumerate(entero) if f[1] >= PARADA_Y_M and f[0] < 0)
     legs = {"acceso": entero[: corte + 1]}
     parada = list(entero[corte][:4])
@@ -314,14 +339,10 @@ def calcular_especiales():
     """Recorridos de EMS (25,36 m) y dúo-tráiler (32,10 m) en ventana exclusiva en ``OUT-1``."""
     specs = {
         "ems": (
-            {"geometria": "b_double"},
-            {"link_axle_m": 6.4},
             ((3.0, 0.0), (14.0, 0.052), (16.0, 0.048), (12.0, 0.015)),
             29.0,
         ),
         "duo": (
-            {"geometria": "duo"},
-            {"dolly_delta_m": 0.0},
             ((1.0, 0.0), (12.0, 0.068), (13.0, 0.062), (10.0, 0.015)),
             26.0,
         ),
@@ -329,8 +350,8 @@ def calcular_especiales():
     y_out1 = puertas()["OUT-1"]
     corredor_out1 = [tuple(p) for p in patio()["corredores"]["OUT-1"]]
     legs = {}
-    for nombre, (spec, kw, tramos_sal, arco) in specs.items():
-        _, cadena, _ = motor.make_vehicle(spec, **kw)
+    for nombre, (tramos_sal, arco) in specs.items():
+        _, cadena = LARGOS[nombre]
         n_est = 3 + len(cadena)
         largo_detras = sum(b["rear_hitch_m"] for b in cadena[:-1]) + cadena[-1]["rear_m"] - ENGANCHE
         pose0 = [-largo_detras, y_out1, *([math.pi] * (1 + len(cadena)))]
