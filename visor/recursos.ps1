@@ -23,6 +23,8 @@ try {
     if ($LASTEXITCODE) { throw 'Fallo al preparar almacenes y patio' }
     & $Blender --background --factory-startup --python-exit-code 1 --python visor/modelos.py
     if ($LASTEXITCODE) { throw 'Fallo al modelar almacenes y patio' }
+    & $Blender --background --factory-startup --python-exit-code 1 --python visor/personajes.py
+    if ($LASTEXITCODE) { throw 'Fallo al preparar los personajes' }
     pnpm --dir visor test
     if ($LASTEXITCODE) { throw 'Fallo en las pruebas del visor' }
     Write-Output (Resolve-Path $recursos).Path
