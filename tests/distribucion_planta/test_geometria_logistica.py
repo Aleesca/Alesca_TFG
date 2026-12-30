@@ -143,14 +143,18 @@ def test_los_dos_carriles_del_vial_admiten_el_cruce_de_conjuntos_largos():
 def test_la_boca_admite_los_giros_desde_y_hacia_los_dos_sentidos_de_la_calle():
     plano = recorridos.patio()
     frente, _ = cierre_parcela._frente_y_lindero(Polygon(plano["parcela"][0]))
-    calzada = cierre_parcela._calle(frente.simplify(0.25))[0]["calzada"]
+    bandas, eje = cierre_parcela._calle(frente.simplify(0.25))
+    calzada = bandas["calzada"]
     firme = [Polygon(plano[k][0]) for k in ("vial", "entronque")]
     firme = unary_union([*firme, calzada]).buffer(0.05)
     zona = box(20, -160, 85, -101)
     isleta = box(*cierre_parcela.ISLETA_M)
     giros = cierre_parcela.giros_calle()
-    assert len(giros) == 12
+    assert len(giros) == 10
     for nombre, barrido in giros.items():
         # Medio metro hasta los bordillos y hasta la isleta de la portería.
         assert zona.difference(firme).distance(barrido) > 0.5, nombre
         assert barrido.distance(isleta) > 0.5, nombre
+        # Los giros a la derecha no pisan el carril contrario.
+        if nombre.startswith(("entrada/este", "salida/oeste")):
+            assert not barrido.intersects(eje), nombre

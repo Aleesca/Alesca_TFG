@@ -426,8 +426,8 @@ formalizado en enero de 2025. No se ha encontrado un proyecto que publique la
 sección, el sentido o las rasantes de la calle París frente a I-12. El parcelario provincial describe el polígono y recoge que I-10 e
 I-12 son propiedad de Liberbank, y no publica esas medidas. Los dos accesos
 dibujados son un anteproyecto. El de camiones se define en los
-[planos 10 a 12](distribucion-planta.md#planos-de-implantación-y-maniobras) con la
-calle medida en la ortofoto PNOA y el terreno del MDT05. El formulario municipal de vado
+[planos 10 y 11](distribucion-planta.md#planos-de-implantación-y-maniobras) con la
+calle medida en la ortofoto PNOA. El formulario municipal de vado
 pide croquis de localización y memoria justificativa del paso.
 [Parcelario provincial, p. 4](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) ·
 [Expediente municipal de obras 12095/2024](https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BpV7YifSjIMtm4eBPtV6eQ%3D%3D) ·

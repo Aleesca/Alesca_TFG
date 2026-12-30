@@ -50,8 +50,9 @@ con visión de las dos barreras. Comprobar como reserva de estudio la
 fuera del barrido y del vial de bomberos. La [propuesta de portería](../scripts/distribucion_planta/cierre_parcela.py)
 la sitúa al este del carril de entrada, porque entre los barridos de entrada y
 salida solo cabe una isleta. La barrera de entrada queda retirada de la calle para que un
-semirremolque de `16,5 m` espere dentro de la finca. Un dúo-tráiler parado ante ella
-libra la calzada, pero ocupa el paso de la acera. El [vial de acceso](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
+semirremolque de `16,5 m` espere dentro de la finca. EMS y dúo-tráiler no
+caben enteros ante ella, así que la portería la abre antes de que dejen la calle.
+A la salida giran siempre hacia el este del plano para no invadir el carril contrario. El [vial de acceso](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
 lleva la entrada y la salida por carriles separados. La barrera de salida va más
 cerca de la calle que la de entrada, donde los conjuntos largos ya están rectos, y
 su pluma de `6 m` cierra todo el carril. Faltan el acceso a aseo y el relevo del vigilante.

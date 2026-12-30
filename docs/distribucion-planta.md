@@ -179,7 +179,7 @@ contrahuella y la altura salvada por tramo.
 ### Planos de implantación y maniobras
 
 El [DWG de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
-continúa la numeración con siete láminas A2. Usa el cajetín, los estilos y el
+continúa la numeración con seis láminas A2. Usa el cajetín, los estilos y el
 bloque `TFG-NAVE-U45` de los planos de la nave. El bloque es una copia: si cambia
 la nave hay que volver a insertarlo.
 
@@ -189,17 +189,12 @@ la nave hay que volver a insertarlo.
 | 07 | Retroceso y salida del articulado en cada muelle | 1:500 |
 | 08 | Entrada y salida de las esperas, acceso y salida a calle París | 1:500 y 1:1000 |
 | 09 | EMS, dúo-tráiler y detalle de un muelle | 1:500, 1:1000 y 1:100 |
-| 10 | Enlace con calle París: pavimentos, bordillos, portería y cotas | 1:200 |
-| 11 | Giros del articulado y del dúo-tráiler desde y hacia los dos sentidos de la calle | 1:500 |
-| 12 | Perfil longitudinal del acceso y sección constructiva del vado | 1:500, 1:50 vertical y 1:50 |
+| 10 | Enlace con calle París: boca, vado, portón y portería | 1:200 |
+| 11 | Giros de entrada y salida del articulado, el EMS y el dúo-tráiler | 1:500 |
 
-Las láminas 10 a 12 siguen la presentación de proyectos publicados: una viñeta por
-maniobra con el vehículo en posiciones sucesivas, como en
-[Kilcock](https://kildarecoco.ie/AllServices/Planning/Part8Schemes/Community/KilcockCommunityCentre/06736800XXDRTP00001P1Swept%20Path%20Analysis%2012m%20Coach.pdf),
-la guitarra completa bajo el perfil, como en
-[Lorca](https://urbanismo.lorca.es/pdf/documentos/planesparciales/LaHoya7-I/P-17-1_LongitudinalesModel.pdf),
-y el vado con su sección por capas, como en
-[Valencia](http://www.valencia.es/ayuntamiento/urbanismo2.nsf/0/C7CB01BD35386A5BC1257E57004117A3/$FILE/218-P-4.5-Detalles%20de%20rebajes%20en%20aceras.pdf?OpenElement).
+La lámina 11 sigue la presentación de proyectos publicados, como el de
+[Kilcock](https://kildarecoco.ie/AllServices/Planning/Part8Schemes/Community/KilcockCommunityCentre/06736800XXDRTP00001P1Swept%20Path%20Analysis%2012m%20Coach.pdf):
+una viñeta por maniobra con el vehículo en posiciones sucesivas.
 
 Todas las ventanas miran la misma base y cada una muestra solo las capas de su
 maniobra. El azul indica avance y el naranja, retroceso. El contorno continuo
@@ -1256,36 +1251,20 @@ largos. Lo comprueba
 [`test_geometria_logistica.py`](../tests/distribucion_planta/test_geometria_logistica.py).
 El patio sigue reservado a los conjuntos largos durante su maniobra.
 
-El enlace con calle París se define en los planos 10 a 12:
+Los planos 10 y 11 definen el enlace con calle París, medida en la ortofoto PNOA:
 
-- **Boca.** Los bordillos tienen radio `20 m` al oeste y `15 m` al este. El segundo
-  es el mínimo de la misma guía para accesos industriales. El portón corredero de
-  dos hojas deja unos `22 m`, porque los barridos de entrada y salida se abren al
-  girar. El ancho del vado lo autoriza el Ayuntamiento y esos giros son su
-  justificación.
-- **Giros.** Articulado, EMS y dúo-tráiler entran y salen por los dos sentidos de la
-  calle con al menos `0,5 m` a bordillos e isleta. Al salir hacia el oeste, el EMS y
-  el dúo-tráiler ocupan parte del carril contrario, por lo que mantienen su ventana
-  exclusiva.
-- **Vado.** La acera cruza a nivel y la banda de aparcamiento se convierte en rampa
-  de hormigón. La sección, `25 cm` de hormigón sobre `15 cm` de zahorra y resalte de
-  `2 cm` como máximo, es la del
-  [modelo municipal de Valladolid](https://www.valladolid.es/es/temas/hacemos/seccion-licencias-urbanisticas-ambientales.ficheros/852085-Modelos%20municipales%20de%20vado%20%28tipo%20I%2Cgeneral%2Cy%20tipo%20II%2Cpara%20aceras%20estrechas%29.pdf)
-  para más de `3 t`. El paso peatonal respeta el ancho y las pendientes de la
-  [Orden TMA/851/2021](https://www.boe.es/buscar/act.php?id=BOE-A-2021-13488).
-- **Rasante.** La calzada queda a `813,65 m`, el lindero a `813,81 m` y la explanada
-  a `814,70 m`. El vado sube al `2,5 %`, la acera al `2 %` y el vial al `1 %`,
-  dentro del `1 %` a `5 %` que admite
-  [Nottinghamshire](https://www.nottinghamshire.gov.uk/media/ivljejb4/32-general-geometry-of-commercial-and-industrial-developments.pdf).
-  Una canaleta con rejilla D 400 en el lindero recoge el agua del vial antes de la
-  acera. La explanada desagua por su bombeo y sus sumideros.
-
-No se ha encontrado una norma de Tarancón para estos accesos. Las guías británicas y
-el modelo de Valladolid son referencias, no obligaciones. La calle se midió sobre la
-ortofoto PNOA y el terreno sale del MDT05 del IGN, que no resuelve un bordillo ni una
-cuneta. Antes de la obra hacen falta un levantamiento topográfico, la localización de
-servicios y la autorización municipal del vado. El trazado obliga a retirar o
-trasladar tres árboles y un poste de la calle.
+- **Boca.** Los bordillos tienen radio `20 m` al oeste y `15 m` al este, el mínimo de
+  la misma guía. El portón deja unos `22 m`, porque los barridos de entrada y salida
+  se abren al girar. El firme, las rasantes y el desagüe corresponden al
+  [proyecto constructivo](#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
+- **Giros.** Los tres vehículos entran desde los dos sentidos de la calle con al menos
+  `0,5 m` a bordillos e isleta. El articulado también sale hacia los dos.
+- **Salida de los conjuntos largos.** El EMS y el dúo-tráiler salen siempre hacia el
+  este del plano. Hacia el oeste invadirían el carril contrario al girar. Desde el
+  este se vuelve al enlace de la A-3 por calle Londres, según
+  [OpenStreetMap](https://www.openstreetmap.org/way/544865486).
+- **Entrada de los conjuntos largos.** Llegan en su ventana reservada y la portería
+  abre la barrera antes de que dejen la calle. Así no se detienen sobre la acera.
 
 Los convencionales (`16,50 m`) salieron con las puertas contiguas ocupadas en el
 ensayo, aunque las puertas exteriores necesitan avance recto y rebasan la playa de
@@ -1315,7 +1294,7 @@ el articulado de `16,49 × 2,55 m`:
 - El acceso interior (`11368`) queda dentro de la parcela y cruza el
   PCI sur. La interfaz de `2,55 m` de ancho (`11416`)
   prolonga el extremo del barrido hasta el lindero. El enlace con la calle
-  está en los planos 10 a 12.
+  está en los planos 10 y 11.
 - Los cuatro retrocesos (`11369`–`1136C`) llegan alineados desde una
   pose prealineada, sin tocar los camiones atracados contiguos ni el PCI. Falta
   enlazar esa pose con la llegada desde el vial exterior.
@@ -1358,9 +1337,9 @@ prioridad de bomberos. El vial queda libre de espera y estacionamiento.
 
 El estudio del TFG queda cerrado para el dimensionado de los cuatro
 muelles, las cuatro esperas y el contraste geométrico interior de I-12.
-La implantación real requiere un levantamiento topográfico y la autorización
-del enlace con calle París, la disponibilidad del PCI en los cruces y el detalle
-constructivo del acceso peatonal y de los equipos de muelle.
+La implantación real requiere la autorización del enlace con calle París, la
+disponibilidad del PCI en los cruces y el detalle constructivo del acceso
+peatonal y de los equipos de muelle.
 [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras.py) ·
 [Valoración del patio de 49 m](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12) ·
 [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)
@@ -1668,6 +1647,7 @@ confirmación municipal):
 | Ámbito | Límite fuera del alcance digital / sin consulta externa | Efecto acotado |
 | --- | --- | --- |
 | Encaje operativo y pruebas físicas | Maniobras y concurrencia física peatón–equipo en cruces, verificación real de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías), eventual paso de `TRUNK-DIV-W` a bolsa y pruebas FAT/SAT en nave | Reservas interiores (`OP-20-RES` y `RES-*`) mantenidas como envolvente |
+| Urbanización exterior | Proyecto constructivo del acceso y de la explanada: topografía, rasantes, firmes, desagüe, arbolado, servicios existentes y licencia de vado | Boca, vial y portería definidos en planta por los giros de los camiones |
 | Proveedores y normas de acceso no íntegro | Central de fluidos, dotación definitiva de CMM y lotes de auditoría, adjudicación comercial de marcas, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
 | Nave, `SUP-08`, `5N` y confirmación municipal/PCI | Placa residual real (`RRE200H` cribada), losa y holguras `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), redes, ventilación, divisiones, accesibilidad constructiva, carga de fuego y sectorización `RD 164/2025`, cálculo `SI 3-4`, cabina **`UNE-EN 81-70`** y confirmación municipal | Hipótesis de retícula, cubierta (`10,0–10,5 m`) y sector `SUP-08` cerradas a nivel conceptual |
 

@@ -37,15 +37,13 @@ CALLE_M = {
     "acera_sur": (19.0, 21.3),
 }
 PROLONGA_CALLE_M = 220
-# Distancia al frente por la que circula la tractora en la calle y radio de su giro. Los conjuntos
-# largos abren el giro de salida hacia el oeste.
+# Distancia al frente por la que circula la tractora en la calle y radio de su giro.
 GIROS_M = {
     "entrada/este": (9.25, 13.0),
     "entrada/oeste": (13.4, 13.0),
     "salida/este": (13.4, 16.0),
     "salida/oeste": (9.25, 12.0),
 }
-ABRE_SALIDA_OESTE_M = {"ems": 0.5, "duo": 1.0}
 PASO_ARBOL_M, PASO_SETO_M = 9.0, 0.9
 VISION_GARITA_M = 11.0  # sin árboles alrededor de la garita
 TRAZO_M, CADA_TRAZO_M = 3.5, 9.0
@@ -130,11 +128,12 @@ def giros_calle():
     for giro, (fondo, radio) in GIROS_M.items():
         paso, sentido = giro.split("/")
         for nombre, (_, cadena) in vehiculos.items():
-            d = fondo + (ABRE_SALIDA_OESTE_M.get(nombre, 0) if giro == "salida/oeste" else 0)
+            if giro == "salida/oeste" and nombre in recorridos.LARGOS:
+                continue  # invadirían el carril contrario, así que salen siempre hacia el este
             # La entrada se abre 1,4 m para librar la isleta y vuelve al eje de su carril.
             x = entra + 1.4 if paso == "entrada" else sale
-            s = (x - ax - d * uy) / ux
-            esquina = (x, ay + s * uy - d * ux)
+            s = (x - ax - fondo * uy) / ux
+            esquina = (x, ay + s * uy - fondo * ux)
             lejos = 55 if sentido == "este" else -55
             calle = (esquina[0] + lejos * ux, esquina[1] + lejos * uy)
             puntos = (
