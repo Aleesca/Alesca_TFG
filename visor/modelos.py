@@ -315,7 +315,17 @@ def contrapesada():
     f.caja("asiento", (-0.5, -0.05), (-0.25, 0.25), (0.98, 1.1), 0.04)
     f.caja("asiento", (-0.58, -0.45), (-0.25, 0.25), (1.08, 1.6), 0.05)
     f.tubo("plastico_negro", (0.45, 0, 0.75), (0.28, 0, 1.25), 0.025)
-    f.cilindro("plastico_negro", (0.26, 0, 1.28), 0.17, 0.03, "z", 28, 0.008)
+
+    # El volante es un aro con tres radios, para que las manos lo rodeen. Los tramos se solapan un poco.
+    def aro(k):
+        a = 2 * math.pi * k / 32
+        return 0.26 - 0.16 * math.cos(a), 0.16 * math.sin(a), 1.28
+
+    for k in range(32):
+        f.tubo("plastico_negro", aro(k - 0.05), aro(k + 1.05), 0.014)
+    for k in (8, 16, 24):
+        f.tubo("plastico_negro", (0.26, 0, 1.262), aro(k), 0.009)
+    f.cilindro("plastico_negro", (0.26, 0, 1.262), 0.04, 0.03, "z", 20, 0.006)
     f.cilindro("luz_azul", (-0.5, 0, 2.18), 0.05, 0.08, "z", 16, 0.01)
     f.objeto(raiz)
     for nombre, x, radio, medio in (("RuedasD", 0.42, 0.23, 0.46), ("RuedasT", -0.68, 0.2, 0.44)):

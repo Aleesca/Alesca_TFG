@@ -12,7 +12,7 @@ interface Plan { tramos: Tramo[]; quieto: XY }
 interface Persona { nombre: string; aparte: XY; tareas: Tarea[]; huecos: Map<number, Plan> }
 interface Libre { nombre: string; destino?: number; postura: Postura | null }
 // Dónde está cada persona entre una tarea y la siguiente. Solo depende del instante y de los eventos del turno.
-import { apoyos, delCuerpo, pasoCorto, pisar } from "./personas.mjs";
+import { apoyos, delCuerpo, pasoCorto, pisar, suelta } from "./personas.mjs";
 import { sitioEn } from "./poses.mjs";
 import { clave, cuantos } from "./turno.mjs";
 import { separacion } from "./vehiculos.mjs";
@@ -195,13 +195,14 @@ export function plantilla(modelo: Modelo, fichas: Fichas, instaladas: Instalada[
     return {
       sitio,
       pies,
-      manos: [235, -235].map((lado, i) => delCuerpo(sitio, [lado, 60 + 0.5 * adelanta[1 - i], 840])),
+      manos: [1, -1].map((lado, i) => suelta(sitio, lado, 0.5 * adelanta[1 - i])),
+      inclina: 3,
     };
   }
   const de_pie = (sitio: XY) => ({
     sitio,
     pies: [1, -1].map((lado) => pisar(sitio, lado)),
-    manos: [235, -235].map((lado) => delCuerpo(sitio, [lado, 70, 830])),
+    manos: [1, -1].map((lado) => suelta(sitio, lado)),
   });
 
   /**

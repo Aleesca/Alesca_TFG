@@ -17,7 +17,7 @@ export interface Situacion {
 type Mandos = Situacion | Record<string, number>;
 // Pose de cada parte móvil en un instante, sin gráficos. Cotas en mm con Z hacia arriba, como en Fusion.
 import { BRAZO, cicloCulata, cicloTapa, dobleBrazo, lavado, suave } from "./ejes.mjs";
-import { delCuerpo, pasoCorto, pasos } from "./personas.mjs";
+import { AGARRES, type Mano, delCuerpo, entreAgarres, pasoCorto, pasos, suelta } from "./personas.mjs";
 import { UTILES as CORTES, aparta, apuntar, encajar, procesoEn, separacion } from "./proceso.mjs";
 import { UTILES, gesto, preparacion } from "./tareas.mjs";
 import { cuantos, faseEn } from "./turno.mjs";
@@ -436,13 +436,22 @@ function pluma([giro, radio, alto]: number[], techo: number) {
 }
 const enGancho = ([giro, radio, alto]: number[]) => aplicar(giroZ(giro), [radio, 0, alto]);
 
+// Cómo se toma cada punto por el principio de su nombre, y cada útil de mano. Lo que falta se toca con la mano abierta.
+const TOMA: Record<string, Mano> = {
+  reposo: "suelta", pieza: "sostiene", canto: "sostiene", tirador: "empuna", botonera: "empuna", puerta: "empuna",
+  carro: "agarra", marco: "agarra", eslinga: "agarra", valvula: "agarra", toma: "agarra", esquina: "agarra", abatible: "agarra",
+  marcha: "pulsa", cesta: "pulsa", teclado: "teclea", bandeja: "pinza",
+};
+const EMPUNA: Record<string, Mano> = { "Pistola de soplado": "dispara", Comparador: "reloj", "Lima neumática": "guia", Sonda: "pinza" };
+const agarreDe = (nombre: string, util?: string | null) => AGARRES[(util && EMPUNA[util]) || TOMA[nombre.split("_")[0]] || "apoya"];
+
 /** Postura de quien atiende el puesto, con las manos en lo que toca. */
 function postura(sitios: Sitios, puntos: Puntos, piezas: Puntos[], s: Situacion, poseDe: (n: string) => Matriz) {
   const { a, b, u, vaiven } = s.gesto!;
   const [en, hacia] = [sitios[a.en!], sitios[b.en!]];
   const sitio = pasoCorto(en, hacia, u);
   const punto = ({ cual }: Accion, nombre: string, lado?: string) => {
-    if (nombre === "reposo") return delCuerpo(sitio, [lado === "i" ? 235 : -235, 70, 830]);
+    if (nombre === "reposo") return suelta(sitio, lado === "i" ? 1 : -1);
     const { nodo, xyz } = puntos[nombre] ?? piezas[cual]?.[nombre] ?? puntos.centro;
     return nodo ? aplicar(poseDe(nodo), xyz) : xyz;
   };
@@ -456,8 +465,10 @@ function postura(sitios: Sitios, puntos: Puntos, piezas: Puntos[], s: Situacion,
     sitio,
     pies: pasos(en, hacia, u),
     manos,
+    agarre: [entreAgarres(agarreDe(a.izq), agarreDe(b.izq), u), entreAgarres(agarreDe(a.der, a.util), agarreDe(b.der, b.util), u)],
     mira: pasoCorto(ver(a), ver(b), u),
     inclina: pasoCorto([a.inclina], [b.inclina], u)[0],
+    ladea: pasoCorto([a.ladea], [b.ladea], u)[0],
     util: b.util ? { nodo: b.util, pose: producto(desplazar(manos[1]), giroZ(sitio[2])) } : null,
   };
 }

@@ -233,10 +233,11 @@ async def medir(simulador, orden):
                 nodos[ruta] = []
         return {ruta: matriz for ruta, matriz in nodos.items() if matriz is not None}
 
-    medidas, huecos = {}, {}
+    medidas, huecos, juntas = {}, {}, {}
     for t in instantes:
         medidas[t] = await nodos_en(t)
         huecos[t] = escena.logistica.contenido()
+        juntas[t] = escena.personajes.separacion()
     formas = {}
     caja = UsdGeom.BBoxCache(0, ["default"], useExtentsHint=False, ignoreVisibility=True)
     for i, malla in simulador.escena.mallas.items():
@@ -246,5 +247,6 @@ async def medir(simulador, orden):
         formas["/".join(malla["rutas"][0][1:])] = [list(rango.GetMin()), list(rango.GetMax())]
     datos = {"ejecucion": turno["ejecucion"], "nodos": medidas, "formas": formas}
     datos |= {"huecos": huecos, "sitios": escena.logistica.posiciones()}
+    datos["juntas"] = juntas
     datos["piezas"] = await _medir_piezas(simulador, instantes)
     Path(orden["medir"]).write_text(json.dumps(datos, ensure_ascii=False), "utf-8")
