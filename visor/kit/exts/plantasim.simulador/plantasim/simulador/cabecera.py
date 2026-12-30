@@ -32,6 +32,7 @@ class Cabecera:
             "Logística": self._logistica,
             "Edificio": self._edificio,
             "Simulación": self._simulacion,
+            "Resultados": self._resultados,
             "Presentación": self._presentacion,
         }
         self.ventana = None
@@ -137,6 +138,7 @@ class Cabecera:
 
     # Cinta
     def rellenar(self):
+        self.i.resultados.mostrar(self.abierta == "Resultados")
         for nombre, (boton, raya) in self.rotulos.items():
             boton.selected = raya.visible = nombre == self.abierta
         self.botones = {}
@@ -177,6 +179,7 @@ class Cabecera:
             s.modo,
             "marca/" + s.marcas,
             "oscuro" if i.oscuro else "claro",
+            "orden/carga" if i.resultados.por_carga else "orden/ruta",
             *(k for k, v in (("nave", s.abierta and s.aerea), ("estados", s.estados)) if v),
             *(k for k, v in (("interior", s.interior), ("inventario", i.ver_inventario)) if v),
         }
@@ -337,6 +340,42 @@ class Cabecera:
             )
             grupos.append(("Comprobar", [revisar]))
         return grupos
+
+    def _resultados(self):
+        r = self.i.resultados
+        return [
+            (
+                "Orden de cada línea",
+                [
+                    (
+                        "orden/ruta",
+                        "Ruta",
+                        "orden_ruta",
+                        partial(r.ordenar, False),
+                        "En el orden en que pasa la pieza",
+                    ),
+                    (
+                        "orden/carga",
+                        "Más ocupados",
+                        "orden_carga",
+                        partial(r.ordenar, True),
+                        "Primero los que más tiempo trabajan",
+                    ),
+                ],
+            ),
+            (
+                "Guardar",
+                [
+                    (
+                        "tabla",
+                        "Tabla CSV",
+                        "guardar",
+                        self._orden(r.guardar),
+                        "Reparto del tiempo de cada puesto",
+                    )
+                ],
+            ),
+        ]
 
     def _presentacion(self):
         i = self.i

@@ -1,4 +1,4 @@
-import type { Evento, Fase, Familia, Mision, Ocupacion, Paquete, Paso, Puesto, Receta, Ruta, Segundos, XYZmm } from "./datos.mjs";
+import type { Cola, Evento, Fase, Familia, Mision, Ocupacion, Paquete, Paso, Puesto, Receta, Ruta, Segundos, XYZmm } from "./datos.mjs";
 
 export type Turno = Awaited<ReturnType<typeof leer>>;
 export interface Avance { e: Fase; hecho: Segundos; total: Segundos }
@@ -65,6 +65,7 @@ export async function leer(bytes: BlobPart) {
   const ciclos = new Map<number, Ocupacion[]>();
   const porPuesto = new Map<string, Ocupacion[]>();
   const misiones: Mision[] = [];
+  const colas: Cola[] = [];
   for (const [tipo, tabla] of Object.entries(eventos)) {
     const campos = tabla[0];
     for (let i = 1; i < tabla.length; i++) {
@@ -91,6 +92,7 @@ export async function leer(bytes: BlobPart) {
           "Pieza desconocida",
         );
       if (e.tipo === "misiones") misiones.push(e);
+      if (e.tipo === "colas") colas.push(e);
       if ("recurso" in e && e.tipo !== "colas") {
         agrupar(porPuesto, clave(e), e);
         if (e.ciclo) agrupar(ciclos, e.ciclo, e);
@@ -138,6 +140,8 @@ export async function leer(bytes: BlobPart) {
     modelo,
     config,
     balance,
+    piezas,
+    colas,
     ciclos,
     porPuesto,
     misiones,

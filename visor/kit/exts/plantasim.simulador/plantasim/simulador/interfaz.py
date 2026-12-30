@@ -20,6 +20,7 @@ from .archivos import elegir
 from .cabecera import Cabecera, icono
 from .captura import grabar, guardar_imagen, guardar_presentacion
 from .contactos import TRAMO_S
+from .resultados import Resultados
 
 DATOS = Path(__file__).resolve().parents[2] / "data"
 NADA = ui.color(0, 0, 0, 0)
@@ -67,6 +68,7 @@ def estilo(oscuro):
         "Label::marca": {"color": ui.color.white, "font_size": 16},
         "Label::documento": {"color": ui.color("#b1bac1"), "font_size": 14},
         "Label::pie": {"color": tenue, "font_size": 12},
+        "Label::cuello": {"color": acento, "font_size": 13},
         "Label::cifra": {"color": tinta, "font_size": 20},
         "Button::archivo": {"background_color": acento, "border_radius": 0, "padding": 10},
         "Button::archivo:hovered": {"background_color": ui.color("#3aa3e6")},
@@ -192,6 +194,7 @@ class Interfaz:
         self.oscuro = True
         self.estilo = estilo(self.oscuro)
         self.cabecera = Cabecera(self)
+        self.resultados = Resultados(self)
         self.modo_visto = None
         self.filtrado = None  # estado elegido en la barra de estado
         self._ventanas()
@@ -451,7 +454,7 @@ class Interfaz:
                 self.equipo = ui.Label("", name="tenue", height=20, elided_text=True)
                 ui.Spacer(height=12)
                 with ui.HStack(height=22, spacing=8):
-                    self.forma = self._forma("libre")
+                    self.forma = self.simbolo("libre")
                     self.estado = ui.Label("", width=0)
                     ui.Spacer()
                     self.resto = ui.Label("", width=0)
@@ -570,37 +573,39 @@ class Interfaz:
             self.visor.viewport_api.add_scene_view(self.rotulos)
         marco = self.marco = self.visor.get_frame("plantasim.botones")
         marco.set_style(self.estilo)
-        with marco, ui.VStack():
-            ui.Spacer(height=12)
-            with ui.HStack(height=34):
+        with marco, ui.ZStack():
+            with ui.VStack():
+                ui.Spacer(height=12)
+                with ui.HStack(height=34):
+                    ui.Spacer()
+                    self.detener = ui.Button(
+                        "Detener grabación",
+                        width=0,
+                        visible=False,
+                        clicked_fn=lambda: setattr(self, "grabando", False),
+                        style={
+                            "Button": {"background_color": ui.color("#b33961")},
+                            "Button.Label": {"color": ui.color.white},
+                        },
+                    )
+                    ui.Spacer(width=12)
+                with ui.HStack(height=0):
+                    ui.Spacer(width=12)
+                    self.existencias = ui.ZStack(width=0, height=0, visible=False)
+                    with self.existencias:
+                        ui.Rectangle(name="papel")
+                        with ui.HStack(width=0):
+                            ui.Spacer(width=12)
+                            with ui.VStack(width=0, height=0):
+                                ui.Spacer(height=8)
+                                self.tabla = ui.VStack(width=0, height=0, spacing=2)
+                                ui.Spacer(height=8)
+                            ui.Spacer(width=12)
+                    ui.Spacer()
                 ui.Spacer()
-                self.detener = ui.Button(
-                    "Detener grabación",
-                    width=0,
-                    visible=False,
-                    clicked_fn=lambda: setattr(self, "grabando", False),
-                    style={
-                        "Button": {"background_color": ui.color("#b33961")},
-                        "Button.Label": {"color": ui.color.white},
-                    },
-                )
-                ui.Spacer(width=12)
-            with ui.HStack(height=0):
-                ui.Spacer(width=12)
-                self.existencias = ui.ZStack(width=0, height=0, visible=False)
-                with self.existencias:
-                    ui.Rectangle(name="papel")
-                    with ui.HStack(width=0):
-                        ui.Spacer(width=12)
-                        with ui.VStack(width=0, height=0):
-                            ui.Spacer(height=8)
-                            self.tabla = ui.VStack(width=0, height=0, spacing=2)
-                            ui.Spacer(height=8)
-                        ui.Spacer(width=12)
-                ui.Spacer()
-            ui.Spacer()
+            self.resultados.construir()
 
-    def _forma(self, estado, lado=11):
+    def simbolo(self, estado, lado=11):
         """Dibujo del estado, distinto en forma y en color. `source_url` y el estilo cambian con él."""
         with ui.VStack(width=lado):
             ui.Spacer()
@@ -691,7 +696,7 @@ class Interfaz:
                             )
                             with ui.HStack(spacing=9):
                                 ui.Spacer(width=14)
-                                forma = self._forma("libre")
+                                forma = self.simbolo("libre")
                                 ui.Label(p["nombre"], elided_text=True)
                                 dato = ui.Label(p["bloque"], name="tenue", width=0)
                                 ui.Spacer(width=6)
@@ -797,7 +802,7 @@ class Interfaz:
                     with ui.HStack(width=0, spacing=6):
                         ui.Spacer(width=4)
                         if k:
-                            self._forma(k)
+                            self.simbolo(k)
                         else:
                             with ui.VStack(width=11):
                                 ui.Spacer()
@@ -1085,7 +1090,7 @@ class Interfaz:
         )
 
     def _en_lienzo(self, punto):
-        if self.cabecera.desplegado:
+        if self.cabecera.desplegado or self.resultados.visible:
             return False
         return self.dentro(self.marco, punto) and not any(
             self.dentro(w, punto) for w in (self.detener, self.existencias)

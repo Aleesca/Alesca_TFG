@@ -54,7 +54,8 @@ const MODELOS: Record<string, string> = {
   "banco-ciguenal": "Banco de cigüeñales, diseño propio",
 };
 export const modelo = (id: string) => MODELOS[id];
-export const puesto = (u: Puesto) => PUESTOS[u.recurso] + " " + (u.unidad + 1);
+export const grupo = (recurso: string) => PUESTOS[recurso];
+export const puesto = (u: Puesto) => grupo(u.recurso) + " " + (u.unidad + 1);
 
 // Los nombres de fase del motor no llevan tildes y separan palabras y decimales con guiones bajos.
 export function fase(nombre: string) {

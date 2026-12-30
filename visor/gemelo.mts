@@ -19,6 +19,8 @@ interface Entradas {
   recorrido: { t: Segundos };
   volumenes: Ventana;
   balance: Record<never, never>;
+  resultados: Record<never, never>;
+  tabla: Record<never, never>;
 }
 // Mueve la planta sin dibujarla. La aplicación de Omniverse le pide instantes por la entrada estándar, una orden JSON
 // por línea, y recibe en cada respuesta la longitud de la cabecera, la cabecera JSON y los datos binarios que cita.
@@ -60,6 +62,7 @@ import { celdaPieza } from "./pieza.mjs";
 import { retrocesos } from "./patio.mjs";
 import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";
+import { resultados, tabla } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
@@ -257,6 +260,8 @@ const ordenes = {
     return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
+  resultados: () => resultados(turno),
+  tabla: () => ({ csv: tabla(turno) }),
 };
 
 // Los vectores viajan detrás de la cabecera, que guarda su tipo, su posición y su longitud.

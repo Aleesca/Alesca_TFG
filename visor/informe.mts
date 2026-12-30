@@ -57,7 +57,7 @@ export function horario({ config: { inicio_s, fin_s }, origen_s }: Turno) {
     return origen_s && t % 86400 === 0 ? enFecha(t, DIA_CORTO) : new Date(t * 1000).getUTCHours() + " h";
   });
 }
-const duracion = (s: Segundos) =>
+export const duracion = (s: Segundos) =>
   s < 120
     ? Math.ceil(s) + " s"
     : s < 3600

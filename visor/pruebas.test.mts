@@ -30,6 +30,7 @@ import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
+import { resultados } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
@@ -182,6 +183,20 @@ test("la lista llega a los 116 puestos con su nombre y el de su máquina", () =>
   assert.ok(json("implantacion.json").every((m) => modelo(m.modelo)));
   assert.equal(fase("ATC_a_9_6"), "Cambio a 9,6");
   assert.equal(fase("verificacion_referencias"), "Verificación referencias");
+});
+
+test("los resultados reparten el turno entero de cada puesto y señalan un posible cuello por familia", () => {
+  const { grupos } = resultados(turno);
+  const puestos = grupos.flatMap((g) => g.puestos);
+  assert.equal(new Set(puestos.map((p) => p.i)).size, 116);
+  for (const p of puestos)
+    assert.ok(Math.abs(Object.values(p.reparto).reduce((a, b) => a + b) - 1) < 1e-9, p.nombre);
+  // Una parada que empieza antes del turno y acaba dentro solo cuenta desde que empieza el turno.
+  const u = turno.modelo.unidades[0];
+  const cortado = { ...turno, colas: [], porPuesto: new Map([[clave(u), [incidente(inicio_s - 3600, inicio_s + (fin_s - inicio_s) / 4)]]]) };
+  const suyo = resultados(cortado).grupos.flatMap((g) => g.puestos).find((p) => p.i === 0)!;
+  assert.deepEqual([suyo.reparto.incidentes, suyo.reparto.libre, suyo.trabajando], [0.25, 0.75, 0]);
+  assert.deepEqual(grupos.filter((g) => g.cuello).map((g) => g.linea), ["Culata", "Tapa", "Cigüeñal"]);
 });
 
 test("los saltos recorren todas las averías que empiezan en el turno", () => {
