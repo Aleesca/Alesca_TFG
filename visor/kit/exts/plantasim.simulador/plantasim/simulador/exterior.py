@@ -145,9 +145,9 @@ class Exterior:
         poner(self.diurnos, dia, *(dia * 86400 + s for s in DIURNOS_S))
         return plazas
 
-    def actualizar(self, civil_s):
+    def actualizar(self, civil_s, maniobra):
         """Sin fecha, como en un turno suelto, deja la luz de día fija."""
-        cuando = civil_s and civil_s // CADA_S
+        cuando = (civil_s and civil_s // CADA_S, maniobra)
         if cuando == self.calculado:
             return
         self.calculado = cuando
@@ -156,6 +156,9 @@ class Exterior:
         with self.recinto.capa("iluminacion"):
             self.sol.CreateIntensityAttr().Set(SOL_DIA * dia)
             self.sol.CreateColorAttr().Set(_mezcla(0xFFB070, 0xFFFAF0, _paso(altura, 0, 25)))
+            # Luz de apoyo para distinguir el dolly en la vista de maniobras nocturnas.
+            if maniobra:
+                claridad = 1.0
             self.cielo.CreateIntensityAttr().Set(CIELO_NOCHE + (CIELO_DIA - CIELO_NOCHE) * claridad)
             self.cielo.CreateColorAttr().Set(_mezcla(0x9AB4E8, 0xF6FAFF, claridad))
             if rumbo is None:

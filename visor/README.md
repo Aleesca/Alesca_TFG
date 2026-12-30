@@ -6,6 +6,10 @@ Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. D
 
 ## Manejo
 
+- **Tema.** PlantaSim arranca en **Tema oscuro**. En **Menú** puedes elegir **Tema claro** o **Tema oscuro** para la sesión. La marca indica cuál está activo. El cambio conserva la cámara, el puesto, el instante del turno y la disposición de los paneles.
+- **Paneles.** Los iconos de los extremos de la cabecera ocultan y muestran la lista de puestos y la ficha. Al pasar el ratón por el borde interior aparece un tirador con dos barras y dos flechas. Arrástralo para ajustar el ancho. En el tema oscuro, los iconos blancos se apoyan sobre gris oscuro y los paneles tienen fondo negro. En el claro, los iconos conservan el fondo oscuro sobre los paneles blancos. Los colores de estado y la iluminación de la nave se mantienen en ambos temas.
+- **Cámara.** En **Planta** y **Cenital**, arrastra con el botón izquierdo para girar en horizontal o cambiar la inclinación. Desde la vertical, arrastra hacia arriba para inclinar la vista. El botón derecho desplaza el encuadre y la rueda cambia el zoom. Vuelve a pulsar la vista para recuperar el encuadre inicial.
+
 - **Puestos.** La lista de la izquierda reúne los 116 por línea. El buscador admite el nombre o el código de bloque, y **Solo alertas** deja los puestos en parada, bloqueo o espera de personal. También puedes pulsar una máquina en la planta. El número de cada puesto es la unidad del motor más uno y sigue el orden del [plano comercial](../src/distribucion_elegida.py).
 - **Vistas.** **Puesto** acerca la máquina y **Pieza** enseña lo que se trabaja en ella. En **Puesto**, las máquinas de corte, la de inducción y la equilibradora tienen el botón **Ver interior**, que vuelve translúcida la carcasa de la elegida. Empieza apagado, con la máquina cerrada como en planta. **Oficinas** recorre las tres plantas de SUP-08. Las catorce figuras administrativas teclean, leen, paran o se reúnen en la segunda planta. Son decorativas y quedan fuera del recuento de operarios.
 - **Estados.** Cada uno tiene color y forma. El suelo y la baliza de la máquina repiten el color, y la baliza crece en las alertas.
@@ -119,7 +123,7 @@ El modelo tiene 3,73 m de batalla y el vehículo de estudio 3,60 m. Las poses si
 
 ## Omniverse
 
-En la cabecera, **Puestos** y **Ficha** pliegan y despliegan los paneles laterales. **Ctrl+B** alterna el izquierdo. Arrastra el borde interior de cada panel para ajustar su ancho. Al volver a abrirlo conserva el ancho elegido durante la sesión.
+**Ctrl+B** alterna el panel izquierdo. Al volver a abrir un panel se conserva el ancho elegido durante la sesión.
 
 El visor adapta el detalle al encuadre, incluso al mover la cámara en pausa. Cuando la vista abarca 35 m o más de altura a la distancia del puesto, o el puesto queda fuera de campo, se omite la animación de sus mecanismos y se conserva una postura por fase manual. Los estados y el reloj siguen avanzando. Los camiones fuera de campo se ocultan junto con su carga. Desde el interior con fachada se muestran los atracados cuya puerta está abierta y en el encuadre. La exportación USD y la comprobación de posiciones mantienen el detalle completo.
 
@@ -162,7 +166,15 @@ Los tiempos no tienen todos el mismo origen, y el paquete lo anota en `procedenc
 | Contrapesadas | Repartidas dentro de la manipulación que da el modelo de muelles |
 | AGV que devuelve vacíos | Sin registro. Se dibuja sobre el AGV que vuelve a marcha nominal (ilustrativo) |
 
-Entre la toma y la entrega, el camino, los giros y la elevación son ilustrativos. Los camiones siguen las maniobras calculadas del [plano de maniobras](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg); los enlaces entre ellas son ilustrativos y [`test_geometria_logistica.py`](../tests/distribucion_planta/test_geometria_logistica.py) comprueba su barrido frente a la nave, las plazas y los camiones parados. De forma ocasional, visitas directas en `OUT-1` sin ocupación en `OUT-2` se representan como conjuntos `EMS` (`25,36 m`) —o `dúo-tráiler` (`32,10 m`) cuando la ventana del patio es exclusiva— con rutas multi-articuladas ilustrativas y carga en el semirremolque trasero, sin alterar citas ni tiempos del DES. El que llega espera fuera del recinto mientras otro sale. En los remolques de 26 plazas (bastidores de 4 entradas), la contrapesada los apoya en la banda libre del pasillo para cambiar de cara de toma, sin girar el bastidor sobre la horquilla.
+Entre la toma y la entrega, el camino, los giros y la elevación son ilustrativos. Los camiones convencionales reproducen los barridos del [plano de maniobras](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg) con enlaces ilustrativos. El que llega espera fuera del recinto mientras otro sale.
+
+En la jornada normal, abre **Menú** y elige **Retroceso EMS** o **Retroceso Dúo-tráiler**. El visor se detiene al inicio de la marcha atrás, con la cámara cenital sobre `OUT-1` y la velocidad a 1×. Pulsa **Reproducir** para ver la maniobra. Esta vista refuerza la luz ambiente por la noche hasta que cambies de vista. El menú solo ofrece los retrocesos presentes en la jornada abierta.
+
+Las visitas directas a `OUT-1` con `OUT-2` libre se representan como EMS (25,36 m) o dúo-tráiler (32,10 m). El dúo necesita el patio libre mientras maniobra. Cuando ya está atracado, otro camión puede salir de `IN-2` por una variante ilustrativa que prolonga 6 m la recta antes de girar para librar la tractora. La carga viaja en el semirremolque trasero y se conservan las citas y los tiempos del DES.
+
+En [los recorridos del patio](../scripts/distribucion_planta/recorridos_camion.py), ambos conjuntos dan una vuelta amplia antes de retroceder. El EMS enlaza la curva con la recta final en un solo retroceso. La referencia de movimiento es el [retroceso de un B-double](https://www.youtube.com/watch?v=5TFjR1BaaCk). El dúo frena y avanza para enderezarse antes de volver a retroceder, como en el [atraque de un conjunto de 32 m a partir de 1 min 53 s](https://www.youtube.com/watch?v=cSbOKoWmQbA&t=113s). El avance de 3 m, el giro de 5° y la pausa de 1,5 s al invertir son supuestos de animación. Los vídeos no permiten medirlos. La [prueba de geometría](../tests/distribucion_planta/test_geometria_logistica.py) comprueba el barrido de los módulos frente a la nave y los otros muelles. Estas rutas son ilustrativas y no acreditan la viabilidad de la maniobra en planta.
+
+En los remolques de 26 plazas (bastidores de 4 entradas), la contrapesada los apoya en la banda libre del pasillo para cambiar de cara de toma, sin girar el bastidor sobre la horquilla.
 
 Las horas del motor no cambian, salvo la de un bastidor terminado que no encuentra sitio en la transferencia. Ese espera cargado y lo reintenta cada minuto. Si a una misión le falta material o un pedido no se completa, queda en `avisos`. En la jornada de referencia pueden aparecer avisos de falta de material en `OP-IN` cuando un camión de entrada llega tarde tras el hueco nocturno (21 h a 00 h) mientras el motor retira preformas de forma continua y los pedidos siguen el consumo de línea con ocho horas de aviso; los avisos se conservan sin añadir existencias ni desplazar misiones.
 

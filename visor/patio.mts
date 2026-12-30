@@ -22,15 +22,28 @@ function enRuta(poses: number[][], s: Segundos) {
   const i = Math.min(poses.length - 1, Math.max(1, cuantos(poses, (p) => p[0] < s)));
   const [a, b] = [poses[i - 1], poses[i]];
   const u = acotar((s - a[0]) / (b[0] - a[0]));
-  return a.map((v, k) => v + (b[k] - v) * u);
+  return { fila: a.map((v, k) => v + (b[k] - v) * u), retrocede: b[6] < a[6] };
 }
 /** Segundo del recorrido a los `s` de empezarlo. Lo que sobra se queda en la parada en que se abre o cierra la caja. */
 function marcha({ poses, parada }: Trayecto, s: Segundos, dura: Segundos) {
   const total = poses.at(-1)![0];
-  if (dura <= total) return { s: (s * total) / dura, pausa: 0 };
-  const espera = dura - total,
-    alto = parada === null ? total : poses[parada][0];
-  return { s: s < alto ? s : Math.max(alto, s - espera), pausa: acotar((s - alto) / espera), espera };
+  if (parada === null) return { s: Math.min(total, s * Math.max(1, total / dura)), pausa: 0, espera: 0 };
+  // En una fase corta se comprime también la apertura, sin abrir la caja en movimiento.
+  const escala = Math.min(1, dura / (total + ABRIR_S));
+  const espera = dura - total * escala, alto = poses[parada][0] * escala;
+  const pausa = acotar((s - alto) / espera);
+  return { s: (s - pausa * espera) / escala, pausa, espera, retroceso: alto + espera };
+}
+
+export function retrocesos(camiones: Camion[], rutas: Record<string, Trayecto>) {
+  return camiones.flatMap((c) => {
+    if (c.conjunto !== "ems" && c.conjunto !== "duo") return [];
+    const f = c.fases.find((f) => f.nombre === "maniobra");
+    if (!f?.ruta) return [];
+    const { retroceso } = marcha(rutas[f.ruta], 0, f.fin_s - f.inicio_s);
+    if (retroceso === undefined) return [];
+    return [{ nombre: c.conjunto === "ems" ? "EMS" : "Dúo-tráiler", puerta: c.puerta, t: f.inicio_s + retroceso }];
+  });
 }
 
 /**
@@ -43,13 +56,16 @@ export function enPatio(camion: Camion, rutas: Record<string, Trayecto>, t: Segu
   const i = Math.max(0, fases.findLastIndex((f) => f.inicio_s <= t));
   const f = fases[i];
   let fila,
+    marchaAtras = false,
     pausa = 0,
     espera = 0;
   if (f.ruta) {
     const r = rutas[f.ruta];
     const m = marcha(r, t - f.inicio_s, f.fin_s - f.inicio_s);
-    [pausa, espera] = [m.pausa, m.espera ?? 0];
-    fila = enRuta(r.poses, m.s);
+    [pausa, espera] = [m.pausa, m.espera];
+    const movimiento = enRuta(r.poses, m.s);
+    fila = movimiento.fila;
+    marchaAtras = movimiento.retrocede && pausa === 1;
   } else {
     // Quieto donde acabó el último recorrido.
     const previa = fases.slice(0, i).findLast((x) => x.ruta);
@@ -76,7 +92,7 @@ export function enPatio(camion: Camion, rutas: Record<string, Trayecto>, t: Segu
     direccion: Math.atan(curvatura * 3.6),
     ruedas: metros / RADIO_RUEDA_M,
     caja,
-    marchaAtras: f.nombre === "maniobra" && f.ruta && pausa === 1,
+    marchaAtras,
     muelle: { hoja: abierta(5, PUERTA_S), rampa: abierta(5 + PUERTA_S, RAMPA_S) },
     atracado: t >= a && f.nombre !== "salida",
   };

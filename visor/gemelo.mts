@@ -57,6 +57,7 @@ import { averias, tramos } from "./linea.mjs";
 import { camara, nave, visibilidad } from "./nave.mjs";
 import { colores, ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
+import { retrocesos } from "./patio.mjs";
 import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";
 import { celdaTapa } from "./tapa.mjs";
@@ -106,6 +107,7 @@ async function planta(modelo: Modelo) {
     // Contenido nuevo de los huecos de almacén y las calles de suelo desde el cuadro anterior.
     huecos: () => huecos.splice(0),
     almacenes,
+    rutas: sitios.rutas,
     sitios: Object.keys(sitios.sitios),
     graficos: {
       planta(...args: Parameters<typeof mapa.actualizar>) {
@@ -156,6 +158,7 @@ const ordenes = {
       origen_s: turno.origen_s,
       horas: horario(turno),
       visitas: turno.logistica?.camiones.map((c) => [c.id, c.conjunto === "ems"]),
+      retrocesos: retrocesos(turno.logistica?.camiones ?? [], escena.rutas).filter(({ t }) => t >= inicio_s && t < fin_s),
       jornada: Boolean(turno.logistica),
       marcas: MARCAS,
       colores,

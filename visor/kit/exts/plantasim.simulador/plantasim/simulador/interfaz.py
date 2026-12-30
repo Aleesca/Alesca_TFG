@@ -22,9 +22,6 @@ from .contactos import TRAMO_S
 from .gemelo import RECURSOS
 
 DATOS = Path(__file__).resolve().parents[2] / "data"
-TINTA, TENUE, PAPEL, RAYA, PASA = (
-    ui.color(c) for c in ("#17242b", "#56666e", "#ffffff", "#d3dadd", "#edf1f2")
-)
 NADA = ui.color(0, 0, 0, 0)
 PISTA = (1600, 24)
 PULSO_PX = 5
@@ -41,54 +38,84 @@ EXISTENCIAS = (
     ("Recibidos", 70),
     ("Expedidos", 72),
 )
-ESTILO = {
-    "Window": {"background_color": PAPEL, "border_width": 0, "padding": 0},
-    "Label": {"color": TINTA, "font_size": 15},
-    "Label::tenue": {"color": TENUE, "font_size": 13},
-    "Label::titulo": {"color": TINTA, "font_size": 19},
-    "Label::grupo": {"color": TINTA, "font_size": 16},
-    "Label::hora": {"color": TINTA, "font_size": 22},
-    "Button": {"background_color": NADA, "border_radius": 4, "padding": 6, "margin": 0},
-    "Button:hovered": {"background_color": PASA},
-    "Button.Label": {"color": TINTA, "font_size": 15},
-    "Button.Label:disabled": {"color": ui.color("#93a0a6")},
-    "Button:checked": {"background_color": TINTA},
-    "Button.Label:checked": {"color": PAPEL},
-    "Button::principal": {"background_color": TINTA},
-    "Button::principal:hovered": {"background_color": ui.color("#2c3f49")},
-    "Button.Label::principal": {"color": PAPEL},
-    "Rectangle::raya": {"background_color": RAYA},
-    "Rectangle::fila": {"background_color": NADA},
-    "Rectangle::fila:hovered": {"background_color": PASA},
-    "Rectangle::fila:selected": {"background_color": ui.color("#d6e0e4")},
-    "Rectangle::papel": {"background_color": PAPEL, "border_radius": 5},
-    "Rectangle::tinta": {"background_color": TINTA},
-    "Field": {
-        "background_color": PASA,
-        "color": TINTA,
-        "border_radius": 4,
-        "padding": 6,
-        "font_size": 15,
-    },
-    "ComboBox": {
-        "background_color": PASA,
-        "secondary_color": PASA,
-        "color": TINTA,
-        "font_size": 15,
-        "border_radius": 4,
-        "selected_color": RAYA,
-        "secondary_selected_color": TINTA,
-        "padding": 5,
-    },
-    "CheckBox": {
-        "background_color": PASA,
-        "color": TINTA,
-        "font_size": 14,
-        "border_width": 1,
-        "border_color": TENUE,
-    },
-    "ScrollingFrame": {"background_color": NADA, "secondary_color": RAYA, "scrollbar_size": 8},
-}
+
+
+def estilo(oscuro):
+    def color(claro, negro):
+        return ui.color(negro if oscuro else claro)
+
+    tinta = color("#17242b", "#f0f3f5")
+    tenue = color("#56666e", "#b1bac1")
+    papel = color("#ffffff", "#08090b")
+    raya = color("#d3dadd", "#394047")
+    pasa = color("#edf1f2", "#20252a")
+    seleccion = color("#d6e0e4", "#293e49")
+    panel = color("#17242b", "#262b31")
+    realce = color("#2c3f49", "#c5d2db")
+    return {
+        "Rectangle::fondo": {"background_color": papel},
+        "Rectangle::tirador": {"background_color": panel, "border_radius": 5},
+        "Button::panel": {"background_color": panel},
+        "Button::panel:hovered": {"background_color": ui.color("#47565e")},
+        "Button::conmutador": {"background_color": papel},
+        "Button::conmutador:checked": {"background_color": tinta},
+        "Label::aviso": {"color": ui.color("#ff8faa" if oscuro else "#b33961")},
+        "CollapsableFrame": {
+            "background_color": papel,
+            "secondary_color": papel,
+            "color": tinta,
+            "font_size": 15,
+        },
+        "Menu": {"background_color": papel, "color": tinta},
+        "MenuItem": {"background_color": papel, "color": tinta},
+        "MenuItem:hovered": {"background_color": pasa},
+        "Window": {"background_color": papel, "border_width": 0, "padding": 0},
+        "Label": {"color": tinta, "font_size": 15},
+        "Label::tenue": {"color": tenue, "font_size": 13},
+        "Label::titulo": {"color": tinta, "font_size": 19},
+        "Label::grupo": {"color": tinta, "font_size": 16},
+        "Label::hora": {"color": tinta, "font_size": 22},
+        "Button": {"background_color": NADA, "border_radius": 4, "padding": 6, "margin": 0},
+        "Button:hovered": {"background_color": pasa},
+        "Button.Label": {"color": tinta, "font_size": 15},
+        "Button.Label:disabled": {"color": ui.color("#93a0a6")},
+        "Button:checked": {"background_color": tinta},
+        "Button.Label:checked": {"color": papel},
+        "Button::principal": {"background_color": tinta},
+        "Button::principal:hovered": {"background_color": realce},
+        "Button.Label::principal": {"color": papel},
+        "Rectangle::raya": {"background_color": raya},
+        "Rectangle::fila": {"background_color": NADA},
+        "Rectangle::fila:hovered": {"background_color": pasa},
+        "Rectangle::fila:selected": {"background_color": seleccion},
+        "Rectangle::papel": {"background_color": papel, "border_radius": 5},
+        "Rectangle::tinta": {"background_color": tinta},
+        "Field": {
+            "background_color": pasa,
+            "color": tinta,
+            "border_radius": 4,
+            "padding": 6,
+            "font_size": 15,
+        },
+        "ComboBox": {
+            "background_color": pasa,
+            "secondary_color": pasa,
+            "color": tinta,
+            "font_size": 15,
+            "border_radius": 4,
+            "selected_color": raya,
+            "secondary_selected_color": tinta,
+            "padding": 5,
+        },
+        "CheckBox": {
+            "background_color": pasa,
+            "color": tinta,
+            "font_size": 14,
+            "border_width": 1,
+            "border_color": tenue,
+        },
+        "ScrollingFrame": {"background_color": NADA, "secondary_color": raya, "scrollbar_size": 8},
+    }
 
 
 def tono(rgb, alfa=1.0):
@@ -115,7 +142,7 @@ class Interfaz:
         self.filas = []
         self.escribiendo = False
         self.apretado, self.tocada = 0, None
-        self.pulsado = self.soltado = (0, 0)
+        self.en_lienzo = self.girando = False
         self.grabando = self.arrastra = False
         self.ver_inventario = False
         self.menu = self.caso = self.lista_contactos = self.revision = None
@@ -127,6 +154,8 @@ class Interfaz:
             imgui.StyleColor.WindowShadow, carb.Float4(0, 0, 0, 0)
         )
         self.visor = get_active_viewport_window()
+        self.oscuro = True
+        self.estilo = estilo(self.oscuro)
         self._ventanas()
         self._lienzo()
         simulador.al_cambiar["turno"].append(self._turno)
@@ -190,14 +219,15 @@ class Interfaz:
         }
         self.anchos = {"Puestos": None, "Puesto": None}
         self.redimensionando = None
+        self.tiradores = {}
         self.ventanas = {}
         for nombre, cuerpo in construir.items():
             v = self.ventanas[nombre] = ui.Window(
                 nombre, flags=fijas | ui.WINDOW_FLAGS_NO_DOCKING, padding_x=0, padding_y=0
             )
-            v.frame.set_style(ESTILO)
+            v.frame.set_style(self.estilo)
             with v.frame, ui.ZStack():
-                ui.Rectangle(style={"background_color": PAPEL})
+                ui.Rectangle(name="fondo")
                 if nombre in self.anchos:
                     with ui.HStack():
                         if nombre == "Puesto":
@@ -221,15 +251,26 @@ class Interfaz:
     def _separador(self, nombre):
         def empezar(x, y, boton, *_):
             if boton == 0:
-                self.redimensionando = nombre
+                inicio = self.entrada.get_mouse_coords_pixel(self.raton)[0]
+                self.redimensionando = nombre, inicio, self.ventanas[nombre].width
 
-        ui.Rectangle(
-            width=7,
-            opaque_for_mouse_events=True,
-            style={"background_color": RAYA},
-            tooltip="Arrastra para ajustar el ancho",
-            mouse_pressed_fn=empezar,
-        )
+        with ui.ZStack(width=24):
+            with ui.HStack():
+                ui.Spacer()
+                ui.Rectangle(width=1, name="raya")
+                ui.Spacer()
+            with ui.VStack():
+                ui.Spacer()
+                with ui.ZStack(height=32, visible=False) as tirador:
+                    ui.Rectangle(name="tirador")
+                    ui.Image(str(DATOS / "ancho.svg"), width=24, height=32)
+                ui.Spacer()
+            borde = ui.Rectangle(
+                opaque_for_mouse_events=True,
+                style={"background_color": NADA},
+                mouse_pressed_fn=empezar,
+            )
+            self.tiradores[nombre] = borde, tirador
 
     def _panel(self, nombre):
         ventana = self.ventanas[nombre]
@@ -274,12 +315,17 @@ class Interfaz:
     def _cabecera(self):
         with ui.HStack(spacing=10):
             ui.Spacer(width=8)
-            ui.Button(
-                "Puestos",
-                width=0,
-                tooltip="Mostrar u ocultar puestos (Ctrl+B)",
-                clicked_fn=lambda: self._panel("Puestos"),
-            )
+            with ui.VStack(width=34):
+                ui.Spacer()
+                ui.Button(
+                    name="panel",
+                    image_url=str(DATOS / "izquierda.svg"),
+                    width=34,
+                    height=32,
+                    tooltip="Mostrar u ocultar puestos (Ctrl+B)",
+                    clicked_fn=lambda: self._panel("Puestos"),
+                )
+                ui.Spacer()
             ui.Label("Planta de Tarancón", name="titulo", width=0)
             self.titulo = ui.Label("", name="tenue", width=0)
             ui.Spacer()
@@ -289,13 +335,15 @@ class Interfaz:
                 ui.Spacer()
                 with ui.HStack(height=32, spacing=4):
                     self.nuevo = ui.Button("Nueva simulación", width=0, clicked_fn=self._dialogo)
+                    ui.Button("Menú", width=0, clicked_fn=self._menu)
                     ui.Button(
-                        "Ficha",
-                        width=0,
+                        name="panel",
+                        image_url=str(DATOS / "derecha.svg"),
+                        width=34,
+                        height=32,
                         tooltip="Mostrar u ocultar la ficha",
                         clicked_fn=lambda: self._panel("Puesto"),
                     )
-                    ui.Button("Menú", width=0, clicked_fn=self._menu)
                 ui.Spacer()
             ui.Spacer(width=8)
 
@@ -377,12 +425,6 @@ class Interfaz:
                         "Notas técnicas",
                         collapsed=True,
                         height=0,
-                        style={
-                            "background_color": PAPEL,
-                            "secondary_color": PAPEL,
-                            "color": TINTA,
-                            "font_size": 15,
-                        },
                     ),
                     ui.VStack(height=0, spacing=6),
                 ):
@@ -441,8 +483,8 @@ class Interfaz:
         with self.visor.get_frame("plantasim.rotulos"):
             self.rotulos = sc.SceneView()
             self.visor.viewport_api.add_scene_view(self.rotulos)
-        marco = self.visor.get_frame("plantasim.botones")
-        marco.set_style(ESTILO)
+        marco = self.marco = self.visor.get_frame("plantasim.botones")
+        marco.set_style(self.estilo)
         with marco, ui.VStack():
             ui.Spacer(height=12)
             with ui.HStack(height=34, spacing=8):
@@ -458,7 +500,7 @@ class Interfaz:
                     clicked_fn=lambda: setattr(self, "grabando", False),
                     style={
                         "Button": {"background_color": ui.color("#b33961")},
-                        "Button.Label": {"color": PAPEL},
+                        "Button.Label": {"color": ui.color.white},
                     },
                 )
                 ui.Spacer(width=4)
@@ -470,16 +512,12 @@ class Interfaz:
                     ui.Rectangle(name="papel")
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
                 ui.Spacer(width=6)
-                conmutador = {
-                    "Button": {"background_color": PAPEL},
-                    "Button:checked": {"background_color": TINTA},
-                }
                 self.inventario = ui.Button(
                     "Inventario",
                     width=0,
                     visible=False,
                     clicked_fn=self._inventario,
-                    style=conmutador,
+                    name="conmutador",
                 )
                 self.interior = ui.Button(
                     "Ver interior",
@@ -487,7 +525,7 @@ class Interfaz:
                     visible=False,
                     tooltip="Carcasa translúcida para ver el mecanizado",
                     clicked_fn=self._interior,
-                    style=conmutador,
+                    name="conmutador",
                 )
                 ui.Spacer()
             ui.Spacer(height=8)
@@ -649,7 +687,10 @@ class Interfaz:
                 with lugar, sc.Transform(scale_to=sc.Space.SCREEN):
                     medio, alto = 4 * len(r["texto"]) + 14, 20
                     fondo = sc.Rectangle(
-                        2 * medio, alto, color=ui.color(1.0, 1.0, 1.0, 0.92), visible=False
+                        2 * medio,
+                        alto,
+                        color=self.estilo["Rectangle::fondo"]["background_color"],
+                        visible=False,
                     )
                     marca = sc.Rectangle(9, 9, color=ui.color.white, visible=False)
                     texto = sc.Label(
@@ -788,7 +829,7 @@ class Interfaz:
             for almacen, libres, huecos in resumen["libres"]:
                 ui.Label(f"{almacen}: {libres} huecos libres de {huecos}", height=20)
             if resumen["aviso"]:
-                ui.Label(resumen["aviso"], height=20, style={"color": ui.color("#b33961")})
+                ui.Label(resumen["aviso"], height=20, name="aviso")
             for id_, estado, cita in resumen["camiones"]:
                 with ui.ZStack(height=22):
                     ui.Rectangle(
@@ -825,7 +866,7 @@ class Interfaz:
             r["peor"] = peor
             r["fondo"].visible = r["marca"].visible = bool(peor)
             r["label"].size = 13 if peor else 11
-            r["label"].color = TINTA if peor else ui.color("#17242bb0")
+            r["label"].color = self.estilo["Label"]["color"] if peor else ui.color("#17242bb0")
             if peor:
                 r["label"].text = "    " + r["texto"]
                 r["marca"].color = tono(self.s.turno["colores"][peor])
@@ -908,15 +949,23 @@ class Interfaz:
             self.entrada.get_mouse_value(self.raton, carb.input.MouseInput.LEFT_BUTTON),
         )
         punto = self.entrada.get_mouse_coords_pixel(self.raton)
+        for panel, (borde, tirador) in self.tiradores.items():
+            tirador.visible = (
+                panel == self.redimensionando[0]
+                if self.redimensionando
+                else self.ventanas[panel].visible and self._dentro(borde, punto)
+            )
         if self.redimensionando:
-            nombre = self.redimensionando
+            nombre, inicio, anterior = self.redimensionando
             self.tocada = None
             if not self.apretado or self.grabando:
                 self.redimensionando = None
                 return
-            x = punto[0] / ui.Workspace.get_dpi_scale()
             ancho = ui.Workspace.get_main_window_width()
-            medida = max(192, x) if nombre == "Puestos" else max(220, ancho - x)
+            delta = (punto[0] - inicio) / ui.Workspace.get_dpi_scale()
+            medida = (
+                max(192, anterior + delta) if nombre == "Puestos" else max(220, anterior - delta)
+            )
             self.anchos[nombre] = min(round(medida), int(ancho * 0.32))
             self._medida = None
             self._colocar()
@@ -924,30 +973,48 @@ class Interfaz:
         self.arrastra = self.arrastra and bool(self.apretado)
         if self.s.ocupado:
             self.tocada = None
+            self.en_lienzo = False
         if self.apretado:
             if not antes:
                 self.pulsado, self.tocada = punto, None
+                self.girando = False
+                self.en_lienzo = not self.s.ocupado and self._en_lienzo(punto)
+            elif self.en_lienzo and not self.s.ocupado:
+                origen = self.soltado if self.girando else self.pulsado
+                dx, dy = punto[0] - origen[0], punto[1] - origen[1]
+                if (dx or dy) and (self.girando or max(abs(dx), abs(dy)) > PULSO_PX):
+                    self.girando = True
+                    escala = 0.005 / ui.Workspace.get_dpi_scale()
+                    self.s.girar(dx * escala, dy * escala)
             self.soltado = punto
         elif self.tocada:
             ruta, self.tocada = self.tocada, None
-            movido = max(abs(a - b) for a, b in zip(self.soltado, self.pulsado, strict=True))
-            x, y = (v / ui.Workspace.get_dpi_scale() for v in self.pulsado)
-            if movido <= PULSO_PX and not any(
-                w.visible
-                and 0 <= x - w.screen_position_x <= w.computed_width
-                and 0 <= y - w.screen_position_y <= w.computed_height
-                for w in (
-                    self.vistas,
-                    self.pisos,
-                    self.detener,
-                    self.leyenda,
-                    self.marcado,
-                    self.inventario,
-                    self.interior,
-                    self.existencias,
-                )
-            ):
-                self._pulsar(ruta, x, y)
+            if self.en_lienzo and not self.girando:
+                self._pulsar(ruta, *(v / ui.Workspace.get_dpi_scale() for v in self.pulsado))
+
+    @staticmethod
+    def _dentro(w, punto):
+        x, y = (v / ui.Workspace.get_dpi_scale() for v in punto)
+        return (
+            w.visible
+            and 0 <= x - w.screen_position_x <= w.computed_width
+            and 0 <= y - w.screen_position_y <= w.computed_height
+        )
+
+    def _en_lienzo(self, punto):
+        return self._dentro(self.marco, punto) and not any(
+            self._dentro(w, punto)
+            for w in (
+                self.vistas,
+                self.pisos,
+                self.detener,
+                self.leyenda,
+                self.marcado,
+                self.inventario,
+                self.interior,
+                self.existencias,
+            )
+        )
 
     def _pulsar(self, ruta, x, y):
         """Lee del dibujo el punto pulsado, que dice qué bastidor es entre los que comparten elemento."""
@@ -1043,8 +1110,24 @@ class Interfaz:
             self.s.mover(self.s.t + paso)
         return True
 
+    def _tema(self, oscuro):
+        self.oscuro = oscuro
+        self.estilo = estilo(oscuro)
+        for ventana in (*self.ventanas.values(), self.caso, self.lista_contactos):
+            if ventana:
+                ventana.frame.set_style(self.estilo)
+        self.marco.set_style(self.estilo)
+        for r in self.etiquetas:
+            r["fondo"].color = self.estilo["Rectangle::fondo"]["background_color"]
+            if r["peor"]:
+                r["label"].color = self.estilo["Label"]["color"]
+
+    def _retroceso(self, maniobra):
+        self.s.saltar(maniobra["t"])
+        self.s.ver("plano", muelle=maniobra["puerta"])
+
     def _menu(self):
-        self.menu = ui.Menu("Menú")
+        self.menu = ui.Menu("Menú", style=self.estilo)
         opciones = [
             ("Abrir jornada completa", partial(self.s.abrir, RECURSOS / "jornada.jsonl.gz")),
             ("Abrir segundo turno", partial(self.s.abrir, RECURSOS / "turno.jsonl.gz")),
@@ -1061,6 +1144,13 @@ class Interfaz:
             ("Copiar código de ejecución", self._copiar),
         ]
         with self.menu:
+            for m in self.s.turno["retrocesos"]:
+                hora = reloj(m["t"] + self.s.turno["origen_s"])
+                ui.MenuItem(
+                    f"Retroceso {m['nombre']} · {hora}", triggered_fn=partial(self._retroceso, m)
+                )
+            if self.s.turno["retrocesos"]:
+                ui.Separator()
             for o in opciones:
                 if o:
                     ui.MenuItem(o[0], triggered_fn=lambda accion=o[1]: self.lanzar(accion()))
@@ -1073,6 +1163,14 @@ class Interfaz:
                 checked=self.s.estados,
                 checked_changed_fn=self.s.colorear,
             )
+            ui.Separator()
+            for texto, oscuro in (("Tema claro", False), ("Tema oscuro", True)):
+                ui.MenuItem(
+                    texto,
+                    checkable=True,
+                    checked=self.oscuro == oscuro,
+                    triggered_fn=partial(self._tema, oscuro),
+                )
         self.menu.show()
 
     async def _copiar(self):
@@ -1093,9 +1191,9 @@ class Interfaz:
             "Contactos", width=470, height=400, flags=ui.WINDOW_FLAGS_NO_DOCKING
         )
         v.set_visibility_changed_fn(lambda visible, t=self.revision: visible or t.cancel())
-        v.frame.set_style(ESTILO)
+        v.frame.set_style(self.estilo)
         with v.frame, ui.ZStack():
-            ui.Rectangle(style={"background_color": PAPEL})
+            ui.Rectangle(name="fondo")
             with ui.HStack():
                 ui.Spacer(width=12)
                 with ui.VStack(spacing=6):
@@ -1225,13 +1323,13 @@ class Interfaz:
             | ui.WINDOW_FLAGS_NO_CLOSE
             | ui.WINDOW_FLAGS_NO_DOCKING,
         )
-        self.caso.frame.set_style(ESTILO)
+        self.caso.frame.set_style(self.estilo)
         self.escribiendo = True
         self.caso.set_visibility_changed_fn(
             lambda visible: visible or setattr(self, "escribiendo", False)
         )
         with self.caso.frame, ui.ZStack():
-            ui.Rectangle(style={"background_color": PAPEL})
+            ui.Rectangle(name="fondo")
             with ui.HStack():
                 ui.Spacer(width=20)
                 with ui.VStack(spacing=10):
