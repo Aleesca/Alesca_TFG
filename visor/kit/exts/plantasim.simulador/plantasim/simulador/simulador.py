@@ -28,6 +28,7 @@ class Simulador:
         self.t = 0.0
         self.modo, self.seleccion = "planta", 0
         self.muelle = None
+        self.abierta = False
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
@@ -175,6 +176,19 @@ class Simulador:
         )
         self.escena.logistica.ver(True, True)
 
+    @property
+    def aerea(self):
+        return self.modo in ("planta", "plano") and not self.muelle
+
+    def alternar_cubierta(self):
+        if self.ocupado or not self.aerea:
+            return
+        self.abierta = not self.abierta
+        self._fachada = not self.abierta
+        self.escena.logistica.ver(self.turno["jornada"], self._fachada)
+        self._por_dibujar = True
+        self._avisar("vista")
+
     def ver_interior(self, activo):
         self.interior, self._por_dibujar = activo, True
 
@@ -207,6 +221,8 @@ class Simulador:
     async def actualizar_vista(self):
         velocidad, self._por_ver = self._por_ver == "velocidad", False
         self.vista = await self.gemelo.pedir("vista", modo=self.modo, seleccion=self.seleccion)
+        if self.aerea:
+            self.vista["camara"]["dentro"] = not self.abierta
         velocidades = self.vista["velocidades"]
         if velocidad or self.velocidad not in velocidades["valores"]:
             self.velocidad = velocidades["inicial"]
