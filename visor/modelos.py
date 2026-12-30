@@ -444,9 +444,22 @@ def puerta_muelle():
             (0, 2 * alto - 0.1),
             0.01,
         )
-        f.caja("lona_negra", (-0.62, 0), sorted((s * 1.28, s * 1.85)), (-0.35, 3.45), 0.06)
-        f.caja("amarillo", (-0.64, -0.62), sorted((s * 1.5, s * 1.58)), (0.1, 2.9))
-        f.caja("goma", (-MURO - 0.01, 0), sorted((s * 0.75, s * 1.0)), (-0.55, -0.05), 0.02)
+
+        # Laterales del abrigo, faldones flexibles y marcas de aproximación.
+        def lado(a, b, s=s):
+            return sorted((s * a, s * b))
+
+        f.caja("lona_negra", (-0.65, -MURO), lado(1.72, 1.86), (-0.35, 3.72))
+        f.caja("aluminio", (-0.69, -0.65), lado(1.81, 1.87), (-0.35, 3.74))
+        f.caja("goma", (-0.69, -0.66), lado(1.28, 1.81), (-0.34, 3.43))
+        f.caja("matricula", (-0.697, -0.69), lado(1.5, 1.61), (0.18, 1.53))
+        for y in (1.38, 1.62):
+            f.tubo("matricula", (-0.73, s * y, 3.55), (-0.73, s * (y - 0.17), 3.38), 0.032)
+        # El cajeado da relieve al tope sin adelantar la cara de atraque.
+        f.caja("acero_oscuro", (-0.11, 0), lado(1.0, 1.34), (-0.64, -0.02))
+        f.caja("goma", (-MURO - 0.01, -0.1), lado(1.04, 1.3), (-0.59, -0.05), 0.018)
+        for z in (-0.48, -0.16):
+            f.cilindro("acero_oscuro", (-0.21, s * 1.17, z), 0.026, 0.008, "x")
         f.tubo(
             "amarillo",
             (0.45, s * (ancho / 2 + 0.25), 0),
@@ -454,10 +467,27 @@ def puerta_muelle():
             0.057,
             20,
         )
-        f.tubo("amarillo", (-5.0, s * 1.4, PATIO_Z + 0.2), (-2.0, s * 1.4, PATIO_Z + 0.2), 0.08, 20)
-        f.tubo("amarillo", (-5.0, s * 1.4, PATIO_Z), (-5.0, s * 1.4, PATIO_Z + 0.2), 0.08, 16)
-    f.caja("lona_negra", (-0.62, 0), (-1.85, 1.85), (3.0, 3.75), 0.06)
-    f.caja("faro", (-0.35, -MURO), (1.95, 2.1), (3.1, 3.25), 0.01)
+        for z in (0.55, 0.88):
+            f.cilindro("goma", (0.45, s * 1.75, z), 0.059, 0.12, "z")
+        f.tubo("amarillo", (-4.8, s * 1.4, PATIO_Z + 0.2), (-2.2, s * 1.4, PATIO_Z + 0.2), 0.08)
+        for pie, cima in ((-4.92, -4.8), (-2.08, -2.2)):
+            f.tubo("amarillo", (pie, s * 1.4, PATIO_Z), (cima, s * 1.4, PATIO_Z + 0.2), 0.08)
+            f.caja(
+                "acero_oscuro", (pie - 0.08, pie + 0.08), lado(1.3, 1.5), (PATIO_Z, PATIO_Z + 0.025)
+            )
+    f.perfil(
+        "aluminio", [(-0.74, 3.72), (-MURO, 3.81), (-MURO, 3.88), (-0.74, 3.79)], (-1.88, 1.88)
+    )
+    f.caja("lona_negra", (-0.73, -0.69), (-1.81, 1.81), (3.0, 3.72))
+    f.caja("grafito", (-0.275, -MURO), (-2.16, -1.84), (1.58, 2.17), 0.02)
+    for z in (2.0, 1.75):
+        f.cilindro("goma", (-0.287, -2.0, z), 0.11, 0.03, "x")
+        f.caja("grafito", (-0.43, -0.27), (-2.13, -1.87), (z + 0.106, z + 0.122))
+    f.tubo("grafito", (-MURO, 0, 3.98), (-0.98, 0, 4.23), 0.038)
+    f.caja("grafito", (-1.15, -0.89), (-0.34, 0.34), (4.11, 4.24), 0.018)
+    f.caja("faro", (-1.12, -0.92), (-0.3, 0.3), (4.09, 4.11))
+    f.caja("acero_oscuro", (-0.1, 0), (-1.0, 1.0), (-0.65, -0.04))
+    f.caja("franja_fachada", (-0.195, -0.1), (-0.99, 0.99), (-0.25, -0.04))
     f.objeto(raiz)
     h = Forma("Hoja", (0.25, 0, 0))
     for k in range(6):
@@ -470,7 +500,8 @@ def puerta_muelle():
             0.008,
         )
     for y in (-0.8, 0, 0.8):
-        h.caja("vidrio_oscuro", (0.215, 0.275), (y - 0.25, y + 0.25), (1.75, 2.08), 0.01)
+        h.caja("goma", (0.2, 0.29), (y - 0.3, y + 0.3), (1.72, 2.11), 0.04)
+        h.caja("antepecho", (0.195, 0.295), (y - 0.26, y + 0.26), (1.76, 2.07), 0.032)
     h.objeto(raiz)
     r = Forma("Rampa", (2.5, 0, 0))
     r.caja("chapa_lagrimada", (0.0, 2.5), (-1.0, 1.0), (-0.1, 0.006), 0.004)
@@ -481,10 +512,10 @@ def puerta_muelle():
     r.caja("chapa_lagrimada", (-0.4, 0.0), (-0.95, 0.95), (-0.02, 0.0), 0.003)
     r.objeto(raiz)
     s = Forma("SemaforoRojo")
-    s.cilindro("luz_roja", (-0.08 - MURO, -2.0, 2.0), 0.09, 0.05, "x", 24)
+    s.cilindro("luz_roja", (-0.12 - MURO, -2.0, 2.0), 0.09, 0.05, "x", 24)
     s.objeto(raiz)
     s = Forma("SemaforoVerde")
-    s.cilindro("luz_verde", (-0.08 - MURO, -2.0, 1.75), 0.09, 0.05, "x", 24)
+    s.cilindro("luz_verde", (-0.12 - MURO, -2.0, 1.75), 0.09, 0.05, "x", 24)
     s.objeto(raiz)
 
 
@@ -608,13 +639,23 @@ def edificio(geo):
     frente_oficinas(muros, largo)
     muros.caja("panel_fachada", (0, largo), (ancho, ancho + g), (z0, z1))
     muros.caja("panel_fachada", (largo, largo + g), (-g, ancho + g), (z0, z1))
-    y = -g
-    for eje in sorted(puertas):
-        muros.caja("panel_fachada", (-g, 0), (y, eje - PUERTA[0] / 2), (0, PUERTA[1]))
-        y = eje + PUERTA[0] / 2
-    muros.caja("panel_fachada", (-g, 0), (y, ancho + g), (0, PUERTA[1]))
-    muros.caja("panel_fachada", (-g, 0), (-g, ancho + g), (PUERTA[1], z1))
-    muros.caja("hormigon", (-g, 0), (-g, ancho + g), (z0, 0))
+    # Revestimiento continuo en la zona de atraque. Los rótulos siguen los ejes de la jornada.
+    inicio, fin = min(puertas) - 4, max(puertas) + 4
+    semiancho = PUERTA[0] / 2
+    for tramo in ((-g, inicio), (fin, ancho + g)):
+        muros.caja("panel_fachada", (-g, 0), tramo, (0, 4.45))
+    muros.caja("panel_fachada", (-g, 0), (-g, ancho + g), (4.45, z1))
+    muro, base = inicio, -g
+    for nombre, eje in sorted(geo["puertas"].items(), key=lambda p: p[1]):
+        muros.caja("antepecho", (-g, 0), (muro, eje - semiancho), (0, 4.45))
+        muros.caja("antepecho", (-g, 0), (eje - semiancho, eje + semiancho), (PUERTA[1], 4.45))
+        muros.caja("hormigon", (-g, 0), (base, eje - 1.35), (z0, 0))
+        muros.caja("hormigon", (-0.06, 0), (eje - 1.35, eje + 1.35), (z0, 0))
+        muro, base = eje + semiancho, eje + 1.35
+        muros.caja("grafito", (-0.32, -g), (eje - 1.42, eje + 1.42), (4.65, 5.85))
+        rotulo(nombre, (-0.345, eje, 5.25), 0.78, -math.pi / 2)
+    muros.caja("antepecho", (-g, 0), (muro, fin), (0, 4.45))
+    muros.caja("hormigon", (-g, 0), (base, ancho + g), (z0, 0))
     muros.caja("franja_fachada", (-g - 0.02, -g), (-g, ancho + g), (8.6, 9.6))
     for x in ((0, 150.5), (186.5, largo)):
         muros.caja("franja_fachada", x, (-g - 0.02, -g), (8.6, 9.6))
