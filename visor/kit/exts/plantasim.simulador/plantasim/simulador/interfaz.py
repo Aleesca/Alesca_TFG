@@ -168,7 +168,7 @@ class Interfaz:
         self.entrada = carb.input.acquire_input_interface()
         # La rueda cambia solo la apertura. Evitar que Kit aplique otro zoom al mismo evento.
         ajustes.destroy_item("/exts/omni.kit.viewport.window/bindings/camera/ZoomScrollGesture")
-        self.rueda = self.entrada.subscribe_to_mouse_events(self.raton, self._rueda)
+        self.rueda = self.entrada.subscribe_to_input_events(self._rueda, device=self.raton, order=0)
         self.teclas = self.entrada.subscribe_to_keyboard_events(self.teclado, self._tecla)
         self.sondeo = (
             omni.kit.app.get_app()
@@ -977,11 +977,13 @@ class Interfaz:
     def _baja(self, tecla):
         return self.entrada.get_keyboard_value(self.teclado, tecla)
 
-    def _rueda(self, evento):
+    def _rueda(self, entrada):
+        evento = entrada.event
+        # En SCROLL las coordenadas del evento pueden contener el delta de la rueda.
         if (
             evento.type == carb.input.MouseEventType.SCROLL
             and not self.redimensionando
-            and self._en_lienzo(evento.pixel_coords)
+            and self._en_lienzo(self.entrada.get_mouse_coords_pixel(self.raton))
         ):
             self.s.zoom(evento.scrollDelta[1])
         return True
@@ -1471,7 +1473,7 @@ class Interfaz:
     def cerrar(self):
         for t in self.tareas:
             t.cancel()
-        self.entrada.unsubscribe_to_mouse_events(self.raton, self.rueda)
+        self.entrada.unsubscribe_to_input_events(self.rueda)
         self.entrada.unsubscribe_to_keyboard_events(self.teclado, self.teclas)
         self.sondeo = self.eleccion = self.tamano = None
         for v in (*self.ventanas.values(), self.caso, self.lista_contactos):
