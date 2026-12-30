@@ -5,7 +5,7 @@ que caben, y sigue la ocupación del carril de vacíos de OP-IN. Las fuentes de 
 ``docs/distribucion-planta.md``.
 
 Ejecutar con:
-    .\\scripts\\uv.ps1 run --locked python scripts/distribucion_planta/replantear_op_in.py
+    .\\scripts\\uv.ps1 run --locked python scripts/distribucion_planta/replantear_muelles.py
 """
 
 import math

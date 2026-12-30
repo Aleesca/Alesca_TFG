@@ -46,7 +46,7 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Reposición de preformas | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `fab/reposicion-consumo-real.json` y `fab/reposicion-colas-criticas.json` |
 | Traslado de vacíos a `ALM-PT` | [`evaluar_traslado_vacios_alm_pt.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt.py) | `fab/traslado-vacios-alm-pt.json` |
 | Salvaguardas de retráctiles | [`comprobar_salvaguardas_retractiles.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles.py) | `fab/salvaguardas-retractiles.json` |
-| Replanteo de `OP-IN` y `OP-OUT` | [`replantear_op_in.py`](../scripts/distribucion_planta/replantear_op_in.py) | `dp/replanteo-op-in.json` |
+| Replanteo de `OP-IN` y `OP-OUT` | [`replantear_muelles.py`](../scripts/distribucion_planta/replantear_muelles.py) | `dp/replanteo-op-in.json` |
 | Reparto local de culata | [`simular_reparto_local_culata.py`](../scripts/simulacion/simular_reparto_local_culata.py) | `dp/reparto-local-culata.json` |
 | Parada en `CUL-A` | [`contrastar_parada_cul_a.py`](../scripts/simulacion/contrastar_parada_cul_a.py) | `dp/parada-cul-a.json` |
 | Laboratorio `SUP-03` | [`analizar_metodo_humano_sup03.py`](../scripts/plantilla/analizar_metodo_humano_sup03.py) | `fab/metodo-humano-sup03.json` |
@@ -1034,7 +1034,7 @@ de envíos firmes:
      los vacíos solo superan el carril en `S4` en momentos puntuales, al vaciarse la
      cola de una avería (`salvaguardas-retractiles.json#/reserva_adoptada_s4/vacios_en_suelo_max`).
      El exceso va a huecos `5N`, que el balance de `ALM-ENT` ya cuenta como ocupados.
-     El [replanteo](../scripts/distribucion_planta/replantear_op_in.py)
+     El [replanteo](../scripts/distribucion_planta/replantear_muelles.py)
      (`replanteo-op-in.json`) **cabe a `1` altura en los `504 m²`**: `56`
      posiciones para los dos frentes de `26` llenos, posiciones de vacíos por encima
      de las previstas con un camión `90 min` tarde, puestos de inspección y
@@ -1111,7 +1111,7 @@ de envíos firmes:
   `OP-OUT`, y exige separar físicamente mediante barrera y señalización la zona
   de vacíos (inspección y acondicionamiento) respecto al producto terminado
   limpio. El DES de muelles ya recibe por la salida los vacíos del cliente. El
-  [replanteo](../scripts/distribucion_planta/replantear_op_in.py)
+  [replanteo](../scripts/distribucion_planta/replantear_muelles.py)
   (`replanteo-op-in.json#/op_out`) resuelve el encaje geométrico de `OP-OUT`
   (`600 m²`) a `1` altura con los mismos criterios y anchos que `OP-IN`: pasillo
   central sur de `3,80 m` (`NTP 434`) junto a `ALM-PT` (libre de pilares y

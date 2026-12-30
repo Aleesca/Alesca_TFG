@@ -10,7 +10,7 @@ from itertools import pairwise
 
 import almacen_datos as datos
 import paralelo
-import replantear_op_in as op_in
+import replantear_muelles as op_in
 from calcular_encaje_espacial_iu import build_aisle_graph_and_distances
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_continuidad_fabricacion import (

@@ -6,7 +6,7 @@ from itertools import pairwise
 import almacen_datos as datos
 import distribucion_elegida
 from _encaje_iu_grafo import construir_red
-from replantear_op_in import BANDA_PEATONAL_M
+from replantear_muelles import BANDA_PEATONAL_M
 
 ROOT = datos.ROOT
 import dimensionar_intralogistica as motor

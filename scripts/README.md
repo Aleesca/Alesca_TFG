@@ -173,7 +173,7 @@ Almacenamiento preliminar, envolvente, encajes espaciales I/U y comercial, aparc
 | [`contrastar_presencia.py`](distribucion_planta/contrastar_presencia.py) | Contraste preliminar de presencia, relevo y capacidad de SUP-08; salida JSON sin guardar. |
 | [`cribar_rutas_compartidas.py`](distribucion_planta/cribar_rutas_compartidas.py) | Cribado espacial y de coincidencia de rutas, no simulación dinámica. |
 | [`dimensionar_servicios_personal.py`](distribucion_planta/dimensionar_servicios_personal.py) | Dimensiona comedor, vestuarios, aparcamiento y recepción de SUP-08 sin ampliar la envolvente. |
-| [`replantear_op_in.py`](distribucion_planta/replantear_op_in.py) | Replanteo en suelo de OP-IN y OP-OUT: acopios, vacíos, inspección y paso peatonal. |
+| [`replantear_muelles.py`](distribucion_planta/replantear_muelles.py) | Replanteo en suelo de OP-IN y OP-OUT: acopios, vacíos, inspección y paso peatonal. |
 | [`simular_trafico.py`](distribucion_planta/simular_trafico.py) | Tráfico dinámico: paso alterno, cruces, portapiezas, relevos peatonales y auxiliares. |
 | [`valorar_equipamiento_sup08.py`](distribucion_planta/valorar_equipamiento_sup08.py) | Valora el equipamiento que la plantilla ampliada añade a la dotación existente de SUP-08. |
 

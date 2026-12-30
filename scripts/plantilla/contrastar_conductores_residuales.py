@@ -12,7 +12,7 @@ import numpy as np
 import almacen_datos as datos
 import dimensionar_muelles_des as muelles
 import paralelo
-import replantear_op_in as op_in
+import replantear_muelles as op_in
 
 DESTINO = "data/fabricacion/resultados/conductores-residuales.json"
 

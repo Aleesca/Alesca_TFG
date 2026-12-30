@@ -17,8 +17,8 @@ import distribucion_elegida
 import paralelo
 from comprobar_jornada_muelles import JORNADA_MIN, citas_dia
 from comprobar_maniobras import salidas_cuatro_muelles
-from replantear_op_in import recorridos_m as recorridos_in_m
-from replantear_op_in import recorridos_out_m
+from replantear_muelles import recorridos_m as recorridos_in_m
+from replantear_muelles import recorridos_out_m
 from simulacion_estocastica.muestreo import duracion
 from simulacion_estocastica.resultados import estimar
 from simulador.muelles import Muelles, Reglas

@@ -9,7 +9,7 @@ from itertools import product
 
 import almacen_datos as datos
 import distribucion_elegida
-import replantear_op_in as op_in
+import replantear_muelles as op_in
 from calcular_aparcamiento_operativo import (
     ANCHO_PLAZA_M,
     ANCHO_PMR_M,
