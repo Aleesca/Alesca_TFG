@@ -13,6 +13,7 @@ import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMat
 import { nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
+import { equipar } from "./interiores.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto, pisar, suelta } from "./personas.mjs";
@@ -875,6 +876,20 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
   }
   assert.deepEqual([...retirada.get(false)], [0]);
   assert.deepEqual([...retirada.get(true)], [-75.8]);
+});
+
+test("las cabinas y las guías de espera quedan dentro de sus zonas sin ocupar los pasillos", () => {
+  const zonas = planta.plano.elementos.filter(b => b.categoria === "wip" || b.id.startsWith("ASEO-"));
+  assert.ok(zonas.length > 2);
+  for (const b of zonas) {
+    const m = equipar(b, new Vector3());
+    assert.ok(m, b.id);
+    const caja = new Box3().setFromObject(m);
+    assert.ok(caja.min.y >= -1e-5 && caja.max.y > 0.3, b.id);
+    for (const v of [caja.min, caja.max]) {
+      assert.ok(Math.abs(v.x) <= b.ancho_m / 2 + 1e-5 && Math.abs(v.z) <= b.alto_m / 2 + 1e-5, b.id);
+    }
+  }
 });
 
 test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {

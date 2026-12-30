@@ -22,6 +22,7 @@ export interface Posicion {
 import * as T from "three";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
+import { equipar } from "./interiores.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { esqueleto } from "./personas.mjs";
 import { amarres, anexos, posesDe, puesto, situacion } from "./poses.mjs";
@@ -314,6 +315,8 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   for (const b of plano.elementos) {
     const { x_m: x, y_m: y, ancho_m: w, alto_m: h } = b;
     const p = origen(x + w / 2, y + h / 2);
+    const equipo = equipar(b, p);
+    if (equipo) grupo.add(equipo);
     losa(p.x, p.z, w - 0.04, h - 0.04, paleta[b.categoria] ?? 0xcad3da);
     if (b.categoria === "aisle")
       for (const sign of [-1, 1]) {
@@ -328,7 +331,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         );
       }
     const ids = unidades.flatMap((u, j) => (u.bloque === b.id ? [j] : []));
-    if (ids.length || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
+    if (ids.length || equipo || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
       const label = crearRotulo(b.id === "SUP-08-PB" ? "SUP-08 · Oficinas" : b.id);
       rotulos.push({
         ids,

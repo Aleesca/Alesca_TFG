@@ -36,6 +36,8 @@ El soporte de piezas, el pórtico que carga los cigüeñales, la pluma que lleva
 
 La pieza es la preforma o el estado que trae cada modelo, no el que corresponde a la operación. Para verlo está **Pieza**. El horno enseña siempre la [cesta](../data/maquinaria-3d/cesta-revenido/README.md) completa, aunque el lote sea menor. Es una propuesta propia sin validar. La LPW enseña un solo cigüeñal, que es el lote del motor.
 
+En la nave abierta se distinguen los dos [núcleos de aseos del taller](../docs/distribucion-planta.md#núcleos-de-aseos-de-taller) y las zonas de espera de material. Las guías y los topes ilustran el uso del espacio. Su número no determina la capacidad ni la ocupación de los buffers.
+
 La vista **Entrada** mira desde el aparcamiento al acceso acristalado. La modulación de los huecos, las carpinterías y los peldaños de acceso son una propuesta visual. Al cambiar [el modelo del edificio](modelos.py) hay que regenerar el edificio y el patio juntos con Blender.
 
 El [catálogo de planta](../data/cad/estudio/nave.glb.gz) reúne el edificio, las oficinas y el almacén del prototipo local de motorización. Proceden de `buildFactory.ts` y de `src/scene/models`. Los pilares siguen la [retícula supuesta](../docs/distribucion-planta.md#retícula-de-pilares). La ocupación de los almacenes es ilustrativa. Los AGV de taller usan el modelo [PUDU MP2000](../data/maquinaria-3d/pudu-mp2000/README.md); los de célula, el [PUDU T300](../data/maquinaria-3d/pudu-t300/README.md), y el del horno, la contrapesada [MaxMover CB D 2000](../data/maquinaria-3d/maxmover-cb-d-2000/README.md). Su carga es genérica, salvo la cesta del horno.
