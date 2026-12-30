@@ -219,6 +219,7 @@ class Interfaz:
         }
         self.anchos = {"Puestos": None, "Puesto": None}
         self.redimensionando = None
+        self.tiradores = {}
         self.ventanas = {}
         for nombre, cuerpo in construir.items():
             v = self.ventanas[nombre] = ui.Window(
@@ -260,16 +261,16 @@ class Interfaz:
                 ui.Spacer()
             with ui.VStack():
                 ui.Spacer()
-                with ui.ZStack(height=32):
+                with ui.ZStack(height=32, visible=False) as tirador:
                     ui.Rectangle(name="tirador")
                     ui.Image(str(DATOS / "ancho.svg"), width=24, height=32)
                 ui.Spacer()
-            ui.Rectangle(
+            borde = ui.Rectangle(
                 opaque_for_mouse_events=True,
                 style={"background_color": NADA},
-                tooltip="Arrastra para ajustar el ancho",
                 mouse_pressed_fn=empezar,
             )
+            self.tiradores[nombre] = borde, tirador
 
     def _panel(self, nombre):
         ventana = self.ventanas[nombre]
@@ -948,6 +949,12 @@ class Interfaz:
             self.entrada.get_mouse_value(self.raton, carb.input.MouseInput.LEFT_BUTTON),
         )
         punto = self.entrada.get_mouse_coords_pixel(self.raton)
+        for panel, (borde, tirador) in self.tiradores.items():
+            tirador.visible = (
+                panel == self.redimensionando[0]
+                if self.redimensionando
+                else self.ventanas[panel].visible and self._dentro(borde, punto)
+            )
         if self.redimensionando:
             nombre, inicio, anterior = self.redimensionando
             self.tocada = None
@@ -985,18 +992,18 @@ class Interfaz:
             if self.en_lienzo and not self.girando:
                 self._pulsar(ruta, *(v / ui.Workspace.get_dpi_scale() for v in self.pulsado))
 
-    def _en_lienzo(self, punto):
+    @staticmethod
+    def _dentro(w, punto):
         x, y = (v / ui.Workspace.get_dpi_scale() for v in punto)
+        return (
+            w.visible
+            and 0 <= x - w.screen_position_x <= w.computed_width
+            and 0 <= y - w.screen_position_y <= w.computed_height
+        )
 
-        def dentro(w):
-            return (
-                w.visible
-                and 0 <= x - w.screen_position_x <= w.computed_width
-                and 0 <= y - w.screen_position_y <= w.computed_height
-            )
-
-        return dentro(self.marco) and not any(
-            dentro(w)
+    def _en_lienzo(self, punto):
+        return self._dentro(self.marco, punto) and not any(
+            self._dentro(w, punto)
             for w in (
                 self.vistas,
                 self.pisos,
