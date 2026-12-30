@@ -487,7 +487,7 @@ def puerta_muelle():
     f.caja("grafito", (-1.15, -0.89), (-0.34, 0.34), (4.11, 4.24), 0.018)
     f.caja("faro", (-1.12, -0.92), (-0.3, 0.3), (4.09, 4.11))
     f.caja("acero_oscuro", (-0.1, 0), (-1.0, 1.0), (-0.65, -0.04))
-    f.caja("franja_fachada", (-0.195, -0.1), (-0.99, 0.99), (-0.25, -0.04))
+    f.caja("grafito", (-0.195, -0.1), (-0.99, 0.99), (-0.25, -0.04))
     f.objeto(raiz)
     h = Forma("Hoja", (0.25, 0, 0))
     for k in range(6):
@@ -553,6 +553,7 @@ def cercha(forma, desde, hasta, tramos):
 
 
 # Acceso ilustrativo frente a recepción. La escalera se retranquea para dejar libre el vial.
+OFICINAS = (150.5, 186.5)
 ENTRADA = (175.0, 181.0)
 FONDO = 4.0
 
@@ -581,7 +582,7 @@ def frente_oficinas(muros, largo):
     a, b = ENTRADA
     panel, perfil = "panel_fachada", "grafito"
     frente = (-MURO, 0)
-    izq, der = 150.5, 186.5
+    izq, der = OFICINAS
     muros.caja(panel, (0, izq), frente, (PATIO_Z, ALTO_NAVE))
     muros.caja(panel, (der, largo), frente, (PATIO_Z, ALTO_NAVE))
     # Muro cortina con antepechos opacos y lamas sobre los dos pisos de oficinas.
@@ -631,6 +632,38 @@ def frente_oficinas(muros, largo):
         muros.cilindro("estructura", (x, FONDO - 0.14, 1.2), 0.035, 0.8, "z")
 
 
+def revestimiento(muros, largo, ancho, inicio, fin):
+    """Despiece de chapa, zócalo y coronación comunes a los cuatro alzados."""
+
+    def alzado(horizontal, borde, sentido, tramos):
+        def banda(material, tramo, z, vuelo):
+            espesor = sorted((borde, borde + sentido * vuelo))
+            x, y = (tramo, espesor) if horizontal else (espesor, tramo)
+            muros.caja(material, x, y, z)
+
+        longitud = largo if horizontal else ancho
+        banda("grafito", (-0.3, longitud + 0.3), (ALTO_NAVE - 0.38, ALTO_NAVE + 0.23), 0.1)
+        banda("lama", (-0.31, longitud + 0.31), (ALTO_NAVE + 0.23, ALTO_NAVE + 0.29), 0.11)
+        for a, b, base in tramos:
+            if base == 0:
+                banda("piedra", (a, b), (PATIO_Z, 0), 0.035)
+                banda("grafito", (a, b), (0, 0.25), 0.055)
+            # Paños y juntas verticales. Cada tercer módulo acentúa la sombra.
+            for i, t in enumerate(np.linspace(a, b, round((b - a) / 3) + 1)):
+                junta = (t - 0.018, t + 0.018)
+                banda("junta", junta, (max(0.25, base), ALTO_NAVE - 0.38), 0.023)
+                if i % 3 == 0:
+                    banda("lama", (t + 0.02, t + 0.105), (max(0.25, base), ALTO_NAVE - 0.38), 0.14)
+            for z in (3.3, 6.85, 10.4):
+                if z >= base:
+                    banda("junta", (a, b), (z - 0.014, z + 0.014), 0.026)
+
+    alzado(True, -MURO, -1, [(0, OFICINAS[0], 0), (OFICINAS[1], largo, 0)])
+    alzado(True, ancho + MURO, 1, [(0, largo, 0)])
+    alzado(False, -MURO, -1, [(0, inicio, 0), (inicio, fin, 6.85), (fin, ancho, 0)])
+    alzado(False, largo + MURO, 1, [(0, ancho, 0)])
+
+
 def edificio(geo):
     largo, ancho = geo["nave_m"]
     puertas = geo["puertas"].values()
@@ -656,9 +689,7 @@ def edificio(geo):
         rotulo(nombre, (-0.345, eje, 5.25), 0.78, -math.pi / 2)
     muros.caja("antepecho", (-g, 0), (muro, fin), (0, 4.45))
     muros.caja("hormigon", (-g, 0), (base, ancho + g), (z0, 0))
-    muros.caja("franja_fachada", (-g - 0.02, -g), (-g, ancho + g), (8.6, 9.6))
-    for x in ((0, 150.5), (186.5, largo)):
-        muros.caja("franja_fachada", x, (-g - 0.02, -g), (8.6, 9.6))
+    revestimiento(muros, largo, ancho, inicio, fin)
     muros.objeto()
     pilares = Forma("Pilares")
     a, b = (v / 2 for v in geo["pilares"]["seccion_m"])
