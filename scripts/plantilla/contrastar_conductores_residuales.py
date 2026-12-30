@@ -1,14 +1,11 @@
 """Compara dos y tres conductores residuales por turno sobre la jornada de muelles.
 
 Reutiliza el DES de `dimensionar_muelles_des.py` (camiones, playa, muelles,
-pausas y servicios auxiliares) y añade la espera de cada servicio auxiliar.
+pausas y servicios auxiliares) y resume la espera de cada servicio auxiliar.
 Publica `data/fabricacion/resultados/conductores-residuales.json`.
 """
 
 from __future__ import annotations
-
-from collections import deque
-from dataclasses import replace
 
 import numpy as np
 
@@ -42,26 +39,6 @@ METRICAS_CAMION = (
     "pct_camiones_desviados_externo",
     "utilizacion_operarios_con_pausas_pct",
 )
-
-
-class _ColaMedida(deque):
-    """Cola de servicios auxiliares que anota lo que espera cada uno."""
-
-    def __init__(self, sim) -> None:
-        super().__init__()
-        self.sim = sim
-        self.llegadas: deque[float] = deque()
-        self.esperas_min: list[float] = []
-
-    def append(self, duracion_min: float) -> None:
-        super().append(duracion_min)
-        self.llegadas.append(self.sim.ultimo_t)
-
-    def popleft(self) -> float:
-        llegada = self.llegadas.popleft()
-        if llegada >= self.sim.t_inicio_med:
-            self.esperas_min.append(self.sim.ultimo_t - llegada)
-        return super().popleft()
 
 
 def cargas_auxiliares(carga: dict) -> dict[str, float]:
@@ -123,8 +100,8 @@ def simular(
     camiones: list, conductores: int, carga_out_min: float, aux_min_dia: float, **opciones
 ) -> dict:
     """Una réplica: métricas de camión y esperas de los servicios auxiliares."""
-    sim = muelles._SimuladorMuelles(
-        [replace(c) for c in camiones],
+    sim = muelles.SimuladorMuelles(
+        camiones,
         n_in=MUELLES_POR_FLUJO,
         n_out=MUELLES_POR_FLUJO,
         n_operarios=conductores,
@@ -133,12 +110,11 @@ def simular(
         plazas_espera=muelles.PLAZAS_ESPERA_SENS,
         **opciones,
     )
-    cola = _ColaMedida(sim)
-    sim.cola_almacen = cola
     res = sim.ejecutar()
-    esperas = np.array(cola.esperas_min or [0.0])
+    servicios = sim.medida().esperas_auxiliares
+    esperas = servicios if servicios.size else np.zeros(1)
     return {k: res[k] for k in METRICAS_CAMION} | {
-        "servicios_auxiliares": len(cola.esperas_min),
+        "servicios_auxiliares": len(servicios),
         "espera_auxiliar_media_min": float(esperas.mean()),
         "espera_auxiliar_p95_min": float(np.percentile(esperas, 95)),
         "espera_auxiliar_max_min": float(esperas.max()),
