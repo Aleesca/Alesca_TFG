@@ -4,7 +4,7 @@ param(
     [switch]$Comprobar,
     [string]$Video,
     [string]$Archivo,
-    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento')]
+    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento', 'entrada', 'porteria')]
     [string]$Vista = 'recorrido',
     [int]$Puesto = -1,
     [double]$Desde = -1,
@@ -25,7 +25,6 @@ pnpm --dir $PSScriptRoot build
 if ($LASTEXITCODE) { throw 'Fallo al compilar el simulador' }
 
 if ($Comprobar -and $Archivo) { throw 'La comprobación usa siempre la jornada y no admite -Archivo' }
-$version = (Get-Content "$PSScriptRoot/package.json" -Raw | ConvertFrom-Json).version
 $orden = @("$PSScriptRoot/kit/plantasim.kit")
 $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-folder', "$Kit/$_" }
 if ($Archivo) { $orden += "--/plantasim/archivo=$((Resolve-Path $Archivo).Path)" }
@@ -39,8 +38,6 @@ if ($Comprobar) {
     if ($Puesto -ge 0) { $orden += "--/plantasim/puesto=$Puesto" }
     if ($Desde -ge 0) { $orden += "--/plantasim/desde=$($Desde.ToString($cultura))" }
     if ($Hasta -ge 0) { $orden += "--/plantasim/hasta=$($Hasta.ToString($cultura))" }
-} else {
-    $orden += "--/app/window/title=PlantaSim  ·  Simulador de mecanizado e intralogística  v$version"
 }
 & "$Kit/kit/kit.exe" @orden > "$carpeta/kit.txt"
 if ($LASTEXITCODE) { throw "Fallo en Omniverse. Consulta $carpeta/kit.txt" }

@@ -28,6 +28,8 @@ class Simulador:
         self.t = 0.0
         self.modo, self.seleccion = "planta", 0
         self.muelle = None
+        self.abierta = False
+        self.paseo = None
         self.objeto = None  # bastidor o camión elegido, en lugar de una máquina
         self.marcas = ""
         self.estados = True  # peana y baliza con el color del estado de cada máquina
@@ -95,9 +97,41 @@ class Simulador:
             or self.vista is None
             or (modo == "pieza") != (self.modo == "pieza")
         )
+        self.paseo = None
         self.modo = modo
         self.muelle = muelle
         self._por_ver = "velocidad" if cambia_velocidad else True
+
+    def escaleras(self, sentido):
+        pisos = list(self.turno["pisos"])
+        if self.ocupado or self._por_ver or self.paseo or self.modo not in pisos:
+            return
+        origen = pisos.index(self.modo)
+        destino = origen + sentido
+        if 0 <= destino < len(pisos):
+            # Mientras se recorre el tramo se necesitan los dos pisos.
+            self.ver(pisos[max(origen, destino)])
+            self.paseo = (sentido, pisos[destino], None)
+
+    def _caminar(self):
+        sentido, destino, inicio = self.paseo
+        ahora = time.perf_counter()
+        if inicio is None:
+            inicio = ahora
+            self.paseo = (sentido, destino, inicio)
+        t = min(1.0, (ahora - inicio) / 5)
+        pie, fin = self.vista["camara"]["escalera"]
+        u = t if sentido > 0 else 1 - t
+        # El ojo entra y sale por el rellano, a altura constante sobre los peldaños.
+        avance = u * 1.3 - 0.15
+        y = pie[1] + (fin[1] - pie[1]) * max(0, min(1, avance))
+        ojo = [pie[0], y + 1.58, pie[2] + (fin[2] - pie[2]) * avance]
+        pendiente = min(1, u * 10, (1 - u) * 10)
+        desde = [0, 0.16 - 0.58 * sentido * pendiente, sentido]
+        objetivo = [a - b for a, b in zip(ojo, desde, strict=True)]
+        self.encuadrar({"orto": False, "objetivo": objetivo, "desde": desde})
+        if t == 1:
+            self.ver(destino)
 
     def elegir(self, i):
         if self.ocupado:
@@ -175,6 +209,19 @@ class Simulador:
         )
         self.escena.logistica.ver(True, True)
 
+    @property
+    def aerea(self):
+        return self.modo in ("planta", "plano") and not self.muelle
+
+    def alternar_cubierta(self):
+        if self.ocupado or not self.aerea:
+            return
+        self.abierta = not self.abierta
+        self._fachada = not self.abierta
+        self.escena.logistica.ver(self.turno["jornada"], self._fachada)
+        self._por_dibujar = True
+        self._avisar("vista")
+
     def ver_interior(self, activo):
         self.interior, self._por_dibujar = activo, True
 
@@ -207,6 +254,9 @@ class Simulador:
     async def actualizar_vista(self):
         velocidad, self._por_ver = self._por_ver == "velocidad", False
         self.vista = await self.gemelo.pedir("vista", modo=self.modo, seleccion=self.seleccion)
+        self.escena.iluminar_escalera(self.vista["camara"].get("escalera") if self.paseo else None)
+        if self.aerea:
+            self.vista["camara"]["dentro"] = not self.abierta
         velocidades = self.vista["velocidades"]
         if velocidad or self.velocidad not in velocidades["valores"]:
             self.velocidad = velocidades["inicial"]
@@ -218,7 +268,9 @@ class Simulador:
             self.vista["camara"].update(
                 objetivo=[-24 - largo / 2, 0, ancho / 2 - (y - 20)], escala=33, ancho=31
             )
-        if self.modo != "pieza":
+        if self.paseo:
+            self._caminar()
+        elif self.modo != "pieza":
             self.encuadrar(self.vista["camara"])
         cuadro = await self.pedir_cuadro()
         if self.modo == "pieza":
@@ -361,6 +413,8 @@ class Simulador:
             return
         if self._por_ver:
             await self.actualizar_vista()
+        elif self.paseo:
+            self._caminar()
         if len(self._pendientes) == EN_VUELO:
             return
         if self.pausa and not self._por_dibujar and self.campo() == self._campo:

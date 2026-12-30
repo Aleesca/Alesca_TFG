@@ -9,11 +9,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
+import { Box3, BoxGeometry, Raycaster, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
 import { nave, repartir, visibilidad } from "./nave.mjs";
 import { anexos, aplicar, puesto as ver, sitioEn, situacion } from "./poses.mjs";
 import { espejo } from "./espejo.mjs";
-import { oficinistas } from "./oficinas.mjs";
+import { equipar } from "./interiores.mjs";
+import { conectarPisos, oficinistas, tramo } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
 import { PARTES, type Cuerpo, type Postura, agarres, apoyos, cuerpos, delCuerpo, esqueleto, pisar, suelta } from "./personas.mjs";
 import { esquemas } from "./esquemas.mjs";
@@ -23,7 +24,7 @@ import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
-import { AL_MANDO, logistica } from "./logistica3d.mjs";
+import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
 import { fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
@@ -877,6 +878,38 @@ test("la luneta de la Junker suelta el apoyo central solo mientras lo rectifica 
   assert.deepEqual([...retirada.get(true)], [-75.8]);
 });
 
+test("cada escalera atraviesa el forjado y desemboca sobre suelo firme", async () => {
+  const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "nave.glb.gz"))).buffer, "");
+  const pisos = ["baja", "oficina2", "oficina3"].map(nombre => scene.getObjectByName(nombre)!);
+  conectarPisos(pisos);
+  scene.updateMatrixWorld();
+  for (let i = 0; i < 2; i++) {
+    const [[x, y, z], [, h, fin]] = tramo(i);
+    const suelo = (d: number, altura = h) => new Raycaster(new Vector3(x, altura + 0.3, d), new Vector3(0, -1, 0)).intersectObjects(pisos.slice(0, i + 2))[0];
+    const mitad = suelo((z + fin) / 2);
+    assert.equal(mitad.object.name, "Escalera");
+    assert.ok(Math.abs(mitad.point.y - (y + h) / 2) < 0.2);
+    assert.ok(Math.abs(suelo(fin - 0.5).point.y - h) < 0.01);
+    assert.ok(Math.abs(suelo(z + 0.5, y).point.y - y) < 0.03);
+    const borde = new Raycaster(new Vector3(x, h + 1, z + 0.5), new Vector3(0, 0, -1), 0, 0.6);
+    assert.equal(borde.intersectObject(pisos[i + 1]).length > 0, i === 1);
+  }
+});
+
+test("las cabinas y las guías de espera quedan dentro de sus zonas sin ocupar los pasillos", () => {
+  const zonas = planta.plano.elementos.filter(b => b.categoria === "wip" || b.id.startsWith("ASEO-"));
+  assert.ok(zonas.length > 2);
+  for (const b of zonas) {
+    const m = equipar(b, new Vector3());
+    assert.ok(m, b.id);
+    const caja = new Box3().setFromObject(m);
+    assert.ok(caja.min.y >= -1e-5 && caja.max.y > 0.3, b.id);
+    for (const v of [caja.min, caja.max]) {
+      assert.ok(Math.abs(v.x) <= b.ancho_m / 2 + 1e-5 && Math.abs(v.z) <= b.alto_m / 2 + 1e-5, b.id);
+    }
+  }
+});
+
 test("ver el interior solo cambia la carcasa de la máquina elegida y al quitarlo la recupera donde estaba", async () => {
 
   const grupo = new Group(),
@@ -1543,6 +1576,31 @@ test("el zoom recupera la animación solo en los puestos dentro de campo", () =>
   assert.equal(vista(12).detalle(puesto), false);
 });
 
+test("ningún camión cruza una barrera cerrada, ni la rodea, ni pisa la isleta o la garita", () => {
+  const { barreras: sitios, pluma_m, isleta, garita } = recinto.cierre;
+  let cruces = 0;
+  for (const c of jornada.logistica!.camiones)
+    for (const f of c.fases.filter((f) => f.ruta && ["acceso", "salida"].includes(f.nombre)))
+      for (let t = f.inicio_s; t < f.fin_s; t += 0.5) {
+        const p = enPatio(c, recinto.rutas, t)!;
+        if (p.y > -60) continue;
+        const nombre = f.nombre === "salida" ? "Salida" : "Entrada";
+        const cuerpos: [number, number, number, number, number][] = [[p.x, p.y, p.tractora, -1, 5]];
+        for (const m of modulos(p, recinto.enganche_m)) if (m.nombre !== "Dolly") cuerpos.push([m.x, m.y, m.rumbo, m.modelo === "Link" ? -8.8 : -12.1, 1.5]);
+        for (const [x, y, a, atras, delante] of cuerpos)
+          for (let s = atras; s <= delante; s += 0.4)
+            for (const v of [-1.275, 1.275]) {
+              const [px, py] = [x + s * Math.cos(a) - v * Math.sin(a), y + s * Math.sin(a) + v * Math.cos(a)];
+              for (const [x0, y0, x1, y1] of [isleta, garita]) assert.ok(px < x0 || px > x1 || py < y0 || py > y1, `${c.id} pisa en ${px}, ${py}`);
+              if (Math.abs(py - sitios[nombre][1]) > 0.3) continue;
+              assert.equal(barreras([p], sitios, recinto.enganche_m)[nombre], 1, c.id);
+              assert.ok(Math.abs(px - sitios[nombre][0]) < pluma_m, `${c.id} rodea la pluma en ${px}`);
+              cruces++;
+            }
+      }
+  assert.ok(cruces > 100);
+});
+
 test("ocultar el camión conserva su ubicación y al volver al patio se recupera la pose", () => {
   const grupo = new Group();
   const almacen = logistica(grupo, recinto);
@@ -1562,6 +1620,12 @@ test("ocultar el camión conserva su ubicación y al volver al patio se recupera
   assert.ok(almacen.donde(["camion", c.id]));
   almacen.actualizar(jornada, [], t + 2, { fachada: true, ojo: new Vector3(), ve: () => true });
   assert.equal(tractora.visible, false);
+  const cenital = visibilidad({
+    matriz: new Matrix4().makeScale(0.002, 0.002, 0.002).toArray(),
+    ojo: [0, 240, 0], alto: 176, orto: true, fachada: true,
+  });
+  almacen.actualizar(jornada, [], t + 2, cenital);
+  assert.equal(tractora.visible, true);
   almacen.actualizar(jornada, [], fase.fin_s - 1, { ve: () => true });
   assert.equal(tractora.visible, true);
   assert.ok(!tractora.matrix.equals(inicial));

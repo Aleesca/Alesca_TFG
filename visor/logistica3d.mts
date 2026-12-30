@@ -9,7 +9,7 @@ export type Ejes = Record<string, Record<string, Centros>>;
 type Posicion = Pick<Lugar, "x" | "y"> & Partial<Lugar>;
 type Carga = Lugar & { viaja?: boolean; pasillo?: number | false };
 type Partes = Record<string, T.Matrix4 | null>;
-interface Campo { fachada?: boolean; ojo?: T.Vector3; ve(centro: T.Vector3, radio: number): boolean }
+interface Campo { orto?: boolean; fachada?: boolean; ojo?: T.Vector3; ve(centro: T.Vector3, radio: number): boolean }
 // Almacenes, muelles y patio para Omniverse. Solo hay nodos con su modelo y su pose: la malla la carga la aplicación.
 import * as T from "three";
 import { carretillas } from "./carretillas.mjs";
@@ -22,6 +22,9 @@ import { figura, personaje } from "./personajes.mjs";
 
 const SUBE_M = 0.12; // elevación del AGV de taller
 const ALTO_BASTIDOR_M = 1.45;
+const BORDILLO_M = 0.15; // la isleta sobre el patio
+const PLUMA_ABIERTA = 85; // grados
+const EJE_PLUMA = [0, 0, 0.9];
 const HOJA_M = 3.2; // recorrido vertical de la puerta de muelle
 const GRADO = Math.PI / 180;
 const CUADROS = 4; // los que la aplicación puede llevar de retraso
@@ -79,6 +82,20 @@ export const AL_MANDO = {
   },
 };
 const PONER_EN_PIE = new T.Matrix4().makeRotationX(Math.PI / 2);
+
+/** Apertura de cada barrera, de 0 a 1. Sube cuando llega un camión y baja cuando ha pasado entero. */
+export function barreras(camiones: Iterable<Camion>, sitios: Recinto["cierre"]["barreras"], enganche: number) {
+  const abiertas = Object.fromEntries(Object.keys(sitios).map((nombre) => [nombre, 0]));
+  for (const p of camiones) {
+    const nombre = p.fase === "salida" ? "Salida" : "Entrada";
+    const linea = sitios[nombre][1];
+    const morro = p.y + 5 * Math.sin(p.tractora), cola = enCaja(p, [-12.1, 0, 0], enganche).y;
+    const lejos = Math.max(Math.min(morro, cola) - linea, linea - Math.max(morro, cola), 0);
+    const u = Math.max(0, Math.min(1, (8 - lejos) / 6));
+    abiertas[nombre] = Math.max(abiertas[nombre], u * u * (3 - 2 * u));
+  }
+  return abiertas;
+}
 
 export function logistica(grupo: T.Object3D, geo: Recinto) {
   const [largo, ancho] = geo.nave_m;
@@ -247,7 +264,9 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
       camionEn = new Map();
       recientes = [...recientes.slice(1 - CUADROS), [t, sitioDe, camionEn]];
       const visibles = new Set();
-      const interior = campo?.fachada && campo.ojo && campo.ojo.x > -largo / 2 && campo.ojo.x < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
+      // En las vistas aéreas el ojo se proyecta dentro de la planta, pero está sobre la cubierta.
+      const interior = campo?.fachada && !campo.orto && campo.ojo &&
+        Math.abs(campo.ojo.x) < largo / 2 && Math.abs(campo.ojo.z) < ancho / 2;
       for (const c of camiones.values()) {
         const p = enPatio(c, geo.rutas, t);
         if (!p) continue;
@@ -285,6 +304,12 @@ export function logistica(grupo: T.Object3D, geo: Recinto) {
         parte("Rampa");
         parte("Labio", trasladar(0.4 * (1 - rampa), 0, 0));
         parte(ocupada ? "SemaforoRojo" : "SemaforoVerde");
+      }
+      for (const [nombre, abierta] of Object.entries(barreras(camionEn.values(), geo.cierre.barreras, geo.enganche_m))) {
+        const [x, y, giro] = geo.cierre.barreras[nombre];
+        const base = suelo({ x, y, z: PATIO_Z + BORDILLO_M, giro });
+        poner(["Portería", nombre, "Cuerpo"], "Barrera/Cuerpo", base);
+        poner(["Portería", nombre, "Pluma"], "Barrera/Pluma", base.clone().multiply(girar("Y", -PLUMA_ABIERTA * GRADO * abierta, EJE_PLUMA)));
       }
       const ahora = estado(t);
       const huecos = new Array<string>(nombres.length).fill("");

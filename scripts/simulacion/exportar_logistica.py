@@ -2,29 +2,23 @@
 
 import json
 
-from shapely.geometry import LineString
 from shapely.ops import unary_union
 
+import cierre_parcela
 import geometria_logistica as geometria
 import recorridos_camion as recorridos
 from exportar_turno import DESTINO
 
-# Semiancho de la calzada dibujada alrededor de los recorridos.
-CALZADA_M = 3.5
+# Margen entre el barrido de cada camión y el borde de la calzada.
+RESGUARDO_M = 1.0
 PATIO_Z_M = -1.3  # cota del patio respecto a la nave
 
 
 def calzada(rutas):
-    """Firme ilustrativo que cubre todos los recorridos fuera del patio."""
-    ejes = [LineString([p[1:3] for p in r["poses"]]).buffer(CALZADA_M) for r in rutas.values()]
-    firme = unary_union(ejes).simplify(0.05)
-    return [
-        {
-            "contorno": [[round(v, 2) for v in p] for p in g.exterior.coords[:-1]],
-            "huecos": [[[round(v, 2) for v in p] for p in h.coords[:-1]] for h in g.interiors],
-        }
-        for g in getattr(firme, "geoms", [firme])
-    ]
+    """Firme que cubre los barridos de todos los recorridos, con los conjuntos largos."""
+    barridos = [recorridos.barrido(r["poses"]) for r in rutas.values()]
+    # El cierre morfológico une los dos carriles cuando entre ellos queda menos de 3 m.
+    return unary_union(barridos).buffer(RESGUARDO_M + 1.5).buffer(-1.5).simplify(0.05)
 
 
 if __name__ == "__main__":
@@ -34,7 +28,7 @@ if __name__ == "__main__":
         "patio_z_m": PATIO_Z_M,
         "enganche_m": recorridos.ENGANCHE,
         "rutas": rutas,
-        "calzada": calzada(rutas),
+        "cierre": cierre_parcela.calcular(calzada(rutas)),
     }
     ruta = DESTINO / "logistica.json"
     ruta.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

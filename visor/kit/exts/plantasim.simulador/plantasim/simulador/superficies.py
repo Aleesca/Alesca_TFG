@@ -31,14 +31,22 @@ SUPERFICIES = {
     "amarillo": (0xF2B705, 0.0, 0.5),
     "panel_puerta": (0xC8CDD0, 0.0, 0.45),
     "vidrio_oscuro": (0x10161A, 0.0, 0.06),
-    "panel_fachada": (0xB9C0C4, 0.2, 0.45),
-    "franja_fachada": (0x17446E, 0.2, 0.42),
-    "chapa_cubierta": (0x9CA3A8, 0.6, 0.5),
+    "grafito": (0x212D36, 0.45, 0.32),
+    "antracita": (0x383E42, 0.3, 0.42),  # RAL 7016
+    "rojo_senal": (0xB4121B, 0.0, 0.45),
+    "antepecho": (0x324753, 0.35, 0.22),
+    "lama": (0xDFE3E2, 0.32, 0.35),
+    "piedra": (0xBAB8AC, 0.02, 0.72, "hormigon", 3.0),
+    "panel_fachada": (0xBFC6C7, 0.32, 0.42),
+    "junta": (0x647078, 0.28, 0.47),
+    "chapa_cubierta": (0x8B969B, 0.46, 0.5),
     "estructura": (0xD5D9DB, 0.0, 0.5),
     "hormigon": (0xA8A59F, 0.0, 0.8, "hormigon", 6.0),
     "hormigon_patio": (0x9B9993, 0.0, 0.85, "hormigon", 8.0),
     "asfalto": (0x46484A, 0.0, 0.92, "asfalto", 4.0),
     "terreno": (0x7D7350, 0.0, 1.0, "terreno", 18.0),
+    "mantillo": (0x513E2D, 0.0, 0.93, "terreno", 1.6),
+    "pradera": (0x718047, 0.0, 0.9, "terreno", 5.0),
     "grava": (0x99907E, 0.0, 1.0, "terreno", 9.0),
     "pintura_blanca": (0xE9E9E4, 0.0, 0.7),
     "pintura_amarilla": (0xE8B400, 0.0, 0.7),
@@ -63,12 +71,44 @@ TINTE = 2.0
 
 
 def _entradas(nombre, carpeta):
+    if nombre.startswith(
+        ("tree_small_02", "wild_rooibos_bush", "grass_medium_01", "flower_gazania")
+    ):
+        prefijo = nombre.removesuffix("_trunk").replace("_branches", "_branch")
+        if nombre.startswith("wild_rooibos_bush"):
+            prefijo = "wild_rooibos_bush"
+            yield "diffuse_tint", F.Color3f, Gf.Vec3f(1.5, 2.3, 1.3)
+        if nombre.startswith("grass_medium_01"):
+            yield "diffuse_tint", F.Color3f, Gf.Vec3f(2.2, 2.9, 1.7)
+        for canal, entrada in (
+            ("diff", "diffuse_texture"),
+            ("nor_gl", "normalmap_texture"),
+            ("rough", "reflectionroughness_texture"),
+            ("alpha", "opacity_texture"),
+        ):
+            archivo = next(carpeta.glob(f"{prefijo}_{canal}_1k.*"), None)
+            if archivo:
+                yield entrada, F.Asset, Sdf.AssetPath(archivo.as_posix())
+                if canal == "alpha":
+                    yield "enable_opacity", F.Bool, True
+                    yield "enable_opacity_texture", F.Bool, True
+                    yield "opacity_threshold", F.Float, 0.42
+                if canal == "rough":
+                    yield "reflection_roughness_texture_influence", F.Float, 1.0
+        return
     if nombre in LUCES:
         rgb, intensidad = LUCES[nombre]
         yield "diffuse_color_constant", F.Color3f, tono(rgb)
         yield "enable_emission", F.Bool, True
         yield "emissive_color", F.Color3f, tono(rgb)
         yield "emissive_intensity", F.Float, intensidad
+        return
+    if nombre == "vidrio_azul":
+        yield "diffuse_color_constant", F.Color3f, tono(0x466976)
+        yield "enable_opacity", F.Bool, True
+        yield "opacity_constant", F.Float, 0.66
+        yield "reflection_roughness_constant", F.Float, 0.11
+        yield "metallic_constant", F.Float, 0.35
         return
     if nombre == "lucernario":
         yield "diffuse_color_constant", F.Color3f, Gf.Vec3f(0.85, 0.92, 0.95)

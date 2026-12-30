@@ -68,6 +68,11 @@ class Logistica:
                 self._cargar(self.vehiculos, VEHICULOS, oculto=True)
             for hijo in self.etapa.GetPrimAtPath(self.vehiculos).GetChildren():
                 nombre = hijo.GetName()
+                # Los nombres TurismoNNN cambian al regenerar el catálogo local.
+                if nombre.startswith("Turismo") and any(
+                    "buggy" in m.GetName().lower() for m in Usd.PrimRange(hijo)
+                ):
+                    continue
                 if nombre.startswith("Semirremolque"):
                     # Solo cajas con hojas traseras a la altura de la plataforma del muelle.
                     puerta = hijo.GetChild("PuertaI")
@@ -415,13 +420,12 @@ class Logistica:
         )
 
     def ver(self, jornada, dentro):
-        """El recinto solo aparece con una jornada abierta. En las vistas aéreas del edificio solo quedan
-        los pilares."""
+        """El turno corto también admite la envolvente, sin activar el patio."""
         cierre = [p for p in self.edificio.GetChildren() if p.GetName() != "Pilares"]
         for prim, visible in (
             (self.etapa.GetPrimAtPath(self.raiz), jornada),
             (self.patio, jornada),
-            (self.edificio, jornada),
+            (self.edificio, jornada or dentro),
             *((prim, dentro) for prim in cierre),
         ):
             UsdGeom.Imageable(prim).CreateVisibilityAttr().Set(

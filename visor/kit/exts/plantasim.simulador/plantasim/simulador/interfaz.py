@@ -491,6 +491,13 @@ class Interfaz:
                 ui.Spacer(width=4)
                 self.vistas = ui.ZStack(width=0)
                 self.pisos = ui.ZStack(width=0, visible=False)
+                self.cubierta = ui.Button(
+                    "Abrir nave",
+                    width=0,
+                    visible=False,
+                    name="conmutador",
+                    clicked_fn=self.s.alternar_cubierta,
+                )
                 ui.Spacer()
                 self.marcado = ui.Frame(width=220, visible=False)
                 self.detener = ui.Button(
@@ -512,6 +519,21 @@ class Interfaz:
                     ui.Rectangle(name="papel")
                     self.lectura = ui.Label("", style={"font_size": 14, "margin_width": 10})
                 ui.Spacer(width=6)
+                self.subir = ui.Button(
+                    "Subir",
+                    width=0,
+                    visible=False,
+                    name="conmutador",
+                    clicked_fn=partial(self.s.escaleras, 1),
+                )
+                ui.Spacer(width=6)
+                self.bajar = ui.Button(
+                    "Bajar",
+                    width=0,
+                    visible=False,
+                    name="conmutador",
+                    clicked_fn=partial(self.s.escaleras, -1),
+                )
                 self.inventario = ui.Button(
                     "Inventario",
                     width=0,
@@ -727,7 +749,12 @@ class Interfaz:
         for k, b in self.b_piso.items():
             b.checked = k == s.modo
         self.pisos.visible = dentro
-        self.rotulos.visible = s.modo in ("planta", "plano")
+        pisos = list(s.turno["pisos"])
+        self.subir.visible = dentro and not s.paseo and s.modo != pisos[-1]
+        self.bajar.visible = dentro and not s.paseo and s.modo != pisos[0]
+        self.cubierta.visible = s.aerea
+        self.cubierta.text = "Cerrar nave" if s.abierta else "Abrir nave"
+        self.rotulos.visible = s.aerea and s.abierta
         self.marcado.visible = s.turno["jornada"] and s.modo != "pieza"
         self.inventario.visible = s.modo in s.turno["recinto"]
         self.inventario.checked = self.existencias.visible = (
@@ -1007,9 +1034,12 @@ class Interfaz:
             for w in (
                 self.vistas,
                 self.pisos,
+                self.cubierta,
                 self.detener,
                 self.leyenda,
                 self.marcado,
+                self.subir,
+                self.bajar,
                 self.inventario,
                 self.interior,
                 self.existencias,
@@ -1303,7 +1333,14 @@ class Interfaz:
 
     def _habilitar(self, activo):
         self.s.ocupado = not activo
-        for w in (*(v.frame for v in self.ventanas.values()), self.vistas, self.pisos):
+        for w in (
+            *(v.frame for v in self.ventanas.values()),
+            self.vistas,
+            self.pisos,
+            self.cubierta,
+            self.subir,
+            self.bajar,
+        ):
             w.enabled = activo
 
     def _dialogo(self):

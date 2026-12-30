@@ -90,6 +90,19 @@ class Escena:
         self.personajes = Personajes(etapa, self.fabric, BASE)
         self.exterior = Exterior(self.logistica, sol, cielo, mirar)
 
+        self.apliques = []
+        for i in range(3):
+            luz = UsdLux.SphereLight.Define(etapa, BASE.AppendChild(f"Escalera{i}"))
+            luz.CreateRadiusAttr(0.16)
+            self.apliques.append((luz.CreateIntensityAttr(0), luz.AddTranslateOp()))
+
+    def iluminar_escalera(self, tramo):
+        for i, (intensidad, posicion) in enumerate(self.apliques):
+            intensidad.Set(18000 if tramo else 0)
+            if tramo:
+                pie, fin = (Gf.Vec3d(*p) for p in tramo)
+                posicion.Set(pie + (fin - pie) * (i / 2) + Gf.Vec3d(0, 2.65, 0))
+
     def colorear(self, puestos, visible):
         """Muestra o esconde la peana y la baliza con el estado de cada puesto. Son sobreescrituras en su propia capa."""
         self.ocultos = [

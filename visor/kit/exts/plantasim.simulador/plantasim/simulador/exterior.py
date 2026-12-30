@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import numpy as np
 from pxr import Gf, UsdGeom, UsdLux, Vt
 
+from .jardines import plantar
 from .superficies import tono
 
 # Tarancón. El norte geográfico está a 131,5° del norte de proyecto, en sentido horario.
@@ -13,6 +14,7 @@ HUSO_H = 1  # las jornadas exportadas son de invierno
 CADA_S = 60  # la luz no se recalcula más a menudo
 SOL_DIA, CIELO_DIA, CIELO_NOCHE = 3500, 1000, 12
 FAROLAS_X_M, FAROLAS_Y_M = np.arange(16, 185, 24), -28.0  # entre las dos filas centrales de plazas
+FAROLAS_PORTERIA_M = ((60.0, -103.0), (61.5, -114.0))  # vuelan hacia el carril de entrada
 FAROLA_M = (1.42, 8.1)  # vuelo y altura de su luz
 PROYECTORES_Y_M, PROYECTOR_M = (57.0, 65.4, 73.9, 82.4, 90.5), (0.45, 7.6)
 TURNO_S = 8 * 3600
@@ -60,8 +62,29 @@ class Exterior:
         self.presentes = None
         with recinto.capa("iluminacion"):
             self._focos()
+        with recinto.capa("patio"):
+            self._cierre()
+            plantar(recinto)
         with recinto.capa("vehiculos"):
             self._coches()
+
+    def _cierre(self):
+        r, cierre = self.recinto, self.recinto.geo["cierre"]
+        z = r.geo["patio_z_m"]
+        machones = [(x, y, 0, 1) for x, y in cierre["machones"]]
+        for modelo, sitios in (
+            ("CierreFrente", cierre["frente"]),
+            ("CierreLindero", cierre["lindero"]),
+            ("Machon", machones),
+        ):
+            panos = r.instancias(
+                modelo,
+                [r.modelo(modelo)],
+                [0] * len(sitios),
+                [(x, y, z) for x, y, *_ in sitios],
+                [giro for _, _, giro, _ in sitios],
+            )
+            panos.CreateScalesAttr(Vt.Vec3fArray([Gf.Vec3f(p[3], 1, 1) for p in sitios]))
 
     def _focos(self):
         r = self.recinto
@@ -69,6 +92,8 @@ class Exterior:
         farolas = [(x, FAROLAS_Y_M, z) for x in FAROLAS_X_M]
         # Dos brazos por poste, uno a cada fila.
         dobles, giros = farolas * 2, [90] * len(farolas) + [-90] * len(farolas)
+        porteria = [(x, y, z) for x, y in FAROLAS_PORTERIA_M]
+        dobles, giros = dobles + porteria, giros + [180] * len(porteria)
         r.instancias("Farolas", [r.modelo("Farola")], [0] * len(dobles), dobles, giros)
         proyectores = [(0, y, PROYECTOR_M[1]) for y in PROYECTORES_Y_M]
         r.instancias(
@@ -79,6 +104,7 @@ class Exterior:
         lugares = [
             (x, y + s * FAROLA_M[0], z + FAROLA_M[1] - 0.05) for x, y, _ in farolas for s in (1, -1)
         ]
+        lugares += [(x - FAROLA_M[0], y, z + FAROLA_M[1] - 0.05) for x, y, _ in porteria]
         lugares += [(-PROYECTOR_M[0], y, zp - 0.05) for _, y, zp in proyectores]
         for k, lugar in enumerate(lugares):
             luz = UsdLux.DiskLight.Define(r.etapa, luces.AppendChild(f"Foco{k + 1}"))

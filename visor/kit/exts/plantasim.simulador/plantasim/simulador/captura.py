@@ -171,6 +171,7 @@ async def grabar_turno(simulador, orden):
     recorrido = orden["vista"] == "recorrido"
     if orden.get("puesto") is not None:
         simulador.seleccion = int(orden["puesto"])
+    simulador.abierta = recorrido
     simulador.ver("planta" if recorrido else orden["vista"])
     await simulador.actualizar_vista()
     simulador.mover(float(orden.get("desde", simulador.turno["inicio_s"])))

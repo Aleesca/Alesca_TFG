@@ -47,11 +47,17 @@ por situar puerta accesible, pasos entre filas y resguardos.
 Mantener en el acceso pesado un puesto de registro y vigilancia por turno,
 con visión de las dos barreras. Comprobar como reserva de estudio la
 [caseta de 4 × 2,4 m](../docs/costes-fabricacion.md#costes-complementarios-del-cierre)
-fuera del barrido y del vial de bomberos. Falta acotar su posición, el acceso
-a aseo, el relevo del vigilante y la longitud de cola antes de la barrera.
-Las cuatro esperas del patio no acreditan capacidad de registro. Hasta medir
-ese tiempo, autorizar la llegada desde origen solo con destino libre y sin
-espera en calle París. Dar prioridad a bomberos en los cruces del vial y
+fuera del barrido y del vial de bomberos. La [propuesta de portería](../scripts/distribucion_planta/cierre_parcela.py)
+la sitúa al este del carril de entrada, porque entre los barridos de entrada y
+salida solo cabe una isleta. La barrera de entrada queda retirada de la calle para que un
+semirremolque de `16,5 m` espere dentro de la finca. EMS y dúo-tráiler no
+caben enteros ante ella, así que la portería la abre antes de que dejen la calle.
+A la salida giran siempre hacia el este del plano para no invadir el carril contrario. El [vial de acceso](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
+lleva la entrada y la salida por carriles separados. La barrera de salida va más
+cerca de la calle que la de entrada, donde los conjuntos largos ya están rectos, y
+su pluma de `6 m` cierra todo el carril. Faltan el acceso a aseo y el relevo del vigilante.
+El tiempo de registro se supone despreciable y no se calcula. Autorizar la
+llegada desde origen solo con destino libre y sin espera en calle París. Dar prioridad a bomberos en los cruces del vial y
 mantener la ventana exclusiva para conjuntos largos.
 
 Aplicar el máximo entre exigencia urbanística y demanda operativa. Para la
@@ -165,8 +171,8 @@ custom (`32,10 m`, frente a `31,99 m` del vehículo de estudio). Ambos se
 programan en ventanas exclusivas. El DWG incorpora los cuatro giros del
 vial PCI, los retrocesos desde pose prealineada y las entradas y salidas
 independientes de las esperas con las vecinas ocupadas. La aceptación de
-la implantación real requiere enlazar el acceso y la pose inicial de
-retroceso con calle París y acreditar la disponibilidad del PCI en los
+la implantación real requiere enlazar la pose inicial de retroceso con el
+acceso y acreditar la disponibilidad del PCI en los
 cruces, su gálibo y capacidad portante.
 
 Para una implantación real, la comprobación del acceso abarca la trayectoria

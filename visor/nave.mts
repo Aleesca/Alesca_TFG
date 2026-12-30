@@ -22,7 +22,8 @@ export interface Posicion {
 import * as T from "three";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
-import { oficinistas } from "./oficinas.mjs";
+import { equipar } from "./interiores.mjs";
+import { conectarPisos, oficinistas, tramo } from "./oficinas.mjs";
 import { esqueleto } from "./personas.mjs";
 import { amarres, anexos, posesDe, puesto, situacion } from "./poses.mjs";
 import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
@@ -190,7 +191,9 @@ export const RECINTO: Record<string, number[][]> = {
   expedicion: [[21, 73, 6], [0, 64.5, 1]],
   pasillo: [[37, 90.2, 2.4], [12, 90.4, 2.6]],
   patio: [[-46, 44, 9], [-8, 76, 1]],
+  entrada: [[166, -34, 6], [170, 0, 3.8]],
   aparcamiento: [[20, -62, 14], [75, -22, -1]],
+  porteria: [[73, -137, 5.5], [53, -98, 0.2]],
 };
 const PISOS = ["baja", "oficina2", "oficina3"];
 // Cámara de cada vista. `escala` y `ancho` son la media altura y la media anchura que deben caber.
@@ -217,11 +220,12 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
   }
   if (piso >= 0)
     return {
+      escalera: piso ? tramo(piso - 1) : null,
       ...{ orto: true, piso, escala: piso ? 13 : 19, ancho: 22 },
       ...{ objetivo: [72, piso * 3.55, piso ? 36.6 : 44.6], desde: [4, 38, 25] },
     };
   const desde = modo === "plano" ? [0, 240, 0.001] : [30, 230, 127];
-  return { orto: true, piso, escala: 75, ancho: 109, objetivo: [0, 0, 0], desde };
+  return { orto: true, piso, escala: 88, ancho: 116, objetivo: [0, 0, 0], desde };
 }
 
 // En perspectiva, la altura de la ventana se mide a un metro del ojo.
@@ -231,6 +235,7 @@ export function visibilidad({ matriz, ojo, alto, orto, fachada }: Campo) {
   const ve = (centro: T.Vector3, radio: number) => campo.intersectsSphere(new T.Sphere(centro, radio));
   return {
     ojo: origen,
+    orto,
     fachada,
     ve,
     detalle: ({ centro, tam }: Pick<Posicion, "centro" | "tam">) =>
@@ -251,6 +256,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   for (const [id, dibujar] of Object.entries(esquemas)) maquinas[id] = dibujar();
   const plantilla = (id: string) => modelos.getObjectByName(id)!;
   const pisos = PISOS.map(plantilla);
+  conectarPisos(pisos);
   const almacen = plantilla("almacen");
   grupo.add(...pisos, almacen);
   for (const p of grupo.children)
@@ -313,6 +319,8 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   for (const b of plano.elementos) {
     const { x_m: x, y_m: y, ancho_m: w, alto_m: h } = b;
     const p = origen(x + w / 2, y + h / 2);
+    const equipo = equipar(b, p);
+    if (equipo) grupo.add(equipo);
     losa(p.x, p.z, w - 0.04, h - 0.04, paleta[b.categoria] ?? 0xcad3da);
     if (b.categoria === "aisle")
       for (const sign of [-1, 1]) {
@@ -327,7 +335,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         );
       }
     const ids = unidades.flatMap((u, j) => (u.bloque === b.id ? [j] : []));
-    if (ids.length || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
+    if (ids.length || equipo || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
       const label = crearRotulo(b.id === "SUP-08-PB" ? "SUP-08 · Oficinas" : b.id);
       rotulos.push({
         ids,

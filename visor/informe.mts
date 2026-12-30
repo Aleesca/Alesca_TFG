@@ -18,7 +18,7 @@ import { clave, cuantos, faseEn } from "./turno.mjs";
 
 export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
 // Vistas de almacenes, muelles y patio, con una jornada abierta.
-export const VISTAS_RECINTO = { recepcion: "Recepción", expedicion: "Expedición", pasillo: "Pasillo", patio: "Patio", aparcamiento: "Aparcamiento" };
+export const VISTAS_RECINTO = { recepcion: "Recepción", expedicion: "Expedición", pasillo: "Pasillo", patio: "Patio", aparcamiento: "Aparcamiento", entrada: "Entrada", porteria: "Portería" };
 export const PISOS = { baja: "Baja", oficina2: "Segunda", oficina3: "Tercera" };
 // Desde esta velocidad las personas se desplazan sin mover las piernas.
 export const SIN_ZANCADA = 30;

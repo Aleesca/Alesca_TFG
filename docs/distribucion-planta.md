@@ -179,21 +179,27 @@ contrahuella y la altura salvada por tramo.
 ### Planos de implantación y maniobras
 
 El [DWG de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
-continúa la numeración con cuatro láminas A2. Usa el cajetín, los estilos y el
+continúa la numeración con seis láminas A2. Usa el cajetín, los estilos y el
 bloque `TFG-NAVE-U45` de los planos de la nave. El bloque es una copia: si cambia
 la nave hay que volver a insertarlo.
 
 | Plano | Contenido | Escala |
 | --- | --- | --- |
-| 06 | Implantación en la parcela, superficies y accesos | 1:1000 |
+| 06 | Implantación en la parcela, superficies y vial de acceso acotado | 1:1000 |
 | 07 | Retroceso y salida del articulado en cada muelle | 1:500 |
 | 08 | Entrada y salida de las esperas, acceso y salida a calle París | 1:500 y 1:1000 |
 | 09 | EMS, dúo-tráiler y detalle de un muelle | 1:500, 1:1000 y 1:100 |
+| 10 | Enlace con calle París: boca, vado, portón y portería | 1:200 |
+| 11 | Giros de entrada y salida del articulado, el EMS y el dúo-tráiler | 1:500 |
+
+La lámina 11 sigue la presentación de proyectos publicados, como el de
+[Kilcock](https://kildarecoco.ie/AllServices/Planning/Part8Schemes/Community/KilcockCommunityCentre/06736800XXDRTP00001P1Swept%20Path%20Analysis%2012m%20Coach.pdf):
+una viñeta por maniobra con el vehículo en posiciones sucesivas.
 
 Todas las ventanas miran la misma base y cada una muestra solo las capas de su
 maniobra. El azul indica avance y el naranja, retroceso. El contorno continuo
 corresponde a los barridos de salida; el discontinuo, a los de retroceso, esperas
-y acceso; y la trama, a las prolongaciones dibujadas. En las láminas, `R1` y `R2`
+y acceso; y la trama, a las prolongaciones hasta la calle. En las láminas, `R1` y `R2`
 son los muelles `IN-1` e `IN-2`, y `E1` y `E2`, los muelles `OUT-1` y `OUT-2`.
 
 Los barridos de salida se obtuvieron en su día con AutoTURN Pro 12.2, en versión
@@ -1216,20 +1222,49 @@ El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada fren
 `12,0 m`. El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
 contiene en sus [láminas 06 a 09](#planos-de-implantación-y-maniobras) el giro
 al sur desde los cuatro muelles y su prolongación hasta el interior del lindero
-de calle París. El barrido de salida es el tramo de
-maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
-La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
+de calle París. Los seis corredores confluyen antes del vial de bomberos sur en
+un solo carril de salida. El barrido de salida es el tramo de
+maniobra junto al muelle. La prolongación de los convencionales está dibujada como
+polilínea auxiliar de ancho fijo. La de EMS y dúo-tráiler es su barrido calculado.
+La tabla recoge ambos, medidos sobre el DWG en las coordenadas del
 escenario convencional, que comparten las seis salidas. El fondo se mide desde
 la fachada `x = -77 m`.
 
 | Salida | Fondo del barrido de salida (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
 | --- | ---: | ---: | ---: | ---: |
-| `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 31,950 | 24,331 | 17,550 |
+| `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 34,950 | 24,331 | 14,598 |
 | `OUT-2` · MdF 2016 ES (`A53F` / `10E42`) | 34,883 | 34,950 | 21,341 | 14,550 |
-| `IN-1` · MdF 2016 ES (`AB03` / `10E4F`) | 31,883 | 31,950 | 24,339 | 17,550 |
+| `IN-1` · MdF 2016 ES (`AB03` / `10E4F`) | 31,883 | 34,950 | 24,339 | 14,598 |
 | `IN-2` · MdF 2016 ES (`B19C` / `10E5C`) | 34,883 | 34,950 | 21,340 | 14,550 |
-| `OUT-1` · Custom EMS Fliegl-Schmitz 390 (`C17F` / `10F13`) | 40,992 | 41,610 | 14,676 | 7,890 |
-| `OUT-1` · Custom Duo Krone Schmitz 390 (`D856` / `10F1F`) | 48,573 | 48,050 | 8,241 | 1,450 |
+| `OUT-1` · Custom EMS Fliegl-Schmitz 390 (`C17F` / `10F13`) | 40,992 | 41,180 | 15,106 | 8,320 |
+| `OUT-1` · Custom Duo Krone Schmitz 390 (`D856` / `10F1F`) | 48,573 | 47,269 | 9,051 | 2,231 |
+
+El vial de acceso (`1235F`) une el patio con calle París y tiene un carril de
+entrada y otro de salida, cada uno a su derecha. Se dimensiona con los barridos del
+articulado, el EMS y el dúo-tráiler, no con un ancho fijo alrededor del eje, porque
+en curva los remolques se abren hacia dentro. La guía de
+[Neath Port Talbot](https://media.npt.gov.uk/media/nwlnupti/3-section-b-industrial-and-commercial-nptcbc.docx)
+para accesos industriales pide `0,5 m` del barrido al bordillo y `1,1 m` entre los
+barridos de dos sentidos. El vial toma `1 m` al borde, el doble de ese mínimo, y
+separa los carriles en las curvas para que también quepa el cruce de dos conjuntos
+largos. Lo comprueba
+[`test_geometria_logistica.py`](../tests/distribucion_planta/test_geometria_logistica.py).
+El patio sigue reservado a los conjuntos largos durante su maniobra.
+
+Los planos 10 y 11 definen el enlace con calle París, medida en la ortofoto PNOA:
+
+- **Boca.** Los bordillos tienen radio `20 m` al oeste y `15 m` al este, el mínimo de
+  la misma guía. El portón deja unos `22 m`, porque los barridos de entrada y salida
+  se abren al girar. El firme, las rasantes y el desagüe corresponden al
+  [proyecto constructivo](#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
+- **Giros.** Los tres vehículos entran desde los dos sentidos de la calle con al menos
+  `0,5 m` a bordillos e isleta. El articulado también sale hacia los dos.
+- **Salida de los conjuntos largos.** El EMS y el dúo-tráiler salen siempre hacia el
+  este del plano. Hacia el oeste invadirían el carril contrario al girar. Desde el
+  este se vuelve al enlace de la A-3 por calle Londres, según
+  [OpenStreetMap](https://www.openstreetmap.org/way/544865486).
+- **Entrada de los conjuntos largos.** Llegan en su ventana reservada y la portería
+  abre la barrera antes de que dejen la calle. Así no se detienen sobre la acera.
 
 Los convencionales (`16,50 m`) salieron con las puertas contiguas ocupadas en el
 ensayo, aunque las puertas exteriores necesitan avance recto y rebasan la playa de
@@ -1258,8 +1293,8 @@ el articulado de `16,49 × 2,55 m`:
 
 - El acceso interior (`11368`) queda dentro de la parcela y cruza el
   PCI sur. La interfaz de `2,55 m` de ancho (`11416`)
-  prolonga el extremo del barrido hasta el lindero. Para enlazar con
-  calle París faltan bordillos, ancho, rasantes y geometría del entronque.
+  prolonga el extremo del barrido hasta el lindero. El enlace con la calle
+  está en los planos 10 y 11.
 - Los cuatro retrocesos (`11369`–`1136C`) llegan alineados desde una
   pose prealineada, sin tocar los camiones atracados contiguos ni el PCI. Falta
   enlazar esa pose con la llegada desde el vial exterior.
@@ -1294,16 +1329,17 @@ Las reservas `D1`–`D3` (`11410`, `11412`, `11414`) alojan una
 huella de `16,49 × 3,00 m` dentro de la parcela y a `2,00 m` del PCI.
 La comprobación de solapes confirma espacio para detenerse. Las reservas
 son de estudio porque falta verificar su conexión con cada trayectoria:
-`D2` queda fuera de varios corredores de salida y `D3` solo se
+`D2` coincide solo en parte con los corredores de salida, que ahí aún se
+están juntando, y `D3` solo se
 superpone al corredor de entrada de la plaza 2. Se requiere una ruta hasta el
 punto de detención de cada cruce antes de implantar el paso alternado con
 prioridad de bomberos. El vial queda libre de espera y estacionamiento.
 
 El estudio del TFG queda cerrado para el dimensionado de los cuatro
 muelles, las cuatro esperas y el contraste geométrico interior de I-12.
-La implantación real requiere verificar la continuidad de las maniobras
-desde calle París, la disponibilidad del PCI en los cruces y el detalle
-constructivo del acceso peatonal y de los equipos de muelle.
+La implantación real requiere la autorización del enlace con calle París, la
+disponibilidad del PCI en los cruces y el detalle constructivo del acceso
+peatonal y de los equipos de muelle.
 [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras.py) ·
 [Valoración del patio de 49 m](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12) ·
 [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)
@@ -1611,6 +1647,7 @@ confirmación municipal):
 | Ámbito | Límite fuera del alcance digital / sin consulta externa | Efecto acotado |
 | --- | --- | --- |
 | Encaje operativo y pruebas físicas | Maniobras y concurrencia física peatón–equipo en cruces, verificación real de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías), eventual paso de `TRUNK-DIV-W` a bolsa y pruebas FAT/SAT en nave | Reservas interiores (`OP-20-RES` y `RES-*`) mantenidas como envolvente |
+| Urbanización exterior | Proyecto constructivo del acceso y de la explanada: topografía, rasantes, firmes, desagüe, arbolado, servicios existentes y licencia de vado | Boca, vial y portería definidos en planta por los giros de los camiones |
 | Proveedores y normas de acceso no íntegro | Central de fluidos, dotación definitiva de CMM y lotes de auditoría, adjudicación comercial de marcas, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
 | Nave, `SUP-08`, `5N` y confirmación municipal/PCI | Placa residual real (`RRE200H` cribada), losa y holguras `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), redes, ventilación, divisiones, accesibilidad constructiva, carga de fuego y sectorización `RD 164/2025`, cálculo `SI 3-4`, cabina **`UNE-EN 81-70`** y confirmación municipal | Hipótesis de retícula, cubierta (`10,0–10,5 m`) y sector `SUP-08` cerradas a nivel conceptual |
 

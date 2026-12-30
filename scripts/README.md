@@ -155,6 +155,7 @@ Almacenamiento preliminar, envolvente, encajes espaciales I/U y comercial, aparc
 | [`_encaje_iu_html.py`](distribucion_planta/_encaje_iu_html.py) | Generación SVG y HTML interactivo para el esquema general I/U y I-45/U-45. |
 | [`calcular_almacenamiento_preliminar.py`](distribucion_planta/calcular_almacenamiento_preliminar.py) | Construye disposiciones selectivas de la reserva, sin certificar el encaje. |
 | [`calcular_aparcamiento_operativo.py`](distribucion_planta/calcular_aparcamiento_operativo.py) | Demanda de aparcamiento, plazas PMR, itinerarios peatonales y recuento de plazas en plano. |
+| [`cierre_parcela.py`](distribucion_planta/cierre_parcela.py) | Traza para el visor el cierre, la portería, los accesos desde calle París y las zonas verdes. |
 | [`calcular_recorridos_a_pie.py`](distribucion_planta/calcular_recorridos_a_pie.py) | Sitio del operario de cada máquina y camino a pie más corto entre todos. |
 | [`calcular_encaje_comercial.py`](distribucion_planta/calcular_encaje_comercial.py) | Redibujo comercial compactado en paridad de I-45-COM y U-45-COM sobre el programa común 5N/5N. |
 | [`calcular_encaje_espacial_iu.py`](distribucion_planta/calcular_encaje_espacial_iu.py) | Programa espacial de tres familias, contraste geométrico I/U y distancias O-D. |
