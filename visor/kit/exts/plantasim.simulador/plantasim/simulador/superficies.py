@@ -43,6 +43,8 @@ SUPERFICIES = {
     "hormigon_patio": (0x9B9993, 0.0, 0.85, "hormigon", 8.0),
     "asfalto": (0x46484A, 0.0, 0.92, "asfalto", 4.0),
     "terreno": (0x7D7350, 0.0, 1.0, "terreno", 18.0),
+    "mantillo": (0x513E2D, 0.0, 0.93, "terreno", 1.6),
+    "pradera": (0x718047, 0.0, 0.9, "terreno", 5.0),
     "grava": (0x99907E, 0.0, 1.0, "terreno", 9.0),
     "pintura_blanca": (0xE9E9E4, 0.0, 0.7),
     "pintura_amarilla": (0xE8B400, 0.0, 0.7),
@@ -67,6 +69,29 @@ TINTE = 2.0
 
 
 def _entradas(nombre, carpeta):
+    if nombre.startswith(
+        ("tree_small_02", "wild_rooibos_bush", "grass_medium_01", "flower_gazania")
+    ):
+        prefijo = nombre.removesuffix("_trunk").replace("_branches", "_branch")
+        if nombre.startswith("wild_rooibos_bush"):
+            prefijo = "wild_rooibos_bush"
+            yield "diffuse_tint", F.Color3f, Gf.Vec3f(1.0, 1.5, 0.94)
+        for canal, entrada in (
+            ("diff", "diffuse_texture"),
+            ("nor_gl", "normalmap_texture"),
+            ("rough", "reflectionroughness_texture"),
+            ("alpha", "opacity_texture"),
+        ):
+            archivo = next(carpeta.glob(f"{prefijo}_{canal}_1k.*"), None)
+            if archivo:
+                yield entrada, F.Asset, Sdf.AssetPath(archivo.as_posix())
+                if canal == "alpha":
+                    yield "enable_opacity", F.Bool, True
+                    yield "enable_opacity_texture", F.Bool, True
+                    yield "opacity_threshold", F.Float, 0.42
+                if canal == "rough":
+                    yield "reflection_roughness_texture_influence", F.Float, 1.0
+        return
     if nombre in LUCES:
         rgb, intensidad = LUCES[nombre]
         yield "diffuse_color_constant", F.Color3f, tono(rgb)

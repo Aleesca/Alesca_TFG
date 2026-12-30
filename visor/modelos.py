@@ -519,6 +519,14 @@ def puerta_muelle():
     s.objeto(raiz)
 
 
+def jardinera():
+    """Módulo de cuatro metros. Las plantas se instancian sobre el sustrato en Kit."""
+    f = Forma("Jardinera")
+    f.caja("hormigon", (-2, 2), (-0.75, 0.75), (-0.05, 0.22), 0.025)
+    f.caja("mantillo", (-1.91, 1.91), (-0.66, 0.66), (0.22, 0.24))
+    f.objeto()
+
+
 def luminaria():
     f = Forma("Campana")
     f.cilindro("aluminio", (0, 0, 0.1), 0.2, 0.14, "z", 28, 0.03)
@@ -735,10 +743,14 @@ def patio(geo, plano):
     suelo.plano("terreno", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z - 0.06)
     suelo.plano("grava", plano["parcela"][0], z - 0.04)
     largo, ancho = geo["nave_m"]
+    # Franja ajardinada exterior al aparcamiento, sin ocupar la reserva de ampliación.
+    suelo.plano("pradera", [(65, -96), (163, -96), (163, -61), (65, -61)], z - 0.025)
     suelo.objeto()
     firme = Forma("Firme")
     oy = -8
     firme.plano("hormigon_patio", plano["patio"][0][:-1], z)
+    # Paseo a ras del patio, entre las plazas y el vial de la fachada sur.
+    firme.plano("piedra", [(64, -10.45), (186, -10.45), (186, -6.02), (64, -6.02)], z)
     exterior, interior = sorted(plano["pci"], key=lambda c: min(x for x, _ in c))
     firme.plano("asfalto", exterior, z - 0.01, [interior])
     firme.plano("asfalto", [(0, oy), (largo, oy), (largo, -60), (0, -60)], z - 0.005)
@@ -869,6 +881,7 @@ def main():
     estanteria()
     puerta_muelle()
     luminaria()
+    jardinera()
     guardar("modelos.usdc")
     vaciar()
     edificio(geo)

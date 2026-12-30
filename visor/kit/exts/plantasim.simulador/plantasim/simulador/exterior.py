@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import numpy as np
 from pxr import Gf, UsdGeom, UsdLux, Vt
 
+from .jardines import plantar
 from .superficies import tono
 
 # Tarancón. El norte geográfico está a 131,5° del norte de proyecto, en sentido horario.
@@ -60,6 +61,8 @@ class Exterior:
         self.presentes = None
         with recinto.capa("iluminacion"):
             self._focos()
+        with recinto.capa("patio"):
+            plantar(recinto)
         with recinto.capa("vehiculos"):
             self._coches()
 

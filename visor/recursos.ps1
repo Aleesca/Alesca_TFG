@@ -7,6 +7,7 @@ try {
     New-Item -ItemType Directory -Force "$recursos/maquinas" | Out-Null
     pnpm --dir visor install --frozen-lockfile
     if ($LASTEXITCODE) { throw 'Fallo en pnpm' }
+    & "$PSScriptRoot/vegetacion.ps1"
     Copy-Item visor/maquinas.json,visor/implantacion.json,data/cad/estudio/nave.glb.gz $recursos
     Copy-Item data/maquinaria-3d/glb/*.glb.gz "$recursos/maquinas"
     ./scripts/uv.ps1 run --locked $Blender --background data/cad/estudio/TAP-01-R80.blend --python-exit-code 1 --python visor/blender.py
