@@ -54,7 +54,7 @@ def estilo(oscuro):
     realce = color("#2c3f49", "#c5d2db")
     return {
         "Rectangle::fondo": {"background_color": papel},
-        "Rectangle::tirador": {"background_color": panel, "border_radius": 5},
+        "Rectangle::tirador": {"background_color": realce},
         "Button::panel": {"background_color": panel},
         "Button::panel:hovered": {"background_color": ui.color("#47565e")},
         "Button::conmutador": {"background_color": papel},
@@ -257,16 +257,14 @@ class Interfaz:
                 inicio = self.entrada.get_mouse_coords_pixel(self.raton)[0]
                 self.redimensionando = nombre, inicio, self.ventanas[nombre].width
 
-        with ui.ZStack(width=24):
+        with ui.ZStack(width=10):
             with ui.HStack():
                 ui.Spacer()
                 ui.Rectangle(width=1, name="raya")
                 ui.Spacer()
-            with ui.VStack():
+            with ui.HStack(visible=False) as tirador:
                 ui.Spacer()
-                with ui.ZStack(height=32, visible=False) as tirador:
-                    ui.Rectangle(name="tirador")
-                    ui.Image(str(DATOS / "ancho.svg"), width=24, height=32)
+                ui.Rectangle(width=2, name="tirador")
                 ui.Spacer()
             borde = ui.Rectangle(
                 opaque_for_mouse_events=True,
@@ -1002,6 +1000,8 @@ class Interfaz:
                 if self.redimensionando
                 else self.ventanas[panel].visible and self._dentro(borde, punto)
             )
+            if tirador.visible:
+                imgui.acquire_imgui().set_mouse_cursor(imgui.MouseCursor.RESIZE_EW)
         if self.redimensionando:
             nombre, inicio, anterior = self.redimensionando
             self.tocada = None
@@ -1013,7 +1013,10 @@ class Interfaz:
             medida = (
                 max(192, anterior + delta) if nombre == "Puestos" else max(220, anterior - delta)
             )
-            self.anchos[nombre] = min(round(medida), int(ancho * 0.32))
+            medida = min(round(medida), int(ancho * 0.32))
+            if medida == self.anchos[nombre]:
+                return
+            self.anchos[nombre] = medida
             self._medida = None
             self._colocar()
             return
