@@ -38,6 +38,24 @@ def test_una_verificacion_por_pieza_aunque_coincidan_apertura_reglaje_y_desgaste
     assert res.preparacion_s["m"] == 57
 
 
+@pytest.mark.parametrize(
+    ("rotar", "local", "esperado"), [(False, True, 5), (True, False, 5), (True, True, 10)]
+)
+def test_reparto_y_contador_independientes(rotar, local, esperado):
+    res = motor.simular(
+        {"CUL": (paso("m", 1, preparacion_s=5, lote=10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 4, 10)],
+        reparto_rotativo=rotar,
+        reglaje_por_unidad=local,
+        comprobar=True,
+    )
+    assert [res.intervalos["CUL", i][0][-1] for i in range(4)] == (
+        [0, 1, 0, 1] if rotar else [0] * 4
+    )
+    assert res.preparacion_s["m"] == esperado
+
+
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
     resultado = motor.simular(
         {"CUL": (paso("m", 20, piezas=4),)},

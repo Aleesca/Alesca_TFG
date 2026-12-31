@@ -248,12 +248,14 @@ class Opciones:
     # Sin ``cadenas`` acota la cola de un recurso y bloquea al paso anterior; con ellas
     # limita las cargas que se le envían.
     cola_max: Mapping[str, int] | None = None
+    reparto_rotativo: bool = False
+    reglaje_por_unidad: bool = False
     # Recursos con un amarre por paso, y piezas mínimas entre cambios. Las primeras unidades
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
+    campanas: Mapping[str, int] = field(default_factory=dict)
     # Suboperación -> (piezas por herramienta, segundos manuales de sustitución).
     reposicion_herramienta: Mapping[str, tuple[int, float]] = field(default_factory=dict)
-    campanas: Mapping[str, int] = field(default_factory=dict)
     # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
     # paso reúne una campaña, deja ahí su pieza y cambia, para que la línea no se cierre sobre ella.
     cuna_cambio: Mapping[str, int] = field(default_factory=dict)
@@ -829,8 +831,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 20
-_FORMATO_EVENTOS = 21  # Mismo caso, resultado ampliado solo para reproducción.
+_VERSION_FORMATO = 22
+_FORMATO_EVENTOS = 23  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -1013,7 +1015,7 @@ class _Caso:
                     for fase in fases:
                         datos += [fase.duracion_s, fase.manual]
                     self.operaciones.append(sub.id)
-        return [len(contadores), *datos]
+        return [o.reparto_rotativo, o.reglaje_por_unidad, len(contadores), *datos]
 
     def _averias(self) -> list:
         """Leyes de fallo por recurso y fallos explícitos."""

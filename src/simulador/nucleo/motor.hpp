@@ -332,7 +332,7 @@ struct Acumulados {
 };
 
 struct Recurso : Acumulados {
-    int unidades = 0, primera_unidad = 0;
+    int unidades = 0, primera_unidad = 0, siguiente_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     int campana = -1;
@@ -585,14 +585,14 @@ private:
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
     void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
-    Unidad* elegir_unidad(const Recurso& r);
+    Unidad* elegir_unidad(Recurso& r);
     void cambiar_amarre(const Recurso& r, Unidad& u);
     int campana_pendiente(const Unidad& u) const;
     void montar_amarre(Unidad& u, int amarre);
     int en_cuna(int recurso) const;
     bool puede_ceder(const Nodo& salida, const Unidad& u) const;
     void ocupar(Unidad& u);
-    int iniciar_lotes(const Suboperacion& sub, int piezas);
+    int iniciar_lotes(const Suboperacion& sub, const Unidad& u);
     void programar_paso(Unidad& u, double fin);
     void programar_fin(Unidad& u, double fin, Accion accion);
     void terminar(Unidad& u, bool bloqueada = false);
@@ -840,7 +840,8 @@ private:
 
     // Estado de la planta.
     vector<Unidad> unidades;
-    vector<int> contadores;  // Piezas por grupo de preparación.
+    bool reparto_rotativo, reglaje_por_unidad;
+    vector<vector<int>> contadores;  // Piezas por grupo de preparación.
     int creadas = 0, terminadas = 0;
     int familias_completas = 0;
 

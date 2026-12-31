@@ -35,6 +35,9 @@ def casos():
     yield "culata_1000", {"culata_lote_largo": True}
     yield "sin_verificar_reglaje", {"verificar_reglaje": False}
     yield "referencia", {}
+    yield "rotativo", {"reparto_rotativo": True}
+    yield "por_unidad", {"reglaje_por_unidad": True}
+    yield "rotativo_por_unidad", {"reparto_rotativo": True, "reglaje_por_unidad": True}
     banco = {"OP-60": (100, 300), "OP-110": (100, 300)}
     yield "taladrado", {"reposicion_herramienta": banco}
     otros = {

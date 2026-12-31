@@ -330,7 +330,13 @@ caudal sostenido y de la recuperación tras avería.
   supuesto: es el desempate habitual al programar máquinas paralelas
   ([Schutten, 1996](https://ris.utwente.nl/ws/files/6852374/Schutten96list.pdf), apdo. 2) y no se ha
   encontrado cómo se elige en planta. Carga más las primeras máquinas de cada recurso y, donde están
-  alejadas, influye en lo que se anda.
+  alejadas, influye en lo que se anda. Se conserva por reproducibilidad mientras falte
+  una regla de despacho observada. El reglaje se cuenta por recurso y grupo para
+  mantener el prorrateo del recuento. El contador local cobra además el primer
+  reglaje de cada unidad que arranca, por lo que un piloto corto acentúa ese coste.
+  El contraste cruza ambos factores (`referencia`, `rotativo`, `por_unidad` y
+  `rotativo_por_unidad` en el registro del apartado de reglaje). La rotación empieza
+  tras la última unidad asignada, respeta los amarres y omite las ocupadas.
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
   parámetros de `ESCENARIOS_DISPONIBILIDAD` con `CV = 0,05`. El modelo anual

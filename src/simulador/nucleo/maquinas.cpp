@@ -324,12 +324,15 @@ void Motor::arrancar(int recurso) {
 }
 
 // La primera unidad libre con trabajo toma el lote más antiguo de su amarre.
-Unidad* Motor::elegir_unidad(const Recurso& r) {
+Unidad* Motor::elegir_unidad(Recurso& r) {
     for (int i = 0; i < r.unidades; ++i) {
-        Unidad& u = unidades[r.primera_unidad + i];
+        const int indice = (r.siguiente_unidad + i) % r.unidades;
+        Unidad& u = unidades[r.primera_unidad + indice];
         if (u.estado != LIBRE) continue;
         if (r.campana >= 0) cambiar_amarre(r, u);
-        if (!r.amarres[u.montado].lotes.empty()) return &u;
+        if (r.amarres[u.montado].lotes.empty()) continue;
+        if (reparto_rotativo) r.siguiente_unidad = (indice + 1) % r.unidades;
+        return &u;
     }
     return nullptr;
 }
@@ -374,10 +377,12 @@ bool Motor::puede_ceder(const Nodo& salida, const Unidad& u) const {
            recursos[salida.cuna].cuna_cambio;
 }
 
-// Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.
-int Motor::iniciar_lotes(const Suboperacion& sub, int piezas) {
-    const int inicio = contadores[sub.contador];
-    const int fin = contadores[sub.contador] = inicio + piezas;
+// Cuenta los lotes que abre este ciclo en el grupo de preparación.
+int Motor::iniciar_lotes(const Suboperacion& sub, const Unidad& u) {
+    const int piezas = static_cast<int>(u.piezas.size());
+    int& contador = contadores[sub.contador][reglaje_por_unidad ? u.indice : 0];
+    const int inicio = contador;
+    const int fin = contador += piezas;
     const int lote = sub.lote_preparacion;
     if (lote <= 0 || piezas <= 0) return 0;
     // Cada múltiplo del tamaño de lote en [inicio, fin) abre una preparación.
@@ -408,7 +413,7 @@ void Motor::ocupar(Unidad& u) {
         const double preparacion = sortear_tiempo(p.flujo_ciclos, sub.preparacion);
         const double proceso = sortear_tiempo(p.flujo_ciclos, sub.proceso);
         // Montar el amarre ya incluye el reglaje si coincide con el inicio de lote.
-        const int lotes = iniciar_lotes(sub, static_cast<int>(u.piezas.size()));
+        const int lotes = iniciar_lotes(sub, u);
         double cobro = std::max(lotes, int(u.cambio_amarre)) * preparacion;
         if (verificar_reglaje && r.verificacion > 0 && (cobro > 0 || u.cambio_amarre))
             u.por_verificar = true;
