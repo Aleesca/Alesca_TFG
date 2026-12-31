@@ -970,6 +970,18 @@ cambian esta decisión, que parte de bajas diarias independientes.
 
 #### Decisión sobre una campaña de fiabilidad
 
+**Estado de la evaluación.** La configuración revisada queda descartada para
+acreditar el plazo con la regla de cero incumplimientos del bloque A. Antes de
+repetir los estudios dependientes hay que resolver la carga de reglaje de culata.
+Los dictámenes anteriores de plazo y almacenamiento corresponden a otra configuración.
+
+El [diagnóstico de reglaje](../scripts/simulacion/sensibilidades_motor_des.py)
+con `--anual` cruza los lotes de 20 y 1.000 piezas con y sin verificación tras
+reglaje en la primera semilla nominal, con las mismas bajas y el mismo reparto
+(`data/fabricacion/resultados/diagnostico-reglaje-anual.json#/casos`).
+Sirve para aislar el efecto de las dos reglas. Por sí solo no justifica alargar
+el lote, retirar controles ni estimar la fiabilidad.
+
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)
 estima la fiabilidad del plazo del modelo con una muestra de semillas fijada de

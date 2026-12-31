@@ -1,8 +1,11 @@
-"""Contrastes cortos emparejados del DES. Sin calendario anual ni decisión de plazo."""
+"""Contrastes del DES. Con --anual aísla el reglaje en la primera semilla de fiabilidad."""
 
+import argparse
 from bisect import bisect_right
 
 import almacen_datos as datos
+import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+import paralelo
 import piloto_integrado as piloto
 from corte_anual import politica_nominal
 from simulacion_estocastica.muestreo import flujos
@@ -10,6 +13,11 @@ from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/sensibilidades-motor-des.json"
 PIEZAS = 2400
+REGLAJE = {
+    "referencia": {},
+    "culata_1000": {"culata_lote_largo": True},
+    "sin_verificar_reglaje": {"verificar_reglaje": False},
+}
 
 
 def medir(**opciones):
@@ -56,9 +64,7 @@ def medir(**opciones):
 
 
 def casos():
-    yield "culata_1000", {"culata_lote_largo": True}
-    yield "sin_verificar_reglaje", {"verificar_reglaje": False}
-    yield "referencia", {}
+    yield from REGLAJE.items()
     yield "rotativo", {"reparto_rotativo": True}
     yield "por_unidad", {"reglaje_por_unidad": True}
     yield "rotativo_por_unidad", {"reparto_rotativo": True, "reglaje_por_unidad": True}
@@ -84,26 +90,58 @@ def casos():
         ("taladrina_al", aluminio),
         ("taladrina_fe", acero),
         ("aceite_cbn", aceite),
+        ("aire", aluminio + acero + aceite),
     ):
-        yield nombre, planta.corte_comun({r: parque[r] for r in recursos}, inicio, duracion)
-    yield (
-        "aire",
-        {
-            **planta.corte_comun(
-                {r: parque[r] for r in aluminio + acero + aceite}, inicio, duracion
-            ),
-            "corte_cmm": True,
-        },
+        corte = planta.corte_comun({r: parque[r] for r in recursos}, inicio, duracion)
+        if nombre == "aire":
+            corte["corte_cmm"] = True
+        yield nombre, corte
+
+
+def medir_anual(opciones):
+    tarea = {"semilla": fiab.SEMILLA_INICIAL, "reparto": fiab.REPARTO_BASE, **opciones}
+    with piloto.capturar() as captura:
+        fila = fiab.simular_ano(tarea)
+    campos = (
+        "margen_h",
+        "deficit_liberadas",
+        "vaciado_agosto_h",
+        "cabe_alm_pt_325",
+        "espera_alm_ent_simultanea_max_bastidores",
+        "error",
     )
+    resultado = {k: fila[k] for k in campos if k in fila}
+    if captura:
+        res = captura["resultado"]
+        resultado.update(
+            cola_max=res.pico_cola_recurso,
+            wip_max=res.pico_wip,
+            marcha_s=res.caminata_s,
+            proceso_s=res.proceso_s,
+            preparacion_s=res.preparacion_s,
+            espera_personal_s=res.espera_personal_s,
+        )
+    return resultado
 
 
 if __name__ == "__main__":
-    datos.save(
-        DESTINO,
-        {
-            "piezas_por_familia": PIEZAS,
-            "semilla": planta.SEMILLA,
-            "huella_planta": planta.huella(),
-            "casos": {nombre: medir(**opciones) for nombre, opciones in casos()},
-        },
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--anual", action="store_true")
+    if parser.parse_args().anual:
+        destino = "data/fabricacion/resultados/diagnostico-reglaje-anual.json"
+        variantes = REGLAJE | {
+            "culata_1000_sin_verificar_reglaje": REGLAJE["culata_1000"]
+            | REGLAJE["sin_verificar_reglaje"]
+        }
+        filas = paralelo.mapear(medir_anual, variantes.values())
+        resultados = dict(zip(variantes, filas, strict=True))
+        meta = {
+            "semilla": fiab.SEMILLA_INICIAL,
+            "reparto_mecanico": fiab.REPARTO_BASE,
+            "huella_config": fiab.huella_configuracion(),
+        }
+    else:
+        destino = DESTINO
+        resultados = {nombre: medir(**opciones) for nombre, opciones in casos()}
+        meta = {"semilla": planta.SEMILLA, "piezas_por_familia": PIEZAS}
+    datos.save(destino, {**meta, "huella_planta": planta.huella(), "casos": resultados})
