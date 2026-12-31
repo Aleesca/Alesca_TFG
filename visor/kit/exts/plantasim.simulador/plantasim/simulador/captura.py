@@ -7,6 +7,8 @@ import json
 import random
 import subprocess
 import tempfile
+import time
+from itertools import pairwise
 from pathlib import Path
 
 import carb.settings
@@ -198,6 +200,48 @@ async def _medir_piezas(simulador, instantes):
                 triangulos.append(len(m["malla"].attributes["faceVertexCounts"].default))
         medidas.append({"t": t, "puesto": simulador.seleccion, "triangulos": triangulos})
     return medidas
+
+
+async def medir_fluidez(simulador, ruta, inicio):
+    """Cuenta cuadros RTX y cambios visibles del gemelo durante la reproducción normal."""
+    vista = get_active_viewport()
+    simulador.ver("planta")
+    await simulador.dibujar(simulador.turno["inicio_s"])
+    await next_viewport_frame_async(vista, 1)
+    datos = {
+        "carga_extension_s": time.perf_counter() - inicio,
+        "resolucion": list(vista.resolution),
+        "modo": carb.settings.get_settings().get("/rtx/rendermode"),
+        "velocidad": simulador.velocidad,
+    }
+    simulador.reproducir(True)
+    tarea = asyncio.create_task(simulador.bucle())
+    try:
+        for tramo, n in (("arranque", ARRANQUE), ("continuo", 300)):
+            anterior = simulador.cuadro
+            cambios = 0
+            marcas = [time.perf_counter()]
+            for _ in range(n):
+                await next_viewport_frame_async(vista, 1)
+                marcas.append(time.perf_counter())
+                cambios += anterior is not simulador.cuadro
+                anterior = simulador.cuadro
+            if tarea.done() or not cambios:
+                raise RuntimeError("La simulación no avanza durante la medida")
+            duracion = marcas[-1] - marcas[0]
+            lapsos = sorted(1000 * (b - a) for a, b in pairwise(marcas))
+            datos[tramo] = {
+                "cuadros": n,
+                "fps": n / duracion,
+                "cambios_s": cambios / duracion,
+                "p95_ms": lapsos[n * 95 // 100 - 1],
+                "max_ms": lapsos[-1],
+            }
+    finally:
+        tarea.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await tarea
+    Path(ruta).write_text(json.dumps(datos, indent=2), "utf-8")
 
 
 async def medir(simulador, orden):

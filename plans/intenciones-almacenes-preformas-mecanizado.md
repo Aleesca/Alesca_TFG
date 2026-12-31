@@ -16,8 +16,6 @@ de sustituir las referencias en los originales.
 - Resolver en sólidos intermedios los acuerdos y las bocas de las galerías rectas de OP-60.
   El STEP de entrega conserva los conductos anteriores y las capas ilustrativas no corrigen esa
   topología. Completar la continuidad en puestos sin asiento STEP y en las transferencias.
-- Contrastar la fluidez de la escena completa en Kit con RTX, incluida la primera carga.
-  La prueba de actualización del gemelo en Node no mide el tiempo de dibujo de la GPU.
 
 Si cambia el suministro o la ruta, revisar masas, amarres, herramientas, tiempos, capacidad
 y costes antes de adoptar el cambio. Las comprobaciones son digitales.

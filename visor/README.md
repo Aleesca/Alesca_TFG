@@ -205,6 +205,16 @@ Las poses, los estados y los textos se calculan en Node sobre un grafo Three.js 
 - [`logistica3d.mts`](logistica3d.mts) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mts`](carretillas.mts) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/plantasim.simulador/plantasim/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/plantasim.simulador/plantasim/simulador/superficies.py).
 - [`kit/`](kit) contiene la aplicación (`plantasim.kit`) y la extensión de Omniverse (`plantasim.simulador`). [`escena.py`](kit/exts/plantasim.simulador/plantasim/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 
+### Fluidez en RTX
+
+Ejecuta `./visor/omniverse.ps1 -Fluidez` para reproducir la planta completa sin ventana
+con la velocidad inicial de la vista. Guarda en `build/plantasim/omniverse/fluidez.json`
+el tiempo desde el inicio de la extensión hasta el primer cuadro de planta, la resolución
+y el modo de RTX. Separa los primeros 60 cuadros de los 300 siguientes. Informa de los
+cuadros por segundo, los cambios de simulación observados por segundo y los intervalos
+entre cuadros (percentil 95 y máximo). Incluye el trabajo de CPU y GPU. No mide la
+interfaz interactiva ni vacía las cachés del controlador.
+
 ### Jornada
 
 El [exportador](../scripts/simulacion/exportar_turno.py) guarda con `--jornada` un día productivo, de las 22 h a las 22 h siguientes. Reúne en una sola historia las misiones del motor, una réplica de los [muelles](../scripts/simulacion/dimensionar_muelles_des.py) y los traslados de almacén. [`jornada_logistica.py`](../scripts/simulacion/jornada_logistica.py) sigue cada bastidor con su nombre desde el arranque de la planta, así que a las 22 h las cargas en marcha y los camiones atracados están donde los dejó el día anterior.
