@@ -357,5 +357,4 @@ preforma, `OP-130` ni las operaciones a partir de `OP-30`.
 El conducto Ø6, el descentramiento de los pasos de la tapa y la capacidad de forja no son tareas pendientes. Solo
 los cerraría un fabricante, y la consulta externa es un [límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
 
-Para el [plan de almacenes, preformas y mecanizado](../plans/intenciones-almacenes-preformas-mecanizado.md),
-el visor puede tomar los tres sólidos adoptados como forma de entrada.
+[PlantaSim](../visor/README.md) toma los tres sólidos adoptados como forma de entrada.
