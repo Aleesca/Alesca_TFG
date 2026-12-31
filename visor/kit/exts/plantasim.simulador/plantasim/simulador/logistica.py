@@ -421,10 +421,13 @@ class Logistica:
         )
 
     def ver(self, jornada, dentro):
-        """El turno corto también admite la envolvente, sin activar el patio."""
+        """El turno corto también admite la envolvente y sus luces, sin almacenes ni patio."""
+        raiz = self.etapa.GetPrimAtPath(self.raiz)
+        almacenes = [p for p in raiz.GetChildren() if p.GetName() not in ("Luces", "Campanas")]
         cierre = [p for p in self.edificio.GetChildren() if p.GetName() != "Pilares"]
         for prim, visible in (
-            (self.etapa.GetPrimAtPath(self.raiz), jornada),
+            (raiz, jornada or dentro),
+            *((prim, jornada) for prim in almacenes),
             (self.patio, jornada),
             (self.edificio, jornada or dentro),
             *((prim, dentro) for prim in cierre),
@@ -435,5 +438,5 @@ class Logistica:
         self.campanas.CreateVisibilityAttr().Set("inherited" if dentro else "invisible")
         # El interior recibe mucha menos luz que el patio. La exposición se adapta en un segundo.
         ajustes = carb.settings.get_settings()
-        ajustes.set("/rtx/post/histogram/enabled", bool(jornada))
+        ajustes.set("/rtx/post/histogram/enabled", bool(jornada or dentro))
         ajustes.set("/rtx/post/histogram/tau", 1.0)
