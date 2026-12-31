@@ -1,11 +1,13 @@
-"""Tesela las piezas acabadas y agrupa sus caras por la operación que las trabaja."""
+"""Tesela las preformas y piezas acabadas y agrupa sus caras por la operación que las trabaja."""
 
 import gzip
 import json
 
 import numpy as np
 from OCP.BRep import BRep_Tool
+from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.GeomAbs import GeomAbs_Cone
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
@@ -109,6 +111,20 @@ def triangulos(cara):
     """Vértices orientados hacia fuera, de forma (n, 3, 3)."""
     lugar = TopLoc_Location()
     malla = BRep_Tool.Triangulation_s(cara, lugar)
+    if malla is None:
+        # OCCT deja sin malla tres pasos cónicos de TAP en la costura angular.
+        c = BRepAdaptor_Surface(cara)
+        u0, u1 = c.FirstUParameter(), c.LastUParameter()
+        if c.GetType() != GeomAbs_Cone or not np.isclose(u1 - u0, 2 * np.pi):
+            raise ValueError("Cara STEP sin teselar")
+        a, b = (
+            np.array([c.Value(u, v).Coord() for u in np.linspace(u0, u1, 65)])
+            for v in (c.FirstVParameter(), c.LastVParameter())
+        )
+        t = np.concatenate(
+            (np.stack((a[:-1], a[1:], b[1:]), 1), np.stack((a[:-1], b[1:], b[:-1]), 1))
+        )
+        return t[:, ::-1] if cara.Orientation() == TopAbs_REVERSED else t
     giro = lugar.Transformation()
     nodos = np.array(
         [
@@ -161,7 +177,7 @@ def rasgo(t, eje):
     }
 
 
-def exportar(ruta, agrupar, zonas, total):
+def teselar(ruta):
     solido = cargar_solido_step(ruta)
     BRepMesh_IncrementalMesh(solido, 0.2, False, 0.2, True)
     caras = {}
@@ -169,6 +185,11 @@ def exportar(ruta, agrupar, zonas, total):
     while explorador.More():
         caras[f"F{len(caras):03}"] = triangulos(TopoDS.Face(explorador.Current()))
         explorador.Next()
+    return caras
+
+
+def exportar(ruta, agrupar, zonas, total):
+    caras = teselar(ruta)
     if len(caras) != total:
         raise ValueError(f"{ruta}: {len(caras)} caras y se esperaban {total}")
     grupos = [
@@ -219,6 +240,16 @@ def main():
             tapa["total_caras"],
         ),
     }
+    for familia, nombre in (("CUL", "culata"), ("TAP", "tapa-culata"), ("CIG", "ciguenal")):
+        ficha, final = piezas[familia]
+        ruta = ROOT / f"data/cad/estudio/preforma-{nombre}.step"
+        bruto = np.concatenate(list(teselar(ruta).values()))
+        # Las dos mallas comparten el origen STEP para conservar la referencia de mecanizado.
+        coordenadas = np.round((bruto - ficha["centro"]) / PASO)
+        if np.abs(coordenadas).max() > np.iinfo(np.int16).max:
+            raise ValueError(f"{ruta} fuera de escala")
+        ficha["entrada"] = len(bruto)
+        piezas[familia] = ficha, np.concatenate((final, coordenadas.astype("<i2")))
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(DESTINO, "wb", compresslevel=6) as archivo:
         archivo.write(json.dumps({k: v[0] for k, v in piezas.items()}).encode() + b"\n")

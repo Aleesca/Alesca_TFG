@@ -4622,6 +4622,22 @@
   },
   "cesta-revenido": {},
   "schenck-400-tbtz": {
+    "puesto": {
+      "mira_mm": [1950, 2000, 1000],
+      "llega": "colgada",
+      "sitios": {"panel": [310, -360, 0]},
+      "puntos": {
+        "pantalla": {"xyz": [310, 50, 1450]},
+        "marcha": {"xyz": [460, 40, 1150]}
+      }
+    },
+    "carcasa": ["01 Centrado por masas", "01a Puerta izquierda", "01b Puerta derecha"],
+    "tareas": {
+      "OP-15": {
+        "carga_y_atencion_inicial": "centradora_carga",
+        "atencion_final_y_descarga": "centradora_descarga"
+      }
+    },
     "operario_mm": [
       1950,
       -600

@@ -351,6 +351,14 @@ const PLANTILLAS: Record<string, Accion[]> = {
     },
     ...SUBIR,
   ],
+  centradora_carga: [
+    { haz: "Supervisa la carga", en: "panel", mira: "centro", pieza: "asiento", mueve: { centrada: 1 } },
+    ...MARCHA,
+  ],
+  centradora_descarga: [
+    { haz: "Comprueba el centrado", en: "panel", mira: "pantalla", s: 2 },
+    { haz: "Supervisa la descarga", mira: "centro", pieza: "colgada", mueve: { centrada: 0 } },
+  ],
   ciguenal_brida: [...BAJAR, MIRAR],
   ciguenal_control: [medir(EN_BANCO)],
   ciguenal_retirar: SUBIR,

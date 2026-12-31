@@ -473,6 +473,28 @@ test("la retirada de la broca no vuelve a llenar la galería terminada", () => {
   assert.deepEqual(antes, galerias.map((r) => r.triangulos));
 });
 
+test("los STEP de entrada conservan reservas y los siete pasos cónicos de la tapa", () => {
+  for (const [familia, eje] of [["CUL", 2], ["CIG", 0]] as const) {
+    const { preforma, vertices, paso } = planta.piezas[familia];
+    const max = (v: Int16Array) => v.reduce((m, x, i) => i % 3 === eje ? Math.max(m, x) : m, -Infinity);
+    assert.ok(Math.abs((max(preforma) - max(vertices)) * paso - 3) < 0.05);
+  }
+  const { preforma, centro, paso } = planta.piezas.TAP;
+  const { ejes, junta_z_mm, fresa } = planta.tapa;
+  const a = 8 * Math.PI / 180;
+  for (const [x,y] of ejes) {
+    const bocas = new Set();
+    for (let i = 0; i < preforma.length; i += 3) {
+      const [u,v,w] = centro.map((c,k) => c + preforma[i+k] * paso);
+      const r = Math.hypot(u-x, v*Math.cos(a)-w*Math.sin(a)-y);
+      const z = v*Math.sin(a)+w*Math.cos(a) - (junta_z_mm - fresa.ap_mm);
+      if (Math.abs(z) < 0.04 && Math.abs(r-4) < 0.04) bocas.add("junta");
+      if (Math.abs(z-11.5) < 0.04 && Math.abs(r-3.7) < 0.04) bocas.add("brida");
+    }
+    assert.equal(bocas.size, 2, String([x,y]));
+  }
+});
+
 test("cada operación de corte tiene superficies y las combinadas avanzan por orden", () => {
   const modelos = planta.piezas;
   const { ruta } = turno.modelo;
@@ -1114,7 +1136,7 @@ test("la vista de la tapa no depende de lo que se haya consultado antes", async 
   const caras = new Float32Array(new Uint8Array(readFileSync(archivos + "junta.bin")).buffer);
   const amarre = new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/amarre-tapa.glb.gz")));
   const cad = await new GLTFLoader().parseAsync(amarre.buffer, "");
-  const celda = celdaTapa(scene, turno.modelo, fichas, caras, cad.scene);
+  const celda = celdaTapa(scene, planta, fichas, caras, cad.scene);
   const historial = cicloDe("TAP-01");
   const foto = (t: number) => {
     celda.actualizar(historial, t, enCurso(historial, t));

@@ -95,7 +95,7 @@ async function planta(modelo: Modelo) {
     (textContent) => ({ textContent, dataset: {} }),
   );
   const junta = bytes("junta.bin");
-  const tapa = celdaTapa(raices.Tapa, modelo, fichas, new Float32Array(new Uint8Array(junta).buffer), maquinas["amarre-tapa"]);
+  const tapa = celdaTapa(raices.Tapa, conPiezas, fichas, new Float32Array(new Uint8Array(junta).buffer), maquinas["amarre-tapa"]);
   const pieza = celdaPieza(raices.Pieza, conPiezas, maquinas, fichas);
   raices.Tapa.position.x = raices.Pieza.position.x = ESTUDIO_X;
   const sitios = json("logistica.json");

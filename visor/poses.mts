@@ -4,14 +4,14 @@ import type { Estado, Planta, Proceso, Solido } from "./proceso.mjs";
 
 type Matriz = number[];
 type Nodos = Record<string, Matriz | null>;
-type Ciclo = typeof LIBRE & { pose?: { xyz: number[] } | null; regreso?: number };
+type Ciclo = typeof LIBRE & { taladros?: number[][]; pose?: { xyz: number[] } | null; regreso?: number };
 type Gesto = Omit<ReturnType<typeof gesto>, "vaiven"> & { vaiven?: number[] };
 type Accion = Gesto["a"];
 export interface Situacion {
   puerta_i?: number; puerta_d?: number; JA?: number; JI1?: number; JI2?: number; garras?: number; carro_dentro?: number;
   t: Segundos; atendido: boolean; presente: boolean; cierre: number; apertura: number;
   elevacion: number; bobinas: number; bobinas_s: number; acceso?: number;
-  desde?: number[]; gesto?: Gesto; operacion?: string; proceso?: Proceso | null;
+  centrada?: number; desde?: number[]; gesto?: Gesto; operacion?: string; proceso?: Proceso | null;
   indexado?: number; cabezal_z?: number; giro_util?: number; marco?: number; ciclo?: Ciclo;
 }
 type Mandos = Situacion | Record<string, number>;

@@ -1,10 +1,11 @@
-import type { Modelo, Ocupacion, Segundos } from "./datos.mjs";
+import type { Planta } from "./proceso.mjs";
+import type { Ocupacion, Segundos } from "./datos.mjs";
 import type { Fichas } from "./maquinas.mjs";
 import type { cicloTapa } from "./ejes.mjs";
 import * as T from "three";
 import { BRAZO, dobleBrazo } from "./ejes.mjs";
 import { puesto, situacion } from "./poses.mjs";
-import { utillaje } from "./pieza.mjs";
+import { entrada, utillaje } from "./pieza.mjs";
 import { pendientes } from "./turno.mjs";
 
 const ESPESOR = 11.5;
@@ -22,7 +23,7 @@ function lote(padre: T.Object3D, geo: T.BufferGeometry, color: number, n: number
 }
 
 // La escena de estudio usa 0,01 unidades por mm y Z de máquina apunta hacia abajo.
-export function celdaTapa(raiz: T.Object3D, modelo: Modelo, fichas: Fichas, caras: Float32Array, cad: T.Object3D) {
+export function celdaTapa(raiz: T.Object3D, modelo: Planta, fichas: Fichas, caras: Float32Array, cad: T.Object3D) {
   const r = modelo.tapa;
   const fresa = raiz.getObjectByName("Fresa")!;
   const [x0, y0] = r.recorrido.planeado_con_JI1[0];
@@ -31,10 +32,17 @@ export function celdaTapa(raiz: T.Object3D, modelo: Modelo, fichas: Fichas, cara
     p.set(ox + (x - x0) / 100, junta + (r.junta_z_mm - z) / 100, oz + (y - y0) / 100);
   const punto = new T.Vector3();
   const pieza = new T.Group();
-  pieza.add(...raiz.children.filter((o) => o !== fresa));
+  const mecanizada = new T.Group();
+  mecanizada.add(...raiz.children.filter((o) => o !== fresa));
+  const solido = modelo.piezas.TAP;
+  const geo = entrada(solido).translate(...solido.centro as [number, number, number]).rotateX(T.MathUtils.degToRad(98));
+  const bruto = new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0x8b8a86, roughness: 0.72 }));
+  bruto.scale.setScalar(0.01);
+  situar(bruto.position, [0, 0, 0]);
+  pieza.add(mecanizada, bruto);
   raiz.add(pieza);
 
-  const reserva = lote(pieza, new T.BoxGeometry(), 0x138787, caras.length / 4);
+  const reserva = lote(mecanizada, new T.BoxGeometry(), 0x138787, caras.length / 4);
   const alto = r.fresa.ap_mm / 100;
   for (let j = 0; j < caras.length; j += 4)
     reserva.setMatrixAt(
@@ -42,17 +50,16 @@ export function celdaTapa(raiz: T.Object3D, modelo: Modelo, fichas: Fichas, cara
       matriz.makeScale(0.008, alto, 0.008).setPosition(caras[j], caras[j + 2] + alto / 2, -caras[j + 1]),
     );
 
-  // Un anillo por pasada de mandrinado, desde el agujero de fundición de 7 mm.
+  // El paso de fundición abre de Ø7,4 en la brida a Ø8 en la junta.
+  // Se discretiza en altura para que al mandrinar no cambie la conicidad restante.
   const anillos = r.diametros_mm.map((d, k) => {
-    const radios = [(r.diametros_mm[k - 1] ?? 7) / 200, d / 200];
-    const perfil = [
-      [radios[0], 0],
-      [radios[1], 0],
-      [radios[1], 1],
-      [radios[0], 1],
-      [radios[0], 0],
-    ].map((p) => new T.Vector2(...p));
-    return lote(pieza, new T.LatheGeometry(perfil, 24), [0xf19a18, 0xf5b85a, 0xf9d79c][k], r.ejes.length);
+    const capas = k ? 1 : 23;
+    return Array.from({ length: capas }, (_, j) => {
+      const radio = (extremo: number) => (k ? r.diametros_mm[k - 1] : 7.4 + 0.6 * extremo / capas) / 200;
+      const perfil = [[radio(j), 0], [d / 200, 0], [d / 200, 1], [radio(j + 1), 1], [radio(j), 0]];
+      return lote(mecanizada, new T.LatheGeometry(perfil.map(([x,y]) => new T.Vector2(x,y)), 32),
+        k ? 0xb5babe : 0x8b8a86, r.ejes.length);
+    });
   });
 
   // Del modelo de la máquina, en mm con Z hacia arriba, a la escena de estudio.
@@ -126,14 +133,17 @@ export function celdaTapa(raiz: T.Object3D, modelo: Modelo, fichas: Fichas, cara
         brazo.visible = true;
       }
       reserva.count = pendientes(caras, corte_s);
-      anillos.forEach((m, k) => {
+      bruto.visible = taladros[0][0] === 0;
+      mecanizada.visible = !bruto.visible;
+      anillos.forEach((capas, k) => capas.forEach((m, j) => {
+        const alto = ESPESOR / capas.length;
         r.ejes.forEach((xy, i) => {
-          const queda = 1 - acotar(taladros[k][i]);
-          situar(punto, [...xy, r.junta_z_mm - r.fresa.ap_mm + ESPESOR]);
-          m.setMatrixAt(i, matriz.makeScale(1, (queda * ESPESOR) / 100, 1).setPosition(punto));
+          const queda = acotar((1 - taladros[k][i]) * capas.length - j);
+          situar(punto, [...xy, r.junta_z_mm - r.fresa.ap_mm + ESPESOR - j * alto]);
+          m.setMatrixAt(i, matriz.makeScale(1, (queda * alto) / 100, 1).setPosition(punto));
         });
         m.instanceMatrix.needsUpdate = true;
-      });
+      }));
       const amarre = puesto(fichas, MODELO, ["TAP-01"], s).partes.find((p) => p.modelo === "amarre-tapa")!;
       soporte(amarre.nodos);
       const lugar = amarre.nodos[fichas["amarre-tapa"].piezas[0].nodo];

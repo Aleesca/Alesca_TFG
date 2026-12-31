@@ -382,14 +382,18 @@ def piezas():
     salto = datos.index(b"\n")
     byte = salto + 1
     for familia, m in json.loads(datos[:salto]).items():
-        t = np.frombuffer(datos, "<i2", m["triangulos"] * 9, byte).reshape(-1, 3)
-        t = t * (m["paso"] / 1000)
-        byte += m["triangulos"] * 18
-        # El lado largo va a lo largo del bastidor y la pieza, centrada en planta, apoya en z = 0.
-        t = np.stack((-t[:, 1], t[:, 0], t[:, 2] - t[:, 2].min()), axis=1)
-        o = Forma("Pieza" + familia).malla("pieza", t).objeto()
-        reductor = o.modifiers.new("Aligerar", "DECIMATE")
-        reductor.ratio = min(1, TRIANGULOS_PIEZA / len(o.data.polygons))
+        for nombre, cantidad, material in (
+            ("Pieza", m["triangulos"], "pieza"),
+            ("Preforma", m["entrada"], "piel"),
+        ):
+            t = np.frombuffer(datos, "<i2", cantidad * 9, byte).reshape(-1, 3)
+            t = t * (m["paso"] / 1000)
+            byte += cantidad * 18
+            # El lado largo va a lo largo del bastidor y la pieza, centrada en planta, apoya en z = 0.
+            t = np.stack((-t[:, 1], t[:, 0], t[:, 2] - t[:, 2].min()), axis=1)
+            o = Forma(nombre + familia).malla(material, t).objeto()
+            reductor = o.modifiers.new("Aligerar", "DECIMATE")
+            reductor.ratio = min(1, TRIANGULOS_PIEZA / len(o.data.polygons))
 
 
 def estanteria():

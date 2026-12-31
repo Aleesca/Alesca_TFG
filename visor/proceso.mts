@@ -7,6 +7,7 @@ export interface Rasgo {
 }
 export interface Solido {
   centro: Milimetros[]; paso: Milimetros; triangulos: number; base: number; vertices: Int16Array;
+  entrada: number; preforma: Int16Array;
   grupos: { ops: string[]; rasgos: Rasgo[] }[]; libre_mm: Milimetros; caja: Caja;
 }
 export interface Planta extends Modelo { piezas: Record<Familia, Solido> }
@@ -85,7 +86,9 @@ export function piezas(datos: Uint8Array) {
   for (const m of Object.values(modelos)) {
     const fin = byte + m.triangulos * 18;
     const v = (m.vertices = new Int16Array(datos.slice(byte, fin).buffer));
-    byte = fin;
+    byte = fin + m.entrada * 18;
+    if (!m.entrada || byte > datos.length) throw Error("Regenera piezas.bin.gz con las preformas de recepción");
+    m.preforma = new Int16Array(datos.slice(fin, byte).buffer);
     let i = 9 * m.base;
     const cota = (j: number) => v[j] * m.paso + m.centro[j % 3];
     m.libre_mm = 0;

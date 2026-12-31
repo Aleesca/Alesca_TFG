@@ -1,6 +1,6 @@
 import type { Ficha, Fichas } from "./maquinas.mjs";
 import type { Familia } from "./datos.mjs";
-import type { Planta, Proceso } from "./proceso.mjs";
+import type { Planta, Proceso, Solido } from "./proceso.mjs";
 import type { Avance } from "./turno.mjs";
 import * as T from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
@@ -24,6 +24,14 @@ const AMARRE: Record<string, string> = {
 const CON_PLATO = /^OP-(20|30|40|50|60|90|100)$/,
   CON_OTRO_PLATO = /^OP-(30|40|50)$/,
   CON_LUNETA = /^OP-(30|40|50|90)$/;
+
+/** Malla de recepción en mm, referida al mismo centro STEP que el acabado. */
+export function entrada({ preforma, paso }: Solido) {
+  const pos = Float32Array.from(preforma, (v) => v * paso);
+  const geo = new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
 
 // Los útiles de Fusion se colocan en el mismo sistema que la pieza, sin duplicar la preforma.
 export function utillaje(raiz: T.Object3D, cad: T.Object3D, ficha: Ficha, base: T.Matrix4) {
@@ -186,6 +194,8 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       return { m, geo, material };
     }
     const bruto = malla(0, base, COLOR.bruto, 0.7).m;
+    const preforma = new T.Mesh(entrada(modelos[familia]), bruto.material);
+    cuerpo.add(preforma);
     let desde = base;
     const partes = grupos.map(({ ops, rasgos }) => {
       const n = rasgos.reduce((s, r) => s + r.triangulos, 0);
@@ -198,7 +208,7 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       return { ops, rasgos, n, hecha, pendiente };
     });
     raiz.add(cuerpo);
-    return { cuerpo, bruto, partes, deStep };
+    return { cuerpo, bruto, preforma, partes, deStep };
   }
 
   // Dibuja el útil de la operación con la punta, o el centro si es redondo, en `lugar`.
@@ -252,18 +262,21 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       const { familia } = planta.ruta[actual.e.operacion];
       const { op, f, hechas } = avanceEn(planta.ruta, actual),
         proceso = procesoEn(planta, actual);
-      const { cuerpo, bruto, partes, deStep } = (cuerpos[familia] ??= construir(familia));
+      const { cuerpo, bruto, preforma, partes, deStep } = (cuerpos[familia] ??= construir(familia));
       for (const [k, c] of Object.entries(cuerpos)) c.cuerpo.visible = k === familia;
       const cfg = UTILES[op] ?? {},
         orden = new Map(rasgosDe(modelos[familia], op).map((r, k) => [r, k]));
+      preforma.visible = ["CUL-R", "TAP-R", "OP-10", "OP-15"].includes(op) ||
+        (["CUL-01.1", "OP-20"].includes(op) && f === 0);
+      bruto.visible = !preforma.visible;
       for (const p of partes) {
         const ahora = p.ops.includes(op) && proceso;
         const previas = p.ops.filter((o) => hechas.has(o)).length;
         const tono = (k: number) => (!k ? COLOR.bruto : k === p.ops.length ? COLOR.final : COLOR.semi);
         const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r)!, proceso), 0) : 0;
         // RTX puede conservar el último lote de triángulos cuando el rango pasa a cero.
-        p.hecha.visible = n > 0;
-        p.pendiente.visible = n < p.n;
+        p.hecha.visible = !preforma.visible && n > 0;
+        p.pendiente.visible = !preforma.visible && n < p.n;
         p.hecha.geometry.setDrawRange(0, n * 3);
         p.pendiente.geometry.setDrawRange(n * 3, (p.n - n) * 3);
         p.pendiente.material.color.setHex(tono(previas));

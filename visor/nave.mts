@@ -20,6 +20,7 @@ export interface Posicion {
   resumen?: { fase?: Fase | null; gesto?: string; huesos: T.Matrix4[] | null };
 }
 import * as T from "three";
+import { entrada } from "./pieza.mjs";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
 import { equipar } from "./interiores.mjs";
@@ -352,6 +353,29 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
   const lotes = new Map(
     [...usos].map(([id, n]) => [id, lote(grupo, maquinas[id], n)]),
   );
+  // Sustitución en los CAD de presentación. Las piezas conservan la pose del nodo original.
+  const piel = new T.MeshStandardMaterial({ color: 0x8b8a86, roughness: 0.72, metalness: 0.55 });
+  const entradas = new Map<string, { nodo?: string; mallas: Mallas; asiento: T.Matrix4 }>();
+  for (const [id, familia, op, indice] of [
+    ["banco-recepcion", "CUL", "CUL-R", 0], ["banco-recepcion", "TAP", "TAP-R", 1],
+    ["banco-ciguenal", "CIG", "OP-10", 0], ["schenck-400-tbtz", "CIG", "OP-15", 0],
+    ["amarre-culata-base", "CUL", "CUL-01.1", 0], ["amarre-tapa", "TAP", "TAP-01", 0],
+  ] as const) {
+    const n = usos.get(id);
+    if (!n) continue;
+    const pieza = fichas[id].piezas?.[indice], solido = modelo.piezas[familia];
+    const geo = entrada(solido);
+    // El marco de la tapa en la Lagun invierte Y y Z tras inclinar la cuna 8°.
+    const tapa = id === "amarre-tapa";
+    if (tapa) geo.translate(...solido.centro as [number, number, number]);
+    geo.rotateX(T.MathUtils.degToRad(tapa ? 188 : familia === "TAP" ? 8 : pieza?.step_grados?.[0] ?? 0));
+    if (!tapa) geo.center();
+    const centro = tapa ? fichas[id].cero_mm : pieza?.centro_mm ?? [1950, 2000, 1000];
+    const asiento = new T.Matrix4().makeTranslation(new T.Vector3(...centro));
+    const mallas = serie(grupo, [{ geometry: geo, material: piel }], n);
+    for (let i = 0; i < n; i++) colocar(mallas, i, null);
+    entradas.set(id + op, { nodo: pieza?.nodo, mallas, asiento });
+  }
   let abierta = -1;
   const vacio = (id: string) => situacion(modelo, fichas[id], [], 0);
   const nombre = (j: number) => ["Puestos", unidades[j] ? nombrePuesto(unidades[j]) : `Equipo auxiliar ${j + 1}`];
@@ -405,9 +429,21 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     const p = posiciones[j];
     const { partes, persona } = puesto(fichas, p.modelo, p.operaciones, s);
     const montados = amarres(fichas[p.modelo], p.operaciones).length;
-    partes.forEach(({ base, nodos }, k) => {
+    partes.forEach(({ base, nodos, modelo: id }, k) => {
       const { nodos: mallas, paso, i } = p.partes[k];
       const suelo = base && enPuesto(p.base, base);
+      for (const op of p.operaciones) {
+        const bruto = entradas.get(id + op);
+        if (!bruto) continue;
+        const { nodo, mallas: carga, asiento } = bruto;
+        const cargando = op === "TAP-01" ? !s.ciclo?.taladros?.[0][0] :
+          op !== "CUL-01.1" || (!s.proceso?.i && !s.proceso?.g);
+        const pose = nodo ? nodos[nodo] : s.presente
+          ? new T.Matrix4().makeTranslation(0, 0, 1350 * (1 - (s.centrada ?? 0))).toArray() : null;
+        const usar = s.operacion === op && cargando && pose;
+        colocar(carga, i, suelo, usar || null, asiento);
+        if (usar && nodo) nodos[nodo] = null;
+      }
       // La máquina y los esquemas no se mueven enteros. El amarre viaja con la mesa.
       const viaja = k > 0 && k <= montados;
       for (const [nodo, m] of viaja ? mallas : Object.keys(nodos).map((n) => [n, mallas.get(n)!] as const))
