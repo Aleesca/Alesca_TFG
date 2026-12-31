@@ -37,7 +37,7 @@ Al revisar contactos y holguras hay que distinguir tres casos.
   de las zapatas. Las imágenes y GLB de origen siguen siendo anteriores. PlantaSim monta
   la entrada desde STEP. El amarre de cierres muestra la preforma con el plano inferior
   terminado y el resto de las reservas.
-- El Haas, la Komatsu, la WIDMA, la Inductoheat, la JUNKER, la CEMB, la LPW y
+- El Haas, la Komatsu, la WIDMA, la Inductoheat, la JUNKER, la CEMB y
   la ZEISS muestran forjas de presentación. La cesta de revenido lleva una
   versión simplificada. En operaciones posteriores al torneado hace falta el
   estado de la pieza en esa operación para verificar el apoyo.

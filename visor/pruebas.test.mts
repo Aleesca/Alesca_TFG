@@ -501,7 +501,7 @@ test("el asiento del cigüeñal en cada máquina coincide con la pieza de su CAD
   const { preforma, centro, paso } = solido;
   const forja: Vector3[] = [];
   for (let i = 0; i < preforma.length; i += 3) forja.push(new Vector3(...centro.map((c, k) => c + preforma[i + k] * paso)));
-  for (const id of ["cemb-zbk200-ta", "inductoheat-crankpro"]) {
+  for (const id of ["cemb-zbk200-ta", "inductoheat-crankpro", "lpw-powerjet-1400"]) {
     const [pieza] = fichas[id].piezas;
     const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/" + id + ".glb.gz"))).buffer, "");
     scene.updateMatrixWorld(true);
