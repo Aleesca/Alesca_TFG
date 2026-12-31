@@ -37,7 +37,8 @@ const PASO_M = EQUIPO.contrapesada.carga + 1.4; // del centro de un bastidor a q
 const RETIRO_M = 5; // la retráctil espera apartada del hueco, que puede ser de entrega
 const MARGEN_PASO_M = 2.6; // separación mínima entre centros al ceder el paso en pasillos
 
-const suave = (u: number) => u * u * (3 - 2 * u);
+// Rampas de un cuarto de tramo para limitar la velocidad punta al ajustar la maniobra a la cita.
+const suave = (u: number) => (u < 0.25 ? 2 * u * u : u > 0.75 ? 0.75 - 2 * (1 - u) ** 2 : u - 0.125) / 0.75;
 const corto = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180;
 const corto180 = (a: number) => ((((a % 180) + 270) % 180) - 90);
 
