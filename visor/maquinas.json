@@ -4639,6 +4639,56 @@
       -600
     ]
   },
+  "zeiss-contura-7106": {
+    "ocultar": ["12 Culata del proyecto · presentación", "13 Preforma de cigüeñal · presentación"],
+    "movimientos": [
+      {
+        "nodos": ["05 Puente móvil", "06 Carro X y torre Z", "07 Pinola y cabezal de palpado"],
+        "mando": "puente_y",
+        "desplaza_mm": [0, 1, 0],
+        "fuente": "Recorrido de la hoja técnica"
+      },
+      {
+        "nodos": ["06 Carro X y torre Z", "07 Pinola y cabezal de palpado"],
+        "mando": "carro_x",
+        "desplaza_mm": [1, 0, 0],
+        "fuente": "Recorrido de la hoja técnica"
+      },
+      {
+        "nodos": ["07 Pinola y cabezal de palpado"],
+        "mando": "pinola_z",
+        "desplaza_mm": [0, 0, 1],
+        "fuente": "Recorrido de la hoja técnica"
+      }
+    ]
+  },
+  "pall-pccl": {
+    "ocultar": ["Culata del motor"],
+    "vidrio": ["Pantalla deslizante"]
+  },
+  "knoll-ca-100": {
+    "separar": {
+      "Descarga de lodo": {
+        "Carro": ["Carro de lodo", "Placa de rueda", "Horquilla de rueda", "Rueda"]
+      }
+    },
+    "movimientos": [
+      {
+        "nodos": ["Puerta"],
+        "mando": "puerta",
+        "eje": [0, 0, 1],
+        "centro_mm": [797, 20, 0],
+        "giro_grados": 110,
+        "fuente": "Geometría del modelo"
+      },
+      {
+        "nodos": ["Descarga de lodo / Carro"],
+        "mando": "carro",
+        "desplaza_mm": [0, -900, 0],
+        "fuente": "Ilustrativo"
+      }
+    ]
+  },
   "vetter-ps-250": {
     "ocultar": [
       "07 Alcance del gancho en el suelo · fuera de cuerpo"

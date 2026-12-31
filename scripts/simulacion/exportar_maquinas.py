@@ -83,7 +83,7 @@ def malla_cara(cara):
     return puntos, normales, indices
 
 
-def componentes(ruta, separar):
+def componentes(ruta, separar, vidrios=()):
     """Caras teseladas con su color, por componente de primer nivel y grupo de cuerpos separado."""
     lector = STEPCAFControl_Reader()
     Interface_Static.SetIVal_s("read.stepcaf.subshapes.name", 1)
@@ -120,7 +120,9 @@ def componentes(ruta, separar):
             tono = color(cuerpo, heredado)
             propia = TDF_Label()
             cuerpo_es = nombre(propia) if formas.FindSubShape(etiqueta, cuerpo, propia) else ""
-            vidrio = "vidrio" in cuerpo_es.lower() and "marco" not in cuerpo_es.lower()
+            vidrio = cuerpo_es in vidrios or (
+                "vidrio" in cuerpo_es.lower() and "marco" not in cuerpo_es.lower()
+            )
             for cara in explorar(cuerpo, TopAbs_FACE):
                 malla = malla_cara(TopoDS.Face(cara.Moved(lugar)))
                 if malla:
@@ -286,8 +288,9 @@ def main():
     for ruta in cli.parse_args().step:
         glb = Glb()
         triangulos = 0
-        ocultar = fichas[ruta.stem].get("ocultar", [])
-        for pieza, caras in componentes(ruta, fichas[ruta.stem].get("separar", {})):
+        ficha = fichas[ruta.stem]
+        ocultar = ficha.get("ocultar", [])
+        for pieza, caras in componentes(ruta, ficha.get("separar", {}), ficha.get("vidrio", ())):
             if pieza in ocultar:
                 continue
             glb.componente(pieza, caras)
