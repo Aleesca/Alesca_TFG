@@ -472,9 +472,7 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   El [contraste corto](../scripts/simulacion/sensibilidades_motor_des.py) compara la nueva base
   por intervención (`referencia` y `sin_verificar_reglaje`) con los lotes históricos `20` y
   `1.000` (`culata_20` y `culata_1000`) a igual semilla y admisión
-  (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`). Las conclusiones anuales
-  anteriores quedan pendientes de revalidación con la base revisada; el piloto corto no acredita el
-  plazo anual.
+  (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`). El plazo anual se evalúa en la campaña de fiabilidad.
   La utilización suma proceso y preparación hasta el final de la admisión y divide
   por el tiempo abierto de todas las unidades del banco en esa ventana. La reparación,
   el WIP y las salidas al corte usan la misma instantánea. Las caminatas, los máximos
@@ -987,10 +985,14 @@ cambian esta decisión, que parte de bajas diarias independientes.
 
 #### Decisión sobre una campaña de fiabilidad
 
-**Estado de la evaluación.** La adopción del reglaje por intervención sustituye
-el montaje periódico automático anterior (`20` / `1.000`), por lo que los dictámenes
-anuales previos de plazo, almacenamiento y respaldo corresponden a otra configuración
-y quedan pendientes de revalidación en el [plan de contraste anual](../plans/sensibilidades-motor-des.md).
+**Alcance de la decisión.** La evaluación nominal adopta el reglaje por intervención,
+la primera pieza tras cambio de amarre y el reparto por menor índice. La aceptación
+del plazo y de la reserva de producto terminado se consulta en `/decision_predeclarada`
+del estudio de fiabilidad y en `averias-por-tipo.json#/planta_adoptada/decision`.
+La capacidad de entrada requiere además el balance de reposición. El desgaste sigue
+como sensibilidad hasta disponer de las vidas de herramienta y los tiempos de cambio
+del equipo ofertado. Antes de aceptar esos tiempos hay que verificar el margen neto
+y el vaciado de agosto con ellos.
 
 El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
 con `--anual` compara la primera semilla nominal con las mismas bajas y el mismo reparto
