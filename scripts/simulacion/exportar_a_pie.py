@@ -2,8 +2,9 @@
 
 Parte del suelo del motor y le quita los equipos de carga y el carro extraído del horno. Se anda
 por los bordes del pasillo y el carril de los vehículos se cruza de frente. Cada puesto guarda el
-nodo siguiente desde cualquier otro, así que sirve para todos los turnos. Necesita los pasillos de
-``exportar_turno.py``.
+nodo siguiente desde cualquier otro, así que sirve para todos los turnos. Las puertas del
+laboratorio, de residuos y del taller son otros tantos sitios. Añade el camino y la frecuencia media
+de cada traslado de viruta. Necesita los pasillos de ``exportar_turno.py``.
 """
 
 import json
@@ -18,8 +19,10 @@ import almacen_datos as datos
 import calcular_recorridos_a_pie as pie
 import comprobar_medios_carga as medios
 import distribucion_elegida
+from _encaje_iu_grafo import construir_red
 from comprobar_carga_horno import ANCHO_M as ANCHO_VEHICULO_M
 from comprobar_carga_horno import CARRO
+from dimensionar_intralogistica import _mapear_nodo, _trazar_ruta_corta
 
 RECURSOS = datos.ROOT / "build/plantasim/recursos"
 DESTINO = RECURSOS / "a_pie.json"
@@ -34,6 +37,9 @@ APARTADO_M = 0.61 + SEPARACION_M
 # Cada metro dentro del carril cuenta como dos. Así compensa cruzarlo de frente, no en diagonal.
 RECARGO_CARRIL = 1.0
 HILOS = 8
+# Puerta de cada recinto de apoyo: distancia a su esquina izquierda, sobre el pasillo norte.
+PUERTAS_M = {"SUP-03": 11.7, "SUP-05-06": 47.0, "SUP-04": 31.0}
+ENCAJE = datos.ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
 
 
 def paradas(vias):
@@ -117,8 +123,35 @@ def red_por_el_borde(suelo, tramos, sitios):
     return nodos, [(tramo + t).argmin(axis=1) for t in total]
 
 
+def puertas(elementos):
+    """Punto del pasillo norte delante de la puerta de cada recinto de apoyo."""
+    zonas = {e["id"]: e for e in elementos}
+    return [(zonas[k]["x_m"] + x, zonas[k]["y_m"] - SEPARACION_M) for k, x in PUERTAS_M.items()]
+
+
+def traslados_de_viruta(plano):
+    """Camino desde la zona de residuos y viajes diarios medios de cada flujo cuantificado."""
+    red = construir_red(plano)
+    flujos = datos.load(ENCAJE, pointer="/intralogistica_y_distancias/matriz_origen_destino")
+    return {
+        f["id"]: {
+            "viajes_dia": f["viajes_diarios_medios"],
+            "camino": _trazar_ruta_corta(
+                red.grafo,
+                red.puertos,
+                red.puntos,
+                f["destino"],
+                _mapear_nodo(f["origen"].split(" ")[0], True, f["id"]),
+            )["nodos"],
+        }
+        for f in flujos
+        if f["grupo"] == "residuos" and f["viajes_anuales"] != "ND"
+    }
+
+
 def calcular():
-    elementos = distribucion_elegida.cargar()["layout"]["elementos"]
+    plano = distribucion_elegida.cargar()["layout"]
+    elementos = plano["elementos"]
     implantacion = datos.load(pie.IMPLANTACION)
     fichas = datos.load(pie.FICHAS)
     filas = pie.puestos(elementos, implantacion, fichas)
@@ -135,12 +168,15 @@ def calcular():
     nodos, siguiente = red_por_el_borde(
         suelo.buffer(-SEPARACION_M, join_style="mitre") - paradas(vias),
         np.array(sorted(t for t in tramos if t[0] != t[1])),
-        medios.accesos(filas, implantacion, fichas),
+        np.vstack([medios.accesos(filas, implantacion, fichas), puertas(elementos)]),
     )
     return {
         "nodos": nodos.round(3).tolist(),
         # La máquina del plano identifica el puesto. Su nodo es el de su misma posición en la lista.
         "maquinas": [f["maquina"] for f in filas],
+        # Detrás van las puertas de los recintos de apoyo.
+        "puertas": {k: len(filas) + i for i, k in enumerate(PUERTAS_M)},
+        "viruta": traslados_de_viruta(plano),
         "siguiente": [s.tolist() for s in siguiente],
     }
 

@@ -11,21 +11,24 @@ interface Captura {
 // Compara lo que hay en la escena de Omniverse con las poses, el plano y los GLB, sin pasar por el dibujo.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { Mesh, Box3, Matrix4, Vector3 } from "three";
+import { Group, Mesh, Box3, Matrix4, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { PLANTILLA, ratoEn } from "./agenda.mjs";
 import { esquemas } from "./esquemas.mjs";
 import { carretillas, type Lugar } from "./carretillas.mjs";
 import { clase, filas, historia } from "./logistica.mjs";
-import { METROS, repartir } from "./nave.mjs";
+import { METROS } from "./lotes.mjs";
+import { repartir } from "./nave.mjs";
 import { puesto as nombrePuesto } from "./nombres.mjs";
 import { oficinistas } from "./oficinas.mjs";
 import { plantilla } from "./personal.mjs";
-import { type Personaje, reparto } from "./personajes.mjs";
+import { type Personaje, personaje, reparto } from "./personajes.mjs";
 import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { enCaja, enPatio, modulos } from "./patio.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
 import { enBruto } from "./pieza.mjs";
+import { servicios } from "./servicios.mjs";
 import { avanceEn, clave, faseEn, leer } from "./turno.mjs";
 import { HORQUILLAS_M, trafico } from "./vehiculos.mjs";
 
@@ -44,7 +47,7 @@ const recinto = json("logistica.json");
 const existencias = historia(turno.logistica!);
 const enPlano = new Matrix4().setPosition(-plano.largo_m / 2, 0, plano.ancho_m / 2);
 
-const cuenta = { comparaciones: 0, puertas: 0, trabajando: 0, caminando: 0, oficina: 0, vehiculos: 0, camiones: 0, huecos: 0, cargas: 0, superficies: 0 };
+const cuenta = { comparaciones: 0, puertas: 0, trabajando: 0, caminando: 0, apoyo: 0, oficina: 0, vehiculos: 0, camiones: 0, huecos: 0, cargas: 0, superficies: 0 };
 let peor = 0;
 const fallos: string[] = [];
 function comparar(donde: string, a: number[] | null | undefined, b: number[] | null | undefined) {
@@ -217,6 +220,8 @@ for (const { t, puesto: j, triangulos } of enPieza) {
   }
 }
 
+const apoyo = servicios(new Group(), { modelo: conPiezas, fichas, maquinas: modelos, a_pie: json("a_pie.json"), puestos, origen: (x, y) => new Vector3(x - plano.largo_m / 2, 0, plano.ancho_m / 2 - y) });
+const deApoyo = apoyo.preparar(turno, vehiculos).lista;
 for (const [instante, medidos] of Object.entries(nodos)) {
   const t = Number(instante);
   contrastarLogistica(t, medidos, huecos[instante]);
@@ -241,6 +246,12 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     persona("Personal/" + nombre, postura, enPlano, personajes.get(nombre)!);
     if (postura && destino !== undefined) cuenta.caminando++;
   }
+  deApoyo.forEach((agenda, i) => {
+    const { util, ...postura } = apoyo.postura(agenda, ratoEn(agenda, t), t, true);
+    persona("Personal/" + agenda.nombre, postura, enPlano, personaje(PLANTILLA[i].ropa, i));
+    if (util && !medido(`Personal/${agenda.nombre} · útil/${util[0]}`)) fallos.push(`${agenda.nombre} sin ${util[0]} en ${t}`);
+    cuenta.apoyo++;
+  });
   const { ocupadas } = situar(turno, t);
   unidades.forEach((u, j) => {
     const { modelo, x_m, y_m, giro_grados } = puestos[j];
@@ -322,7 +333,7 @@ for (const [id, caja] of cajas) {
   comparar("Cotas de " + id, cotas(caja), cotas(local));
 }
 console.log(
-  `${cuenta.comparaciones} comparaciones con ${cuenta.trabajando} personas trabajando, ${cuenta.caminando} caminando, ${cuenta.oficina} en oficinas, ${cuenta.puertas} puertas a medio abrir, ${cuenta.vehiculos} vehículos, ${cuenta.camiones} camiones, ${cuenta.huecos} huecos ocupados, ${cuenta.cargas} bastidores en marcha y ${cuenta.superficies} superficies en Pieza. Diferencia máxima ${peor.toFixed(4)} mm.`,
+  `${cuenta.comparaciones} comparaciones con ${cuenta.trabajando} personas trabajando, ${cuenta.caminando} caminando, ${cuenta.apoyo} en salas de apoyo, ${cuenta.oficina} en oficinas, ${cuenta.puertas} puertas a medio abrir, ${cuenta.vehiculos} vehículos, ${cuenta.camiones} camiones, ${cuenta.huecos} huecos ocupados, ${cuenta.cargas} bastidores en marcha y ${cuenta.superficies} superficies en Pieza. Diferencia máxima ${peor.toFixed(4)} mm.`,
 );
 if (fallos.length || !Object.values(cuenta).every(Boolean)) {
   console.error(fallos.slice(0, 20).join("\n"));

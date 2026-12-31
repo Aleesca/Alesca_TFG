@@ -1,4 +1,4 @@
-import type { Cola, Evento, Fase, Familia, Mision, Ocupacion, Paquete, Paso, Puesto, Receta, Ruta, Segundos, XYZmm } from "./datos.mjs";
+import type { Cola, Ensayo, Evento, Fase, Familia, Mision, Ocupacion, Paquete, Paso, Preventivo, Puesto, Receta, Ruta, Segundos, XYZmm } from "./datos.mjs";
 
 export type Turno = Awaited<ReturnType<typeof leer>>;
 export interface Avance { e: Fase; hecho: Segundos; total: Segundos }
@@ -53,6 +53,7 @@ export async function leer(bytes: BlobPart) {
       "esperas_personal",
       "esperas_destino",
       "laboratorio",
+      "ensayos",
     ] as Evento["tipo"][]).every((tipo) => Array.isArray(eventos[tipo])),
     "Faltan tablas del turno",
   );
@@ -66,6 +67,8 @@ export async function leer(bytes: BlobPart) {
   const porPuesto = new Map<string, Ocupacion[]>();
   const misiones: Mision[] = [];
   const colas: Cola[] = [];
+  const ensayos: Ensayo[] = [];
+  const preventivos: Preventivo[] = [];
   for (const [tipo, tabla] of Object.entries(eventos)) {
     const campos = tabla[0];
     for (let i = 1; i < tabla.length; i++) {
@@ -93,6 +96,8 @@ export async function leer(bytes: BlobPart) {
         );
       if (e.tipo === "misiones") misiones.push(e);
       if (e.tipo === "colas") colas.push(e);
+      if (e.tipo === "ensayos") ensayos.push(e);
+      if (e.tipo === "preventivos") preventivos.push(e);
       if ("recurso" in e && e.tipo !== "colas") {
         agrupar(porPuesto, clave(e), e);
         if (e.ciclo) agrupar(ciclos, e.ciclo, e);
@@ -108,6 +113,8 @@ export async function leer(bytes: BlobPart) {
   for (const lista of [...porPuesto.values(), ...ciclos.values()])
     lista.sort((x, y) => x.inicio_s - y.inicio_s);
   misiones.sort((x, y) => x.inicio_s - y.inicio_s);
+  ensayos.sort((x, y) => x.inicio_s - y.inicio_s);
+  preventivos.sort((x, y) => x.inicio_s - y.inicio_s);
   for (const lista of porPuesto.values())
     exigir(
       lista.every((e, i) => !i || lista[i - 1].fin_s <= e.inicio_s + 1e-7),
@@ -142,6 +149,8 @@ export async function leer(bytes: BlobPart) {
     balance,
     piezas,
     colas,
+    ensayos,
+    preventivos,
     ciclos,
     porPuesto,
     misiones,

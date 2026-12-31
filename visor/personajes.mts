@@ -9,6 +9,8 @@ const VESTUARIO = {
   mecanizado: PLANTA,
   control: PLANTA,
   proceso: PLANTA,
+  laboratorio: PLANTA,
+  mantenimiento: PLANTA,
   logistica: ["m107", "f101", "m108"],
   oficina: ["f014", "m015", "f016", "m025", "f020", "m008"],
 };
@@ -16,8 +18,9 @@ const VESTUARIO = {
 const DE_EQUIPO: Record<string, keyof typeof VESTUARIO> = {
   recepcion_comun: "control", CIG_OP10_120_130_140: "control", lavado_culata: "proceso", CIG_OP70_80: "proceso",
 };
+export type Ropa = keyof typeof VESTUARIO;
 /** Personaje de la figura `i` con esa ropa, siempre el mismo. */
-export function personaje(ropa: keyof typeof VESTUARIO, i: number): Personaje {
+export function personaje(ropa: Ropa, i: number): Personaje {
   const id = VESTUARIO[ropa][i % VESTUARIO[ropa].length];
   return { modelo: `Personas/${ropa}_${id}`, cuerpo: id.startsWith("f") ? "mujer" : "hombre" };
 }

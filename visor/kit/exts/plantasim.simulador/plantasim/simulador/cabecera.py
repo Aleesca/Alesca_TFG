@@ -31,6 +31,7 @@ class Cabecera:
         self.pestanas = {
             "Planta": self._planta,
             "Logística": self._logistica,
+            "Servicios": self._servicios,
             "Edificio": self._edificio,
             "Simulación": self._simulacion,
             "Resultados": self._resultados,
@@ -133,6 +134,8 @@ class Cabecera:
         suya = (
             "Edificio"
             if modo in t["pisos"] or modo in EDIFICIO
+            else "Servicios"
+            if modo in t["servicios"]
             else "Logística"
             if modo in t["recinto"] or self.s.muelle
             else "Planta"
@@ -337,6 +340,13 @@ class Cabecera:
                 ],
             ),
             ("Marcas en los huecos", marcas),
+        ]
+
+    def _servicios(self):
+        return [
+            ("Laboratorio", self._vistas("metrologia", "limpieza")),
+            ("Fluidos de corte y viruta", self._vistas("fluidos", "residuos")),
+            ("Utillaje y mantenimiento", self._vistas("utillaje", "taller")),
         ]
 
     def _edificio(self):

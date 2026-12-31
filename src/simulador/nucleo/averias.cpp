@@ -320,6 +320,7 @@ void Motor::despachar_mantenedores() {
     while (bloques_preventivos && (tecnico = elegir_tecnico(PREVENTIVO)) >= 0) {
         --bloques_preventivos;
         --tecnicos_libres[tecnico];
+        if (registrar_eventos) preventivos(tecnico, ahora, ahora + duracion_bloque_preventivo);
         programar_hito(ahora + duracion_bloque_preventivo, APERTURA, Accion::TERMINAR_PREVENTIVO, 0,
                        tecnico);
     }
@@ -512,13 +513,15 @@ bool Motor::imputar_averia_pieza(Unidad& u) {
 }
 
 void Motor::terminar_reparacion(Unidad& u, double duracion) {
+    const int tecnico = u.tecnico;
     if (!std::exchange(u.tecnico_aparte, false)) soltar_mantenedor(u.tecnico);
     u.tecnico = -1;
     if (registrar_eventos) {
         const bool retenida = hay(u.interrumpida_desde);
         const int op = !retenida ? -1 : con_personal ? u.sub_actual : u.tramos.front().nombre;
         incidentes(u.id, retenida ? u.familia : -1, retenida ? u.ciclo : -1, op, u.en_parada,
-                   u.en_parada ? u.parada_pedida : u.aviso, u.peticion, u.primera_reparacion, ahora,
+                   u.parada_preventiva, tecnico, u.en_parada ? u.parada_pedida : u.aviso,
+                   u.peticion, u.primera_reparacion, ahora,
                    u.ciclo_cortado ? recursos[u.recurso].cuarentena_interrumpidos : 0,
                    u.ciclo_cortado);
         if (retenida)

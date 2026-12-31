@@ -5,8 +5,6 @@ import type { Red } from "./personal.mjs";
 import type { Situacion } from "./poses.mjs";
 import type { Planta } from "./proceso.mjs";
 import type { Caminos, Vehiculo } from "./vehiculos.mjs";
-type Parte = { geometry: T.BufferGeometry; material: T.Material };
-type Mallas = T.InstancedMesh[];
 type Lote = ReturnType<typeof lote>;
 interface Instalada { bloque: string; x_m: Metros; y_m: Metros; giro_grados: number; modelo: string }
 export interface Campo { matriz: number[]; ojo: Metros[]; alto: number; orto: boolean; fachada?: boolean }
@@ -31,6 +29,9 @@ import { ALERTAS, puesto as nombrePuesto } from "./nombres.mjs";
 import { clave, exigir } from "./turno.mjs";
 import { trafico } from "./vehiculos.mjs";
 import { figura, reparto } from "./personajes.mjs";
+import { recintos } from "./recintos.mjs";
+import { servicios } from "./servicios.mjs";
+import { type Mallas, NADA, QUIETA, colocar, enPuesto, lote, nombrar, serie } from "./lotes.mjs";
 
 import { colores, estado } from "./nombres.mjs";
 const AVISOS = [...ALERTAS];
@@ -38,76 +39,10 @@ const AVISOS = [...ALERTAS];
 const caja = new T.BoxGeometry(),
   tono = new T.Color(),
   matriz = new T.Matrix4();
-// Una llamada de dibujo por parte y modelo, también para todo el personal.
-function serie(grupo: T.Object3D, partes: Parte[], cantidad: number) {
-  return partes.map(({ geometry, material }) => {
-    const m = new T.InstancedMesh(geometry, material, cantidad);
-    m.frustumCulled = false;
-    m.castShadow = m.receiveShadow = false;
-    grupo.add(m);
-    return m;
-  });
-}
-// Nombre de cada instancia en la escena de Omniverse, de lo general a lo particular.
-function nombrar(mallas: Mallas, ruta: (i: number) => string[]) {
-  mallas.forEach((m, k) => {
-    m.userData.ruta = (i: number) => [...ruta(i), `Malla ${k + 1}`];
-  });
-}
 function desplazar(lotes: Mallas, i: number, base: T.Matrix4) {
   for (const m of lotes) {
     m.setMatrixAt(i, base);
     m.count = i + 1;
-    m.instanceMatrix.needsUpdate = true;
-  }
-}
-
-// De milímetros con Z hacia arriba a metros con Y hacia arriba.
-export const METROS = new T.Matrix4().set(
-  0.001,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0.001,
-  0,
-  0,
-  -0.001,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-);
-const QUIETA = new T.Matrix4().toArray();
-const NADA = new T.Matrix4().makeScale(0, 0, 0);
-
-// Mallas de un modelo instaladas en todos sus puestos, agrupadas por nodo de Fusion.
-function lote(grupo: T.Object3D, escena: T.Object3D, cantidad: number) {
-  const raiz = escena.getObjectByName("maquina")!;
-  const paso = new T.Matrix4().makeScale(...new T.Vector3().setScalar(raiz.scale.x * 1000).toArray());
-  const nodos = new Map<string, Mallas>(),
-    duenos: string[][] = [];
-  for (const nodo of raiz.children) {
-    const mallas = serie(grupo, (nodo instanceof T.Mesh ? [nodo] : nodo.children) as T.Mesh<T.BufferGeometry, T.Material>[], cantidad);
-    for (const m of mallas) {
-      m.castShadow = !m.material.transparent;
-      m.receiveShadow = true;
-    }
-    nombrar(mallas, (i) => [...duenos[i], nodo.userData.name]);
-    nodos.set(nodo.userData.name, mallas);
-  }
-  return { nodos, paso, caja: new T.Box3().setFromObject(escena), duenos, n: 0 };
-}
-const enPuesto = (base: T.Matrix4, pose: number[]) =>
-  new T.Matrix4().fromArray(pose).premultiply(METROS).premultiply(base);
-// `suelo` lleva las cotas en mm del modelo a la planta. Sin él o sin pose, el nodo no se ve.
-function colocar(mallas: Mallas, i: number, suelo: T.Matrix4 | null, pose?: number[] | null, paso?: T.Matrix4) {
-  if (suelo && pose) matriz.fromArray(pose).premultiply(suelo).multiply(paso!);
-  for (const m of mallas) {
-    m.setMatrixAt(i, suelo && pose ? matriz : NADA);
     m.instanceMatrix.needsUpdate = true;
   }
 }
@@ -175,7 +110,7 @@ export function encuadre({ base, tam, desde }: Posicion) {
   return { ancho, vuelta };
 }
 
-// Cámaras del recinto logístico: ojo y punto al que miran, en metros de nave con la cota al final.
+// Cámaras del recinto logístico y de las salas de apoyo: ojo y punto al que miran, en metros de nave con la cota al final.
 export const RECINTO: Record<string, number[][]> = {
   recepcion: [[19, 85, 5.5], [0, 80.5, 1]],
   expedicion: [[21, 73, 6], [0, 64.5, 1]],
@@ -184,6 +119,12 @@ export const RECINTO: Record<string, number[][]> = {
   entrada: [[166, -34, 6], [170, 0, 3.8]],
   aparcamiento: [[20, -62, 14], [75, -22, -1]],
   porteria: [[73, -137, 5.5], [53, -98, 0.2]],
+  metrologia: [[60.5, 109.8, 6.4], [60.2, 120, 0.6]],
+  limpieza: [[73, 109.8, 6.4], [72, 120.4, 0.6]],
+  fluidos: [[106, 104, 9.3], [106, 119, 0.6]],
+  residuos: [[126, 107.6, 6.6], [127.6, 119.4, 0.4]],
+  utillaje: [[149, 107.5, 7.4], [149, 120, 0.6]],
+  taller: [[169, 108.8, 6.8], [169.6, 120, 0.6]],
 };
 const PISOS = ["baja", "oficina2", "oficina3"];
 // Cámara de cada vista. `escala` y `ancho` son la media altura y la media anchura que deben caber.
@@ -329,8 +270,9 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         );
       }
     const ids = unidades.flatMap((u, j) => (u.bloque === b.id ? [j] : []));
-    if (ids.length || equipo || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
-      const label = crearRotulo(b.id === "SUP-08-PB" ? "SUP-08 · Oficinas" : b.id);
+    const sala = recintos[b.id as keyof typeof recintos];
+    if (ids.length || equipo || sala || b.categoria === "warehouse" || b.id === "SUP-08-PB") {
+      const label = crearRotulo(b.id === "SUP-08-PB" ? "SUP-08 · Oficinas" : sala ? `${b.id} · ${sala.nombre}` : b.id);
       rotulos.push({
         ids,
         p: p.clone().setY(b.id === "SUP-08-PB" ? 11 : 4),
@@ -507,6 +449,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
       huesos: postura && esqueleto(postura, personajes.get(nombre)!.cuerpo).map((m) => m.premultiply(enPlano)),
     }));
   }
+  const apoyo = servicios(grupo, { modelo, fichas, maquinas, a_pie, puestos, origen });
   const n = Object.values(flota).reduce((a, b) => a + b);
   const cargas = serie(grupo, plantilla("carga").children as T.Mesh<T.BufferGeometry, T.Material>[], n);
   const parque = Map.groupBy(Object.keys(flota), (f) => VEHICULOS[f].modelo);
@@ -575,6 +518,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     posiciones,
     pisos,
     conCarcasa: (j: number) => !!fichas[posiciones[j].modelo].carcasa,
+    apoyo,
     actualizar(turno: Turno, ocupadas: Map<string, Ocupacion>, viajes: Mision[], t: Segundos, seleccion: number, zancada: boolean, campo: ReturnType<typeof visibilidad> | undefined | null, interior: boolean) {
       let presentes = 0,
         c = 0,
@@ -651,7 +595,8 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         // El bastidor de esa misión lo dibuja la logística.
         if (carga && !turno.identificadas.has(v.viaje!.id)) desplazar(cargas, c++, carga);
       }
-      return { presentes, gesto, enMarcha };
+      const tareas = apoyo.actualizar(turno, t, zancada, campo, (suyos, s) => transportes(turno, suyos, s));
+      return { presentes, gesto, enMarcha, tareas };
     },
   };
 }

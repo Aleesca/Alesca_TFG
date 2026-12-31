@@ -6,6 +6,7 @@ export type Milimetros = Medida<"mm">;
 export type PuntoM = [x: Metros, y: Metros];
 export type XYZmm = [x: Milimetros, y: Milimetros, z: Milimetros];
 export type Familia = "CUL" | "TAP" | "CIG";
+export type Especialidad = "mec" | "elec" | "poli";
 export interface Intervalo { inicio_s: Segundos; fin_s: Segundos }
 export interface Puesto { recurso: string; unidad: number }
 export interface Unidad extends Puesto { bloque: string; maquina: number; grupo: string }
@@ -31,6 +32,8 @@ export type Ocupacion = Fase | (Trabajo & { tipo: "esperas_personal" }) |
     fase?: never;
     persona?: never;
     parada: boolean;
+    preventiva?: boolean;
+    tecnico?: Especialidad | null;
     aviso_s: Segundos;
     reparacion_s: Segundos;
     retencion_s: Segundos;
@@ -59,7 +62,11 @@ export type Evento = Ocupacion | Mision | Cola | (Lote & (
   | { tipo: "esperas_transporte"; origen: string }
   | { tipo: "esperas_destino"; destino: string }
   | { tipo: "laboratorio" }
-));
+)) | Ensayo | Preventivo;
+/** Ensayo o, sin equipo, recogida de muestras. El técnico lo atiende hasta `libre_s` y el equipo sigue solo. */
+export type Ensayo = Lote & { tipo: "ensayos"; equipo: string | null; libre_s: Segundos };
+/** Bloque de mantenimiento preventivo que ocupa a una especialidad sin detener una máquina concreta. */
+export type Preventivo = Intervalo & { tipo: "preventivos"; tecnico: Especialidad; familia?: null; piezas: number[] };
 export type Tabla = [string[], ...unknown[][]];
 export interface Paso { nombre: string; manual: boolean; s: Segundos }
 export type Ruta = Record<string, { recurso: string; familia: Familia; fases: Paso[] }>;

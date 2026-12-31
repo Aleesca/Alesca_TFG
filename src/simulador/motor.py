@@ -1550,11 +1550,13 @@ def _leer_puesto(lector, caso, tipo):
             else caso.primera_persona[caso.grupo_de(recurso, u)] + persona,
         )
     elif tipo == "incidentes":
-        op, parada = lector.enteros(2)
+        op, parada, preventiva, tecnico = lector.enteros(4)
         aviso, a, reparacion, b, retencion, repetir = lector.reales(6)
         fila.update(
             operacion=caso.operaciones[op] if op >= 0 else None,
             parada=bool(parada),
+            preventiva=bool(preventiva),
+            tecnico=TECNICOS[tecnico] if tecnico >= 0 else None,
             aviso_s=aviso,
             reparacion_s=reparacion,
             retencion_s=retencion,
@@ -1611,6 +1613,22 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
     eventos["laboratorio"] = [
         {"familia": caso.familias[int(f)], "piezas": [int(i)], "inicio_s": a, "fin_s": b}
         for f, i, a, b in batched(lector.lista(), 4, strict=True)
+    ]
+    # El técnico atiende hasta ``libre_s`` y el equipo sigue solo. Sin equipo, recoge muestras.
+    eventos["ensayos"] = [
+        {
+            "familia": caso.familias[int(f)],
+            "equipo": caso.equipos[int(equipo)] if equipo >= 0 else None,
+            "piezas": [],
+            "inicio_s": a,
+            "libre_s": libre,
+            "fin_s": b,
+        }
+        for f, equipo, a, libre, b in batched(lector.lista(), 5, strict=True)
+    ]
+    eventos["preventivos"] = [
+        {"tecnico": TECNICOS[int(tecnico)], "piezas": [], "inicio_s": a, "fin_s": b}
+        for tecnico, a, b in batched(lector.lista(), 3, strict=True)
     ]
     return eventos
 

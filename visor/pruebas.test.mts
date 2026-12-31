@@ -23,6 +23,9 @@ import { carretillas } from "./carretillas.mjs";
 import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
+import { ratoEn } from "./agenda.mjs";
+import { rotulo } from "./letras.mjs";
+import { recintos } from "./recintos.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
@@ -1442,6 +1445,67 @@ test("quien va a pie deja pasar a los vehículos y espera sin salirse de su cami
   assert.ok(rozados(libres) < rozados(sinTrafico));
 });
 
+test("el personal de las salas de apoyo encadena sus tareas sin saltos ni atravesar muebles", async () => {
+  const { apoyo } = await montarNave();
+  const transportes = (suyos: Parameters<typeof vehiculos>[0], t: number) => vehiculos(suyos, t);
+  const plan = apoyo.preparar(turno, transportes);
+  // Lo que se mueve o se abre no cuenta como mueble, y en una silla hay que sentarse.
+  const muebles = Object.entries(recintos).flatMap(([zona, { nodos }]) => {
+    const { x_m, y_m } = turno.modelo.plano.elementos.find((e) => e.id === zona)!;
+    return Object.entries(nodos()).filter(([n]) => !/puerta|Transpaleta|Contenedor|Viruta|Carro de|Silla/i.test(n)).flatMap(([, formas]) =>
+      formas.flatMap((g) => {
+        const caja = new Box3().setFromObject(new Mesh(g));
+        return caja.max.z > 250 && caja.min.z < 1700 ? [caja.translate(new Vector3(x_m * 1000, y_m * 1000, 0))] : [];
+      }));
+  });
+  assert.ok(muebles.length > 500);
+  const tecnico = plan.de("Técnico de laboratorio");
+  for (let t = inicio_s; t < fin_s; t += 2.9)
+    for (const [familia, pieza] of apoyo.enMarcha(plan, t, apoyo.postura(tecnico, ratoEn(tecnico, t), t, false).sitio))
+      assert.ok(pieza.every(Number.isFinite), `${familia} en ${t}`);
+  for (const agenda of plan.lista) {
+    const { nombre, ratos } = agenda;
+    assert.equal(ratos[0].desde_s, inicio_s, nombre);
+    assert.ok(ratos.at(-1)!.hasta_s >= fin_s, nombre);
+    ratos.slice(1).forEach((r, i) => assert.ok(Math.abs(r.desde_s - ratos[i].hasta_s) < 1e-6, `${nombre} en ${r.desde_s}`));
+    const donde = (t: number) => apoyo.postura(agenda, ratoEn(agenda, t), t, false).sitio;
+    for (let t = inicio_s; t < fin_s - 1; t += 3.7) {
+      const sitio = donde(t);
+      assert.ok(distancia(sitio.slice(0, 2), donde(t + 0.1).slice(0, 2)) < 300, `${nombre} salta en ${t}`);
+      assert.ok(!muebles.some((m) => sitio[0] > m.min.x && sitio[0] < m.max.x && sitio[1] > m.min.y && sitio[1] < m.max.y), `${nombre} en ${t}`);
+    }
+  }
+});
+
+test("el técnico de laboratorio atiende todos los ensayos", async () => {
+  const { apoyo } = await montarNave();
+  const plan = apoyo.preparar(turno, () => []);
+  const atendidos = new Set(plan.de("Técnico de laboratorio").ratos.map((r) => r.e));
+  assert.ok(turno.ensayos.length > 50);
+  for (const e of turno.ensayos) if (e.libre_s > inicio_s && e.inicio_s < fin_s) assert.ok(atendidos.has(e), `${e.equipo} en ${e.inicio_s}`);
+});
+
+test("con una sala fuera de cámara no queda ninguna muestra ni útil sin colocar", async () => {
+  const grupo = new Group(), mapa = await montarNave(grupo);
+  const cambios = espejo({ Planta: grupo });
+  const t = inicio_s + 5000;
+  const lejos = { ve: () => false, detalle: () => false } as unknown as ReturnType<typeof visibilidad>;
+  mapa.actualizar(turno, situar(turno, t).ocupadas, [], t, 0, false, lejos, false);
+  const { nuevas, ids, matrices } = cambios();
+  const rutas = new Map(nuevas.mallas.flatMap((m) => m.rutas.map((r, i) => [m.primero + i, r.slice(1)] as const)));
+  const suyas = [...ids].flatMap((id, k) => (rutas.get(id)?.[0] === "Servicios técnicos" ? [[rutas.get(id)!.join("/"), new Matrix4().fromArray(matrices, 16 * k)] as const] : []));
+  assert.ok(suyas.length > 50);
+  // Las cotas de los modelos van en milímetros y la escena en metros.
+  for (const [ruta, m] of suyas) assert.ok(Math.abs(m.determinant()) < 1e-6, ruta);
+});
+
+test("los rótulos distinguen mayúsculas y minúsculas", () => {
+  const mezcla = rotulo("AlSi7MgCu0,5", [0, 0, 0], 100, 0xffffff);
+  const mayus = rotulo("ALSI7MGCU0,5", [0, 0, 0], 100, 0xffffff);
+  assert.notEqual(mezcla.length, mayus.length);
+  for (const ch of "abcdefghijklmnopqrstuvwxyzñáéíóúü") assert.ok(rotulo(ch, [0, 0, 0], 100, 0xffffff).length > 0, ch);
+});
+
 test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {
   const caminos = json("a_pie.json");
   let t = inicio_s,
@@ -1956,5 +2020,57 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
         assert.ok(p.y + 1.05 < outSur, `contrapesada invade PEDIDO en ${t} (y=${p.y.toFixed(2)})`);
       }
     }
+  }
+});
+
+test("al reparar una máquina con pórtico, el mantenedor y su carro quedan fuera de la zona de la garra", async () => {
+  const { apoyo } = await montarNave();
+  const plan = apoyo.preparar(jornada, () => []);
+  const { puestos } = repartir(jornada.modelo.unidades, json("implantacion.json"));
+  let comprobadas = 0;
+  for (const persona of plan.lista) {
+    for (const r of persona.ratos) {
+      if (r.acto !== "repara" || !r.en.clave.startsWith("unidad ")) continue;
+      const j = Number(r.en.clave.slice(7));
+      const p = puestos[j];
+      const f = fichas[p.modelo];
+      const portico = f.anexos?.find((a) => a.modelo === "cargador-portico");
+      const cajas = (portico as { suelo_mm?: number[][] } | undefined)?.suelo_mm;
+      if (!f.puesto?.portico || !cajas) continue;
+      comprobadas++;
+      const rad = (p.giro_grados * Math.PI) / 180;
+      const local = ([x, y]: number[]) => {
+        const [dx, dy] = [x - p.x_m * 1000, y - p.y_m * 1000];
+        return [dx * Math.cos(rad) + dy * Math.sin(rad), -dx * Math.sin(rad) + dy * Math.cos(rad)];
+      };
+      const carro = delCuerpo(r.en.sitio, [(r.en.lado ?? 1) * 900, -300, 0]);
+      for (const [quien, [lx, ly]] of [["persona", local(r.en.sitio)], ["carro", local(carro)]] as [string, number[]][])
+        for (const [x0, y0, x1, y1] of cajas)
+          assert.ok(lx < x0 - 150 || lx > x1 + 150 || ly < y0 - 150 || ly > y1 + 150, `${jornada.modelo.unidades[j].maquina} (${p.modelo}) ${quien}: [${lx.toFixed(0)}, ${ly.toFixed(0)}] cerca de [${x0}, ${y0}, ${x1}, ${y1}]`);
+    }
+  }
+  assert.ok(comprobadas > 0);
+});
+
+test("cada incidente y bloque preventivo va a la especialidad que decide el motor", async () => {
+  const { apoyo } = await montarNave();
+  const plan = apoyo.preparar(jornada, () => []);
+  assert.ok(jornada.preventivos.length > 0);
+  const deEspecialidad: Record<string, string[]> = { mec: ["Mecánico"], elec: ["Eléctrico"], poli: ["Polivalente 1", "Polivalente 2"] };
+  const incidentes = [...jornada.porPuesto.values()].flat().flatMap((e) => (e.tipo === "incidentes" && e.tecnico ? [e] : []));
+  assert.ok(incidentes.length > 0);
+  for (const e of incidentes) {
+    const nombres = deEspecialidad[e.tecnico!];
+    assert.ok(
+      nombres.some((n) => plan.de(n).ratos.some((r) => r.acto === "repara" && r.desde_s <= e.reparacion_s + 1 && r.hasta_s >= e.reparacion_s)),
+      `${e.recurso}/${e.unidad} (${e.tecnico}) en ${e.reparacion_s}`,
+    );
+  }
+  for (const p of jornada.preventivos) {
+    const nombres = deEspecialidad[p.tecnico];
+    assert.ok(
+      nombres.some((n) => plan.de(n).ratos.some((r) => r.texto === "Mantenimiento preventivo" && r.desde_s <= p.inicio_s + 1 && r.hasta_s >= p.fin_s - 1)),
+      `preventivo (${p.tecnico}) en ${p.inicio_s}`,
+    );
   }
 });
