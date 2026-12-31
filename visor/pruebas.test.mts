@@ -26,7 +26,7 @@ import { averias } from "./linea.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
-import { fase, lineas, modelo, puesto } from "./nombres.mjs";
+import { COLOR, fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
@@ -822,6 +822,29 @@ test("la cadena portacables de la Junker no se rompe al correr el carro", async 
       assert.ok(d > 35 && d < 75, `${d} mm entre eslabones en ${t}`);
     }
   }
+});
+
+test("los hombros de apoyo conservan 1,5 mm hasta OP-30 y la pista torneada deja de ser forja", () => {
+  const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
+  function fin(op: string) {
+    const h = cicloDe(op);
+    celda.actualizar(faseEn(h, h.at(-1)!.fin_s)!);
+    let hombros = 0;
+    raiz.traverseVisible((m) => {
+      if (!(m instanceof Mesh)) return;
+      if (m.name === "Reserva OP-90") assert.equal(m.material.color.getHex(), COLOR.semi);
+      if (m.name !== "Reserva OP-30") return;
+      const pos = m.geometry.getAttribute("position");
+      const planos = new Set<number>();
+      for (let i = 0; i < pos.count; i += 2)
+        if (Math.abs(Math.abs(pos.getX(i)-pos.getX(i+1))-1.5) < 0.001) planos.add(pos.getX(i+1));
+      hombros += planos.size;
+    });
+    return hombros;
+  }
+  assert.equal(fin("OP-20"), 9);
+  assert.equal(fin("OP-30"), 0);
+  assert.equal(fin("OP-20"), 9);
 });
 
 test("la reserva de rectificado acompaña al cigüeñal por temple y revenido", () => {

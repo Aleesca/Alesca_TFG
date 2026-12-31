@@ -102,6 +102,9 @@ function brida(cuerpo: T.Group, solido: Solido) {
   };
 }
 
+export const enBruto = (op: string, f: number) =>
+  ["CUL-R", "TAP-R", "OP-10", "OP-15"].includes(op) || (["CUL-01.1", "OP-20"].includes(op) && f === 0);
+
 /** La vista de detalle y la máquina abierta usan las mismas reservas y el mismo reloj. */
 export function piezaEnCurso(raiz: T.Object3D, planta: Planta) {
   const modelos = planta.piezas;
@@ -153,8 +156,7 @@ export function piezaEnCurso(raiz: T.Object3D, planta: Planta) {
     for (const [k, c] of Object.entries(cuerpos)) c.cuerpo.visible = k === familia;
     const cfg = UTILES[op] ?? {},
       orden = new Map(rasgosDe(modelos[familia], op).map((r, k) => [r, k]));
-    preforma.visible = ["CUL-R", "TAP-R", "OP-10", "OP-15"].includes(op) ||
-      (["CUL-01.1", "OP-20"].includes(op) && f === 0);
+    preforma.visible = enBruto(op, f);
     bruto.visible = !preforma.visible;
     taladrar(preforma.visible, hechas, proceso);
     perforar?.(preforma.visible || hechas.has("OP-110") || (op === "OP-110" && f >= 1), op === "OP-110" ? proceso : null);
@@ -165,8 +167,8 @@ export function piezaEnCurso(raiz: T.Object3D, planta: Planta) {
       const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r)!, proceso), 0) : 0;
       for (const capa of p.capas) {
         capa.actualizar(preforma.visible, hechas, op, n);
-        if (p.ops.includes("OP-70") && capa.m.visible) {
-          capa.m.material.color.setHex(previas ? COLOR.semi : COLOR.bruto);
+        if (capa.op === "OP-90" && capa.m.visible) {
+          capa.m.material.color.setHex(resaltarCorte && ahora && !previas && n && f < 1 ? COLOR.ahora : COLOR.semi);
           if (ahora && cfg.calor && n && orden.get(p.rasgos[0])! >= proceso.i) capa.m.material.color.lerp(CALIENTE, proceso.g);
         }
       }
@@ -224,10 +226,10 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
     padre.add(m);
     return m;
   }
-  // Viruta y chorro ilustrativos en el corte húmedo de la brida.
+  // Viruta y refrigeración ilustrativas durante el taladrado.
   const residuos = new T.Group();
   const chorro = new T.MeshStandardMaterial({ color: 0x9cdbec, transparent: true, opacity: 0.42 });
-  const liquido = montarMalla(residuos, new T.CylinderGeometry(0.009, 0.016, 0.33, 8), chorro, 0.115, 0.118, 0);
+  const liquido = montarMalla(residuos, new T.CylinderGeometry(0.009, 0.016, 0.33, 8), chorro, 0, 0, 0);
   liquido.rotation.z = -Math.PI / 4;
   const rizo = new T.TorusGeometry(0.014, 0.003, 5, 12, 4.8);
   const virutas = Array.from({length: 7}, () => montarMalla(residuos, rizo, acero, 0, 0, 0));
@@ -396,14 +398,29 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       }
       luneta.visible = CON_LUNETA.test(op) && !(util.visible && Math.abs(util.position.x - apoyo) <= 0.25);
       const { i = 0, hasta = 0, corta = false } = proceso ?? {};
-      residuos.visible = op === "OP-110" && corta && trabaja && !!proceso?.a &&
-        proceso.g * modelos.CIG.broca!.recorrido < proceso.a.rasgo.largo + modelos.CIG.broca!.punta;
+      residuos.visible = corta && trabaja && !!proceso?.a &&
+        (op === "OP-60" || op === "CUL-01.5G" || (op === "OP-110" &&
+          proceso.g * modelos.CIG.broca!.recorrido < proceso.a.rasgo.largo + modelos.CIG.broca!.punta));
       if (residuos.visible && proceso?.a) {
         const r = proceso.a.rasgo;
-        residuos.position.fromArray(r.centro).addScaledVector(LARGO, -r.largo / 2).applyMatrix4(base.clone().multiply(new T.Matrix4().fromArray(pieza)));
+        const mundo = base.clone().multiply(new T.Matrix4().fromArray(pieza));
+        const salida = new T.Vector3(...r.eje).normalize();
+        residuos.position.fromArray(r.centro).addScaledVector(salida, r.largo / 2).applyMatrix4(mundo);
+        salida.transformDirection(mundo);
+        liquido.visible = op !== "CUL-01.5G";
+        if (op === "OP-60") {
+          // Retorno por la boca del taladro con refrigeración interior.
+          liquido.scale.y = 0.3;
+          liquido.position.copy(salida).multiplyScalar(0.33 * 0.15);
+          liquido.quaternion.setFromUnitVectors(ARRIBA, salida);
+        } else {
+          liquido.scale.y = 1;
+          liquido.position.set(0.115, 0.118, 0);
+          liquido.rotation.set(0, 0, -Math.PI / 4);
+        }
         virutas.forEach((v, k) => {
           const u = (proceso.g * 6 + k / virutas.length) % 1;
-          v.position.set(-0.2 * u, 0.05 + 0.29 * u - 0.7 * u * u, 0.14 * u * Math.sin(k * 4));
+          v.position.set(0, 0.05 + 0.29 * u - 0.7 * u * u, 0.14 * u * Math.sin(k * 4)).addScaledVector(salida, 0.2 * u);
           v.rotation.set(k, u * 14, u * 9);
         });
       }

@@ -21,7 +21,7 @@ function espesores(ops: string[], r: Rasgo): [string, number][] {
 }
 
 export function reservas(cuerpo: T.Group, ops: string[], rasgos: Rasgo[], geo: T.BufferGeometry) {
-  const capas = espesores(ops, rasgos[0]);
+  const capas = rasgos.map((r) => espesores(ops, r)).find((c) => c.length) ?? [];
   const { position, normal } = geo.attributes;
   return capas.map(([op], k) => {
     const pos = new Float32Array(position.count * 6);
@@ -50,7 +50,7 @@ export function reservas(cuerpo: T.Group, ops: string[], rasgos: Rasgo[], geo: T
       metalness: 0.55, roughness: k ? 0.45 : 0.72, side: T.DoubleSide }));
     m.name = "Reserva " + op;
     cuerpo.add(m);
-    return { m, actualizar(oculta: boolean, hechas: Set<string>, actual: string, n: number) {
+    return { op, m, actualizar(oculta: boolean, hechas: Set<string>, actual: string, n: number) {
       const desde = actual === op ? n * 21 : 0;
       m.visible = !oculta && !hechas.has(op) && desde < indices.length;
       if (m.visible) g.setDrawRange(desde, indices.length - desde);
