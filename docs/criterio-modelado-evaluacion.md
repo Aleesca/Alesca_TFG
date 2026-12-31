@@ -646,7 +646,7 @@ contar restricciones de personal) para fijar `CONJUNTOS_EN_PLANTA` en
 | `CUL-01` (`BRUTO`/`A`/`CIERRES`) | `8/19/18` | Sostiene el ritmo; misma [plataforma](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) que `TAP-01` | Muy alta (`45` centros) | Parcial | Juego común con `TAP-01` | En planta |
 | `CUL-03` (`lavadora_culata`) | `4` | Pierde ritmo en culata y respalda `TAP-03` | Media | Parcial | Ninguno | En planta |
 | `TAP-01` (`centro_tapa`) | `5` | Marca el ritmo de tapa (cuello) | Media-alta | Parcial | Ninguno (juego común `CUL-01`) | En planta |
-| `TAP-03` (`lavadora_tapa`) | `1` | Única; para el lavado de tapa | Baja | Parcial | `CUL-03` parcial + externo `24 h` | En planta |
+| `TAP-03` (`lavadora_tapa`) | `1` | Única; para el lavado de tapa | Baja | Parcial | `CUL-03` condicionado + externo `24 h` | En planta |
 | `OP-20` (`torno_pistas_OP20`) | `1` | Única, cubierta al `100 %` por `OP-20-RES` | Baja | Parcial | `OP-20-RES` + `OP-100` | Entrega `24 h` |
 | `OP-30–50` (`turn_mill_OP30_40_50`) | `4` | Pierde ritmo en cigüeñal | Media | Parcial | Ninguno | En planta |
 | `OP-60/110` (`centro_taladrado_OP60_110`) | `3` | Compartida entre dos operaciones; mayor déficit estático con `N−1` entre las que tienen mayores | Media | Parcial | Ninguno | En planta |
@@ -908,18 +908,17 @@ de cada etapa. Primero descarta con la cota estática las etapas que no llegan a
 cadencia de los cupos (`ensayo-parque-minimo.json#/criba`) y después simula las
 restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
 
-- **`CUL-A` y `OP-130` hacen falta.** Con una menos no se sostiene la admisión con ninguna
-  de las formas de atenderlas que se ensayan.
-- **`CUL-BRUTO` y `CUL-CIERRES` tienen una máquina de reserva.** Se puede quitar una de cualquiera
-  de los dos amarres, o una de cada uno a la vez, con el personal actual. La planta sostiene la
-  admisión, cumple el plazo en los doce años del contraste y resiste el corte de preformas de
-  `36 h` y la avería larga de otra máquina del mismo amarre igual que con el parque completo.
-- **La cuarta `OP-90` se puede cambiar por un puesto si se reorganiza la zona.** Con tres
-  rectificadoras y la plantilla actual no se cumple el plazo, y añadir una persona a la zona tal
-  como está no basta. Sí se cumple, en los doce años y con el corte, si esa persona se dedica solo
-  a `OP-100` y el operario de `OP-90` sale hacia la máquina antes de que termine el ciclo. Aquí la
-  reserva sí protege: con otra `OP-90` averiada `96 h` el margen baja más que con cuatro. Al
-  final del año cubre las paradas semanales sin que sobre casi nada.
+- **CUL-A y OP-130.** Se mantienen todas las unidades con la dotación elegida.
+  La alternativa de retirar una equilibradora y reforzar su zona con dos personas
+  solo se examina en saturación. Para adoptarla haría falta contrastar el plazo y
+  las contingencias con esa dotación.
+- **CUL-BRUTO y CUL-CIERRES.** Se reserva un centro de cada amarre. La retirada
+  individual y conjunta se contrasta con la plantilla actual.
+- **OP-90.** Se conserva la cuarta rectificadora para cubrir averías prolongadas.
+  La alternativa con tres separa la atención de OP-100 y anticipa el desplazamiento
+  hacia OP-90. Distingue entre añadir un puesto y trasladarlo desde OP-20/60/110.
+  Esta última variante solo tiene un contraste anual reducido, por lo que no se
+  extrapola a ella la robustez de la alternativa con refuerzo.
 
 Las averías duran `24`, `48` y `96 h`, a mitad de año, antes de agosto y al final, en el año más
 ajustado con bajas (`#/robustez/averias`; los cortes, en `#/robustez/cortes`). El corte de `36 h` deja un margen que no
@@ -989,7 +988,9 @@ cambian esta decisión, que parte de bajas diarias independientes.
 la primera pieza tras cambio de amarre y el reparto por menor índice. La aceptación
 del plazo y de la reserva de producto terminado se consulta en `/decision_predeclarada`
 del estudio de fiabilidad y en `averias-por-tipo.json#/planta_adoptada/decision`.
-La capacidad de entrada requiere además el balance de reposición. El desgaste sigue
+La decisión de conservar las existencias adicionales de entrada se apoya en el
+[balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+(`traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`). El desgaste sigue
 como sensibilidad hasta disponer de las vidas de herramienta y los tiempos de cambio
 del equipo ofertado. Antes de aceptar esos tiempos hay que verificar el margen neto
 y el vaciado de agosto con ellos.
@@ -1245,8 +1246,7 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   que por eso se adoptan.
 - **Límites del ensayo.** Las bajas de relevistas solo cuentan cuando tendrían que ocupar un puesto. El corte eléctrico solo detiene las máquinas de proceso, sin `SUP-03` ni AGV. Con
   cortes de preformas, `alm_ent` evalúa las entregas
-  nominales y no el almacén durante el desabastecimiento. El tiempo admisible para
-  cambiar herramientas gastadas es el que sobra sobre la cota semanal.
+  nominales y no el almacén durante el desabastecimiento. Para aceptar tiempos de cambio de herramienta se exige conservar el turno de seguridad sobre la reserva semanal y vaciar antes del cierre de agosto.
 
 Con la base se aceptan `5+2` y `5+3`, y `4+3` no cumple el plazo, así que se elige `5+2`
 (`#/eleccion`): cumple en todas las semillas sin contratar un puesto más por turno. En planta peor
@@ -1546,8 +1546,10 @@ tiempo de reparación:
 
 El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
 (`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media.
-Con averías de `4 h` los respaldos no bastan: lo que recupera el plazo es acortar la reparación. Con el
-máximo de `2 h` algún año incumple el plazo, y por eso el objetivo es `1 h`. Al acortarla sube la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
+Se mantiene el objetivo de reparación media de `1 h`. La alternativa de `2 h` se
+evalúa contra el turno de seguridad tras descontar la reserva semanal, además del
+cumplimiento del cupo. Al acortar la reparación a frecuencia constante aumenta la
+disponibilidad, de modo que esas variantes dejan de representar la planta al `98 %`.
 
 El cuarto técnico se mantiene como seguro operativo de arranque (reducción de daño ante
 degradación, sin asegurar el plazo al `98 %` con averías de `4 h`): el `99,6 %` es una hipótesis y
