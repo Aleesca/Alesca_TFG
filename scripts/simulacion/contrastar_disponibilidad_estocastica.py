@@ -426,7 +426,7 @@ def _resumir_corrida(
 
     buffers_wip_max = {}
     for buffer, familia, previa, siguiente in (
-        ("WIP-CIG-1", "CIG", "OP-10", "OP-20"),
+        ("WIP-CIG-1", "CIG", "OP-10", "OP-15"),
         ("WIP-TAP-1", "TAP", "TAP-02", "TAP-03"),
     ):
         picos = [_wip_max_buffer(r.intervalos, familia, previa, siguiente) for r in salidas]
@@ -551,7 +551,7 @@ def _ensayos_parada_puntual(
     for nombre in ("U45_COM", "U45_COM_OP20_2"):
         for minutos in (30, 45):
             intervalos, comparacion = comparar(nombre, "torno_pistas_OP20", "CIG", 60.0 * minutos)
-            wip = _wip_max_buffer(intervalos, "CIG", "OP-10", "OP-20")
+            wip = _wip_max_buffer(intervalos, "CIG", "OP-10", "OP-15")
             op20[f"{nombre}_parada_{minutos}min"] = {
                 "parque": nombre,
                 "tornos_op20": parques[nombre]["torno_pistas_OP20"],

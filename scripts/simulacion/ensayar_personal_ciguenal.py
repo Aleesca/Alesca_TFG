@@ -1,6 +1,6 @@
-"""Personal de cigüeñal: repartos 4+2, 3+3 y 4+3, bajas y relevos.
+"""Personal de cigüeñal: repartos 5+2, 4+3 y 5+3, bajas y relevos.
 
-Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-90/100``: el elegido (``4+2``), el
+Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-90/100``: el elegido (``5+2``), el
 mismo número de personas y una más. El ensayo no cambia el de ``reparto``.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_personal_ciguenal.py
@@ -30,7 +30,7 @@ import validar_plazo_reparto as plazo
 DESTINO = prog.PERSONAL_CIGUENAL
 ZONAS = prog.CEDENTES_CIG
 ELEGIDO = tuple(diseno.DOTACION[g] for g in ZONAS)
-MATRIZ = (ELEGIDO, (3, 3), (4, 3))
+MATRIZ = (ELEGIDO, (4, 3), (5, 3))
 RESTO_CIG = tuple(g for g in diseno.GRUPOS_CIG if g not in ZONAS)
 
 

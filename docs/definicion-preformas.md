@@ -202,10 +202,12 @@ especial de compra que el estudio supone cumplida; no se ha contrastado con ning
 [límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
 
 Las paredes conservadas llevan la salida de la nota general (1,5°), que añade material. Se ha repetido el
-equilibrio de precarga inclinando las normales de B, C y sus empujadores ±1,5° en
+equilibrio de precarga y corte inclinando las normales de B, C y sus empujadores ±1,5° en
 [`calcular_mecanica_tapa.py`](../scripts/fabricacion/amarres/calcular_mecanica_tapa.py)
 (`mecanica-tapa.json#/equilibrio_base_auditado/salida_caras_conservadas_1_5_deg`): los seis apoyos
-conservan reacción positiva tanto en mandrinado como en planeado en ambos sentidos de inclinación.
+conservan reacción positiva en precarga (`JA`, `JI1` y `JI2`) y en mandrinado con corte en ambos sentidos de
+inclinación; en planeado sin rozamiento (`μ = 0`), `B1`/`B2` despegan de forma equivalente a las caras
+rectas y el cierre sigue dependiendo de la fricción de Coulomb.
 
 ## Cigüeñal
 

@@ -1,6 +1,6 @@
 # Propuesta de organización espacial de la planta
 
-> **Estado vigente:** **`U-45` comercial** (`193,0 × 125,2 m`, `SUP-08`, `116`
+> **Estado vigente:** **`U-45` comercial** (`193,0 × 125,2 m`, `SUP-08`, `117`
 > puestos base + `OP-95` + `OP-20-RES` + bandas `RES-*`, `5N/5N · 3,60 m` bajo
 > `10,0–10,5 m` libres y `encaje-comercial.json`,
 > [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
@@ -1505,9 +1505,9 @@ bloquear la descarga de tapa.
 
 ## Entradas de dimensionamiento para el cigüeñal
 
-Los `29` puestos base + `OP-95` + `OP-20-RES` (`ruta-tiempos-ciguenal.json`,
+Los `30` puestos base + `OP-95` + `OP-20-RES` (`ruta-tiempos-ciguenal.json`,
 `mecanica-ciguenal.json`; [recursos](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad))
-fijan: `OP-20` con `OP-20-RES`, las turn-mill de `OP-30–50`,
+fijan: `OP-15` (`Schenck 400 TBTZ`, `6,9 × 8,0 m`), `OP-20` con `OP-20-RES`, las turn-mill de `OP-30–50`,
 `OP-95` condicional solo si `PC-CIG-6` da `Ra > 0,25 µm` en cota; envolvente
 `726,70 × 152 × 160 mm` (`27,69 kg` / forja `31,375 kg`, volteos `Ø160` y
 `Ø248 mm`); segregación física ferrosa/CBN/inducción y cunas no abrasivas tras
@@ -1528,11 +1528,11 @@ difusa que se buscaba. Hay que replantear su posición o prever protección sola
 ### Parque de partida para el inventario comercial
 
 Parque aprobado (**VDI 3423 + DES**, `66,908104 s/entrada`): **`45` `CUL-01`
-(`8+19+18`)**, **`4` `CUL-03`**, **`5` `TAP-01 E1` ATC**, **`1`
+(`8+19+18`)**, **`4` `CUL-03`**, **`5` `TAP-01 E1` ATC**, **`1` `OP-15`**, **`1`
 `OP-20`** (+ `OP-20-RES`), **`3` `OP-60/110`**, **`4` `OP-90`** y **`2`
 `OP-130`**. Completan el parque `7` puestos de recepción común, `6` `CUL-02`, `12`
-`CUL-04`, `4` `TAP-02`, `1` `TAP-03` y `3` `TAP-04` (**`116` puestos base (`87`
-Al + `29` Fe) + `OP-95` + `OP-20-RES`** y bandas `RES-*`), con `Komatsu GPM320`,
+`CUL-04`, `4` `TAP-02`, `1` `TAP-03` y `3` `TAP-04` (**`117` puestos base (`87`
+Al + `30` Fe) + `OP-95` + `OP-20-RES`** y bandas `RES-*`), con `Komatsu GPM320`,
 **`5N/5N · 3,60 m`**, `4` plazas (`48` pz) en `WIP-CIG-1` y `WIP-CIG-2B`
 (`60 min`, `3` cestas = `108` pz).
 

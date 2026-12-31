@@ -242,7 +242,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`ensayar_capacidad_reparto.py`](simulacion/ensayar_capacidad_reparto.py) | Capacidad del taller saturado con el reparto adoptado, con y sin bajas. |
 | [`ensayar_cargadores_puestos_fijos.py`](simulacion/ensayar_cargadores_puestos_fijos.py) | Cargadores por subflota y una persona fija en `OP-90` y en `OP-100`, por separado y juntos. |
 | [`ensayar_intralogistica_agv_anual.py`](simulacion/ensayar_intralogistica_agv_anual.py) | Flota de aluminio y sensibilidades de intralogística AGV/AMR en el motor anual. |
-| [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: repartos 4+2, 3+3 y 4+3, bajas y relevos. |
+| [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: repartos 5+2, 4+3 y 5+3, bajas y relevos. |
 | [`ensayar_plazo_ausencias.py`](simulacion/ensayar_plazo_ausencias.py) | Repite el plazo anual con bajas largas o de causa común. |
 | [`ensayar_prueba_conjunta.py`](simulacion/ensayar_prueba_conjunta.py) | Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados. |
 | [`ensayar_averias_y_preventivo.py`](simulacion/ensayar_averias_y_preventivo.py) | Averías largas, preventivo y retrabajo: lista cerrada de 21 años simulados. |

@@ -59,11 +59,11 @@ def test_la_aceptacion_conjunta_exige_todas_las_condiciones(cambios, esperado):
 @pytest.mark.parametrize(
     ("margenes", "elegido", "usado"),
     [
-        ({"5+2": 25, "3+3": 40, "4+3": 40}, "5+2", [5, 2]),
-        ({"5+2": 15, "3+3": 25, "4+3": 40}, "3+3", [3, 3]),
-        ({"5+2": 15, "3+3": 10, "4+3": 25}, "4+3", [4, 3]),
+        ({"5+2": 25, "4+3": 40, "5+3": 40}, "5+2", [5, 2]),
+        ({"5+2": 15, "4+3": 25, "5+3": 40}, "4+3", [4, 3]),
+        ({"5+2": 15, "4+3": 10, "5+3": 25}, "5+3", [5, 3]),
         # Ninguno supera la cota: las emergencias van sobre el de mayor margen.
-        ({"5+2": 12, "3+3": 10, "4+3": 15}, None, [4, 3]),
+        ({"5+2": 12, "4+3": 10, "5+3": 15}, None, [5, 3]),
     ],
 )
 def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegido, usado):

@@ -1418,7 +1418,7 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
             ],
             "3_energia": [
                 f"Acometida VMC ({acometida_kw:.0f} kW) y husillos de 4.2a/4.2b",
-                "Baños CUL-03, TAP-03, OP-70, OP-30-50, OP-90, OP-120, OP-130, SUP-03",
+                "Baños CUL-03, TAP-03, OP-15 (20 kVA), OP-70, OP-30-50, OP-90, OP-120, OP-130, SUP-03",
                 f"Recarga de {n_veh} AGV/AMR ({recarga_kw:.0f} kW hipótesis)",
                 "Alumbrado, climatización, compresores y fuerza general de la nave y SUP-08",
             ],
@@ -1430,9 +1430,11 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
                 f"Puente opcional CUL-01-CIERRES ({n_puentes} uds) y placas base opcionales CUL-01-A",
                 "Sondas WIPS y TSC",
                 "4.º eje CUL-01-BRUTO si se requiere",
+                "Plato compensador SMW-Autoblok CSC-260 y placa adaptadora A2-6 -> A2-8 para OP-20",
                 "Descarga y portes",
             ],
             "4_2b_especial": [
+                "OP-15 centradora por masas (comparador Schenck 400 TBTZ, 1 ud, precio RFQ sin oferta pública)",
                 "OP-95 condicional",
                 "SUP-05-06",
                 f"Software MODUS y curso CMM ({modus_of:.2f}–{modus_li:.2f} €) y renovación anual",
@@ -1443,7 +1445,7 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
             "4_4_mantenimiento": [
                 f"{sum(aux.values())} auxiliares sin plan de preventivo ({', '.join(f'{v} {k}' for k, v in aux.items())})",
                 "Calibración externa de CMM, balanza, estufa y presetter",
-                "Recambios de OP-30-50, OP-70, OP-80, OP-90 (CBN/rodillos), OP-120, OP-130, MiR1200 y T300 (baterías/ruedas fuera de total)",
+                "Recambios de OP-15, OP-30-50, OP-70, OP-80, OP-90 (CBN/rodillos), OP-120, OP-130, MiR1200 y T300 (baterías/ruedas fuera de total)",
                 "Filos/plaquitas de corte, agua/gestión de baños y repeticiones de blancos SUP-03",
             ],
         },

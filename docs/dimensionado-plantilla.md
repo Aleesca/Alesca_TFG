@@ -456,33 +456,28 @@ reparten así ([`reparto.py`](../scripts/plantilla/reparto.py)):
 - **Lo que no recoge el modelo.** Dentro del turno nadie cambia de cuadrilla, aunque otra acumule
   cola, así que el modelo es prudente en eso.
 
-**Decisión en cigüeñal: cinco zonas y tornos alternados.** Los `16` puestos se reparten así:
+**Decisión en cigüeñal: cinco zonas y tornos alternados.** Los `18` puestos se reparten así (ampliados en `+2` respecto al diseño anterior para sostener la admisión tras incorporar `OP-15` y los `+8 s` de `OP-30` sin añadir máquinas):
 
 | Zona | Personas |
 | --- | ---: |
-| `OP-20/60/110` | 4 |
+| `OP-15/20/60/110` (`CIG_OP20_60_110`) | 5 |
 | `OP-10/120/130/140` | 7 |
-| `OP-30–50` | 1 |
+| `OP-30–50` | 2 |
 | `OP-90/100` | 2 |
 | `OP-70/80` | 2 |
 
 - **Por qué `OP-90` sale de la zona térmica.** El rectificado no exige la habilitación
   térmica, y al compartir personas `OP-70` esperaba a que alguien acabara en `OP-90`. Separadas,
   deja de esperar con los mismos puestos.
-- **Por qué `OP-30–50` va aparte.** Las peticiones se atienden por orden de llegada. Si la
-  misma zona atiende `OP-30–50`, `OP-90` y `OP-100`, las tareas largas de una hacen esperar a las
-  otras y la línea pierde ritmo. También se probaron `OP-90` con `OP-20/60/110`, la zona térmica
-  con una persona y una zona única de cinco, y ninguna mejoraba.
-- **Qué se acepta.** Una persona sola en `OP-30–50` es una
-  [isla aislada](https://www.lean.org/lexicon-terms/isolated-islands/): nadie la ayuda en su
-  puesto. Lo compensan la primera cesión y el relevista compartido, que ocupa ese puesto antes que
-  ninguno.
+- **Por qué `OP-30–50` va aparte con dos personas.** Las peticiones se atienden por orden de llegada.
+  Con los `+8 s` añadidos en `OP-30` por la reserva axial de hombros y cuatro `GPM320` en `39,2 m`,
+  una sola persona no sostiene la admisión (`ensayo-ausencias.json`); dos personas eliminan las
+  esperas de atención y además retiran la antigua «isla aislada».
 - **Sin personas de más.** El
   [ensayo de personal](../scripts/simulacion/ensayar_personal_ciguenal.py)
-  (`personal-ciguenal.json#/caudales/matriz`) compara el reparto elegido (`4+2`, personas en
-  `OP-20/60/110` y `OP-90/100`) con `3+3` y con `4+3`. `3+3` rinde menos. `4+3` rinde más con la
-  línea saturada, en parte porque con tres personas las dos máquinas se atienden en común, pero
-  `4+2` ya supera la admisión, así que la ganancia no justifica un puesto más por turno.
+  (`personal-ciguenal.json#/caudales/matriz`) compara el reparto elegido (`5+2`, personas en
+  `OP-15/20/60/110` y `OP-90/100`) con `4+3` y con `5+3`. `5+2` sostiene la admisión sin
+  requerir una persona adicional por turno.
 - **Una persona fija en `OP-90` y otra en `OP-100`.** Una sola para las dos tendría que ir y
   volver entre máquinas separadas y la línea se hundiría, así que hacen falta dos aunque
   su carga manual sea baja. Cada una atiende su operación y solo cubre la otra si su compañera

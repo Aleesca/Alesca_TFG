@@ -102,6 +102,7 @@ ROTULOS_BREVES = {
     "REC-AL-1": "Recepción",
     "REC-AL-2": "Recepción",
     "OP-10": "Inspección",
+    "OP-15": "Centrado",
     "OP-20": "Torno",
     "OP-20-1": "Torno",
     "OP-20-2": "Torno",

@@ -502,13 +502,39 @@ def main():
         ]
         sin_ja_inc = [c for c in apr_tal_inc if not c["nombre"].startswith("JA")]
         r_tal = _resolver_6gdl(ap_inc, apr_tal_inc)
-        r_junta = _resolver_6gdl(ap_inc, [ji_m[0], *sin_ja_inc])
+        r_junta_1 = _resolver_6gdl(ap_inc, [ji_m[0], *sin_ja_inc])
+        r_junta_2 = _resolver_6gdl(ap_inc, [ji_m[1], *sin_ja_inc])
+        r_mand_corte = min(
+            min(_resolver_6gdl(ap_inc, apr_tal_inc, [179.375, -80.376, 82.141], fvec).values())
+            for fvec in (
+                [67.67, 0.0, 20.3],
+                [-67.67, 0.0, 20.3],
+                [0.0, 67.67, 20.3],
+                [0.0, -67.67, 20.3],
+            )
+        )
+        r_plan_neg_y = _resolver_6gdl(
+            ap_inc, [ji_m[0], *sin_ja_inc], [-435.0, 115.61, 82.141], [0.0, -fc_r245_tg, 0.0]
+        )
+        r_plan_pos_y = _resolver_6gdl(
+            ap_inc, [ji_m[0], *sin_ja_inc], [-435.0, -59.61, 82.141], [0.0, fc_r245_tg, 0.0]
+        )
         salida_1_5_deg[etiqueta] = {
             "precarga_mandrinado_min_N": round(min(r_tal.values()), 2),
             "precarga_mandrinado_reacciones_N": r_tal,
-            "precarga_junta_min_N": round(min(r_junta.values()), 2),
-            "precarga_junta_reacciones_N": r_junta,
-            "todos_apoyos_positivos": min(r_tal.values()) > 0.0 and min(r_junta.values()) > 0.0,
+            "precarga_junta_JI1_min_N": round(min(r_junta_1.values()), 2),
+            "precarga_junta_JI2_min_N": round(min(r_junta_2.values()), 2),
+            "mandrinado_P2_con_corte_min_N": round(r_mand_corte, 2),
+            "planeado_sin_friccion_R245_min_N": round(
+                min(min(r_plan_neg_y.values()), min(r_plan_pos_y.values())), 2
+            ),
+            "todos_apoyos_positivos_en_precarga_y_mandrinado": (
+                min(r_tal.values()) > 0.0
+                and min(r_junta_1.values()) > 0.0
+                and min(r_junta_2.values()) > 0.0
+                and r_mand_corte > 0.0
+            ),
+            "nota": "En planeado sin rozamiento (mu = 0), B1/B2 despegan de forma equivalente a las caras rectas y el cierre sigue dependiendo de la fricción de Coulomb.",
         }
 
     # Fricción de Coulomb en par Z (A + JI = 15.000 N) y global (ABC + aprietes = 31.000 N incluyendo ambos lados B/XB, C/OC, A/JI)

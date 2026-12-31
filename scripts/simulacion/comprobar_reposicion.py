@@ -607,7 +607,9 @@ def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
     puestos = {p["recurso"]: p for p in datos.load(planta.RECUENTO, pointer="/puestos")}
     operaciones = datos.load(RUTA_CIG, pointer="/operaciones")
     residencias = {
-        "cigüeñal": next(o["ocupacion_maquina_s_pieza"] for o in operaciones if o["op"] == "OP-20"),
+        "cigüeñal": max(
+            o["ocupacion_maquina_s_pieza"] for o in operaciones if o["op"] in ("OP-15", "OP-20")
+        ),
         # La cola de tapa se forma ante TAP-01, que es más lento que TAP-03.
         "tapa": puestos["centro_tapa"]["residencia_equivalente_s_pieza"]
         / puestos["centro_tapa"]["unidades_validadas_des"],

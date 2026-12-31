@@ -25,7 +25,9 @@ DESTINO = "data/fabricacion/resultados/parada-semanal.json"
 FIABILIDAD = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
 MARGEN = "/bloque_a_nominal_59/margen_critico_h"
 INDUCCION, REVENIDO = "celda_induccion_OP70", "horno_revenido_OP80"
-PASO_OP80 = 5  # índice de OP-80 en la ruta CIG
+PASO_OP80 = next(
+    i for i, p in enumerate(det.construir_referencia()["rutas"]["CIG"]) if p.recurso == REVENIDO
+)
 # Contraste DES: dos paradas separadas una semana productiva de cinco días.
 DES_INICIOS_H = (24, 24 + 5 * 24)
 DES_COLA_H = 24
