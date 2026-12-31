@@ -1,4 +1,4 @@
-import type { Ensayo, Familia, Metros, Milimetros, Modelo, Segundos } from "./datos.mjs";
+import type { Ensayo, Especialidad, Familia, Metros, Milimetros, Modelo, Segundos } from "./datos.mjs";
 import type { Red, Tramo, XY } from "./andar.mjs";
 import type { Fichas } from "./maquinas.mjs";
 import type { Ropa } from "./personajes.mjs";
@@ -27,7 +27,7 @@ export interface Pata {
   vuelve?: number[];
 }
 // Qué hace en cada instante el personal de los tres recintos de apoyo. Solo depende del instante y de los eventos del turno.
-// El motor da los ensayos, las recogidas de muestras y las averías. El resto de tareas, y quién repara, es ilustrativo.
+// El motor da los ensayos, las recogidas de muestras, las averías con su especialidad y los bloques preventivos. El resto es ilustrativo.
 import { ANDAR_MM_S, andando, cortesia, de_pie, distancia, enCamino, enPuestoMm, esquinas, tramo } from "./andar.mjs";
 import { apoyos, delCuerpo, pasoCorto, pisar } from "./personas.mjs";
 import { suave } from "./gestos.mjs";
@@ -249,14 +249,23 @@ export function agendas(modelo: Modelo, fichas: Fichas, instaladas: Instalada[],
     return lista;
   }
 
-  /** Averías de la planta para quien esté libre. El motor da la hora y la duración, no quién repara. */
-  function averias() {
-    const equipo = ["Mecánico", "Eléctrico", "Polivalente 1"];
+  /** Averías, paradas preventivas de máquina y bloques preventivos generales asignados según la especialidad del motor. */
+  function mantenimiento() {
+    const equipo = ["Mecánico", "Eléctrico", "Polivalente 1", "Polivalente 2"];
+    const porEspecialidad: Record<Especialidad, string[]> = {
+      mec: ["Mecánico"],
+      elec: ["Eléctrico"],
+      poli: ["Polivalente 1", "Polivalente 2"],
+    };
     const listas = Object.fromEntries(equipo.map((n) => [n, [] as Obligacion[]]));
     const carros: Record<string, Carro> = { Mecánico: "Carro de mantenimiento 1", "Polivalente 1": "Carro de mantenimiento 2" };
-    const paradas = [...turno.porPuesto.values()].flat().flatMap((e) => (e.tipo === "incidentes" && e.parada ? [e] : []));
-    for (const e of paradas.sort((a, b) => a.reparacion_s - b.reparacion_s)) {
-      const quien = equipo.find((n) => (listas[n].at(-1)?.fin_s ?? -Infinity) + 600 < e.reparacion_s);
+    const libre = (n: string, a: Segundos, b: Segundos, margen = 60) =>
+      listas[n].every((o) => o.fin_s + margen <= a || o.inicio_s - margen >= b);
+    const incidentes = [...turno.porPuesto.values()].flat().flatMap((e) => (e.tipo === "incidentes" ? [e] : []));
+    for (const e of incidentes.sort((a, b) => a.reparacion_s - b.reparacion_s)) {
+      if (e.tecnico === null) continue;
+      const candidatos = e.tecnico ? porEspecialidad[e.tecnico] : ["Mecánico", "Eléctrico", "Polivalente 1"];
+      const quien = candidatos.find((n) => libre(n, e.reparacion_s, e.fin_s));
       if (!quien) continue;
       const j = unidades.findIndex((u) => clave(u) === clave(e)),
         en = enMaquina(j),
@@ -264,13 +273,27 @@ export function agendas(modelo: Modelo, fichas: Fichas, instaladas: Instalada[],
         donde = puesto(unidades[j]).toLowerCase(),
         casa = lugar("SUP-04", con ? "carro_" + con.at(-1) : "bloqueo");
       const ida_s = tarda(casa, en);
-      listas[quien].push({ inicio_s: e.reparacion_s - ida_s - 12, fin_s: e.reparacion_s - ida_s, en: casa, acto: "tableta", texto: "Recibe el aviso de avería" });
+      listas[quien].push({ inicio_s: e.reparacion_s - ida_s - 12, fin_s: e.reparacion_s - ida_s, en: casa, acto: "tableta", texto: e.preventiva ? "Prepara el preventivo" : "Recibe el aviso de avería" });
       for (let t = e.reparacion_s, i = 0; t < e.fin_s; i++) {
         const hasta = Math.min(e.fin_s, t + (i % 2 ? 70 : 420));
-        listas[quien].push({ inicio_s: t, fin_s: hasta, en, acto: i % 2 ? "tableta" : "repara", texto: (i % 2 ? "Consulta el esquema de " : "Repara ") + donde, con: i ? undefined : con });
+        const accion = e.preventiva ? (i % 2 ? "Consulta el plan de " : "Preventivo en ") : (i % 2 ? "Consulta el esquema de " : "Repara ");
+        listas[quien].push({ inicio_s: t, fin_s: hasta, en, acto: i % 2 ? "tableta" : "repara", texto: accion + donde, con: i ? undefined : con });
         t = hasta;
       }
       if (con) listas[quien].push({ inicio_s: e.fin_s + ida_s, fin_s: e.fin_s + ida_s + 10, en: casa, acto: "tableta", texto: "Cierra la orden de trabajo", con });
+    }
+    const puestoPrev: Record<string, [Zona, string, string]> = {
+      Mecánico: ["SUP-04", "banco_1", "monta"],
+      Eléctrico: ["SUP-05-06", "cuadro", "tableta"],
+      "Polivalente 1": ["SUP-04", "banco_2", "monta"],
+      "Polivalente 2": ["SUP-05-06", "bombas_0", "bomba"],
+    };
+    for (const p of turno.preventivos) {
+      const candidatos = porEspecialidad[p.tecnico];
+      const quien = candidatos.find((n) => libre(n, p.inicio_s, p.fin_s, 0));
+      if (!quien) continue;
+      const [zona, sitio, acto] = puestoPrev[quien];
+      listas[quien].push({ inicio_s: p.inicio_s, fin_s: p.fin_s, en: lugar(zona, sitio), acto, texto: "Mantenimiento preventivo" });
     }
     return listas;
   }
@@ -348,7 +371,7 @@ export function agendas(modelo: Modelo, fichas: Fichas, instaladas: Instalada[],
     return { flujo, plaza, inicio_s: inicio, fin_s: t, cambio_s, deja_s, patas };
   }
 
-  const averiadas = averias();
+  const averiadas = mantenimiento();
   const obligaciones: Record<string, Obligacion[]> = { "Técnico de laboratorio": delTecnico(), "Conductor de residuos": deViruta(), ...averiadas };
   return PLANTILLA.map(({ nombre, zona, rutina }) => ({
     nombre,

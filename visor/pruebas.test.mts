@@ -2051,3 +2051,26 @@ test("al reparar una máquina con pórtico, el mantenedor y su carro quedan fuer
   }
   assert.ok(comprobadas > 0);
 });
+
+test("cada incidente y bloque preventivo va a la especialidad que decide el motor", async () => {
+  const { apoyo } = await montarNave();
+  const plan = apoyo.preparar(jornada, () => []);
+  assert.ok(jornada.preventivos.length > 0);
+  const deEspecialidad: Record<string, string[]> = { mec: ["Mecánico"], elec: ["Eléctrico"], poli: ["Polivalente 1", "Polivalente 2"] };
+  const incidentes = [...jornada.porPuesto.values()].flat().flatMap((e) => (e.tipo === "incidentes" && e.tecnico ? [e] : []));
+  assert.ok(incidentes.length > 0);
+  for (const e of incidentes) {
+    const nombres = deEspecialidad[e.tecnico!];
+    assert.ok(
+      nombres.some((n) => plan.de(n).ratos.some((r) => r.acto === "repara" && r.desde_s <= e.reparacion_s + 1 && r.hasta_s >= e.reparacion_s)),
+      `${e.recurso}/${e.unidad} (${e.tecnico}) en ${e.reparacion_s}`,
+    );
+  }
+  for (const p of jornada.preventivos) {
+    const nombres = deEspecialidad[p.tecnico];
+    assert.ok(
+      nombres.some((n) => plan.de(n).ratos.some((r) => r.texto === "Mantenimiento preventivo" && r.desde_s <= p.inicio_s + 1 && r.hasta_s >= p.fin_s - 1)),
+      `preventivo (${p.tecnico}) en ${p.inicio_s}`,
+    );
+  }
+});
