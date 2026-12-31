@@ -36,7 +36,6 @@ def require(condition, message):
 def nominal_allowances(data):
     """Deriva las reservas nominales y las contrasta con las partidas declaradas."""
     c = data["preformas"]["culata"]
-    guide = c["guias_diametros_mm"]
     boxes = [(hi - lo) / 2 for lo, hi in c["cajas_diametros_mm"]]
     dist = c["distribucion_parcial_diametros_mm"]
     require(math.isclose(boxes[0], boxes[1]), "Cajas con reservas distintas")
@@ -46,7 +45,6 @@ def nominal_allowances(data):
         "culata_inferior": c["inferior_mm"],
         "culata_cierres": c["cierres_mm"],
         "culata_laterales": c["laterales_mm"],
-        "culata_guias_radial": (guide[1] - guide[0]) / 2,
         "culata_cajas_radial": boxes[0],
         "culata_distribucion_radial": (dist[1] - dist[0]) / 2,
         "tapa_junta_axial": t["junta_axial_mm"],

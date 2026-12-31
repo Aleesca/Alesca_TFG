@@ -29,7 +29,7 @@ DE_NOMBRE = {nombre: f for f, nombre in FAMILIAS.items()}
 DIA_S, HORA_S = 86400, 3600
 OP_IN = "SUP-01-07-OP-IN"
 # Primera operación que saca piezas del bastidor de preformas.
-CONSUMO = {"CUL": "CUL-01.1", "TAP": "TAP-01", "CIG": "OP-20"}
+CONSUMO = {"CUL": "CUL-01.1", "TAP": "TAP-01", "CIG": "OP-15"}
 RETRACTILES = {"ENT": 1, "PT": 3}
 PLAZAS_ESPERA = {"IN": (2, 3, 4, 1), "OUT": (1, 2, 3, 4)}
 # Parte del ciclo de una carretilla en la que toma la carga y en la que la deja. El resto anda en vacío.

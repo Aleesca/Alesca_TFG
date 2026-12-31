@@ -16,7 +16,7 @@ def test_sustitucion_flota_y_conciliacion():
     plus = cierre.datos.load(cierre.complementos.DESTINO)["partidas"]["plus_domingos_festivos"]
     caso = casos["almacen_tripulado_externa"]
     total_plus = plus["eur_ano"]["base"] + caso["pasos_eur_ano"]["ajuste_plus_domingos_festivos"]
-    assert round(total_plus / plus["eur_persona_ano"]) == 502
+    assert round(total_plus / plus["eur_persona_ano"]) == 512
     for nombre, caso in casos.items():
         assert (
             abs(

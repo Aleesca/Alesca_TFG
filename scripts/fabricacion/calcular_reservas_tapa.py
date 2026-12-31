@@ -5,28 +5,23 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/fabricacion/calcular_re
 
 import math
 
-from OCP.BRepGProp import BRepGProp
-from OCP.GProp import GProp_GProps
-
 import almacen_datos as datos
-from _comun import ENTREGA_TAPA, PREFORMA_TAPA, cargar_solido_step
 from util_tap01 import ANGULO_CUNA_DEG
 
 ROOT = datos.ROOT
 DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 
+SOLIDOS = ROOT / "data/definicion-piezas/resultados/definicion-preformas-fusion.json"
+ESTUDIO = ROOT / "data/fabricacion/estudio-fabricacion.json"
+
 DENSIDAD_KG_DM3 = 2.75
 GRAVEDAD_M_S2 = 9.80665
 
 
-def _propiedades_step(ruta):
-    """Calcula volumen, masa nominal, peso y centro de gravedad CAD y máquina de un STEP."""
-    forma = cargar_solido_step(ruta)
-    props = GProp_GProps()
-    BRepGProp.VolumeProperties_s(forma, props, True, True, False)
-    vol_cm3 = float(props.Mass()) / 1000.0
-    cg = props.CentreOfMass()
-    cg_cad = [float(cg.X()), float(cg.Y()), float(cg.Z())]
+def _propiedades(solido):
+    """Masa nominal, peso y centro de gravedad CAD y máquina de un sólido medido en Fusion."""
+    vol_cm3 = solido["volumen_mm3"] / 1000.0
+    cg_cad = solido["cg_mm"]
     cs = math.cos(math.radians(ANGULO_CUNA_DEG))
     sn = math.sin(math.radians(ANGULO_CUNA_DEG))
     cg_maq = [
@@ -36,7 +31,7 @@ def _propiedades_step(ruta):
     ]
     masa_kg = vol_cm3 * DENSIDAD_KG_DM3 / 1000.0
     return {
-        "volumen_cm3": round(vol_cm3, 6),
+        "volumen_cm3": round(vol_cm3, 4),
         "masa_kg": round(masa_kg, 4),
         "peso_N": round(masa_kg * GRAVEDAD_M_S2, 3),
         "cg_cad_mm": [round(v, 3) for v in cg_cad],
@@ -62,9 +57,14 @@ def _presupuesto_zona(nominal, var_entrada, localizacion, alabeo_controlado, san
 
 
 def main():
-    """Calcula propiedades físicas exactas, marco ISO 8062-3:2023 y presupuesto de reservas de la tapa."""
-    preforma = _propiedades_step(PREFORMA_TAPA)
-    entrega = _propiedades_step(ENTREGA_TAPA)
+    """Calcula propiedades físicas, marco ISO 8062-3:2023 y presupuesto de reservas de la tapa."""
+    solidos = datos.load(SOLIDOS, pointer="/familias/tapa")
+    preforma = _propiedades(solidos["adoptada"])
+    entrega = _propiedades(solidos["entrega"])
+    boca_junta = next(
+        p for p in datos.load(ESTUDIO)["presupuestos_mm"] if p["id"] == "tapa_taladros_radial"
+    )
+    variacion = boca_junta["variacion_desfavorable"]
     viruta_cm3 = round(preforma["volumen_cm3"] - entrega["volumen_cm3"], 4)
     viruta_kg = round(preforma["masa_kg"] - entrega["masa_kg"], 4)
 
@@ -131,21 +131,20 @@ def main():
         },
         "TAP_2_taladros_radial": {
             **_presupuesto_zona(
-                nominal=1.50,
-                var_entrada=0.25,
-                localizacion=0.25,
-                alabeo_controlado=0.20,
-                saneado=0.20,
-                acabado=0.20,
+                nominal=boca_junta["reserva"],
+                var_entrada=round(variacion["prenucleo"] + variacion["descentrado"], 6),
+                localizacion=variacion["localizacion"],
+                alabeo_controlado=0.0,
+                saneado=boca_junta["saneado_minimo"],
+                acabado=boca_junta["acabado_asignado"],
             ),
             "nota": (
-                "Prenúcleo Ø7,0 mm a Ø10,0 mm (1,50 mm radial): variación de prenúcleo 0,25 mm + descentrado/posición "
-                "0,25 mm + localización 3-2-1 0,20 mm + saneado P1 (Ø7->Ø8, ap=0,50 mm) + acabado P3 (Ø9,6->Ø10, "
-                "ap=0,20 mm) dejan 0,40 mm de remanente absorbido en desbaste P2 (ap=0,80 mm)."
+                "Boca de junta, la de menor reserva. En la boca de brida, Ø7,4 mm, la primera pasada "
+                "(Ø8 mm) más la variación de entrada y localización no supera los 0,80 mm de catálogo."
             ),
         },
         "criterio_parada_PC_TAP_1": {
-            "desigualdad": "s_min_medido_desde_A - U_dim >= 1,10 mm (y prenúcleos Ø7 <= 7,50 mm en recepción)",
+            "desigualdad": "s_min_medido_desde_A - U_dim >= 1,10 mm (y prenúcleos entre Ø7,20 mm en brida y Ø8,20 mm en junta en recepción)",
             "U_dim_max_mm": 0.05,
             "valor_aceptacion_en_medida_mm": 1.15,
             "nota": "Evita no-clean-up en las 9 caras coplanarias de junta; sin liberación por promedio de lote.",
@@ -153,7 +152,7 @@ def main():
     }
 
     payload = {
-        "alcance": "Propiedades másicas exactas de preforma/entrega, verificación ISO 8062-3:2023 y presupuesto formal de reservas de la tapa de culata.",
+        "alcance": "Propiedades másicas de preforma/entrega, verificación ISO 8062-3:2023 y presupuesto formal de reservas de la tapa de culata.",
         "propiedades_fisicas_AC46000": {
             "densidad_nominal_kg_dm3": DENSIDAD_KG_DM3,
             "preforma_entrada": preforma,

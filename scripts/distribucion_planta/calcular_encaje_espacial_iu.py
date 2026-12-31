@@ -155,7 +155,16 @@ STATION_SPECS = {
         "modulo_m": [5.0, 4.0],
         "estado_evidencia": "hipotesis_de_diseno",
         "origen": "ruta-tiempos-ciguenal.json (3 uds)",
-        "nota_perifericos": "Incluye brazo manipulador/ayuda de elevación mecánica para forja 727 mm y 30,413 kg (>25 kg, techo de la Tabla 2 de la Guía INSST 2024 / RD 487/1997).",
+        "nota_perifericos": "Incluye brazo manipulador/ayuda de elevación mecánica para forja 727 mm y 31,375 kg (>25 kg, techo de la Tabla 2 de la Guía INSST 2024 / RD 487/1997).",
+    },
+    "OP-15": {
+        "familia": "ciguenal",
+        "categoria_huella": "A_celula_proceso",
+        "bloque_nombre": "Centrado por masas de forja cigüeñal (OP-15)",
+        "modulo_m": [6.9, 8.0],
+        "estado_evidencia": "hipotesis_de_diseno",
+        "origen": "Comparador Schenck 400 TBTZ (3,9×4,0×2,0 m + bandas de estudio 1,5/2,0 m -> 6,9×8,0 m; 1 ud)",
+        "nota_perifericos": "Incluye cargador/manipulador para 31,375 kg, evacuación de viruta de centros y acceso de calibración.",
     },
     "OP-20": {
         "familia": "ciguenal",
@@ -800,6 +809,7 @@ def build_layout_geometries() -> dict:
         bloque(ESPERA_FE, "WIP-CIG-3", 101.0, 95.2, 4.5, 8.0),
         bloque(PUESTO_FE, "OP-120", 106.5, 95.2, 25.5, 7.5, "OP-120 (3 uds)"),
         bloque(CUARENTENA_FE, "Q-CIG-120", 133.0, 95.2, 2.0, 4.0),
+        bloque(PUESTO_FE, "OP-15", 136.0, 95.2, 6.9, 8.0, "OP-15 (1 ud)"),
         bloque(PASILLO, "TRUNK-N-E", 17.0, 103.2, 146.6, 5.4, "Troncal Norte-Fe (5,4 m)"),
         bloque(RESERVA_CONDICIONADA, "OP-95", 20.0, 108.6, 6.5, 6.5, "OP-95 (Reserva)"),
         bloque(CUARENTENA_FE, "Q-CIG-90", 36.0, 108.6, 4.0, 2.0),
@@ -885,6 +895,7 @@ def build_layout_geometries() -> dict:
         bloque(CALIDAD, "SUP-03", 62.9, 140.0, 24.0, 10.0, "SUP-03 Metrología (Cond.)"),
         bloque(RESIDUOS, "SUP-05-06", 90.0, 140.0, 54.0, 10.0, "SUP-05-06 Residuos/Salas"),
         bloque(APOYO, "SUP-04", 148.0, 140.0, 36.0, 10.0, "SUP-04 Utillajes/Mant."),
+        bloque(PUESTO_FE, "OP-15", 184.5, 140.0, 6.9, 8.0, "OP-15 (1 ud)"),
     ]
     # fmt: on
 
@@ -1079,6 +1090,7 @@ def _build_layout_I_45(base_layout_I: dict) -> dict:
         "Q-REC-FE",
         "WIP-CIG-1",
         "OP-10",
+        "OP-15",
         "OP-20",
         "OP-30-50",
         "OP-70",
@@ -1976,8 +1988,10 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
         ("T-05", "tapa", "TAP-04", "ALM-PT", "bastidor_12", viajes_pt_anual, dias_prod,
          "Tapas liberadas a ALM-PT"),
         # Interoperaciones cigüeñal (bandejas 4 uds y cestas térmicas 36 uds tras WIP-CIG-2A hasta OP-90)
-        ("G-02", "ciguenal", "WIP-CIG-1", "OP-20", "bandeja_4", viajes_bandeja4_anual, dias_prod,
-         "Pulmón WIP-CIG-1 a torno pistas OP-20"),
+        ("G-01B", "ciguenal", "WIP-CIG-1", "OP-15", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Pulmón WIP-CIG-1 a centrado por masas OP-15"),
+        ("G-02", "ciguenal", "OP-15", "OP-20", "bandeja_4", viajes_bandeja4_anual, dias_prod,
+         "Centrado por masas OP-15 a torno pistas OP-20"),
         ("G-03", "ciguenal", "OP-20", "OP-30-50", "bandeja_4", viajes_bandeja4_anual, dias_prod,
          "OP-20 a turn-mill OP-30/40/50"),
         ("G-04", "ciguenal", "OP-30-50", "OP-60-110", "bandeja_4", viajes_bandeja4_anual, dias_prod,

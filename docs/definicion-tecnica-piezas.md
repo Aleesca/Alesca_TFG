@@ -19,7 +19,7 @@ Las capturas proceden del MCP de Autodesk Fusion 2706.1.14 (`Culata v2` rev. 2 `
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **AlSi7MgCu0.5 T5**, fundición por gravedad, recibida del proveedor en esa condición. Decisión del caso; correspondencia UNE-EN exacta pendiente de cerrar. |
-| Preforma de estudio | [`PF-CUL-J`](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata) (`preforma-culata-juntas.step`). Volumen almacenado `5.798.297,554 mm³` (`data/fabricacion/interfaces-laterales-culata.json`, `/preforma/volumen_mm3`). Con `2.660 kg/m³` salen `15,4235 kg`. `PF-CUL-02` y `PF-CUL-01` quedan como antecedentes geométricos. No hay suministro real caracterizado. |
+| Preforma de estudio | [`PF-CUL-J`](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata) revisión 2 (`preforma-culata.step`), `15,4886 kg` con `2.660 kg/m³` (`data/definicion-piezas/resultados/definicion-preformas-fusion.json#/familias/culata/adoptada`). `PF-CUL-02` y `PF-CUL-01` quedan como antecedentes geométricos. No hay suministro real caracterizado. |
 | Pieza final | Cuerpo `CUL-E-02`, con ocho alojamientos de guía y ocho cajas de asiento, sin instalar guías, asientos, válvulas, levas, tapa ni colector. Se conservan los ocho ejes a 8° de Z. Las cotas de estudio no fijan los ajustes ni la retención. `CUL-E-01` no es esta pieza. |
 | Envolvente XYZ medida | **566,90 × 270,00 × 80,56 mm**. No incluye útiles, apoyos o preforma. |
 | Volumen de `CUL-E-02` | **`5.335.771,687 mm³`**, `817` caras, en `data/fabricacion/acceso-alb225-estandar-fusion.json` (`/fuentes/1/volumen_mm3`) sobre `culata-radios-estudio.f3d`. No es una medida de pieza física. |
@@ -33,8 +33,8 @@ Las capturas proceden del MCP de Autodesk Fusion 2706.1.14 (`Culata v2` rev. 2 `
 | CUL-2 | Cuatro cámaras, superficies cónicas F343, F342, F354 y F353. Ejes en x = −490,919; −376,919; −262,919; −148,919 mm, y = 0. Paso **114,00 mm**. Dos ejes de válvula por cámara, a **8° de Z**, cada uno con tramos cilíndricos colineales Ø3,5, Ø12 y Ø30 o Ø34 mm. | Los ocho tramos Ø3,5 F693–F700 coinciden con ejes y diámetros nominales de los vástagos del ensamblaje. No se denominan alojamientos de guía ni se confunden con los conductos de gases. La geometría no determina cilindrada ni una interfaz de entrega válida antes de instalar guías/asientos. |
 | CUL-3 | Cuatro tramos cilíndricos laterales Ø30 mm, F279–F282, y cuatro Ø34 mm, F494–F497. | Bocas de escape y admisión, respectivamente, relacionadas por las transiciones tóricas con los ejes de válvula identificados. La entrega propuesta incluye los planos laterales F004/F251; las paredes de los conductos se conservan. No se certifica el comportamiento del flujo. |
 | CUL-4 | Superficies cilíndricas parciales longitudinales Ø11 mm sobre dos ejes, y = 35,68 y −34,17 mm, z = 80,56 mm. F257, F329 y F638 pertenecen al primero. | Candidatas a apoyos de distribución. Tres caras no equivalen a tres apoyos. No acreditan ajuste ni alineación del alojamiento completo sin sus cierres conjugados. |
-| CUL-5 | Taladros y fijaciones; ejemplos F000/F006 Ø10 mm y F015 Ø13 mm. | Falta distinguir tornillos, centradores y conexiones. Un cilindro liso no acredita una rosca o ajuste. |
-| CUL-6 | Cavidades y ventanas entre cámaras y caras exteriores. | Deben identificarse refrigeración, lubricación y comunicaciones. La forma visible no acredita estanqueidad ni ausencia de rebabas internas. |
+| CUL-5 | Taladros y fijaciones; ejemplos F000/F006 Ø10 mm y F015 Ø13 mm. | Falta distinguir tornillos, centradores y conexiones. Un cilindro liso no acredita una rosca o ajuste. Grupos por continuidad en la [definición de las preformas](definicion-preformas.md#cul-5-por-continuidad). |
+| CUL-6 | Cavidades y ventanas entre cámaras y caras exteriores. | Deben identificarse refrigeración, lubricación y comunicaciones. La forma visible no acredita estanqueidad ni ausencia de rebabas internas. El conducto longitudinal Ø6 se estudia en la [definición de las preformas](definicion-preformas.md#conducto-longitudinal-ø6-cul-6). |
 
 **Referencias propuestas para describir la geometría:** A = plano F784; B = plano longitudinal y = 0 que contiene los cuatro ejes de cámara; C = plano transversal por el eje de la cámara x = −490,919 mm. Permiten relacionar las características con la unión inferior. B y C son construcciones descriptivas, no datums de un plano aprobado. Faltan los elementos físicos de centrado y las interfaces conjugadas para establecer referencias de aceptación. No se deducen amarres.
 
@@ -91,8 +91,8 @@ La partición de las caras de `CUL-E-02` entre mecanizadas y conservadas en brut
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **42CrMo4 (1.7225), forjado, recibido +QT**. Se conserva la condición de suministro; no se asigna el «Acero» genérico de Fusion. |
-| Preforma de estudio | [Preforma nominal con reservas axiales](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step), comprobada por contención frente al sólido abierto de referencia. Su [alcance y reservas](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) no validan matriz ni suministro. |
-| Pieza final | Sólido de referencia [Ciguenal.step](../data/cad/Ciguenal.step), sin modelo de entrega derivado aparte. No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
+| Preforma de estudio | [Preforma nominal](../data/cad/estudio/preforma-ciguenal.step), comprobada por contención frente al sólido abierto de referencia. Su [alcance y reservas](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) no validan matriz ni suministro. |
+| Pieza final | Sólido de referencia [Ciguenal.step](../data/cad/Ciguenal.step), sin modelo de entrega derivado aparte. Los brazos conservan en la pieza la salida, los radios y la línea de rebaba de la [forja](definicion-preformas.md#qué-cambia-en-el-cigüeñal). No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
 | Envolvente XYZ medida | **726,70 × 152,00 × 160,00 mm**. |
 | Volumen de Fusion | **3.549,812 cm³**, precisión solicitada y devuelta VeryHigh. |
 | Masa nominal derivada | **27,69 kg**, aproximadamente 27,7 kg, con densidad típica de referencia Ovako de 7.800 kg/m³. No es masa medida, de preforma o máxima de lote. |
@@ -155,7 +155,7 @@ Para los diez agujeros pasantes de brida (`results/definicion-piezas/requisitos-
 
 #### Cobertura completa de las 176 caras y requisitos extendidos de estudio
 
-La partición de las caras del sólido `Ciguenal.step` (`Cuerpo1`) frente a `preforma-ciguenal-reservas-axiales.step` (`results/definicion-piezas/cobertura-caras-ciguenal.json#/recuento_por_familia`, `registrar_cobertura_requisitos_ciguenal.py`) cubre todas sin solapamientos ni omisiones: mecanizadas (`CIG-1` a `CIG-4`), interiores (`CIG-5`) y conservadas de forja (`CIG-6`: collares `Ø71 mm`, toros `R = 37,0 mm` y caras de brazos y contrapesos).
+La partición de las caras del sólido `Ciguenal.step` (`Cuerpo1`) frente a la preforma anterior, `preforma-ciguenal-reservas-axiales.step`, (`results/definicion-piezas/cobertura-caras-ciguenal.json#/recuento_por_familia`, `registrar_cobertura_requisitos_ciguenal.py`) cubre todas sin solapamientos ni omisiones: mecanizadas (`CIG-1` a `CIG-4`), interiores (`CIG-5`) y conservadas de forja (`CIG-6`: collares `Ø71 mm`, toros `R = 37,0 mm` y caras de brazos y contrapesos).
 
 Los acuerdos interiores `R1,5` (`R = 33,5 mm` en apoyos y `R = 31,5 mm` en muñequillas) tienen reserva normal positiva en la preforma (`results/fabricacion/presupuesto-reservas-ciguenal.json#/acuerdos_R1_5_normal_muestreado`). Los collares `Ø71 mm` (`R = 35,5 mm`) y sus toros exteriores (`R = 37,0; r = 1,5 mm`) no tienen reserva radial y se conservan en estado de forja. Sobre los ocho arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` en `−Z` y `F029/F039/F045/F048` en `+Z`) queda autorizada la corrección puntual de equilibrado mediante taladrado radial.
 
@@ -172,9 +172,9 @@ Los criterios extendidos de planificación (`20 °C` y banda de guarda con cuota
 | --- | --- |
 | Entrega | [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. Medición de referencia (`data/fabricacion/tapa-culata-solido-2026-11-07.json`); sus índices solo valen para esa importación |
 | Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,3344 cm³ y masa nominal aproximada 5,5807 kg |
-| Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas (`2.102,6329 cm³`, `5,7822 kg`). Medición de preforma (`data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
+| Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata.step): 1,5 mm de reserva en la junta y siete pasos cónicos (`5,7803 kg`). Medición en `definicion-preformas-fusion.json#/familias/tapa/adoptada`, con entrega contenida |
 | Mecanizado de junta | Nueve caras coplanarias de unión con culata, con normal (0; sen 8°; cos 8°) y 1,5 mm de sobreespesor retirado |
-| Fijaciones | Siete taladros pasantes de entrada Ø7. La profundidad de corte es 12,5 mm (11,5 mm de pieza, 0,5 mm de entrada y 0,5 mm de salida). La longitud acabada es 10,0 mm |
+| Fijaciones | Siete taladros pasantes cónicos, Ø8 en junta y Ø7,4 en brida. La profundidad de corte es 12,5 mm (11,5 mm de pieza, 0,5 mm de entrada y 0,5 mm de salida). La longitud acabada es 10,0 mm |
 | Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega en bruto HPDC, bajo tolerancias generales de fundición ISO 8062-3. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
 
 La ficha Raffmetal de AC-46000 (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json`)

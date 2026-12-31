@@ -16,7 +16,7 @@ def dura():
 
 
 def reconstruir(dura, fallo=None, **opciones):
-    """Segundo día productivo, que empieza con carga en tránsito y un camión en el recinto."""
+    """Segundo día productivo, que empieza con un camión en el recinto."""
     elegida = planta.entradas()
     ventana = exportar.jornada(1, elegida[2])
     res = exportar.simular(fallo, ventana, elegida)
@@ -119,12 +119,15 @@ def test_la_carga_de_cada_camion_es_la_de_sus_movimientos(con_averias):
         )
 
 
-def test_apertura_con_carga_en_transito(normal):
+def test_apertura_con_carga_en_transito(normal, dura):
     ventana, historia, tablas = normal
-    cruzan = [m for m in historia.movimientos if m[1] < ventana.inicio_s < m[2]]
-    assert cruzan
-    for m in cruzan:
-        assert tablas["apertura"][m[0]][0] == f"{m[5]}/{m[6]}"
+    # La apertura se lleva a mitad de un traslado, sin depender de que uno cruce la medianoche.
+    traslado = next(m for m in historia.movimientos if m[1] > ventana.inicio_s)
+    inicio_s = (traslado[1] + traslado[2]) / 2
+    apertura = logistica.tablas(historia, inicio_s, ventana.fin_s, dura)["apertura"]
+    for m in historia.movimientos:
+        if m[1] < inicio_s < m[2]:
+            assert apertura[m[0]][0] == f"{m[5]}/{m[6]}"
     assert any(c["fases"][0]["inicio_s"] < ventana.inicio_s for c in tablas["camiones"])
 
 

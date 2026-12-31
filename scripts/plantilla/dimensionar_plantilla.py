@@ -281,11 +281,12 @@ def calcular():
             "familias": ["ciguenal"],
             "estado": "operativo_cerrado",
             "personas_simultaneas_por_turno": PUESTOS_DIRECTOS["ciguenal"],
-            "medios_fisicos": "29 puestos Fe (1 torno OP-20 con pórtico, 4 OP-30/40/50, 3 OP-60/110, 2 OP-70, 2 OP-80, 6 OP-90, 2 OP-100, 2 OP-120, 2 OP-130, 3 OP-10, 2 OP-140); OP-95 y OP-20-RES condicionales",
+            "medios_fisicos": "30 puestos Fe (1 centradora OP-15, 1 torno OP-20 con pórtico, 4 OP-30/40/50, 3 OP-60/110, 2 OP-70, 3 OP-80, 4 OP-90, 2 OP-100, 3 OP-120, 2 OP-130, 3 OP-10, 2 OP-140); OP-95 y OP-20-RES condicionales",
             "calendario": calendario_operativo,
             "habilitaciones": "Polivalencia intrafamilia CIG en célula Fe (desplazamientos a 1,2 m/s).",
             "asignacion_operaciones": [
                 "OP-10",
+                "OP-15",
                 "OP-20",
                 "OP-30",
                 "OP-40",

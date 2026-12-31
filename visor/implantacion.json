@@ -112,6 +112,7 @@
   {"bloque": "OP-80", "modelo": "nabertherm-w2200", "x_m": 167.56, "y_m": 103.95, "giro_grados": 0, "contornos_m": [[167.56, 103.95, 169.54, 107.05]]},
   {"bloque": "OP-80", "modelo": "nabertherm-w2200", "x_m": 175.06, "y_m": 103.95, "giro_grados": 0, "contornos_m": [[175.06, 103.95, 177.04, 107.05]]},
   {"bloque": "OP-80", "modelo": "nabertherm-w2200", "x_m": 182.56, "y_m": 103.95, "giro_grados": 0, "contornos_m": [[182.56, 103.95, 184.54, 107.05]]},
+  {"bloque": "OP-15", "modelo": "schenck-400-tbtz", "x_m": 48.9, "y_m": 117.2, "giro_grados": 0, "contornos_m": [[48.9, 117.2, 52.8, 121.2]]},
   {"bloque": "OP-20-1", "modelo": "haas-st-30l", "x_m": 64.1, "y_m": 103.5, "giro_grados": 0, "contornos_m": [[64.1, 103.5, 69.489, 106.0]]},
   {"bloque": "OP-20-RES", "modelo": "haas-st-30l", "x_m": 72.5, "y_m": 103.5, "giro_grados": 0, "contornos_m": [[72.5, 103.5, 77.889, 106.0]]},
   {"bloque": "OP-100", "modelo": "haas-st-30l", "x_m": 108.5, "y_m": 88.8055, "giro_grados": 90.0, "contornos_m": [[106.0, 88.805, 108.5, 94.195]]},

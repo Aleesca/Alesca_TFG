@@ -74,6 +74,8 @@ ALMACEN_BASE_3N_2N_M2 = 10023.18
 
 TAP01_E1_UDS = 5
 TAP01_E1_AREA_M2 = 320.0
+OP15_CENTRADORA = (6.9, 8.0)
+OP15_UDS = 1
 OP20_TORNO = (8.389, 6.5)
 OP20_UDS = 1
 CUL03_LAVADORA = (7.254, 6.78)
@@ -149,10 +151,10 @@ NUCLEOS_ASEO_TALLER = (
             },
             {
                 "id": "entre_residuos_y_utillaje",
-                "x_m": 129.0,
+                "x_m": 134.5,
                 "y_m": 115.2,
                 "lados_m": (4.0, 6.0),
-                "puerta_m": (131.0, 115.2),
+                "puerta_m": (136.5, 115.2),
                 "pasillo": "TRUNK-N",
             },
         ),
@@ -179,6 +181,7 @@ def construir_programa_comercial(canonical: dict) -> dict:
         "ALM-ENT": ent["superficie_m2"],
         "ALM-PT": pt["superficie_m2"],
         "TAP-01": TAP01_E1_AREA_M2,
+        "OP-15": round(OP15_UDS * OP15_CENTRADORA[0] * OP15_CENTRADORA[1], 2),
         "OP-20": round(OP20_UDS * OP20_TORNO[0] * OP20_TORNO[1], 2),
         "CUL-03": round(CUL03_UDS * CUL03_LAVADORA[0] * CUL03_LAVADORA[1], 2),
         "OP-30-50": round(OP30_50_UDS * OP30_50_COM[0] * OP30_50_COM[1], 2),
@@ -193,6 +196,12 @@ def construir_programa_comercial(canonical: dict) -> dict:
             nuevo["superficie_total_m2"] = areas_com["TAP-01"]
             nuevo["nota"] = (
                 "TAP-01 E1 con ATC (5 uds validadas VDI 3423 / DES, 320,0 m² + 64,0 m² reserva)"
+            )
+        elif item["id"] == "OP-15":
+            nuevo["unidades"] = OP15_UDS
+            nuevo["superficie_total_m2"] = areas_com["OP-15"]
+            nuevo["nota"] = (
+                "Una centradora por masas comparador Schenck 400 TBTZ (6,90 × 8,00 m con bandas)"
             )
         elif item["id"] == "OP-20":
             nuevo["unidades"] = OP20_UDS
@@ -377,6 +386,7 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         bloque(PUESTO_FE, "OP-100", 67.0, 101.2, 12.0, 8.0, "OP-100 (2 uds)"),
         bloque(PUESTO_FE, "OP-60-110", 79.5, 101.2, 18.0, 8.0, "OP-60/110 (3 uds)"),
         bloque(RESERVA, "RES-OP-60", 97.5, 101.2, 6.0, 8.0),
+        bloque(PUESTO_FE, "OP-15", 104.5, 101.2, 6.9, 8.0, "OP-15 TBTZ (1 ud)", uds=1),
         bloque(ESPERA_FE, "WIP-CIG-3", 116.0, 101.2, 4.5, 8.0),
         bloque(CALIDAD, "SUP-03", 122.0, 101.2, 16.0, 15.0, "SUP-03 Laboratorio"),
         bloque(PASO_PEATONAL, "PED-N-CIG2", 138.7, 101.2, 1.5, 15.0, "Paso Peatonal Fe-N"),
@@ -496,9 +506,10 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         bloque(PUESTO_FE, "OP-80", 163.8, 101.5, 22.5, 8.0, "OP-80 (3 uds)"),
         bloque(PASILLO, "BR-CIG-E2", 187.0, 101.5, 4.5, 8.7, "Enlace Este CIG-2 (4,5 m)"),
         bloque(PASILLO, "TRUNK-N", 47.4, 110.2, 144.1, 5.0, "Troncal Técnico N (5,0 m)"),
-        bloque(CALIDAD, "SUP-03", 47.4, 115.2, 24.0, 10.0, "SUP-03 Laboratorio"),
-        bloque(RESIDUOS, "SUP-05-06", 75.0, 115.2, 54.0, 10.0, "SUP-05-06 Residuos/Salas"),
-        bloque(APOYO, "SUP-04", 133.0, 115.2, 36.0, 10.0, "SUP-04 Utillajes/Mant."),
+        bloque(PUESTO_FE, "OP-15", 47.4, 115.2, 6.9, 8.0, "OP-15 TBTZ (1 ud)", uds=1),
+        bloque(CALIDAD, "SUP-03", 55.0, 115.2, 24.0, 10.0, "SUP-03 Laboratorio"),
+        bloque(RESIDUOS, "SUP-05-06", 80.0, 115.2, 54.0, 10.0, "SUP-05-06 Residuos/Salas"),
+        bloque(APOYO, "SUP-04", 139.0, 115.2, 36.0, 10.0, "SUP-04 Utillajes/Mant."),
     ]
     # fmt: on
     bruta = round(largo * ancho, 2)
@@ -1501,12 +1512,11 @@ def calcular() -> dict:
         "configuracion_elegida": ELEGIDA,
         "alcance": (
             "Redibujo comercial compactado en paridad de I-45-COM y U-45-COM bajo VDI 3423 y DES (reloj nominal 66,9081 s/entrada): "
-            "116 puestos base (87 aluminio + 29 cigüeñal) + OP-95 condicional + reservas interiores planificadas de flexibilidad "
+            f"{programa['total_unidades_base']} puestos base ({programa['recuento_aluminio_common']} aluminio + {programa['recuento_acero']} cigüeñal) + OP-95 condicional + reservas interiores planificadas de flexibilidad "
             "(422,53 m² netos, incluyendo plaza contigua OP-20-RES, RES-TAP-01, RES-CUL-BRUTO/A/CIERRES y RES-OP-60), "
-            "TAP-01 E1 (5 uds), 1 torno OP-20 (+ OP-20-RES), 4 lavadoras CUL-03 MWX600, 4 Komatsu GPM320 OP-30-50, 3 OP-60/110, "
+            "TAP-01 E1 (5 uds), 1 centradora OP-15 (Schenck 400 TBTZ), 1 torno OP-20 (+ OP-20-RES), 4 lavadoras CUL-03 MWX600, 4 Komatsu GPM320 OP-30-50, 3 OP-60/110, "
             "almacenes 5N/5N con pasillo de 3,60 m, WIP-CIG-1 ampliado a 48 piezas (4 bastidores) y WIP-CIG-2B de 108 piezas. "
-            "La diferencia neta de planta baja frente al programa U-50 de 125 puestos (14.845,43 m²) es 521,71 m². "
-            "Los 535,71 m² medían esa diferencia cuando el redibujo estaba en 14.309,72 m², antes de ampliar Q-CIG-FIN. "
+            f"La diferencia neta de planta baja frente al programa U-50 de 125 puestos (14.845,43 m²) es {14845.43 - programa['superficie_funcional_neta_total_m2']:.2f} m². "
             "Conserva las cajas exteriores U (193,0×125,2 m) e I (204,6×116,2 m). La referencia vigente es U-45-COM; I-45-COM queda como antecedente comparado."
         ),
         "programa_comercial": {

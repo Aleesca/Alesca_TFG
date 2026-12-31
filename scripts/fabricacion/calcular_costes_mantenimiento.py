@@ -178,7 +178,7 @@ def calcular() -> dict:
         "Lavadoras": equipos["CUL-03"] + equipos["TAP-03"] + equipos["OP-120"],
         "Inducción": equipos["OP-70"],
         "Hornos": equipos["OP-80"],
-        "Equilibradoras": equipos["OP-130"],
+        "Equilibradoras": equipos["OP-15"] + equipos["OP-130"],
         "AGV/AMR": moviles,
         "Equipos tripulados": residuales,
     }

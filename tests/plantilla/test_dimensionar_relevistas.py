@@ -84,15 +84,15 @@ def test_varias_reservas_libres_de_titulares_cubren_varias_bajas_de_relevista_el
         ({"CIG_OP70_80": 1}, 0, {"CIG_OP70_80": 1}, {}),
         # Zona vacía: entra su único relevista y nadie le releva en la pausa.
         ({"CIG_OP70_80": 2, "CUL": 3}, 0, {"CIG_OP70_80": 1, "CUL": 3}, {"CIG_OP70_80": 1}),
-        # El relevista común atiende antes a la zona que se quedaría sin nadie.
+        # Los dos relevistas comunes atienden primero la zona que se quedaría sin nadie.
         (
-            {"CIG_OP90_100": 1, "CIG_OP30_50": 1},
+            {"CIG_OP90_100": 1, "CIG_OP30_50": 2},
             0,
             {"CIG_OP90_100": 1},
-            {"CIG_OP90_100": 1, "CIG_OP30_50": 1},
+            {"CIG_OP90_100": 1, "CIG_OP30_50": 2},
         ),
-        # El relevista que queda da la pausa a tres de los cuatro presentes.
-        ({"CIG_OP20_60_110": 1}, 0, {}, {"CIG_OP20_60_110": 1}),
+        # El relevista que queda da la pausa a tres de los cinco presentes.
+        ({"CIG_OP20_60_110": 1}, 0, {}, {"CIG_OP20_60_110": 2}),
         ({"CIG_OP70_80": 2}, 1, {"CIG_OP70_80": 2}, {}),
     ],
 )

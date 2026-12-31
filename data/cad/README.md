@@ -9,18 +9,30 @@ recoge las preformas y las comprobaciones de fabricación.
 
 | Pieza y función | Diseño | STEP de intercambio | Fusion editable |
 | --- | --- | --- | --- |
-| Culata: entrada de material | PF-CUL-J | [preforma-culata-juntas.step](estudio/preforma-culata-juntas.step) | — |
+| Culata: entrada de material | PF-CUL-J, revisión 2 | [preforma-culata.step](estudio/preforma-culata.step) | [preforma-culata.f3d](estudio/preforma-culata.f3d) |
 | Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
-| Cigüeñal: entrada nominal de estudio | Preforma con reservas de cono y hombros | [preforma-ciguenal-reservas-axiales.step](estudio/preforma-ciguenal-reservas-axiales.step) | Sin F3D |
+| Cigüeñal: entrada nominal de estudio | Forjado con salida en brazos y reserva en hombros | [preforma-ciguenal.step](estudio/preforma-ciguenal.step) | [preforma-ciguenal.f3d](estudio/preforma-ciguenal.f3d) |
+| Tapa: entrada nominal de estudio | PF-TAP-01 | [preforma-tapa-culata.step](estudio/preforma-tapa-culata.step) | [preforma-tapa-culata.f3d](estudio/preforma-tapa-culata.f3d) |
 | Cigüeñal: referencia de la ruta | Original con concesión CIG-5 en la ruta | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
+
+Los tres F3D de entrada son sólidos de edición directa importados de los STEP
+de la tabla. Si se [reconstruyen las preformas](../../scripts/definicion_piezas/fusion/construir_preformas_fusion.py),
+hay que renovar esas copias. La forja se recibe antes de [OP-15](../../docs/definicion-preformas.md#centrado-por-masas-en-op-15).
+La centradora determina el eje de cada pieza, por lo que la entrada no lleva los puntos de torno.
 
 PF-CUL-02 se conserva como antecedente en
 [STEP](estudio/preforma-culata-estudio.step) y [F3D](estudio/preforma-culata-estudio.f3d).
 
-La preforma anterior [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step)
-se conserva como entrada reproducible de la variante con reservas axiales.
+Las tres entradas se construyen a partir de las anteriores, que se conservan porque de ellas parten la
+construcción y los cálculos de amarre, CAM y cobertura:
+[preforma-culata-juntas.step](estudio/preforma-culata-juntas.step),
+[preforma-tapa-culata-estudio.step](estudio/preforma-tapa-culata-estudio.step) y
+[preforma-ciguenal-reservas-axiales.step](estudio/preforma-ciguenal-reservas-axiales.step), que a su vez
+deriva de [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step).
+La [definición de las preformas](../../docs/definicion-preformas.md) explica qué cambia en cada una, y sus
+secciones de control están en [anejo_figuras/preformas](anejo_figuras/preformas/).
 
-La entrada adoptada para el mecanizado lateral de culata es
+La reserva lateral de culata procede de
 [preforma-culata-juntas.step](estudio/preforma-culata-juntas.step), que limita
 la reserva lateral al sellado definido y a las huellas de referencia necesarias.
 [junta-admision-estudio.step](estudio/junta-admision-estudio.step) concreta
@@ -37,8 +49,8 @@ PF-CUL-J conserva las demás reservas, según la
 La tapa de culata no entra en esos pares. Su entrega sigue en
 [Tapa Culata.step](<CAD%20-%20Piezas/Tapa%20Culata.step>) y su entrada de
 estudio está en
-[preforma-tapa-culata-estudio.step](estudio/preforma-tapa-culata-estudio.step):
-la junta queda 1,5 mm por fuera y los taladros de fijación, a Ø7 mm. No hay
+[preforma-tapa-culata.step](estudio/preforma-tapa-culata.step):
+la junta queda 1,5 mm por fuera y los taladros de fijación son cónicos. No hay
 F3D de esa entrada. La pieza que apoya en la culata es la entrega. La ficha
 está en la
 [definición técnica de las piezas](../../docs/definicion-tecnica-piezas.md).

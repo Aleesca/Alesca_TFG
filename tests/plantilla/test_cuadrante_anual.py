@@ -279,9 +279,9 @@ def test_con_dos_bajas_la_cesion_va_a_la_zona_que_se_queda_sin_nadie():
     )
     cesiones = prog.preparar_cesiones(prog.ensayo_ausencias())
 
-    con = cesiones([], Counter({sola: 1, otra: 1}))["bajas_con_polivalencia"]
+    con = cesiones([], Counter({sola: diseno.DOTACION[sola], otra: 1}))["bajas_con_polivalencia"]
 
-    assert not con.get(sola)
+    assert con.get(sola, 0) == diseno.DOTACION[sola] - 1
     assert con[otra] == 1
     assert sum(con.get(g, 0) for g in prog.CEDENTES_CIG) == 1
 
@@ -327,7 +327,7 @@ def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_re
     assert turno_sin_margen["bajas_con_polivalencia"] == {
         "CUL": 2,
         "CIG_OP20_60_110": 1,
-        "CIG_OP90_100": 1,
+        "CIG_OP30_50": 1,
     }
 
     # 3) No cede a quien tiene LAV o REC-AL, aunque también tuviera CIG.
@@ -340,7 +340,7 @@ def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_re
         ],
         casos,
     )
-    assert turno_reservados["bajas_con_polivalencia"] == {"CIG_OP20_60_110": 1, "CIG_OP90_100": 1}
+    assert turno_reservados["bajas_con_polivalencia"] == {"CIG_OP20_60_110": 1, "CIG_OP30_50": 1}
 
     # 4) Nunca cede más de dos personas, incluso con 3 habilitados, 3 zonas en déficit y CUL=3 válido.
     casos_con_3 = {**casos, "CUL=3": sostiene}

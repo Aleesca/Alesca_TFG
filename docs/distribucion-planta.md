@@ -1,6 +1,6 @@
 # Propuesta de organización espacial de la planta
 
-> **Estado vigente:** **`U-45` comercial** (`193,0 × 125,2 m`, `SUP-08`, `116`
+> **Estado vigente:** **`U-45` comercial** (`193,0 × 125,2 m`, `SUP-08`, `117`
 > puestos base + `OP-95` + `OP-20-RES` + bandas `RES-*`, `5N/5N · 3,60 m` bajo
 > `10,0–10,5 m` libres y `encaje-comercial.json`,
 > [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
@@ -1505,11 +1505,11 @@ bloquear la descarga de tapa.
 
 ## Entradas de dimensionamiento para el cigüeñal
 
-Los `29` puestos base + `OP-95` + `OP-20-RES` (`ruta-tiempos-ciguenal.json`,
+Los `30` puestos base + `OP-95` + `OP-20-RES` (`ruta-tiempos-ciguenal.json`,
 `mecanica-ciguenal.json`; [recursos](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad))
-fijan: `OP-20` con `OP-20-RES`, las turn-mill de `OP-30–50`,
+fijan: `OP-15` (`Schenck 400 TBTZ`, `6,9 × 8,0 m`), `OP-20` con `OP-20-RES`, las turn-mill de `OP-30–50`,
 `OP-95` condicional solo si `PC-CIG-6` da `Ra > 0,25 µm` en cota; envolvente
-`726,70 × 152 × 160 mm` (`27,69 kg` / forja `30,413 kg`, volteos `Ø160` y
+`726,70 × 152 × 160 mm` (`27,69 kg` / forja `31,375 kg`, volteos `Ø160` y
 `Ø248 mm`); segregación física ferrosa/CBN/inducción y cunas no abrasivas tras
 `OP-90`; `OP-80` en cestas de `36` pz (`5.040 s/cesta` + `0,6 s/pz`) y `OP-130`
 (`<= 15,0 g·mm/plano`, `Ø8–Ø12 mm` en contrapesos, ligamento `>= 8 mm`).
@@ -1528,11 +1528,11 @@ difusa que se buscaba. Hay que replantear su posición o prever protección sola
 ### Parque de partida para el inventario comercial
 
 Parque aprobado (**VDI 3423 + DES**, `66,908104 s/entrada`): **`45` `CUL-01`
-(`8+19+18`)**, **`4` `CUL-03`**, **`5` `TAP-01 E1` ATC**, **`1`
+(`8+19+18`)**, **`4` `CUL-03`**, **`5` `TAP-01 E1` ATC**, **`1` `OP-15`**, **`1`
 `OP-20`** (+ `OP-20-RES`), **`3` `OP-60/110`**, **`4` `OP-90`** y **`2`
 `OP-130`**. Completan el parque `7` puestos de recepción común, `6` `CUL-02`, `12`
-`CUL-04`, `4` `TAP-02`, `1` `TAP-03` y `3` `TAP-04` (**`116` puestos base (`87`
-Al + `29` Fe) + `OP-95` + `OP-20-RES`** y bandas `RES-*`), con `Komatsu GPM320`,
+`CUL-04`, `4` `TAP-02`, `1` `TAP-03` y `3` `TAP-04` (**`117` puestos base (`87`
+Al + `30` Fe) + `OP-95` + `OP-20-RES`** y bandas `RES-*`), con `Komatsu GPM320`,
 **`5N/5N · 3,60 m`**, `4` plazas (`48` pz) en `WIP-CIG-1` y `WIP-CIG-2B`
 (`60 min`, `3` cestas = `108` pz).
 
@@ -1648,7 +1648,7 @@ confirmación municipal):
 | --- | --- | --- |
 | Encaje operativo y pruebas físicas | Maniobras y concurrencia física peatón–equipo en cruces, verificación real de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías), eventual paso de `TRUNK-DIV-W` a bolsa y pruebas FAT/SAT en nave | Reservas interiores (`OP-20-RES` y `RES-*`) mantenidas como envolvente |
 | Urbanización exterior | Proyecto constructivo del acceso y de la explanada: topografía, rasantes, firmes, desagüe, arbolado, servicios existentes y licencia de vado | Boca, vial y portería definidos en planta por los giros de los camiones |
-| Proveedores y normas de acceso no íntegro | Central de fluidos, dotación definitiva de CMM y lotes de auditoría, adjudicación comercial de marcas, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
+| Proveedores y normas de acceso no íntegro | Ejecución del [conducto Ø6 de la culata](definicion-preformas.md#conducto-longitudinal-ø6-cul-6), descentramiento de los pasos de la tapa y capacidad de forja; Central de fluidos, dotación definitiva de CMM y lotes de auditoría, adjudicación comercial de marcas, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
 | Nave, `SUP-08`, `5N` y confirmación municipal/PCI | Placa residual real (`RRE200H` cribada), losa y holguras `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), redes, ventilación, divisiones, accesibilidad constructiva, carga de fuego y sectorización `RD 164/2025`, cálculo `SI 3-4`, cabina **`UNE-EN 81-70`** y confirmación municipal | Hipótesis de retícula, cubierta (`10,0–10,5 m`) y sector `SUP-08` cerradas a nivel conceptual |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)

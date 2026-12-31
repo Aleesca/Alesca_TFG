@@ -5,7 +5,7 @@ import math
 import almacen_datos as datos
 
 ROOT = datos.ROOT
-SOURCE = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
+SOURCE = ROOT / "data/definicion-piezas/resultados/definicion-preformas-fusion.json"
 DEST = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 
 

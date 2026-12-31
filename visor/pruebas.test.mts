@@ -115,17 +115,17 @@ function filmar(op: string, paso_s: number) {
   return { historial, instante, instantes, vistos };
 }
 
-test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha", async () => {
+test("los 117 puestos usan un modelo a escala 1 con todos los nodos de su ficha", async () => {
   const { puestos, reserva } = repartir(
     turno.modelo.unidades,
     json("implantacion.json"),
   );
-  assert.equal(new Set(puestos).size, 116);
+  assert.equal(new Set(puestos).size, 117);
   assert.deepEqual(
     reserva.map((m) => m.bloque),
     ["OP-20-RES", "OP-30-50", "OP-30-50"],
   );
-  assert.equal(new Set(puestos.map((m) => m.modelo)).size, 15);
+  assert.equal(new Set(puestos.map((m) => m.modelo)).size, 16);
   const cajas: Record<string, number[]> = {};
   for (const id of Object.keys(fichas)) {
     if (id in esquemas) continue;
@@ -170,13 +170,13 @@ test("los 116 puestos usan un modelo a escala 1 con todos los nodos de su ficha"
   );
 });
 
-test("la lista llega a los 116 puestos con su nombre y el de su máquina", () => {
+test("la lista llega a los 117 puestos con su nombre y el de su máquina", () => {
   const indices = [...lineas(turno.modelo).values()].flat();
   assert.deepEqual(
     indices.toSorted((a, b) => a - b),
     turno.modelo.unidades.map((_, i) => i),
   );
-  assert.equal(new Set(turno.modelo.unidades.map(puesto)).size, 116);
+  assert.equal(new Set(turno.modelo.unidades.map(puesto)).size, 117);
   assert.ok(
     !turno.modelo.unidades.some((u) => puesto(u).includes("undefined")),
   );
@@ -188,7 +188,7 @@ test("la lista llega a los 116 puestos con su nombre y el de su máquina", () =>
 test("los resultados reparten el turno entero de cada puesto y señalan un posible cuello por familia", () => {
   const { grupos } = resultados(turno);
   const puestos = grupos.flatMap((g) => g.puestos);
-  assert.equal(new Set(puestos.map((p) => p.i)).size, 116);
+  assert.equal(new Set(puestos.map((p) => p.i)).size, 117);
   for (const p of puestos)
     assert.ok(Math.abs(Object.values(p.reparto).reduce((a, b) => a + b) - 1) < 1e-9, p.nombre);
   // Una parada que empieza antes del turno y acaba dentro solo cuenta desde que empieza el turno.

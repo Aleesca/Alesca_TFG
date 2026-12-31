@@ -78,7 +78,7 @@ ENSAYOS = {
     ),
     "conjunta": (
         lambda: conjunta.simular(
-            {"ensayo": "conjunta", "clave": "c", "zonas": [4, 2], "a_t": 0.98, "semilla": SEMILLA}
+            {"ensayo": "conjunta", "clave": "c", "zonas": [5, 2], "a_t": 0.98, "semilla": SEMILLA}
         ),
         {"bajas_turnos"},
     ),

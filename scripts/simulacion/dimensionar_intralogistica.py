@@ -78,7 +78,7 @@ FLUJOS_AL_TALLER = (
 )
 FLUJOS_FE_TALLER = (
     frozenset({"L-03A", "L-03B", "L-06"})
-    | {"G-02", "G-03", "G-04", "G-05", "G-06A", "G-09"}
+    | {"G-01B", "G-02", "G-03", "G-04", "G-05", "G-06A", "G-09"}
     | {"G-10", "G-11", "G-12", "G-13", "G-14", "G-15"}
 )
 FLUJOS_TERMICO = frozenset({"G-06B", "G-07", "G-08"})

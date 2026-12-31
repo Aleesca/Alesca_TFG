@@ -189,7 +189,8 @@ export function verPieza(graficos: Graficos<never>, turno: Turno, u: Unidad, t: 
   const procesos: Record<string, string> = {
     "CUL-01.1": "Planeado de la base", "CUL-01.2": "Fresado de cierres", "CUL-01.3": "Fresado lateral",
     "CUL-01.4": "Interpolación de caras parciales", "CUL-01.5G": "Guías", "CUL-01.5C": "Perfilado de cajas",
-    "OP-20": "Torneado de pistas", "OP-30": "Semiacabado de apoyos", "OP-40": "Mecanizado de muñequillas",
+    "OP-15": "Centrado por masas", "OP-20": "Torneado de pistas",
+    "OP-30": "Semiacabado de apoyos", "OP-40": "Mecanizado de muñequillas",
     "OP-50": "Semiacabado", "OP-60": "Taladrado de galerías", "OP-70": "Temple por inducción",
     "OP-90": "Rectificado CBN", "OP-100": "Acabado de extremos", "OP-110": "Taladrado de brida",
   };

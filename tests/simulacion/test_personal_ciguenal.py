@@ -41,7 +41,7 @@ def test_el_reparto_alternativo_llega_a_cuadrante_y_relevistas_y_no_sale_del_ens
             for g in map(rel.grupo_relevo, personal.ZONAS)
         ]
 
-    # El relevista de OP-90/100 cubre también a la persona de OP-30–50.
+    # El relevista de OP-90/100 cubre también a las personas de OP-30–50.
     with personal.reparto((3, 3)):
-        assert estado() == (3, [(3, 1), (4, 2)])
-    assert estado() == (2, [(4, 2), (3, 1)])
+        assert estado() == (3, [(3, 1), (5, 2)])
+    assert estado() == (2, [(5, 2), (4, 2)])

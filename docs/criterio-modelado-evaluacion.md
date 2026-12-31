@@ -891,8 +891,8 @@ en menos paradas y `A980_ZF` (`98,0 %`, `4 h`, `σ = 1,0`, planta peor). Los tre
 una sola vez en `ESCENARIOS_DISPONIBILIDAD` de
 [`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py).
 
-**Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4`, cobertura continua, reparto `4+2`
-y calendario sin abrir fines de semana ni el 31 de diciembre. La decisión de plazo se apoya en
+**Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4`, cobertura continua, reparto `5+2`
+(`OP-15/20/60/110` y `OP-90/100`, con `2` puestos en `OP-30–50`) y calendario sin abrir fines de semana ni el 31 de diciembre. La decisión de plazo se apoya en
 `plazo-cobertura-continua.json`, la [campaña](#decisión-sobre-una-campaña-de-fiabilidad) y el
 balance dinámico de `traslado-vacios-alm-pt.json` (incluida la semilla de cola máxima de
 `cierre-limitaciones.json`), y se contrasta con [averías por tipo](#averías-por-tipo) en la planta
@@ -1143,9 +1143,9 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
 
 - **Reparto de cigüeñal.** Se elige con el caso base, y el exigente solo mide la
   sensibilidad. Compara el
-  [elegido](dimensionado-plantilla.md#recorridos-y-salida-al-aseo) (`4+2`, personas en
-  `OP-20/60/110` y `OP-90/100`), el mismo número de personas repartidas `3+3` y una más
-  (`4+3`), con `A_T` del `99,6 %` y del `98,0 %` y tres semillas (`#/casos`).
+  [elegido](dimensionado-plantilla.md#recorridos-y-salida-al-aseo) (`5+2`, personas en
+  `OP-15/20/60/110` y `OP-90/100`), el mismo número de personas repartidas `4+3` y una más
+  (`5+3`), con `A_T` del `99,6 %` y del `98,0 %` y tres semillas (`#/casos`).
 - **Emergencias.** Sobre el reparto elegido y la semilla crítica se ensayan el cambio al torno de reserva en
   `8 h`, un corte eléctrico de `1 h`, `TAP-03` parada `48 h` con apoyo de `CUL-03` y dos cortes
   de preformas de `48 h`. Las respuestas están en el
@@ -1158,13 +1158,13 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   nominales y no el almacén durante el desabastecimiento. El tiempo admisible para
   cambiar herramientas gastadas es el que sobra sobre la cota semanal.
 
-Con la base se aceptan `4+2` y `4+3`, y `3+3` no cumple el plazo, así que se elige `4+2`
+Con la base se aceptan `5+2` y `5+3`, y `4+3` no cumple el plazo, así que se elige `5+2`
 (`#/eleccion`): cumple en todas las semillas sin contratar un puesto más por turno. En planta peor
 (`A980_ZF`, `98 %`, `4 h`) ningún reparto cumple el plazo en las tres semillas.
 
-#### Averías largas en `OP-20` y `TAP-03`
+#### Averías largas en `OP-20`, `TAP-03` y respaldo de `OP-15`
 
-Son las dos máquinas sin otra igual que siga produciendo. Los ensayos de paradas fijadas de
+`OP-20` y `TAP-03` son las dos máquinas sin otra igual cuyos respaldos físicos (`OP-20-RES` y lavado en `CUL-03`/externo) se ensayan explícitamente. `OP-15` (`Schenck 400 TBTZ`) también es máquina única: ante una avería, el respaldo operativo consiste en volver en `OP-20` al amarre sobre apoyos brutos (modelado en `planta.py` como respaldo tras `1 h`, sin modelar la parada de conmutación en `OP-20` ni el riesgo adicional de rechazo en `OP-130`, alcance declarado). Los ensayos de paradas fijadas de
 8, 24 y 48 h se ejecutan **solo sobre la base (`A996_base`)**, para no contar dos veces las
 averías largas. Se lanzan con la semilla crítica a mitad de año, al cierre y, en el caso de 24 h,
 también junto a agosto. Esa parada empieza a la hora que

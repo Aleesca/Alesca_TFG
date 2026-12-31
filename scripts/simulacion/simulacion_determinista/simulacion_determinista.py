@@ -114,6 +114,7 @@ def construir_referencia(raiz: Path | None = None):
         "TAP": tuple(tapa_paso(op) for op in ("TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04")),
         "CIG": (
             cig_paso("OP-10"),
+            cig_paso("OP-15"),
             cig_paso("OP-20"),
             cig_paso("OP-30", "OP-40", "OP-50"),
             *(cig_paso(f"OP-{n}") for n in range(60, 141, 10)),

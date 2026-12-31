@@ -37,41 +37,45 @@ inaccesible, reformular o limitar la conclusión. No reducir cargas ni cuotas pa
 ## Preforma nominal de cigüeñal
 
 La entrada adoptada es
-[preforma-ciguenal-reservas-axiales.step](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step),
+[preforma-ciguenal.step](../data/cad/estudio/preforma-ciguenal.step),
 un forjado de estudio 42CrMo4 +QT con galerías y taladros de brida macizos.
-Mide **732,7 × 156 × 160 mm** y pesa nominalmente **30,413 kg** a
+Mide **732,7 × 156 × 160 mm** y pesa nominalmente **31,375 kg** a
 `7.800 kg/m³`. La diferencia con el [sólido de referencia](../data/cad/Ciguenal.step)
 excluye rebaba y variación de forja. La [ruta](rutas-fabricacion.md#restricción-de-las-galerías)
-aplica la concesión de las galerías.
+aplica la concesión de las galerías. El sólido lleva 1° de salida en los brazos, pero no radios de forja
+ni línea de rebaba; la [definición de las preformas](definicion-preformas.md#qué-cambia-en-el-cigüeñal)
+explica por qué se admiten en la entrega.
 
 El presupuesto de reservas (`results/fabricacion/presupuesto-reservas-ciguenal.json`)
 asigna `2,5 mm` radiales en los `5` apoyos (`Ø69 mm`) y `4` muñequillas
 (`Ø65 mm`), `2 mm` radiales en brida (`Ø156 mm`) y nariz (`Ø36 mm`), `3 mm`
-axiales por extremo (`X = −659,7` y `+73 mm`), `0,5 mm` axiales en los anillos
-de hombros y brida, `1,414 mm` normal en el cono `F067` y `1 mm` axial en la
-zona muestreada de `F068`. Los acuerdos `R1,5` llevan la reserva normal medida
+axiales por extremo (`X = −659,7` y `+73 mm`), `1,5 mm` axiales en los anillos
+de hombros y brida y en `F068`, y `1,414 mm` normal en el cono `F067`. Los acuerdos `R1,5` llevan la reserva normal medida
 sobre el sólido. Brazos, contrapesos y collares `Ø71 mm` quedan sin reserva.
 De cada reserva se restan la variación de entrada, la localización, la
 distorsión, el saneado y el acabado, según la
 [guía de diseño para forja de la FIA](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf);
-la reserva axial de hombros es la más ajustada. Como marco de estudio se utiliza
+la reserva axial de hombros es la más ajustada. La variación de longitud es la del grado E de la norma, con
+cotas desde `X = −355`. Como marco de estudio se utiliza
 [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
 para forja en estampa en caliente. La clasificación S3 es preliminar, por
 caja CAD alineada. El ejemplo de la norma corresponde a otra pieza y queda
 por identificar qué modifica la
 [corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229).
 
-Se prescinde de centros en los extremos porque el material eliminable de
-2,75 mm no permite alojar un centrado con arrastre suficiente sin dejar
-vestigio. Se crean tres pistas **Ø64,8 × 20 mm**, en el orden **X = −355,
-−602 y −110 mm**, empezando sobre los apoyos brutos exteriores y trasladando
+La forja recibe en `OP-15` un punto por extremo sobre su
+[eje de masas](definicion-preformas.md#centrado-por-masas-en-op-15); el resto que deja se admite en la entrega.
+Se crean tres pistas **Ø64,8 × 20 mm**: **X = −602 y −110 mm** entre puntos y **−355 mm** con amarre en las dos
+anteriores. La secuencia sin centros, **−355, −602 y −110 mm** empezando sobre los apoyos brutos exteriores, queda como
+respaldo si para `OP-15`; en ella se traslada
 el apoyo a las pistas mecanizadas. Los 0,4 mm radiales hasta Ø64 se reservan
 para distorsión (0,1 mm) y rectificado CBN (0,3 mm). La brida se refrenta
 antes de taladrar y la broca sale 1 mm a diámetro completo. El barrido del
 soporte supuesto no encontró interferencias. Falta verificar el útil.
 
 Las mediciones, revisiones y huellas se consultan en
-`data/definicion-piezas/resultados/`: `reservas-axiales-ciguenal-fusion.json`,
+`data/definicion-piezas/resultados/`: `definicion-preformas-fusion.json` y, de la preforma anterior,
+`reservas-axiales-ciguenal-fusion.json`,
 `reserva-nariz-ciguenal-fusion.json`, `acceso-rincon-nariz-ciguenal-fusion.json`,
 `apoyos-preforma-ciguenal-fusion.json`, `apoyo-central-ciguenal-fusion.json`,
 `secuencia-pistas-ciguenal-fusion.json`, `acceso-taladros-brida-fusion.json` y
@@ -125,7 +129,9 @@ los amarres.
 
 ## Preformas nominales
 
-La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata). Deriva de `PF-CUL-02` y conserva sus reservas (`3 mm` normales en plano inferior `z = −3` y cierres `83,559146 mm`, prenúcleos coaxiales `Ø3 → Ø6 mm` en guías conservando exterior `Ø12`, `0,5 mm` radiales en cajas `Ø31/35`, `1 mm` radial en `14` superficies parciales `Ø9 → Ø11` de distribución, sustituyendo los `2 mm` laterales completos de `PF-CUL-02` por el pad y discos `B` de `PF-CUL-J`). Las superficies no mecanizadas conservan el nominal de referencia, sin escalar el cuerpo completo; llenado, fibra, integridad y variación de fundición requieren comprobaciones de suministro.
+La [definición geométrica de las preformas](definicion-preformas.md) recoge, zona por zona, cómo se forma cada rasgo, qué lo retira y qué fuentes respaldan cada decisión.
+
+La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata). Deriva de `PF-CUL-02` y conserva sus reservas (`3 mm` normales en plano inferior `z = −3` y cierres `83,559146 mm`, guías macizas que se taladran a `Ø6 mm` conservando el exterior `Ø12`, `0,5 mm` radiales en cajas `Ø31/35`, `1 mm` radial en `14` superficies parciales `Ø9 → Ø11` de distribución, sustituyendo los `2 mm` laterales completos de `PF-CUL-02` por el pad y discos `B` de `PF-CUL-J`). Las superficies no mecanizadas conservan el nominal de referencia, sin escalar el cuerpo completo; llenado, fibra, integridad y variación de fundición requieren comprobaciones de suministro.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
 y diferencia booleana de material positivo. Los STEP se reimportan y se
@@ -294,10 +300,13 @@ Para el espesor de pared (`11,50 mm` brutos en junta, tramo `> 10..16 mm`), el c
 incrementa la clase en +1 hasta `DCTG 10 = 2,2 mm`: con disposición simétrica (`±1,10 mm`),
 el extremo inferior (`10,40 mm`, reserva `0,40 mm`) no garantizaría el saneado completo tras
 localización y planitud, por lo que **conforme a §7.2 Nota 4 se especifica disposición
-asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`). El desglose por partidas (`results/fabricacion/presupuesto-reservas-tapa.json#/presupuesto_zonas_mm`) fija para **`TAP-1` junta axial** (`1,50 mm` nominal, variación `0,40`, localización `0,25`, alabeo `0,25`, saneado `0,20`, acabado `0,15`) una reserva mínima en recepción de **`1,10 mm`**, y para **`TAP-2` 7 taladros** (`1,50 mm` nominal radial, variación `0,25`, localización `0,25`, alabeo `0,20`, saneado `0,20`, acabado `0,20`) una reserva mínima de **`1,25 mm`**.
+asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`). El desglose por partidas (`results/fabricacion/presupuesto-reservas-tapa.json#/presupuesto_zonas_mm`) fija para **`TAP-1` junta axial** (`1,50 mm` nominal, variación `0,40`, localización `0,25`, alabeo `0,25`, saneado `0,20`, acabado `0,15`) una reserva mínima en recepción de **`1,10 mm`**, y para **`TAP-2` 7 taladros**, en la boca de junta (`1,00 mm` nominal radial, variación `0,30`, localización `0,20`, saneado `0,20`, acabado `0,20`), una reserva mínima de **`0,70 mm`**.
 
 En recepción (`PC-TAP-1`), se exige **`s_min_medido − U ≥ 1,10 mm`** (`≥ 1,15 mm` con `U ≤ 0,05 mm`)
-y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
+y prenúcleos cónicos de `Ø8,00 ± 0,20 mm` en junta y `Ø7,40 ± 0,20 mm` en brida, con descentramiento radial
+de `0,20 mm` como máximo, sin liberación por promedio de lote. Con esos límites la primera pasada de
+mandrinado respeta la profundidad de catálogo de la plaquita
+([motivo](definicion-preformas.md#pasos-y-junta)).
 
 ### Auditoría mecánica del amarre base, colisiones y revisión estabilizada
 
@@ -417,12 +426,13 @@ Cada lote de calidad se define por colada, revisión, modalidad y carga T5, asig
 
 ## Definición lateral adoptada para la culata
 
-Se adopta PF-CUL-J, [preforma-culata-juntas.step](../data/cad/estudio/preforma-culata-juntas.step),
+Se adopta PF-CUL-J, revisión 2, [preforma-culata.step](../data/cad/estudio/preforma-culata.step),
 para CUL-01.3. Contiene íntegramente CUL-E-02 y conserva las demás reservas.
 La definición de interfaces (`data/fabricacion/interfaces-laterales-culata.json`)
 limita los 2 mm normales de reserva al pad X=−535,919…−103,919,
 Z=7…53,5 mm y al disco Ø16 en X=−550, Z=30 de cada lado para el apoyo B.
-El resto de F004/F251 y los rebajes R6 conservan el nominal colado.
+El resto de F004/F251 conserva el nominal colado. La revisión 2 no toca la reserva lateral y corrige
+[otras zonas](definicion-preformas.md#qué-cambia-en-la-culata).
 Se mantiene la variación normal ±0,40 mm: 1,6 mm mínimos y 2,4 mm máximos
 presupuestados, frente a 2,0 mm en el sólido nominal. En recepción se exige
 reserva sobre toda la huella de junta y los discos B, no solo en el centro.
@@ -465,13 +475,13 @@ adicionales elegidos: no se deducen de esa criba. No se infiere Rp0,2 de HBW.
 ## Geometría y variaciones
 
 Las reservas de [preformas nominales](#preformas-nominales) y PF-CUL-J son la base de las variaciones y mínimos
-siguientes. No son planos de coquilla o salidas.
+siguientes. No son planos de coquilla. Las salidas de las paredes conservadas van como nota general
+([ISO 8062-3](definicion-preformas.md#decisiones-y-práctica-habitual)), añadiendo material.
 
 | Zona | Variación de entrada admisible, mm | Reserva mínima a recepción, mm |
 | --- | --- | --- |
 | Culata, inferior y cierres | Suministro ±0,60 | 2,40 |
 | Culata, planos de junta laterales F004/F251 | Suministro ±0,40 en planos; perfil ±0,50 en superficies conservadas | 1,60 en planos |
-| Culata, guías | Prenúcleo ±0,35 y descentrado ≤0,30 | 0,85 |
 | Culata, cajas | Prenúcleo ±0,10 y descentrado ≤0,10 | 0,30 |
 | Culata, distribución parcial | Prenúcleo ±0,20 y descentrado ≤0,20 | 0,60 |
 
@@ -535,14 +545,14 @@ Reproducción: `scripts/uv.ps1 run --locked python scripts/fabricacion/verificar
 
 ### Suministro y recepción nominal del cigüeñal (`CIG-R`)
 
-La recepción del forjado `42CrMo4 +QT` (`1.7225`, masa nominal `30,413 kg`, preforma
-`preforma-ciguenal-reservas-axiales.step`) se gobierna por colada única, revisión y
+La recepción del forjado `42CrMo4 +QT` (`1.7225`, masa nominal `31,375 kg`, preforma
+`preforma-ciguenal.step`) se gobierna por colada única, revisión y
 carga de tratamiento térmico bajo certificado de inspección `3.1` (`UNE-EN 10204:2006`)
 e informes dimensionales, metalúrgicos y END trazables, sin que el certificado sustituya
 a la comprobación física:
 
 - **Material y tratamiento (`UNE-EN ISO 683-2:2019`):** verificación documental de colada y condición `+QT` del lote, comprobación de dureza superficial al `100 %` en apoyos brutos tras limpieza de cascarilla (sin adoptar el `311/330 HB` de catálogo ToolGuide como límite contractual sin acuerdo con el forjador) y ensayo de tracción + metalografía sobre **cupón/probeta testigo de colada y carga térmica `+QT` aportada por el forjador dentro del certificado `EN 10204 3.1`**, sin consumir preformas admitidas en el flujo de planta. Si la cualificación o recepción exigiera seccionar una preforma completa para verificar homogeneidad en núcleo y muñón, se acota al número real de coladas/cargas con reposición del forjador y carga exclusiva en `OP-10`, **sin duplicar por analogía las metalografías internas destructivas** de `OP-70/80` (`cierre-capacidad.json`; en culata rige aparte `1` pieza testigo por lote T5 en `CUL-R`, repuesta fuera de las entradas de producción).
-- **Geometría y reservas (`UNE-EN 10243-1` como marco de forja en estampa):** comprobación por muestreo/escaneado o plantilla en recepción de las reservas mínimas de presupuesto frente a variaciones de entrada (`±0,30 mm` radiales/normales y `±0,10 mm` axiales como hipótesis exigida en apoyos, muñequillas, hombros, cono `F067` y acuerdos `R1,5`), ausencia de desplazamiento de matriz que invada los collares `Ø71 mm` o los planos de brazo, y verificación de masa nominal de lote.
+- **Geometría y reservas (`UNE-EN 10243-1` como marco de forja en estampa):** comprobación por muestreo/escaneado o plantilla en recepción de las reservas mínimas de presupuesto frente a variaciones de entrada (`±0,30 mm` radiales/normales como hipótesis exigida en apoyos, muñequillas, cono `F067` y acuerdos `R1,5`; longitudes desde `X = −355` según el grado E, con un defecto máximo de `1,10 mm` en hombros), rebaba a ras en los apoyos `X = −602` y `−110`, ausencia de desplazamiento de matriz que invada los collares `Ø71 mm`, y verificación de masa nominal de lote.
 - **Integridad superficial e interna:** inspección visual `100 %` y ensayo no destructivo por partículas magnéticas (MT) superficial e ultrasonidos (UT) volumétrico en zonas críticas (`CIG-1`, `CIG-2`, `CIG-3`, `CIG-4`), con rechazo automático ante grietas, pliegues de forja o discontinuidades internas que intercepten las superficies finales o el corredor de galerías `CIG-5`. Toda desviación en banda de guarda (`L + U ≤ y ≤ H − U`) retiene el lote en cuarentena sin liberación por promedio.
 
 **Probeta de `OP-10`: trazabilidad y sensibilidad.** Supuesto adoptado: el
@@ -639,7 +649,7 @@ pendientes de oferta e implantación el límite de inercia admisible (no publica
 estructural certificada del puente `Stallion 12-48` (no publicada por Martin/Hennig), el perfil del apoyo
 izquierdo y la elección final de máquina.
 
-**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. El desequilibrio inicial de la forja no está medido.
+**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. Con `Ø8`, la corrección no cubre todo el presupuesto radial de la forja, pero sí el descentrado que queda tras el centrado por masas de `OP-15` ([comprobación](definicion-preformas.md#equilibrado-en-op-130)). El desequilibrio de forjas reales no está medido.
 
 **E. Cabina de `SUP-03` (`#/E_cabina_SUP_03`).** Sobre el sólido real, el cigüeñal cabe en una cámara de `700 × 600 × 700 mm` inclinado `45°` en XZ o girado `38,5°` en planta (con giro axial de `39°` sobre su eje). La `DJ-CC767` queda condicionada a que cuna, apoyos y boquillas quepan en la holgura restante; en caso contrario se requiere una cámara de mayor dimensión útil (ver [metrología y limpieza](costes-fabricacion.md#metrología-y-limpieza-de-sup-03)).
 

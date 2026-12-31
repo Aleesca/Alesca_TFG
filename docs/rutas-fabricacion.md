@@ -304,10 +304,10 @@ La secuencia nominal de culata conserva las precedencias, los amarres conceptual
 
 - **`CUL-R` (Recepción, `MAN-CUL`, `120 s` proceso / `210 s` residencia):** sin amarre de corte; identifica y libera la preforma (durómetro y control documental/lote) antes de abastecer. La aceptación del lote (documental y muestreo) ocurre al descargar y permite guardarlo en `ALM-ENT`; la comprobación unitaria (durómetro e identidad) se hace después, al abastecer la línea y a su ritmo ([efecto del abastecimiento](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
 - **`1 · CUL-01.1` (Plano inferior `CUL-1`, `CUL-BRUTO`, `178,7 s` / `410,7 s`):** sujeción sobre zonas exteriores de fundición en bruto (superior y laterales) dejando libre el plano inferior; fresado con `CoroMill Dura Ø25 H10F` (`Weldon Ø25`) y transferencia al plano inferior obtenido como datum `A`. **Parada:** continuidad de apoyos, planitud `0,05 mm` (`0,02/100 mm`) y `Ra ≤ 0,8 µm` antes de invertir.
-- **`2 · CUL-01.2` (Cierres superiores `CUL-1`, `CUL-A`, `22,9 s` / `254,9 s`):** apoyo sobre plano inferior terminado `A`, tope longitudinal y orientación lateral, con bridas bajas sobre el ala inferior; planeado (`CoroMill 245 Ø125` y `Ø76`) dejando terminadas las huellas `Ø12 mm` para el apoyo posterior. El avance del desbaste `Ø125` se reduce al par continuo de `61 Nm` del husillo de serie de la VF-6/40 (la [ficha](https://www.haas.co.uk/machines/vf-6-40/) da `122 Nm` a `2.000 rpm` y la [curva](https://haascnc.com/content/dam/haascnc/productivity/spindles/torque-chart-jpg/torque-chart-machine-pdp-binder-/VF-40T%20Series%20Binder.pdf#page=1) está al `200 %` de carga). **Parada:** planitud `0,03 mm`, perfil respecto de `A` `0,05 mm` y repetibilidad de amarre.
+- **`2 · CUL-01.2` (Cierres superiores `CUL-1`, `CUL-A`, `28,7 s` / `260,7 s`):** apoyo sobre plano inferior terminado `A`, tope longitudinal y orientación lateral, con bridas bajas sobre el ala inferior; planeado (`CoroMill 245 Ø125` y `Ø76`, con una pasada más de la `Ø76` por las siete islas centrales) dejando terminadas las huellas `Ø12 mm` para el apoyo posterior. El avance del desbaste `Ø125` se reduce al par continuo de `61 Nm` del husillo de serie de la VF-6/40 (la [ficha](https://www.haas.co.uk/machines/vf-6-40/) da `122 Nm` a `2.000 rpm` y la [curva](https://haascnc.com/content/dam/haascnc/productivity/spindles/torque-chart-jpg/torque-chart-machine-pdp-binder-/VF-40T%20Series%20Binder.pdf#page=1) está al `200 %` de carga). **Parada:** planitud `0,03 mm`, perfil respecto de `A` `0,05 mm` y repetibilidad de amarre.
 - **`3 · CUL-01.3` (Huellas escape/admisión y referencias `B`, `CUL-A`, `74,2 s` / `316,2 s`):** mismo apoyo sobre `A`, con topes en el costado −Y y en el extremo, tras relevar la sujeción baja por el marco superior; plato funcional `Ø63` con indexador `A = +90°/−90°` en dos capas por lado, terminando ambos discos de referencia `B` (el primer lateral controlado antes del segundo). **Parada:** planitud `0,05 mm`, posición `±0,10 mm` y `Ra ≤ 1,6 µm` antes de transferir.
 - **`4 · CUL-01.4` (Catorce caras parciales `CUL-4`, `CUL-A`, `395,8 s` / `587,8 s`):** en el mismo amarre `CUL-A`, interpolación con fresa esférica funcional `Ø5`; después invertir sobre las zonas de cierre superior terminadas y transferir la referencia. **Parada:** perfil total `0,03 mm`; no aceptar un alojamiento cerrado desde superficies parciales sin sus cierres.
-- **`5 · CUL-01.5G` y `5 · CUL-01.5C` (Ocho guías antes de sus cajas, `CUL-CIERRES`, `114,1 s` / `560,1 s` y `117,4 s` / `473,4 s`):** apoyo en cierres superiores terminados con localización lateral/longitudinal en caras ya usadas, acceso inferior y reorientación para cada familia a `8°`, manteniendo la localización entre guía (`broca Ø5,8` + `escariador Ø6,005`) y caja (`apertura Ø20` + perfiladores propios `UT-CUL-P31/P35`) del mismo eje. **Parada:** `Ø6,000–6,010`, `Ø31,000–31,020` / `Ø35,000–35,020 mm`, coaxialidad diametral `0,030 mm`, fondo `±0,03 mm`, `Ra ≤ 0,8 µm` y conservación del exterior `Ø12`.
+- **`5 · CUL-01.5G` y `5 · CUL-01.5C` (Ocho guías antes de sus cajas, `CUL-CIERRES`, `125,8 s` / `571,8 s` y `117,4 s` / `473,4 s`):** apoyo en cierres superiores terminados con localización lateral/longitudinal en caras ya usadas, acceso inferior y reorientación para cada familia a `8°`, manteniendo la localización entre guía (`broca Ø5,8` de punta plana desde macizo, con avance reducido en la entrada inclinada, + `escariador Ø6,005`) y caja (`apertura Ø20` + perfiladores propios `UT-CUL-P31/P35`) del mismo eje. **Parada:** `Ø6,000–6,010`, `Ø31,000–31,020` / `Ø35,000–35,020 mm`, coaxialidad diametral `0,030 mm`, fondo `±0,03 mm`, `Ra ≤ 0,8 µm` y conservación del exterior `Ø12`.
 - **`6 · CUL-02` → `CUL-03` → `CUL-04` (Acabado y liberación, `MAN-CUL`):** descarga en apoyos protectores hacia `CUL-02` (`120 s` / `280 s`, rascado/desbarbado de aristas, bocas y fondos accesibles; **retención** antes de lavado de toda pieza pendiente o no conforme), lavado individual `CUL-03` (`140 s` / `200 s`) y control final `CUL-04` (`0 s` / `630 s`, retención si falta conformidad o protección en bastidor).
 
 ```powershell
@@ -366,7 +366,8 @@ Cada operación parte de un estado previo verificado y solo utiliza referencias 
 El desglose de herramientas, parámetros de corte y tiempos por operación se consulta en `results/fabricacion/ruta-tiempos-ciguenal.json#/operaciones`. La cadena de referencias y amarres conserva las siguientes transferencias y controles:
 
 - **`OP-10` (`CIG-R`, recepción y END):** sin amarre de corte; cuna por colada/carga térmica `+QT` (`EN 10204 3.1`), dureza `HBW 100 %`, reservas (`CIG-R`), MT/UT y **cupón/probeta testigo de colada** aportada por el forjador dentro del certificado `3.1` (sin consumir preformas admitidas en planta; si recepción exigiera seccionar preforma completa, se limita a una por colada/carga real con reposición en compra y carga exclusiva de `OP-10`, sin duplicar por analogía las `304` metalografías internas de `OP-70/80`; [sensibilidad por coladas](diseno-fabricacion-estudio.md#suministro-y-recepción-nominal-del-cigüeñal-cig-r)). Puerta **`PC-CIG-1`**.
-- **`OP-20` (Torno de pistas):** tres pistas `Ø64,8 × 20 mm` sobre bruto `Ø69 mm` alternando garras (`−602`/`−110` para `−355`; luego `−355`/`−110` para `−602`; luego `−355`/`−602` para `−110`), conservando `0,40 mm` radiales de distorsión y CBN. Control de `Ø64,8 ± 0,05 mm` y salto.
+- **`OP-15` (Centrado por masas):** mide el desequilibrio de la forja y taladra un punto en cada extremo sobre su eje de inercia ([decisión, comparador `Schenck 400 TBTZ` y respaldo](definicion-preformas.md#centrado-por-masas-en-op-15)). Incorporada a la ruta (`1` unidad, `32 s` proceso + `26 s` carga/descarga asistida + preparación amortizada), distribución en planta (`U-45-COM`), plantilla (`CIG_OP20_60_110`), mantenimiento preventivo, costes (comparable Nivel 3 actualizado a EUR 2026 en Bloque 4.2b) y simulación.
+- **`OP-20` (Torno de pistas):** tres pistas `Ø64,8 × 20 mm` sobre bruto `Ø69 mm`. Entre puntos (`Haas ST-30L` con contrapunto `MT4` y plato compensador `SMW-Autoblok CSC-260` con adaptador `A2-6 → A2-8`) tornea `−602` y `−110`; después amarra en ellas para `−355`. Si `OP-15` se para, alterna garras sobre apoyos brutos (`−602`/`−110` para `−355`; luego `−355`/`−110` para `−602`; luego `−355`/`−602` para `−110`), conservando `0,40 mm` radiales de distorsión y CBN. Control de `Ø64,8 ± 0,05 mm` y salto.
 - **`OP-30` → `OP-40` → `OP-50` (Mismo turn-mill, amarre continuo):** `OP-30` amarra en pistas `Ø64,8` (`−602`/`−110`) con **luneta en pista central `−355`** (reduce mucho la flecha calculada, `mecanica-ciguenal.json#/flexion_viga/casos`) y semiacaba los 5 apoyos/hombros/`R1,5` sin tocar los `0,40 mm` ni los collares `Ø71`; `OP-40` mantiene apoyos extremos con **arrastre mecánico positivo obligatorio** (por el par al mecanizar muñequillas en `e = 44 mm`, `mecanica-ciguenal.json#/par_y_amarre`), fresa por disco las 4 muñequillas a `Ø60,8 mm` en fases `0°` (`F163/F103`) y `180°` (`F147/F125`) — puerta **`PC-CIG-2`** —; `OP-50` sin desmontar tornea brida `F003`, nariz `F069`, cono `F067` y hombro `F068` a `0,30 mm` de acabado despejando el anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` antes de descargar.
 - **`OP-60` (Centro de taladrado, compartido con `OP-110`):** pistas `Ø64,8`, tope axial provisional y muñequilla para fase `C`; fresa 4 asientos planos y ejecuta los 4 taladros rectos pasantes `CIG-5` `Ø5 mm` sin tapones en material que `OP-90` rebaja `0,40 mm`. Puerta **`PC-CIG-3`**.
 - **`OP-70` (Inducción) → `OP-80` (Horno revenido, cesta `36 pz`):** `OP-70` sobre útil propio dedicado en caliente (sin reutilizar amarre de torno ni lunetas) en 9 pistas con guarda `1,5–2,5 mm` en acuerdos `R1,5`, brida/nariz fuera (`PC-CIG-4`); `OP-80` en cestas protegidas a `150–180 °C`, `60 min` meseta y enfriamiento al aire (`PC-CIG-5`: `≥ 53 HRC` objetivo tras rectificado, sin fisuras, alabeo `< 0,10 mm`).
@@ -385,7 +386,8 @@ Toda parada separa inmediatamente pieza **conforme**, **retenida** (cuarentena f
 ```mermaid
 flowchart TD
     IN[Preforma 42CrMo4 +QT y cert. 3.1] --> PC1{PC-CIG-1: Recepción OP-10\nHBW 100%, reservas, MT/UT}
-    PC1 -- Conforme --> M1[OP-20 a OP-50: Pistas y semiacabado]
+    PC1 -- Conforme --> OP15[OP-15: Centrado por masas]
+    OP15 --> M1[OP-20 a OP-50: Pistas y semiacabado]
     PC1 -- No conforme --> Q1[Retención/Rechazo de lote en recepción]
     M1 --> PC2{PC-CIG-2: Pistas, Ø60,8, fase C}
     PC2 -- Conforme --> OP60[OP-60: 4 galerías CIG-5 Ø5]
@@ -614,7 +616,7 @@ La operación de taladrado se asigna a `OP-60` en el centro de taladrado mediant
 
 La tapa llega como una pieza de aluminio obtenida por inyección a alta presión,
 con material adicional en las superficies que se mecanizan. La ruta amplía
-siete taladros pasantes de Ø7 a Ø10 mm y planea las nueve superficies que
+siete taladros pasantes hasta Ø10 mm y planea las nueve superficies que
 forman la junta con la culata. Ambas operaciones se realizan en el mismo
 centro de mecanizado. El montaje posterior de tapa y culata no forma parte de esta ruta.
 
@@ -646,9 +648,9 @@ contrasta `TAP-01` con el Lagun L2000 y su opción de 12.000 rpm. El mismo puest
 realiza el mandrinado y el planeado. La asignación del mandrinado forma parte
 del estudio de proceso.
 
-1. **Ampliación y mandrinado de los 7 taladros pasantes ($\varnothing 7\text{ mm} \to \varnothing 10\text{ mm}$, profundidad $11,5\text{ mm}$):**
+1. **Ampliación y mandrinado de los 7 taladros pasantes (cónicos de $\varnothing 8\text{ mm}$ en junta y $\varnothing 7,4\text{ mm}$ en brida, a $\varnothing 10\text{ mm}$, profundidad $11,5\text{ mm}$):**
    - ToolGuide no devolvió herramienta. El cierre es CoroBore® 824 XS. El cabezal `C3-R824XS06-016` ajusta 1 mm en radio. La barra `CXS-06-06 030TC05` tiene mango de 6 mm, $D_\min = 6\text{ mm}$ y anchura funcional 3 mm, así que corta de $\varnothing 6\text{ mm}$ a $\varnothing 8\text{ mm}$. La barra `CXS-06-08 030TC05` tiene el mismo mango y $D_\min = 8\text{ mm}$, y con el mismo ajuste llega a $\varnothing 10\text{ mm}$. El asiento admite `TCEX 05 01 01L-F`; esa plaquita no existe en H10. Se usa `TCEX 05 01 01L-F 1125`.
-   - La ficha de la 1125 publica, para el grupo que muestra, $a_p = 0,05\text{–}0,80\text{ mm}$, $f_n = 0,05\text{ mm/rev}$ y $v_c = 200\text{ m/min}$. Con $a_p \le 0,80\text{ mm}$ hacen falta tres pasadas: $\varnothing 7 \to 8\text{ mm}$ ($0,50\text{ mm}$), $\varnothing 8 \to 9,6\text{ mm}$ ($0,80\text{ mm}$) y $\varnothing 9,6 \to 10\text{ mm}$ ($0,20\text{ mm}$). La longitud de corte es 12,5 mm. Los siete taladros de cada pasada suman 13,20 s, 15,83 s y 16,49 s. El cambio de barra y el segundo ajuste del cabezal usan los mismos 30 s de manipulación. ToolGuide no devolvió máquina.
+   - La ficha de la 1125 publica, para el grupo que muestra, $a_p = 0,05\text{–}0,80\text{ mm}$, $f_n = 0,05\text{ mm/rev}$ y $v_c = 200\text{ m/min}$. Con $a_p \le 0,80\text{ mm}$ hacen falta tres pasadas: hasta $\varnothing 8\text{ mm}$ ($0,30\text{ mm}$ en la brida, $0,80\text{ mm}$ en el peor caso), $\varnothing 8 \to 9,6\text{ mm}$ ($0,80\text{ mm}$) y $\varnothing 9,6 \to 10\text{ mm}$ ($0,20\text{ mm}$). La longitud de corte es 12,5 mm. Los siete taladros de cada pasada suman 13,20 s, 15,83 s y 16,49 s. El cambio de barra y el segundo ajuste del cabezal usan los mismos 30 s de manipulación. ToolGuide no devolvió máquina.
 
 2. **Planeado de la junta sobre las 9 caras coplanarias (sobreespesor $1,5\text{ mm}$):**
    - El área **de preforma** a mecanizar sobre las 9 caras suma $47.050,75\text{ mm}^2$ (frente a los $46.689,2\text{ mm}^2$ de la junta de **entrega** en `cobertura-caras-tapa.json#/area_junta_entrega_mm2`).
@@ -678,7 +680,7 @@ no certifican esos valores para aluminio ISO N AC-46000. Se conservan como hipó
 técnica de proyecto, señalando el ensayo de taller como comprobación necesaria
 para validar desgaste y formación de filo de aportación.
 
-La lectura de la preforma en Fusion confirma 2.102,632887 cm³, 143 caras y
+La lectura en Fusion de la preforma anterior dio 143 caras y
 siete cilindros Ø7 con ejes (0; 0,139173; 0,990268), paralelos a la normal
 de junta. CoroPlus Tool Library muestra el conjunto C3-R824XS06-016 con
 CXS-06-06 030TC05, calidad 1125 y longitud utilizable 30 mm. Esa lectura
@@ -733,8 +735,8 @@ Los detalles de frecuencias compartidas de laboratorio y criterios de aceptació
 
 ```mermaid
 flowchart TD
-    IN[Preforma AC-46000 HPDC] --> PC1{"PC-TAP-1: Recepción TAP-R\nReserva s_min−U≥1,10 mm, Ø7≤7,50"}
-    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø7→Ø10 H11 + Planeado RA200 Ø114]
+    IN[Preforma AC-46000 HPDC] --> PC1{"PC-TAP-1: Recepción TAP-R\nReserva s_min−U≥1,10 mm, Ø8±0,20 junta y Ø7,4±0,20 brida"}
+    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø10 H11 + Planeado RA200 Ø114]
     PC1 -- No conforme --> QT1[Q-TAP-1: Retención lote recepción]
     OP1 --> PC2{"PC-TAP-2: Primera pieza / ajuste\nPlanitud ≤0,05, N·x=82,141±0,10, P/NP Ø10 H11"}
     PC2 -- Desviado --> AJ[Reajuste / parada amarre]

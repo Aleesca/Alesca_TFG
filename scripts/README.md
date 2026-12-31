@@ -78,6 +78,7 @@ Derivación de fichas técnicas, cobertura de caras y requisitos de culata, tapa
 | [`registrar_cobertura_requisitos_ciguenal.py`](definicion_piezas/registrar_cobertura_requisitos_ciguenal.py) | Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal. |
 | [`registrar_cobertura_requisitos_culata.py`](definicion_piezas/registrar_cobertura_requisitos_culata.py) | Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata. |
 | [`registrar_cobertura_requisitos_tapa.py`](definicion_piezas/registrar_cobertura_requisitos_tapa.py) | Verifica cobertura 143/143 de caras, ligamentos, barrido 2D de junta y requisitos completos de la tapa. |
+| [`registrar_preformas.py`](definicion_piezas/registrar_preformas.py) | Registra la captura de construir_preformas_fusion y dibuja sus secciones de control. |
 | [`registrar_util_tap01.py`](definicion_piezas/registrar_util_tap01.py) | Comprueba y registra la captura de evaluar_util_tap01_fusion. |
 
 ## Definición de piezas — Capturas en Autodesk Fusion (`fusion/`)
@@ -87,6 +88,8 @@ Scripts ejecutables dentro de Autodesk Fusion MCP.
 | Script | Descripción |
 | --- | --- |
 | [`evaluar_util_tap01_fusion.py`](definicion_piezas/fusion/evaluar_util_tap01_fusion.py) | Holguras del útil de estudio de TAP-01 frente al barrido continuo, retiradas y montaje en Fusion MCP. |
+| [`construir_preformas_fusion.py`](definicion_piezas/fusion/construir_preformas_fusion.py) | Construye en Fusion las preformas de culata, tapa y cigüeñal y las contrasta con su entrega. |
+| [`medir_equilibrado_ciguenal_fusion.py`](definicion_piezas/fusion/medir_equilibrado_ciguenal_fusion.py) | Mide en Fusion los momentos del cigüeñal terminado y de sus brazos para el equilibrado. |
 
 ## Fabricación y producción
 
@@ -104,6 +107,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_costes_estanterias_manutencion.py`](fabricacion/calcular_costes_estanterias_manutencion.py) | Estima el coste de las estanterías y los equipos de manutención. |
 | [`calcular_costes_laboral.py`](fabricacion/calcular_costes_laboral.py) | Estima el coste laboral por perfil y escenario de dotación. |
 | [`calcular_costes_maquinaria_cnc.py`](fabricacion/calcular_costes_maquinaria_cnc.py) | Estima la inversión del parque CNC general. |
+| [`calcular_equilibrado_ciguenal.py`](fabricacion/calcular_equilibrado_ciguenal.py) | Contrasta el desequilibrio que deja la forja del cigüeñal con lo que corrige `OP-130`. |
 | [`calcular_escenarios_produccion.py`](fabricacion/calcular_escenarios_produccion.py) | Separa volumen, recursos y superficie con las mismas hipotesis por alternativa. |
 | [`calcular_estudio_fabricacion.py`](fabricacion/calcular_estudio_fabricacion.py) | Cálculos de estudio, sin accionar Fusion ni atribuir ensayos a piezas. |
 | [`calcular_produccion_preliminar.py`](fabricacion/calcular_produccion_preliminar.py) | Balance inverso de capacidad y referencias espaciales por bloque de proceso. |
@@ -238,7 +242,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | [`ensayar_capacidad_reparto.py`](simulacion/ensayar_capacidad_reparto.py) | Capacidad del taller saturado con el reparto adoptado, con y sin bajas. |
 | [`ensayar_cargadores_puestos_fijos.py`](simulacion/ensayar_cargadores_puestos_fijos.py) | Cargadores por subflota y una persona fija en `OP-90` y en `OP-100`, por separado y juntos. |
 | [`ensayar_intralogistica_agv_anual.py`](simulacion/ensayar_intralogistica_agv_anual.py) | Flota de aluminio y sensibilidades de intralogística AGV/AMR en el motor anual. |
-| [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: repartos 4+2, 3+3 y 4+3, bajas y relevos. |
+| [`ensayar_personal_ciguenal.py`](simulacion/ensayar_personal_ciguenal.py) | Personal de cigüeñal: repartos 5+2, 4+3 y 5+3, bajas y relevos. |
 | [`ensayar_plazo_ausencias.py`](simulacion/ensayar_plazo_ausencias.py) | Repite el plazo anual con bajas largas o de causa común. |
 | [`ensayar_prueba_conjunta.py`](simulacion/ensayar_prueba_conjunta.py) | Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados. |
 | [`ensayar_averias_y_preventivo.py`](simulacion/ensayar_averias_y_preventivo.py) | Averías largas, preventivo y retrabajo: lista cerrada de 21 años simulados. |

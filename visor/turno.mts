@@ -33,7 +33,7 @@ export async function leer(bytes: BlobPart) {
   const bloques = new Set(modelo.plano.elementos.map((e) => e.id));
   const puestos = new Map(modelo.unidades.map((u) => [clave(u), u]));
   exigir(
-    b > a && b - a === VENTANA_S[meta.schemaVersion] && puestos.size === 116 && modelo.unidades.every((u) => bloques.has(u.bloque)),
+    b > a && b - a === VENTANA_S[meta.schemaVersion] && puestos.size === 117 && modelo.unidades.every((u) => bloques.has(u.bloque)),
     "Plano o turno incompleto",
   );
   const ids = new Set(piezas.map((p) => p.familia + p.pieza));
