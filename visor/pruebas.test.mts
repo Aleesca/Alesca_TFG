@@ -28,7 +28,7 @@ import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
 import { COLOR, fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
-import { celdaPieza } from "./pieza.mjs";
+import { celdaPieza, piezaEnCurso } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
 import { galerias } from "./reservas.mjs";
 import { resultados } from "./resultados.mjs";
@@ -538,6 +538,23 @@ test("OP-15 deja un punto de centrado en cada extremo de la forja y nada más", 
     assert.ok(Math.abs(Math.max(...punto.map((p) => Math.abs(p[0] - x))) - 7.4) < 0.05, "fondo");
     assert.ok(Math.abs(Math.max(...punto.map((p) => Math.hypot(p[1], p[2]))) - 4.25) < 0.05, "boca");
     assert.ok(!antes.some((p) => Math.hypot(p[1], p[2]) < 4.3 && Math.abs(p[0] - x) < 20));
+  });
+  // El refrentado quita 3 mm por extremo y deja el resto del punto en la pieza terminada.
+  const cuerpo = new Group();
+  piezaEnCurso(cuerpo, planta)(faseEn(cicloDe("OP-20"), cicloDe("OP-20")[0].inicio_s)!, null);
+  const capa: number[][] = [];
+  cuerpo.traverse((m) => {
+    if (m.name !== "Reserva OP-50") return;
+    const p = (m as Mesh).geometry.getAttribute("position");
+    for (let i = 0; i < p.count; i++) capa.push([0, 1, 2].map((k) => p.getComponent(i, k) + centro[k]));
+  });
+  const terminada = xyz(planta.piezas.CIG.vertices);
+  extremos.forEach((x, k) => {
+    const radios = (puntos: number[][], en: number) => puntos.filter((p) => Math.abs(p[0] - en) < 0.03).map((p) => Math.hypot(p[1], p[2]));
+    const cara = x + (k ? -3 : 3);
+    assert.ok(Math.abs(Math.min(...radios(terminada, cara)) - (4.25 - 3 * Math.tan(Math.PI / 6))) < 0.06, "boca tras refrentar");
+    assert.ok(Math.abs(Math.min(...radios(capa, x)) - 4.25) < 0.08, "boca en la reserva");
+    assert.ok(terminada.some((p) => Math.abs(p[0] - (x + (k ? -7.4 : 7.4))) < 0.05 && Math.hypot(p[1], p[2]) < 2.1), "fondo terminado");
   });
 });
 

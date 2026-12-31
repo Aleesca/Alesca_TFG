@@ -33,9 +33,12 @@ export function reservas(cuerpo: T.Group, ops: string[], rasgos: Rasgo[], geo: T
       for (let j = 0; j < r.triangulos; j++, i += 3) {
         for (let v = i; v < i + 3; v++) {
           const a = 2 * v, b = 2 * (v === i + 2 ? i : v + 1);
+          // El refrentado corta el punto de OP-15: su cono de 60° se abre hacia la cara de la forja.
+          const radio = Math.hypot(position.getY(v), position.getZ(v));
+          const abre = op === "OP-50" && r.largo === 0 && radio < 4 ? mm * Math.tan(Math.PI / 6) / radio : 0;
           for (let d = 0; d < 3; d++) {
             const x = position.getComponent(v, d);
-            pos[a * 3 + d] = x + mm * normal.getComponent(v, d);
+            pos[a * 3 + d] = x * (d ? 1 + abre : 1) + mm * normal.getComponent(v, d);
             pos[a * 3 + 3 + d] = x;
           }
           indices.set([a, a + 1, b, b, a + 1, b + 1], 7 * i + 3 + (v - i) * 6);

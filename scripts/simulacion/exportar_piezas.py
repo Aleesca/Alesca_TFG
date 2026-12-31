@@ -7,10 +7,12 @@ import numpy as np
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCone, BRepPrimAPI_MakeCylinder
 from OCP.GeomAbs import GeomAbs_Cone
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+from OCP.GProp import GProp_GProps
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
@@ -21,6 +23,8 @@ from _comun import ENTREGA_TAPA, ROOT, cargar_solido_step
 
 RESULTADOS = ROOT / "data/definicion-piezas/resultados"
 DESTINO = ROOT / "build/plantasim/recursos/piezas.bin.gz"
+FORJA = ROOT / "data/cad/estudio/preforma-ciguenal.step"
+GALERIAS_RECTAS = ROOT / "data/cad/estudio/ciguenal-galerias-rectas.step"
 # Paso de cuantificación y arista máxima en mm; lo trabajado se parte para que avance de forma gradual.
 PASO, ARISTA = 0.025, 9.0
 # Punto de centrado de OP-15, forma A: diámetros de piloto y cono y profundidad en mm.
@@ -205,16 +209,30 @@ def teselar(solido):
     return caras
 
 
-def centrar(solido, extremos):
-    """La forja con los dos puntos de OP-15 sobre el eje nominal."""
-    for x, hacia in extremos:
-        eje = gp_Ax2(gp_Pnt(x, 0, 0), gp_Dir(hacia, 0, 0))
-        cono = (CONO - PILOTO) / 2 * np.sqrt(3)
-        for util in (
-            BRepPrimAPI_MakeCone(eje, CONO / 2, PILOTO / 2, cono),
-            BRepPrimAPI_MakeCylinder(eje, PILOTO / 2, FONDO),
-        ):
-            solido = BRepAlgoAPI_Cut(solido, util.Shape()).Shape()
+def puntos_centrado(forja):
+    """Útiles de los dos puntos de OP-15, que entran por los extremos sobre el eje de masas."""
+    masas = GProp_GProps()
+    BRepGProp.VolumeProperties_s(forja, masas)
+    inercia, centro = masas.MatrixOfInertia(), np.array(masas.CentreOfMass().Coord())
+    _, ejes = np.linalg.eigh([[inercia.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)])
+    # El eje longitudinal es el de menor inercia.
+    eje = ejes[:, 0] * np.sign(ejes[0, 0])
+    x = np.concatenate(list(teselar(forja).values()))[:, :, 0]
+    cono = (CONO - PILOTO) / 2 * np.sqrt(3)
+    utiles = []
+    for extremo, hacia in ((x.min(), eje), (x.max(), -eje)):
+        boca = centro + eje * (extremo - centro[0]) / eje[0]
+        marco = gp_Ax2(gp_Pnt(*map(float, boca)), gp_Dir(*map(float, hacia)))
+        utiles += [
+            BRepPrimAPI_MakeCone(marco, CONO / 2, PILOTO / 2, cono).Shape(),
+            BRepPrimAPI_MakeCylinder(marco, PILOTO / 2, FONDO).Shape(),
+        ]
+    return utiles
+
+
+def restar(solido, utiles):
+    for util in utiles:
+        solido = BRepAlgoAPI_Cut(solido, util).Shape()
     return solido
 
 
@@ -223,7 +241,7 @@ def exportar(ruta, agrupar, zonas, total, sustituto=None):
     if len(caras) != total:
         raise ValueError(f"{ruta}: {len(caras)} caras y se esperaban {total}")
     if sustituto:
-        caras = renumerar(teselar(cargar_solido_step(sustituto)), caras)
+        caras = renumerar(teselar(sustituto), caras)
     grupos = [
         (ops, sorted((rasgo(*r) for r in rasgos), key=lambda r: -r[1]["centro"][0]))
         for ops, rasgos in agrupar(zonas, caras)
@@ -252,6 +270,7 @@ def main():
             (["TAP-01"], [(t, eje_cilindro(t, -Z)) for t in map(caras.pop, zonas["TAP-2"])]),
         ]
 
+    centrado = puntos_centrado(cargar_solido_step(FORJA))
     piezas = {
         "CUL": exportar(
             ROOT / culata["fuente_entrega"],
@@ -264,7 +283,7 @@ def main():
             grupos_ciguenal,
             {z["subzona"]: z["caras"] for z in ciguenal["subzonas"]},
             ciguenal["total_caras"],
-            ROOT / "data/cad/estudio/ciguenal-galerias-rectas.step",
+            restar(cargar_solido_step(GALERIAS_RECTAS), centrado),
         ),
         "TAP": exportar(
             ENTREGA_TAPA,
@@ -286,9 +305,7 @@ def main():
         ficha["entrada"] = len(bruto)
         if familia == "CIG":
             # Se añade la forja centrada, que sustituye a la de recepción al acabar OP-15.
-            x = bruto[:, :, 0]
-            centrada = centrar(solido, ((float(x.min()), 1), (float(x.max()), -1)))
-            centrada = np.concatenate(list(teselar(centrada).values()))
+            centrada = np.concatenate(list(teselar(restar(solido, centrado)).values()))
             ficha["centrada"] = len(centrada)
             bruto = np.concatenate((bruto, centrada))
         # Las dos mallas comparten el origen STEP para conservar la referencia de mecanizado.
