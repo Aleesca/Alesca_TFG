@@ -72,6 +72,7 @@ simulacion/ensayar_capacidad_reparto.py
 simulacion/ensayar_ausencias.py
 plantilla/cuadrante_anual.py
 simulacion/evaluar_parada_semanal.py
+simulacion/sensibilidades_motor_des.py --anual
 simulacion/ensayar_personal_ciguenal.py
 simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py
 plantilla/dimensionar_relevistas.py

@@ -992,15 +992,21 @@ el montaje periódico automático anterior (`20` / `1.000`), por lo que los dict
 anuales previos de plazo, almacenamiento y respaldo corresponden a otra configuración
 y quedan pendientes de revalidación en el [plan de contraste anual](../plans/sensibilidades-motor-des.md).
 
-El [diagnóstico de reglaje](../scripts/simulacion/sensibilidades_motor_des.py)
-con `--anual` conserva reproducible el cruce histórico de los lotes de `20` y `1.000`
-piezas con y sin verificación tras reglaje (`culata_20`, `culata_1000`,
-`culata_20_sin_verificar_reglaje` y `culata_1000_sin_verificar_reglaje`) junto a la nueva
-base por intervención (`referencia` y `sin_verificar_reglaje`) en la primera semilla
-nominal, con las mismas bajas y el mismo reparto
-(`data/fabricacion/resultados/diagnostico-reglaje-anual.json#/casos`, pendiente de
-recalcular con la nueva base). Sirve para aislar el efecto de las reglas; por sí solo no
-justifica retirar controles ni sustituye a la campaña de fiabilidad.
+El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
+con `--anual` compara la primera semilla nominal con las mismas bajas y el mismo reparto
+(`data/fabricacion/resultados/diagnostico-reglaje-anual.json#/casos`). Cruza los lotes
+históricos de culata de 20 y 1.000 piezas con la verificación tras reglaje activada o
+desactivada. La base por intervención conserva la primera pieza y el despacho por
+menor índice. El caso `rotativo` permite comprobar el efecto del despacho de forma
+aislada. Una semilla no basta para justificar el cambio de política.
+
+Los casos `taladrado` y `mecanizado` aplican las mismas hipótesis de desgaste que el
+piloto. Se revisan conjuntamente la utilización de TAP-01 y OP-60/110, los máximos de
+cola y de trabajo en curso, las caminatas y el vaciado de agosto. La utilización anual
+divide proceso y preparación por las horas de presencia de todas las unidades del
+banco hasta la última salida, incluido el vaciado y descontado el cierre sin actividad.
+El margen de fin de año no compensa un vaciado tardío en agosto. Estas sensibilidades
+no acreditan vidas de herramienta ni sustituyen la campaña de fiabilidad.
 
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)

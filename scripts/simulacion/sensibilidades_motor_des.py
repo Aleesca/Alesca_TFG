@@ -7,7 +7,7 @@ import almacen_datos as datos
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import paralelo
 import piloto_integrado as piloto
-from corte_anual import politica_nominal
+from corte_anual import horas_de_presencia, politica_nominal
 from simulacion_estocastica.muestreo import flujos
 from simulador import planta
 
@@ -79,6 +79,11 @@ def casos():
     yield from REGLAJE_BASE.items()
     yield "culata_20", REGLAJE_HISTORICO["culata_20"]
     yield "culata_1000", REGLAJE_HISTORICO["culata_1000"]
+    yield from variantes_operativas()
+    yield from cortes()
+
+
+def variantes_operativas():
     yield "rotativo", {"reparto_rotativo": True}
     rutas, parque, _, _ = planta.entradas()
     husillos = {
@@ -94,6 +99,9 @@ def casos():
     yield "taladrado", {"reposicion_herramienta": banco}
     yield "mecanizado", {"reposicion_herramienta": dict.fromkeys(husillos, (vida, 60)) | banco}
 
+
+def cortes():
+    parque = planta.entradas()[1]
     aluminio = planta.CON_HUSILLO["CUL"] + planta.CON_HUSILLO["TAP"]
     aceite = ("rectificadora_cbn_OP90",)
     acero = tuple(r for r in planta.CON_HUSILLO["CIG"] if r not in aceite)
@@ -123,9 +131,18 @@ def medir_anual(opciones):
         "error",
     )
     resultado = {k: fila[k] for k in campos if k in fila}
-    if captura:
+    if "error" not in fila:
         res = captura["resultado"]
+        # Los tiempos acumulados incluyen el vaciado. Descontar solo el cierre sin actividad.
+        ultima_s = max(fines[-1] for fines in captura["fines"].values())
+        horas = horas_de_presencia(ultima_s, captura["pausa"], fila["vaciado_agosto_h"])
+        parque = planta.entradas()[1]
         resultado.update(
+            horas_hasta_ultima_salida=horas,
+            utilizacion={
+                r: (res.proceso_s[r] + res.preparacion_s[r]) / (n * horas * 3600)
+                for r, n in parque.items()
+            },
             cola_max=res.pico_cola_recurso,
             wip_max=res.pico_wip,
             marcha_s=res.caminata_s,
@@ -141,7 +158,7 @@ if __name__ == "__main__":
     parser.add_argument("--anual", action="store_true")
     if parser.parse_args().anual:
         destino = "data/fabricacion/resultados/diagnostico-reglaje-anual.json"
-        variantes = REGLAJE_BASE | REGLAJE_HISTORICO
+        variantes = REGLAJE_BASE | REGLAJE_HISTORICO | dict(variantes_operativas())
         filas = paralelo.mapear(medir_anual, variantes.values())
         resultados = dict(zip(variantes, filas, strict=True))
         meta = {
