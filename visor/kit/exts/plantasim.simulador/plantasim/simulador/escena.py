@@ -281,7 +281,10 @@ class Escena:
         g = self.geometrias[m["geometria"]]
         cuerpo = FORMAS.AppendChild(f"_{m['id']}")
         # RTX conserva la topología inicial de las instancias al cambiar el corte.
-        directa = m["rutas"][0][0] == "Pieza" and len(m["rutas"]) == 1
+        ruta = m["rutas"][0]
+        directa = len(m["rutas"]) == 1 and (
+            ruta[0] == "Pieza" or ruta[:2] == ["Planta", "DetallePieza"]
+        )
         if directa or m["nube"] is not None:
             # Sin referencias compartidas, la forma se guarda en el propio nodo.
             cuerpo = self._nodo(m["rutas"][0]).path.AppendChild("Forma")

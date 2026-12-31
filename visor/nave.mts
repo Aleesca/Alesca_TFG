@@ -374,9 +374,11 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     const asiento = new T.Matrix4().makeTranslation(new T.Vector3(...centro));
     const mallas = serie(grupo, [{ geometry: geo, material: piel }], n);
     for (let i = 0; i < n; i++) colocar(mallas, i, null);
+    nombrar(mallas, (i) => ["Preformas", lotes.get(id)!.duenos[i][1], id, op]);
     entradas.set(id + op, { nodo: pieza?.nodo, mallas, asiento });
   }
   const detallePieza = new T.Group();
+  detallePieza.name = "DetallePieza";
   grupo.add(detallePieza);
   const representar = piezaEnCurso(detallePieza, modelo);
   let abierta = -1;
