@@ -28,6 +28,7 @@ PRODUCTORES = (
     "distribucion_planta/calcular_aparcamiento_operativo.py",
     "distribucion_planta/calcular_encaje_comercial.py",
     "distribucion_planta/calcular_recorridos_a_pie.py",
+    "distribucion_planta/comprobar_estanteria.py",
     "distribucion_planta/comprobar_reservas.py",
     "distribucion_planta/dimensionar_servicios_personal.py",
     "distribucion_planta/medir_giros_pci.py",

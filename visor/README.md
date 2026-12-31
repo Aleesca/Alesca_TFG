@@ -244,8 +244,9 @@ El [manual de proveedores de JAC Products, p. 21](https://www.jacproducts.com/si
 ilustra la identificación y separación del material no conforme en automoción. La elección de
 filas es propia. Se supone en cada nivel la misma base de bastidor y la envolvente de diseño de
 [manutención](../docs/intralogistica-automatizada.md), con apoyos de pieza dedicados por material.
-Compartir hueco exige que solo apoye el bastidor. Quedan por acreditar la capacidad del larguero
-por nivel y la placa residual de la retráctil a plena altura.
+Compartir hueco exige que solo apoye el bastidor. El [inventario](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención)
+recoge el larguero y el bastidor de catálogo que cubren esa carga. La placa residual de la retráctil
+es un [límite declarado](../docs/distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
 
 [Comparar almacenes](../scripts/simulacion/comparar_almacenes.py) repite las mismas misiones
 con cercanía libre, filas preferentes y filas fijas en terminado. Descuenta pilares y puntos

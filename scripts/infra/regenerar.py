@@ -45,7 +45,7 @@ definicion_piezas/derivar_definicion_piezas.py | fabricacion/calcular_reservas_t
 fabricacion/calcular_reservas_ciguenal.py | fabricacion/amarres/calcular_amarres_tapa_culata.py | fabricacion/calcular_ruta_completa.py | emplazamiento/calcular_sensibilidad_ahp.py
 fabricacion/amarres/calcular_mecanica_tapa.py | fabricacion/calcular_balance_tapa.py
 fabricacion/validar_fabricacion_tapa.py | fabricacion/calcular_ruta_ciguenal.py | fabricacion/calcular_recuento_puestos.py | fabricacion/calcular_escenarios_produccion.py
-distribucion_planta/calcular_recorridos_a_pie.py
+distribucion_planta/calcular_recorridos_a_pie.py | distribucion_planta/comprobar_estanteria.py
 plantilla/catalogar_fases_atencion.py
 plantilla/contrastar_fases_atencion.py
 simulacion/simular_reparto_local_culata.py
