@@ -201,9 +201,11 @@ pasos de los extremos quedan lejos del datum C y superan ese valor si se acota d
 especial de compra que el estudio supone cumplida; no se ha contrastado con ningún fabricante, por el
 [límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
 
-Las paredes conservadas llevan la salida de la nota general, que añade material. B, C y sus empujadores
-tocan entonces caras algo inclinadas y el equilibrio del amarre, calculado con caras rectas, está
-pendiente de repetir.
+Las paredes conservadas llevan la salida de la nota general (1,5°), que añade material. Se ha repetido el
+equilibrio de precarga inclinando las normales de B, C y sus empujadores ±1,5° en
+[`calcular_mecanica_tapa.py`](../scripts/fabricacion/amarres/calcular_mecanica_tapa.py)
+(`mecanica-tapa.json#/equilibrio_base_auditado/salida_caras_conservadas_1_5_deg`): los seis apoyos
+conservan reacción positiva tanto en mandrinado como en planeado en ambos sentidos de inclinación.
 
 ## Cigüeñal
 
@@ -309,13 +311,19 @@ preforma, `OP-130` ni las operaciones a partir de `OP-30`.
 
 1. **`OP-15`.** Una centradora mide el desequilibrio de la forja y taladra un punto en cada extremo sobre su eje
    de inercia. Sirve de comparador la
-   [Schenck 600 SBRZ](https://www.schenck-rotec.com.au/products/product-catalog/product-details/en-400-sbrz-600-sbrz-400-mbrz.html):
-   forjas de 7–50 kg y 360–790 mm con apoyos de 45–80 mm, 25–32 s sin carga ni descarga, desplazamiento de hasta
-   ±4 mm y excentricidad residual de 0,06–0,07 mm respecto a los contrapesos. Basta una máquina si la carga y la
-   descarga caben en lo que resta del takt.
-2. **`OP-20`.** El mismo torno, que trae contrapunto de serie, tornea entre puntos las pistas de X = −602 y −110. El par
-   lo da un plato de mordazas compensadoras sobre la brida, que no desplaza el eje
-   ([SMW-Autoblok CSC, pp. 234–236](https://www.smwautoblok.com/wp-content/uploads/catalogs/turning/products/pdf/CSC_EN.pdf)).
+   [Schenck 400 TBTZ](https://www.schenck-rotec.com.au/products/product-catalog/product-details/en-400-sbrz-600-sbrz-400-mbrz.html)
+   (en la ficha conjunta de la serie `400/600 SBRZ` y `400 TBTZ/MBRZ`, es la `400 TBTZ` la que corresponde a
+   forjas de 7–50 kg, 360–790 mm y apoyos de 45–80 mm, con ciclo de 25–32 s sin carga ni descarga, envolvente
+   de 3,9 × 4,0 × 2,0 m y 20 kVA; la `600 SBRZ` es para 40–200 kg y 70–130 mm de apoyo). Con carga y descarga
+   asistida (26 s) y preparación amortizada, basta una máquina en el takt.
+2. **`OP-20`.** El mismo torno (`Haas ST-30L`), que trae contrapunto hidráulico `MT4` de serie (`1.588 mm` entre
+   cara de husillo y contrapunto, volteo sobre carro `527 mm`, `227 kg` entre puntos), tornea entre puntos las
+   pistas de X = −602 y −110. El par lo da un plato de mordazas compensadoras sobre la brida, que no desplaza
+   el eje ([SMW-Autoblok CSC-260, catálogo julio 2024, p. 244](https://www.smwautoblok.com/wp-content/uploads/catalogs/turning/products/pdf/CSC_Turning2024_SMWAutoblok.pdf):
+   Ø260 mm, longitud 281 mm hasta inserto sin punta, amarre máx. Ø175 mm, 70 kg sin mordazas). La longitud axial
+   total (~1.214 mm con adaptador, forja de 732,7 mm y punto `MT4`) y el volteo caben holgadamente; como el
+   `CSC-260` lleva montaje `A8` y el `Haas ST-30L` lleva nariz `A2-6`, requiere placa adaptadora `A2-6 → A2-8`
+   (o escalar a un torno `A2-8` como `ST-35L`) y confirmar interfaz de tirante y cargador con fabricante.
    Después amarra en esas dos pistas y tornea la de X = −355.
 3. **`OP-30` en adelante.** Sin cambios: las tres pistas transmiten el nuevo eje.
 
@@ -333,15 +341,15 @@ preforma, `OP-130` ni las operaciones a partir de `OP-30`.
 
 ## Qué queda pendiente
 
-- **Cálculos aguas abajo.** Cambian la masa de las tres preformas y los tiempos de `CUL-01.2`,
-  `CUL-01.5G` y `OP-30`. Se han actualizado reservas, suministro, ruta, recuento de puestos y costes de
-  las preformas y su suma consolidada. Las simulaciones de planta, la intralogística y los costes que dependen de ellas conservan las
-  entradas anteriores hasta su próxima repetición.
-- **Amarre de la tapa** sobre caras con salida.
-- **`OP-15` en los cálculos.** Falta incorporar la centradora y el nuevo amarre de `OP-20` a tiempos, puestos,
-  plantilla, distribución en planta, costes y simulación. Se hará junto con la próxima repetición; hasta entonces, esos
-  registros describen la ruta sin `OP-15`.
-- **Útiles de `OP-20`.** El plato compensador no se ha contrastado con el torno ni con su cargador.
+- **Cálculos aguas abajo (repetidos).** Se han regenerado con [`regenerar.py`](../scripts/infra/regenerar.py)
+  las reservas, el suministro, las rutas, el encaje `U-45-COM`/`I-45-COM` (`OP-15` en `6,9 × 8,0 m`), la
+  plantilla (subiendo `CIG_OP20_60_110` a `5` y `CIG_OP30_50` a `2` operarios/turno para sostener la
+  admisión con `OP-15` y los `+8 s` de `OP-30` sin añadir máquinas), las campañas de simulación, la
+  intralogística y los costes. El precio de la centradora `Schenck 400 TBTZ` no es público (RFQ de
+  fabricante) y queda excluido de la suma CAPEX base como partida declarada pendiente de oferta.
+- **Útiles de `OP-20`.** Comprobado el encaje axial, de volteo y de peso entre puntos del `CSC-260` en el
+  `Haas ST-30L`; queda pendiente de confirmación industrial la placa adaptadora `A2-6 → A2-8`, el tirante del
+  cilindro y la interferencia con el pórtico de carga.
 
 El conducto Ø6, el descentramiento de los pasos de la tapa y la capacidad de forja no son tareas pendientes. Solo
 los cerraría un fabricante, y la consulta externa es un [límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).

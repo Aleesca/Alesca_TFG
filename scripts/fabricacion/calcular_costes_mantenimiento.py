@@ -178,7 +178,12 @@ def calcular() -> dict:
         "Lavadoras": equipos["CUL-03"] + equipos["TAP-03"] + equipos["OP-120"],
         "Inducción": equipos["OP-70"],
         "Hornos": equipos["OP-80"],
-        "Equilibradoras": equipos["OP-130"],
+        "Equilibradoras": equipos["OP-130"]
+        + sum(
+            x["unidades"]
+            for x in especial.get("excluidos_sin_oferta_publica", [])
+            if x["id"] == "OP-15"
+        ),
         "AGV/AMR": moviles,
         "Equipos tripulados": residuales,
     }

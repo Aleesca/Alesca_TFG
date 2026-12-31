@@ -124,7 +124,7 @@ CON_HUSILLO = {
         "torno_extremos_OP100",
     ),
 }
-CON_AJUSTE = {"CIG": ("celda_induccion_OP70", "equilibradora_OP130")}
+CON_AJUSTE = {"CIG": ("centradora_OP15", "celda_induccion_OP70", "equilibradora_OP130")}
 CALENTAMIENTO_S = 1200.0
 # Lo que se interrumpe en estos equipos se retiene y repite el ciclo.
 CICLO_NO_REANUDABLE = (
@@ -154,7 +154,7 @@ RECURSOS_PREVENTIVO = (
     ("lavadora_culata", "lavadora_tapa", "desbarbado_lavado_OP120"),
     ("celda_induccion_OP70",),
     ("horno_revenido_OP80",),
-    ("equilibradora_OP130",),
+    ("centradora_OP15", "equilibradora_OP130"),
 )
 BLOQUES_PREVENTIVO_TURNO = 4
 # Puertas de calidad de ``docs/rutas-fabricacion.md`` como (familia, detección, destino,
@@ -167,8 +167,8 @@ PUERTAS = (
     ("CUL", 5, 5, 0.0, False),
     ("TAP", 3, 2, 0.0, False),
     ("TAP", 4, 3, 0.0, True),
-    ("CIG", 7, 7, 40.0, False),
-    ("CIG", 10, 9, 0.0, False),
+    ("CIG", 8, 8, 40.0, False),
+    ("CIG", 11, 10, 0.0, False),
 )
 CUARENTENA_S = 1800.0
 # Cola de cada familia en ALM-ENT, con máximo horario (tramo 1 tras la frontera OP-IN).
@@ -201,6 +201,7 @@ def parque_instalado(caso: dict) -> dict[str, int]:
         **ESTACIONES_CUL01,
         "lavadora_culata": 4,
         "centro_tapa": 5,
+        "centradora_OP15": 1,
         "torno_pistas_OP20": 1,
         "centro_taladrado_OP60_110": 3,
         "rectificadora_cbn_OP90": 4,
@@ -280,7 +281,7 @@ def entradas(
             for t, flujo in cadena
         )
     # Lo bruto y lo rectificado no comparten sitio ante los centros de OP-60 y OP-110.
-    for paso, operacion in ((3, "OP-60"), (4, "OP-60"), (8, "OP-110"), (9, "OP-110")):
+    for paso, operacion in ((4, "OP-60"), (5, "OP-60"), (9, "OP-110"), (10, "OP-110")):
         cadenas["CIG", paso] = tuple(
             replace(
                 t,
@@ -289,8 +290,8 @@ def entradas(
             )
             for t in cadenas["CIG", paso]
         )
-    termico, *resto = cadenas["CIG", 6]
-    cadenas["CIG", 6] = (replace(termico, espera_destino_s=ENFRIAMIENTO_BASE_S), *resto)
+    termico, *resto = cadenas["CIG", 7]
+    cadenas["CIG", 7] = (replace(termico, espera_destino_s=ENFRIAMIENTO_BASE_S), *resto)
     colas_horarias = dict(COLAS_ALM_ENT)
     if incluir_frontera_op_in:
         fronteras = _tramos_frontera_op_in(ret_flujo)
@@ -380,7 +381,7 @@ def entradas(
             "colas_horarias": colas_horarias,
             "tope_en_paso": {(f, 0): LLAMADAS_A_RECEPCION for f in rutas},
             "campanas": CAMPANAS,
-            "espera_carga_max_s": {("CIG", 5): ESPERA_CESTA_S},
+            "espera_carga_max_s": {("CIG", 6): ESPERA_CESTA_S},
             "aperturas_s": aperturas(),
             "antelacion_cierre_s": ANTELACION_CIERRE_S,
             "verificacion_s": verificacion,
@@ -461,6 +462,7 @@ def lavado_tapa_en_cul03(disponibilidad=None):
 def respaldos(parque, cambio_s=CAMBIO_RESPALDO_S) -> dict[str, tuple[float, float]]:
     """Máquinas únicas con respaldo: lo que tarda en entrar y la parte del flujo que cubre."""
     partes = {
+        "centradora_OP15": 1.0,
         "torno_pistas_OP20": 1.0,
         "lavadora_tapa": lavado_tapa_en_cul03(DISPONIBILIDAD_MINIMA),
     }
@@ -505,6 +507,7 @@ def _matrices_vacio_agv() -> dict[str, dict[tuple[str, str], float]]:
         "ALM-ENT",
         "OP-10",
         "WIP-CIG-1",
+        "OP-15",
         "OP-20",
         "OP-30-50",
         "OP-60-110",

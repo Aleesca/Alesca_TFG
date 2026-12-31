@@ -7,8 +7,8 @@ import valorar_equipamiento_sup08 as valoracion
 def test_conciliacion_p05_y_limpieza():
     casos = conciliacion.calcular()["casos"]
     assert {k: v["externa"]["nomina_propia_incluida_oficina"] for k, v in casos.items()} == {
-        "almacen_automatico": 509,
-        "almacen_tripulado": 530,
+        "almacen_automatico": 519,
+        "almacen_tripulado": 540,
     }
     for caso in casos.values():
         externa, propia = caso["externa"], caso["propia"]
@@ -26,4 +26,4 @@ def test_conciliacion_p05_y_limpieza():
 
 def test_valoracion_unitaria():
     casos = valoracion.calcular(dict.fromkeys(valoracion.TARIFAS, 1))
-    assert [v["total_eur"] for v in casos.values()] == [120, 147]
+    assert [v["total_eur"] for v in casos.values()] == [130, 157]

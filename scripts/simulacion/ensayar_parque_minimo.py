@@ -130,7 +130,19 @@ def _saturar(tarea):
 
 def _anual(tarea):
     retiradas, atencion, caso = tarea
-    clave, fila = plazo.simular(caso, **_cambios(retiradas, atencion))
+    try:
+        clave, fila = plazo.simular(caso, **_cambios(retiradas, atencion))
+    except corte_anual.ColapsoCierreAgostoError:
+        return {
+            "retiradas": retiradas,
+            "atencion": atencion,
+            "caso": str(caso),
+            "cumple": False,
+            "margen_h": None,
+            "deficit_liberadas": None,
+            "vaciado_agosto_h": None,
+            "colapso_agosto": True,
+        }
     campos = ("cumple", "margen_h", "deficit_liberadas", "vaciado_agosto_h")
     return {
         "retiradas": retiradas,
@@ -143,9 +155,19 @@ def _anual(tarea):
 def _corte(tarea):
     """Año con bajas y el corte de suministro adoptado."""
     retiradas, atencion, (reparto, semilla) = tarea
-    clave, fila = reposicion.con_desabastecimiento(
-        (reparto, semilla, True, reposicion.CORTE_PLAZO), **_cambios(retiradas, atencion)
-    )
+    try:
+        clave, fila = reposicion.con_desabastecimiento(
+            (reparto, semilla, True, reposicion.CORTE_PLAZO), **_cambios(retiradas, atencion)
+        )
+    except corte_anual.ColapsoCierreAgostoError:
+        return {
+            "retiradas": retiradas,
+            "atencion": atencion,
+            "caso": f"{reparto}_{semilla}",
+            "margen_h": None,
+            "deficit_liberadas": None,
+            "colapso_agosto": True,
+        }
     return {
         "retiradas": retiradas,
         "atencion": atencion,
@@ -160,11 +182,24 @@ def _averia(tarea):
     retiradas, atencion, maquina, horas, instante = tarea
     pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
     inicio_s = piloto.aplicar_pausa(averias.inicio_h(maquina, instante, horas) * 3600.0, pausa)
-    clave, fila = plazo.simular(
-        (*PEOR_CASO, True, False),
-        **_cambios(retiradas, atencion),
-        paradas_extra=((maquina, 0, inicio_s, horas * 3600.0),),
-    )
+    try:
+        clave, fila = plazo.simular(
+            (*PEOR_CASO, True, False),
+            **_cambios(retiradas, atencion),
+            paradas_extra=((maquina, 0, inicio_s, horas * 3600.0),),
+        )
+    except corte_anual.ColapsoCierreAgostoError:
+        return {
+            "retiradas": retiradas,
+            "atencion": atencion,
+            "maquina": maquina,
+            "duracion_h": horas,
+            "instante": instante,
+            "caso": str(PEOR_CASO),
+            "margen_h": None,
+            "deficit_liberadas": None,
+            "colapso_agosto": True,
+        }
     return {
         "retiradas": retiradas,
         "atencion": atencion,

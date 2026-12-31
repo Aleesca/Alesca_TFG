@@ -60,8 +60,9 @@ NODOS = {
     "TAP": (("ALM-ENT", "REC-AL"), ("REC-AL", "TAP-01"), *TRAMOS["TAP"][1:], ("TAP-04", "ALM-PT")),
     "CIG": (
         ("ALM-ENT", "OP-10"),
-        ("OP-10", "WIP-CIG-1", "OP-20"),
-        *TRAMOS["CIG"][1:],
+        ("OP-10", "WIP-CIG-1", "OP-15"),
+        ("OP-15", "OP-20"),
+        *TRAMOS["CIG"][2:],
         ("OP-140", "ALM-PT"),
     ),
 }
@@ -93,7 +94,8 @@ PARES_OD = {
     "TAP": (("L-02",), ("L-05",), ("T-01",), ("T-02", "T-03"), ("T-04",), ("T-05",)),
     "CIG": (
         ("L-03B",),
-        ("L-06", "G-02"),
+        ("L-06", "G-01B"),
+        ("G-02",),
         ("G-03",),
         ("G-04",),
         ("G-05",),
@@ -128,6 +130,8 @@ PUESTOS = {
     "TAP-03:entrada": 8,
     "TAP-03:salida": 8,
     "TAP-04:entrada": 8,
+    "OP-15:entrada": 12,
+    "OP-15:salida": 8,
     "OP-20:entrada": 12,
     "OP-20:salida": 8,
     "OP-30-50:entrada": 8,
@@ -375,8 +379,8 @@ def cadenas_motor(
         )
         for clave, cadena in especificaciones.items()
     }
-    termico, *resto = cadenas["CIG", 6]
-    cadenas["CIG", 6] = (replace(termico, espera_destino_s=enfriamiento_s), *resto)
+    termico, *resto = cadenas["CIG", 7]
+    cadenas["CIG", 7] = (replace(termico, espera_destino_s=enfriamiento_s), *resto)
     return cadenas
 
 

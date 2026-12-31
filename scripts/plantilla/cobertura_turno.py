@@ -38,6 +38,7 @@ BLOQUES = {
     "lavadora_tapa": ("TAP-03",),
     "control_tapa": ("TAP-04",),
     "recepcion_ciguenal": ("OP-10",),
+    "centradora_OP15": ("OP-15",),
     "torno_pistas_OP20": ("OP-20",),
     "turn_mill_OP30_40_50": ("OP-30-50",),
     "centro_taladrado_OP60_110": ("OP-60-110",),
@@ -100,7 +101,7 @@ PLAN_PREVENTIVO_FAMILIAS = (
     ("Lavadoras acuosas (CUL-03, TAP-03, OP-120)", 8, 74.5, 40.0, "proceso"),
     ("Inducción (OP-70, sin análisis térmico/TUS)", 2, 98.0, 48.0, "proceso"),
     ("Hornos de revenido (OP-80, sin TUS ni CFD)", 3, 34.5, 24.0, "proceso"),
-    ("Equilibradoras (OP-130, ISO 21940-21)", 2, 40.0, 24.0, "proceso"),
+    ("Equilibradoras y centradora (OP-15, OP-130, ISO 21940-21)", 3, 40.0, 24.0, "proceso"),
 )
 
 

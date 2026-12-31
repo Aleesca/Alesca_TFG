@@ -10,7 +10,7 @@ def test_recorte_interior_conserva_visitas_y_ocupacion():
     # Cuatro horas bastan para cruzar una repetición de cesta. El visor prueba el turno completo.
     turno = exportar.calcular(ventana=exportar.Ventana(360, 7200, 21600))
     modelo = turno["modelo"]
-    assert len(modelo["unidades"]) == 116
+    assert len(modelo["unidades"]) == 117
     assert modelo["ruta"]["OP-60"]["recurso"] == modelo["ruta"]["OP-110"]["recurso"]
     assert all(u["bloque"] != "OP-20-RES" for u in modelo["unidades"])
     assert all(b["inicial"] and b["final"] for b in turno["balance"].values())

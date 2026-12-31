@@ -2,7 +2,10 @@
 
 CADENCIA = 54.5
 ZONAS_CIG = {
-    "CIG_OP20_60_110": (4, ("torno_pistas_OP20", "centro_taladrado_OP60_110")),
+    "CIG_OP20_60_110": (
+        5,
+        ("centradora_OP15", "torno_pistas_OP20", "centro_taladrado_OP60_110"),
+    ),
     "CIG_OP10_120_130_140": (
         7,
         (
@@ -12,7 +15,7 @@ ZONAS_CIG = {
             "control_final_OP140",
         ),
     ),
-    "CIG_OP30_50": (1, ("turn_mill_OP30_40_50",)),
+    "CIG_OP30_50": (2, ("turn_mill_OP30_40_50",)),
     "CIG_OP90_100": (2, ("rectificadora_cbn_OP90", "torno_extremos_OP100")),
     "CIG_OP70_80": (2, ("celda_induccion_OP70", "horno_revenido_OP80")),
 }

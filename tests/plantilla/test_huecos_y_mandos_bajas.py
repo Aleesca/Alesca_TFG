@@ -45,10 +45,10 @@ def test_los_mandos_cargan_con_todos_los_subordinados_y_con_bajas_nadie_pasa_del
     relevistas = {n: g["relevistas_por_turno"] for n, g in caso["grupos"].items()}
     ceros = dict.fromkeys(relevistas, 0)
     nominal = mandos.a_cargo(puestos, {"bajas_con_polivalencia": {}}, ceros, relevistas)
-    assert sum(nominal) == 110
+    assert sum(nominal) == 113
     con_bajas = mandos.a_cargo(
         puestos, {"bajas_con_polivalencia": {"CUL": 3, "TAP": 1}}, {**ceros, "tapa": 1}, relevistas
     )
-    assert sum(con_bajas) == 110 - 5 and all(
+    assert sum(con_bajas) == 113 - 5 and all(
         a <= b for a, b in zip(con_bajas, nominal, strict=True)
     )

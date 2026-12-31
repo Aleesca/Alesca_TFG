@@ -479,6 +479,38 @@ def main():
     fc_txt = f"{fc_r245_tg:,.2f}".translate(str.maketrans(",.", ".,"))
     despegue_txt = f"{despegue_b:.1f}".replace(".", ",").replace("-", "−")
 
+    # Salida de 1,5° (nota general BDG/VDD) en paredes laterales conservadas (B, XB, C, OC):
+    # la pared engrosa hacia la junta (-Z_m), inclinando la normal exterior +1,5° hacia +Z_m;
+    # se comprueba también el signo opuesto (-1,5°) por sensibilidad.
+    salida_1_5_deg = {}
+    for etiqueta, ang_deg in (
+        ("engrosa_hacia_junta_pos1_5deg", 1.5),
+        ("signo_opuesto_neg1_5deg", -1.5),
+    ):
+        ca, sa = math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))
+        inclinar = lambda v, c=ca, s=sa: np.array([c * v[0], c * v[1], c * v[2] + s], dtype=float)
+        ap_inc = [
+            {**a, "nm": inclinar(a["nm"]) if a["nombre"] in ("B1", "B2", "C") else a["nm"]}
+            for a in apoyos_m
+        ]
+        apr_tal_inc = [
+            {
+                **c,
+                "nm": inclinar(c["nm"]) if c["nombre"] in ("XB1", "XB2", "OC") else c["nm"],
+            }
+            for c in aprietes_tal_m
+        ]
+        sin_ja_inc = [c for c in apr_tal_inc if not c["nombre"].startswith("JA")]
+        r_tal = _resolver_6gdl(ap_inc, apr_tal_inc)
+        r_junta = _resolver_6gdl(ap_inc, [ji_m[0], *sin_ja_inc])
+        salida_1_5_deg[etiqueta] = {
+            "precarga_mandrinado_min_N": round(min(r_tal.values()), 2),
+            "precarga_mandrinado_reacciones_N": r_tal,
+            "precarga_junta_min_N": round(min(r_junta.values()), 2),
+            "precarga_junta_reacciones_N": r_junta,
+            "todos_apoyos_positivos": min(r_tal.values()) > 0.0 and min(r_junta.values()) > 0.0,
+        }
+
     # Fricción de Coulomb en par Z (A + JI = 15.000 N) y global (ABC + aprietes = 31.000 N incluyendo ambos lados B/XB, C/OC, A/JI)
     normal_z_total = 2.0 * 7500.0
     normal_global_caras = 2.0 * (7500.0 + 6000.0 + 2000.0)
@@ -641,6 +673,7 @@ def main():
             "planeado_sin_friccion_Fc_posY_x_m435_reacciones_N": r_fresado_pos_y,
             "despegue_mu_0_identificado": f"B1 o B2 ({despegue_txt} N) bajo Fc={fc_txt} N en ±Y a x=-435 mm sin rozamiento; además sin_apriete_de_junta libera A si JI1 se suelta antes de cerrar JI2 o un auxiliar.",
             "friccion_coulomb": friccion,
+            "salida_caras_conservadas_1_5_deg": salida_1_5_deg,
             "zapatas_base_occt": zapatas_base,
         },
         "flexion_y_rediseno_estabilizado": {

@@ -277,6 +277,14 @@ def calcular_modelo(e):
     return {
         "fecha_consulta": FECHA,
         "entradas": {k: e[k] for k in ("programa", "parque")},
+        "excluidos_sin_oferta_publica": [
+            {
+                "id": "OP-15",
+                "equipo": "Centradora por masas (comparador Schenck 400 TBTZ)",
+                "unidades": 1,
+                "motivo": "Sin precio público ni comparable de mercado/aduanas verificado (RFQ de fabricante); queda fuera de la suma CAPEX base.",
+            }
+        ],
         "base": base,
         "sensibilidades": sensibilidades,
         "sup03": lab,
@@ -310,6 +318,12 @@ def calcular_censo_electrico(e):
             },
         ),
         fila("TAP-03", 1, potencia_ultrasonidos_kw=8),
+        fila(
+            "OP-15",
+            1,
+            potencia_aparente_kva=20,
+            nota="Schenck 400 TBTZ (20 kVA publicados; sin kW activos ni oferta económica pública, fuera de suma CAPEX base).",
+        ),
         fila("OP-30-50", 4),
         fila("OP-60/110", 3, potencia_husillo_kw=7.5),
         fila("OP-70", 2, salida_mf_kw_min=120, salida_mf_kw_max=1500),

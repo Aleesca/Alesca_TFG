@@ -176,7 +176,9 @@ def _claves_reparto_uso(e: dict) -> dict:
             + familias_plan["Hornos de revenido (OP-80, sin TUS ni CFD)"][
                 "horas_fuera_turno_anuales"
             ]
-            + familias_plan["Equilibradoras (OP-130, ISO 21940-21)"]["horas_fuera_turno_anuales"]
+            + familias_plan["Equilibradoras y centradora (OP-15, OP-130, ISO 21940-21)"][
+                "horas_fuera_turno_anuales"
+            ]
             + (man_part["TALLER_FE_HORIZ"] + man_part["TERMICO_OP80"]) * h_agv_u
         ),
         "comun_planta": (

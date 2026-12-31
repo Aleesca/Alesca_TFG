@@ -191,6 +191,10 @@ def _desglosar_reglajes(catalogo_fases: dict) -> dict:
             0.75,
             "SMED CNC: 75 % cambio/ajuste humano + 25 % palpado/prueba automática.",
         ),
+        "centradora_OP15": (
+            0.75,
+            "Calibración con pieza patrón y cambio de brocas de centros (75 % humano) + ciclo de verificación (25 %).",
+        ),
         "torno_pistas_OP20": (
             0.75,
             "SMED CNC: 75 % ajuste de garras/herramienta + 25 % ciclo de prueba.",
