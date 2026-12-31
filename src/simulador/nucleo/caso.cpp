@@ -15,8 +15,8 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 18;
-constexpr int FORMATO_EVENTOS = 19;
+constexpr int VERSION_FORMATO = 20;
+constexpr int FORMATO_EVENTOS = 21;
 
 class Lector {
     std::span<const double> datos;
@@ -406,6 +406,7 @@ void Motor::leer_calendario(Lector& c) {
         p.duracion = c.real();
         p.preventiva = c.logico();
     }
+    verificar_reglaje = c.logico();
     corte_electrico_inicio = c.real();
     corte_electrico_duracion = c.real();
     aperturas = c.reales();

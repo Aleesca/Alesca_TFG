@@ -355,6 +355,7 @@ class Opciones:
     # fijada no preventiva se comprueba en el puesto; en averías no eléctricas actúa como suelo
     # dentro de la reparación. Al abrir, la máquina se calienta antes.
     aperturas_s: Sequence[float] = ()  # Reloj productivo, sin la pausa.
+    verificar_reglaje: bool = True
     verificacion_s: Mapping[str, float] = field(default_factory=dict)
     calentamiento_s: Mapping[str, float] = field(default_factory=dict)
     # Recursos cuyo ciclo automático no se retoma si una parada lo corta: el lote pasa este
@@ -828,8 +829,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 18
-_FORMATO_EVENTOS = 19  # Mismo caso, resultado ampliado solo para reproducción.
+_VERSION_FORMATO = 20
+_FORMATO_EVENTOS = 21  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -1210,6 +1211,7 @@ class _Caso:
                 parada_s,
                 bool(preventiva and preventiva[0]),
             ]
+        datos.append(o.verificar_reglaje)
         datos += o.corte_electrico or (math.nan, 0.0)
         datos += _lista(aplicar_pausa(t, o.pausa_calendario) for t in o.aperturas_s)
         for recurso in self.parque:

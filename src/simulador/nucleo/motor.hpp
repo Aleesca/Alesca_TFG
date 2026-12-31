@@ -816,6 +816,7 @@ private:
     double pausa_sin_relevo = 0.0;
     vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;
+    bool verificar_reglaje = false;
     double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;
     bool con_cobertura = false;  // Mantenimiento por especialidades en vez de un grupo común.
     double reparto_mecanico = 0.0, desplazamiento_mantenedor = 0.0;

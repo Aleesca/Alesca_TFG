@@ -396,13 +396,16 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     fuentes no detallan qué paradas registran como avería, el `99,6 %` sigue siendo hipótesis sin dato propio y no se ha
     podido leer `VDI 3423` íntegra. El reloj operativo del motor avanza durante toda la ocupación
     de máquina (proceso, preparación y espera de operario en máquina ocupada).
-- **Vuelta a producción.** En cada apertura y tras paradas fijadas no preventivas (corte eléctrico
+- **Vuelta a producción.** Tras un reglaje con tiempo asignado, un cambio de amarre, una reposición por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
   o avería mayor fijada), las máquinas con husillo, la inducción y la equilibradora sacan una
   primera pieza buena comprobada en el puesto durante el tiempo de ensayo de su familia en la CMM
   (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.4; el tiempo no está publicado en
   [rutas](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa) y no ocupa la
   CMM). En averías mecánicas sorteadas esa primera pieza queda absorbida como suelo dentro de la
-  propia reparación para no doblar la pérdida. En cada apertura las máquinas con husillo se
+  propia reparación para no doblar la pérdida. Si coinciden varios motivos en el mismo
+  paso, el operario verifica una sola vez antes de liberar la pieza. Montar el amarre
+  cubre el reglaje de inicio de lote si coinciden. El caso `sin_verificar_reglaje` aísla
+  el efecto de la comprobación tras reglaje y cambio de amarre. En cada apertura las máquinas con husillo se
   calientan `20 min` antes; el reloj salta el cierre, así que el ciclo en curso acaba antes de
   cerrar y el calentamiento precede al siguiente.
 - **Respaldos.** Tras una avería sorteada en `OP-20` o en `TAP-03`, el puesto recupera el flujo al

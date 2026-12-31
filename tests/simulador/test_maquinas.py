@@ -24,6 +24,20 @@ def test_herramienta_nueva_por_unidad_y_cambio_antes_de_exceder_su_vida():
     assert res.preparacion_s["m"] == 7
 
 
+def test_una_verificacion_por_pieza_aunque_coincidan_apertura_reglaje_y_desgaste():
+    res = simular_turnos(
+        {"CUL": (paso("m", 10, preparacion_s=5, lote=2),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 4, 0)],
+        ventana=(0, 100),
+        aperturas_s=(0,),
+        verificacion_s={"m": 20},
+        reposicion_herramienta={"m": (2, 7)},
+    )
+    assert fines(res) == [35, 45, 87, 97]
+    assert res.preparacion_s["m"] == 57
+
+
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
     resultado = motor.simular(
         {"CUL": (paso("m", 20, piezas=4),)},

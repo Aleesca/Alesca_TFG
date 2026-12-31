@@ -407,9 +407,11 @@ void Motor::ocupar(Unidad& u) {
     for (Suboperacion& sub : p.subs) {
         const double preparacion = sortear_tiempo(p.flujo_ciclos, sub.preparacion);
         const double proceso = sortear_tiempo(p.flujo_ciclos, sub.proceso);
-        const int preparaciones =
-            iniciar_lotes(sub, static_cast<int>(u.piezas.size())) + u.cambio_amarre;
-        double cobro = preparaciones * preparacion;
+        // Montar el amarre ya incluye el reglaje si coincide con el inicio de lote.
+        const int lotes = iniciar_lotes(sub, static_cast<int>(u.piezas.size()));
+        double cobro = std::max(lotes, int(u.cambio_amarre)) * preparacion;
+        if (verificar_reglaje && r.verificacion > 0 && (cobro > 0 || u.cambio_amarre))
+            u.por_verificar = true;
         if (sub.vida) {
             int& usos = sub.usos[u.indice];
             if (usos == sub.vida) {

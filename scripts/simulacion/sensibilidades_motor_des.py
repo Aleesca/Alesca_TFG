@@ -33,6 +33,7 @@ def medir(**opciones):
 
 def casos():
     yield "culata_1000", {"culata_lote_largo": True}
+    yield "sin_verificar_reglaje", {"verificar_reglaje": False}
     yield "referencia", {}
     banco = {"OP-60": (100, 300), "OP-110": (100, 300)}
     yield "taladrado", {"reposicion_herramienta": banco}
