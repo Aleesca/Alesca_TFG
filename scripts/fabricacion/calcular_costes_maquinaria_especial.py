@@ -24,6 +24,7 @@ FECHA = "2026-12-12"
 PARQUE = {
     "CUL-03": 4,
     "TAP-03": 1,
+    "OP-15": 1,
     "OP-30-50": 4,
     "OP-60/110": 3,
     "OP-70": 2,
@@ -35,12 +36,16 @@ PARQUE = {
 }
 INR_EUR = 91.097
 GBP_EUR = 0.86415
+CNY_EUR_2014_10_24 = 7.7426
+HICP_EA_2014_10 = 77.75
+HICP_EA_2026_11 = 104.09
 LAVADORA = 150000 / GBP_EUR
 EQUILIBRADO_USD = (10000, 100000)
 PRECIO = {
     "CUL-03": LAVADORA,
     "TAP-03": LAVADORA,
     "OP-120": LAVADORA,
+    "OP-15": 3_500_000 / CNY_EUR_2014_10_24 * (HICP_EA_2026_11 / HICP_EA_2014_10),
     "OP-30-50": 25.12e6 / INR_EUR,
     "OP-60/110": 271995,
     "OP-70": 11.58e6 / INR_EUR,
@@ -277,14 +282,16 @@ def calcular_modelo(e):
     return {
         "fecha_consulta": FECHA,
         "entradas": {k: e[k] for k in ("programa", "parque")},
-        "excluidos_sin_oferta_publica": [
-            {
-                "id": "OP-15",
-                "equipo": "Centradora por masas (comparador Schenck 400 TBTZ)",
-                "unidades": 1,
-                "motivo": "Sin precio público ni comparable de mercado/aduanas verificado (RFQ de fabricante); queda fuera de la suma CAPEX base.",
-            }
-        ],
+        "actualizacion_op15_2026_eur": {
+            "comparable": "SM-002(A), folleto OPV Guilin Fuda (24-10-2014)",
+            "precio_origen_cny": 3_500_000,
+            "cambio_bce_2014_10_24_cny_eur": CNY_EUR_2014_10_24,
+            "eur_2014": round(3_500_000 / CNY_EUR_2014_10_24, 2),
+            "hicp_zona_euro_2014_10_base_2025": HICP_EA_2014_10,
+            "hicp_zona_euro_2026_11_base_2025": HICP_EA_2026_11,
+            "factor_inflacion": round(HICP_EA_2026_11 / HICP_EA_2014_10, 6),
+            "eur_2026": round(PRECIO["OP-15"], 2),
+        },
         "base": base,
         "sensibilidades": sensibilidades,
         "sup03": lab,
@@ -322,7 +329,7 @@ def calcular_censo_electrico(e):
             "OP-15",
             1,
             potencia_aparente_kva=20,
-            nota="Schenck 400 TBTZ (20 kVA publicados; sin kW activos ni oferta económica pública, fuera de suma CAPEX base).",
+            nota="Schenck 400 TBTZ (20 kVA publicados; sin kW activos publicados; comparable económico SM-002(A) actualizado a EUR 2026).",
         ),
         fila("OP-30-50", 4),
         fila("OP-60/110", 3, potencia_husillo_kw=7.5),

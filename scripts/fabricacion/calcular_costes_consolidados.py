@@ -1434,7 +1434,6 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
                 "Descarga y portes",
             ],
             "4_2b_especial": [
-                "OP-15 centradora por masas (comparador Schenck 400 TBTZ, 1 ud, precio RFQ sin oferta pública)",
                 "OP-95 condicional",
                 "SUP-05-06",
                 f"Software MODUS y curso CMM ({modus_of:.2f}–{modus_li:.2f} €) y renovación anual",

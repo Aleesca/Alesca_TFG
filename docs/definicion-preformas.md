@@ -347,8 +347,9 @@ preforma, `OP-130` ni las operaciones a partir de `OP-30`.
   las reservas, el suministro, las rutas, el encaje `U-45-COM`/`I-45-COM` (`OP-15` en `6,9 × 8,0 m`), la
   plantilla (subiendo `CIG_OP20_60_110` a `5` y `CIG_OP30_50` a `2` operarios/turno para sostener la
   admisión con `OP-15` y los `+8 s` de `OP-30` sin añadir máquinas), las campañas de simulación, la
-  intralogística y los costes. El precio de la centradora `Schenck 400 TBTZ` no es público (RFQ de
-  fabricante) y queda excluido de la suma CAPEX base como partida declarada pendiente de oferta.
+  intralogística y los costes. El CAPEX Nivel 3 de `OP-15` se valora en el Bloque 4.2b con el comparable
+  `SM-002(A)` (folleto OPV Guilin Fuda 2014, `3,50 M CNY` convertidos a EUR de 2014 y actualizados por
+  inflación HICP de la zona euro a 2026), sujeto a oferta de fabricante.
 - **Útiles de `OP-20`.** Comprobado el encaje axial, de volteo y de peso entre puntos del `CSC-260` en el
   `Haas ST-30L`; queda pendiente de confirmación industrial la placa adaptadora `A2-6 → A2-8`, el tirante del
   cilindro y la interferencia con el pórtico de carga.

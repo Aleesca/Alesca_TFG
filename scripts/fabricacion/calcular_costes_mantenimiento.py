@@ -172,31 +172,23 @@ def calcular() -> dict:
     )
     cobertura = datos.load(CARPETA.parents[1] / "fabricacion/resultados/cobertura-turno.json")
     plan = cobertura["mantenimiento"]["plan_preventivo_estimado"]
-    sin_capex_op15 = sum(
-        x["unidades"]
-        for x in especial.get("excluidos_sin_oferta_publica", [])
-        if x["id"] == "OP-15"
-    )
     valorados = {
         "CNC Aluminio": vmc,
         "CNC y CBN Acero": tornos + taladros + equipos["OP-30-50"] + equipos["OP-90"],
         "Lavadoras": equipos["CUL-03"] + equipos["TAP-03"] + equipos["OP-120"],
         "Inducción": equipos["OP-70"],
         "Hornos": equipos["OP-80"],
-        "Equilibradoras": equipos["OP-130"],
+        "Equilibradoras": equipos["OP-15"] + equipos["OP-130"],
         "AGV/AMR": moviles,
         "Equipos tripulados": residuales,
     }
-    cubiertos_plan = {**valorados, "Equilibradoras": equipos["OP-130"] + sin_capex_op15}
     for fila in plan["familias"]:
-        cantidad = next(
-            n for grupo, n in cubiertos_plan.items() if fila["familia"].startswith(grupo)
-        )
+        cantidad = next(n for grupo, n in valorados.items() if fila["familia"].startswith(grupo))
         if cantidad != fila["unidades"]:
             raise ValueError(f"El parque valorado no cubre el preventivo de {fila['familia']}")
     if (
         horas != plan["horas_fuera_turno_anuales"]
-        or sum(cubiertos_plan.values()) != plan["activos_totales"]
+        or sum(valorados.values()) != plan["activos_totales"]
     ):
         raise ValueError("El preventivo del Bloque 2 o los activos difieren del plan de cobertura")
     cambio = BCE_EUR_USD["2026-12-07"]
@@ -315,7 +307,6 @@ def calcular() -> dict:
         "alcance": "Preventivo externo de todo el parque valorado y cesta parcial de reposición.",
         "activos_plan": plan["activos_totales"],
         "activos_plan_con_capex": valorados,
-        "activos_plan_sin_capex_publico": {"OP-15": sin_capex_op15},
         "auxiliares_sin_horas_asignadas": {
             "iniciales": sum(
                 p["unidades"] for p in especial["base"]["lineas"] if p["familia"] == "planta"
