@@ -240,6 +240,11 @@ def main():
             tapa["total_caras"],
         ),
     }
+    brida = datos.load(ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json")
+    piezas["CIG"][0]["broca"] = {
+        "punta": brida["longitud_punta_ideal_mm"],
+        "recorrido": brida["recorrido_por_agujero_mm"],
+    }
     for familia, nombre in (("CUL", "culata"), ("TAP", "tapa-culata"), ("CIG", "ciguenal")):
         ficha, final = piezas[familia]
         ruta = ROOT / f"data/cad/estudio/preforma-{nombre}.step"

@@ -824,6 +824,40 @@ test("la cadena portacables de la Junker no se rompe al correr el carro", async 
   }
 });
 
+test("OP-110 abre la brida al atravesarla y conserva los diez taladros al retroceder", () => {
+  const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
+  const historial = cicloDe("OP-110"), fase = historial.find((e) => e.nombre === "proceso_de_estacion")!;
+  const estado = (t: number) => faseEn(historial, t)!;
+  const foto = (t: number) => {
+    celda.actualizar(estado(t));
+    const fondo = raiz.getObjectByName("Fondo de broca")!;
+    return {
+      cerrados: Array.from({ length: 10 }, (_, k) => raiz.getObjectByName("Brida " + (k+1))!.visible),
+      fondo: fondo.visible ? fondo.children.map((m) => m.visible ? m.scale.y : 0) : [],
+    };
+  };
+  const tiempos = new Map<string, number>();
+  for (let t = fase.inicio_s; t < fase.fin_s; t += 0.005) {
+    const p = procesoEn(planta, estado(t))!;
+    if (p.i === 1 && !p.corta) tiempos.set("retirada", t);
+    if (!p.corta || p.i) continue;
+    const profundidad = p.a!.p![0] - p.a!.rasgo.caja[0][0];
+    if (profundidad > 5 && profundidad < 6) tiempos.set("ciego", t);
+    if (profundidad > 17 && profundidad < 18) tiempos.set("pasante", t);
+  }
+  assert.equal(tiempos.size, 3);
+  assert.ok(foto(fase.inicio_s).cerrados.every(Boolean));
+  const ciego = foto(tiempos.get("ciego")!);
+  assert.ok(ciego.fondo[0] > 10 && ciego.fondo[0] < 12);
+  const abierto = foto(tiempos.get("pasante")!);
+  assert.equal(abierto.fondo[0], 0);
+  assert.ok(abierto.fondo.at(-1)! > 0);
+  assert.deepEqual(foto(tiempos.get("retirada")!), { cerrados: [false, ...Array(9).fill(true)], fondo: [] });
+  assert.deepEqual(foto(fase.fin_s), { cerrados: Array(10).fill(false), fondo: [] });
+  assert.deepEqual(foto(tiempos.get("ciego")!), ciego);
+  assert.deepEqual(foto(tiempos.get("pasante")!), abierto);
+});
+
 test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el mismo instante", async () => {
   const cad = Object.fromEntries(
     await Promise.all(Object.keys(fichas).filter((id) => id.startsWith("amarre-culata")).map(async (id) => [id, await leerGlb(id)] as const)),

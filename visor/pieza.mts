@@ -8,7 +8,7 @@ import { aplicar, giroX, indexado, posesDe, sobreAmarre } from "./poses.mjs";
 import { UTILES, apuntar, procesoEn, rasgosDe, separacion, trabajados } from "./proceso.mjs";
 import { avanceEn } from "./turno.mjs";
 
-import { COLOR } from "./nombres.mjs";
+import { COLOR, resaltarCorte } from "./nombres.mjs";
 const ARRIBA = new T.Vector3(0, 1, 0);
 const LARGO = new T.Vector3(1, 0, 0);
 const CALIENTE = new T.Color(COLOR.caliente);
@@ -59,6 +59,48 @@ const estudio = (centro: number[]) =>
     .scale(new T.Vector3(0.01, 0.01, 0.01))
     .multiply(new T.Matrix4().makeTranslation(new T.Vector3(...centro).negate()));
 
+// En la brida refrentada, los cilindros llenan los diez vaciados del STEP.
+// Solo la perforación activa necesita discretizar el fondo cónico en coronas.
+function brida(cuerpo: T.Group, solido: Solido) {
+  const agujeros = rasgosDe(solido, "OP-110");
+  const { punta, recorrido } = solido.broca!;
+  const material = new T.MeshStandardMaterial({ color: COLOR.final, roughness: 0.4, metalness: 0.55, side: T.DoubleSide });
+  const eje = new T.Vector3(-1, 0, 0);
+  const macizos = agujeros.map(({ centro, largo }, k) => {
+    const m = new T.Mesh(new T.CylinderGeometry(5, 5, largo, 64), material);
+    m.name = "Brida " + (k + 1);
+    m.quaternion.setFromUnitVectors(ARRIBA, eje);
+    m.position.fromArray(centro).sub(new T.Vector3(...solido.centro));
+    cuerpo.add(m);
+    return m;
+  });
+  const fondo = new T.Group();
+  fondo.name = "Fondo de broca";
+  fondo.quaternion.setFromUnitVectors(ARRIBA, eje);
+  cuerpo.add(fondo);
+  const n = 32;
+  for (let j = 0; j < n; j++) {
+    const r = 5 * j / n, R = 5 * (j + 1) / n;
+    const perfil = [[r,0],[R,0],[R,1],[r,1],[r,0]].map(([x,y]) => new T.Vector2(x,y));
+    fondo.add(new T.Mesh(new T.LatheGeometry(perfil, 64), material));
+  }
+  return (hecha: boolean, proceso: Proceso | null) => {
+    const i = hecha ? agujeros.length : proceso?.i ?? 0;
+    const avance = proceso?.corta ? proceso.g * recorrido : 0;
+    macizos.forEach((m,k) => { m.visible = k > i || (k === i && avance === 0); });
+    fondo.visible = avance > 0 && i < agujeros.length && avance < agujeros[i].largo + punta;
+    if (!fondo.visible) return;
+    const espesor = agujeros[i].largo;
+    fondo.position.copy(macizos[i].position).addScaledVector(eje, -espesor / 2);
+    fondo.children.forEach((m,j) => {
+      // La corona central abre al cruzar la punta. La exterior espera al diámetro completo.
+      const penetracion = Math.max(0, avance - punta * j / (n - 1));
+      m.visible = penetracion < espesor;
+      m.scale.y = Math.max(0, espesor - penetracion);
+    });
+  };
+}
+
 /** Vista de la pieza con el útil que la trabaja. `planta` es el modelo del turno con los sólidos de `piezas`. */
 export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<string, T.Object3D>, fichas: Fichas) {
   const amarres = new Map<string, { grupo: T.Group; colocar: ReturnType<typeof utillaje> }>();
@@ -76,6 +118,7 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
   const modelos = planta.piezas;
   const cuerpos: Partial<Record<Familia, ReturnType<typeof construir>>> = {};
   const util = new T.Group();
+  util.name = "Herramienta";
   const acero = new T.MeshStandardMaterial({ color: 0x4d565e, metalness: 0.5, roughness: 0.35 });
   const cilindro = new T.CylinderGeometry(0.5, 0.5, 1, 40).translate(0, 0.5, 0);
   const [filo, porta, muela, placa] = [
@@ -85,6 +128,8 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
     new T.ConeGeometry(0.06, 0.5, 4).rotateX(Math.PI).translate(0, 0.25, 0),
   ].map((geo) => { const m = new T.Mesh(geo, acero); util.add(m); return m; });
   const metal = new T.MeshStandardMaterial({ color: 0x9ca9b4, metalness: 0.65, roughness: 0.29 });
+  const cono = new T.Mesh(new T.ConeGeometry(0.05, 1, 48).rotateX(Math.PI).translate(0, 0.5, 0), metal);
+  util.add(cono);
   const carburo = new T.MeshStandardMaterial({ color: 0xe7a735, metalness: 0.55, roughness: 0.28 });
   function montarMalla(padre: T.Object3D, geo: T.BufferGeometry, material: T.Material, x: number, y: number, z: number) {
     const m = new T.Mesh(geo, material);
@@ -208,7 +253,8 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       return { ops, rasgos, n, hecha, pendiente };
     });
     raiz.add(cuerpo);
-    return { cuerpo, bruto, preforma, partes, deStep };
+    const perforar = familia === "CIG" ? brida(cuerpo, modelos.CIG) : null;
+    return { cuerpo, bruto, preforma, partes, deStep, perforar };
   }
 
   // Dibuja el útil de la operación con la punta, o el centro si es redondo, en `lugar`.
@@ -227,8 +273,11 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
     dientes.rotation.y = 2 * Math.PI * vueltas;
     filo.scale.set(d, (dientes.visible ? 0.28 : 0.65) + largo / 100, d);
     porta.scale.set(Math.max(0.35, d * 0.6), 1.2, Math.max(0.35, d * 0.6));
-    porta.position.y = filo.scale.y;
-    husillo.position.y = filo.scale.y + 0.33;
+    cono.visible = op === "OP-110";
+    cono.scale.y = modelos.CIG.broca!.punta / 100;
+    filo.position.y = cono.visible ? cono.scale.y : 0;
+    porta.position.y = filo.scale.y + filo.position.y;
+    husillo.position.y = porta.position.y + 0.33;
     util.quaternion.setFromUnitVectors(ARRIBA, hacia);
     util.position.copy(lugar);
   }
@@ -262,13 +311,14 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       const { familia } = planta.ruta[actual.e.operacion];
       const { op, f, hechas } = avanceEn(planta.ruta, actual),
         proceso = procesoEn(planta, actual);
-      const { cuerpo, bruto, preforma, partes, deStep } = (cuerpos[familia] ??= construir(familia));
+      const { cuerpo, bruto, preforma, partes, deStep, perforar } = (cuerpos[familia] ??= construir(familia));
       for (const [k, c] of Object.entries(cuerpos)) c.cuerpo.visible = k === familia;
       const cfg = UTILES[op] ?? {},
         orden = new Map(rasgosDe(modelos[familia], op).map((r, k) => [r, k]));
       preforma.visible = ["CUL-R", "TAP-R", "OP-10", "OP-15"].includes(op) ||
         (["CUL-01.1", "OP-20"].includes(op) && f === 0);
       bruto.visible = !preforma.visible;
+      perforar?.(preforma.visible || hechas.has("OP-110") || (op === "OP-110" && f >= 1), op === "OP-110" ? proceso : null);
       for (const p of partes) {
         const ahora = p.ops.includes(op) && proceso;
         const previas = p.ops.filter((o) => hechas.has(o)).length;
@@ -281,7 +331,7 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
         p.pendiente.geometry.setDrawRange(n * 3, (p.n - n) * 3);
         p.pendiente.material.color.setHex(tono(previas));
         const acabada = f >= 1 || (cfg.calor && ahora && orden.get(p.rasgos[0])! < proceso.i);
-        p.hecha.material.color.setHex(acabada ? tono(previas + 1) : cfg.calor ? tono(previas) : COLOR.ahora);
+        p.hecha.material.color.setHex(acabada ? tono(previas + 1) : cfg.calor ? tono(previas) : resaltarCorte ? COLOR.ahora : 0xe2e6e9);
         if (cfg.calor && !acabada && ahora) p.hecha.material.color.lerp(CALIENTE, proceso.g);
       }
       bruto.material.transparent = op === "OP-60";

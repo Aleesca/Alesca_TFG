@@ -28,15 +28,16 @@ export const velocidades = (modo: string) =>
     : modo in VISTAS_RECINTO
       ? { inicial: 10, valores: [1, 4, 10, 30, 60, 120] }
       : { inicial: 60, valores: [1, 10, 30, 60, 120] };
+import { resaltarCorte } from "./nombres.mjs";
 const COLORES_PIEZA: [string, number][] = [
-  ["En curso", COLOR.ahora],
+  [resaltarCorte ? "En curso" : "Corte reciente", resaltarCorte ? COLOR.ahora : 0xe2e6e9],
   ["Bruto", COLOR.bruto],
   ["Semiacabado", COLOR.semi],
   ["Acabado", COLOR.final],
 ];
 const COLORES_TAPA: [string, number][] = [
   ["Sobrematerial de junta", 0x138787],
-  ["Sobremedida de los alojamientos", 0xf19a18],
+  ["Piel de fundición", COLOR.bruto],
   ["Aprietes", 0x365d9b],
 ];
 export const formato = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 3 });

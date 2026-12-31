@@ -98,6 +98,7 @@ export const colores = {
 export const estado = (e?: Ocupacion): keyof typeof ESTADOS =>
   !e ? "libre" : e.tipo === "fases" && e.persona != null ? "manual" : e.tipo;
 
+export const resaltarCorte = process.env.PLANTASIM_CORTE_VERDE === "1";
 export const COLOR = {
   bruto: 0x8b8a86,
   semi: 0xaeb6bc,

@@ -116,6 +116,14 @@ Los encuadres toman como referencia el [planeado de culata de Sandvik](https://w
 
 En TAP-01 se reproduce el ciclo completo, con los tres mandrinados, los cambios de herramienta, los relevos de aprietes y el planeado con arco R80. Las trayectorias salen de `recorrido_tap01` en el [cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py). El [programa de Fusion Manufacture](../scripts/definicion_piezas/fusion/generar_cam_tap01.py) las genera como operaciones CAM y contrasta el NC con ellas. Cada fase del motor dura más que sus movimientos. La herramienta espera esa diferencia en el punto de cambio. La retirada del sobrematerial se aproxima por celdas de 0,8 mm a partir de la [escena de Blender](../data/cad/estudio/TAP-01-R80.blend). Si cambia el planeado, hay que actualizar la escena y su mapa de contactos. Las posiciones y la carrera de los aprietes proceden del [útil de estudio](../scripts/fabricacion/amarres/util_tap01.py). Cada apriete nuevo sujeta antes de soltar el anterior, y su momento dentro de la fase es ilustrativo.
 
+En OP-110, gira la vista hacia la brida y acerca la cámara para seguir la broca.
+La [carrera programada](../scripts/fabricacion/calcular_taladrado_brida_ciguenal.py)
+incluye la punta y la salida adicional. Las caras ya están refrentadas. Cada agujero conserva
+su material hasta que le toca. El fondo se aproxima mediante 32 coronas concéntricas.
+La punta abre primero el centro y el diámetro completo sale después. Al retirar la herramienta
+el agujero sigue abierto. Para resaltar en verde las caras en curso, inicia el visor con
+`$env:PLANTASIM_CORTE_VERDE = '1'` en PowerShell.
+
 En las demás operaciones, [`exportar_piezas.py`](../scripts/simulacion/exportar_piezas.py) agrupa las caras de los STEP según la operación que las trabaja. El color distingue la superficie bruta, la semiacabada, la acabada y la que está en curso. El tiempo de corte de la fase se reparte por igual entre las superficies. Ese reparto, el orden de las pasadas y el giro del cigüeñal son ilustrativos. La culata usa los diámetros de herramienta de las [rutas de fabricación](../docs/rutas-fabricacion.md). Las muelas y los útiles de torno del cigüeñal son esquemáticos. Al iniciar el corte de culata y el torneado se pasa a la malla de entrega. En TAP-01 la primera pasada parte de los pasos cónicos de fundición, aproximados por capas de 0,5 mm. La vista no comprueba colisiones.
 
 ### Límites del movimiento en las máquinas
