@@ -6,10 +6,13 @@ material retira la herramienta y encontrar esa misma pieza, con el trabajo ya he
 siguiente. Ahora las tres familias parecen mezcladas en las estanterías y muchas piezas parecen
 terminadas antes del primer corte.
 
-Primero quiero revisar la organización de los almacenes. Después, aclarar qué compramos y qué
-fabricamos antes de cambiar los CAD y la animación. Las alternativas de este archivo siguen abiertas.
+Primero quiero revisar la organización de los almacenes (sección 1) y después llevar las
+preformas adoptadas y la retirada progresiva de material a los CAD de presentación y a la
+animación en PlantaSim (sección 3). La definición geométrica de las preformas y su impacto en
+planta, campañas, DWG y costes (sección 2) ya están resueltos e integrados en `main` (`#91`).
+Las secciones 1 y 3 siguen abiertas.
 
-## 1. Qué puede compartir estantería
+## 1. Qué puede compartir estantería *(pendiente)*
 
 En las jornadas normal y con avería, cada bastidor lleva una sola familia y se respetan los circuitos
 de preformas y de terminado. La mezcla se da **entre bastidores vecinos**. Al guardar, la
@@ -38,63 +41,40 @@ permiten cada ubicación. Para decidir, comparar capacidad útil, faltas de siti
 a línea y expedición. La jornada usa tiempos de ciclo por almacén e interfaz. Acercar un bastidor
 en pantalla no demuestra un ahorro de tiempo.
 
-## 2. Qué forma tiene la pieza que recibimos
+## 2. Qué forma tiene la pieza que recibimos *(resuelto en `main`, `#91`)*
 
 La [definición geométrica de las tres preformas](../docs/definicion-preformas.md) recoge qué trae
-cada pieza y qué retira cada operación. Los tres sólidos adoptados sirven como forma de entrada para
-representar el primer corte.
+cada pieza y qué retira cada operación. Quedan adoptados los tres sólidos de entrada
+(`preforma-culata`, `preforma-tapa-culata` y `preforma-ciguenal`, en `.step` y `.f3d` editables en
+[data/cad/README.md](../data/cad/README.md)), junto con sus efectos en planta:
 
-El [estudio de costes](../docs/costes-fabricacion.md) parte de preformas compradas. El tocho de
-acero que entra en la forja y el aluminio que se vierte en el molde pertenecen al proceso del
-proveedor. Quiero distinguir la pieza recién conformada, la que se recibe tras las operaciones
-del proveedor y la que se entrega tras el mecanizado. Los [STEP de entrada y entrega](../data/cad/README.md)
-son nominales de estudio. Que uno contenga al otro no demuestra que el molde o la matriz puedan
-producir todos sus detalles.
+- **Culata:** guías macizas taladradas con broca plana; conducto longitudinal `CUL-6` y ramales
+  entregados hechos y cerrados por el proveedor.
+- **Tapa de culata:** inyección de aluminio con siete pasos cónicos (Ø8 mm en junta y Ø7,4 mm en
+  brida), 1,5 mm de reserva en la junta y amarre comprobado con paredes conservadas a 1,5° bajo
+  precarga y fuerzas de corte.
+- **Cigüeñal:** forja contrastada frente a variación de equilibrado; se adopta `OP-15` (centrado
+  por masas `Schenck 400 TBTZ`) antes de `OP-20` entre puntos (`Haas ST-30L` con plato compensador
+  `SMW-Autoblok CSC-260`), se ajustan la plantilla (`CIG`), la flota AGV de acero, los planos DWG
+  ([planta-maquinaria.dwg](../data/maquinaria-3d/planta-maquinaria.dwg) en A2 1:400 y
+  [plano_planta_industrial.dwg](../data/cad/planos/plano_planta_industrial.dwg)), la valoración de
+  `OP-15` en [costes-fabricacion.md](../docs/costes-fabricacion.md) y todas las campañas de
+  simulación.
 
-### Culata
+Quedan anotados como flecos de detalle (no bloquean la sección 1): confirmar la brida adaptadora
+`A2-6`/`A8` del `CSC-260` (sin tarifa pública) y sustituir los brutos anteriores en los bancos,
+amarres Lagun y la escena piloto `TAP-01` al abordar la sección 3.
 
-En [Zhengheng, 00:38 y 01:28](https://www.youtube.com/watch?v=ohKjq87UOGo&t=38s), se colocan los
-machos que dejan huecos al retirar la arena y se extrae la culata con metal de alimentación todavía
-unido. [FATA, desde 01:54](https://www.youtube.com/watch?v=ElztG1-fxWE&t=114s), muestra el desarenado.
-Queda por concretar el estado de recepción tras cortar las mazarotas y limpiar la pieza.
-
-En la preforma `PF-CUL-J` y la entrega `CUL-E-02` coinciden los ejes y diámetros nominales de las
-43 paredes cilíndricas de `CUL-5`. El recuento es de caras, no de agujeros independientes. En
-`CUL-6` hay una superficie cilíndrica longitudinal de Ø6 mm y 539,4 mm de extensión axial en ambos
-modelos. El sólido cierra los dos extremos sobre ese eje. La [ruta](../docs/rutas-fabricacion.md)
-asigna a estos grupos limpieza y control. La geometría por sí sola no identifica la función del
-conducto ni permite suponer que se taladra desde un extremo.
-
-Las guías llegan macizas y se taladran con broca de punta plana. El proveedor entrega el conducto y sus
-ramales hechos y cerrados.
-
-### Tapa de culata
-
-En [Task Tools, 00:00–00:26](https://www.youtube.com/watch?v=88QPq_LRCLg), la prensa separa el
-canal de alimentación de una tapa que ya tiene su contorno. El encuadre no permite determinar cómo
-se obtuvieron sus orificios. Nuestra [tapa de aluminio inyectado](../docs/definicion-tecnica-piezas.md)
-llega con siete pasos cónicos, Ø8 mm en la junta y Ø7,4 mm en la brida, que se amplían a Ø10 mm, y con
-1,5 mm de reserva en la junta.
-
-### Cigüeñal
-
-En Riken se pasa del [tocho caliente, 05:34](https://www.youtube.com/watch?v=4NTKbSLObM8&t=334s),
-a [piezas ya conformadas, 09:17](https://www.youtube.com/watch?v=4NTKbSLObM8&t=557s).
-En [H. E. USA, 03:33](https://www.youtube.com/watch?v=-xujg0RkVZQ&t=213s), se aprecian la textura
-de forja, los encuentros redondeados y la marca del recorte. Quiero contrastar radios, salidas de
-matriz y reservas de apoyos, muñequillas y extremos con el [forjado de estudio](../docs/diseno-fabricacion-estudio.md).
-Las galerías y los agujeros de brida parten de material macizo. Para las galerías manda la ruta
-aprobada de cuatro taladros rectos de `OP-60`, distinta del STEP original.
-
-## 3. Qué debe cambiar al mecanizar
+## 3. Qué debe cambiar al mecanizar *(pendiente)*
 
 Los [bastidores del visor](../visor/kit/exts/plantasim.simulador/plantasim/simulador/logistica.py)
 cambian de modelo según el circuito y reutilizan la misma pieza por familia. En la vista **Pieza**,
 el [exportador](../scripts/simulacion/exportar_piezas.py) agrupa caras de los sólidos finales y el
 [visor](../visor/pieza.mts) colorea el avance. [TAP-01](../visor/tapa.mts) ya aproxima la retirada
-de material en los orificios y la junta.
+de material en los orificios y la junta, pero todavía sobre la geometría anterior de la tapa.
 
-Quiero usar el bruto de recepción en el camión, el almacén y la carga de la primera máquina.
+Quiero usar los brutos de recepción ya adoptados en el camión, el almacén y la carga de la primera
+máquina (incluyendo `OP-15` en cigüeñal y la sustitución en bancos, amarres Lagun y `TAP-01`).
 Como primera prueba, seguir uno de los diez taladros de brida de `OP-110` desde la cara ya
 refrentada. Debe verse cómo penetra la punta, cuándo atraviesa la cara opuesta y cómo queda
 abierto el agujero al retirar la broca. Al retroceder y volver al mismo instante debe quedar
