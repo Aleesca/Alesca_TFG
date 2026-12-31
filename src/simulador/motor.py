@@ -69,6 +69,11 @@ class Suboperacion:
     lote_preparacion: int
     grupo: str  # Cuenta las piezas de cada lote de preparación, para toda la planta.
 
+    @property
+    def preparacion_por_pieza_s(self) -> float:
+        """Solo el prorrateo periódico. Los cambios de amarre se cobran al intervenir."""
+        return self.preparacion_s / self.lote_preparacion if self.lote_preparacion else 0.0
+
 
 @dataclass(frozen=True)
 class Paso:

@@ -112,18 +112,20 @@ def test_preparacion_global_conserva_los_segundos_con_dos_unidades():
 def test_un_centro_compartido_cambia_de_amarre_por_campanas():
     # 'c' hace el primer paso y el tercero. Una unidad queda fija en cada uno y la compartida
     # pasa al tercero cuando hay cuatro piezas esperando y ya ha hecho cuatro.
-    def tramos(campanas, lote_fino=0):
+    def tramos(campanas, lote_fino=0, verificar_s=0):
         ruta = (
-            motor.Paso("c", 1, (motor.Suboperacion("bruto", 10, 100, 0, "bruto"),)),
+            motor.Paso("c", 1, (motor.Suboperacion("bruto", 10, 50, 0, "bruto"),)),
             paso("b", 1),
             motor.Paso("c", 1, (motor.Suboperacion("fino", 60, 100, lote_fino, "fino"),)),
         )
-        res = motor.simular(
+        res = simular_turnos(
             {"CUL": ruta},
             {"c": 3, "b": 1},
             [motor.Llegadas("CUL", 12, 0)],
             campanas=campanas,
-            comprobar=True,
+            ventana=(0, 2000),
+            dotacion={"c": 3, "b": 1},
+            verificacion_s={"c": verificar_s},
         )
         assert res.terminadas["CUL"] == 12
         por_unidad = {}
@@ -141,6 +143,7 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
     assert unidades[2] == ["bruto"] * 4 + ["fino"] * (len(unidades[2]) - 4)
     assert len(unidades[2]) >= 8
     assert preparacion_s == 100
+    assert tramos({"c": 4}, verificar_s=20)[1] == 100 + 20
     # Si cada pieza fina abre lote, montar el útil no añade otra preparación.
     assert tramos({"c": 4}, lote_fino=1)[1] == 1200
     # Sin campañas las tres alternan sin coste.

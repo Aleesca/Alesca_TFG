@@ -742,7 +742,7 @@ class _SimuladorRepartoLocal:
         """Arranca una pieza en ``m`` con reglaje de grupo cada 20 entradas."""
         g = m.grupo
         sub = self.cul_subs[g]
-        toca_reglaje = self.iniciadas[g] % sub.lote_preparacion == 0
+        toca_reglaje = sub.lote_preparacion > 0 and self.iniciadas[g] % sub.lote_preparacion == 0
         prep = sub.preparacion_s if toca_reglaje else 0.0
         m.fases = deque(self.fases_grupo[g])
         if prep > 0:
@@ -1262,7 +1262,7 @@ class _SimuladorRepartoLocal:
             if abs(espera - self.pers_espera_grupo_s[g]) > 1e-4:
                 raise AssertionError(f"Descuadre de espera personal en {nombre}")
             sub = self.cul_subs[g]
-            carga = sub.proceso_s + sub.preparacion_s / sub.lote_preparacion
+            carga = sub.proceso_s + sub.preparacion_por_pieza_s
             grupos[nombre] = {
                 "centros": len(self.cncs[g]),
                 "proceso_s_por_entrada": _r3(proceso / n_win),

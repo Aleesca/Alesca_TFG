@@ -112,7 +112,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
         for i, paso in enumerate(ruta, 1):
             for sub in paso.suboperaciones:
                 manual = sum(fase.duracion_s for fase in opciones["fases"][sub.id] if fase.manual)
-                prep = sub.preparacion_s / sub.lote_preparacion if sub.lote_preparacion else 0.0
+                prep = sub.preparacion_por_pieza_s
                 cargas["personal", grupos[paso.recurso]][f] += manual / paso.piezas_ciclo + prep
             for auditoria in opciones["auditorias"].get((f, i), ()):
                 cargas["laboratorio", "tecnico"][f] += auditoria.tecnico_s / auditoria.cada

@@ -73,9 +73,7 @@ def revenido(entradas, disponibilidad):
     segundos = Counter()
     for otro in rutas["CIG"]:
         segundos[otro.recurso] += sum(
-            s.proceso_s / otro.piezas_ciclo
-            + (s.preparacion_s / s.lote_preparacion if s.lote_preparacion else 0.0)
-            for s in otro.suboperaciones
+            s.proceso_s / otro.piezas_ciclo + s.preparacion_por_pieza_s for s in otro.suboperaciones
         )
     capacidad = {r: parque[r] * 3600 / t * disponibilidad for r, t in segundos.items()}
     cuello = min(capacidad, key=capacidad.get)
