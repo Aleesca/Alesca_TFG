@@ -56,6 +56,19 @@ def test_reparto_y_contador_independientes(rotar, local, esperado):
     assert res.preparacion_s["m"] == esperado
 
 
+def test_sin_verificar_reglaje_se_mantiene_la_comprobacion_de_apertura():
+    res = simular_turnos(
+        {"CUL": (paso("m", 10, preparacion_s=5),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        ventana=(0, 100),
+        aperturas_s=(0,),
+        verificacion_s={"m": 20},
+        verificar_reglaje=False,
+    )
+    assert fines(res) == [35, 50]
+
+
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
     resultado = motor.simular(
         {"CUL": (paso("m", 20, piezas=4),)},
@@ -99,13 +112,12 @@ def test_preparacion_global_conserva_los_segundos_con_dos_unidades():
 def test_un_centro_compartido_cambia_de_amarre_por_campanas():
     # 'c' hace el primer paso y el tercero. Una unidad queda fija en cada uno y la compartida
     # pasa al tercero cuando hay cuatro piezas esperando y ya ha hecho cuatro.
-    ruta = (
-        motor.Paso("c", 1, (motor.Suboperacion("bruto", 10, 100, 0, "bruto"),)),
-        paso("b", 1),
-        motor.Paso("c", 1, (motor.Suboperacion("fino", 60, 100, 0, "fino"),)),
-    )
-
-    def tramos(campanas):
+    def tramos(campanas, lote_fino=0):
+        ruta = (
+            motor.Paso("c", 1, (motor.Suboperacion("bruto", 10, 100, 0, "bruto"),)),
+            paso("b", 1),
+            motor.Paso("c", 1, (motor.Suboperacion("fino", 60, 100, lote_fino, "fino"),)),
+        )
         res = motor.simular(
             {"CUL": ruta},
             {"c": 3, "b": 1},
@@ -129,6 +141,8 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
     assert unidades[2] == ["bruto"] * 4 + ["fino"] * (len(unidades[2]) - 4)
     assert len(unidades[2]) >= 8
     assert preparacion_s == 100
+    # Si cada pieza fina abre lote, montar el útil no añade otra preparación.
+    assert tramos({"c": 4}, lote_fino=1)[1] == 1200
     # Sin campañas las tres alternan sin coste.
     assert tramos({})[1] == 0
 
