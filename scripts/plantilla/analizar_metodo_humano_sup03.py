@@ -300,7 +300,7 @@ def _desglosar_op20(ruta_cig: dict, encaje_comercial: dict) -> dict:
             "duracion_s": 9.0,
             "manual": True,
             "personas_requeridas": 1,
-            "descripcion": "Presentación de forja (30,413 kg) en cuna de entrada, verificación de referencia axial y validación de ciclo.",
+            "descripcion": "Presentación de forja (31,375 kg) en cuna de entrada, verificación de referencia axial y validación de ciclo.",
         },
         {
             "orden": 2,
@@ -354,7 +354,7 @@ def _desglosar_op20(ruta_cig: dict, encaje_comercial: dict) -> dict:
         "cargador_definido": {
             "tipo": "cargador_portico_gantry_doble_pinza_integrado",
             "capacidad_minima_kg": 50.0,
-            "masa_forja_kg": 30.413,
+            "masa_forja_kg": 31.375,
             "interfaz": "Cunas de entrada/salida con indexado y contrapunto hidráulico CNC",
             "resuelve_tramo_indeterminado_12s": True,
         },

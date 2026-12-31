@@ -1,9 +1,9 @@
-"""Construye en Fusion las revisiones propuestas de culata y tapa y las contrasta con su entrega.
+"""Construye en Fusion las preformas de culata, tapa y cigüeñal y las contrasta con su entrega.
 
 Ejecutar en Fusion MCP como script (definir TFG_ROOT si el repositorio no está en
-~/Projects/00_TFG). Trabaja en un documento nuevo que cierra sin guardar, escribe los STEP propuestos en
+~/Projects/00_TFG). Trabaja en un documento nuevo que cierra sin guardar, escribe los STEP en
 data/cad/estudio, los reimporta y emite un JSON que se registra con registrar_preformas.py.
-Las preformas vigentes no se modifican.
+Cada una parte de la preforma anterior, que no se modifica.
 """
 
 import hashlib
@@ -20,14 +20,19 @@ CAD = "data/cad/"
 CULATA = (
     CAD + "estudio/preforma-culata-juntas.step",
     CAD + "estudio/culata-radios-estudio.step",
-    CAD + "estudio/preforma-culata-reservas-propuesta.step",
+    CAD + "estudio/preforma-culata.step",
 )
 TAPA = (
     CAD + "estudio/preforma-tapa-culata-estudio.step",
     CAD + "CAD - Piezas/Tapa Culata.step",
-    CAD + "estudio/preforma-tapa-culata-salidas-propuesta.step",
+    CAD + "estudio/preforma-tapa-culata.step",
 )
-CIGUENAL = (CAD + "estudio/preforma-ciguenal-reservas-axiales.step", CAD + "Ciguenal.step")
+CIGUENAL = (
+    CAD + "estudio/preforma-ciguenal-reservas-axiales.step",
+    CAD + "Ciguenal.step",
+    CAD + "estudio/preforma-ciguenal.step",
+)
+ESTADOS = ("anterior", "entrega", "adoptada")
 
 # Culata, coordenadas de pieza en mm.
 Z_CIERRES = 80.559146
@@ -46,8 +51,23 @@ S_JUNTA = 82.141
 RESERVA_JUNTA = 1.5
 ESPESOR_BRIDA = 11.5
 DIAMETRO_PRENUCLEO_TAPA = 7.0
+DIAMETRO_BRIDA = 7.4
 SALIDA_PASADOR = 1.5
 DIAMETRO_CANAL = 11.0
+
+# Cigüeñal: partición en Y = 0, salida de los brazos y reserva axial de hombros. Cada hombro es
+# (x de entrega, normal, z del eje, radio interior, radio exterior); interior 0 es disco completo.
+SALIDA_BRAZOS = 1.0
+RESERVA_AXIAL = 1.5
+HOMBROS = (
+    *((x, n, 0.0, 0.0, 35.5) for x, n in ((-144, 1), (-224, -1), (-258, 1), (-338, -1))),
+    *((x, n, 0.0, 0.0, 35.5) for x, n in ((-372, 1), (-452, -1), (-486, 1), (-566, -1))),
+    (-638, 1, 0.0, 0.0, 35.5),
+    *((x, n, 44.0, 0.0, 35.5) for x, n in ((-163.5, -1), (-204.5, 1), (-505.5, -1), (-546.5, 1))),
+    *((x, n, -44.0, 0.0, 35.5) for x, n in ((-277.5, -1), (-318.5, 1), (-391.5, -1), (-432.5, 1))),
+    (-640, 1, 0.0, 37.0, 78.0),
+    (-76, 1, 0.0, 0.0, 30.0),
+)
 
 # Secciones de control: familia, eje normal y cota.
 SECCIONES = (
@@ -57,11 +77,12 @@ SECCIONES = (
     ("culata", "y", 73.445),
     ("tapa", "x", -83.525),
     ("ciguenal", "y", 0.0),
-    ("ciguenal", "x", -556.0),
+    ("ciguenal", "z", -30.0),
 )
 
 DIF = adsk.fusion.BooleanTypes.DifferenceBooleanType
 INT = adsk.fusion.BooleanTypes.IntersectionBooleanType
+UNI = adsk.fusion.BooleanTypes.UnionBooleanType
 
 
 def punto(x, y, z):
@@ -146,18 +167,18 @@ def prolongar(comp, caras, distancia):
         raise RuntimeError("La reserva no se ha unido al cuerpo")
 
 
-def proponer_culata(root, vigente, entrega):
+def construir_culata(root, anterior, entrega):
     """Completa la reserva de los planos z, abre las bocas de distribución y maciza las guías."""
-    c = vigente.boundingBox
+    c = anterior.boundingBox
     x0, x1 = c.minPoint.x * 10 - 5, c.maxPoint.x * 10 + 5
-    q = vigente
+    q = anterior
     for y0, y1 in BOCAS_DISTRIBUCION_Y:
         q = operar(q, caja(x0, x1, y0, y1, Z_CIERRES, Z_CIERRES + RESERVA_PLANOS + 1), DIF)
     sobrante = operar(q, entrega, DIF)
     for s in (1, -1):
         y0, y1 = sorted((s * ESQUINAS_Y[0], s * ESQUINAS_Y[1]))
         q = operar(q, operar(sobrante, caja(x0, x1, y0, y1, *ESQUINAS_Z), INT), DIF)
-    comp = nuevo(root, q, "PF-CUL propuesta")
+    comp = nuevo(root, q, "PF-CUL provisional")
     guias = [
         f
         for f in comp.bRepBodies[0].faces
@@ -203,10 +224,10 @@ def abscisa_junta(f):
     return (o.y * COS8 - o.z * SEN8) * 10
 
 
-def proponer_tapa(root, vigente):
+def construir_tapa(root, anterior):
     """Conifica los siete prenúcleos y abre rectos los canales Ø11 en la reserva de junta."""
     tbm = adsk.fusion.TemporaryBRepManager.get()
-    comp = nuevo(root, vigente, "PF-TAP propuesta")
+    comp = nuevo(root, anterior, "PF-TAP provisional")
     cilindros = [f for f in comp.bRepBodies[0].faces if isinstance(f.geometry, adsk.core.Cylinder)]
     agujeros, canales = (
         [f for f in cilindros if abs(f.geometry.radius * 20 - d) < 1e-3]
@@ -226,9 +247,10 @@ def proponer_tapa(root, vigente):
     q = comp.bRepBodies[0]
     s0 = S_JUNTA - RESERVA_JUNTA
     s1 = s0 + ESPESOR_BRIDA
-    # Ø7 en la cara de brida, para no aumentar la primera pasada. El cono rebasa 1 mm cada cara.
+    # El diámetro se fija en la cara de brida, donde más corta la primera pasada. El cono rebasa 1 mm
+    # cada cara.
     pendiente = math.tan(math.radians(SALIDA_PASADOR))
-    r1 = DIAMETRO_PRENUCLEO_TAPA / 2 - pendiente
+    r1 = DIAMETRO_BRIDA / 2 - pendiente
     r0 = r1 + (ESPESOR_BRIDA + 2) * pendiente
     for x, t in ejes:
         cono = tbm.createCylinderOrCone(
@@ -247,7 +269,64 @@ def proponer_tapa(root, vigente):
             )
         )
         q = operar(q, prisma, DIF)
-    return nuevo(root, q, "PF-TAP propuesta final")
+    return nuevo(root, q, "PF-TAP")
+
+
+def caras_brazo(entrega):
+    """Caras planas de los brazos, paralelas a la apertura de la estampa."""
+    x = adsk.core.Vector3D.create(1, 0, 0)
+    return [
+        f
+        for f in entrega.faces
+        if isinstance(f.geometry, adsk.core.Plane)
+        and abs(f.geometry.normal.dotProduct(x)) > 0.999999
+        and f.area * 100 > 5000
+        and -565 < f.pointOnFace.x * 10 < -145
+    ]
+
+
+def cuna_salida(entrega, cara, fondo):
+    """Material que añade la salida a una cara de brazo: máximo en Y = 0 y nulo en |Y| = fondo."""
+    tbm = adsk.fusion.TemporaryBRepManager.get()
+    _, n = cara.evaluator.getNormalAtPoint(cara.pointOnFace)
+    x0 = cara.pointOnFace.x * 10
+    x1 = x0 + n.x * fondo * math.tan(math.radians(SALIDA_BRAZOS))
+    # La entrega desplazada ocupa la capa con el contorno completo del brazo, sin hueco en el collar.
+    desplazada = tbm.copy(entrega)
+    traslado = adsk.core.Matrix3D.create()
+    traslado.translation = adsk.core.Vector3D.create((x1 - x0) / 10, 0, 0)
+    tbm.transform(desplazada, traslado)
+    placa = operar(desplazada, caja(min(x0, x1), max(x0, x1), -100, 100, -100, 100), INT)
+    # Dos caras inclinadas de salida: se retira lo que queda por fuera de cada una.
+    for s in (1, -1):
+        a = math.radians(SALIDA_BRAZOS)
+        largo = adsk.core.Vector3D.create(-n.x * math.sin(a), s * math.cos(a), 0)
+        fuera = adsk.core.Vector3D.create(n.x * math.cos(a), s * math.sin(a), 0)
+        centro = [x0 + fuera.x * 10, s * fondo + fuera.y * 10, 0.0]
+        prisma = tbm.createBox(
+            adsk.core.OrientedBoundingBox3D.create(punto(*centro), largo, fuera, 40.0, 2.0, 40.0)
+        )
+        placa = operar(placa, prisma, DIF)
+    return placa
+
+
+def construir_ciguenal(root, anterior, entrega):
+    """Da salida a los brazos y completa la reserva axial de los hombros."""
+    tbm = adsk.fusion.TemporaryBRepManager.get()
+    caras = caras_brazo(entrega)
+    if len(caras) != 16:
+        raise RuntimeError(f"Se esperaban 16 caras de brazo y hay {len(caras)}")
+    fondo = max(abs(p.y) * 10 for f in caras for arista in f.edges for p in trazo(arista))
+    q = anterior
+    for f in caras:
+        q = operar(q, cuna_salida(entrega, f, fondo), UNI)
+    for x, n, z, r0, r1 in HOMBROS:
+        a, b = punto(x - n * 0.1, 0, z), punto(x + n * RESERVA_AXIAL, 0, z)
+        anillo = tbm.createCylinderOrCone(a, r1 / 10, b, r1 / 10)
+        if r0:
+            anillo = operar(anillo, tbm.createCylinderOrCone(a, r0 / 10, b, r0 / 10), DIF)
+        q = operar(q, anillo, UNI)
+    return nuevo(root, q, "PF-CIG"), round(fondo, 2)
 
 
 def reserva_ausente(root, preforma, entrega, z, sentido):
@@ -294,28 +373,22 @@ def seccion(cuerpo, eje, cota):
     return lineas
 
 
-def paredes_sin_salida(preforma, entrega, direccion, particion):
-    """Caras planas conservadas y paralelas a la apertura, y su distancia máxima a la partición."""
-    d = adsk.core.Vector3D.create(*direccion)
-    caras, distancia = 0, 0.0
-    for f in preforma.faces:
-        g = f.geometry
-        if (
-            isinstance(g, adsk.core.Plane)
-            and abs(g.normal.dotProduct(d)) < 1e-4
-            and entrega.pointContainment(f.pointOnFace)
-            == adsk.fusion.PointContainment.PointOnPointContainment
-        ):
-            caras += 1
-            for p in (p for arista in f.edges for p in trazo(arista)):
-                distancia = max(distancia, abs(p.asVector().dotProduct(d) * 10 - particion))
-    return {"caras_planas": caras, "distancia_maxima_mm": round(distancia, 2)}
+def propiedades(cuerpo):
+    """Volumen, centro de gravedad y caja envolvente."""
+    cg = cuerpo.getPhysicalProperties(
+        adsk.fusion.CalculationAccuracy.VeryHighCalculationAccuracy
+    ).centerOfMass
+    c = cuerpo.boundingBox
+    return {
+        "volumen_mm3": round(volumen(cuerpo), 1),
+        "cg_mm": [round(v * 10, 3) for v in cg.asArray()],
+        "caja_mm": [[round(v * 10, 3) for v in p.asArray()] for p in (c.minPoint, c.maxPoint)],
+    }
 
 
 def contrastar(preforma, entrega):
-    """Volumen y contraste en los dos sentidos."""
+    """Diferencia con la entrega en los dos sentidos."""
     return {
-        "volumen_mm3": round(volumen(preforma), 1),
         "entrega_fuera_de_preforma_mm3": round(volumen(operar(entrega, preforma, DIF)), 3),
         "preforma_fuera_de_entrega_mm3": round(volumen(operar(preforma, entrega, DIF)), 1),
     }
@@ -330,41 +403,41 @@ def evaluar():
     root = design.rootComponent
     cuerpos, familias = {}, {}
     for familia, rutas in (("culata", CULATA), ("tapa", TAPA), ("ciguenal", CIGUENAL)):
-        c = {"vigente": importar(root, rutas[0]), "entrega": importar(root, rutas[1])}
+        c = {"anterior": importar(root, rutas[0]), "entrega": importar(root, rutas[1])}
         if familia == "culata":
-            q = proponer_culata(root, c["vigente"], c["entrega"]).bRepBodies[0]
-            exportar(nuevo(root, abrir_camaras(q), "PF-CUL propuesta final"), rutas[2])
+            q = construir_culata(root, c["anterior"], c["entrega"]).bRepBodies[0]
+            exportar(nuevo(root, abrir_camaras(q), "PF-CUL"), rutas[2])
         elif familia == "tapa":
-            exportar(proponer_tapa(root, c["vigente"]), rutas[2])
-        if len(rutas) == 3:
-            c["propuesta"] = importar(root, rutas[2])
+            exportar(construir_tapa(root, c["anterior"]), rutas[2])
+        else:
+            comp, fondo = construir_ciguenal(root, c["anterior"], c["entrega"])
+            exportar(comp, rutas[2])
+        c["adoptada"] = importar(root, rutas[2])
         cuerpos[familia] = c
         familias[familia] = {
             clave: {
                 "step": ruta,
                 "sha256": hashlib.sha256((ROOT / ruta).read_bytes()).hexdigest(),
+                **propiedades(c[clave]),
                 **({} if clave == "entrega" else contrastar(c[clave], c["entrega"])),
             }
-            for clave, ruta in zip(("vigente", "entrega", "propuesta"), rutas, strict=False)
+            for clave, ruta in zip(ESTADOS, rutas, strict=True)
         }
-        if "propuesta" in c:
-            familias[familia]["cambio_mm3"] = {
-                "anadido": round(volumen(operar(c["propuesta"], c["vigente"], DIF)), 1),
-                "retirado": round(volumen(operar(c["vigente"], c["propuesta"], DIF)), 1),
-            }
+        familias[familia]["cambio_mm3"] = {
+            "anadido": round(volumen(operar(c["adoptada"], c["anterior"], DIF)), 1),
+            "retirado": round(volumen(operar(c["anterior"], c["adoptada"], DIF)), 1),
+        }
     c = cuerpos["culata"]
-    for estado in ("vigente", "propuesta"):
+    for estado in ("anterior", "adoptada"):
         familias["culata"][estado]["reserva_ausente"] = {
             "cierres": reserva_ausente(root, c[estado], c["entrega"], Z_CIERRES, 1),
             "plano_inferior": reserva_ausente(root, c[estado], c["entrega"], 0.0, -1),
         }
-    for familia, direccion, particion in (
-        ("tapa", (0, SEN8, COS8), S_JUNTA - RESERVA_JUNTA),
-        ("ciguenal", (0, 1, 0), 0.0),
-    ):
-        familias[familia]["paredes_sin_salida"] = paredes_sin_salida(
-            cuerpos[familia]["vigente"], cuerpos[familia]["entrega"], direccion, particion
-        )
+    familias["ciguenal"]["salida_brazos"] = {
+        "salida_grados": SALIDA_BRAZOS,
+        "distancia_maxima_a_particion_mm": fondo,
+        "reserva_axial_hombros_mm": RESERVA_AXIAL,
+    }
     secciones = [
         {
             "familia": familia,
@@ -375,7 +448,7 @@ def evaluar():
         for familia, eje, cota in SECCIONES
     ]
     familias["tapa"]["pasador"] = {
-        "diametro_brida_mm": DIAMETRO_PRENUCLEO_TAPA,
+        "diametro_brida_mm": DIAMETRO_BRIDA,
         "espesor_mm": ESPESOR_BRIDA,
         "salida_grados": SALIDA_PASADOR,
     }

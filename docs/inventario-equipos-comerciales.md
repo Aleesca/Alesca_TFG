@@ -18,14 +18,14 @@ El corte presupuestado (`3` pistas de `20 mm`, `ap = 2,1 mm`, `vc = 180 m/min`,
 
 - **Apto en cribado geométrico — Haas ST-30L:** Z `1.587 mm`, `22,4 kW`, volteo
   `Ø533 mm` (corte `Ø381` BOT / `Ø349 mm` BMT65), cuerpo `5,389 × 2,500 × 2,289 m`
-  (`8,389 × 6,500 m` con bandas `1,5/2,0 m`); admite `30,413 kg`
+  (`8,389 × 6,500 m` con bandas `1,5/2,0 m`); admite `31,375 kg`
   (`113/227 kg` plato/contrapunto, con luneta o contrapunto obligatorios por
   `L/D > 3`). [Ficha](https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html) ·
   [Plano](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30l-ly-35l-ly_mld_2020-07.pdf) ·
   [RD0036](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/lathe-work-piece-weight-limits.html).
 - **Alternativa sin plano público ni pórtico suficiente — CMZ TA Z1100:** Z
   `1.100 mm`, torneado `Ø460 mm`, sin plano de instalación publicado y con pórtico
-  `GL20II` (`20 kg` / `2×10 kg`) insuficiente para `30,413 kg` (requiere `GL 100`
+  `GL20II` (`20 kg` / `2×10 kg`) insuficiente para `31,375 kg` (requiere `GL 100`
   o solución OEM). [Serie TA](https://www.cmz.com/en/ta-series/) ·
   [GL20II](https://www.cmz.com/es/gantry-loader/).
 - Pendientes en ambos: ciclo ofertado, tres posiciones de amarre, volteo libre

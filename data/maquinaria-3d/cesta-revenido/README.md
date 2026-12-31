@@ -11,7 +11,7 @@ tomarla por debajo con una
 
 | Geometría | Procedencia |
 | --- | --- |
-| Límites de 1.000 × 2.250 × 1.000 mm y 1.500 kg brutos | Horno, según el catálogo de Nabertherm. Con 36 piezas de 30,413 kg quedan 405 kg para la tara. |
+| Límites de 1.000 × 2.250 × 1.000 mm y 1.500 kg brutos | Horno, según el catálogo de Nabertherm. Con 36 piezas de 31,375 kg, la masa del forjado sin mecanizar, quedan 370 kg para la tara. |
 | Cesta de 2.200 × 952 × 980 mm | Diseño propio. Deja 25 mm por extremo, 24 mm por lado y 20 mm arriba. |
 | Base con cuatro apoyos por lado, 100 mm libres y 690 mm entre patas centrales | Diseño propio para horquillas de 620 mm de ancho a 80 mm de altura. Quedan 35 mm por lado y 20 mm por encima. |
 | Cuatro bandejas apiladas con postes y centradores | Diseño propio. Cada bandeja se carga por arriba antes de colocar la siguiente. |

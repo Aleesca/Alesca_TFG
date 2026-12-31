@@ -1509,7 +1509,7 @@ Los `29` puestos base + `OP-95` + `OP-20-RES` (`ruta-tiempos-ciguenal.json`,
 `mecanica-ciguenal.json`; [recursos](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad))
 fijan: `OP-20` con `OP-20-RES`, las turn-mill de `OP-30–50`,
 `OP-95` condicional solo si `PC-CIG-6` da `Ra > 0,25 µm` en cota; envolvente
-`726,70 × 152 × 160 mm` (`27,69 kg` / forja `30,413 kg`, volteos `Ø160` y
+`726,70 × 152 × 160 mm` (`27,69 kg` / forja `31,375 kg`, volteos `Ø160` y
 `Ø248 mm`); segregación física ferrosa/CBN/inducción y cunas no abrasivas tras
 `OP-90`; `OP-80` en cestas de `36` pz (`5.040 s/cesta` + `0,6 s/pz`) y `OP-130`
 (`<= 15,0 g·mm/plano`, `Ø8–Ø12 mm` en contrapesos, ligamento `>= 8 mm`).

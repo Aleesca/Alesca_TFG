@@ -56,6 +56,10 @@ def main():
                 * max(1, x["resultado_primero"]["desbaste"]["par_Nm"] / par_continuo)
                 for x in cierres
             )
+            # Las consultas no cubren las islas centrales: una pasada con la fresa de menor diámetro.
+            menor = min((x["resultado_primero"] for x in cierres), key=lambda r: r["DCX_mm"])
+            recorrido = base["longitud_islas_centrales_mm"] + menor["DCX_mm"]
+            t += 60 * recorrido / menor["desbaste"]["vf_mm_min"]
         elif model == "fresado_laterales":
             lateral_toolguide = datos.load(inputs["fuentes"]["toolguide_lateral_ra"])
             # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)
@@ -85,7 +89,12 @@ def main():
         elif model == "recorrido":
             t = feed_time(base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"])
         elif model == "guias":
-            t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
+            entrada = base["entrada_inclinada_mm"]
+            t = 8 * (
+                feed_time(entrada, 5.8, 80, 0.1 * base["factor_avance_entrada"])
+                + feed_time(16 - entrada, 5.8, 80, 0.1)
+                + feed_time(16, 6.005, 30, 0.05)
+            )
         elif model == "cajas":
             t = datos.load("data/fabricacion/tiempos-cajas-preliminares.json")[
                 "tiempo_corte_ocho_cajas_s"

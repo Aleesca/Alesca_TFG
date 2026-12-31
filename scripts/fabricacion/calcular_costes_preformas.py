@@ -4,9 +4,7 @@ import almacen_datos as datos
 
 ROOT = datos.ROOT
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
-CULATA = ROOT / "data/fabricacion/interfaces-laterales-culata.json"
-TAPA = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
-CIGUENAL = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
+PREFORMAS = ROOT / "data/definicion-piezas/resultados/definicion-preformas-fusion.json"
 DESTINO = ROOT / "data/costes/resultados/costes-preformas-v300000.json"
 
 REFERENCIAS = ROOT / "data/costes/fuentes/referencias-preformas.json"
@@ -143,9 +141,10 @@ def main() -> None:
     entradas = int(rend["entradas_planificadas_por_familia"])
     buenas = int(rend["buenas_por_familia"])
 
-    m_culata = round(datos.load(CULATA)["preforma"]["volumen_mm3"] * 1e-9 * 2660.0, 4)
-    m_tapa = float(datos.load(TAPA)["propiedades_fisicas_AC46000"]["preforma_entrada"]["masa_kg"])
-    m_ciguenal = round(float(datos.load(CIGUENAL)["candidate_mass_kg_at_7800"]), 3)
+    m_culata, m_tapa, m_ciguenal = (
+        datos.load(PREFORMAS, pointer=f"/familias/{familia}/adoptada/masa_nominal_kg")
+        for familia in ("culata", "tapa", "ciguenal")
+    )
 
     fuentes = datos.load(REFERENCIAS)
     valores = {f["id"]: f["valor"] for f in fuentes}

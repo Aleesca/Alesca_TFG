@@ -5,30 +5,42 @@ El [diseño de fabricación](diseno-fabricacion-estudio.md) es dueño de las res
 y las [rutas](rutas-fabricacion.md), de las operaciones. Las comprobaciones son digitales: no acreditan
 la capacidad de un proveedor ni sustituyen el diseño del molde, los machos o la estampa.
 
-## Conclusión por familia
+## Preformas adoptadas
 
-| Familia | ¿Se sostiene el STEP vigente? | Revisión propuesta |
+| Familia | Entrada adoptada | Qué cambia respecto a la anterior |
 | --- | --- | --- |
-| Culata, [PF-CUL-J](../data/cad/estudio/preforma-culata-juntas.step) | Contiene la entrega, pero deja planos que se mecanizan sin reserva y rasgos que no salen de fundición | Parcial: no resuelve las salidas de las paredes conservadas. [preforma-culata-reservas-propuesta.step](../data/cad/estudio/preforma-culata-reservas-propuesta.step) |
-| Tapa, [entrada vigente](../data/cad/estudio/preforma-tapa-culata-estudio.step) | Reservas suficientes. Los siete pasos cilíndricos no tienen salida y los canales forman contrasalida | Parcial: igual que en culata. [preforma-tapa-culata-salidas-propuesta.step](../data/cad/estudio/preforma-tapa-culata-salidas-propuesta.step) |
-| Cigüeñal, [forjado vigente](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step) | Reservas nominales correctas. Los brazos, sin salida ni radios de forja, no salen de una estampa | Ninguna todavía: depende de la [decisión sobre la piel de forja](#decisiones-abiertas) |
+| Culata, PF-CUL-J revisión 2 | [preforma-culata.step](../data/cad/estudio/preforma-culata.step) | Reserva completa en los planos, guías macizas y sin contrasalidas en cámaras y canales |
+| Tapa, PF-TAP-01 | [preforma-tapa-culata.step](../data/cad/estudio/preforma-tapa-culata.step) | Pasos cónicos y canales rectos en la reserva |
+| Cigüeñal | [preforma-ciguenal.step](../data/cad/estudio/preforma-ciguenal.step) | Brazos con salida de 1° y hombros con 1,5 mm de reserva axial |
 
-Los STEP vigentes siguen siendo la referencia de cálculos, útiles y ruta. Las propuestas no los
-sustituyen hasta que se adopten.
+El alumno decidió pedir menos descentramiento en los pasos de la tapa y dejar en manos del proveedor el
+conducto Ø6 de la culata. En lo demás se ha seguido la [práctica más habitual](#decisiones-y-práctica-habitual).
 
 Las construye y contrasta en Fusion
-[`proponer_preformas_fusion.py`](../scripts/definicion_piezas/fusion/proponer_preformas_fusion.py) y las registra
+[`construir_preformas_fusion.py`](../scripts/definicion_piezas/fusion/construir_preformas_fusion.py) y las registra
 [`registrar_preformas.py`](../scripts/definicion_piezas/registrar_preformas.py) en
-`data/definicion-piezas/resultados/definicion-preformas-fusion.json`: sólido único reimportado, contraste
-en ambos sentidos (`#/familias/<familia>/<estado>`), reserva ausente en los planos de culata, y margen y
-primera pasada en las bocas de la tapa en el peor caso. Fuera de las zonas que cambian, las propuestas
-coinciden con el sólido vigente y conservan sus comprobaciones: juntas laterales y discos B
-(`data/fabricacion/interfaces-laterales-culata.json`), cajas, distribución y
-[recepción](diseno-fabricacion-estudio.md#geometría-y-variaciones).
+`data/definicion-piezas/resultados/definicion-preformas-fusion.json`: sólido único reimportado, masa,
+contraste con la entrega (`#/familias/<familia>/<estado>`), reserva ausente en los planos de culata, y
+margen y primera pasada en las bocas de la tapa en el peor caso.
+
+Fuera de las zonas que cambian, cada una coincide con la preforma anterior. Los amarres, el CAM de la tapa
+y las coberturas de caras se calcularon sobre los sólidos anteriores y no se han repetido. Los apoyos y
+aprietes no caen en zonas modificadas, salvo por las salidas de la nota general.
 
 En las tablas, *origen* distingue **fuente** (referencia citada), **ruta o presupuesto** (decisión ya
 vigente en su documento dueño), **CAD** (medida en el STEP) y **supuesto** (hipótesis de este estudio).
 Las cotas están en mm y en los ejes de cada STEP.
+
+## Decisiones y práctica habitual
+
+| Decisión | Qué se hace | Fuente |
+| --- | --- | --- |
+| Guías de la culata | Macizas; se taladran en planta desde el metal base con broca de punta plana, sin fresar antes un asiento | [European Aluminium, p. 9](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf); broca de 180° para entradas de hasta 45°, [Gühring RT 100 FB](https://guehring.com/de-en/save-one-working-step-when-drilling-on-inclined-surfaces/) |
+| Salida en paredes conservadas de culata y tapa | Nota general de plano. La salida añade material y el STEP conserva el nominal | [ISO 8062-3, §5 y §6](https://cdn.standards.iteh.ai/samples/77952/dfc94491c8324e58b3a7890f41a5fab3/ISO-8062-3-2023.pdf); la nota general es lo normal según [NADCA](https://sksdiecasting.com/uploads/NADCA-Product-Standards-for-Die-Casting.pdf) |
+| Pasos de la tapa | Núcleo cónico mayor y más centrado; mandrinado en las mismas tres pasadas | Decisión del alumno; salida según BDG/VDD |
+| Conducto Ø6 de la culata | Taladrado y cerrado con tapones por el proveedor | Decisión del alumno; tapones expansivos de catálogo, [SFC Koenig, pp. 82–85](https://www.sfckoenig.com/wp-content/uploads/2026/02/4223-SFC-KOENIG-EN-Catalog-HiRes-Feb62026_compressed.pdf) |
+| Brazos y contrapesos del cigüeñal | Quedan en piel de forja, con salida, radios y línea de rebaba | [GM, US10821527B2](https://patents.google.com/patent/US10821527B2/en) admite dejarlos sin mecanizar; un forjador de turismos describe los contrapesos «basically no machining» y 1–1,5° de salida ([Evergreen](https://qd-evergreen.com/en/crankshaft-forging/)) |
+| Hombros del cigüeñal | 1,5 mm axiales y longitudes acotadas desde el centro | [EN 10243-1, tabla 2 y ejemplo A.3](https://itforging.com/wp-content/uploads/2023/07/BS-EN-10243-1-1999-2006.pdf) |
 
 ## Culata
 
@@ -44,7 +56,7 @@ Y = 73,445 (conducto longitudinal).
    plano inferior, por donde sale la arena. Las mazarotas se suponen sobre los cierres superiores, que
    después se mecanizan. Los machos metálicos fijos piden al menos 2° de salida
    ([BDG, tabla 8](https://www.guss.de/fileadmin/user_upload/richtlinien/sand-_und_kokillenguss_aus_aluminium.pdf)).
-   El STEP no dibuja salidas en paredes conservadas: es una [decisión abierta](#decisiones-abiertas).
+   El STEP no dibuja salidas en las paredes conservadas: van en la nota general.
 2. **Al recibirla.** El proveedor ha retirado los machos, serrado las mazarotas, desbarbado y aplicado T5.
    Que una fundición entregue la culata con algún premecanizado es práctica publicada
    ([Umweltbundesamt, REP-0389, §4.3](https://www.umweltbundesamt.at/fileadmin/site/publikationen/rep0389.pdf)).
@@ -56,15 +68,15 @@ Y = 73,445 (conducto longitudinal).
 | Zona y función | Entrada → entrega | Referencia | Cómo se forma y quién | Operación | Origen |
 | --- | --- | --- | --- | --- | --- |
 | Plano inferior, unión al bloque | z = −3 → 0 | Cierres en bruto y laterales | Coquilla, proveedor | `CUL-01.1` | Presupuesto |
-| Doce caras de cierre superior | z = 83,559 → 80,559 | A, plano inferior | Coquilla y corte de mazarota, proveedor | `CUL-01.2` | Presupuesto; revisión propuesta en diez |
+| Doce caras de cierre superior | z = 83,559 → 80,559 | A, plano inferior | Coquilla y corte de mazarota, proveedor | `CUL-01.2` | Presupuesto |
 | Pads de junta y discos B laterales | \|Y\| = 92 → 90 | A y tope longitudinal | Corredera, proveedor | `CUL-01.3` | Ruta |
-| Catorce apoyos parciales de distribución | Ø9 → Ø11 | A y B | Coquilla, proveedor | `CUL-01.4` | Presupuesto; boca recta propuesta |
-| Ocho pasos de guía | Ø3 → Ø6 vigente; macizo → Ø6 propuesto | Cierres y lateral terminados | Broca y escariador, planta | `CUL-01.5G`, por revisar | Fuente (diámetro mínimo) y ruta |
+| Catorce apoyos parciales de distribución | Ø9 → Ø11 | A y B | Coquilla, proveedor | `CUL-01.4` | Presupuesto |
+| Ocho pasos de guía | Macizo → Ø6 | Cierres y lateral terminados | Broca de punta plana y escariador, planta | `CUL-01.5G` | Fuente y ruta |
 | Ocho cajas de asiento | Ø30/34 → Ø31/35 | Eje de su guía | Macho del conducto, proveedor | `CUL-01.5C` | Presupuesto |
-| Cámaras | Forma final; boca R44 en z = 0 | A | Coquilla, proveedor | Ninguna | CAD; boca recta propuesta |
+| Cámaras | Forma final; boca R44 en z = 0 | A | Coquilla, proveedor | Ninguna | CAD |
 | Conductos de gases Ø30 y Ø34 | Forma final | Perfil ±0,50 | Macho de arena, proveedor | Limpieza y control | Supuesto |
 | Camisa y cavidades | Forma final | Perfil ±0,50 | Macho de arena, evacuado por el plano inferior | Limpieza y control | CAD y supuesto |
-| `CUL-5` y `CUL-6` | Forma final | Según el grupo | Ver los apartados siguientes | Limpieza y control | Pendiente de decisión |
+| `CUL-5` y `CUL-6` | Forma final | Según el grupo | Proveedor; ver los apartados siguientes | Limpieza y control | Decisión |
 
 ### `CUL-5` por continuidad
 
@@ -79,7 +91,7 @@ paréntesis son lecturas compatibles con la forma, no funciones acreditadas.
 | Seis pozos Ø13 | X = −205,9, −319,9 y −433,9; Y = ±57; abren en z = 0 y mueren en el conducto Ø12 | Mismo macho que la cavidad interior: son sus ramas |
 | Conductos longitudinales Ø12 y transversales Ø10 | z = 54; longitudinales en Y = ±60 | Macho de arena; Ø10 está en el límite inferior de la referencia BDG para arena (10–15 mm) |
 | Salida frontal Ø12 × 44 | Y = 0, z = 54; abre en X = −44,52 y comunica con la cavidad interior | Mismo macho; sirve de apoyo y salida de arena |
-| Cuatro ciegos laterales Ø5 × 10 | X = −527,9; z = 14,5 y 45,5 | Taladrados por el proveedor o en `CUL-01.3`. No hay dato de rosca |
+| Cuatro ciegos laterales Ø5 × 10 | X = −527,9; z = 14,5 y 45,5 | Taladrados por el proveedor, lisos. No hay dato de rosca |
 
 ### Conducto longitudinal Ø6 (`CUL-6`)
 
@@ -106,30 +118,35 @@ No puede llegar solo de fundición:
   X = −586,87, −319,92 y −50,04.
 - El ramal vertical Ø6 se alcanza desde z = 0, y los catorce Ø1,5, desde los canales de distribución.
 
-**Hipótesis de trabajo:** el proveedor entrega el conducto y sus ramales ya hechos y cerrados. Así el STEP
-se conserva en esa zona y la planta mantiene limpieza y control. No se da por viable: faltan los accesos,
-los tapones con su asiento y una solución para los tres ramales obstruidos. Si no la hay, habría que
-cambiar el trazado en la entrega.
+**Decisión:** el proveedor lo entrega hecho, limpio y cerrado. La
+[especificación de suministro](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción)
+(`suministro-preformas.json#/culata/conducto_aceite_D6`) pide taladrar desde ambos extremos, tapones
+metálicos expansivos y evidencia de paso, limpieza y estanqueidad en cada pieza. La planta conserva
+limpieza y control.
 
-### Qué cambia la revisión propuesta
+El proveedor tiene que resolver antes del pedido los accesos, los tres ramales obstruidos y el asiento
+del tapón en −X: SFC Koenig pide para Ø6 un cuerpo de unos 8,5 mm y ahí solo hay 2,55 mm hasta el
+primer ramal. Si no hay solución, habría que cambiar el trazado en la entrega.
 
-| Zona | Defecto del sólido vigente | Cambio |
+### Qué cambia en la culata
+
+| Zona | Defecto del sólido anterior | Cambio |
 | --- | --- | --- |
 | Plano inferior, \|Y\| = 90…92 | Dos ranuras de 2 × 3 mm a lo largo de toda la cara, resto de la revisión lateral: no hay material que planear | Reserva de 3 mm continua |
 | Siete islas centrales y tres resaltes de cierre; seis muescas de 25 × 2 mm en los dos cierres exteriores | Coinciden con la entrega en z = 80,559 pese a declararse mecanizados con 3 mm | Reserva de 3 mm |
 | Esquinas R6, \|Y\| = 92…98, z = 70,6…76,6 | Cuatro restos de material que ninguna operación retira | Se llevan a la forma de entrega |
 | Canales de distribución | La pared Ø9 continúa por encima de su eje y se cierra: contrasalida | Paredes rectas en la reserva: quita la contrasalida, no añade salida |
 | Boca de cámaras, z = −3…0 | El toroide se cierra hacia la boca: contrasalida | Pared recta R44 |
-| Pasos de guía | Ø3 no llega a los 4–5 mm mínimos de un macho metálico (BDG, tabla 8) | Macizos. La broca entraría en material lleno por la pared curva e inclinada del conducto de gases: antes hay que hacer un asiento plano o un punteado, que `CUL-01.5G` no incluye |
+| Pasos de guía | Ø3 no llega a los 4–5 mm mínimos de un macho metálico (BDG, tabla 8) | Macizos. La broca entra por la pared inclinada del conducto de gases, a 38,5° como máximo entre la normal y el eje, dentro de los 45° de una broca de punta plana |
 
 **Límite que permanece.** En el borde interior de los dos cierres exteriores (\|Y\| = 61,56…64,56) la pared
 colada sube a 45° y la reserva vertical cae hasta cero en la arista. Ahí no se garantizan los 2,40 mm de
-recepción: una variación del perfil colado desplaza la arista o la deja sin sanear. Se propone no exigir
+recepción: una variación del perfil colado desplaza la arista o la deja sin sanear. No se exige
 acabado en esa franja, ajena a las huellas de apoyo. Si resultara ser de sellado, habría que elevar la
 pared en vertical.
 
 **Primer amarre.** En `CUL-01.1` los apoyos tocan los cierres exteriores y las bridas, la cara inferior de
-las orejetas (z = 76,559). La propuesta no mueve ninguna de las dos.
+las orejetas (z = 76,559). La nueva preforma no mueve ninguna de las dos.
 
 ## Tapa de culata
 
@@ -155,41 +172,45 @@ respecto a Z: junta bruta en 80,641, junta acabada en 82,141 y cara de apoyo de 
 | Zona y función | Entrada → entrega | Referencia | Cómo se forma y quién | Operación | Origen |
 | --- | --- | --- | --- | --- | --- |
 | Nueve caras de junta | s = 80,641 → 82,141 | A1–A3 en la cara de brida | Molde y recorte, proveedor | `TAP-01`, planeado | Presupuesto |
-| Siete pasos de fijación | Ø7 cilíndrico vigente; cónico Ø7,60 en junta y Ø7 en brida propuesto → Ø10 | A, B y C | Pasador del molde, proveedor | `TAP-01`, tres pasadas de mandrinado | Fuente (salida) y presupuesto |
+| Siete pasos de fijación | Cónico, Ø8 en junta y Ø7,4 en brida → Ø10 | A, B y C | Pasador del molde, proveedor | `TAP-01`, tres pasadas de mandrinado | Fuente (salida) y presupuesto |
 | Catorce medios canales Ø11 | Forma final; paredes rectas en la reserva | Junta acabada | Molde, proveedor | Al planear aparece la boca | CAD |
 | Cara de apoyo de la brida, s = 92,141 | Forma final | Datum A bruto | Molde, proveedor | Ninguna | Ruta |
 | Bóveda, nervios y orejetas | Forma final | Perfil de fundición | Molde, proveedor | Ninguna | CAD |
 
 ### Pasos y junta
 
-Los siete pasos pueden salir del molde: Ø7 supera los 2,5 mm mínimos y 11,5 mm quedan por debajo de cinco
-diámetros. El pasador necesita 1,5° de salida
-([BDG/VDD, en Wackermann, §7.4](https://static1.squarespace.com/static/67b1f4f37c40117de62588d7/t/6b0982b8f1303b6cfea49c45/1795785400934/Wackermann_Leitfaden_Aluminium-Kokillenguss_und_Druckguss.pdf)).
-La propuesta conserva Ø7 en la cara de brida y abre hacia la junta. Las dos bocas fallan por motivos
-opuestos (`#/familias/tapa/prenucleo_conico`):
+El pasador necesita 1,5° de salida
+([BDG/VDD, en Wackermann, §7.4](https://static1.squarespace.com/static/67b1f4f37c40117de62588d7/t/6b0982b8f1303b6cfea49c45/1795785400934/Wackermann_Leitfaden_Aluminium-Kokillenguss_und_Druckguss.pdf)),
+abriendo hacia la junta. Las dos bocas fijan el tamaño por motivos opuestos
+(`#/familias/tapa/prenucleo_conico`):
 
-- **Junta.** Es donde menos material queda. Cubre las partidas de `tapa_taladros_radial`, con el
-  descentramiento incluido.
-- **Brida.** Es donde más se corta. La primera pasada nominal, Ø7 → Ø8, no cambia respecto a hoy. En el peor
-  caso del presupuesto supera los 0,80 mm de la [plaquita de la ruta](rutas-fabricacion.md#tapa-de-culata) en un
-  lado del agujero. Ya ocurre con la preforma vigente, así que llegar a Ø10 con la secuencia prevista
-  **no queda demostrado** en condiciones desfavorables.
+- **Junta, Ø8.** Es donde menos material queda. Cubre las partidas de `tapa_taladros_radial`. En el
+  nominal la primera pasada apenas toca esa boca; la segunda la limpia.
+- **Brida, Ø7,4.** Es donde más se corta. Con un núcleo de ±0,10 mm en radio, 0,20 mm de descentramiento y
+  0,20 mm de localización, la primera pasada no rebasa los 0,80 mm de la
+  [plaquita de la ruta](rutas-fabricacion.md#tapa-de-culata) ni en el peor caso.
 
-Si se adopta, el límite de recepción «Ø7 ≤ 7,50» debe fijarse por boca, y la reserva mínima de 1,25 mm,
-revisarse en la junta. La reserva axial, el espesor y el alabeo no cambian
-([presupuesto](diseno-fabricacion-estudio.md#presupuesto-de-reservas-y-tolerancias-hpdc-de-la-tapa)).
+Reducir solo el descentramiento no bastaba: con el Ø7 anterior quedaban 0,30 mm para núcleo,
+descentramiento y localización, y esta última ya consume 0,20. Por eso el núcleo también crece.
 
-Las caras planas conservadas y las paredes nuevas de los canales son paralelas a la extracción, sin salida. La inyección pide al menos 0,5° por fuera y 0,75° por dentro
-(Wackermann, §7.2), y ese ángulo permanece en la entrega.
+El descentramiento de 0,20 mm es más estricto que lo ordinario. La tabla P-4A-1 de
+[NADCA](https://sksdiecasting.com/uploads/NADCA-Product-Standards-for-Die-Casting.pdf) da para la clase de
+precisión ±0,05 mm hasta 25 mm y 0,025 mm más por cada pulgada, dentro de la misma mitad del molde. Los
+pasos de los extremos quedan lejos del datum C y superan ese valor si se acota desde él. Es una condición especial de
+compra que el proveedor debe aceptar.
+
+Las paredes conservadas llevan la salida de la nota general, que añade material. B, C y sus empujadores
+tocan entonces caras algo inclinadas y el equilibrio del amarre, calculado con caras rectas, está
+pendiente de repetir.
 
 ## Cigüeñal
 
 Secciones de control: [secciones-ciguenal.png](../data/cad/anejo_figuras/preformas/secciones-ciguenal.png), en
-Y = 0 (partición, apoyos, muñequillas y extremos) y X = −556 (brazo y contrapeso).
+Y = 0 (partición, apoyos, muñequillas y extremos) y Z = −30 (salida de los brazos).
 
 ### Estados
 
-1. **Al salir de la estampa.** Partición propuesta en Y = 0, el plano que contiene los ejes de apoyos y
+1. **Al salir de la estampa.** Partición en Y = 0, el plano que contiene los ejes de apoyos y
    muñequillas, con apertura según ±Y. Es plano y simétrico, como recomienda la
    [guía de estampas de cigüeñal](https://www.dropforging.net/design-guide-of-forged-crankshaft.html).
    La rebaba rodea la silueta de brazos, contrapesos, collares y muñones.
@@ -209,56 +230,54 @@ Y = 0 (partición, apoyos, muñequillas y extremos) y X = −556 (brazo y contra
 | --- | --- | --- | --- | --- | --- |
 | Cinco apoyos | Ø69 → Ø64 | 2,5 radial | Estampa, forjador | `OP-20` a `OP-50`, `OP-90` | Presupuesto |
 | Cuatro muñequillas | Ø65 → Ø60 | 2,5 radial | Estampa, forjador | `OP-30` a `OP-50`, `OP-90` | Presupuesto |
-| Hombros y anillos de brida | 0,5 por cara | Axial | Estampa, forjador | `OP-30` a `OP-50` | Presupuesto; ver dudas |
+| Hombros y anillos de brida | 1,5 por cara | Axial | Estampa, forjador | `OP-30` a `OP-50`, `OP-90` | Fuente y presupuesto |
 | Brida | Ø156 → Ø152; X = −659,7 → −656,7 | 2 radial, 3 axial | Estampa, forjador | `OP-50`, `OP-100` | Presupuesto |
 | Nariz | Ø36 → Ø32; X = 73 → 70 | 2 radial, 3 axial | Estampa, forjador | `OP-50`, `OP-100` | Presupuesto |
 | Cono F067 | Paralelo al perfil | 1,414 normal | Estampa, forjador | `OP-50`, `OP-100` | Presupuesto |
-| Hombro F068 | 1 por fuera de la entrega | 1 axial | Estampa, forjador | `OP-50`, `OP-100` | Presupuesto |
+| Hombro F068 | 1,5 por fuera de la entrega | 1,5 axial | Estampa, forjador | `OP-50`, `OP-100` | Presupuesto |
 | Diecisiete acuerdos R1,5 mecanizados | Según perfil | Normal, medida en el presupuesto | Estampa, forjador | `OP-30` a `OP-50` | Presupuesto |
-| Brazos, contrapesos y collares Ø71 | Forma final | Ninguna | Piel de forja, forjador | Ninguna; `OP-130` taladra solo arcos Ø160 | Pendiente de decisión |
+| Brazos y contrapesos | Forma final, con salida de 1° | Ninguna | Piel de forja, forjador | Ninguna; `OP-130` taladra solo arcos Ø160 | Fuente |
+| Collares Ø71 | Forma final en diámetro | Ninguna radial | Piel de forja, forjador | Ninguna | CAD |
 | Cuatro galerías | Macizo → Ø5 recto | Todo | Broca, planta | `OP-60` | Ruta, CIG-5 |
 | Diez agujeros de brida | Macizo → cota final | Todo | Broca, planta | `OP-110` | Ruta |
 
-### Lo que la estampa no puede dejar así
+### Qué cambia en el cigüeñal
 
-- **Salidas.** Las caras de los brazos son perpendiculares al eje, es decir, paralelas a la apertura.
-  DIN 7523 da 3° normales en caras exteriores para prensa y 1° con expulsor; en interiores, 6° y 3°
-  ([Massivumformung, p. 15](https://www.massivumformung.de/fileadmin/user_upload/6_Presse_und_Medien/Veroeffentlichungen/Extra-Info/00000125.pdf)).
-  Cada brazo engrosaría hacia la partición; el sobreespesor por ángulo está en
-  `#/familias/ciguenal/sobreespesor_brazo_mm`. En las muñequillas la salida se suma a la reserva axial.
-- **Radios.** Los acuerdos junto a collares y apoyos son R1,5. La FIA da 6 mm como mínimo y 10–13 mm como
-  preferente, pero para acero al carbono y nervios de 25 mm; aquí el acero es aleado y el brazo, más
-  profundo, así que solo orienta
-  ([tabla 3-2](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf)).
-  Los que lindan con superficies mecanizadas los puede crear la herramienta. Los conservados no.
-- **Reserva axial de hombros.** El presupuesto supone ±0,10 mm de entrada. La tabla 2 de
-  EN 10243-1 (grado E, 20–50 kg, forma S3 preliminar) da +1,3/−0,7 mm incluso en cotas de hasta 32 mm. Los
-  0,5 mm solo valen con una tolerancia especial acordada; si no, hay que aumentarlos.
-- **Variación radial.** Los ±0,30 mm también son más estrictos que ese grado, pero la reserva de 2,5 mm
-  deja más margen.
+- **Salida de los brazos.** Las dieciséis caras engrosan 1° hacia la partición. El máximo está en Y = 0 y se
+  anula en el borde, así que solo añade material y es simétrico. Con 1°, el collar Ø71 aún sobresale del
+  brazo en el nominal y la herramienta de muñequillas y apoyos no toca la piel de forja; con 3° quedaría
+  enterrado. La tolerancia de la forja puede consumir ese resalte: la recepción debe comprobarlo.
+  Ese ángulo exige expulsor
+  ([DIN 7523, en Massivumformung, p. 15](https://www.massivumformung.de/fileadmin/user_upload/6_Presse_und_Medien/Veroeffentlichungen/Extra-Info/00000125.pdf)).
+- **Concesión de la entrega.** La pieza terminada conserva esas cuñas, los radios de forja y la línea de
+  rebaba, que [Ciguenal.step](../data/cad/Ciguenal.step) no dibuja. El desequilibrio que deje la forja se
+  corrige en `OP-130`; su capacidad de corrección no se ha comprobado con esta variación.
+- **Hombros.** El grado E admite hasta 1,1 mm menos en longitudes de 250 a 400 mm. Por eso las cotas parten
+  del centro, X = −355, como en el ejemplo del cigüeñal de la norma. Sumadas las demás partidas del
+  presupuesto, 1,5 mm las cubre con poco margen. El tiempo añadido en `OP-30` está en la ruta.
+- **Radios.** Los de estampa no se dibujan. Los que lindan con superficies mecanizadas los crea la
+  herramienta; los conservados son los del forjador, dentro de la nota general.
+- **Variación radial.** Los ±0,30 mm siguen siendo más estrictos que el grado E; la reserva de 2,5 mm deja
+  más margen.
+
+El portabrocas Ø16 × 60 mm de `OP-60` no toca la nueva preforma en ninguna de las cuatro galerías, con 8 y
+10 mm de vuelo. Se comprobó en Fusion con el mismo criterio que
+[`CIG-5`](definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5).
 
 `OP-20` cierra primero sobre los apoyos brutos exteriores (X = −602 y −110) para tornear la pista de
 X = −355, y después traslada el apoyo a las pistas ya hechas
 ([secuencia](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal)). No necesita centros. La línea de
-rebaba cruza esos dos apoyos: las garras deben evitar Y = 0 o el forjador debe repasarla. El desajuste entre
-estampas descentra el agarre, y la ruta no lo ha comprobado.
+rebaba cruza esos dos apoyos y el forjador la repasa a ras. El desajuste entre estampas descentra el
+agarre, y la ruta no lo ha comprobado.
 
-## Decisiones abiertas
+## Qué queda pendiente
 
-Corresponden al alumno. Hasta entonces no cambian la entrega, el suministro ni la ruta.
-
-| Decisión | Recomendación | Consecuencia si se adopta |
-| --- | --- | --- |
-| Sustituir PF-CUL-J por la culata propuesta | Adoptarla | Recalcular masa, `CUL-01.1` y `CUL-01.2`: los tiempos de cierres salen de dos consultas, una por cada cara exterior, y no incluyen las otras diez. Añadir a `CUL-01.5G` el asiento o punteado de entrada y retirar el control de prenúcleo de guías en recepción |
-| Conducto Ø6 y sus ramales | Pedirlo hecho y cerrado al proveedor, condicionado a que proponga accesos y tapones | Añadirlo a la compra y a la recepción (continuidad, limpieza y estanqueidad). Hacerlo en planta exigiría operación, máquina, tapones y ensayo. Si no es viable, cambia la entrega |
-| Salida en las paredes conservadas de la culata | Admitirla como concesión de la entrega | Cambia el STEP de entrega y los costados donde apoyan topes y empujes |
-| `CUL-5` | Exigir los pasos al proveedor, sin rosca mientras no conste | Si se necesita rosca o ajuste, aparece una operación en planta |
-| Sustituir la tapa por la propuesta | Adoptarla | Cambiar la recepción de los siete pasos, por boca y con diámetro mínimo |
-| Primera pasada de `TAP-01` | Repartir el mandrinado en más pasadas o acordar menos descentramiento | Afecta también a la preforma vigente. Una pasada más añade tiempo de ciclo |
-| Salida en las paredes de la tapa | Admitirla como concesión de la entrega | Cambia el STEP de entrega; B, C y sus empujadores tocarían caras inclinadas: hay que repetir el equilibrio del amarre |
-| Piel de forja en brazos y contrapesos | Concesión que admita salida, radios de forja y línea de rebaba | Cambian masa, equilibrado y hueco entre brazos para `OP-40`, `OP-60` y `OP-90`; hace falta un nuevo STEP. Mecanizar los brazos evita la concesión, pero añade reserva y tiempo de máquina |
-| Reserva axial de hombros | Aumentarla junto con la salida de los brazos | Más viruta en `OP-30` a `OP-50`. La alternativa es comprar una tolerancia especial |
+- **Cálculos aguas abajo.** Cambian la masa de las tres preformas y los tiempos de `CUL-01.2`,
+  `CUL-01.5G` y `OP-30`. Se han actualizado reservas, suministro, ruta, recuento de puestos y costes de
+  las preformas y su suma consolidada. Las simulaciones de planta, la intralogística y los costes que dependen de ellas conservan las
+  entradas anteriores hasta su próxima repetición.
+- **Amarre de la tapa** sobre caras con salida.
+- **Proveedor.** Conducto Ø6, descentramiento de los pasos de la tapa y capacidad de forja.
 
 Para el [plan de almacenes, preformas y mecanizado](../plans/intenciones-almacenes-preformas-mecanizado.md),
-el visor puede tomar las dos propuestas como forma de entrada en cuanto se adopten. El cigüeñal conserva el
-sólido vigente, que no muestra salidas ni radios de forja.
+el visor puede tomar los tres sólidos adoptados como forma de entrada.

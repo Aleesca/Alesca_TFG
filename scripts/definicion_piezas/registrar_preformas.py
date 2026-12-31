@@ -1,4 +1,4 @@
-"""Registra la captura de proponer_preformas_fusion y dibuja sus secciones de control."""
+"""Registra la captura de construir_preformas_fusion y dibuja sus secciones de control."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ import almacen_datos as datos
 from _comun import ROOT, sha256_path
 
 DEST = ROOT / "data/definicion-piezas/resultados/definicion-preformas-fusion.json"
-SCRIPT = ROOT / "scripts/definicion_piezas/fusion/proponer_preformas_fusion.py"
+SCRIPT = ROOT / "scripts/definicion_piezas/fusion/construir_preformas_fusion.py"
 ESTUDIO = ROOT / "data/fabricacion/estudio-fabricacion.json"
 FIGURAS = ROOT / "data/cad/anejo_figuras/preformas"
 
@@ -21,24 +21,24 @@ FRANJA_CHAFLAN_Y_MM = (61.5, 64.6)
 
 # Tapa: diámetro de entrega y primera pasada de la ruta, y profundidad máxima de su plaquita.
 DIAMETRO_ENTREGA, DIAMETRO_PASADA_1, AP_MAXIMA_MM = 10.0, 8.0, 0.80
-SALIDAS_FORJA = (1, 3, 5, 7)
+DENSIDADES_KG_M3 = {"culata": 2660.0, "tapa": 2750.0, "ciguenal": 7800.0}
 
 ESTILO = {
-    "vigente": ("#8a8a8a", 1.8, "Preforma vigente"),
-    "propuesta": ("#d1495b", 1.1, "Preforma propuesta"),
+    "anterior": ("#8a8a8a", 1.8, "Preforma anterior"),
+    "adoptada": ("#d1495b", 1.1, "Preforma adoptada"),
     "entrega": ("#1f4e79", 0.7, "Entrega"),
 }
 
 
 def comprobar(result):
-    """Falla si la entrega sale de una preforma o si la propuesta deja planos sin reserva."""
+    """Falla si la entrega sale de una preforma o si la adoptada deja planos sin reserva."""
     for nombre, familia in result["familias"].items():
-        for estado in ("vigente", "propuesta"):
-            if estado in familia and familia[estado]["entrega_fuera_de_preforma_mm3"] > RESIDUO_MM3:
+        for estado in ("anterior", "adoptada"):
+            if familia[estado]["entrega_fuera_de_preforma_mm3"] > RESIDUO_MM3:
                 raise ValueError(f"Falta material en {nombre}, preforma {estado}")
-    ausente = result["familias"]["culata"]["propuesta"]["reserva_ausente"]
+    ausente = result["familias"]["culata"]["adoptada"]["reserva_ausente"]
     if ausente["plano_inferior"]["restos"]:
-        raise ValueError("El plano inferior propuesto no conserva toda la reserva")
+        raise ValueError("El plano inferior no conserva toda la reserva")
     y0, y1 = FRANJA_CHAFLAN_Y_MM
     for resto in ausente["cierres"]["restos"]:
         if not all(y0 <= abs(y) <= y1 for y in resto["y_mm"]):
@@ -64,10 +64,11 @@ def reservas_tapa(pasador):
             "margen_peor_caso_mm": round(reserva - consumo, 3),
             "primera_pasada_mm": round(pasada, 3),
             "primera_pasada_peor_caso_mm": round(pasada + variacion, 3),
-            "primera_pasada_dentro_de_catalogo": pasada + variacion <= AP_MAXIMA_MM,
         }
         if reserva < consumo:
             raise ValueError(f"La boca {nombre} no cubre el presupuesto radial")
+        if round(pasada + variacion, 6) > AP_MAXIMA_MM:
+            raise ValueError(f"La primera pasada supera el catálogo en la boca {nombre}")
     return bocas
 
 
@@ -107,22 +108,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captura", type=Path, help="JSON temporal emitido por Fusion")
     result = json.loads(parser.parse_args().captura.read_text(encoding="utf-8-sig"))
-    for familia in result["familias"].values():
-        for estado in ("vigente", "entrega", "propuesta"):
-            if (
-                estado in familia
-                and sha256_path(ROOT / familia[estado]["step"]) != (familia[estado]["sha256"])
-            ):
-                raise ValueError(f"Ha cambiado {familia[estado]['step']}")
+    for nombre, familia in result["familias"].items():
+        for estado in ("anterior", "entrega", "adoptada"):
+            solido = familia[estado]
+            if sha256_path(ROOT / solido["step"]) != solido["sha256"]:
+                raise ValueError(f"Ha cambiado {solido['step']}")
+            solido["masa_nominal_kg"] = round(
+                solido["volumen_mm3"] * 1e-9 * DENSIDADES_KG_M3[nombre], 4
+            )
     comprobar(result)
     result["familias"]["tapa"]["prenucleo_conico"] = reservas_tapa(
         result["familias"]["tapa"]["pasador"]
     )
-    ciguenal = result["familias"]["ciguenal"]
-    fondo = ciguenal["paredes_sin_salida"]["distancia_maxima_mm"]
-    ciguenal["sobreespesor_brazo_mm"] = {
-        str(a): round(fondo * math.tan(math.radians(a)), 2) for a in SALIDAS_FORJA
-    }
     dibujar(result.pop("secciones"))
     result["script"] = SCRIPT.relative_to(ROOT).as_posix()
     result["script_sha256"] = sha256_path(SCRIPT)

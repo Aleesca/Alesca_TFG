@@ -155,7 +155,7 @@ STATION_SPECS = {
         "modulo_m": [5.0, 4.0],
         "estado_evidencia": "hipotesis_de_diseno",
         "origen": "ruta-tiempos-ciguenal.json (3 uds)",
-        "nota_perifericos": "Incluye brazo manipulador/ayuda de elevación mecánica para forja 727 mm y 30,413 kg (>25 kg, techo de la Tabla 2 de la Guía INSST 2024 / RD 487/1997).",
+        "nota_perifericos": "Incluye brazo manipulador/ayuda de elevación mecánica para forja 727 mm y 31,375 kg (>25 kg, techo de la Tabla 2 de la Guía INSST 2024 / RD 487/1997).",
     },
     "OP-20": {
         "familia": "ciguenal",
