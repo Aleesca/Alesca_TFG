@@ -244,10 +244,14 @@ int Motor::sortear_especialidad(const TipoAveria* tipo) {
     return especialidad;
 }
 
+bool Motor::en_corte_comun(const Unidad& u) const {
+    return u.en_parada && !u.parada_preventiva && u.parada_pedida == corte_electrico_inicio;
+}
+
 // Encola la unidad por tipo de parada y especialidad, y despacha.
 void Motor::pedir_mantenimiento(Unidad& u) {
     u.espera_desde = ahora;
-    if (u.en_parada && !u.parada_preventiva && u.parada_pedida == corte_electrico_inicio) {
+    if (en_corte_comun(u)) {
         // El corte acaba a la vez en toda la planta y sin técnico. Una unidad bloqueada o en
         // reparación puede llegar aquí con el corte ya terminado.
         u.especialidad = u.tecnico = -1;
@@ -339,7 +343,7 @@ void Motor::iniciar_reparacion(Unidad& u) {
             minimo += recursos[u.recurso].verificacion;
         u.reparacion_prevista = std::max(u.reparacion_prevista, minimo);
     }
-    ++mantenedores_ocupados;
+    if (!en_corte_comun(u)) ++mantenedores_ocupados;
     const double fin = ahora + u.reparacion_prevista, vuelta = vuelta_con_respaldo(u, fin);
     const bool con_respaldo = vuelta < fin;
     u.tecnico_aparte = con_espera || con_respaldo;
@@ -514,7 +518,7 @@ bool Motor::imputar_averia_pieza(Unidad& u) {
 
 void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const int tecnico = u.tecnico;
-    if (!std::exchange(u.tecnico_aparte, false)) soltar_mantenedor(u.tecnico);
+    if (!std::exchange(u.tecnico_aparte, false) && !en_corte_comun(u)) soltar_mantenedor(u.tecnico);
     u.tecnico = -1;
     if (registrar_eventos) {
         const bool retenida = hay(u.interrumpida_desde);

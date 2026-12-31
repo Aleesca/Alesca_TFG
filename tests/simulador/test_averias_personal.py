@@ -746,6 +746,20 @@ def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion)
     assert res.fines_reparacion_s == fines_reparacion
 
 
+def test_un_corte_parcial_deja_libre_al_unico_mantenedor_sin_especialidades():
+    res = simular_turnos(
+        {"CUL": (paso("m", 100),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 2},
+        ventana=(0, 200),
+        paradas_fijadas=[("m", 0, 10, 50), ("m", 1, 20, 5)],
+        corte_electrico=(10, 50),
+    )
+    assert res.fines_reparacion_s == [25, 60]
+    assert res.espera_mantenimiento_s == 0
+
+
 def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():
     # Tres máquinas cortadas en t=10 durante 50 s y un solo técnico: todas vuelven en
     # t=60 y a cada pieza le quedan 90 s.

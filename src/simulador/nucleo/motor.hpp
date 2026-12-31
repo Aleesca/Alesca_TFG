@@ -69,6 +69,7 @@ enum class Accion : uint8_t {
     VENCER_ESPERA,
     ENTREGAR_MUESTRAS,
     CALIBRAR_CMM,
+    FIN_CORTE_CMM,
     AVERIAR_CMM,
     REPONER_CMM,
     SOLTAR_TECNICO,
@@ -652,6 +653,7 @@ private:
     void averiar_con_pieza(Unidad& u);
     void interrumpir_paso(Unidad& u);
     void interrumpir_atencion(Unidad& u);
+    bool en_corte_comun(const Unidad& u) const;
     void pedir_mantenimiento(Unidad& u);
     void iniciar_reparacion(Unidad& u);
     double vuelta_con_respaldo(Unidad& u, double fin);
@@ -816,7 +818,7 @@ private:
     double pausa_sin_relevo = 0.0;
     vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;
-    bool verificar_reglaje = false;
+    bool verificar_reglaje = false, corte_cmm = false;
     double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;
     bool con_cobertura = false;  // Mantenimiento por especialidades en vez de un grupo común.
     double reparto_mecanico = 0.0, desplazamiento_mantenedor = 0.0;
@@ -840,7 +842,7 @@ private:
 
     // Estado de la planta.
     vector<Unidad> unidades;
-    bool reparto_rotativo, reglaje_por_unidad;
+    bool reparto_rotativo = false, reglaje_por_unidad = false;
     vector<vector<int>> contadores;  // Piezas por grupo de preparación.
     int creadas = 0, terminadas = 0;
     int familias_completas = 0;

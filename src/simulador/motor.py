@@ -353,6 +353,7 @@ class Opciones:
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.
     corte_electrico: tuple[float, float] | None = None
+    corte_cmm: bool = False  # Suspende nuevos ensayos durante el corte común.
     # Vuelta a producción, por recurso. La primera pieza tras cada apertura y tras una parada
     # fijada no preventiva se comprueba en el puesto; en averías no eléctricas actúa como suelo
     # dentro de la reparación. Al abrir, la máquina se calienta antes.
@@ -417,6 +418,7 @@ _DE_TURNOS = (
     "preventivo",
     "paradas_fijadas",
     "corte_electrico",
+    "corte_cmm",
     "aperturas_s",
     "verificacion_s",
     "calentamiento_s",
@@ -809,6 +811,7 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         all(r.paso_destino or (r.familia, 0) not in o.cadenas for r in o.retornos_calidad),
         "un retorno al primer paso no puede volver a pasar por el almacén",
     )
+    _exigir(not o.corte_cmm or o.corte_electrico, "falta el intervalo del corte común")
     for por_recurso in (o.verificacion_s, o.calentamiento_s, o.cuarentena_interrumpidos_s):
         _exigir(por_recurso.keys() <= parque.keys(), "vuelta a producción fuera de parque")
 
@@ -831,8 +834,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 22
-_FORMATO_EVENTOS = 23  # Mismo caso, resultado ampliado solo para reproducción.
+_VERSION_FORMATO = 24
+_FORMATO_EVENTOS = 25  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -1213,7 +1216,7 @@ class _Caso:
                 parada_s,
                 bool(preventiva and preventiva[0]),
             ]
-        datos.append(o.verificar_reglaje)
+        datos += [o.verificar_reglaje, o.corte_cmm]
         datos += o.corte_electrico or (math.nan, 0.0)
         datos += _lista(aplicar_pausa(t, o.pausa_calendario) for t in o.aperturas_s)
         for recurso in self.parque:

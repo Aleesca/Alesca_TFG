@@ -136,6 +136,7 @@ bool Motor::ejecutar(const Evento& e) {
             entregar_muestras(e.a);
             break;
         case Accion::CALIBRAR_CMM: ++calibraciones_pendientes; break;
+        case Accion::FIN_CORTE_CMM: break;  // activar() vuelve a despachar el laboratorio.
         case Accion::AVERIAR_CMM: averia_cmm_pendiente += averia_cmm_s; break;
         case Accion::REPONER_CMM:
             equipo_ocupado[CMM] = false;

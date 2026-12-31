@@ -5,6 +5,21 @@ from ayudas_motor import fines, paso, simular_turnos
 from simulador import motor
 
 
+def test_el_corte_de_aire_permite_trasladar_muestras_y_reanuda_la_cmm_al_volver():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        ventana=(0, 100),
+        corte_electrico=(5, 50),
+        corte_cmm=True,
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 1, 5, 1),)},
+        tiempo_traslado_grupo_lab_s=20,
+    )
+    assert fines(res) == [60]
+    assert res.trabajo_tecnico_lab_s == 21
+
+
 def test_traslado_incompleto_se_libera_durante_el_vaciado():
     res = simular_turnos(
         {"CUL": (paso("a", 10),)},

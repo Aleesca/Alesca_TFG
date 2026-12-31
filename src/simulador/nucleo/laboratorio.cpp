@@ -61,7 +61,9 @@ void Motor::encolar_lab(int auditoria, int ordinal) {
 // Asigna al técnico incidencias de la CMM, la petición más antigua con equipo libre o, si no
 // hay, la recogida de otro grupo de muestras.
 void Motor::despachar_lab() {
-    if (!equipo_ocupado[CMM]) {
+    const bool sin_aire = corte_cmm && corte_electrico_inicio <= ahora &&
+                          ahora < corte_electrico_inicio + corte_electrico_duracion;
+    if (!sin_aire && !equipo_ocupado[CMM]) {
         if (averia_cmm_pendiente > 0.0) {
             detener_cmm(std::exchange(averia_cmm_pendiente, 0.0));
             return;
@@ -75,7 +77,8 @@ void Motor::despachar_lab() {
         }
     }
     const auto peticion = std::find_if(cola_lab.begin(), cola_lab.end(), [&](const Muestra& m) {
-        return !equipo_ocupado[auditorias[m.auditoria].equipo];
+        const int equipo = auditorias[m.auditoria].equipo;
+        return !equipo_ocupado[equipo] && !(sin_aire && equipo == CMM);
     });
     if (peticion == cola_lab.end()) {
         if (traslados_pendientes.empty()) return;

@@ -428,7 +428,8 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   hora cada uno de los [tres circuitos independientes](inventario-equipos-comerciales.md#circuitos-de-fluidos-de-corte-y-rectificado)
   por separado (`taladrina_al`, `taladrina_fe`, `aceite_cbn`). En `aire` se supone
   perdida la red incluso con la reserva. Se paran los husillos de las tres familias
-  y se pide una hora de indisponibilidad de CMM cuando quede libre. Los demás
+  y se suspenden los nuevos ensayos y calibraciones de CMM hasta recuperar el aire.
+  Se supone que el ensayo en curso termina y el técnico puede trasladar muestras. Los demás
   consumidores quedan fuera. Es una duración de contraste común con el corte
   eléctrico, sin estimar frecuencia ni tiempo real de recuperación. Las unidades
   afectadas comparten el fin del corte sin esperar un técnico por máquina.
@@ -457,6 +458,12 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`, claves
   `culata_1000` y `referencia`). Las conclusiones anuales anteriores quedan pendientes
   de reevaluación con las reglas revisadas. El piloto no acredita el plazo anual.
+  La utilización suma proceso y preparación hasta el final de la admisión y divide
+  por el tiempo abierto de todas las unidades del banco en esa ventana. La reparación,
+  el WIP y las salidas al corte usan la misma instantánea. Las caminatas, los máximos
+  de cola y la última salida incluyen el vaciado. Solo se programan preventivos de la
+  ventana de admisión. El tamaño del piloto supera la vida conjunta de las herramientas
+  iniciales de cada banco para que se produzca al menos un cambio por operación ensayada.
 - **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
   el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
   entre OP-60 y OP-110. Cada unidad empieza con herramienta nueva para cada operación.
