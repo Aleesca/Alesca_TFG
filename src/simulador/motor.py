@@ -1612,6 +1612,18 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
         {"familia": caso.familias[int(f)], "piezas": [int(i)], "inicio_s": a, "fin_s": b}
         for f, i, a, b in batched(lector.lista(), 4, strict=True)
     ]
+    # El técnico atiende hasta ``libre_s`` y el equipo sigue solo. Sin equipo, recoge muestras.
+    eventos["ensayos"] = [
+        {
+            "familia": caso.familias[int(f)],
+            "equipo": caso.equipos[int(equipo)] if equipo >= 0 else None,
+            "piezas": [],
+            "inicio_s": a,
+            "libre_s": libre,
+            "fin_s": b,
+        }
+        for f, equipo, a, libre, b in batched(lector.lista(), 5, strict=True)
+    ]
     return eventos
 
 

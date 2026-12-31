@@ -19,6 +19,9 @@ def test_recorte_interior_conserva_visitas_y_ocupacion():
     lavado = [e for e in fases if e["operacion"] == "TAP-03"]
     assert any(2 in e["visitas"] for e in lavado)
     assert all(len(e["piezas"]) == 4 for e in lavado)
+    ensayos = turno["eventos"]["ensayos"]
+    assert {e["equipo"] for e in ensayos} >= {None, "CMM"}
+    assert all(e["inicio_s"] <= e["libre_s"] <= e["fin_s"] for e in ensayos)
 
 
 def test_cuatro_tapas_una_cesta():

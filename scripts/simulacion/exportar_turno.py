@@ -182,6 +182,8 @@ def recortar(res, estatico, ventana, fin_medida):
                 {**e, "inicio_s": e["solicitud_s"], "fin_s": e["inicio_s"], "persona": None}
             )
     sin_solapes(ocupacion + esperas, lambda e: (e["recurso"], e["unidad"]))
+    sin_solapes(eventos["ensayos"], lambda e: e["equipo"])
+    sin_solapes([{**e, "fin_s": e["libre_s"]} for e in eventos["ensayos"]], lambda _: "técnico")
     eventos["esperas_personal"] = esperas
     # El vehículo puede volver antes de que la pieza enfriada quede disponible, o después.
     eventos["esperas_destino"] = [

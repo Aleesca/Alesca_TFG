@@ -81,6 +81,11 @@ void Motor::despachar_lab() {
         if (traslados_pendientes.empty()) return;
         tecnico_ocupado = true;
         trabajo_tecnico += traslado_muestras;
+        if (registrar_eventos) {
+            const Muestra& primera = traslados[traslados_pendientes.front()].front();
+            const double vuelta = ahora + traslado_muestras;
+            ensayos(auditorias[primera.auditoria].familia, -1, ahora, vuelta, vuelta);
+        }
         programar_hito(ahora + traslado_muestras, LLEGADA, Accion::ENTREGAR_MUESTRAS, 0,
                        traslados_pendientes.front());
         traslados_pendientes.pop_front();
@@ -95,6 +100,8 @@ void Motor::despachar_lab() {
     esperas_lab.push_back(ahora - m.desde);
     const double atencion = std::max(0.0, a.tecnico_s - atencion_cierre);
     trabajo_tecnico += atencion;
+    if (registrar_eventos)
+        ensayos(a.familia, a.equipo, ahora, ahora + atencion, ahora + a.equipo_s + atencion_cierre);
     programar(ahora + atencion, FIN, a.familia, m.ordinal, 0, Accion::SOLTAR_TECNICO);
     programar(ahora + a.equipo_s + atencion_cierre, FIN, a.familia, m.ordinal, 0,
               Accion::TERMINAR_ENSAYO, m.auditoria, m.ordinal);
