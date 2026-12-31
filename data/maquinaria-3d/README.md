@@ -60,19 +60,15 @@ no elige equipo.
 
 ## Implantación en planta
 
-En `U-45-COM` el [visor](../../visor/implantacion.json) sitúa la centradora
-`OP-15` al norte de `TRUNK-N`, con el frente al sur. Queda trasladar al DWG
-la centradora y las nuevas posiciones de `SUP-03`, `SUP-05-06` y `SUP-04`.
-
-El [plano de implantación](planta-maquinaria.dwg) coloca los 116 puestos base y
+El [plano de implantación](planta-maquinaria.dwg) coloca los 117 puestos base y
 el torno de reserva. El modelo está en metros y con el norte de proyecto hacia
 arriba; los rótulos, la leyenda y el cajetín están en la presentación `Planta`,
-en A0 y a escala 1:200. El simulador toma de él la
+en A0 y a escala 1:200, con el cajetín de `Plantilla_TFG.dwt`. El simulador toma de él la
 [posición, el giro y el contorno](../../visor/implantacion.json) de cada máquina.
 La capa `PILARES` recoge la
 [retícula supuesta](../../docs/distribucion-planta.md#retícula-de-pilares).
 
-Las zonas del DWG anterior a la incorporación de la centradora salen de
+Las zonas del DWG salen de
 `data/distribucion-planta/resultados/encaje-comercial.json#/layouts/U-45/layout/elementos`
 del [almacén](../../docs/almacen-datos.md). Cada equipo es un bloque con las
 cajas de los componentes de su modelo de Fusion. El torno usa las medidas del
