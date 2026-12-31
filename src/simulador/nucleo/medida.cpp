@@ -344,6 +344,7 @@ void Motor::escribir(Escritor& e) {
         e.lista(esperas_transporte.datos);
         e.lista(laboratorio.datos);
         e.lista(ensayos.datos);
+        e.lista(preventivos.datos);
     }
     escribir_manutencion(e);
     e(capturas);

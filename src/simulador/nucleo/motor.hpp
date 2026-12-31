@@ -790,7 +790,7 @@ private:
     bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;
     int ciclos = 0;
     Escritor fases_ejecutadas, misiones, incidentes, bloqueos, colas_pieza, retenciones,
-        esperas_transporte, laboratorio, ensayos;
+        esperas_transporte, laboratorio, ensayos, preventivos;
     bool con_personal, con_manutencion, con_turnos;
     vector<Familia> familias;
     vector<Recurso> recursos;

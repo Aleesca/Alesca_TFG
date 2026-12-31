@@ -22,6 +22,14 @@ def test_recorte_interior_conserva_visitas_y_ocupacion():
     ensayos = turno["eventos"]["ensayos"]
     assert {e["equipo"] for e in ensayos} >= {None, "CMM"}
     assert all(e["inicio_s"] <= e["libre_s"] <= e["fin_s"] for e in ensayos)
+    preventivos = turno["eventos"]["preventivos"]
+    assert preventivos and all(
+        e["tecnico"] in motor.TECNICOS and e["fin_s"] > e["inicio_s"] for e in preventivos
+    )
+    assert all(
+        e["tecnico"] in (*motor.TECNICOS, None) and isinstance(e["preventiva"], bool)
+        for e in turno["eventos"]["incidentes"]
+    )
 
 
 def test_cuatro_tapas_una_cesta():
