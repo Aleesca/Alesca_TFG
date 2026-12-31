@@ -20,7 +20,7 @@ VEHICULOS = RAIZ / "visor/modelos-locales/vehiculos.usdc"
 DE_VEHICULOS = ("Tractora", "Semirremolque", "Link", "Dolly", "Turismo")
 BANDEJAS_M = (0.2, 0.6, 1.0)
 # Centros de las cuatro piezas de una bandeja. El cigüeñal es el más largo y va en paralelo.
-EN_BANDEJA_M = [(x, y) for x in (-0.235, 0.235) for y in (-0.28, 0.28)]
+EN_BANDEJA_M = [(x, y) for x in (-0.235, 0.235) for y in (-0.285, 0.285)]
 EN_BANDEJA_CIG_M = [(x, 0) for x in (-0.3, -0.1, 0.1, 0.3)]
 PASO_COLUMNA_M = 1.1
 CAMPANA_M = 9.6
@@ -211,9 +211,10 @@ class Logistica:
 
         poner("Bastidor", "Bastidor" + circuito.capitalize())
         centros = EN_BANDEJA_CIG_M if familia == "CIG" else EN_BANDEJA_M
+        modelo = ("Preforma" if circuito == "preforma" else "Pieza") + familia
         for k in range(int(piezas)):
             bandeja, i = divmod(k, len(centros))
-            poner(f"Pieza{k + 1}", "Pieza" + familia, (*centros[i], BANDEJAS_M[bandeja]))
+            poner(f"Pieza{k + 1}", modelo, (*centros[i], BANDEJAS_M[bandeja]))
         return ruta
 
     def instancias(self, nombre, modelos, indices, posiciones, giros):

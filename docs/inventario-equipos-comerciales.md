@@ -112,6 +112,19 @@ no sustituye la selección funcional ni acredita su aptitud.
     [Linde F](https://www.linde-mh.com/media/Datasheets/EN_ds_r20_r25_f_8923_en_b_0125_view.pdf) ·
     [Linde W](https://www.linde-mh.com/media/Datasheets/EN_ds_r14_r25_hd_w_n_1120_en_c_0323_view.pdf) ·
     [STILL FM-X](https://data.still.de/assets/products/Vehicles/Reach_Trucks/FM-X/pdfs/FM-X_EN_TD.pdf).
+- **Largueros y bastidores (comparador SSI Schäfer PR 600):** cada tramo lleva dos
+  bastidores por nivel y el primer nivel descansa en el suelo. Se toma la unidad de
+  `1.000 kg` como límite. El catálogo da la carga por par de largueros según la luz
+  (p. C7) y la del bastidor según la separación entre niveles, con `DIN EN 15512:2020`
+  (p. C6). La luz y la separación se redondean a la fila siguiente, que admite menos
+  carga. Se adoptan el larguero **CE 110/40**, con el que está calculada la tabla de
+  bastidores, y el bastidor **P95**, porque el P93 no cubre la carga del tramo. La tabla
+  exige filas de cinco tramos o más y carga repartida. La lista de pedido del P95 acaba en
+  `7.400 mm`, así que la coronación de `8.700 mm` necesita una altura bajo consulta. El
+  tramo del plano queda más corto que la luz de catálogo más el montante, y ampliarlo alarga
+  las filas. [Catálogo](https://ssi-schaefer.com/resource/blob/1193146/63e9e96a4c9504c0477820c384e37498/pallet-racking-systems-dam-download-en-15750--data.pdf) ·
+  [cálculo](../scripts/distribucion_planta/comprobar_estanteria.py) ·
+  `results/distribucion-planta/capacidad-estanteria.json#/largueros`, `#/bastidores` y `#/luz`.
 - **Bastidor y suelo:** bastidor propio `1.200 × 1.000 mm` pendiente de altura,
   tara y luz de entrada (`buscar_contexto.py --leer data/emplazamiento/almacenamiento-preliminar.json --pointer /evidencia_operacion`
   y `propuesta-embalaje-ciguenal.json#/hipotesis_propuesta`). En suelo se toma

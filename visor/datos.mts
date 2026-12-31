@@ -99,6 +99,7 @@ export interface Movimiento {
   medio: string; unidad: string; piezas: number; ref: string;
 }
 export interface Logistica {
+  sectores?: Record<string, string>;
   bastidores: Bastidor[];
   apertura: [string, number, string][];
   cambios: Cambio[];

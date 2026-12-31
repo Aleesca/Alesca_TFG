@@ -142,3 +142,40 @@ def test_sin_terminado_se_aplaza_el_pedido(dura):
     # Lo que se baja tarde vuelve al almacén, y el conductor que espera sigue sacando los vacíos del retorno.
     assert not [m for m in historia.movimientos if m[8] == visita.id and m[1] > primero[0]]
     assert [m for m in historia.movimientos if m[8] == "S-02" and m[1] > primero[0]]
+
+
+@pytest.mark.parametrize("caso", ["normal", "con_averias"])
+def test_sector_de_cada_bastidor(caso, request):
+    _, historia, tablas = request.getfixturevalue(caso)
+    assert not historia.sin_hueco
+    estados = set()
+    for k, sitio, _, estado in [
+        *((k, *fila) for k, fila in enumerate(tablas["apertura"])),
+        *(fila[1:] for fila in tablas["cambios"]),
+    ]:
+        if sitio not in tablas["sectores"]:
+            continue
+        sector = tablas["sectores"][sitio]
+        _, circuito, familia = tablas["bastidores"][k]
+        assert sitio.startswith("ENT/" if circuito == "preforma" else "PT/")
+        if estado == "no_apto":
+            assert sector == familia + "-Q"
+        elif estado == "vacio" and circuito == "terminado":
+            assert sector == familia + "-V"
+        else:
+            assert sector in (familia, "comun")
+        estados.add(estado)
+    assert {"libre", "vacio", "retenido", "no_apto"} <= estados
+
+
+def test_cuarentena_saturada_bloquea_y_avisa_una_vez(normal, monkeypatch):
+    _, j, _ = normal
+    sitio = j.interfaz["PT", "taller"][0]
+    b = logistica.Bastidor(-1, "T-CUL-Q", "terminado", "CUL", sitio, logistica.PIEZAS, "no_apto")
+    tarea = logistica.Tarea("guardar", j.t, b.familia, b)
+    monkeypatch.setitem(j.libres, ("PT", "CUL-Q"), [])
+    monkeypatch.setattr(j, "avisos", [])
+    monkeypatch.setattr(j, "sin_hueco", set())
+    for _ in range(2):
+        assert not j._empezar("PT", 1, tarea)
+    assert j.avisos == [(j.t, "espacio", b.familia, b.id)]

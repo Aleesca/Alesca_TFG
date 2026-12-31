@@ -7,6 +7,10 @@ export interface Rasgo {
 }
 export interface Solido {
   centro: Milimetros[]; paso: Milimetros; triangulos: number; base: number; vertices: Int16Array;
+  broca?: { punta: number; recorrido: number };
+  entrada: number; preforma: Int16Array;
+  /** Triángulos de la forja con los puntos de centrado de OP-15 y sus vértices. */
+  centrada?: number; conPuntos?: Int16Array;
   grupos: { ops: string[]; rasgos: Rasgo[] }[]; libre_mm: Milimetros; caja: Caja;
 }
 export interface Planta extends Modelo { piezas: Record<Familia, Solido> }
@@ -37,7 +41,7 @@ export const UTILES: Record<string, Util> = {
   "CUL-01.2": { fresa: 125, nombre: "Plato Ø125" },
   "CUL-01.3": { fresa: 63, nombre: "Plato Ø63" },
   "CUL-01.4": { fresa: 5, nombre: "Fresa esférica Ø5", canal: true },
-  "CUL-01.5G": { fresa: 6, nombre: "Escariador Ø6" },
+  "CUL-01.5G": { fresa: 6, nombre: "Broca plana Ø6" },
   "CUL-01.5C": { fresa: 20, nombre: "Fresa Ø20" },
   "OP-20": { giro: 1.2 },
   "OP-30": { giro: 1.2, radio: -165 },
@@ -85,7 +89,13 @@ export function piezas(datos: Uint8Array) {
   for (const m of Object.values(modelos)) {
     const fin = byte + m.triangulos * 18;
     const v = (m.vertices = new Int16Array(datos.slice(byte, fin).buffer));
-    byte = fin;
+    byte = fin + m.entrada * 18;
+    if (!m.entrada || byte > datos.length) throw Error("Regenera piezas.bin.gz con las preformas de recepción");
+    m.preforma = new Int16Array(datos.slice(fin, byte).buffer);
+    if (m.centrada) {
+      m.conPuntos = new Int16Array(datos.slice(byte, byte + m.centrada * 18).buffer);
+      byte += m.centrada * 18;
+    }
     let i = 9 * m.base;
     const cota = (j: number) => v[j] * m.paso + m.centro[j % 3];
     m.libre_mm = 0;
@@ -199,6 +209,10 @@ function estado(solido: Solido, op: string, k: number, g: number, retirada: numb
   const base = { op, k, g, retirada, rasgo };
   if (!cfg.fresa) return { ...base, x: centro[0] + largo * (0.5 - g) };
   const p = punta(rasgo, g, cfg);
+  if (op === "OP-110") {
+    const extra = (solido.broca!.recorrido - largo) * g;
+    for (let j = 0; j < 3; j++) p[j] -= extra * eje[j];
+  }
   const fuera = retirada * (salida(solido.caja, p, eje) + VACIO_MM);
   return { ...base, eje, A: indexado(eje), p: p.map((v, i) => v + eje[i] * fuera) };
 }

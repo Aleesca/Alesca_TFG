@@ -26,10 +26,11 @@ import { averias } from "./linea.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
-import { fase, lineas, modelo, puesto } from "./nombres.mjs";
+import { COLOR, fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
-import { celdaPieza } from "./pieza.mjs";
+import { celdaPieza, piezaEnCurso } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
+import { galerias } from "./reservas.mjs";
 import { resultados } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
@@ -473,6 +474,119 @@ test("la retirada de la broca no vuelve a llenar la galería terminada", () => {
   assert.deepEqual(antes, galerias.map((r) => r.triangulos));
 });
 
+test("los STEP de entrada conservan reservas y los siete pasos cónicos de la tapa", () => {
+  for (const [familia, eje] of [["CUL", 2], ["CIG", 0]] as const) {
+    const { preforma, vertices, paso } = planta.piezas[familia];
+    const max = (v: Int16Array) => v.reduce((m, x, i) => i % 3 === eje ? Math.max(m, x) : m, -Infinity);
+    assert.ok(Math.abs((max(preforma) - max(vertices)) * paso - 3) < 0.05);
+  }
+  const { preforma, centro, paso } = planta.piezas.TAP;
+  const { ejes, junta_z_mm, fresa } = planta.tapa;
+  const a = 8 * Math.PI / 180;
+  for (const [x,y] of ejes) {
+    const bocas = new Set();
+    for (let i = 0; i < preforma.length; i += 3) {
+      const [u,v,w] = centro.map((c,k) => c + preforma[i+k] * paso);
+      const r = Math.hypot(u-x, v*Math.cos(a)-w*Math.sin(a)-y);
+      const z = v*Math.sin(a)+w*Math.cos(a) - (junta_z_mm - fresa.ap_mm);
+      if (Math.abs(z) < 0.04 && Math.abs(r-4) < 0.04) bocas.add("junta");
+      if (Math.abs(z-11.5) < 0.04 && Math.abs(r-3.7) < 0.04) bocas.add("brida");
+    }
+    assert.equal(bocas.size, 2, String([x,y]));
+  }
+});
+
+test("el asiento del cigüeñal en cada máquina coincide con la pieza de su CAD", async () => {
+  const solido = planta.piezas.CIG;
+  const { preforma, centro, paso } = solido;
+  const forja: Vector3[] = [];
+  for (let i = 0; i < preforma.length; i += 3) forja.push(new Vector3(...centro.map((c, k) => c + preforma[i + k] * paso)));
+  for (const id of ["cemb-zbk200-ta", "inductoheat-crankpro", "lpw-powerjet-1400"]) {
+    const [pieza] = fichas[id].piezas;
+    const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/" + id + ".glb.gz"))).buffer, "");
+    scene.updateMatrixWorld(true);
+    const suyos: Vector3[] = [];
+    scene.traverse((n) => {
+      if (n.userData.name !== pieza.nodo) return;
+      n.traverse((m) => {
+        if (!(m instanceof Mesh)) return;
+        const p = m.geometry.getAttribute("position");
+        for (let i = 0; i < p.count; i++) {
+          const { x, y, z } = new Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).multiplyScalar(1000);
+          suyos.push(new Vector3(x, -z, y));
+        }
+      });
+    });
+    const asentada = forja.map((v) => new Vector3(...delStep(pieza, solido, v.toArray())));
+    const [caja, cad] = [asentada, suyos].map((v) => new Box3().setFromPoints(v));
+    assert.ok(caja.min.distanceTo(cad.min) < 5 && caja.max.distanceTo(cad.max) < 5, id);
+    // La brida y la primera muñequilla fijan el sentido y el giro. La forja de presentación es algo menor.
+    const muestra = suyos.filter((_, i) => i % 40 === 0);
+    const lejos = muestra.map((v) => Math.min(...asentada.map((a) => a.distanceTo(v)))).sort((a, b) => a - b);
+    assert.ok(lejos[Math.floor(lejos.length * 0.9)] < 12, `${id}: ${lejos.at(-1)}`);
+  }
+});
+
+test("OP-15 deja un punto de centrado en cada extremo de la forja y nada más", () => {
+  const { preforma, conPuntos, centro, paso } = planta.piezas.CIG;
+  const xyz = (v: Int16Array) => Array.from({ length: v.length / 3 }, (_, i) => centro.map((c, k) => c + v[3 * i + k] * paso));
+  const [antes, despues] = [preforma, conPuntos!].map(xyz);
+  const extremos = [Math.min(...antes.map((p) => p[0])), Math.max(...antes.map((p) => p[0]))];
+  extremos.forEach((x, k) => {
+    assert.ok(Math.abs([Math.min, Math.max][k](...despues.map((p) => p[0])) - x) < 0.05);
+    const punto = despues.filter((p) => Math.hypot(p[1], p[2]) < 4.3 && Math.abs(p[0] - x) < 20);
+    assert.ok(Math.abs(Math.max(...punto.map((p) => Math.abs(p[0] - x))) - 7.4) < 0.05, "fondo");
+    assert.ok(Math.abs(Math.max(...punto.map((p) => Math.hypot(p[1], p[2]))) - 4.25) < 0.05, "boca");
+    assert.ok(!antes.some((p) => Math.hypot(p[1], p[2]) < 4.3 && Math.abs(p[0] - x) < 20));
+  });
+  // El refrentado quita 3 mm por extremo y deja el resto del punto en la pieza terminada.
+  const cuerpo = new Group();
+  piezaEnCurso(cuerpo, planta)(faseEn(cicloDe("OP-20"), cicloDe("OP-20")[0].inicio_s)!, null);
+  const capa: number[][] = [];
+  cuerpo.traverse((m) => {
+    if (m.name !== "Reserva OP-50") return;
+    const p = (m as Mesh).geometry.getAttribute("position");
+    for (let i = 0; i < p.count; i++) capa.push([0, 1, 2].map((k) => p.getComponent(i, k) + centro[k]));
+  });
+  const terminada = xyz(planta.piezas.CIG.vertices);
+  extremos.forEach((x, k) => {
+    const radios = (puntos: number[][], en: number) => puntos.filter((p) => Math.abs(p[0] - en) < 0.03).map((p) => Math.hypot(p[1], p[2]));
+    const cara = x + (k ? -3 : 3);
+    assert.ok(Math.abs(Math.min(...radios(terminada, cara)) - (4.25 - 3 * Math.tan(Math.PI / 6))) < 0.06, "boca tras refrentar");
+    assert.ok(Math.abs(Math.min(...radios(capa, x)) - 4.25) < 0.08, "boca en la reserva");
+    assert.ok(terminada.some((p) => Math.abs(p[0] - (x + (k ? -7.4 : 7.4))) < 0.05 && Math.hypot(p[1], p[2]) < 2.1), "fondo terminado");
+  });
+});
+
+test("las galerías rectas quedan cerradas a ras hasta OP-60 y abiertas en el STEP", () => {
+  const solido = planta.piezas.CIG;
+  const cuerpo = new Group();
+  const poner = galerias(cuerpo, solido, 2.5);
+  const visibles = () => cuerpo.children.filter((m) => m.visible).map((m) => m.name);
+  const en = (hechas: string[]) => { poner(false, new Set(hechas), null); return visibles(); };
+  assert.equal(en([]).length, 12);
+  assert.deepEqual(en(["OP-20", "OP-30", "OP-40"]), Array(4).fill("Núcleo OP-60"));
+  assert.deepEqual(en(["OP-20", "OP-30", "OP-40", "OP-60"]), []);
+  cuerpo.updateMatrixWorld(true);
+  const pistas = solido.grupos.filter((g) => g.ops.includes("OP-70")).flatMap((g) => g.rasgos);
+  for (const m of cuerpo.children as Mesh[]) {
+    // Cada extremo del núcleo descansa en la superficie semiacabada y el suplemento llega a la de forja.
+    const p = m.geometry.getAttribute("position");
+    const restos = Array.from({ length: p.count }, (_, i) => {
+      const [x, y, z] = new Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray().map((v, k) => v + solido.centro[k]);
+      const suya = pistas.filter((r) => Math.abs(x - r.centro[0]) < r.largo / 2)
+        .map((r) => Math.hypot(y - r.centro[1], z - r.centro[2]) - r.radio);
+      return Math.min(...suya.map(Math.abs));
+    });
+    const cotas = m.name.startsWith("Boca") ? [0.4, 2.5] : [0.4];
+    for (const r of restos) assert.ok(cotas.some((c) => Math.abs(r - c) < 0.05), `${m.name}: ${r}`);
+  }
+  // Las paredes son caras del STEP y llegan a las dos superficies que comunican.
+  const paredes = rasgosDe(solido, "OP-60");
+  assert.equal(paredes.length, 4);
+  for (const r of paredes) assert.ok(Math.abs(r.radio - 2.5) < 0.05 && r.largo > 120);
+});
+
 test("cada operación de corte tiene superficies y las combinadas avanzan por orden", () => {
   const modelos = planta.piezas;
   const { ruta } = turno.modelo;
@@ -802,6 +916,85 @@ test("la cadena portacables de la Junker no se rompe al correr el carro", async 
   }
 });
 
+test("los hombros de apoyo conservan 1,5 mm hasta OP-30 y la pista torneada deja de ser forja", () => {
+  const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
+  function fin(op: string) {
+    const h = cicloDe(op);
+    celda.actualizar(faseEn(h, h.at(-1)!.fin_s)!);
+    let hombros = 0;
+    raiz.traverseVisible((m) => {
+      if (!(m instanceof Mesh)) return;
+      if (m.name === "Reserva OP-90") assert.equal(m.material.color.getHex(), COLOR.semi);
+      if (m.name !== "Reserva OP-30") return;
+      const pos = m.geometry.getAttribute("position");
+      const planos = new Set<number>();
+      for (let i = 0; i < pos.count; i += 2)
+        if (Math.abs(Math.abs(pos.getX(i)-pos.getX(i+1))-1.5) < 0.001) planos.add(pos.getX(i+1));
+      hombros += planos.size;
+    });
+    return hombros;
+  }
+  assert.equal(fin("OP-20"), 9);
+  assert.equal(fin("OP-30"), 0);
+  assert.equal(fin("OP-20"), 9);
+});
+
+test("la reserva de rectificado acompaña al cigüeñal por temple y revenido", () => {
+  const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
+  const foto = (op: string, alFinal = false) => {
+    const h = cicloDe(op);
+    celda.actualizar(faseEn(h, alFinal ? h.at(-1)!.fin_s : h[0].inicio_s)!);
+    const capas: number[] = [];
+    raiz.traverseVisible((m) => {
+      if (!(m instanceof Mesh) || m.name !== "Reserva OP-90") return;
+      const pos = m.geometry.getAttribute("position");
+      const a = new Vector3().fromBufferAttribute(pos, 0), b = new Vector3().fromBufferAttribute(pos, 1);
+      capas.push(a.distanceTo(b));
+    });
+    return capas;
+  };
+  const antes = foto("OP-60");
+  assert.ok(antes.length && antes.every((d) => Math.abs(d - 0.4) < 0.001));
+  for (const op of ["OP-70", "OP-80", "OP-90"]) assert.deepEqual(foto(op), antes);
+  assert.deepEqual(foto("OP-90", true), []);
+  assert.deepEqual(foto("OP-100"), []);
+  assert.deepEqual(foto("OP-70"), antes);
+});
+
+test("OP-110 abre la brida al atravesarla y conserva los diez taladros al retroceder", () => {
+  const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
+  const historial = cicloDe("OP-110"), fase = historial.find((e) => e.nombre === "proceso_de_estacion")!;
+  const estado = (t: number) => faseEn(historial, t)!;
+  const foto = (t: number) => {
+    celda.actualizar(estado(t));
+    const fondo = raiz.getObjectByName("Fondo de broca")!;
+    return {
+      cerrados: Array.from({ length: 10 }, (_, k) => raiz.getObjectByName("Brida " + (k+1))!.visible),
+      fondo: fondo.visible ? fondo.children.map((m) => m.visible ? m.scale.y : 0) : [],
+    };
+  };
+  const tiempos = new Map<string, number>();
+  for (let t = fase.inicio_s; t < fase.fin_s; t += 0.005) {
+    const p = procesoEn(planta, estado(t))!;
+    if (p.i === 1 && !p.corta) tiempos.set("retirada", t);
+    if (!p.corta || p.i) continue;
+    const profundidad = p.a!.p![0] - p.a!.rasgo.caja[0][0];
+    if (profundidad > 5 && profundidad < 6) tiempos.set("ciego", t);
+    if (profundidad > 17 && profundidad < 18) tiempos.set("pasante", t);
+  }
+  assert.equal(tiempos.size, 3);
+  assert.ok(foto(fase.inicio_s).cerrados.every(Boolean));
+  const ciego = foto(tiempos.get("ciego")!);
+  assert.ok(ciego.fondo[0] > 10 && ciego.fondo[0] < 12);
+  const abierto = foto(tiempos.get("pasante")!);
+  assert.equal(abierto.fondo[0], 0);
+  assert.ok(abierto.fondo.at(-1)! > 0);
+  assert.deepEqual(foto(tiempos.get("retirada")!), { cerrados: [false, ...Array(9).fill(true)], fondo: [] });
+  assert.deepEqual(foto(fase.fin_s), { cerrados: Array(10).fill(false), fondo: [] });
+  assert.deepEqual(foto(tiempos.get("ciego")!), ciego);
+  assert.deepEqual(foto(tiempos.get("pasante")!), abierto);
+});
+
 test("Pieza y la máquina llevan la herramienta al mismo punto de la pieza en el mismo instante", async () => {
   const cad = Object.fromEntries(
     await Promise.all(Object.keys(fichas).filter((id) => id.startsWith("amarre-culata")).map(async (id) => [id, await leerGlb(id)] as const)),
@@ -1114,7 +1307,7 @@ test("la vista de la tapa no depende de lo que se haya consultado antes", async 
   const caras = new Float32Array(new Uint8Array(readFileSync(archivos + "junta.bin")).buffer);
   const amarre = new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/amarre-tapa.glb.gz")));
   const cad = await new GLTFLoader().parseAsync(amarre.buffer, "");
-  const celda = celdaTapa(scene, turno.modelo, fichas, caras, cad.scene);
+  const celda = celdaTapa(scene, planta, fichas, caras, cad.scene);
   const historial = cicloDe("TAP-01");
   const foto = (t: number) => {
     celda.actualizar(historial, t, enCurso(historial, t));

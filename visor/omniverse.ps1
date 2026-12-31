@@ -2,6 +2,7 @@
 param(
     [string]$Kit = 'C:\Omniverse\kit-app-template\_build\windows-x86_64\release',
     [switch]$Comprobar,
+    [switch]$Fluidez,
     [switch]$SinNativo,
     [string]$Video,
     [string]$Archivo,
@@ -25,6 +26,7 @@ New-Item -ItemType Directory -Force $carpeta | Out-Null
 pnpm --dir $PSScriptRoot build
 if ($LASTEXITCODE) { throw 'Fallo al compilar el simulador' }
 
+if ($Fluidez -and ($Comprobar -or $Video)) { throw 'Usa -Fluidez por separado' }
 if ($Comprobar -and $Archivo) { throw 'La comprobación usa siempre la jornada y no admite -Archivo' }
 $orden = @("$PSScriptRoot/kit/plantasim.kit")
 $modulo = "$raiz/build/plantasim/nativo/_matrices.pyd"
@@ -35,6 +37,8 @@ $orden += 'extscache', 'kit/exts', 'kit/extscore' | ForEach-Object { '--ext-fold
 if ($Archivo) { $orden += "--/plantasim/archivo=$((Resolve-Path $Archivo).Path)" }
 if ($Comprobar) {
     $orden += '--no-window', "--/plantasim/medir=$carpeta/medidas.json"
+} elseif ($Fluidez) {
+    $orden += '--no-window', "--/plantasim/fluidez=$carpeta/fluidez.json"
 } elseif ($Video) {
     $ruta = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Video)
     $orden += '--no-window', "--/plantasim/video=$ruta", "--/plantasim/vista=$Vista"
@@ -51,3 +55,4 @@ if ($Comprobar) {
     if ($LASTEXITCODE) { throw 'Omniverse no coincide con la aplicación' }
 }
 if ($Video) { Write-Output $ruta }
+if ($Fluidez) { Get-Content "$carpeta/fluidez.json" }

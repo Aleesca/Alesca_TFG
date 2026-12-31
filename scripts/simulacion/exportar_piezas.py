@@ -1,11 +1,18 @@
-"""Tesela las piezas acabadas y agrupa sus caras por la operación que las trabaja."""
+"""Tesela las preformas y piezas acabadas y agrupa sus caras por la operación que las trabaja."""
 
 import gzip
 import json
 
 import numpy as np
 from OCP.BRep import BRep_Tool
+from OCP.BRepAdaptor import BRepAdaptor_Surface
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeCone, BRepPrimAPI_MakeCylinder
+from OCP.GeomAbs import GeomAbs_Cone
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+from OCP.GProp import GProp_GProps
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
@@ -16,8 +23,12 @@ from _comun import ENTREGA_TAPA, ROOT, cargar_solido_step
 
 RESULTADOS = ROOT / "data/definicion-piezas/resultados"
 DESTINO = ROOT / "build/plantasim/recursos/piezas.bin.gz"
+FORJA = ROOT / "data/cad/estudio/preforma-ciguenal.step"
+GALERIAS_RECTAS = ROOT / "data/cad/estudio/ciguenal-galerias-rectas.step"
 # Paso de cuantificación y arista máxima en mm; lo trabajado se parte para que avance de forma gradual.
 PASO, ARISTA = 0.025, 9.0
+# Punto de centrado de OP-15, forma A: diámetros de piloto y cono y profundidad en mm.
+PILOTO, CONO, FONDO = 4.0, 8.5, 7.4
 PISTAS_OP20 = ("F174", "F139", "F095")
 X, Z = np.eye(3)[[0, 2]]
 
@@ -72,14 +83,7 @@ def grupos_ciguenal(zonas, caras):
         (["OP-40", "OP-70", "OP-90"], giros(zonas["4 muñequillas"])),
         (["OP-40", "OP-90"], giros(lados)),
         (["OP-50", "OP-100"], giros(extremos)),
-        # El STEP conserva las galerías originales; la ruta taladra las cuatro rectas aprobadas.
-        (
-            ["OP-60"],
-            [
-                taladro(np.array(g["journal_mouth_mm"]), np.array(g["pin_mouth_mm"]), 2.5)
-                for g in galerias["option_c_4straight_approved"]
-            ],
-        ),
+        (["OP-60"], [galeria(g, caras) for g in galerias["option_c_4straight_approved"]]),
         (["OP-110"], [(caras.pop(i), -X) for i in zonas["10 agujeros pasantes Ø10 de brida"]]),
     ]
 
@@ -91,24 +95,54 @@ def eje_cilindro(t, hacia):
     return eje if eje @ hacia > 0 else -eje
 
 
-def taladro(a, b, radio, lados=16):
-    """Pared de un taladro recto de ``a`` a ``b``, que se perfora desde ``b``."""
+def galeria(g, caras):
+    """Pared del taladro recto, que se perfora desde la muñequilla, con su eje y un punto de él."""
+    a, b = np.array(g["journal_mouth_mm"]), np.array(g["pin_mouth_mm"])
     eje = (b - a) / np.linalg.norm(b - a)
-    u = np.cross(eje, [0.0, 1.0, 0.0])
-    u /= np.linalg.norm(u)
-    angulo = np.linspace(0, 2 * np.pi, lados + 1)[:, None]
-    borde = radio * (np.cos(angulo) * u + np.sin(angulo) * np.cross(eje, u))
-    p, q = a + borde[:-1], a + borde[1:]
-    largo = b - a
-    return np.concatenate(
-        (np.stack((p, q, q + largo), 1), np.stack((p, q + largo, p + largo), 1))
-    ), eje
+    suyas = [
+        i for i, t in caras.items() if np.ptp(np.linalg.norm(np.cross(t - a, eje), axis=2)) < 0.1
+    ]
+    if len(suyas) != 1:
+        raise ValueError(f"{g['id']}: {len(suyas)} caras en el eje del taladro")
+    return caras.pop(suyas[0]), eje, a
+
+
+def renumerar(nuevas, originales):
+    """Da a cada cara conservada el identificador de la original con la misma envolvente."""
+
+    def envolvente(t):
+        return np.concatenate((t.min(axis=(0, 1)), t.max(axis=(0, 1))))
+
+    cajas = {i: envolvente(t) for i, t in originales.items()}
+    caras = {}
+    for i, t in nuevas.items():
+        caja = envolvente(t)
+        cerca = min(cajas, key=lambda k: np.abs(cajas[k] - caja).max())
+        nombre = cerca if np.abs(cajas[cerca] - caja).max() < 0.5 else f"nueva {i}"
+        if nombre in caras:
+            raise ValueError(f"Dos caras corresponden a {nombre}")
+        caras[nombre] = t
+    return caras
 
 
 def triangulos(cara):
     """Vértices orientados hacia fuera, de forma (n, 3, 3)."""
     lugar = TopLoc_Location()
     malla = BRep_Tool.Triangulation_s(cara, lugar)
+    if malla is None:
+        # OCCT deja sin malla tres pasos cónicos de TAP en la costura angular.
+        c = BRepAdaptor_Surface(cara)
+        u0, u1 = c.FirstUParameter(), c.LastUParameter()
+        if c.GetType() != GeomAbs_Cone or not np.isclose(u1 - u0, 2 * np.pi):
+            raise ValueError("Cara STEP sin teselar")
+        a, b = (
+            np.array([c.Value(u, v).Coord() for u in np.linspace(u0, u1, 65)])
+            for v in (c.FirstVParameter(), c.LastVParameter())
+        )
+        t = np.concatenate(
+            (np.stack((a[:-1], a[1:], b[1:]), 1), np.stack((a[:-1], b[1:], b[:-1]), 1))
+        )
+        return t[:, ::-1] if cara.Orientation() == TopAbs_REVERSED else t
     giro = lugar.Transformation()
     nodos = np.array(
         [
@@ -138,7 +172,7 @@ def partir(t):
     return np.concatenate(hechos)
 
 
-def rasgo(t, eje):
+def rasgo(t, eje, en_eje=None):
     """Malla ordenada en el sentido de avance y su posición: centro, eje, radio y longitud."""
     puntos = t.reshape(-1, 3)
     centro = (puntos.min(axis=0) + puntos.max(axis=0)) / 2
@@ -146,6 +180,10 @@ def rasgo(t, eje):
     if plano:
         normal = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]).sum(axis=0)
         eje = normal / np.linalg.norm(normal)
+    if en_eje is not None:
+        # Las bocas oblicuas desvían la envolvente del eje del taladro.
+        cotas = (puntos - en_eje) @ eje
+        centro = en_eje + eje * (cotas.min() + cotas.max()) / 2
     axial = (puntos - centro) @ eje
     radial = np.linalg.norm(puntos - centro - axial[:, None] * eje, axis=1)
     # Las caras planas se recorren hacia -X, como las pasadas de CUL-01.3; el resto, por su eje.
@@ -161,16 +199,49 @@ def rasgo(t, eje):
     }
 
 
-def exportar(ruta, agrupar, zonas, total):
-    solido = cargar_solido_step(ruta)
+def teselar(solido):
     BRepMesh_IncrementalMesh(solido, 0.2, False, 0.2, True)
     caras = {}
     explorador = TopExp_Explorer(solido, TopAbs_FACE)
     while explorador.More():
         caras[f"F{len(caras):03}"] = triangulos(TopoDS.Face(explorador.Current()))
         explorador.Next()
+    return caras
+
+
+def puntos_centrado(forja):
+    """Útiles de los dos puntos de OP-15, que entran por los extremos sobre el eje de masas."""
+    masas = GProp_GProps()
+    BRepGProp.VolumeProperties_s(forja, masas)
+    inercia, centro = masas.MatrixOfInertia(), np.array(masas.CentreOfMass().Coord())
+    _, ejes = np.linalg.eigh([[inercia.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)])
+    # El eje longitudinal es el de menor inercia.
+    eje = ejes[:, 0] * np.sign(ejes[0, 0])
+    x = np.concatenate(list(teselar(forja).values()))[:, :, 0]
+    cono = (CONO - PILOTO) / 2 * np.sqrt(3)
+    utiles = []
+    for extremo, hacia in ((x.min(), eje), (x.max(), -eje)):
+        boca = centro + eje * (extremo - centro[0]) / eje[0]
+        marco = gp_Ax2(gp_Pnt(*map(float, boca)), gp_Dir(*map(float, hacia)))
+        utiles += [
+            BRepPrimAPI_MakeCone(marco, CONO / 2, PILOTO / 2, cono).Shape(),
+            BRepPrimAPI_MakeCylinder(marco, PILOTO / 2, FONDO).Shape(),
+        ]
+    return utiles
+
+
+def restar(solido, utiles):
+    for util in utiles:
+        solido = BRepAlgoAPI_Cut(solido, util).Shape()
+    return solido
+
+
+def exportar(ruta, agrupar, zonas, total, sustituto=None):
+    caras = teselar(cargar_solido_step(ruta))
     if len(caras) != total:
         raise ValueError(f"{ruta}: {len(caras)} caras y se esperaban {total}")
+    if sustituto:
+        caras = renumerar(teselar(sustituto), caras)
     grupos = [
         (ops, sorted((rasgo(*r) for r in rasgos), key=lambda r: -r[1]["centro"][0]))
         for ops, rasgos in agrupar(zonas, caras)
@@ -199,6 +270,7 @@ def main():
             (["TAP-01"], [(t, eje_cilindro(t, -Z)) for t in map(caras.pop, zonas["TAP-2"])]),
         ]
 
+    centrado = puntos_centrado(cargar_solido_step(FORJA))
     piezas = {
         "CUL": exportar(
             ROOT / culata["fuente_entrega"],
@@ -211,6 +283,7 @@ def main():
             grupos_ciguenal,
             {z["subzona"]: z["caras"] for z in ciguenal["subzonas"]},
             ciguenal["total_caras"],
+            restar(cargar_solido_step(GALERIAS_RECTAS), centrado),
         ),
         "TAP": exportar(
             ENTREGA_TAPA,
@@ -219,6 +292,27 @@ def main():
             tapa["total_caras"],
         ),
     }
+    brida = datos.load(ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json")
+    piezas["CIG"][0]["broca"] = {
+        "punta": brida["longitud_punta_ideal_mm"],
+        "recorrido": brida["recorrido_por_agujero_mm"],
+    }
+    for familia, nombre in (("CUL", "culata"), ("TAP", "tapa-culata"), ("CIG", "ciguenal")):
+        ficha, final = piezas[familia]
+        ruta = ROOT / f"data/cad/estudio/preforma-{nombre}.step"
+        solido = cargar_solido_step(ruta)
+        bruto = np.concatenate(list(teselar(solido).values()))
+        ficha["entrada"] = len(bruto)
+        if familia == "CIG":
+            # Se añade la forja centrada, que sustituye a la de recepción al acabar OP-15.
+            centrada = np.concatenate(list(teselar(restar(solido, centrado)).values()))
+            ficha["centrada"] = len(centrada)
+            bruto = np.concatenate((bruto, centrada))
+        # Las dos mallas comparten el origen STEP para conservar la referencia de mecanizado.
+        coordenadas = np.round((bruto - ficha["centro"]) / PASO)
+        if np.abs(coordenadas).max() > np.iinfo(np.int16).max:
+            raise ValueError(f"{ruta} fuera de escala")
+        piezas[familia] = ficha, np.concatenate((final, coordenadas.astype("<i2")))
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(DESTINO, "wb", compresslevel=6) as archivo:
         archivo.write(json.dumps({k: v[0] for k, v in piezas.items()}).encode() + b"\n")

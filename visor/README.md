@@ -38,7 +38,7 @@ El campo `fuente` de cada movimiento dice de dónde sale su carrera. Si es `null
 
 El soporte de piezas, el pórtico que carga los cigüeñales, la pluma que lleva el marco de la culata, el doble brazo del cambio de herramienta, las herramientas y los útiles de mano son esquemas sin CAD. `suelo_mm` guarda lo que el pórtico, la pluma y el soporte apoyan en el suelo. [`comprobar_medios_carga.py`](../scripts/distribucion_planta/comprobar_medios_carga.py) comprueba con esas cotas que caben en la [distribución en planta](../docs/distribucion-planta.md#pórticos-plumas-ligeras-y-soportes-de-piezas).
 
-La pieza es la preforma o el estado que trae cada modelo, no el que corresponde a la operación. Para verlo está **Pieza**. El horno enseña siempre la [cesta](../data/maquinaria-3d/cesta-revenido/README.md) completa, aunque el lote sea menor. Es una propuesta propia sin validar. La LPW enseña un solo cigüeñal, que es el lote del motor.
+Los bastidores de entrada, los bancos de recepción y la carga de la Schenck y de los primeros amarres Lagun usan las [preformas adoptadas](../docs/definicion-preformas.md). Se sustituyen al montar la escena sin modificar los originales de Fusion. En la Schenck la carga vertical es ilustrativa y la carcasa oculta el interior. Al abrir una máquina con el asiento del STEP definido, la pieza sigue el nodo de Fusion con las capas de mecanizado de la vista **Pieza**. Los demás puestos conservan el modelo de presentación. Para verlo está **Pieza**. El horno enseña siempre la [cesta](../data/maquinaria-3d/cesta-revenido/README.md) completa, aunque el lote sea menor. Es una propuesta propia sin validar. La LPW enseña un solo cigüeñal, que es el lote del motor.
 
 En la nave abierta se distinguen los dos [núcleos de aseos del taller](../docs/distribucion-planta.md#núcleos-de-aseos-de-taller) y las zonas de espera de material. Las guías y los topes ilustran el uso del espacio. Su número no determina la capacidad ni la ocupación de los buffers.
 
@@ -116,7 +116,15 @@ Los encuadres toman como referencia el [planeado de culata de Sandvik](https://w
 
 En TAP-01 se reproduce el ciclo completo, con los tres mandrinados, los cambios de herramienta, los relevos de aprietes y el planeado con arco R80. Las trayectorias salen de `recorrido_tap01` en el [cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py). El [programa de Fusion Manufacture](../scripts/definicion_piezas/fusion/generar_cam_tap01.py) las genera como operaciones CAM y contrasta el NC con ellas. Cada fase del motor dura más que sus movimientos. La herramienta espera esa diferencia en el punto de cambio. La retirada del sobrematerial se aproxima por celdas de 0,8 mm a partir de la [escena de Blender](../data/cad/estudio/TAP-01-R80.blend). Si cambia el planeado, hay que actualizar la escena y su mapa de contactos. Las posiciones y la carrera de los aprietes proceden del [útil de estudio](../scripts/fabricacion/amarres/util_tap01.py). Cada apriete nuevo sujeta antes de soltar el anterior, y su momento dentro de la fase es ilustrativo.
 
-En las demás operaciones, [`exportar_piezas.py`](../scripts/simulacion/exportar_piezas.py) agrupa las caras de los STEP según la operación que las trabaja. El color distingue la superficie bruta, la semiacabada, la acabada y la que está en curso. El tiempo de corte de la fase se reparte por igual entre las superficies. Ese reparto, el orden de las pasadas y el giro del cigüeñal son ilustrativos. La culata usa los diámetros de herramienta de las [rutas de fabricación](../docs/rutas-fabricacion.md). Las muelas y los útiles de torno del cigüeñal son esquemáticos. La preforma se dibuja con la forma acabada, sin sobrematerial. La vista no comprueba colisiones.
+En OP-110, gira la vista hacia la brida y acerca la cámara para seguir la broca.
+La [carrera programada](../scripts/fabricacion/calcular_taladrado_brida_ciguenal.py)
+incluye la punta y la salida adicional. Las caras ya están refrentadas. Cada agujero conserva
+su material hasta que le toca. El fondo se aproxima mediante 32 coronas concéntricas.
+La punta abre primero el centro y el diámetro completo sale después. Al retirar la herramienta
+el agujero sigue abierto. Para resaltar en verde las caras en curso, inicia el visor con
+`$env:PLANTASIM_CORTE_VERDE = '1'` en PowerShell.
+
+En las demás operaciones, [`exportar_piezas.py`](../scripts/simulacion/exportar_piezas.py) agrupa las caras de los STEP según la operación que las trabaja. El color distingue la superficie bruta, la semiacabada, la acabada y la que está en curso. El tiempo de corte de la fase se reparte por igual entre las superficies. Ese reparto, el orden de las pasadas y el giro del cigüeñal son ilustrativos. La culata usa los diámetros de herramienta de las [rutas de fabricación](../docs/rutas-fabricacion.md). Las muelas y los útiles de torno del cigüeñal son esquemáticos. Al iniciar el corte de culata y el torneado se pasa a la malla de entrega con [capas de material](reservas.mts) sobre las caras mecanizadas. Se retiran por triángulos, según el avance de cada pasada. Los apoyos y las muñequillas conservan la reserva de rectificado al pasar por el temple y el revenido. Las guías y las cuatro galerías se abren con un frente ilustrativo. El cigüeñal usa el [sólido con las galerías rectas](../data/cad/README.md), así que las bocas y las paredes son caras del STEP. Hasta OP-60 las cierra un núcleo a ras de la reserva de rectificado. Los dos puntos de centrado aparecen al terminar OP-15, sobre el eje de masas calculado para la forja nominal. El desvío propio de cada forja no se dibuja porque no se simula pieza a pieza; su cota está en `equilibrado-ciguenal.json#/variacion_de_forma_grado_E`. El refrentado de OP-50 se lleva la boca del punto y el fondo queda en la pieza terminada. La aproximación por normales no reproduce los enlaces entre caras ni cada radio de acuerdo. Durante el taladrado se muestra viruta en las guías, las galerías y la brida. El retorno de refrigerante por la boca de las galerías y el chorro en la brida son ilustrativos. En TAP-01 la primera pasada parte de los pasos cónicos de fundición, aproximados por capas de 0,5 mm. La vista no comprueba colisiones.
 
 ### Límites del movimiento en las máquinas
 
@@ -128,8 +136,9 @@ El útil de cada máquina toca la misma superficie que en **Pieza** y en el mism
 - **Komatsu, OP-30 a OP-50.** Cada corona trabaja los apoyos y muñequillas que alcanza. En OP-50 ninguna llega a la brida ni a la punta de la nariz, y ahí espera abierta. Se supone que la luneta suelta, corre por las guías y vuelve a sujetar. En la carga se abren las garras y el arco de la luneta, y los cabezales retroceden por sus guías. El arco se cierra cuando la pinza ya ha salido. Esas carreras son ilustrativas.
 - **WIDMA, OP-60 y OP-110.** La broca del CAD es la de las galerías y sirve también para la brida. Se ocultan en OP-110 el plato, el contrapunto y la luneta, porque el plato del CAD tapa la brida, así que la pieza aparece sin amarre.
 - **Inductoheat, OP-70.** La primera estación templa las muñequillas y la segunda los apoyos, y el pórtico pasa la pieza de una a otra. Las dos puertas se solapan al abrirse, así que se abren por turnos. Los dedos de la pinza son más estrechos que en las demás máquinas para caber entre los inductores. La pieza no gira.
+- **LPW, OP-120.** Lava un cigüeñal por ciclo, centrado en una [cuna de diseño propio](../data/maquinaria-3d/lpw-powerjet-1400/README.md) que lo apoya por los dos apoyos extremos.
 - **Junker, OP-90.** La muela del CAD tiene 500 mm de diámetro. En **Pieza** se reduce a 150 mm para dejar ver la superficie. Mientras trabaja el apoyo central, la luneta abre los brazos y se retira 99 mm por su eje. En la carga hace lo mismo, las garras se abren, el cabezal y el contrapunto retroceden y los brazos de medición se levantan. La luneta y los brazos vuelven cuando la pinza ya ha salido. Esas carreras son ilustrativas.
-- **CEMB, OP-130.** La pieza gira sobre los rodillos. No se dibuja el taladro corrector porque no hay datos de la corrección.
+- **CEMB, OP-130.** La pieza gira sobre los rodillos. No se dibuja el taladro corrector. Su posición y profundidad dependen del desequilibrio de cada pieza, que no se simula.
 
 ## Reconstrucción
 
@@ -197,15 +206,54 @@ Las poses, los estados y los textos se calculan en Node sobre un grafo Three.js 
 - [`logistica3d.mts`](logistica3d.mts) coloca los bastidores, las carretillas, los camiones y las puertas de muelle. [`logistica.mts`](logistica.mts) guarda dónde está cada bastidor, [`carretillas.mts`](carretillas.mts) mueve las de almacén y muelle y [`patio.mts`](patio.mts), los camiones. Envían el nombre del modelo y su pose, y [`logistica.py`](kit/exts/plantasim.simulador/plantasim/simulador/logistica.py) lo carga de su archivo con los materiales OmniPBR de [`superficies.py`](kit/exts/plantasim.simulador/plantasim/simulador/superficies.py).
 - [`kit/`](kit) contiene la aplicación (`plantasim.kit`) y la extensión de Omniverse (`plantasim.simulador`). [`escena.py`](kit/exts/plantasim.simulador/plantasim/simulador/escena.py) construye la escena USD y escribe el movimiento en Fabric, porque escribirlo en USD reduce a la mitad los fotogramas. La escena está en metros con Y hacia arriba y cada máquina conserva sus milímetros con Z hacia arriba.
 
+### Fluidez en RTX
+
+Ejecuta `./visor/omniverse.ps1 -Fluidez` para reproducir la planta completa sin ventana
+con la velocidad inicial de la vista. Guarda en `build/plantasim/omniverse/fluidez.json`
+el tiempo desde el inicio de la extensión hasta el primer cuadro de planta, la resolución
+y el modo de RTX. Separa los primeros 60 cuadros de los 300 siguientes. Informa de los
+cuadros por segundo, los cambios de simulación observados por segundo y los intervalos
+entre cuadros (percentil 95 y máximo). Incluye el trabajo de CPU y GPU. No mide la
+interfaz interactiva ni vacía las cachés del controlador.
+
 ### Jornada
 
 El [exportador](../scripts/simulacion/exportar_turno.py) guarda con `--jornada` un día productivo, de las 22 h a las 22 h siguientes. Reúne en una sola historia las misiones del motor, una réplica de los [muelles](../scripts/simulacion/dimensionar_muelles_des.py) y los traslados de almacén. [`jornada_logistica.py`](../scripts/simulacion/jornada_logistica.py) sigue cada bastidor con su nombre desde el arranque de la planta, así que a las 22 h las cargas en marcha y los camiones atracados están donde los dejó el día anterior.
 
-- **Vistas.** **Recepción**, **Expedición**, **Pasillo**, **Patio**, **Aparcamiento**, **Entrada** y **Portería** admiten **Inventario**, en la pestaña **Logística**. El panel empieza oculto y conserva tu elección al cambiar de vista. Muestra los bastidores de cada familia, los huecos libres, los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
-- **Bastidores.** Pulsa uno para ver su familia, sus piezas, su estado, su lugar y su próximo traslado. Las flechas dobles de la barra de tiempo recorren su historia y **Acercar** lleva la cámara hasta él.
+- **Vistas.** **Recepción**, **Expedición**, **Pasillo**, **Patio**, **Aparcamiento**, **Entrada** y **Portería** admiten **Inventario**, en la pestaña **Logística**. El panel empieza oculto y conserva tu elección al cambiar de vista. Muestra los bastidores de cada familia, los huecos ordinarios sin ocupante (excluye transferencias, reservas de vacíos y cuarentena), los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
+- **Bastidores.** Pulsa uno para ver su familia, sus piezas, su estado, su lugar, el criterio de asignación y su próximo traslado. Las flechas dobles de la barra de tiempo recorren su historia y **Acercar** lleva la cámara hasta él.
 - **Camiones.** Púlsalos en el patio o en el panel. La ficha lleva la cita, la puerta y la carga pendiente, y los botones de tiempo recorren las fases de la visita.
 - **Marcas.** **Cambios** y **Calidad**, en **Logística**, señalan los huecos con movimiento en la última hora, sin contar nada anterior a las 22 h, o el estado de calidad de cada bastidor.
 - **Colores de estado.** Esta opción de **Presentación** esconde la peana y la baliza de cada máquina para ver la planta sin colores de diagnóstico.
+
+La jornada usa filas preferentes para que se pueda localizar cada familia y conserva una
+reserva para puntas desiguales. De sur a norte, culata, tapa y cigüeñal disponen de un par de
+filas cada una en entrada y tres en terminado. El cuarto par de entrada y la primera columna
+de terminado se comparten cuando se agota el sector propio, salvo las plazas de vacíos.
+En terminado, la fila norte del primer par de cada familia se reserva para sus vacíos,
+excepto la última columna. Dentro del sector priman la
+proximidad a las dos transferencias y los niveles bajos. Sale primero el bastidor disponible
+más antiguo de la familia y estado pedidos. Los vacíos de terminado conservan su familia.
+La preforma pendiente de recepción ocupa sitio y queda bloqueada hasta su liberación.
+La última columna de terminado se dedica por familia a no aptos, sin desbordamiento al
+stock ordinario. Las transferencias son de tránsito. Esta zonificación de la reconstrucción
+no sustituye el circuito de retirada de Calidad ni dimensiona una cuarentena anual.
+
+[Mecalux](https://www.mecalux.es/blog/como-organizar-un-almacen) describe la ubicación mixta.
+El [manual de proveedores de JAC Products, p. 21](https://www.jacproducts.com/sites/default/files/2023-01/FD_700392-Supplier_Quality_Assurance_Manual_SQAM.pdf#page=21)
+ilustra la identificación y separación del material no conforme en automoción. La elección de
+filas es propia. Se supone en cada nivel la misma base de bastidor y la envolvente de diseño de
+[manutención](../docs/intralogistica-automatizada.md), con apoyos de pieza dedicados por material.
+Compartir hueco exige que solo apoye el bastidor. El [inventario](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención)
+recoge el larguero y el bastidor de catálogo que cubren esa carga. La placa residual de la retráctil
+es un [límite declarado](../docs/distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
+
+[Comparar almacenes](../scripts/simulacion/comparar_almacenes.py) repite las mismas misiones
+con cercanía libre, filas preferentes y filas fijas en terminado. Descuenta pilares y puntos
+de intercambio, incluidos los contiguos. Cuenta los intentos sin sitio una vez por depósito
+desde el arranque. Durante el día compara piezas por hora de toma, avisos y metros con
+bastidor por el camino corto entre ejes de pasillo. No incluye esperas, desvíos de tráfico
+ni recorrido sin bastidor. El modelo mantiene los ciclos de cada interfaz.
 
 Los tiempos no tienen todos el mismo origen, y el paquete lo anota en `procedencia`.
 

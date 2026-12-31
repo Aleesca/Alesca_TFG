@@ -22,6 +22,7 @@ SUPERFICIES = {
     "acero_pulido": (0xB6BABD, 1.0, 0.28),
     "aluminio": (0xC9CDD0, 1.0, 0.35),
     "chapa_lagrimada": (0x8D9296, 1.0, 0.45),
+    "piel": (0x8B8A86, 0.65, 0.72),
     "pieza": (0xA9AEB2, 1.0, 0.38),
     "estanteria_azul": (0x1F4E9E, 0.0, 0.38, "pintura", 0.6),
     "larguero": (0xE06A17, 0.0, 0.38, "pintura", 0.6),

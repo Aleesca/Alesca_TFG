@@ -29,12 +29,15 @@ se exporta desde Fusion a STEP u otro formato en ese momento. La excepción es
 ## Piezas de presentación
 
 Las [preformas adoptadas](../cad/README.md) son la referencia para nuevos montajes.
-Los conjuntos, sus vistas y las mallas del visor conservan las piezas con las que
-se prepararon. Al revisar contactos y holguras hay que distinguir tres casos.
+Al revisar contactos y holguras hay que distinguir tres casos.
 
-- Los bancos de recepción y de cigüeñales y los amarres de base, cierres y tapa
-  de la Lagun requieren contrastar el bruto o el estado intermedio con la nueva entrada.
-- El Haas, la Komatsu, la WIDMA, la Inductoheat, la JUNKER, la CEMB, la LPW y
+- Los F3D de los bancos de recepción y de cigüeñales y de los amarres de base y tapa
+  de la Lagun incorporan las preformas adoptadas en el sistema de referencia original.
+  La sustitución conserva los contactos de presentación, incluidas las pequeñas penetraciones
+  de las zapatas. Las imágenes y GLB de origen siguen siendo anteriores. PlantaSim monta
+  la entrada desde STEP. El amarre de cierres muestra la preforma con el plano inferior
+  terminado y el resto de las reservas.
+- El Haas, la Komatsu, la WIDMA, la Inductoheat, la JUNKER, la CEMB y
   la ZEISS muestran forjas de presentación. La cesta de revenido lleva una
   versión simplificada. En operaciones posteriores al torneado hace falta el
   estado de la pieza en esa operación para verificar el apoyo.

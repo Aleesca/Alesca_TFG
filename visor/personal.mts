@@ -74,6 +74,13 @@ export function plantilla(modelo: Modelo, fichas: Fichas, instaladas: Instalada[
     const [ox, oy] = puesto.espera_mm ?? operario_mm;
     return enPlano(j, [ox + x, oy + y, 0]);
   };
+  // Ante una cuna se sale del panel de frente antes de cruzar hacia la espera.
+  function apartarse(j: number, de: XY, aparte: XY) {
+    const { puesto } = fichas[instaladas[j].modelo];
+    if (!puesto.espera_mm || !puesto.sitios.panel || distancia(de, enPlano(j, puesto.sitios.panel)) > 1)
+      return [de, aparte];
+    return [de, enPlano(j, [puesto.sitios.panel[0], puesto.espera_mm[1] - 350, 0]), aparte];
+  }
   const acceso = (j: number) => red.nodos[nodo[j]].map((v) => v * 1000);
   // Esquinas del camino entre dos puestos, con sus accesos.
   function esquinas(a: number, b: number) {
@@ -108,8 +115,8 @@ export function plantilla(modelo: Modelo, fichas: Fichas, instaladas: Instalada[
     else {
       const mismo = antes.j === luego.j,
         aparte = esperar(antes.j, persona.aparte),
-        ida = [de, aparte],
-        vuelta = [aparte, hasta],
+        ida = apartarse(antes.j, de, aparte),
+        vuelta = mismo ? apartarse(antes.j, hasta, aparte).reverse() : [aparte, hasta],
         // El motor cobra el camino justo antes de empezar: sale al acabar o cuando la llaman.
         sale_s = mismo
           ? luego.e.inicio_s - tramo(0, 0, vuelta).largo / ANDAR_MM_S

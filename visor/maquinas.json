@@ -3757,9 +3757,8 @@
     ],
     "ocultar": [
       "17 Barrido de puertas en el suelo · fuera de cuerpo",
-      "19 Cigüeñales en la cámara · preforma de presentación",
-      "21 Cigüeñales en el puesto de carga · preforma de presentación",
-      "18 Cuna del lote en la cámara · sin diseñar"
+      "19 Cigüeñal en la cámara",
+      "18 Cuna de una pieza en la cámara · diseño propio"
     ],
     "separar": {
       "05 Compuerta de guillotina · levantada": {
@@ -3768,11 +3767,6 @@
           "Nervio",
           "Junta de cierre",
           "Patín"
-        ]
-      },
-      "21 Cigüeñales en el puesto de carga · preforma de presentación": {
-        "cigüeñal": [
-          "Cigüeñal 1"
         ]
       }
     },
@@ -3791,8 +3785,8 @@
       },
       {
         "nodos": [
-          "20 Cuna del lote en el puesto de carga · sin diseñar",
-          "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal"
+          "20 Cuna de una pieza en el puesto de carga · diseño propio",
+          "21 Cigüeñal en el puesto de carga"
         ],
         "mando": "rodillos",
         "desplaza_mm": [
@@ -3804,8 +3798,8 @@
       },
       {
         "nodos": [
-          "20 Cuna del lote en el puesto de carga · sin diseñar",
-          "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal"
+          "20 Cuna de una pieza en el puesto de carga · diseño propio",
+          "21 Cigüeñal en el puesto de carga"
         ],
         "mando": "eleva",
         "desplaza_mm": [
@@ -3817,8 +3811,8 @@
       },
       {
         "nodos": [
-          "20 Cuna del lote en el puesto de carga · sin diseñar",
-          "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal"
+          "20 Cuna de una pieza en el puesto de carga · diseño propio",
+          "21 Cigüeñal en el puesto de carga"
         ],
         "mando": "entra",
         "desplaza_mm": [
@@ -3831,12 +3825,13 @@
     ],
     "piezas": [
       {
-        "nodo": "21 Cigüeñales en el puesto de carga · preforma de presentación / cigüeñal",
+        "nodo": "21 Cigüeñal en el puesto de carga",
         "centro_mm": [
           6997,
           1748.5,
           738
         ],
+        "step_grados": [0, 90],
         "medio_mm": [
           366,
           78,
@@ -4081,6 +4076,7 @@
           560,
           1300
         ],
+        "step_grados": [0, 0],
         "medio_mm": [
           366,
           78,
@@ -4622,6 +4618,22 @@
   },
   "cesta-revenido": {},
   "schenck-400-tbtz": {
+    "puesto": {
+      "mira_mm": [1950, 2000, 1000],
+      "llega": "colgada",
+      "sitios": {"panel": [310, -360, 0]},
+      "puntos": {
+        "pantalla": {"xyz": [310, 50, 1450]},
+        "marcha": {"xyz": [460, 40, 1150]}
+      }
+    },
+    "carcasa": ["01 Centrado por masas", "01a Puerta izquierda", "01b Puerta derecha"],
+    "tareas": {
+      "OP-15": {
+        "carga_y_atencion_inicial": "centradora_carga",
+        "atencion_final_y_descarga": "centradora_descarga"
+      }
+    },
     "operario_mm": [
       1950,
       -600

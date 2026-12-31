@@ -25,7 +25,8 @@ import { PARTES, agarres, esqueleto } from "./personas.mjs";
 import { enCaja, enPatio, modulos } from "./patio.mjs";
 import { puesto, situacion } from "./poses.mjs";
 import { piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
-import { clave, faseEn, leer } from "./turno.mjs";
+import { enBruto } from "./pieza.mjs";
+import { avanceEn, clave, faseEn, leer } from "./turno.mjs";
 import { HORQUILLAS_M, trafico } from "./vehiculos.mjs";
 
 // La aplicación guarda las matrices en coma flotante de 32 bits: a 100 m del origen, saltos de 0,008 mm.
@@ -197,10 +198,14 @@ for (const { t, puesto: j, triangulos } of enPieza) {
   const proceso = procesoEn(conPiezas, actual),
     solido = conPiezas.piezas[actual.e.familia];
   const suyos = proceso ? rasgosDe(solido, proceso.op) : [];
-  const esperados = [solido.base];
-  for (const { rasgos } of solido.grupos) {
+  const { op, f, hechas } = avanceEn(ruta, actual);
+  const entrada = enBruto(op, f);
+  const esperados = [entrada ? solido.entrada : solido.base];
+  for (const { rasgos, ops } of entrada ? [] : solido.grupos) {
     const hechos = rasgos.reduce((n, r) => n + (suyos.includes(r) ? trabajados(r, suyos.indexOf(r), proceso!) : 0), 0);
-    esperados.push(hechos, rasgos.reduce((n, r) => n + r.triangulos, 0) - hechos);
+    esperados.push(hechos);
+    if (ops[0] !== "OP-60" || hechas.has("OP-60"))
+      esperados.push(rasgos.reduce((n, r) => n + r.triangulos, 0) - hechos);
   }
   // Además de la pieza se dibuja la herramienta, así que lo esperado tiene que estar entre lo medido.
   const quedan = [...triangulos];
@@ -215,7 +220,7 @@ for (const { t, puesto: j, triangulos } of enPieza) {
 for (const [instante, medidos] of Object.entries(nodos)) {
   const t = Number(instante);
   contrastarLogistica(t, medidos, huecos[instante]);
-  const pendientes = new Set(Object.keys(medidos).filter((k) => /^(Puestos|Personal|Oficinas)\//.test(k)));
+  const pendientes = new Set(Object.keys(medidos).filter((k) => /^(Puestos|Personal|Oficinas|Preformas)\//.test(k)));
   const medido = (ruta_: string) => {
     pendientes.delete(ruta_);
     return medidos[ruta_];
@@ -251,9 +256,25 @@ for (const [instante, medidos] of Object.entries(nodos)) {
     partes.forEach(({ modelo: id, base, nodos: suyos }, k) => {
       const lugar = suelo.clone().multiply(METROS);
       if (base) lugar.multiply(new Matrix4().fromArray(base));
+      const preforma = "Preformas/" + nombrePuesto(u) + "/" + id + "/" + s.operacion;
+      if (id === "schenck-400-tbtz" && s.presente) {
+        const centro = lugar.clone().multiply(new Matrix4().makeTranslation(1950, 2000, 1000 + 1350 * (1 - (s.centrada ?? 0))));
+        comparar(preforma + " en " + t, mm(medido(preforma)), mm(centro.elements));
+      }
       for (const [nodo, pose] of Object.entries(suyos)) {
         const se_ve = pose && (base || k === 0);
-        const esperado = se_ve && lugar.clone().multiply(new Matrix4().fromArray(pose)).multiply(escalar(id));
+        const pieza = fichas[id]?.piezas?.find((p) => p.nodo === nodo);
+        const entrada = pieza && se_ve && (
+          (id === "banco-recepcion" || (id === "banco-ciguenal" && s.operacion === "OP-10")) ||
+          (id === "amarre-tapa" && !s.ciclo?.taladros?.[0][0]) ||
+          (id === "amarre-culata-base" && !s.proceso?.i && !s.proceso?.g));
+        const posicion = se_ve && lugar.clone().multiply(new Matrix4().fromArray(pose));
+        if (entrada && posicion) {
+          const centro = id === "amarre-tapa" ? fichas[id].cero_mm : pieza.centro_mm;
+          const esperado = posicion.clone().multiply(new Matrix4().makeTranslation(new Vector3(...centro)));
+          comparar(preforma + " en " + t, mm(medido(preforma)), mm(esperado.elements));
+        }
+        const esperado = !entrada && posicion && posicion.multiply(escalar(id));
         const donde = `${nombre}/${k ? "Amarre " + id : "Máquina"}/${nodo}`;
         comparar(`${donde} en ${t}`, mm(medido(donde)), esperado ? mm(esperado.elements) : null);
         if (/puerta/i.test(nodo) && s.apertura > 0 && s.apertura < 1) cuenta.puertas++;
