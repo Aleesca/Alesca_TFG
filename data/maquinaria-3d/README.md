@@ -35,7 +35,8 @@ Al revisar contactos y holguras hay que distinguir tres casos.
   de la Lagun incorporan las preformas adoptadas en el sistema de referencia original.
   La sustitución conserva los contactos de presentación, incluidas las pequeñas penetraciones
   de las zapatas. Las imágenes y GLB de origen siguen siendo anteriores. PlantaSim monta
-  la entrada desde STEP. El amarre de cierres requiere el estado intermedio tras el planeado.
+  la entrada desde STEP. El amarre de cierres muestra la preforma con el plano inferior
+  terminado y el resto de las reservas.
 - El Haas, la Komatsu, la WIDMA, la Inductoheat, la JUNKER, la CEMB, la LPW y
   la ZEISS muestran forjas de presentación. La cesta de revenido lleva una
   versión simplificada. En operaciones posteriores al torneado hace falta el

@@ -7,8 +7,8 @@ quedaron integrados en #91. Sigue pendiente confirmar la brida adaptadora A2-6/A
 ## Detalles pendientes de la sección 3
 
 La [representación de mecanizado](../visor/README.md) sustituye las mallas al montar la escena.
-Los [conjuntos de Fusion](../data/maquinaria-3d/README.md) incorporan los brutos de recepción.
-Queda por actualizar el estado intermedio del amarre de cierres.
+Los [conjuntos de Fusion](../data/maquinaria-3d/README.md) incorporan los brutos de recepción
+y el estado intermedio del amarre de cierres.
 
 - Completar los puntos de centrado de OP-15 y la retirada de equilibrado de OP-130 con el
   eje y las correcciones de cada pieza. La centradora actual representa la carga en la envolvente.
