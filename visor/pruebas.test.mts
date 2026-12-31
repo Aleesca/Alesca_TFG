@@ -496,6 +496,37 @@ test("los STEP de entrada conservan reservas y los siete pasos cónicos de la ta
   }
 });
 
+test("el asiento del cigüeñal en cada máquina coincide con la pieza de su CAD", async () => {
+  const solido = planta.piezas.CIG;
+  const { preforma, centro, paso } = solido;
+  const forja: Vector3[] = [];
+  for (let i = 0; i < preforma.length; i += 3) forja.push(new Vector3(...centro.map((c, k) => c + preforma[i + k] * paso)));
+  for (const id of ["cemb-zbk200-ta", "inductoheat-crankpro"]) {
+    const [pieza] = fichas[id].piezas;
+    const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(gunzipSync(readFileSync(archivos + "maquinas/" + id + ".glb.gz"))).buffer, "");
+    scene.updateMatrixWorld(true);
+    const suyos: Vector3[] = [];
+    scene.traverse((n) => {
+      if (n.userData.name !== pieza.nodo) return;
+      n.traverse((m) => {
+        if (!(m instanceof Mesh)) return;
+        const p = m.geometry.getAttribute("position");
+        for (let i = 0; i < p.count; i++) {
+          const { x, y, z } = new Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).multiplyScalar(1000);
+          suyos.push(new Vector3(x, -z, y));
+        }
+      });
+    });
+    const asentada = forja.map((v) => new Vector3(...delStep(pieza, solido, v.toArray())));
+    const [caja, cad] = [asentada, suyos].map((v) => new Box3().setFromPoints(v));
+    assert.ok(caja.min.distanceTo(cad.min) < 5 && caja.max.distanceTo(cad.max) < 5, id);
+    // La brida y la primera muñequilla fijan el sentido y el giro. La forja de presentación es algo menor.
+    const muestra = suyos.filter((_, i) => i % 40 === 0);
+    const lejos = muestra.map((v) => Math.min(...asentada.map((a) => a.distanceTo(v)))).sort((a, b) => a - b);
+    assert.ok(lejos[Math.floor(lejos.length * 0.9)] < 12, `${id}: ${lejos.at(-1)}`);
+  }
+});
+
 test("OP-15 deja un punto de centrado en cada extremo de la forja y nada más", () => {
   const { preforma, conPuntos, centro, paso } = planta.piezas.CIG;
   const xyz = (v: Int16Array) => Array.from({ length: v.length / 3 }, (_, i) => centro.map((c, k) => c + v[3 * i + k] * paso));
