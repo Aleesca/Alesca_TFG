@@ -407,6 +407,8 @@ class Jornada:
                         grupo = tuple(FAMILIAS)[(par - 1) // pares]
                         if int(columna) == self.almacenes[zona]["columnas"]:
                             grupo += "-Q"
+                        elif (par - 1) % pares == 0 and lado == "N":
+                            grupo += "-V"
                         elif self.politica == "preferente" and int(columna) == 1:
                             grupo = "comun"
                 self.sector[h] = zona, grupo
@@ -420,7 +422,7 @@ class Jornada:
             for _ in range(llenos):
                 self.nuevo("terminado", f, self.hueco("PT", f), PIEZAS, "libre")
             for _ in range(vacios):
-                self.nuevo("terminado", f, self.hueco("PT", f))
+                self.nuevo("terminado", f, self.hueco("PT", f, "vacio"))
             for _ in range(VACIOS_FINAL):
                 self.taller["final", f].append(self.nuevo("terminado", f, "TALLER/FINAL"))
 
@@ -528,8 +530,11 @@ class Jornada:
 
     def hueco(self, zona, familia, estado="libre"):
         grupos = (familia, "comun")
-        if estado == "no_apto" and self.politica != "cercania":
-            grupos = (familia + "-Q",)
+        if zona == "PT" and self.politica != "cercania":
+            if estado == "no_apto":
+                grupos = (familia + "-Q",)
+            elif estado == "vacio":
+                grupos = (familia + "-V",)
         for grupo in grupos:
             cola = self.libres[zona, grupo]
             if cola:
@@ -627,8 +632,10 @@ class Jornada:
             b = tarea.bastidor
             lado = next(la for (z, la), g in self.interfaz.items() if z == zona and b.sitio in g)
             destino = self.hueco(zona, b.familia, b.estado)
-            if not destino:
-                self.sin_hueco.add((zona, b.k, b.desde_s))
+            clave = (zona, b.k, b.desde_s)
+            if not destino and clave not in self.sin_hueco:
+                self.sin_hueco.add(clave)
+                self.avisar("espacio", b.familia, b.id)
         else:
             urge = tarea.vence_s - self.t < URGE_CICLOS * self.ciclo[zona, lado]
             b = self._almacenado(zona, tarea.familia, "vacio" if tarea.tipo == "vacio" else "libre")

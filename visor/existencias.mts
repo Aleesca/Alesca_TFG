@@ -97,7 +97,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
     ),
     (m) => m.id,
   );
-  const ordinario = (s: string) => !sectores || (s in sectores && !sectores[s].endsWith("-Q"));
+  const ordinario = (s: string) => !sectores || (s in sectores && !/-[QV]$/.test(sectores[s]));
   const capacidad = Object.groupBy(nombres.filter(ordinario), (s) => s.split("/")[0]);
   const reloj = (t: Segundos) => new Date((t + origen_s) * 1000).toISOString().slice(11, 16);
   const dentro = (t: Segundos) => t >= config.inicio_s && t < config.fin_s;
@@ -124,6 +124,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
         ["Piezas", String(piezas[k])],
         ["Lugar", lugar(sitios[k])],
         ["Asignación", !sector ? "" : sector.endsWith("-Q") ? "Separación de no aptos · " + familia :
+          sector.endsWith("-V") ? "Fila de vacíos · " + familia :
           sector === "comun" ? "Reserva compartida" : "Filas de " + sector + " · cercanía y altura"],
         ["Destino", enCurso ? lugar(enCurso.destino) + notaMision(enCurso) : ""],
         ["Próximo", proximo ? `${reloj(proximo.toma_s)}, ${lugar(proximo.destino)}` : ""],
