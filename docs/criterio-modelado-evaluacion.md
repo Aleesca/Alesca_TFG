@@ -421,9 +421,15 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   [relevistas que ocupan un puesto](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia).
 - **Preventivo.** Para la máquina al acabar un ciclo y con técnico disponible. Si tiene trabajo en
   cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
-- **Reglaje.** Uno cada `1.000` piezas en todas las estaciones de las tres familias, también en
-  `OP-10` y `OP-140`. El recuento estático de puestos conserva lotes menores en culata y en esas
-  dos, lo que lo deja del lado prudente.
+- **Reglaje.** Culata conserva los siete grupos del recuento y su lote de 20 piezas.
+  Así se carga la misma preparación que al dimensionar las cámaras disponibles para
+  respaldar el lavado de tapa. Tapa y cigüeñal mantienen la hipótesis operativa de
+  1.000 piezas, incluso en OP-10 y OP-140, cuyo recuento estático usa 200.
+  El [contraste corto](../scripts/simulacion/sensibilidades_motor_des.py) compara el lote
+  anterior de culata con el de ruta a igual semilla y admisión
+  (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`, claves
+  `culata_1000` y `referencia`). Las conclusiones anuales anteriores quedan pendientes
+  de reevaluación con las reglas revisadas. El piloto no acredita el plazo anual.
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.

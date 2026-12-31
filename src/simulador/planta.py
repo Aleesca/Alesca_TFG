@@ -109,7 +109,7 @@ ESPERA_CESTA_S = 2700.0
 # Admisión parada antes del cierre de agosto: lo que tarda en salir la última pieza de cigüeñal,
 # la línea más larga, y algo de reserva.
 ANTELACION_CIERRE_S = 10 * 3600.0
-# Piezas entre reglajes, iguales en las tres familias.
+# Fuera de culata se mantiene la campaña operativa de tapa y cigüeñal.
 LOTE_REGLAJE = 1000
 # Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
 # pieza buena al abrir y tras una avería mecánica.
@@ -227,6 +227,7 @@ def entradas(
     semilla=SEMILLA,
     paradas_preventivo=True,
     paradas_extra=(),
+    culata_lote_largo=False,
     retrabajo=0.02,
     incluir_frontera_op_in=True,
     flota_extra=None,
@@ -246,7 +247,9 @@ def entradas(
     rutas = rutas_dedicadas(caso)
     fases = adaptar_fases(leer_catalogo(), rutas)
     rutas = {
-        familia: tuple(
+        familia: ruta
+        if familia == "CUL" and not culata_lote_largo
+        else tuple(
             replace(
                 paso,
                 suboperaciones=tuple(

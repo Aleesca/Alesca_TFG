@@ -793,6 +793,7 @@ consume CUL-01.3 con PF-CUL-J. No se suman de nuevo subtotales históricos.
 Cada fila separa corte, aproximación, cambios, manipulación y control.
 El registro conserva preparación por fila; el recuento agrupa los reglajes
 compartidos como hipótesis explícita y los prorratea por campaña.
+En culata, el DES abre cada grupo con su primera pieza y repite el reglaje cada 20 entradas al grupo, también en CUL-01-A y CUL-03. El lote de reglaje no obliga a esperar a reunir las piezas.
 La sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
 Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
