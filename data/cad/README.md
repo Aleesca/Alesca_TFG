@@ -43,6 +43,12 @@ F3D de esa entrada. La pieza que apoya en la culata es la entrega. La ficha
 está en la
 [definición técnica de las piezas](../../docs/definicion-tecnica-piezas.md).
 
+Dos revisiones propuestas esperan decisión y no sustituyen a las entradas anteriores:
+[preforma-culata-reservas-propuesta.step](estudio/preforma-culata-reservas-propuesta.step) y
+[preforma-tapa-culata-salidas-propuesta.step](estudio/preforma-tapa-culata-salidas-propuesta.step).
+La [definición de las preformas](../../docs/definicion-preformas.md) explica qué zonas cambian, y sus
+secciones de control están en [anejo_figuras/preformas](anejo_figuras/preformas/).
+
 En los pares con ambos formatos, el F3D conserva la copia de trabajo de Fusion
 y el STEP permite intercambiar su geometría; tener ambos no constituye una
 duplicación sin función. Cada operación debe representar el estado de material

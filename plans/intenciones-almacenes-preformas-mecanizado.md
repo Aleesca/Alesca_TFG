@@ -40,9 +40,10 @@ en pantalla no demuestra un ahorro de tiempo.
 
 ## 2. Qué forma tiene la pieza que recibimos
 
-Antes de representar el primer corte, quiero resolver la
-[definición geométrica de las tres preformas](intenciones-definicion-geometrica-preformas.md).
-Ese trabajo determinará qué sólido de entrada usar en cada familia y qué detalles quedan por justificar.
+La [definición geométrica de las tres preformas](../docs/definicion-preformas.md) recoge qué trae
+cada pieza y qué retira cada operación. Propone revisar los sólidos de culata y tapa y deja
+[decisiones abiertas](../docs/definicion-preformas.md#decisiones-abiertas) que hay que cerrar antes de
+representar el primer corte.
 
 El [estudio de costes](../docs/costes-fabricacion.md) parte de preformas compradas. El tocho de
 acero que entra en la forja y el aluminio que se vierte en el molde pertenecen al proceso del
@@ -65,10 +66,7 @@ modelos. El sólido cierra los dos extremos sobre ese eje. La [ruta](../docs/rut
 asigna a estos grupos limpieza y control. La geometría por sí sola no identifica la función del
 conducto ni permite suponer que se taladra desde un extremo.
 
-Quiero revisar primero esas zonas y los prenúcleos de las guías. Para cada hueco hay que aclarar
-si lo forma un macho, si requiere preparación del proveedor o si falta una operación en planta.
-En el conducto largo, comprobar las comunicaciones laterales, cómo se retiraría el macho y, si
-se propone taladrar, por dónde entraría la herramienta y cómo quedaría cerrada la entrada.
+La revisión propone guías macizas y una red de aceite taladrada y taponada por el proveedor.
 
 ### Tapa de culata
 
@@ -76,8 +74,7 @@ En [Task Tools, 00:00–00:26](https://www.youtube.com/watch?v=88QPq_LRCLg), la 
 canal de alimentación de una tapa que ya tiene su contorno. El encuadre no permite determinar cómo
 se obtuvieron sus orificios. Nuestra [tapa de aluminio inyectado](../docs/definicion-tecnica-piezas.md)
 llega con siete pasos cilíndricos de Ø7 mm que se amplían a Ø10 mm y con 1,5 mm de reserva en la
-junta. Quiero justificar el perfil de entrada de esos pasos, la salida del molde y el material
-que queda para mandrinar y planear después del recorte.
+junta. La revisión propone pasos cónicos, con la boca mayor en la junta.
 
 ### Cigüeñal
 

@@ -42,7 +42,9 @@ un forjado de estudio 42CrMo4 +QT con galerías y taladros de brida macizos.
 Mide **732,7 × 156 × 160 mm** y pesa nominalmente **30,413 kg** a
 `7.800 kg/m³`. La diferencia con el [sólido de referencia](../data/cad/Ciguenal.step)
 excluye rebaba y variación de forja. La [ruta](rutas-fabricacion.md#restricción-de-las-galerías)
-aplica la concesión de las galerías.
+aplica la concesión de las galerías. El sólido no representa salidas, radios de forja ni línea
+de rebaba; la [definición de las preformas](definicion-preformas.md#lo-que-la-estampa-no-puede-dejar-así)
+explica qué queda por decidir.
 
 El presupuesto de reservas (`results/fabricacion/presupuesto-reservas-ciguenal.json`)
 asigna `2,5 mm` radiales en los `5` apoyos (`Ø69 mm`) y `4` muñequillas
@@ -124,6 +126,8 @@ decidir: localización, equilibrio, contacto, esfuerzos y presiones en todos
 los amarres.
 
 ## Preformas nominales
+
+La [definición geométrica de las preformas](definicion-preformas.md) recoge, zona por zona, cómo se forma cada rasgo, qué lo retira y las revisiones propuestas. En PF-CUL-J solo dos de las doce caras de cierre tienen los 3 mm de reserva.
 
 La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata). Deriva de `PF-CUL-02` y conserva sus reservas (`3 mm` normales en plano inferior `z = −3` y cierres `83,559146 mm`, prenúcleos coaxiales `Ø3 → Ø6 mm` en guías conservando exterior `Ø12`, `0,5 mm` radiales en cajas `Ø31/35`, `1 mm` radial en `14` superficies parciales `Ø9 → Ø11` de distribución, sustituyendo los `2 mm` laterales completos de `PF-CUL-02` por el pad y discos `B` de `PF-CUL-J`). Las superficies no mecanizadas conservan el nominal de referencia, sin escalar el cuerpo completo; llenado, fibra, integridad y variación de fundición requieren comprobaciones de suministro.
 
@@ -297,7 +301,9 @@ localización y planitud, por lo que **conforme a §7.2 Nota 4 se especifica dis
 asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`). El desglose por partidas (`results/fabricacion/presupuesto-reservas-tapa.json#/presupuesto_zonas_mm`) fija para **`TAP-1` junta axial** (`1,50 mm` nominal, variación `0,40`, localización `0,25`, alabeo `0,25`, saneado `0,20`, acabado `0,15`) una reserva mínima en recepción de **`1,10 mm`**, y para **`TAP-2` 7 taladros** (`1,50 mm` nominal radial, variación `0,25`, localización `0,25`, alabeo `0,20`, saneado `0,20`, acabado `0,20`) una reserva mínima de **`1,25 mm`**.
 
 En recepción (`PC-TAP-1`), se exige **`s_min_medido − U ≥ 1,10 mm`** (`≥ 1,15 mm` con `U ≤ 0,05 mm`)
-y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
+y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote. La
+[revisión propuesta de la tapa](definicion-preformas.md#pasos-y-junta) da salida a los pasadores y
+exigiría fijar ese límite por boca.
 
 ### Auditoría mecánica del amarre base, colisiones y revisión estabilizada
 
@@ -422,7 +428,9 @@ para CUL-01.3. Contiene íntegramente CUL-E-02 y conserva las demás reservas.
 La definición de interfaces (`data/fabricacion/interfaces-laterales-culata.json`)
 limita los 2 mm normales de reserva al pad X=−535,919…−103,919,
 Z=7…53,5 mm y al disco Ø16 en X=−550, Z=30 de cada lado para el apoyo B.
-El resto de F004/F251 y los rebajes R6 conservan el nominal colado.
+El resto de F004/F251 conserva el nominal colado. La revisión lateral dejó dos ranuras sin
+reserva en el plano inferior y restos de material en las esquinas R6; los corrige la
+[revisión propuesta](definicion-preformas.md#qué-cambia-la-revisión-propuesta), aún sin adoptar.
 Se mantiene la variación normal ±0,40 mm: 1,6 mm mínimos y 2,4 mm máximos
 presupuestados, frente a 2,0 mm en el sólido nominal. En recepción se exige
 reserva sobre toda la huella de junta y los discos B, no solo en el centro.

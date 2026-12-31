@@ -78,6 +78,7 @@ Derivación de fichas técnicas, cobertura de caras y requisitos de culata, tapa
 | [`registrar_cobertura_requisitos_ciguenal.py`](definicion_piezas/registrar_cobertura_requisitos_ciguenal.py) | Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal. |
 | [`registrar_cobertura_requisitos_culata.py`](definicion_piezas/registrar_cobertura_requisitos_culata.py) | Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata. |
 | [`registrar_cobertura_requisitos_tapa.py`](definicion_piezas/registrar_cobertura_requisitos_tapa.py) | Verifica cobertura 143/143 de caras, ligamentos, barrido 2D de junta y requisitos completos de la tapa. |
+| [`registrar_preformas.py`](definicion_piezas/registrar_preformas.py) | Registra la captura de proponer_preformas_fusion y dibuja sus secciones de control. |
 | [`registrar_util_tap01.py`](definicion_piezas/registrar_util_tap01.py) | Comprueba y registra la captura de evaluar_util_tap01_fusion. |
 
 ## Definición de piezas — Capturas en Autodesk Fusion (`fusion/`)
@@ -87,6 +88,7 @@ Scripts ejecutables dentro de Autodesk Fusion MCP.
 | Script | Descripción |
 | --- | --- |
 | [`evaluar_util_tap01_fusion.py`](definicion_piezas/fusion/evaluar_util_tap01_fusion.py) | Holguras del útil de estudio de TAP-01 frente al barrido continuo, retiradas y montaje en Fusion MCP. |
+| [`proponer_preformas_fusion.py`](definicion_piezas/fusion/proponer_preformas_fusion.py) | Construye en Fusion las revisiones propuestas de culata y tapa y las contrasta con su entrega. |
 
 ## Fabricación y producción
 
