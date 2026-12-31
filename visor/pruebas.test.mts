@@ -24,6 +24,7 @@ import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
 import { ratoEn } from "./agenda.mjs";
+import { rotulo } from "./letras.mjs";
 import { recintos } from "./recintos.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
@@ -1498,6 +1499,13 @@ test("con una sala fuera de cámara no queda ninguna muestra ni útil sin coloca
   for (const [ruta, m] of suyas) assert.ok(Math.abs(m.determinant()) < 1e-6, ruta);
 });
 
+test("los rótulos distinguen mayúsculas y minúsculas", () => {
+  const mezcla = rotulo("AlSi7MgCu0,5", [0, 0, 0], 100, 0xffffff);
+  const mayus = rotulo("ALSI7MGCU0,5", [0, 0, 0], 100, 0xffffff);
+  assert.notEqual(mezcla.length, mayus.length);
+  for (const ch of "abcdefghijklmnopqrstuvwxyzñáéíóúü") assert.ok(rotulo(ch, [0, 0, 0], 100, 0xffffff).length > 0, ch);
+});
+
 test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {
   const caminos = json("a_pie.json");
   let t = inicio_s,
@@ -2013,4 +2021,33 @@ test("los vacíos de vuelta viajan sobre el AGV y los remolques de 26 plazas no 
       }
     }
   }
+});
+
+test("al reparar una máquina con pórtico, el mantenedor y su carro quedan fuera de la zona de la garra", async () => {
+  const { apoyo } = await montarNave();
+  const plan = apoyo.preparar(jornada, () => []);
+  const { puestos } = repartir(jornada.modelo.unidades, json("implantacion.json"));
+  let comprobadas = 0;
+  for (const persona of plan.lista) {
+    for (const r of persona.ratos) {
+      if (r.acto !== "repara" || !r.en.clave.startsWith("unidad ")) continue;
+      const j = Number(r.en.clave.slice(7));
+      const p = puestos[j];
+      const f = fichas[p.modelo];
+      const portico = f.anexos?.find((a) => a.modelo === "cargador-portico");
+      const cajas = (portico as { suelo_mm?: number[][] } | undefined)?.suelo_mm;
+      if (!f.puesto?.portico || !cajas) continue;
+      comprobadas++;
+      const rad = (p.giro_grados * Math.PI) / 180;
+      const local = ([x, y]: number[]) => {
+        const [dx, dy] = [x - p.x_m * 1000, y - p.y_m * 1000];
+        return [dx * Math.cos(rad) + dy * Math.sin(rad), -dx * Math.sin(rad) + dy * Math.cos(rad)];
+      };
+      const carro = delCuerpo(r.en.sitio, [(r.en.lado ?? 1) * 900, -300, 0]);
+      for (const [quien, [lx, ly]] of [["persona", local(r.en.sitio)], ["carro", local(carro)]] as [string, number[]][])
+        for (const [x0, y0, x1, y1] of cajas)
+          assert.ok(lx < x0 - 150 || lx > x1 + 150 || ly < y0 - 150 || ly > y1 + 150, `${jornada.modelo.unidades[j].maquina} (${p.modelo}) ${quien}: [${lx.toFixed(0)}, ${ly.toFixed(0)}] cerca de [${x0}, ${y0}, ${x1}, ${y1}]`);
+    }
+  }
+  assert.ok(comprobadas > 0);
 });

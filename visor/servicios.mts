@@ -174,8 +174,8 @@ export function servicios(grupo: T.Object3D, { modelo, fichas, maquinas, a_pie, 
   // Carros con ruedas. En reposo quedan en su plaza o, junto a una máquina, al lado de quien trabaja.
   const enCarro = (f: Familia, [x, y, giro]: number[]) => [x, y, 872 + { CUL: 40, TAP: 42, CIG: 80 }[f], giro];
   const delante = (sitio: number[]) => [...delCuerpo(sitio, [0, CARRO_MM, 0]).slice(0, 2), sitio[2]];
-  const juntoA = (sitio: number[]) => [...delCuerpo(sitio, [900, -300, 0]).slice(0, 2), sitio[2] + 90];
-  const enReposo = ({ en }: Rato) => (en.zona ? delante(en.sitio) : juntoA(en.sitio));
+  const juntoA = (sitio: number[], lado = 1) => [...delCuerpo(sitio, [lado * 900, -300, 0]).slice(0, 2), sitio[2] + lado * 90];
+  const enReposo = ({ en }: Rato) => (en.zona ? delante(en.sitio) : juntoA(en.sitio, en.lado));
   const CASAS: [Carro, string, number[]][] = [
     ["Carro de muestras", "Técnico de laboratorio", en("carro")],
     ["Carro de mantenimiento 1", "Mecánico", taller.mm(recintos["SUP-04"].lugares.carro_1.sitio)],

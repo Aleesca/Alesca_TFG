@@ -7,7 +7,7 @@ import type { Turno } from "./turno.mjs";
 import type { trafico } from "./vehiculos.mjs";
 interface Instalada { modelo: string; x_m: Metros; y_m: Metros; giro_grados: number }
 /** Sitio de la planta en mm: el de una sala, con su nudo, o el de una máquina, con su nodo de la red. */
-interface Punto { clave: string; sitio: XY; llega: XY; zona?: Zona; nudo?: string; red?: number; lugar?: Lugar }
+interface Punto { clave: string; sitio: XY; llega: XY; zona?: Zona; nudo?: string; red?: number; lugar?: Lugar; lado?: number }
 interface Cosa { acto: string; texto: string; e?: Ensayo; con?: Carro; lleva?: Familia; previa?: Familia; viaje?: Viaje }
 /** `sale` es el sitio en el que acaba, si no es el mismo. */
 interface Obligacion extends Cosa { inicio_s: Segundos; fin_s: Segundos; en: Punto; sale?: Punto }
@@ -119,8 +119,12 @@ export function agendas(modelo: Modelo, fichas: Fichas, instaladas: Instalada[],
   const buscar = (nombre: string, zona: Zona) =>
     lugar(nombre in recintos[zona].lugares ? zona : (Object.keys(recintos) as Zona[]).find((z) => nombre in recintos[z].lugares)!, nombre);
   function enMaquina(j: number): Punto {
-    const sitio = enPuestoMm(instaladas[j], [...fichas[instaladas[j].modelo].operario_mm.slice(0, 2), 0]);
-    return { clave: "unidad " + j, red: red.maquinas.indexOf(unidades[j].maquina), sitio, llega: sitio };
+    const { operario_mm, puesto } = fichas[instaladas[j].modelo];
+    // Con pórtico, quien repara se coloca ante el mando para no meterse bajo la garra ni en la cuna.
+    const enPanel = Boolean(puesto?.portico && puesto.sitios?.panel);
+    const local = enPanel ? puesto!.sitios.panel : [...operario_mm.slice(0, 2), 0];
+    const sitio = enPuestoMm(instaladas[j], local);
+    return { clave: "unidad " + j, red: red.maquinas.indexOf(unidades[j].maquina), sitio, llega: sitio, lado: enPanel && local[0] > operario_mm[0] ? -1 : 1 };
   }
   /** Esquinas entre dos sitios. Por dentro se va de nudo en nudo y por la nave, por la red de caminos a pie. */
   function camino(a: Punto, b: Punto) {

@@ -11,8 +11,15 @@ const TRAZOS: Record<string, string> = {
   0: "10 01 05 16 36 45 41 30 10|01 45", 1: "05 26 20|00 40", 2: "05 16 36 45 44 00 40", 3: "06 46 23 33 42 41 30 10 01", 4: "30 36 02 42",
   5: "46 06 04 34 43 41 30 00", 6: "36 16 04 01 10 30 41 42 33 03", 7: "06 46 10", 8: "13 04 05 16 36 45 44 33 13 02 01 10 30 41 42 33",
   9: "10 30 42 45 36 16 05 04 13 43", "-": "13 33", "+": "13 33|24 22", ".": "20 21", ",": "20 10", "/": "00 46", "·": "23 24", "°": "15 16 26 25 15",
+  a: "44 40|43 34 14 03 01 10 30 41", b: "06 00|03 14 34 43 41 30 10 01", c: "43 34 14 03 01 10 30 41", d: "46 40|43 34 14 03 01 10 30 41",
+  e: "02 42 43 34 14 03 01 10 30 41", f: "36 26 15 10|04 34", g: "44 4-1 3-2 1-2 0-1|43 34 14 03 01 10 30 41", h: "06 00|03 14 34 43 40",
+  i: "20 24|25 25", í: "20 24|25 36", j: "34 3-1 2-2 1-2 0-1|35 35", k: "06 00|44 02 40", l: "26 21 30", m: "00 04|03 14 23 20|23 34 43 40",
+  n: "00 04|03 14 34 43 40", ñ: "00 04|03 14 34 43 40|05 16 35 46", o: "10 01 03 14 34 43 41 30 10", p: "04 0-2|03 14 34 43 41 30 10 01",
+  q: "44 4-2|43 34 14 03 01 10 30 41", r: "00 04|03 14 34 43", s: "43 34 14 03 12 32 41 30 10 01", t: "26 21 30 40|04 34",
+  u: "04 01 10 30 41|44 40", ü: "04 01 10 30 41|44 40|15 15|35 35", v: "04 20 44", w: "04 10 23 30 44", x: "00 44|04 40",
+  y: "04 01 10 30 41|44 4-1 3-2 1-2 0-1", z: "04 44 00 40",
 };
-const ACENTOS: Record<string, string> = { Á: "A", É: "E", Í: "I", Ó: "O", Ú: "U" };
+const ACENTOS: Record<string, string> = { Á: "A", É: "E", Í: "I", Ó: "O", Ú: "U", á: "a", é: "e", ó: "o", ú: "u" };
 const AVANCE = 5.6;
 
 /**
@@ -22,11 +29,13 @@ const AVANCE = 5.6;
 export function rotulo(texto: string, [x, y, z]: number[], alto: number, color: number, mira: "S" | "N" | "E" | "O" | "suelo" = "S"): BufferGeometry[] {
   const k = alto / 6,
     grueso = 0.75 * k;
-  const formas = [...texto.toUpperCase()].flatMap((letra, i) => {
+  const formas = [...texto].flatMap((letra, i) => {
     const base = ACENTOS[letra] ?? letra;
-    const trazos = [...(TRAZOS[base]?.split("|") ?? []), ...(letra in ACENTOS ? ["27 38"] : [])];
-    return trazos.flatMap((trazo) => {
-      const puntos = trazo.split(" ").map(([u, v]) => [Number(u) + i * AVANCE - (texto.length * AVANCE - 1.6) / 2, Number(v) - 3]);
+    const trazo = TRAZOS[base] ?? TRAZOS[base.toUpperCase()];
+    const acento = letra in ACENTOS ? [letra === letra.toUpperCase() ? "27 38" : "25 36"] : [];
+    const trazos = [...(trazo?.split("|") ?? []), ...acento];
+    return trazos.flatMap((t) => {
+      const puntos = t.split(" ").map((p) => [Number(p[0]) + i * AVANCE - (texto.length * AVANCE - 1.6) / 2, Number(p.slice(1)) - 3]);
       return puntos.slice(1).map((b, j) => {
         const a = puntos[j];
         const largo = Math.hypot(b[0] - a[0], b[1] - a[1]) * k + grueso;
