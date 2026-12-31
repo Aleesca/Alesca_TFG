@@ -311,6 +311,7 @@ class Jornada:
         fin_s,
         escenario=muelles.ESCENARIOS[0],
         existencias=None,
+        politica="preferente",
     ):
         self.t, self.fin_s, self.caminos = 0.0, fin_s, caminos
         self.cadencia = PIEZAS * takt  # segundos entre bastidores de una familia
@@ -334,7 +335,11 @@ class Jornada:
         for s in geometria.suelo():
             zona, calle, _ = s.split("/")
             self.calles[zona][calle].append(s)
-        self.lejos, self.libres = {}, {z: [] for z in RETRACTILES}
+        if politica not in ("cercania", "preferente", "fija"):
+            raise ValueError(politica)
+        self.politica = politica
+        self.lejos, self.libres, self.sector = {}, defaultdict(list), {}
+        self.sin_hueco = set()
         self._ordenar_huecos()
         almacenes = datos.load(INTRA, pointer="/desglose_cargas_y_flujos/almacenes_5n")
         self.ciclo = {
@@ -380,6 +385,7 @@ class Jornada:
     def _ordenar_huecos(self):
         """Los huecos de almacenamiento se llenan empezando por los más cercanos a las dos interfaces."""
         transferencia = {h for grupo in self.interfaz.values() for h in grupo}
+        self.almacenes = geometria.almacenes()
         centro = defaultdict(list)
         for (zona, _), grupo in self.interfaz.items():
             centro[zona].append(np.mean([self.sitios[h][:2] for h in grupo[:2]], axis=0))
@@ -389,17 +395,32 @@ class Jornada:
                 cerca = sum(abs(x - a) + abs(y - b) for a, b in centro[zona])
                 # La horquilla sube a menos de la cuarta parte de la velocidad a la que anda.
                 self.lejos[h] = float(cerca + 4 * z)
-                heapq.heappush(self.libres[zona], (self.lejos[h], h))
+                grupo = "comun"
+                if self.politica != "cercania":
+                    _, pasillo, lado, columna, _ = h.split("/")
+                    par = int(pasillo) - (lado == "S")
+                    if zona == "ENT":
+                        if par <= len(FAMILIAS):
+                            grupo = tuple(FAMILIAS)[par - 1]
+                    else:
+                        pares = self.almacenes[zona]["pares"] // len(FAMILIAS)
+                        grupo = tuple(FAMILIAS)[(par - 1) // pares]
+                        if int(columna) == self.almacenes[zona]["columnas"]:
+                            grupo += "-Q"
+                        elif self.politica == "preferente" and int(columna) == 1:
+                            grupo = "comun"
+                self.sector[h] = zona, grupo
+                heapq.heappush(self.libres[self.sector[h]], (self.lejos[h], h))
 
     def _poblar(self, existencias):
         for f, (preformas, llenos, vacios) in existencias.items():
             for i in range(preformas):
-                sitio = self.hueco_suelo("LLENOS", f) if i < LLENOS_INICIO else self.hueco("ENT")
+                sitio = self.hueco_suelo("LLENOS", f) if i < LLENOS_INICIO else self.hueco("ENT", f)
                 self.nuevo("preforma", f, sitio, PIEZAS, "libre")
             for _ in range(llenos):
-                self.nuevo("terminado", f, self.hueco("PT"), PIEZAS, "libre")
+                self.nuevo("terminado", f, self.hueco("PT", f), PIEZAS, "libre")
             for _ in range(vacios):
-                self.nuevo("terminado", f, self.hueco("PT"))
+                self.nuevo("terminado", f, self.hueco("PT", f))
             for _ in range(VACIOS_FINAL):
                 self.taller["final", f].append(self.nuevo("terminado", f, "TALLER/FINAL"))
 
@@ -454,6 +475,8 @@ class Jornada:
         self.avisos.append((self.t, clase, familia, str(ref)))
 
     def nuevo(self, circuito, familia, sitio, piezas=0, estado="vacio"):
+        if sitio is None:
+            raise ValueError(f"Sin hueco inicial para {circuito} {familia}")
         self.numero[circuito, familia] += 1
         nombre = f"{circuito[0].upper()}-{familia}-{self.numero[circuito, familia]:04d}"
         b = Bastidor(len(self.bastidores), nombre, circuito, familia, sitio, piezas, estado)
@@ -490,8 +513,9 @@ class Jornada:
             if self.ocupa.get(b.sitio) is b:
                 del self.ocupa[b.sitio]
                 if b.sitio in self.lejos:
-                    zona = b.sitio.split("/")[0]
-                    heapq.heappush(self.libres[zona], (self.lejos[b.sitio], b.sitio))
+                    heapq.heappush(
+                        self.libres[self.sector[b.sitio]], (self.lejos[b.sitio], b.sitio)
+                    )
             self.anotar(b, sitio=f"{medio}/{unidad}")
 
         def dejar():
@@ -502,8 +526,15 @@ class Jornada:
         self.en(toma_s, tomar)
         self.en(deja_s, dejar)
 
-    def hueco(self, zona):
-        return heapq.heappop(self.libres[zona])[1] if self.libres[zona] else None
+    def hueco(self, zona, familia, estado="libre"):
+        grupos = (familia, "comun")
+        if estado == "no_apto" and self.politica != "cercania":
+            grupos = (familia + "-Q",)
+        for grupo in grupos:
+            cola = self.libres[zona, grupo]
+            if cola:
+                return heapq.heappop(cola)[1]
+        return None
 
     def hueco_suelo(self, zona, familia):
         """Siguiente sitio de una calle de la familia o, si no hay, de la primera calle vacía.
@@ -595,7 +626,9 @@ class Jornada:
         if tarea.tipo == "guardar":
             b = tarea.bastidor
             lado = next(la for (z, la), g in self.interfaz.items() if z == zona and b.sitio in g)
-            destino = self.hueco(zona)
+            destino = self.hueco(zona, b.familia, b.estado)
+            if not destino:
+                self.sin_hueco.add((zona, b.k, b.desde_s))
         else:
             urge = tarea.vence_s - self.t < URGE_CICLOS * self.ciclo[zona, lado]
             b = self._almacenado(zona, tarea.familia, "vacio" if tarea.tipo == "vacio" else "libre")
@@ -677,7 +710,7 @@ class Jornada:
         """
         zona, pasillo, *_ = sitio.split("/")
         x, fondo = self.sitios[sitio][:2]
-        y = geometria.pasillo_y(geometria.almacenes()[zona], int(pasillo))
+        y = geometria.pasillo_y(self.almacenes[zona], int(pasillo))
         troncal = nodos[0][0]
         nodos = nodos[1:]
         while (
@@ -1012,6 +1045,7 @@ def tablas(jornada, inicio_s, fin_s, dura):
     en_agv = {int(m[8]) for m in movimientos if m[5] == "agv"}
     return {
         "bastidores": [[b.id, b.circuito, b.familia] for b in jornada.bastidores],
+        "sectores": {h: grupo for h, (_, grupo) in jornada.sector.items()},
         "apertura": apertura,
         "movimientos": [list(COLUMNAS), *map(list, movimientos)],
         "cambios": cambios,

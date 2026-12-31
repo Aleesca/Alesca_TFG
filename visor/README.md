@@ -201,11 +201,37 @@ Las poses, los estados y los textos se calculan en Node sobre un grafo Three.js 
 
 El [exportador](../scripts/simulacion/exportar_turno.py) guarda con `--jornada` un día productivo, de las 22 h a las 22 h siguientes. Reúne en una sola historia las misiones del motor, una réplica de los [muelles](../scripts/simulacion/dimensionar_muelles_des.py) y los traslados de almacén. [`jornada_logistica.py`](../scripts/simulacion/jornada_logistica.py) sigue cada bastidor con su nombre desde el arranque de la planta, así que a las 22 h las cargas en marcha y los camiones atracados están donde los dejó el día anterior.
 
-- **Vistas.** **Recepción**, **Expedición**, **Pasillo**, **Patio**, **Aparcamiento**, **Entrada** y **Portería** admiten **Inventario**, en la pestaña **Logística**. El panel empieza oculto y conserva tu elección al cambiar de vista. Muestra los bastidores de cada familia, los huecos libres, los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
-- **Bastidores.** Pulsa uno para ver su familia, sus piezas, su estado, su lugar y su próximo traslado. Las flechas dobles de la barra de tiempo recorren su historia y **Acercar** lleva la cámara hasta él.
+- **Vistas.** **Recepción**, **Expedición**, **Pasillo**, **Patio**, **Aparcamiento**, **Entrada** y **Portería** admiten **Inventario**, en la pestaña **Logística**. El panel empieza oculto y conserva tu elección al cambiar de vista. Muestra los bastidores de cada familia, los huecos ordinarios sin ocupante (excluye transferencias y cuarentena), los próximos camiones y, si la hay, la primera falta de material, de sitio o de pedido. Recibidos y expedidos cuentan desde las 22 h.
+- **Bastidores.** Pulsa uno para ver su familia, sus piezas, su estado, su lugar, el criterio de asignación y su próximo traslado. Las flechas dobles de la barra de tiempo recorren su historia y **Acercar** lleva la cámara hasta él.
 - **Camiones.** Púlsalos en el patio o en el panel. La ficha lleva la cita, la puerta y la carga pendiente, y los botones de tiempo recorren las fases de la visita.
 - **Marcas.** **Cambios** y **Calidad**, en **Logística**, señalan los huecos con movimiento en la última hora, sin contar nada anterior a las 22 h, o el estado de calidad de cada bastidor.
 - **Colores de estado.** Esta opción de **Presentación** esconde la peana y la baliza de cada máquina para ver la planta sin colores de diagnóstico.
+
+La jornada usa filas preferentes para que se pueda localizar cada familia y conserva una
+reserva para puntas desiguales. De sur a norte, culata, tapa y cigüeñal disponen de un par de
+filas cada una en entrada y tres en terminado. El cuarto par de entrada y la primera columna
+de terminado se comparten cuando se agota el sector propio. Dentro del sector priman la
+proximidad a las dos transferencias y los niveles bajos. Sale primero el bastidor disponible
+más antiguo de la familia y estado pedidos. Los vacíos de terminado conservan su familia.
+La preforma pendiente de recepción ocupa sitio y queda bloqueada hasta su liberación.
+La última columna de terminado se dedica por familia a no aptos, sin desbordamiento al
+stock ordinario. Las transferencias son de tránsito. Esta zonificación de la reconstrucción
+no sustituye el circuito de retirada de Calidad ni dimensiona una cuarentena anual.
+
+[Mecalux](https://www.mecalux.es/blog/como-organizar-un-almacen) describe la ubicación mixta.
+El [manual de proveedores de JAC Products, p. 21](https://www.jacproducts.com/sites/default/files/2023-01/FD_700392-Supplier_Quality_Assurance_Manual_SQAM.pdf#page=21)
+ilustra la identificación y separación del material no conforme en automoción. La elección de
+filas es propia. Se supone en cada nivel la misma base de bastidor y la envolvente de diseño de
+[manutención](../docs/intralogistica-automatizada.md), con apoyos de pieza dedicados por material.
+Compartir hueco exige que solo apoye el bastidor. Quedan por acreditar la capacidad del larguero
+por nivel y la placa residual de la retráctil a plena altura.
+
+[Comparar almacenes](../scripts/simulacion/comparar_almacenes.py) repite las mismas misiones
+con cercanía libre, filas preferentes y filas fijas en terminado. Descuenta pilares y puntos
+de intercambio, incluidos los contiguos. Cuenta los intentos sin sitio una vez por depósito
+desde el arranque. Durante el día compara piezas por hora de toma, avisos y metros con
+bastidor por el camino corto entre ejes de pasillo. No incluye esperas, desvíos de tráfico
+ni recorrido sin bastidor. El modelo mantiene los ciclos de cada interfaz.
 
 Los tiempos no tienen todos el mismo origen, y el paquete lo anota en `procedencia`.
 

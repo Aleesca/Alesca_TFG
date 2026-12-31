@@ -87,7 +87,7 @@ function porTramos<R>(instantes: Segundos[], calcular: (t: Segundos) => R) {
 export function consultas({ logistica, config, origen_s, misiones = [] }: Turno, estado: ReturnType<typeof historia>, nombres: string[]) {
   if (!logistica) throw Error("Falta la logística de la jornada");
   const indice = new Map(nombres.map((s, i) => [s, i]));
-  const { bastidores, camiones } = logistica;
+  const { bastidores, camiones, sectores } = logistica;
   const familiaMision = new Map(misiones.map((m) => [String(m.id), m.familia]));
   const viajes = filas(logistica.movimientos).toSorted((a, b) => a.toma_s - b.toma_s);
   const deBastidor = Map.groupBy(viajes, (m) => m.bastidor);
@@ -97,7 +97,8 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
     ),
     (m) => m.id,
   );
-  const capacidad = Object.groupBy(nombres, (s) => s.split("/")[0]);
+  const ordinario = (s: string) => !sectores || (s in sectores && !sectores[s].endsWith("-Q"));
+  const capacidad = Object.groupBy(nombres.filter(ordinario), (s) => s.split("/")[0]);
   const reloj = (t: Segundos) => new Date((t + origen_s) * 1000).toISOString().slice(11, 16);
   const dentro = (t: Segundos) => t >= config.inicio_s && t < config.fin_s;
 
@@ -108,6 +109,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
     const { sitios, piezas, estados } = estado(t);
     const suyos = deBastidor.get(k) ?? [];
     const enCurso = suyos.find((m) => m.toma_s <= t && t < m.deja_s);
+    const sector = sectores?.[enCurso?.destino ?? sitios[k]];
     const proximo = suyos.find((m) => m.toma_s > t);
     const notaMision = (m: Movimiento) => {
       if (m?.medio !== "mision") return "";
@@ -121,6 +123,8 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
       datos: [
         ["Piezas", String(piezas[k])],
         ["Lugar", lugar(sitios[k])],
+        ["Asignación", !sector ? "" : sector.endsWith("-Q") ? "Separación de no aptos · " + familia :
+          sector === "comun" ? "Reserva compartida" : "Filas de " + sector + " · cercanía y altura"],
         ["Destino", enCurso ? lugar(enCurso.destino) + notaMision(enCurso) : ""],
         ["Próximo", proximo ? `${reloj(proximo.toma_s)}, ${lugar(proximo.destino)}` : ""],
       ],
@@ -196,7 +200,7 @@ export function consultas({ logistica, config, origen_s, misiones = [] }: Turno,
       sitios.forEach((sitio, k) => {
         const [, circuito, familia] = bastidores[k];
         const zona = sitio.split("/")[0];
-        if (zona in ocupados) ocupados[zona]++;
+        if (zona in ocupados && ordinario(sitio)) ocupados[zona]++;
         const fila = tabla[familia];
         if (zona === "FUERA" || zona === "CAMION") return;
         if (["mision", "agv", "retractil", "contrapesada"].includes(zona)) fila.transito++;
