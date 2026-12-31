@@ -428,6 +428,16 @@ def entradas(
     )
 
 
+def corte_comun(parque, inicio, duracion):
+    """Las unidades afectadas comparten el fin del corte, sin pedir técnico por máquina."""
+    return {
+        "corte_electrico": (inicio, duracion),
+        "paradas_extra": tuple(
+            (r, i, inicio, duracion) for r, n in parque.items() for i in range(n)
+        ),
+    }
+
+
 def lavado_tapa_en_cul03(disponibilidad=None):
     """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
 

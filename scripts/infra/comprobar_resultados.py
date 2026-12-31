@@ -74,6 +74,7 @@ PRODUCTORES = (
     "simulacion/dimensionar_intralogistica.py",
     "simulacion/piloto_integrado.py --publicar",
     "simulacion/planificar_respuesta_averias.py",
+    "simulacion/sensibilidades_motor_des.py",
 )
 # Margen para la última cifra de exp o log, que cambia entre bibliotecas de C.
 TOLERANCIA = 1e-9

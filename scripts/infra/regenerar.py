@@ -63,6 +63,7 @@ plantilla/analizar_metodo_humano_sup03.py | distribucion_planta/simular_trafico.
 distribucion_planta/replantear_muelles.py | plantilla/dimensionar_cobertura.py | simulacion/calcular_leyes_averia.py | simulacion/contrastar_continuidad_fabricacion.py
 simulacion/contrastar_tornos_op20.py | simulacion/contrastar_parada_cul_a.py
 simulacion/piloto_integrado.py --publicar
+simulacion/sensibilidades_motor_des.py
 simulacion/contrastar_disponibilidad_estocastica.py
 simulacion/contrastar_disponibilidad_estocastica.py --modo largo
 simulacion/dimensionar_muelles_des.py

@@ -418,8 +418,26 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, solo la parte
   de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos`). El técnico sigue con
   la máquina averiada, y si falla también el respaldo no hay relevo hasta que se repara la primera. El
-  modelo no ralentiza la culata mientras `CUL-03` lava tapa. Las paradas fijadas de los ensayos de
+  modelo no ralentiza la culata mientras `CUL-03` lava tapa. Se conserva esta
+  aproximación como cota optimista del servicio conjunto. La fracción usa el
+  excedente del recuento con lote de 20 y cambio de cuna. El DES no reserva la
+  cámara ni a quien la atiende durante el desvío, por lo que no demuestra que
+  ambas familias puedan cumplir simultáneamente durante la avería. Las paradas fijadas de los ensayos de
   avería larga no usan el respaldo, porque miden cuánto se puede perder sin él.
+- **Servicios comunes.** El piloto corta durante una hora a partir de la quinta
+  hora cada uno de los [tres circuitos independientes](inventario-equipos-comerciales.md#circuitos-de-fluidos-de-corte-y-rectificado)
+  por separado (`taladrina_al`, `taladrina_fe`, `aceite_cbn`). En `aire` se supone
+  perdida la red incluso con la reserva. Se paran los husillos de las tres familias
+  y se pide una hora de indisponibilidad de CMM cuando quede libre. Los demás
+  consumidores quedan fuera. Es una duración de contraste común con el corte
+  eléctrico, sin estimar frecuencia ni tiempo real de recuperación. Las unidades
+  afectadas comparten el fin del corte sin esperar un técnico por máquina.
+  Una avería o bloqueo previo puede retrasar la vuelta individual.
+- **Frontera operativa.** Quedan fuera las colas internas de preajuste, las rutinas
+  de fluidos y compresores, los recorridos de residuos y la organización interior
+  de las salas de apoyo. Solo se carga su efecto explícito en producción. Si los
+  residuos bloquean una máquina o compiten por un conductor de muelles, habrá
+  que revisar esta separación.
 - **Ciclos interrumpidos.** En inducción, revenido y lavado, la carga cortada se retiene
   `30 min`, el mismo supuesto que el retrabajo, y repite el ciclo entera. En las demás máquinas
   sigue donde se quedó. [CQI-9](https://uploads-ssl.webflow.com/5ce60004d355ee060ae09de8/6070634bea45a1f34b572c55_CQI-9%204th%20Ed%20AMP%20041021.pdf)
