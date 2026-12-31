@@ -57,7 +57,8 @@ RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 CAMBIO_RESPALDO_S = 3600.0
 # Mínimo exigido por máquina. Con él se calcula lo que le sobra a ``CUL-03`` para lavar tapa.
 DISPONIBILIDAD_MINIMA = 0.98
-# Reglaje de CUL-03. Pasar a la cuna de tapa coincide con uno ya contado; volver a la de culata, no.
+# Reglaje de cambio de cuna en CUL-03. La primera entrada a tapa va en ``CAMBIO_RESPALDO_S``;
+# cada alternancia sucesiva paga volver a culata y regresar a tapa (``2 * CAMBIO_CUNA_H``).
 CAMBIO_CUNA_H = 600 / 3600
 # Culatas que caben ante CUL-03 mientras una cámara lava tapas.
 COLA_CUL03 = 12
@@ -109,8 +110,6 @@ ESPERA_CESTA_S = 2700.0
 # Admisión parada antes del cierre de agosto: lo que tarda en salir la última pieza de cigüeñal,
 # la línea más larga, y algo de reserva.
 ANTELACION_CIERRE_S = 10 * 3600.0
-# Fuera de culata se mantiene la campaña operativa de tapa y cigüeñal.
-LOTE_REGLAJE = 1000
 # Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
 # pieza buena al abrir y tras una avería mecánica.
 CON_HUSILLO = {
@@ -227,7 +226,7 @@ def entradas(
     semilla=SEMILLA,
     paradas_preventivo=True,
     paradas_extra=(),
-    culata_lote_largo=False,
+    lote_reglaje=0,
     retrabajo=0.02,
     incluir_frontera_op_in=True,
     flota_extra=None,
@@ -246,14 +245,17 @@ def entradas(
     caso = det.construir_referencia()
     rutas = rutas_dedicadas(caso)
     fases = adaptar_fases(leer_catalogo(), rutas)
+    por_familia = (
+        dict.fromkeys(rutas, lote_reglaje) if isinstance(lote_reglaje, int) else lote_reglaje
+    )
     rutas = {
         familia: ruta
-        if familia == "CUL" and not culata_lote_largo
+        if (lote := por_familia.get(familia, 0)) is None
         else tuple(
             replace(
                 paso,
                 suboperaciones=tuple(
-                    replace(s, lote_preparacion=LOTE_REGLAJE) for s in paso.suboperaciones
+                    replace(s, lote_preparacion=lote) for s in paso.suboperaciones
                 ),
             )
             for paso in ruta
@@ -441,35 +443,41 @@ def corte_comun(parque, inicio, duracion):
 def lavado_tapa_en_cul03(disponibilidad=None):
     """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
 
-    Una cámara alterna las dos cunas: lava tapas hasta que se llena la cola de culatas y vuelve.
+    Usa los ciclos operativos sin reglaje periódico. La primera entrada a tapa va en
+    ``CAMBIO_RESPALDO_S``; cada alternancia sucesiva descuenta volver a culata y regresar a tapa.
     """
     recuento = datos.load(RECUENTO)
     puestos = {p["recurso"]: p for p in recuento["puestos"]}
-    culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
+    culata = puestos["lavadora_culata"]
     if disponibilidad is None:
         disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    culata_s = next(
+        o["ocupacion_s_ciclo"]
+        for o in datos.load(det.CUL, pointer="/operaciones")
+        if o["id"] == "CUL-03"
+    )
     aspersion_s = datos.load(
         "data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s"
     )["asperjado"]
     balance_tapa = datos.load("data/fabricacion/resultados/balance-tapa.json")
-    lavado_s = next(
-        o["desglose_s"]["lavado"]
-        for o in balance_tapa["operaciones_finales_hipotesis"]
-        if o["recurso"] == "lavadora_tapa"
+    tap03 = next(
+        o for o in balance_tapa["operaciones_finales_hipotesis"] if o["recurso"] == "lavadora_tapa"
     )
     # Las demás fases duran lo mismo en las dos lavadoras.
     tapa_s = (
-        tapa["residencia_equivalente_s_pieza"]
-        + (aspersion_s - lavado_s) / balance_tapa["respaldo_cul03_hipotesis"]["piezas_lote"]
+        tap03["ocupacion_s_pieza"]
+        + (aspersion_s - tap03["desglose_s"]["lavado"])
+        / balance_tapa["respaldo_cul03_hipotesis"]["piezas_lote"]
     )
-    culatas_h_camara = 3600 * disponibilidad / culata["residencia_equivalente_s_pieza"]
+    culatas_h_camara = 3600 * disponibilidad / culata_s
     camaras = culata["unidades_validadas_des"]
-    bloque_h = COLA_CUL03 / (diseno.CADENCIA - (camaras - 1) * culatas_h_camara)
-    sobrantes = (
-        camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    deficit = diseno.CADENCIA - (camaras - 1) * culatas_h_camara
+    factor_cambio = (
+        1.0 if deficit <= 0 else max(0.0, 1 - 2 * CAMBIO_CUNA_H / (COLA_CUL03 / deficit))
     )
+    sobrantes = max(0.0, camaras * disponibilidad - diseno.CADENCIA * culata_s / 3600)
     necesarias = diseno.CADENCIA * tapa_s / 3600
-    return min(1.0, sobrantes * (1 - CAMBIO_CUNA_H / bloque_h) / necesarias)
+    return min(1.0, sobrantes * factor_cambio / necesarias)
 
 
 def respaldos(parque, cambio_s=CAMBIO_RESPALDO_S) -> dict[str, tuple[float, float]]:

@@ -94,7 +94,7 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
 def test_la_cola_de_alm_ent_crece_con_las_piezas_que_recepcion_no_ha_llamado():
     """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
     piloto = reposicion.corte_anual.piloto
-    entradas = planta.entradas(cadencia=2 * reposicion.diseno.CADENCIA, paradas_preventivo=False)
+    entradas = planta.entradas(cadencia=3 * reposicion.diseno.CADENCIA, paradas_preventivo=False)
     _, _, resultado = piloto._correr(entradas, 180, piloto.Politica())
     hora = resultado.cola_horaria[reposicion.COLAS["tapa"]]
     assert 12 < max(hora.values()) <= 180
@@ -173,8 +173,10 @@ def test_el_respaldo_solo_deja_perder_el_cambio_y_lo_que_no_cubre():
     assert reposicion.horas_perdidas(cambio - 1, 1.0) == cambio - 1
     assert reposicion.horas_perdidas(48, 1.0) == cambio
     assert reposicion.horas_perdidas(48, 0.0) == 48
-    # Lavar la tapa en CUL-03 no basta por sí solo, pero reduce la pérdida.
-    assert 0 < planta.lavado_tapa_en_cul03() < 1
+    # Sin reglaje periódico en CUL-03, el excedente operativo cubre el flujo nominal de tapa;
+    # a disponibilidad menor las alternancias con doble cambio de cuna acotan la fracción.
+    assert planta.lavado_tapa_en_cul03() == pytest.approx(1.0)
+    assert 0 < planta.lavado_tapa_en_cul03(0.95) < 1
 
 
 @pytest.mark.parametrize("cortes", [[], [(-60, 1440)]])

@@ -331,11 +331,9 @@ caudal sostenido y de la recuperación tras avería.
   ([Schutten, 1996](https://ris.utwente.nl/ws/files/6852374/Schutten96list.pdf), apdo. 2) y no se ha
   encontrado cómo se elige en planta. Carga más las primeras máquinas de cada recurso y, donde están
   alejadas, influye en lo que se anda. Se conserva por reproducibilidad mientras falte
-  una regla de despacho observada. El reglaje se cuenta por recurso y grupo para
-  mantener el prorrateo del recuento. El contador local cobra además el primer
-  reglaje de cada unidad que arranca, por lo que un piloto corto acentúa ese coste.
-  El contraste cruza ambos factores (`referencia`, `rotativo`, `por_unidad` y
-  `rotativo_por_unidad` en el registro del apartado de reglaje). La rotación empieza
+  una regla de despacho observada. En la base operativa por intervención no hay
+  contadores periódicos de reglaje; el contraste corto conserva `rotativo` frente a
+  `referencia` (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`). La rotación empieza
   tras la última unidad asignada, respeta los amarres y omite las ocupadas.
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
@@ -402,27 +400,33 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     fuentes no detallan qué paradas registran como avería, el `99,6 %` sigue siendo hipótesis sin dato propio y no se ha
     podido leer `VDI 3423` íntegra. El reloj operativo del motor avanza durante toda la ocupación
     de máquina (proceso, preparación y espera de operario en máquina ocupada).
-- **Vuelta a producción.** Tras un reglaje con tiempo asignado, un cambio de amarre, una reposición por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
+- **Vuelta a producción.** Tras un cambio de amarre, una reposición por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
   o avería mayor fijada), las máquinas con husillo, la inducción y la equilibradora sacan una
   primera pieza buena comprobada en el puesto durante el tiempo de ensayo de su familia en la CMM
-  (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.4; el tiempo no está publicado en
+  (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.3/§8.5.1.4; [FAQ 23](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2021/04/IATF-16949-FAQs_April-2021.pdf#page=20)
+  limita la validación a cuando proceda y no fija frecuencias; el tiempo no está publicado en
   [rutas](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa) y no ocupa la
   CMM). En averías mecánicas sorteadas esa primera pieza queda absorbida como suelo dentro de la
   propia reparación para no doblar la pérdida. Si coinciden varios motivos en el mismo
-  paso, el operario verifica una sola vez antes de liberar la pieza. Montar el amarre
-  cubre el reglaje de inicio de lote si coinciden. El caso `sin_verificar_reglaje` aísla
-  el efecto de la comprobación tras reglaje y cambio de amarre. En cada apertura las máquinas con husillo se
+  paso, el operario verifica una sola vez antes de liberar la pieza. El caso `sin_verificar_reglaje` aísla
+  el efecto de la comprobación tras cambio de amarre (y, en los contrastes históricos con lote,
+  tras reglaje de lote). En cada apertura las máquinas con husillo se
   calientan `20 min` antes; el reloj salta el cierre, así que el ciclo en curso acaba antes de
   cerrar y el calentamiento precede al siguiente.
 - **Respaldos.** Tras una avería sorteada en `OP-20` o en `TAP-03`, el puesto recupera el flujo al
-  cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, solo la parte
-  de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos`). El técnico sigue con
+  cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, la parte
+  de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos` y
+  `planta.lavado_tapa_en_cul03`). El técnico sigue con
   la máquina averiada, y si falla también el respaldo no hay relevo hasta que se repara la primera. El
   modelo no ralentiza la culata mientras `CUL-03` lava tapa. Se conserva esta
-  aproximación como cota optimista del servicio conjunto. La fracción usa el
-  excedente del recuento con lote de 20 y cambio de cuna. El DES no reserva la
+  aproximación como cota optimista del servicio conjunto. Al operar sin reglaje periódico en
+  `CUL-03`, la fracción usa los ciclos operativos sin prorrateo estático y distingue la primera
+  entrada a la cuna de tapa —ya incluida en la activación del respaldo de `1 h`, sin duplicarla—
+  de las alternancias sucesivas, en las que cada ciclo de desvío y retorno paga ambos cambios de
+  cuna (`2 × CAMBIO_CUNA_H`) sin descontar ningún reglaje periódico inexistente. El DES no reserva la
   cámara ni a quien la atiende durante el desvío, por lo que no demuestra que
-  ambas familias puedan cumplir simultáneamente durante la avería. Las paradas fijadas de los ensayos de
+  ambas familias puedan cumplir simultáneamente durante la avería y se mantiene el contrato de lavado
+  externo. Las paradas fijadas de los ensayos de
   avería larga no usan el respaldo, porque miden cuánto se puede perder sin él.
 - **Servicios comunes.** El piloto corta durante una hora a partir de la quinta
   hora cada uno de los [tres circuitos independientes](inventario-equipos-comerciales.md#circuitos-de-fluidos-de-corte-y-rectificado)
@@ -449,15 +453,28 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   [relevistas que ocupan un puesto](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia).
 - **Preventivo.** Para la máquina al acabar un ciclo y con técnico disponible. Si tiene trabajo en
   cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
-- **Reglaje.** Culata conserva los siete grupos del recuento y su lote de 20 piezas.
-  Así se carga la misma preparación que al dimensionar las cámaras disponibles para
-  respaldar el lavado de tapa. Tapa y cigüeñal mantienen la hipótesis operativa de
-  1.000 piezas, incluso en OP-10 y OP-140, cuyo recuento estático usa 200.
-  El [contraste corto](../scripts/simulacion/sensibilidades_motor_des.py) compara el lote
-  anterior de culata con el de ruta a igual semilla y admisión
-  (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`, claves
-  `culata_1000` y `referencia`). Las conclusiones anuales anteriores quedan pendientes
-  de reevaluación con las reglas revisadas. El piloto no acredita el plazo anual.
+- **Reglaje por intervención.** Ni `20` ni `1.000` piezas tienen respaldo como intervalo
+  periódico de reglaje en operación (`20` procedía de un prorrateo estático de estudio y `1.000`
+  de una hipótesis de campaña). En el DES (`planta.entradas()`), las estaciones dedicadas
+  monorreferencia parten ya montadas en régimen estable (`lote_preparacion = 0`), separando el
+  montaje inicial de puesta en servicio y el recuento estático de estudio de la operación diaria.
+  Solo se cobra reglaje cuando existe una intervención real: el cambio de amarre del tercer centro
+  compartido de `OP-60/110` (campaña supuesta de `48` piezas, tiempo de preparación del amarre
+  entrante y primera pieza única), la reposición por desgaste en sus sensibilidades, el
+  calentamiento y primera pieza tras apertura y el MTTR mecánico (sin duplicar inspección). La
+  compensación en proceso, el palpado, el soplado y el relevo de bridas ya forman parte del ciclo,
+  y el preajuste externo pertenece a `SUP-04`; referencias industriales de control en proceso y
+  gestión de vida ([Renishaw IPC](https://www.renishaw.com/en/ipc-intelligent-process-control--32497),
+  [Haas Advanced Tool Management](https://www.haas.co.uk/resources/better-techniques/milling-tips/advanced-tool-management/))
+  no fijan intervalos ni vidas para esta planta. En recepción, bancos, lavado, metrología y
+  tratamiento térmico se separan del reglaje la logística, el muestreo, la calibración, los baños,
+  el mantenimiento y las reaperturas, sin suprimir ciclos ni controles existentes.
+  El [contraste corto](../scripts/simulacion/sensibilidades_motor_des.py) compara la nueva base
+  por intervención (`referencia` y `sin_verificar_reglaje`) con los lotes históricos `20` y
+  `1.000` (`culata_20` y `culata_1000`) a igual semilla y admisión
+  (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`). Las conclusiones anuales
+  anteriores quedan pendientes de revalidación con la base revisada; el piloto corto no acredita el
+  plazo anual.
   La utilización suma proceso y preparación hasta el final de la admisión y divide
   por el tiempo abierto de todas las unidades del banco en esa ventana. La reparación,
   el WIP y las salidas al corte usan la misma instantánea. Las caminatas, los máximos
@@ -970,17 +987,20 @@ cambian esta decisión, que parte de bajas diarias independientes.
 
 #### Decisión sobre una campaña de fiabilidad
 
-**Estado de la evaluación.** La configuración revisada queda descartada para
-acreditar el plazo con la regla de cero incumplimientos del bloque A. Antes de
-repetir los estudios dependientes hay que resolver la carga de reglaje de culata.
-Los dictámenes anteriores de plazo y almacenamiento corresponden a otra configuración.
+**Estado de la evaluación.** La adopción del reglaje por intervención sustituye
+el montaje periódico automático anterior (`20` / `1.000`), por lo que los dictámenes
+anuales previos de plazo, almacenamiento y respaldo corresponden a otra configuración
+y quedan pendientes de revalidación en el [plan de contraste anual](../plans/sensibilidades-motor-des.md).
 
 El [diagnóstico de reglaje](../scripts/simulacion/sensibilidades_motor_des.py)
-con `--anual` cruza los lotes de 20 y 1.000 piezas con y sin verificación tras
-reglaje en la primera semilla nominal, con las mismas bajas y el mismo reparto
-(`data/fabricacion/resultados/diagnostico-reglaje-anual.json#/casos`).
-Sirve para aislar el efecto de las dos reglas. Por sí solo no justifica alargar
-el lote, retirar controles ni estimar la fiabilidad.
+con `--anual` conserva reproducible el cruce histórico de los lotes de `20` y `1.000`
+piezas con y sin verificación tras reglaje (`culata_20`, `culata_1000`,
+`culata_20_sin_verificar_reglaje` y `culata_1000_sin_verificar_reglaje`) junto a la nueva
+base por intervención (`referencia` y `sin_verificar_reglaje`) en la primera semilla
+nominal, con las mismas bajas y el mismo reparto
+(`data/fabricacion/resultados/diagnostico-reglaje-anual.json#/casos`, pendiente de
+recalcular con la nueva base). Sirve para aislar el efecto de las reglas; por sí solo no
+justifica retirar controles ni sustituye a la campaña de fiabilidad.
 
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)
@@ -1375,8 +1395,10 @@ lavado externo sin ese límite:
    (`reposicion-colas-criticas.json#/averia_con_respaldo`). Usa una cuna propia para cuatro tapas,
    de canto e inclinadas para que escurran, que cabe en la cámara de referencia
    (`balance-tapa.json#/respaldo_cul03_hipotesis`). Una sola cámara alterna las dos
-   cunas: lava tapas hasta que se llena la cola de culatas y vuelve. La parte cubierta descuenta ese
-   cambio y la aspersión más larga de `CUL-03`. La cámara se compra con lavado sin giro de cesta, que
+   cunas: lava tapas hasta que se llena la cola de culatas y vuelve. La primera entrada a tapa va
+   incluida en la activación del respaldo (`1 h`); en las alternancias sucesivas la fracción
+   descuenta ida y vuelta de cuna (`2 × CAMBIO_CUNA_H`) y la aspersión más larga de `CUL-03` sobre
+   los ciclos operativos sin reglaje periódico. La cámara se compra con lavado sin giro de cesta, que
    ofrece el [fabricante de referencia](https://www.mecwash.com/downloads/Mecwash-2025-MWX300-400-4pp-brochure-WEB.pdf),
    y con el colector de guías desmontable. El vehículo de reserva de aluminio hace el traslado,
    porque las dos lavadoras están lejos.

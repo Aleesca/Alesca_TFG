@@ -13,10 +13,22 @@ from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/sensibilidades-motor-des.json"
 PIEZAS = 2400
-REGLAJE = {
+LOTE_HISTORICO_20 = {"CUL": None, "TAP": 1000, "CIG": 1000}
+REGLAJE_BASE = {
     "referencia": {},
-    "culata_1000": {"culata_lote_largo": True},
     "sin_verificar_reglaje": {"verificar_reglaje": False},
+}
+REGLAJE_HISTORICO = {
+    "culata_20": {"lote_reglaje": LOTE_HISTORICO_20},
+    "culata_1000": {"lote_reglaje": 1000},
+    "culata_20_sin_verificar_reglaje": {
+        "lote_reglaje": LOTE_HISTORICO_20,
+        "verificar_reglaje": False,
+    },
+    "culata_1000_sin_verificar_reglaje": {
+        "lote_reglaje": 1000,
+        "verificar_reglaje": False,
+    },
 }
 
 
@@ -64,10 +76,10 @@ def medir(**opciones):
 
 
 def casos():
-    yield from REGLAJE.items()
+    yield from REGLAJE_BASE.items()
+    yield "culata_20", REGLAJE_HISTORICO["culata_20"]
+    yield "culata_1000", REGLAJE_HISTORICO["culata_1000"]
     yield "rotativo", {"reparto_rotativo": True}
-    yield "por_unidad", {"reglaje_por_unidad": True}
-    yield "rotativo_por_unidad", {"reparto_rotativo": True, "reglaje_por_unidad": True}
     rutas, parque, _, _ = planta.entradas()
     husillos = {
         paso.suboperaciones[0].id: paso.recurso
@@ -129,10 +141,7 @@ if __name__ == "__main__":
     parser.add_argument("--anual", action="store_true")
     if parser.parse_args().anual:
         destino = "data/fabricacion/resultados/diagnostico-reglaje-anual.json"
-        variantes = REGLAJE | {
-            "culata_1000_sin_verificar_reglaje": REGLAJE["culata_1000"]
-            | REGLAJE["sin_verificar_reglaje"]
-        }
+        variantes = REGLAJE_BASE | REGLAJE_HISTORICO
         filas = paralelo.mapear(medir_anual, variantes.values())
         resultados = dict(zip(variantes, filas, strict=True))
         meta = {

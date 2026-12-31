@@ -339,7 +339,7 @@ control del perfilador debe sostenerse antes de adoptar su proceso.
 
 ### Lavado, descarga y liberación de culata
 
-**CUL-03.** Operan cuatro cámaras acuosas individuales (atendidas por dos personas) con aspersión, colector hacia las ocho guías, aclarado, drenaje y secado sobre cuna de apoyos laterales a `15°` (cámara funcional `700 × 400 × 250 mm` para la culata de `566,9 mm` y **`14,1932 kg`**, valor nominal de la ficha técnica. El registro de lavado utiliza `14,194 kg`; `soluciones-procesos-posteriores.json#/lavado/culata`). El ciclo de `200 s` suma `30 s` carga + `140 s` automáticos (`40` aspersión + `5` colector + `20` aclarado + `15` drenaje + `60` secado) + `30 s` descarga, más `600 s` de reglaje cada `20` piezas (`30 s/entrada`). Acceso, drenaje, secado, química y tiempos reales quedan pendientes de cualificación; las piezas afectadas por interrupción de ciclo o fallo se segregan.
+**CUL-03.** Operan cuatro cámaras acuosas individuales (atendidas por dos personas) con aspersión, colector hacia las ocho guías, aclarado, drenaje y secado sobre cuna de apoyos laterales a `15°` (cámara funcional `700 × 400 × 250 mm` para la culata de `566,9 mm` y **`14,1932 kg`**, valor nominal de la ficha técnica. El registro de lavado utiliza `14,194 kg`; `soluciones-procesos-posteriores.json#/lavado/culata`). El ciclo operativo de `200 s` suma `30 s` carga + `140 s` automáticos (`40` aspersión + `5` colector + `20` aclarado + `15` drenaje + `60` secado) + `30 s` descarga; el recuento estático de estudio conserva aparte `600 s` de preparación prorrateados cada `20` piezas (`30 s/entrada`), mientras que en operación dedicada no se aplica montaje periódico automático y el cambio de cuna (`600 s`) solo interviene al alternar con tapas en contingencia. Acceso, drenaje, secado, química y tiempos reales quedan pendientes de cualificación; las piezas afectadas por interrupción de ciclo o fallo se segregan.
 
 **CUL-04 y `SUP-03`.** `CUL-04` verifica por pieza identidad, registro de lavado, aspecto visual, ausencia de viruta/humedad y conformidad de pasos anteriores (`CUL-01`/`CUL-02`) en banco asistido, liberando al bastidor o reteniendo ante desviación o resultado pendiente. `SUP-03` audita por muestreo en CMM, rugosímetro y extracción segregada Al/Fe (`≤ 5 mg/culata` y límites de partícula de [diseño](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles), más blanco/recuperación/decaimiento; `1` muestra cada `300` piezas y al abrir serie por cámara), con frecuencias en la [carga de laboratorio](distribucion-planta.md#carga-de-laboratorio-para-el-estudio). Las piezas afectadas quedan bloqueadas hasta el resultado, sin trasladar la espera al equipo de ensayo.
 
@@ -791,9 +791,13 @@ son la referencia numérica de residencia y ocupación por recurso. Culata
 consume CUL-01.3 con PF-CUL-J. No se suman de nuevo subtotales históricos.
 
 Cada fila separa corte, aproximación, cambios, manipulación y control.
-El registro conserva preparación por fila; el recuento agrupa los reglajes
-compartidos como hipótesis explícita y los prorratea por campaña.
-En culata, el DES abre cada grupo con su primera pieza y repite el reglaje cada 20 entradas al grupo, también en CUL-01-A y CUL-03. El lote de reglaje no obliga a esperar a reunir las piezas.
+El registro conserva preparación por fila; el recuento estático de estudio agrupa los
+reglajes compartidos como hipótesis explícita y los prorratea por campaña.
+En operación (`planta.entradas()`), las estaciones dedicadas monorreferencia parten ya
+montadas en régimen sin montaje periódico automático (`lote_preparacion = 0`), separando
+el recuento estático de estudio y la puesta en servicio de la operación diaria; el reglaje
+solo se carga ante intervenciones reales (cambio de amarre en el tercer centro de
+`OP-60/110`, desgaste en sus sensibilidades, aperturas o averías).
 La sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
 Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
