@@ -6,7 +6,7 @@ import * as T from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { aplicar, giroX, indexado, posesDe, sobreAmarre } from "./poses.mjs";
 import { UTILES, apuntar, procesoEn, rasgosDe, separacion, trabajados } from "./proceso.mjs";
-import { taladros, reservas } from "./reservas.mjs";
+import { galerias, taladros, reservas } from "./reservas.mjs";
 import { avanceEn } from "./turno.mjs";
 
 import { COLOR, resaltarCorte } from "./nombres.mjs";
@@ -27,7 +27,7 @@ const CON_PLATO = /^OP-(20|30|40|50|60|90|100)$/,
   CON_LUNETA = /^OP-(30|40|50|90)$/;
 
 /** Malla de recepción en mm, referida al mismo centro STEP que el acabado. */
-export function entrada({ preforma, paso }: Solido) {
+export function entrada({ paso }: Solido, preforma: Int16Array) {
   const pos = Float32Array.from(preforma, (v) => v * paso);
   const geo = new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(pos, 3));
   geo.computeVertexNormals();
@@ -129,8 +129,12 @@ export function piezaEnCurso(raiz: T.Object3D, planta: Planta) {
       return { m, geo, material };
     }
     const bruto = malla(0, base, COLOR.bruto, 0.7).m;
-    const preforma = new T.Mesh(entrada(modelos[familia]), bruto.material);
-    cuerpo.add(preforma);
+    const { preforma: recibida, conPuntos } = modelos[familia];
+    const forjas = [recibida, ...(conPuntos ? [conPuntos] : [])].map((v) => {
+      const m = new T.Mesh(entrada(modelos[familia], v), bruto.material);
+      cuerpo.add(m);
+      return m;
+    });
     let desde = base;
     const partes = grupos.map(({ ops, rasgos }) => {
       const n = rasgos.reduce((s, r) => s + r.triangulos, 0);
@@ -145,36 +149,40 @@ export function piezaEnCurso(raiz: T.Object3D, planta: Planta) {
     raiz.add(cuerpo);
     const perforar = familia === "CIG" ? brida(cuerpo, modelos.CIG) : null;
     const op = familia === "CIG" ? "OP-60" : "CUL-01.5G";
-    const taladrar = taladros(cuerpo, modelos[familia], op, UTILES[op].fresa! / 2);
-    return { cuerpo, bruto, preforma, partes, deStep, perforar, taladrar };
+    const radio = UTILES[op].fresa! / 2;
+    const taladrar = familia === "CIG" ? galerias(cuerpo, modelos.CIG, radio) : taladros(cuerpo, modelos[familia], op, radio);
+    return { cuerpo, bruto, forjas, partes, deStep, perforar, taladrar };
   }
 
   return (actual: Avance, proceso: Proceso | null) => {
     const { familia } = planta.ruta[actual.e.operacion];
     const { op, f, hechas } = avanceEn(planta.ruta, actual);
-    const { cuerpo, bruto, preforma, partes, deStep, perforar, taladrar } = (cuerpos[familia] ??= construir(familia));
+    const { cuerpo, bruto, forjas, partes, deStep, perforar, taladrar } = (cuerpos[familia] ??= construir(familia));
     for (const [k, c] of Object.entries(cuerpos)) c.cuerpo.visible = k === familia;
     const cfg = UTILES[op] ?? {},
       orden = new Map(rasgosDe(modelos[familia], op).map((r, k) => [r, k]));
-    preforma.visible = enBruto(op, f);
-    bruto.visible = !preforma.visible;
-    taladrar(preforma.visible, hechas, proceso);
-    perforar?.(preforma.visible || hechas.has("OP-110") || (op === "OP-110" && f >= 1), op === "OP-110" ? proceso : null);
+    const entera = enBruto(op, f);
+    // Los puntos aparecen al acabar OP-15 y la forja los lleva hasta que empieza el torneado.
+    const centrada = hechas.has("OP-15") || (op === "OP-15" && f >= 1);
+    forjas.forEach((m, k) => { m.visible = entera && k === Number(centrada); });
+    bruto.visible = !entera;
+    taladrar(entera, hechas, proceso);
+    perforar?.(entera || hechas.has("OP-110") || (op === "OP-110" && f >= 1), op === "OP-110" ? proceso : null);
     for (const p of partes) {
       const ahora = p.ops.includes(op) && proceso;
       const previas = p.ops.filter((o) => hechas.has(o)).length;
       const tono = (k: number) => (!k ? COLOR.bruto : k === p.ops.length ? COLOR.final : COLOR.semi);
       const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r)!, proceso), 0) : 0;
       for (const capa of p.capas) {
-        capa.actualizar(preforma.visible, hechas, op, n);
+        capa.actualizar(entera, hechas, op, n);
         if (capa.op === "OP-90" && capa.m.visible) {
           capa.m.material.color.setHex(resaltarCorte && ahora && !previas && n && f < 1 ? COLOR.ahora : COLOR.semi);
           if (ahora && cfg.calor && n && orden.get(p.rasgos[0])! >= proceso.i) capa.m.material.color.lerp(CALIENTE, proceso.g);
         }
       }
       // RTX puede conservar el último lote de triángulos cuando el rango pasa a cero.
-      p.hecha.visible = !preforma.visible && n > 0;
-      p.pendiente.visible = !preforma.visible && n < p.n && (p.ops[0] !== "OP-60" || hechas.has("OP-60"));
+      p.hecha.visible = !entera && n > 0;
+      p.pendiente.visible = !entera && n < p.n && (p.ops[0] !== "OP-60" || hechas.has("OP-60"));
       p.hecha.geometry.setDrawRange(0, n * 3);
       p.pendiente.geometry.setDrawRange(n * 3, (p.n - n) * 3);
       p.pendiente.material.color.setHex(tono(previas));

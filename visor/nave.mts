@@ -364,7 +364,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     const n = usos.get(id);
     if (!n) continue;
     const pieza = fichas[id].piezas?.[indice], solido = modelo.piezas[familia];
-    const geo = entrada(solido);
+    const geo = entrada(solido, solido.preforma);
     // El marco de la tapa en la Lagun invierte Y y Z tras inclinar la cuna 8°.
     const tapa = id === "amarre-tapa";
     if (tapa) geo.translate(...solido.centro as [number, number, number]);

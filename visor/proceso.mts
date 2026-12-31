@@ -9,6 +9,8 @@ export interface Solido {
   centro: Milimetros[]; paso: Milimetros; triangulos: number; base: number; vertices: Int16Array;
   broca?: { punta: number; recorrido: number };
   entrada: number; preforma: Int16Array;
+  /** Triángulos de la forja con los puntos de centrado de OP-15 y sus vértices. */
+  centrada?: number; conPuntos?: Int16Array;
   grupos: { ops: string[]; rasgos: Rasgo[] }[]; libre_mm: Milimetros; caja: Caja;
 }
 export interface Planta extends Modelo { piezas: Record<Familia, Solido> }
@@ -90,6 +92,10 @@ export function piezas(datos: Uint8Array) {
     byte = fin + m.entrada * 18;
     if (!m.entrada || byte > datos.length) throw Error("Regenera piezas.bin.gz con las preformas de recepción");
     m.preforma = new Int16Array(datos.slice(fin, byte).buffer);
+    if (m.centrada) {
+      m.conPuntos = new Int16Array(datos.slice(byte, byte + m.centrada * 18).buffer);
+      byte += m.centrada * 18;
+    }
     let i = 9 * m.base;
     const cota = (j: number) => v[j] * m.paso + m.centro[j % 3];
     m.libre_mm = 0;

@@ -14,11 +14,16 @@ recoge las preformas y las comprobaciones de fabricación.
 | Cigüeñal: entrada nominal de estudio | Forjado con salida en brazos y reserva en hombros | [preforma-ciguenal.step](estudio/preforma-ciguenal.step) | [preforma-ciguenal.f3d](estudio/preforma-ciguenal.f3d) |
 | Tapa: entrada nominal de estudio | PF-TAP-01 | [preforma-tapa-culata.step](estudio/preforma-tapa-culata.step) | [preforma-tapa-culata.f3d](estudio/preforma-tapa-culata.f3d) |
 | Cigüeñal: referencia de la ruta | Original con concesión CIG-5 en la ruta | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
+| Cigüeñal: galerías rectas | Original con la concesión CIG-5 aplicada, para PlantaSim | [ciguenal-galerias-rectas.step](estudio/ciguenal-galerias-rectas.step) | [ciguenal-galerias-rectas.f3d](estudio/ciguenal-galerias-rectas.f3d) |
 
 Los tres F3D de entrada son sólidos de edición directa importados de los STEP
 de la tabla. Si se [reconstruyen las preformas](../../scripts/definicion_piezas/fusion/construir_preformas_fusion.py),
 hay que renovar esas copias. La forja se recibe antes de [OP-15](../../docs/definicion-preformas.md#centrado-por-masas-en-op-15).
 La centradora determina el eje de cada pieza, por lo que la entrada no lleva los puntos de torno.
+
+El sólido con galerías rectas sale de borrar en Fusion las 24 caras de las redes curvas y taladrar las cuatro
+rectas Ø5. Las demás caras coinciden con las del original. No incluye la rotura de aristas de las bocas ni
+sustituye a `Ciguenal.step` en los cálculos.
 
 PF-CUL-02 se conserva como antecedente en
 [STEP](estudio/preforma-culata-estudio.step) y [F3D](estudio/preforma-culata-estudio.f3d).

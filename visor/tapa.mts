@@ -35,7 +35,7 @@ export function celdaTapa(raiz: T.Object3D, modelo: Planta, fichas: Fichas, cara
   const mecanizada = new T.Group();
   mecanizada.add(...raiz.children.filter((o) => o !== fresa));
   const solido = modelo.piezas.TAP;
-  const geo = entrada(solido).translate(...solido.centro as [number, number, number]).rotateX(T.MathUtils.degToRad(98));
+  const geo = entrada(solido, solido.preforma).translate(...solido.centro as [number, number, number]).rotateX(T.MathUtils.degToRad(98));
   const bruto = new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0x8b8a86, roughness: 0.72 }));
   bruto.scale.setScalar(0.01);
   situar(bruto.position, [0, 0, 0]);

@@ -30,6 +30,7 @@ import { COLOR, fase, lineas, modelo, puesto } from "./nombres.mjs";
 import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
+import { galerias } from "./reservas.mjs";
 import { resultados } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
@@ -493,6 +494,49 @@ test("los STEP de entrada conservan reservas y los siete pasos cónicos de la ta
     }
     assert.equal(bocas.size, 2, String([x,y]));
   }
+});
+
+test("OP-15 deja un punto de centrado en cada extremo de la forja y nada más", () => {
+  const { preforma, conPuntos, centro, paso } = planta.piezas.CIG;
+  const xyz = (v: Int16Array) => Array.from({ length: v.length / 3 }, (_, i) => centro.map((c, k) => c + v[3 * i + k] * paso));
+  const [antes, despues] = [preforma, conPuntos!].map(xyz);
+  const extremos = [Math.min(...antes.map((p) => p[0])), Math.max(...antes.map((p) => p[0]))];
+  extremos.forEach((x, k) => {
+    assert.ok(Math.abs([Math.min, Math.max][k](...despues.map((p) => p[0])) - x) < 0.05);
+    const punto = despues.filter((p) => Math.hypot(p[1], p[2]) < 4.3 && Math.abs(p[0] - x) < 20);
+    assert.ok(Math.abs(Math.max(...punto.map((p) => Math.abs(p[0] - x))) - 7.4) < 0.05, "fondo");
+    assert.ok(Math.abs(Math.max(...punto.map((p) => Math.hypot(p[1], p[2]))) - 4.25) < 0.05, "boca");
+    assert.ok(!antes.some((p) => Math.hypot(p[1], p[2]) < 4.3 && Math.abs(p[0] - x) < 20));
+  });
+});
+
+test("las galerías rectas quedan cerradas a ras hasta OP-60 y abiertas en el STEP", () => {
+  const solido = planta.piezas.CIG;
+  const cuerpo = new Group();
+  const poner = galerias(cuerpo, solido, 2.5);
+  const visibles = () => cuerpo.children.filter((m) => m.visible).map((m) => m.name);
+  const en = (hechas: string[]) => { poner(false, new Set(hechas), null); return visibles(); };
+  assert.equal(en([]).length, 12);
+  assert.deepEqual(en(["OP-20", "OP-30", "OP-40"]), Array(4).fill("Núcleo OP-60"));
+  assert.deepEqual(en(["OP-20", "OP-30", "OP-40", "OP-60"]), []);
+  cuerpo.updateMatrixWorld(true);
+  const pistas = solido.grupos.filter((g) => g.ops.includes("OP-70")).flatMap((g) => g.rasgos);
+  for (const m of cuerpo.children as Mesh[]) {
+    // Cada extremo del núcleo descansa en la superficie semiacabada y el suplemento llega a la de forja.
+    const p = m.geometry.getAttribute("position");
+    const restos = Array.from({ length: p.count }, (_, i) => {
+      const [x, y, z] = new Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray().map((v, k) => v + solido.centro[k]);
+      const suya = pistas.filter((r) => Math.abs(x - r.centro[0]) < r.largo / 2)
+        .map((r) => Math.hypot(y - r.centro[1], z - r.centro[2]) - r.radio);
+      return Math.min(...suya.map(Math.abs));
+    });
+    const cotas = m.name.startsWith("Boca") ? [0.4, 2.5] : [0.4];
+    for (const r of restos) assert.ok(cotas.some((c) => Math.abs(r - c) < 0.05), `${m.name}: ${r}`);
+  }
+  // Las paredes son caras del STEP y llegan a las dos superficies que comunican.
+  const paredes = rasgosDe(solido, "OP-60");
+  assert.equal(paredes.length, 4);
+  for (const r of paredes) assert.ok(Math.abs(r.radio - 2.5) < 0.05 && r.largo > 120);
 });
 
 test("cada operación de corte tiene superficies y las combinadas avanzan por orden", () => {
