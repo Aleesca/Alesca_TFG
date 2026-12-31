@@ -824,6 +824,28 @@ test("la cadena portacables de la Junker no se rompe al correr el carro", async 
   }
 });
 
+test("la reserva de rectificado acompaña al cigüeñal por temple y revenido", () => {
+  const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
+  const foto = (op: string, alFinal = false) => {
+    const h = cicloDe(op);
+    celda.actualizar(faseEn(h, alFinal ? h.at(-1)!.fin_s : h[0].inicio_s)!);
+    const capas: number[] = [];
+    raiz.traverseVisible((m) => {
+      if (!(m instanceof Mesh) || m.name !== "Reserva OP-90") return;
+      const pos = m.geometry.getAttribute("position");
+      const a = new Vector3().fromBufferAttribute(pos, 0), b = new Vector3().fromBufferAttribute(pos, 1);
+      capas.push(a.distanceTo(b));
+    });
+    return capas;
+  };
+  const antes = foto("OP-60");
+  assert.ok(antes.length && antes.every((d) => Math.abs(d - 0.4) < 0.001));
+  for (const op of ["OP-70", "OP-80", "OP-90"]) assert.deepEqual(foto(op), antes);
+  assert.deepEqual(foto("OP-90", true), []);
+  assert.deepEqual(foto("OP-100"), []);
+  assert.deepEqual(foto("OP-70"), antes);
+});
+
 test("OP-110 abre la brida al atravesarla y conserva los diez taladros al retroceder", () => {
   const raiz = new Group(), celda = celdaPieza(raiz, planta, {}, fichas);
   const historial = cicloDe("OP-110"), fase = historial.find((e) => e.nombre === "proceso_de_estacion")!;

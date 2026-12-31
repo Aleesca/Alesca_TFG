@@ -6,6 +6,7 @@ import * as T from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { aplicar, giroX, indexado, posesDe, sobreAmarre } from "./poses.mjs";
 import { UTILES, apuntar, procesoEn, rasgosDe, separacion, trabajados } from "./proceso.mjs";
+import { taladros, reservas } from "./reservas.mjs";
 import { avanceEn } from "./turno.mjs";
 
 import { COLOR, resaltarCorte } from "./nombres.mjs";
@@ -101,6 +102,92 @@ function brida(cuerpo: T.Group, solido: Solido) {
   };
 }
 
+/** La vista de detalle y la máquina abierta usan las mismas reservas y el mismo reloj. */
+export function piezaEnCurso(raiz: T.Object3D, planta: Planta) {
+  const modelos = planta.piezas;
+  const cuerpos: Partial<Record<Familia, ReturnType<typeof construir>>> = {};
+  function construir(familia: Familia) {
+    const { vertices, paso, base, grupos, centro } = modelos[familia];
+    // Los vértices van en mm desde el centro del STEP.
+    const deStep = new T.Matrix4().makeTranslation(new T.Vector3(...centro));
+    const escala = paso;
+    const cuerpo = new T.Group();
+    cuerpo.matrixAutoUpdate = false;
+    function malla(desde: number, n: number, color: number, brillo: number) {
+      const pos = Float32Array.from(vertices.subarray(desde * 9, (desde + n) * 9), (v) => v * escala);
+      const geo = toCreasedNormals(
+        new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(pos, 3)),
+        0.6,
+      );
+      const material = () =>
+        new T.MeshStandardMaterial({ color, metalness: 0.55, roughness: brillo, side: T.DoubleSide });
+      const m = new T.Mesh(geo, material());
+      cuerpo.add(m);
+      return { m, geo, material };
+    }
+    const bruto = malla(0, base, COLOR.bruto, 0.7).m;
+    const preforma = new T.Mesh(entrada(modelos[familia]), bruto.material);
+    cuerpo.add(preforma);
+    let desde = base;
+    const partes = grupos.map(({ ops, rasgos }) => {
+      const n = rasgos.reduce((s, r) => s + r.triangulos, 0);
+      const { m: hecha, geo, material } = malla(desde, n, COLOR.final, 0.4);
+      desde += n;
+      const otra = new T.BufferGeometry();
+      for (const k of ["position", "normal"]) otra.setAttribute(k, geo.getAttribute(k));
+      const pendiente = new T.Mesh(otra, material());
+      cuerpo.add(pendiente);
+      return { ops, rasgos, n, hecha, pendiente, capas: reservas(cuerpo, ops, rasgos, geo) };
+    });
+    raiz.add(cuerpo);
+    const perforar = familia === "CIG" ? brida(cuerpo, modelos.CIG) : null;
+    const op = familia === "CIG" ? "OP-60" : "CUL-01.5G";
+    const taladrar = taladros(cuerpo, modelos[familia], op, UTILES[op].fresa! / 2);
+    return { cuerpo, bruto, preforma, partes, deStep, perforar, taladrar };
+  }
+
+  return (actual: Avance, proceso: Proceso | null) => {
+    const { familia } = planta.ruta[actual.e.operacion];
+    const { op, f, hechas } = avanceEn(planta.ruta, actual);
+    const { cuerpo, bruto, preforma, partes, deStep, perforar, taladrar } = (cuerpos[familia] ??= construir(familia));
+    for (const [k, c] of Object.entries(cuerpos)) c.cuerpo.visible = k === familia;
+    const cfg = UTILES[op] ?? {},
+      orden = new Map(rasgosDe(modelos[familia], op).map((r, k) => [r, k]));
+    preforma.visible = ["CUL-R", "TAP-R", "OP-10", "OP-15"].includes(op) ||
+      (["CUL-01.1", "OP-20"].includes(op) && f === 0);
+    bruto.visible = !preforma.visible;
+    taladrar(preforma.visible, hechas, proceso);
+    perforar?.(preforma.visible || hechas.has("OP-110") || (op === "OP-110" && f >= 1), op === "OP-110" ? proceso : null);
+    for (const p of partes) {
+      const ahora = p.ops.includes(op) && proceso;
+      const previas = p.ops.filter((o) => hechas.has(o)).length;
+      const tono = (k: number) => (!k ? COLOR.bruto : k === p.ops.length ? COLOR.final : COLOR.semi);
+      const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r)!, proceso), 0) : 0;
+      for (const capa of p.capas) {
+        capa.actualizar(preforma.visible, hechas, op, n);
+        if (p.ops.includes("OP-70") && capa.m.visible) {
+          capa.m.material.color.setHex(previas ? COLOR.semi : COLOR.bruto);
+          if (ahora && cfg.calor && n && orden.get(p.rasgos[0])! >= proceso.i) capa.m.material.color.lerp(CALIENTE, proceso.g);
+        }
+      }
+      // RTX puede conservar el último lote de triángulos cuando el rango pasa a cero.
+      p.hecha.visible = !preforma.visible && n > 0;
+      p.pendiente.visible = !preforma.visible && n < p.n && (p.ops[0] !== "OP-60" || hechas.has("OP-60"));
+      p.hecha.geometry.setDrawRange(0, n * 3);
+      p.pendiente.geometry.setDrawRange(n * 3, (p.n - n) * 3);
+      p.pendiente.material.color.setHex(tono(previas));
+      const acabada = f >= 1 || (cfg.calor && ahora && orden.get(p.rasgos[0])! < proceso.i);
+      p.hecha.material.color.setHex(acabada ? tono(previas + 1) : cfg.calor ? tono(previas) : resaltarCorte ? COLOR.ahora : 0xe2e6e9);
+      if (cfg.calor && !acabada && ahora) p.hecha.material.color.lerp(CALIENTE, proceso.g);
+    }
+    bruto.material.transparent = op === "OP-60";
+    bruto.material.opacity = op === "OP-60" ? 0.32 : 1;
+    bruto.material.depthWrite = op !== "OP-60";
+
+    return { op, f, cuerpo, deStep, cfg, orden, familia };
+  };
+}
+
 /** Vista de la pieza con el útil que la trabaja. `planta` es el modelo del turno con los sólidos de `piezas`. */
 export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<string, T.Object3D>, fichas: Fichas) {
   const amarres = new Map<string, { grupo: T.Group; colocar: ReturnType<typeof utillaje> }>();
@@ -116,7 +203,7 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
     return id ? amarres.get(id) : undefined;
   }
   const modelos = planta.piezas;
-  const cuerpos: Partial<Record<Familia, ReturnType<typeof construir>>> = {};
+  const representar = piezaEnCurso(raiz, planta);
   const util = new T.Group();
   util.name = "Herramienta";
   const acero = new T.MeshStandardMaterial({ color: 0x4d565e, metalness: 0.5, roughness: 0.35 });
@@ -137,6 +224,14 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
     padre.add(m);
     return m;
   }
+  // Viruta y chorro ilustrativos en el corte húmedo de la brida.
+  const residuos = new T.Group();
+  const chorro = new T.MeshStandardMaterial({ color: 0x9cdbec, transparent: true, opacity: 0.42 });
+  const liquido = montarMalla(residuos, new T.CylinderGeometry(0.009, 0.016, 0.33, 8), chorro, 0.115, 0.118, 0);
+  liquido.rotation.z = -Math.PI / 4;
+  const rizo = new T.TorusGeometry(0.014, 0.003, 5, 12, 4.8);
+  const virutas = Array.from({length: 7}, () => montarMalla(residuos, rizo, acero, 0, 0, 0));
+  raiz.add(residuos);
   // Plato de tres garras y contrapunto. El eje de giro del cigüeñal es X.
   const torno = new T.Group();
   const plato = new T.Group();
@@ -219,44 +314,6 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
   util.add(dientes);
   raiz.add(util, torno);
 
-  function construir(familia: Familia) {
-    const { vertices, paso, base, grupos, centro } = modelos[familia];
-    // Los vértices van en mm desde el centro del STEP.
-    const deStep = new T.Matrix4().makeTranslation(new T.Vector3(...centro));
-    const escala = paso;
-    const cuerpo = new T.Group();
-    cuerpo.matrixAutoUpdate = false;
-    function malla(desde: number, n: number, color: number, brillo: number) {
-      const pos = Float32Array.from(vertices.subarray(desde * 9, (desde + n) * 9), (v) => v * escala);
-      const geo = toCreasedNormals(
-        new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(pos, 3)),
-        0.6,
-      );
-      const material = () =>
-        new T.MeshStandardMaterial({ color, metalness: 0.55, roughness: brillo, side: T.DoubleSide });
-      const m = new T.Mesh(geo, material());
-      cuerpo.add(m);
-      return { m, geo, material };
-    }
-    const bruto = malla(0, base, COLOR.bruto, 0.7).m;
-    const preforma = new T.Mesh(entrada(modelos[familia]), bruto.material);
-    cuerpo.add(preforma);
-    let desde = base;
-    const partes = grupos.map(({ ops, rasgos }) => {
-      const n = rasgos.reduce((s, r) => s + r.triangulos, 0);
-      const { m: hecha, geo, material } = malla(desde, n, COLOR.final, 0.4);
-      desde += n;
-      const otra = new T.BufferGeometry();
-      for (const k of ["position", "normal"]) otra.setAttribute(k, geo.getAttribute(k));
-      const pendiente = new T.Mesh(otra, material());
-      cuerpo.add(pendiente);
-      return { ops, rasgos, n, hecha, pendiente };
-    });
-    raiz.add(cuerpo);
-    const perforar = familia === "CIG" ? brida(cuerpo, modelos.CIG) : null;
-    return { cuerpo, bruto, preforma, partes, deStep, perforar };
-  }
-
   // Dibuja el útil de la operación con la punta, o el centro si es redondo, en `lugar`.
   function util3d(op: string, lugar: T.Vector3, hacia: T.Vector3, largo: number, vueltas: number) {
     const { fresa, radio } = UTILES[op];
@@ -308,36 +365,8 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
   return {
     /** Dibuja la fase `actual` y devuelve las superficies que se cortan, el total de la operación y su nombre. */
     actualizar(actual: Avance) {
-      const { familia } = planta.ruta[actual.e.operacion];
-      const { op, f, hechas } = avanceEn(planta.ruta, actual),
-        proceso = procesoEn(planta, actual);
-      const { cuerpo, bruto, preforma, partes, deStep, perforar } = (cuerpos[familia] ??= construir(familia));
-      for (const [k, c] of Object.entries(cuerpos)) c.cuerpo.visible = k === familia;
-      const cfg = UTILES[op] ?? {},
-        orden = new Map(rasgosDe(modelos[familia], op).map((r, k) => [r, k]));
-      preforma.visible = ["CUL-R", "TAP-R", "OP-10", "OP-15"].includes(op) ||
-        (["CUL-01.1", "OP-20"].includes(op) && f === 0);
-      bruto.visible = !preforma.visible;
-      perforar?.(preforma.visible || hechas.has("OP-110") || (op === "OP-110" && f >= 1), op === "OP-110" ? proceso : null);
-      for (const p of partes) {
-        const ahora = p.ops.includes(op) && proceso;
-        const previas = p.ops.filter((o) => hechas.has(o)).length;
-        const tono = (k: number) => (!k ? COLOR.bruto : k === p.ops.length ? COLOR.final : COLOR.semi);
-        const n = ahora ? p.rasgos.reduce((s, r) => s + trabajados(r, orden.get(r)!, proceso), 0) : 0;
-        // RTX puede conservar el último lote de triángulos cuando el rango pasa a cero.
-        p.hecha.visible = !preforma.visible && n > 0;
-        p.pendiente.visible = !preforma.visible && n < p.n;
-        p.hecha.geometry.setDrawRange(0, n * 3);
-        p.pendiente.geometry.setDrawRange(n * 3, (p.n - n) * 3);
-        p.pendiente.material.color.setHex(tono(previas));
-        const acabada = f >= 1 || (cfg.calor && ahora && orden.get(p.rasgos[0])! < proceso.i);
-        p.hecha.material.color.setHex(acabada ? tono(previas + 1) : cfg.calor ? tono(previas) : resaltarCorte ? COLOR.ahora : 0xe2e6e9);
-        if (cfg.calor && !acabada && ahora) p.hecha.material.color.lerp(CALIENTE, proceso.g);
-      }
-      bruto.material.transparent = op === "OP-60";
-      bruto.material.opacity = op === "OP-60" ? 0.32 : 1;
-      bruto.material.depthWrite = op !== "OP-60";
-
+      const proceso = procesoEn(planta, actual);
+      const { op, f, cuerpo, deStep, cfg, orden, familia } = representar(actual, proceso);
       const id = proceso && AMARRE[op] && "amarre-culata-" + AMARRE[op],
         soporte = montar(id),
         amarre = fichas[id!];
@@ -367,6 +396,17 @@ export function celdaPieza(raiz: T.Object3D, planta: Planta, maquinas: Record<st
       }
       luneta.visible = CON_LUNETA.test(op) && !(util.visible && Math.abs(util.position.x - apoyo) <= 0.25);
       const { i = 0, hasta = 0, corta = false } = proceso ?? {};
+      residuos.visible = op === "OP-110" && corta && trabaja && !!proceso?.a &&
+        proceso.g * modelos.CIG.broca!.recorrido < proceso.a.rasgo.largo + modelos.CIG.broca!.punta;
+      if (residuos.visible && proceso?.a) {
+        const r = proceso.a.rasgo;
+        residuos.position.fromArray(r.centro).addScaledVector(LARGO, -r.largo / 2).applyMatrix4(base.clone().multiply(new T.Matrix4().fromArray(pieza)));
+        virutas.forEach((v, k) => {
+          const u = (proceso.g * 6 + k / virutas.length) % 1;
+          v.position.set(-0.2 * u, 0.05 + 0.29 * u - 0.7 * u * u, 0.14 * u * Math.sin(k * 4));
+          v.rotation.set(k, u * 14, u * 9);
+        });
+      }
       const calienta = [...orden.keys()].slice(i, hasta);
       inductores.forEach((aro_, k) => {
         aro_.visible = !!cfg.calor && trabaja && corta && k < calienta.length;

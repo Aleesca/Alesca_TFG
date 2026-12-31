@@ -1,5 +1,6 @@
 import type { Modelo, Ocupacion, Ruta, Segundos } from "./datos.mjs";
 import type { Amarre, Ficha, Fichas, Lugar, Movimiento, Pieza, Portico, Puntos, Sitios, Util } from "./maquinas.mjs";
+import type { Avance } from "./turno.mjs";
 import type { Estado, Planta, Proceso, Solido } from "./proceso.mjs";
 
 type Matriz = number[];
@@ -11,7 +12,7 @@ export interface Situacion {
   puerta_i?: number; puerta_d?: number; JA?: number; JI1?: number; JI2?: number; garras?: number; carro_dentro?: number;
   t: Segundos; atendido: boolean; presente: boolean; cierre: number; apertura: number;
   elevacion: number; bobinas: number; bobinas_s: number; acceso?: number;
-  centrada?: number; desde?: number[]; gesto?: Gesto; operacion?: string; proceso?: Proceso | null;
+  avance?: Avance; centrada?: number; desde?: number[]; gesto?: Gesto; operacion?: string; proceso?: Proceso | null;
   indexado?: number; cabezal_z?: number; giro_util?: number; marco?: number; ciclo?: Ciclo;
 }
 type Mandos = Situacion | Record<string, number>;
@@ -63,7 +64,7 @@ export function situacion(modelo: Modelo | Planta, ficha: Ficha, historial: Ocup
   const acabado =
     hecho >= total && n === fases.length && actual?.tipo !== "bloqueos" && !continua(modelo.ruta, operacion);
   const proceso = "piezas" in modelo ? procesoEn(modelo, fase) : null;
-  Object.assign(s, { proceso, giro: proceso?.giro, giro_util: proceso?.vueltas_util, lavado: lavado(fases[n - 1].nombre, hecho, total) });
+  Object.assign(s, { avance: fase, proceso, giro: proceso?.giro, giro_util: proceso?.vueltas_util, lavado: lavado(fases[n - 1].nombre, hecho, total) });
   for (const k of Object.keys(g.b.mandos)) Reflect.set(s, k, mando(k));
   s.apertura = Math.max(mando("puerta"), mando("puerta_s"));
   Object.assign(s, {

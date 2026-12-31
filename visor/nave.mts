@@ -20,7 +20,7 @@ export interface Posicion {
   resumen?: { fase?: Fase | null; gesto?: string; huesos: T.Matrix4[] | null };
 }
 import * as T from "three";
-import { entrada } from "./pieza.mjs";
+import { entrada, piezaEnCurso } from "./pieza.mjs";
 import { esquemas } from "./esquemas.mjs";
 import { plantilla as personal } from "./personal.mjs";
 import { equipar } from "./interiores.mjs";
@@ -204,7 +204,7 @@ export function camara(modo: string, p: Posicion, tapa: boolean, plano: Modelo["
     if (p.operaciones.some((op) => op.startsWith("OP-"))) {
       // De frente se distinguen los dos extremos. Desde arriba se ve la entrada de la broca.
       const taladro = p.operaciones.includes("OP-60");
-      return { ...estudio, ancho: 4.95, desde: taladro ? [0, 6, 8] : [1, 2.8, 10] };
+      return { ...estudio, ancho: 4.95, desde: taladro ? [-5, 6, 8] : [1, 2.8, 10] };
     }
     return { ...estudio, desde: [-2, 5, 8] };
   }
@@ -376,6 +376,9 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
     for (let i = 0; i < n; i++) colocar(mallas, i, null);
     entradas.set(id + op, { nodo: pieza?.nodo, mallas, asiento });
   }
+  const detallePieza = new T.Group();
+  grupo.add(detallePieza);
+  const representar = piezaEnCurso(detallePieza, modelo);
   let abierta = -1;
   const vacio = (id: string) => situacion(modelo, fichas[id], [], 0);
   const nombre = (j: number) => ["Puestos", unidades[j] ? nombrePuesto(unidades[j]) : `Equipo auxiliar ${j + 1}`];
@@ -443,6 +446,18 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
         const usar = s.operacion === op && cargando && pose;
         colocar(carga, i, suelo, usar || null, asiento);
         if (usar && nodo) nodos[nodo] = null;
+      }
+      // Una sola máquina puede estar abierta. La malla de detalle sigue el nodo de Fusion.
+      const pieza = fichas[id]?.piezas?.[0];
+      if (j === abierta && suelo && s.avance && pieza?.step_grados && nodos[pieza.nodo]) {
+        const { cuerpo } = representar(s.avance, s.proceso ?? null);
+        const [x,z] = pieza.step_grados.map(T.MathUtils.degToRad);
+        const asiento = new T.Matrix4().makeRotationZ(z).multiply(new T.Matrix4().makeRotationX(x))
+          .setPosition(new T.Vector3(...pieza.centro_mm));
+        cuerpo.matrix.copy(suelo).multiply(new T.Matrix4().fromArray(nodos[pieza.nodo]!)).multiply(asiento);
+        cuerpo.matrixWorldNeedsUpdate = true;
+        detallePieza.visible = true;
+        nodos[pieza.nodo] = null;
       }
       // La máquina y los esquemas no se mueven enteros. El amarre viaja con la mesa.
       const viaja = k > 0 && k <= montados;
@@ -565,6 +580,7 @@ export function nave<R extends { dataset: { estado?: string }; textContent: stri
       for (const m of cargas) m.count = 0;
       const vistos = new Set();
       const elegida = posiciones[seleccion];
+      detallePieza.visible = false;
       abrir(interior && fichas[elegida.modelo].carcasa ? seleccion : -1);
       for (const l of rodantes) {
         l.n = 0;
