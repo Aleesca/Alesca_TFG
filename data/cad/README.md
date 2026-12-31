@@ -29,6 +29,10 @@ construcción y los cálculos de amarre, CAM y cobertura:
 [preforma-tapa-culata-estudio.step](estudio/preforma-tapa-culata-estudio.step) y
 [preforma-ciguenal-reservas-axiales.step](estudio/preforma-ciguenal-reservas-axiales.step), que a su vez
 deriva de [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step).
+En [TAP-01-R80.blend](estudio/TAP-01-R80.blend), la escena **Recepción** muestra la
+preforma teselada desde Fusion. **Avance R80** conserva el planeado posterior al
+mandrinado y su mapa de tiempos. Las escenas comparten cámara y posición de la pieza.
+
 La [definición de las preformas](../../docs/definicion-preformas.md) explica qué cambia en cada una, y sus
 secciones de control están en [anejo_figuras/preformas](anejo_figuras/preformas/).
 
