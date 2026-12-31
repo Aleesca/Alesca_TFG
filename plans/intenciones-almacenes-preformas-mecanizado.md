@@ -40,6 +40,10 @@ en pantalla no demuestra un ahorro de tiempo.
 
 ## 2. Qué forma tiene la pieza que recibimos
 
+Antes de representar el primer corte, quiero resolver la
+[definición geométrica de las tres preformas](intenciones-definicion-geometrica-preformas.md).
+Ese trabajo determinará qué sólido de entrada usar en cada familia y qué detalles quedan por justificar.
+
 El [estudio de costes](../docs/costes-fabricacion.md) parte de preformas compradas. El tocho de
 acero que entra en la forja y el aluminio que se vierte en el molde pertenecen al proceso del
 proveedor. Quiero distinguir la pieza recién conformada, la que se recibe tras las operaciones
