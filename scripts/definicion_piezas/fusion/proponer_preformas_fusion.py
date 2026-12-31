@@ -1,7 +1,7 @@
 """Construye en Fusion las revisiones propuestas de culata y tapa y las contrasta con su entrega.
 
 Ejecutar en Fusion MCP como script (definir TFG_ROOT si el repositorio no está en
-~/Projects/00_TFG). Abre un documento nuevo sin guardar, escribe los STEP propuestos en
+~/Projects/00_TFG). Trabaja en un documento nuevo que cierra sin guardar, escribe los STEP propuestos en
 data/cad/estudio, los reimporta y emite un JSON que se registra con registrar_preformas.py.
 Las preformas vigentes no se modifican.
 """
@@ -98,7 +98,7 @@ def volumen(cuerpo):
 
 
 def importar(root, ruta):
-    """Importa un STEP y devuelve su componente y su único cuerpo."""
+    """Importa un STEP y devuelve su único cuerpo."""
     app = adsk.core.Application.get()
     occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     opciones = app.importManager.createSTEPImportOptions(str(ROOT / ruta))
@@ -226,9 +226,10 @@ def proponer_tapa(root, vigente):
     q = comp.bRepBodies[0]
     s0 = S_JUNTA - RESERVA_JUNTA
     s1 = s0 + ESPESOR_BRIDA
-    # El cono rebasa 1 mm cada cara y conserva Ø7 a media altura.
-    delta = (ESPESOR_BRIDA / 2 + 1) * math.tan(math.radians(SALIDA_PASADOR))
-    r0, r1 = DIAMETRO_PRENUCLEO_TAPA / 2 + delta, DIAMETRO_PRENUCLEO_TAPA / 2 - delta
+    # Ø7 en la cara de brida, para no aumentar la primera pasada. El cono rebasa 1 mm cada cara.
+    pendiente = math.tan(math.radians(SALIDA_PASADOR))
+    r1 = DIAMETRO_PRENUCLEO_TAPA / 2 - pendiente
+    r0 = r1 + (ESPESOR_BRIDA + 2) * pendiente
     for x, t in ejes:
         cono = tbm.createCylinderOrCone(
             en_junta(x, t, s0 - 1), r0 / 10, en_junta(x, t, s1 + 1), r1 / 10
@@ -253,15 +254,29 @@ def reserva_ausente(root, preforma, entrega, z, sentido):
     """Volumen de la reserva sobre los planos z de la entrega que la preforma no contiene."""
     comp = nuevo(root, entrega, "entrega")
     caras = planas_z(comp.bRepBodies[0], z, sentido)
-    falta = 0.0
+    restos = []
     for f in caras:
         ext = comp.features.extrudeFeatures.addSimple(
             f,
             adsk.core.ValueInput.createByReal(RESERVA_PLANOS / 10),
             adsk.fusion.FeatureOperations.NewBodyFeatureOperation,
         )
-        falta += volumen(operar(ext.bodies[0], preforma, DIF))
-    return {"caras": len(caras), "volumen_mm3": round(falta, 1)}
+        for lump in operar(ext.bodies[0], preforma, DIF).lumps:
+            if volumen(lump) > 0.5:
+                b = lump.boundingBox
+                restos.append(
+                    {
+                        "volumen_mm3": round(volumen(lump), 1),
+                        "y_mm": [round(b.minPoint.y * 10, 2), round(b.maxPoint.y * 10, 2)],
+                    }
+                )
+    return {"caras": len(caras), "restos": restos}
+
+
+def trazo(arista):
+    """Puntos de la arista con flecha máxima de 0,05 mm."""
+    _, a, b = arista.evaluator.getParameterExtents()
+    return arista.evaluator.getStrokes(a, b, 0.005)[1]
 
 
 def seccion(cuerpo, eje, cota):
@@ -273,23 +288,27 @@ def seccion(cuerpo, eje, cota):
     )
     lineas = []
     for arista in corte.edges:
-        _, a, b = arista.evaluator.getParameterExtents()
-        _, puntos = arista.evaluator.getStrokes(a, b, 0.005)
-        lineas.append([[round(getattr(p, e) * 10, 2) for e in "xyz" if e != eje] for p in puntos])
+        lineas.append(
+            [[round(getattr(p, e) * 10, 2) for e in "xyz" if e != eje] for p in trazo(arista)]
+        )
     return lineas
 
 
-def paredes_sin_salida(cuerpo, direccion, particion):
-    """Caras planas paralelas a la apertura y su mayor distancia al plano de partición."""
+def paredes_sin_salida(preforma, entrega, direccion, particion):
+    """Caras planas conservadas y paralelas a la apertura, y su distancia máxima a la partición."""
     d = adsk.core.Vector3D.create(*direccion)
     caras, distancia = 0, 0.0
-    for f in cuerpo.faces:
+    for f in preforma.faces:
         g = f.geometry
-        if isinstance(g, adsk.core.Plane) and abs(g.normal.dotProduct(d)) < 1e-4:
+        if (
+            isinstance(g, adsk.core.Plane)
+            and abs(g.normal.dotProduct(d)) < 1e-4
+            and entrega.pointContainment(f.pointOnFace)
+            == adsk.fusion.PointContainment.PointOnPointContainment
+        ):
             caras += 1
-            for v in f.vertices:
-                s = v.geometry.asVector().dotProduct(d) * 10 - particion
-                distancia = max(distancia, abs(s))
+            for p in (p for arista in f.edges for p in trazo(arista)):
+                distancia = max(distancia, abs(p.asVector().dotProduct(d) * 10 - particion))
     return {"caras_planas": caras, "distancia_maxima_mm": round(distancia, 2)}
 
 
@@ -305,7 +324,7 @@ def contrastar(preforma, entrega):
 def evaluar():
     """Construye, exporta, reimporta y contrasta las tres familias."""
     app = adsk.core.Application.get()
-    app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+    documento = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
     design = adsk.fusion.Design.cast(app.activeProduct)
     design.designType = adsk.fusion.DesignTypes.DirectDesignType
     root = design.rootComponent
@@ -344,7 +363,7 @@ def evaluar():
         ("ciguenal", (0, 1, 0), 0.0),
     ):
         familias[familia]["paredes_sin_salida"] = paredes_sin_salida(
-            cuerpos[familia]["vigente"], direccion, particion
+            cuerpos[familia]["vigente"], cuerpos[familia]["entrega"], direccion, particion
         )
     secciones = [
         {
@@ -355,6 +374,12 @@ def evaluar():
         }
         for familia, eje, cota in SECCIONES
     ]
+    familias["tapa"]["pasador"] = {
+        "diametro_brida_mm": DIAMETRO_PRENUCLEO_TAPA,
+        "espesor_mm": ESPESOR_BRIDA,
+        "salida_grados": SALIDA_PASADOR,
+    }
+    documento.close(False)
     return {"familias": familias, "secciones": secciones}
 
 

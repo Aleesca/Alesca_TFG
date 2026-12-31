@@ -303,7 +303,8 @@ asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde
 En recepción (`PC-TAP-1`), se exige **`s_min_medido − U ≥ 1,10 mm`** (`≥ 1,15 mm` con `U ≤ 0,05 mm`)
 y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote. La
 [revisión propuesta de la tapa](definicion-preformas.md#pasos-y-junta) da salida a los pasadores y
-exigiría fijar ese límite por boca.
+exigiría fijar ese límite por boca. En ambas preformas, la primera pasada de mandrinado supera en el
+peor caso la profundidad de catálogo de la plaquita.
 
 ### Auditoría mecánica del amarre base, colisiones y revisión estabilizada
 

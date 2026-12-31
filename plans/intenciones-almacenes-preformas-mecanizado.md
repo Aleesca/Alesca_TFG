@@ -66,7 +66,8 @@ modelos. El sólido cierra los dos extremos sobre ese eje. La [ruta](../docs/rut
 asigna a estos grupos limpieza y control. La geometría por sí sola no identifica la función del
 conducto ni permite suponer que se taladra desde un extremo.
 
-La revisión propone guías macizas y una red de aceite taladrada y taponada por el proveedor.
+La revisión propone guías macizas, con un asiento previo al taladrado, y deja abierto cómo se obtienen el
+conducto y sus ramales.
 
 ### Tapa de culata
 

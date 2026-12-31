@@ -16,14 +16,11 @@ ESTUDIO = ROOT / "data/fabricacion/estudio-fabricacion.json"
 FIGURAS = ROOT / "data/cad/anejo_figuras/preformas"
 
 RESIDUO_MM3 = 0.5
-# Alrededor de los cierres la pared sube a 45°: ese prisma sin material no es falta de reserva.
-LONGITUD_CHAFLAN_CIERRES_MM = 698.4
-RESERVA_CIERRES_MM = 3.0
+# Borde de los cierres exteriores, donde la pared colada sube a 45° y la reserva muere en la arista.
+FRANJA_CHAFLAN_Y_MM = (61.5, 64.6)
 
-# Boca del prenúcleo de la tapa: mismas cotas que el modelo de Fusion.
-DIAMETRO_ENTREGA, DIAMETRO_PRENUCLEO, ESPESOR_BRIDA, SALIDA = 10.0, 7.0, 11.5, 1.5
-# Distancia a la partición del brazo que conserva la piel de forja y salidas exploradas.
-FONDO_BRAZO_MM = 62.9
+# Tapa: diámetro de entrega y primera pasada de la ruta, y profundidad máxima de su plaquita.
+DIAMETRO_ENTREGA, DIAMETRO_PASADA_1, AP_MAXIMA_MM = 10.0, 8.0, 0.80
 SALIDAS_FORJA = (1, 3, 5, 7)
 
 ESTILO = {
@@ -40,29 +37,34 @@ def comprobar(result):
             if estado in familia and familia[estado]["entrega_fuera_de_preforma_mm3"] > RESIDUO_MM3:
                 raise ValueError(f"Falta material en {nombre}, preforma {estado}")
     ausente = result["familias"]["culata"]["propuesta"]["reserva_ausente"]
-    chaflan = LONGITUD_CHAFLAN_CIERRES_MM * RESERVA_CIERRES_MM**2 / 2
-    if ausente["plano_inferior"]["volumen_mm3"] > RESIDUO_MM3:
+    if ausente["plano_inferior"]["restos"]:
         raise ValueError("El plano inferior propuesto no conserva toda la reserva")
-    if abs(ausente["cierres"]["volumen_mm3"] - chaflan) > 2:
-        raise ValueError("Los cierres propuestos no conservan toda la reserva")
+    y0, y1 = FRANJA_CHAFLAN_Y_MM
+    for resto in ausente["cierres"]["restos"]:
+        if not all(y0 <= abs(y) <= y1 for y in resto["y_mm"]):
+            raise ValueError("Falta reserva de cierres fuera del borde a 45°")
 
 
-def reservas_tapa():
-    """Reserva radial en ambas bocas del prenúcleo cónico, en el peor caso del presupuesto."""
+def reservas_tapa(pasador):
+    """Reserva radial y primera pasada en ambas bocas, en el peor caso del presupuesto."""
     partidas = next(
         p for p in datos.load(ESTUDIO)["presupuestos_mm"] if p["id"] == "tapa_taladros_radial"
     )
-    consumo = sum(partidas["variacion_desfavorable"].values())
-    consumo += partidas["saneado_minimo"] + partidas["acabado_asignado"]
-    delta = ESPESOR_BRIDA / 2 * math.tan(math.radians(SALIDA))
+    variacion = sum(partidas["variacion_desfavorable"].values())
+    consumo = variacion + partidas["saneado_minimo"] + partidas["acabado_asignado"]
+    brida = pasador["diametro_brida_mm"]
+    junta = brida + 2 * pasador["espesor_mm"] * math.tan(math.radians(pasador["salida_grados"]))
     bocas = {}
-    for nombre, signo in (("junta", 1), ("opuesta", -1)):
-        diametro = DIAMETRO_PRENUCLEO + 2 * signo * delta
+    for nombre, diametro in (("junta", junta), ("brida", brida)):
+        pasada = (DIAMETRO_PASADA_1 - diametro) / 2
         reserva = (DIAMETRO_ENTREGA - diametro) / 2
         bocas[nombre] = {
             "diametro_mm": round(diametro, 3),
             "reserva_radial_mm": round(reserva, 3),
             "margen_peor_caso_mm": round(reserva - consumo, 3),
+            "primera_pasada_mm": round(pasada, 3),
+            "primera_pasada_peor_caso_mm": round(pasada + variacion, 3),
+            "primera_pasada_dentro_de_catalogo": pasada + variacion <= AP_MAXIMA_MM,
         }
         if reserva < consumo:
             raise ValueError(f"La boca {nombre} no cubre el presupuesto radial")
@@ -84,12 +86,15 @@ def dibujar(secciones):
                         lw=grosor,
                         label=None if i else etiqueta,
                     )
+            titulo = f"Sección {s['eje'].upper()} = {s['cota_mm']:g} mm".replace(".", ",")
+            if familia == "ciguenal" and s["eje"] == "y":
+                titulo += " (galerías del STEP original, no las rectas CIG-5)"
             libres = [e for e in "XYZ" if e != s["eje"].upper()]
             ax.set(
                 aspect="equal",
                 xlabel=f"{libres[0]} (mm)",
                 ylabel=f"{libres[1]} (mm)",
-                title=f"Sección {s['eje'].upper()} = {s['cota_mm']:g} mm".replace(".", ","),
+                title=titulo,
             )
             ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
         fig.tight_layout()
@@ -110,9 +115,13 @@ def main():
             ):
                 raise ValueError(f"Ha cambiado {familia[estado]['step']}")
     comprobar(result)
-    result["familias"]["tapa"]["prenucleo_conico"] = reservas_tapa()
-    result["familias"]["ciguenal"]["sobreespesor_brazo_mm"] = {
-        str(a): round(FONDO_BRAZO_MM * math.tan(math.radians(a)), 2) for a in SALIDAS_FORJA
+    result["familias"]["tapa"]["prenucleo_conico"] = reservas_tapa(
+        result["familias"]["tapa"]["pasador"]
+    )
+    ciguenal = result["familias"]["ciguenal"]
+    fondo = ciguenal["paredes_sin_salida"]["distancia_maxima_mm"]
+    ciguenal["sobreespesor_brazo_mm"] = {
+        str(a): round(fondo * math.tan(math.radians(a)), 2) for a in SALIDAS_FORJA
     }
     dibujar(result.pop("secciones"))
     result["script"] = SCRIPT.relative_to(ROOT).as_posix()
