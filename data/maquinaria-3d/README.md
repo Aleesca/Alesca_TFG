@@ -63,7 +63,8 @@ no elige equipo.
 El [plano de implantación](planta-maquinaria.dwg) coloca los 117 puestos base y
 el torno de reserva. El modelo está en metros y con el norte de proyecto hacia
 arriba; los rótulos, la leyenda y el cajetín están en la presentación `Planta`,
-en A0 y a escala 1:200, con el cajetín de `Plantilla_TFG.dwt`. El simulador toma de él la
+en A2 y a escala 1:400, con el cajetín de `Plantilla_TFG.dwt`. Los números de la
+lámina remiten a su tabla de operaciones y equipos. El simulador toma del modelo la
 [posición, el giro y el contorno](../../visor/implantacion.json) de cada máquina.
 La capa `PILARES` recoge la
 [retícula supuesta](../../docs/distribucion-planta.md#retícula-de-pilares).
