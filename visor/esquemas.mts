@@ -5,6 +5,7 @@ import { BRAZO } from "./ejes.mjs";
 import { FRESAS } from "./poses.mjs";
 
 const opaco = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 });
+const vidrio = new T.MeshStandardMaterial({ color: 0xd6e8ee, roughness: 0.08, transparent: true, opacity: 0.16 });
 const ACERO = 0x59636c,
   OSCURO = 0x252b31,
   AZUL = 0x2f5f8f,
@@ -18,12 +19,12 @@ function forma(geo: T.BufferGeometry, color: number) {
   return geo;
 }
 // Caja entre dos esquinas y cilindro entre dos puntos.
-const caja = (a: number[], b: number[], color: number) =>
+export const caja = (a: number[], b: number[], color: number) =>
   forma(
     new T.BoxGeometry(...b.map((v, i) => v - a[i])).translate(...a.map((v, i) => (v + b[i]) / 2) as T.Vector3Tuple),
     color,
   );
-function tubo(a: number[], b: number[], radio: number, color: number, punta = radio) {
+export function tubo(a: number[], b: number[], radio: number, color: number, punta = radio) {
   const [p, q] = [a, b].map((v) => new T.Vector3(...v));
   const eje = q.clone().sub(p);
   const giro = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), eje.clone().normalize());
@@ -35,15 +36,15 @@ function tubo(a: number[], b: number[], radio: number, color: number, punta = ra
   );
 }
 
-// Un nodo por parte móvil, con la misma estructura que los GLB de máquina.
-function modelo(nodos: Record<string, T.BufferGeometry[]>) {
+// Un nodo por parte móvil, con la misma estructura que los GLB de máquina. Los que empiezan por «Vidrio» son transparentes.
+export function modelo(nodos: Record<string, T.BufferGeometry[]>) {
   const escena = new T.Group(),
     raiz = new T.Group();
   raiz.name = "maquina";
   raiz.rotation.x = -Math.PI / 2;
   raiz.scale.setScalar(0.001);
   for (const [nombre, formas] of Object.entries(nodos)) {
-    const malla = new T.Mesh(mergeGeometries(formas), opaco);
+    const malla = new T.Mesh(mergeGeometries(formas), nombre.startsWith("Vidrio") ? vidrio : opaco);
     malla.userData.name = nombre;
     raiz.add(malla);
   }

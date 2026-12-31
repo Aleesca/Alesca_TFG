@@ -1,9 +1,11 @@
-import type { Mision, Ocupacion, Segundos, Unidad } from "./datos.mjs";
+import type { Metros, Milimetros, Mision, Ocupacion, Segundos, Unidad } from "./datos.mjs";
 import type { Avance, Turno } from "./turno.mjs";
 
+/** Lo que hace una persona de los recintos de apoyo y dónde está, en mm del plano. */
+interface Tarea { nombre: string; texto: string; sitio: Milimetros[] }
 interface Graficos<C> {
   planta(turno: Turno, ocupadas: Map<string, Ocupacion>, viajes: Mision[], t: Segundos, seleccion: number,
-    zancada: boolean, campo: C, interior: boolean): { presentes: number; gesto: string };
+    zancada: boolean, campo: C, interior: boolean): { presentes: number; gesto: string; tareas: Tarea[] };
   vacio(): void;
   tapa(historial: Ocupacion[], t: Segundos, actual?: Ocupacion): {
     v: number; pose: { xyz: number[]; avance: number } | null; corte_s: Segundos;
@@ -19,13 +21,16 @@ import { clave, cuantos, faseEn } from "./turno.mjs";
 export const VISTAS = { planta: "Planta", plano: "Cenital", foco: "Puesto", pieza: "Pieza" };
 // Vistas de almacenes, muelles y patio, con una jornada abierta.
 export const VISTAS_RECINTO = { recepcion: "Recepción", expedicion: "Expedición", pasillo: "Pasillo", patio: "Patio", aparcamiento: "Aparcamiento", entrada: "Entrada", porteria: "Portería" };
+/** Vistas de los recintos de apoyo de la fachada norte, con el tramo de nave en metros que abarca cada una. */
+export const VISTAS_SERVICIOS = { metrologia: "Metrología", limpieza: "Limpieza técnica", fluidos: "Fluidos", residuos: "Residuos", utillaje: "Utillaje", taller: "Mantenimiento" };
+const TRAMO_M: Record<keyof typeof VISTAS_SERVICIOS, [Metros, Metros]> = { metrologia: [55, 69], limpieza: [64, 79], fluidos: [80, 121.9], residuos: [121.9, 134], utillaje: [139, 159], taller: [159, 175] };
 export const PISOS = { baja: "Baja", oficina2: "Segunda", oficina3: "Tercera" };
 // Desde esta velocidad las personas se desplazan sin mover las piernas.
 export const SIN_ZANCADA = 30;
 export const velocidades = (modo: string) =>
   modo === "pieza"
     ? { inicial: 1, valores: [0.25, 1, 4, 10] }
-    : modo in VISTAS_RECINTO
+    : modo in VISTAS_RECINTO || modo in VISTAS_SERVICIOS
       ? { inicial: 10, valores: [1, 4, 10, 30, 60, 120] }
       : { inicial: 60, valores: [1, 10, 30, 60, 120] };
 import { resaltarCorte } from "./nombres.mjs";
@@ -76,6 +81,8 @@ export function nota(modo: string, u: Unidad) {
     return "Las trayectorias son las de la receta, contrastadas con Fusion Manufacture. La herramienta espera en el punto de cambio la reserva de tiempo de cada fase. El doble brazo, los gestos y el momento de cada apriete dentro de la fase son ilustrativos.";
   if (modo === "pieza")
     return "Las superficies del CAD se agrupan por operación. La máquina del puesto trabaja la misma superficie a la vez. El orden de las pasadas, los giros y las herramientas del cigüeñal son ilustrativos. La duración es la del motor.";
+  if (modo in VISTAS_SERVICIOS)
+    return "El motor da los ensayos del laboratorio, la recogida de muestras, las averías y su duración. El resto de las tareas, quién repara y la hora de cada viaje de viruta son ilustrativos. La distribución interior y los equipos sin modelo son esquemáticos. Las salas se dibujan sin techo.";
   if (modo in PISOS) return "La ocupación de las oficinas es ilustrativa.";
   return "Los gestos son una propuesta de método sin cronometrar en taller. Los equipos de carga están en la distribución en planta, pero su forma es esquemática. Las carreras sin fuente son ilustrativas. La duración de la fase es la del motor. La vista no acredita holguras, ergonomía ni colisiones.";
 }
@@ -160,7 +167,12 @@ export const avance = (e: Ocupacion | null | undefined, t: Segundos) =>
 
 /** Dibuja la planta con `graficos` y devuelve su lectura. */
 export function verPlanta<C>(graficos: Graficos<C>, turno: Turno, { ocupadas, viajes }: ReturnType<typeof situar>, t: Segundos, modo: string, seleccion: number, zancada: boolean, campo: C, interior: boolean) {
-  const { presentes, gesto } = graficos.planta(turno, ocupadas, viajes, t, seleccion, zancada, campo, interior && modo === "foco");
+  const { presentes, gesto, tareas } = graficos.planta(turno, ocupadas, viajes, t, seleccion, zancada, campo, interior && modo === "foco");
+  if (modo in TRAMO_M) {
+    const [desde, hasta] = TRAMO_M[modo as keyof typeof TRAMO_M];
+    const suyas = tareas.filter(({ sitio: [x, y] }) => x > desde * 1000 && x < hasta * 1000 && y > 113000);
+    return suyas.map(({ nombre, texto }) => `${nombre}: ${texto.toLowerCase()}`).join(" · ") || "Sin nadie en la sala";
+  }
   return modo === "foco" && gesto
     ? gesto
     : presentes + " operarios trabajando, " + viajes.length + " transportes en marcha";

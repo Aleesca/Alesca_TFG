@@ -5,7 +5,7 @@ import type { Turno } from "./turno.mjs";
 import type { Ventana } from "./contactos.mjs";
 import { bytes, json } from "./recursos.mjs";
 
-type Vista = { modo: keyof typeof VISTAS | keyof typeof VISTAS_RECINTO | keyof typeof PISOS; seleccion: number };
+type Vista = { modo: keyof typeof VISTAS | keyof typeof VISTAS_RECINTO | keyof typeof VISTAS_SERVICIOS | keyof typeof PISOS; seleccion: number };
 interface Entradas {
   turno: { archivo: string };
   ejes: { centros: Ejes };
@@ -39,6 +39,7 @@ import {
   SIN_ZANCADA,
   VISTAS,
   VISTAS_RECINTO,
+  VISTAS_SERVICIOS,
   apertura,
   avance,
   balance,
@@ -168,8 +169,9 @@ const ordenes = {
       estados: ESTADOS,
       alertas: [...ALERTAS],
       familias: LINEAS,
-      vistas: turno.logistica ? { ...VISTAS, ...VISTAS_RECINTO } : VISTAS,
+      vistas: turno.logistica ? { ...VISTAS, ...VISTAS_SERVICIOS, ...VISTAS_RECINTO } : { ...VISTAS, ...VISTAS_SERVICIOS },
       recinto: turno.logistica ? Object.keys(VISTAS_RECINTO) : [],
+      servicios: Object.keys(VISTAS_SERVICIOS),
       pisos: PISOS,
       sin_zancada: SIN_ZANCADA,
       puestos: unidades.map((u, j) => ({

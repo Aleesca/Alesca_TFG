@@ -23,6 +23,8 @@ import { carretillas } from "./carretillas.mjs";
 import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
 import { averias } from "./linea.mjs";
+import { ratoEn } from "./agenda.mjs";
+import { recintos } from "./recintos.mjs";
 import { filas, historia } from "./logistica.mjs";
 import { volumenes } from "./contactos.mjs";
 import { AL_MANDO, barreras, logistica } from "./logistica3d.mjs";
@@ -1440,6 +1442,60 @@ test("quien va a pie deja pasar a los vehículos y espera sin salirse de su cami
   };
   // Puede quedar alguno, cuando el motor no deja tiempo para esperar.
   assert.ok(rozados(libres) < rozados(sinTrafico));
+});
+
+test("el personal de las salas de apoyo encadena sus tareas sin saltos ni atravesar muebles", async () => {
+  const { apoyo } = await montarNave();
+  const transportes = (suyos: Parameters<typeof vehiculos>[0], t: number) => vehiculos(suyos, t);
+  const plan = apoyo.preparar(turno, transportes);
+  // Lo que se mueve o se abre no cuenta como mueble, y en una silla hay que sentarse.
+  const muebles = Object.entries(recintos).flatMap(([zona, { nodos }]) => {
+    const { x_m, y_m } = turno.modelo.plano.elementos.find((e) => e.id === zona)!;
+    return Object.entries(nodos()).filter(([n]) => !/puerta|Transpaleta|Contenedor|Viruta|Carro de|Silla/i.test(n)).flatMap(([, formas]) =>
+      formas.flatMap((g) => {
+        const caja = new Box3().setFromObject(new Mesh(g));
+        return caja.max.z > 250 && caja.min.z < 1700 ? [caja.translate(new Vector3(x_m * 1000, y_m * 1000, 0))] : [];
+      }));
+  });
+  assert.ok(muebles.length > 500);
+  const tecnico = plan.de("Técnico de laboratorio");
+  for (let t = inicio_s; t < fin_s; t += 2.9)
+    for (const [familia, pieza] of apoyo.enMarcha(plan, t, apoyo.postura(tecnico, ratoEn(tecnico, t), t, false).sitio))
+      assert.ok(pieza.every(Number.isFinite), `${familia} en ${t}`);
+  for (const agenda of plan.lista) {
+    const { nombre, ratos } = agenda;
+    assert.equal(ratos[0].desde_s, inicio_s, nombre);
+    assert.ok(ratos.at(-1)!.hasta_s >= fin_s, nombre);
+    ratos.slice(1).forEach((r, i) => assert.ok(Math.abs(r.desde_s - ratos[i].hasta_s) < 1e-6, `${nombre} en ${r.desde_s}`));
+    const donde = (t: number) => apoyo.postura(agenda, ratoEn(agenda, t), t, false).sitio;
+    for (let t = inicio_s; t < fin_s - 1; t += 3.7) {
+      const sitio = donde(t);
+      assert.ok(distancia(sitio.slice(0, 2), donde(t + 0.1).slice(0, 2)) < 300, `${nombre} salta en ${t}`);
+      assert.ok(!muebles.some((m) => sitio[0] > m.min.x && sitio[0] < m.max.x && sitio[1] > m.min.y && sitio[1] < m.max.y), `${nombre} en ${t}`);
+    }
+  }
+});
+
+test("el técnico de laboratorio atiende todos los ensayos", async () => {
+  const { apoyo } = await montarNave();
+  const plan = apoyo.preparar(turno, () => []);
+  const atendidos = new Set(plan.de("Técnico de laboratorio").ratos.map((r) => r.e));
+  assert.ok(turno.ensayos.length > 50);
+  for (const e of turno.ensayos) if (e.libre_s > inicio_s && e.inicio_s < fin_s) assert.ok(atendidos.has(e), `${e.equipo} en ${e.inicio_s}`);
+});
+
+test("con una sala fuera de cámara no queda ninguna muestra ni útil sin colocar", async () => {
+  const grupo = new Group(), mapa = await montarNave(grupo);
+  const cambios = espejo({ Planta: grupo });
+  const t = inicio_s + 5000;
+  const lejos = { ve: () => false, detalle: () => false } as unknown as ReturnType<typeof visibilidad>;
+  mapa.actualizar(turno, situar(turno, t).ocupadas, [], t, 0, false, lejos, false);
+  const { nuevas, ids, matrices } = cambios();
+  const rutas = new Map(nuevas.mallas.flatMap((m) => m.rutas.map((r, i) => [m.primero + i, r.slice(1)] as const)));
+  const suyas = [...ids].flatMap((id, k) => (rutas.get(id)?.[0] === "Servicios técnicos" ? [[rutas.get(id)!.join("/"), new Matrix4().fromArray(matrices, 16 * k)] as const] : []));
+  assert.ok(suyas.length > 50);
+  // Las cotas de los modelos van en milímetros y la escena en metros.
+  for (const [ruta, m] of suyas) assert.ok(Math.abs(m.determinant()) < 1e-6, ruta);
 });
 
 test("si un viaje obliga a correr, la persona no se dibuja y su destino lo indica", () => {

@@ -7,7 +7,7 @@ Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. D
 ## Manejo
 
 - **Tema.** PlantaSim arranca en **Tema oscuro**. En la pestaña **Presentación** puedes elegir **Claro** u **Oscuro** para la sesión. El cambio conserva la cámara, el puesto, el instante del turno y la disposición de los paneles.
-- **Cabecera.** La barra de título de la aplicación sustituye a la de Windows. Arrastra su zona libre para mover la ventana o acoplarla a un borde, y haz doble clic en ella para maximizarla. Cada pestaña abre una cinta con las órdenes de una tarea. **Planta** reúne las vistas generales y las del puesto elegido, **Logística** las de los almacenes y el patio, y **Edificio** el exterior y las oficinas. En **Simulación** se calcula, se abre y se comprueba, **Resultados** resume el turno abierto y en **Presentación** se guardan imágenes y vídeos. Pulsa la pestaña abierta para plegar la cinta. **Archivo** abre y guarda turnos, exporta el balance y la escena USD, y copia el código de ejecución. A la derecha de la cinta está la producción de cada familia.
+- **Cabecera.** La barra de título de la aplicación sustituye a la de Windows. Arrastra su zona libre para mover la ventana o acoplarla a un borde, y haz doble clic en ella para maximizarla. Cada pestaña abre una cinta con las órdenes de una tarea. **Planta** reúne las vistas generales y las del puesto elegido, **Logística** las de los almacenes y el patio, **Servicios** las del laboratorio, los fluidos y el taller, y **Edificio** el exterior y las oficinas. En **Simulación** se calcula, se abre y se comprueba, **Resultados** resume el turno abierto y en **Presentación** se guardan imágenes y vídeos. Pulsa la pestaña abierta para plegar la cinta. **Archivo** abre y guarda turnos, exporta el balance y la escena USD, y copia el código de ejecución. A la derecha de la cinta está la producción de cada familia.
 - **Paneles.** La lista de puestos y la ficha llevan arriba, en su lado exterior, un icono que las pliega. Queda una franja estrecha con el icono para volver a abrirlas. Al pasar el ratón por el borde interior se resalta la línea y el cursor cambia a una flecha doble. Arrastra el borde para ajustar el ancho. En el tema oscuro, los paneles tienen fondo negro. En el claro son blancos y la barra de título sigue oscura. Los colores de estado y la iluminación de la nave se mantienen en ambos temas.
 - **Cámara.** En **Planta** y **Cenital**, arrastra con el botón izquierdo para girar en horizontal o cambiar la inclinación. Desde la vertical, arrastra hacia arriba para inclinar la vista. El botón derecho desplaza el encuadre y la rueda cambia el zoom. Vuelve a pulsar la vista para recuperar el encuadre inicial.
 
@@ -75,7 +75,9 @@ Las personas son personajes con piel, ropa y cara de la biblioteca [Microsoft Ro
 | Mecanizado y bancos de culata y tapa | Uniforme azul marino |
 | Recepción y bancos de cigüeñal | Uniforme claro y gorra azul |
 | Lavado de culata y tratamiento del cigüeñal | Uniforme gris y guantes de cuero |
-| Carretillas | Chaleco de alta visibilidad y casco |
+| Carretillas y transpaleta de residuos | Chaleco de alta visibilidad y casco |
+| Laboratorio | Uniforme blanco, gorra y guantes azules |
+| Utillaje, mantenimiento y fluidos | Uniforme verde |
 | Oficinas | Ropa de calle |
 
 Los colores y las prendas son una propuesta visual. No indican qué equipos de protección exige cada puesto. Hay cinco personajes por uniforme de taller, así que algunas caras se repiten. La cara no gesticula, la ropa se deforma con el cuerpo sin simular la tela, así que con el codo muy plegado queda un pliegue marcado, y los dedos se cierran según el tipo de agarre, sin ajustarse a la forma exacta de cada objeto.
@@ -105,6 +107,26 @@ El orden de los gestos, las posturas y la ropa se inspiran en vídeos de fábric
 | [Medición de cilindros](https://www.youtube.com/watch?v=VXiN1lNZ7TY) | 03:18 y 07:12 | Se inclina hacia un lado para leer el reloj comparador. Es un taller divulgativo |
 
 También se han mirado el [pórtico de una línea de cigüeñales](https://www.youtube.com/watch?v=NGjrOxdThHw) de NSH para BMW y el [cambio con doble brazo](https://www.youtube.com/watch?v=vHsW3LM633U) de Haas. Casi todos son promocionales y están montados, así que no respaldan ningún tiempo. En ninguno se ve entero un ciclo manual de carga de una fresadora ni la carga de una lavadora: esos gestos son una propuesta. En esas líneas cargan sobre todo robots y pórticos; aquí cargan personas porque así lo asigna el motor.
+
+## Salas de apoyo
+
+La pestaña **Servicios** enseña los tres recintos de la fachada norte, con una jornada o con el turno suelto. La barra inferior dice qué hace cada persona de la sala. Se dibujan sin techo para verlos desde arriba.
+
+| Vista | Recinto | Contenido |
+| --- | --- | --- |
+| **Metrología** | `SUP-03` | [ZEISS CONTURA](../data/maquinaria-3d/zeiss-contura-7106/README.md), rugosímetro, mármol, patrones y estante de atemperado |
+| **Limpieza técnica** | `SUP-03` | Dos cabinas [Pall PCCL](../data/maquinaria-3d/pall-pccl/README.md), una para aluminio y otra para acero, análisis de membranas, metalografía y dureza |
+| **Fluidos** | `SUP-05-06` | Tres circuitos (taladrina de aluminio, taladrina de acero y aceite de CBN) con depósitos, filtro de banda, bombas y centrífuga [KNOLL CA 100](../data/maquinaria-3d/knoll-ca-100/README.md) dentro de su cubeto. Al lado, compresores y sala eléctrica |
+| **Residuos** | `SUP-05-06` | Una calle de contenedores por aleación, lodos y residuos peligrosos |
+| **Utillaje** | `SUP-04` | Preajuste de herramientas, control y almacén de utillajes |
+| **Mantenimiento** | `SUP-04` | Taller, banco eléctrico, repuestos y panel de bloqueo |
+
+Qué sale del motor y qué es ilustrativo:
+
+- **Del motor:** los ensayos del laboratorio, con su equipo, el tiempo que atiende el técnico y el que la máquina sigue sola; la recogida de muestras, y la hora y la duración de cada avería. El técnico lleva la muestra en su carro, la carga y la retira, y la CONTURA palpa hasta que acaba el ensayo.
+- **Ilustrativo:** las demás tareas y sus tiempos, quién repara cada avería, la hora de los viajes de viruta, la distribución interior y los equipos sin modelo. Los viajes siguen la frecuencia y el camino de la [intralogística](../docs/intralogistica-automatizada.md) para los flujos `W-01`, `W-02` y `W-03A`, pero quien lleva la transpaleta no ocupa a nadie en el motor. El contenedor lleno se vacía 45 minutos después de llegar. La centrífuga es el equipo de ejemplo del proyecto, repetido en los tres circuitos.
+
+[`recintos.mts`](recintos.mts) contiene las salas, sus caminos y los puestos de trabajo, con el equipo sin CAD en [`equipos.mts`](equipos.mts) y los rótulos en [`letras.mts`](letras.mts). [`agenda.mts`](agenda.mts) encadena las tareas de las nueve personas del turno, [`gestos.mts`](gestos.mts) mueve sus manos y [`servicios.mts`](servicios.mts) coloca personas, equipos, muestras y contenedores en cada instante. La forma de andar y de ceder el paso, en [`andar.mts`](andar.mts), es la misma que en el resto de la planta.
 
 ## Pieza
 

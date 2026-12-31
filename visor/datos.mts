@@ -59,7 +59,9 @@ export type Evento = Ocupacion | Mision | Cola | (Lote & (
   | { tipo: "esperas_transporte"; origen: string }
   | { tipo: "esperas_destino"; destino: string }
   | { tipo: "laboratorio" }
-));
+)) | Ensayo;
+/** Ensayo o, sin equipo, recogida de muestras. El técnico lo atiende hasta `libre_s` y el equipo sigue solo. */
+export type Ensayo = Lote & { tipo: "ensayos"; equipo: string | null; libre_s: Segundos };
 export type Tabla = [string[], ...unknown[][]];
 export interface Paso { nombre: string; manual: boolean; s: Segundos }
 export type Ruta = Record<string, { recurso: string; familia: Familia; fases: Paso[] }>;

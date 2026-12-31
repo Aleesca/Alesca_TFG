@@ -6,7 +6,7 @@ param(
     [switch]$SinNativo,
     [string]$Video,
     [string]$Archivo,
-    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento', 'entrada', 'porteria')]
+    [ValidateSet('recorrido', 'planta', 'plano', 'foco', 'pieza', 'baja', 'oficina2', 'oficina3', 'recepcion', 'expedicion', 'pasillo', 'patio', 'aparcamiento', 'entrada', 'porteria', 'metrologia', 'limpieza', 'fluidos', 'residuos', 'utillaje', 'taller')]
     [string]$Vista = 'recorrido',
     [int]$Puesto = -1,
     [double]$Desde = -1,
