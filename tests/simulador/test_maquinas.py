@@ -12,6 +12,18 @@ def _fines_paso(resultado):
     return [resultado.intervalos["CUL", i][-1][2] for i in range(resultado.terminadas["CUL"])]
 
 
+def test_herramienta_nueva_por_unidad_y_cambio_antes_de_exceder_su_vida():
+    res = motor.simular(
+        {"CUL": (paso("m", 10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 5, 0)],
+        reposicion_herramienta={"m": (2, 7)},
+        comprobar=True,
+    )
+    assert _fines_paso(res) == [10, 10, 20, 20, 37]
+    assert res.preparacion_s["m"] == 7
+
+
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
     resultado = motor.simular(
         {"CUL": (paso("m", 20, piezas=4),)},

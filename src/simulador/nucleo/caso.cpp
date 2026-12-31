@@ -15,8 +15,8 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 16;
-constexpr int FORMATO_EVENTOS = 17;
+constexpr int VERSION_FORMATO = 18;
+constexpr int FORMATO_EVENTOS = 19;
 
 class Lector {
     std::span<const double> datos;
@@ -171,6 +171,9 @@ void Motor::leer_rutas(Lector& c) {
                 s.nombre = c.entero();
                 s.contador = c.indice(contadores.size());
                 s.lote_preparacion = c.entero();
+                s.vida = c.entero();
+                s.cambio = c.real();
+                if (s.vida) s.usos.resize(r.unidades);
                 for (Tiempo* t : {&s.preparacion, &s.proceso}) {
                     t->media = c.real();
                     t->centro = c.real();

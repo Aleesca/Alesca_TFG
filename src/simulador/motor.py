@@ -251,6 +251,8 @@ class Opciones:
     # Recursos con un amarre por paso, y piezas mínimas entre cambios. Las primeras unidades
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
+    # Suboperación -> (piezas por herramienta, segundos manuales de sustitución).
+    reposicion_herramienta: Mapping[str, tuple[int, float]] = field(default_factory=dict)
     campanas: Mapping[str, int] = field(default_factory=dict)
     # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
     # paso reúne una campaña, deja ahí su pieza y cambia, para que la línea no se cierre sobre ella.
@@ -681,6 +683,13 @@ def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
     pasos = [paso for ruta in rutas.values() for paso in ruta]
     for sub in (s for paso in pasos for s in paso.suboperaciones):
         _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
+    for nombre, (vida, cambio) in o.reposicion_herramienta.items():
+        ciclos = [p.piezas_ciclo for p in pasos for sub in p.suboperaciones if sub.id == nombre]
+        _exigir(ciclos == [1], "la herramienta requiere una suboperación unitaria inequívoca")
+        _exigir(
+            type(vida) is int and vida > 0 and math.isfinite(cambio) and cambio > 0,
+            "reposición inválida",
+        )
     recursos = [paso.recurso for paso in pasos]
     _exigir(
         all(parque.get(r, 0) >= recursos.count(r) for r in o.campanas),
@@ -819,8 +828,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 16
-_FORMATO_EVENTOS = 17  # Mismo caso, resultado ampliado solo para reproducción.
+_VERSION_FORMATO = 18
+_FORMATO_EVENTOS = 19  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -995,6 +1004,7 @@ class _Caso:
                         len(self.operaciones),
                         contador,
                         sub.lote_preparacion,
+                        *o.reposicion_herramienta.get(sub.id, (0, 0.0)),
                         *_tiempo(sub.preparacion_s, politica.cv_preparacion),
                         *_tiempo(sub.proceso_s, politica.cv_proceso),
                         len(fases),

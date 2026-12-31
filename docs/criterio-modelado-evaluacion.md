@@ -430,6 +430,16 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`, claves
   `culata_1000` y `referencia`). Las conclusiones anuales anteriores quedan pendientes
   de reevaluación con las reglas revisadas. El piloto no acredita el plazo anual.
+- **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
+  el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
+  entre OP-60 y OP-110. Cada unidad empieza con herramienta nueva para cada operación.
+  Antes de superar 100 usos, su operario ocupa el centro 300 s y después verifica la
+  primera pieza en el puesto. El límite cubre la sustitución, con la verificación aparte.
+  Los contadores sobreviven al cambio de amarre. En `mecanizado` se añade un minuto
+  por cada 100 usos en los demás husillos, una vez por paso, para comparar la misma
+  carga adicional entre bancos. Es una perturbación de ensayo. Ni la frecuencia ni
+  el reparto representan vidas medidas. El ATC sigue dentro del ciclo y el preajuste
+  de SUP-04 queda fuera. La referencia omite el desgaste hasta disponer de datos.
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.

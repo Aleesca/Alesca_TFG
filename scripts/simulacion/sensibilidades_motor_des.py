@@ -34,6 +34,15 @@ def medir(**opciones):
 def casos():
     yield "culata_1000", {"culata_lote_largo": True}
     yield "referencia", {}
+    banco = {"OP-60": (100, 300), "OP-110": (100, 300)}
+    yield "taladrado", {"reposicion_herramienta": banco}
+    otros = {
+        paso.suboperaciones[0].id: (100, 60)
+        for familia, ruta in planta.entradas()[0].items()
+        for paso in ruta
+        if paso.recurso in planta.CON_HUSILLO[familia] and paso.suboperaciones[0].id not in banco
+    }
+    yield "mecanizado", {"reposicion_herramienta": banco | otros}
 
 
 if __name__ == "__main__":
