@@ -33,11 +33,39 @@ sonda, el depósito y el transportador. Es una configuración de estudio.
 En las coordenadas del STEP, X sigue el husillo, Y apunta hacia arriba y Z
 hacia el operario. Separar las hojas del cerramiento y trasladarlas desde
 la posición cerrada −673 mm y +857 mm en X. Para la vista de presentación,
-insertar la [preforma](../../cad/estudio/preforma-ciguenal-reservas-axiales.step)
+insertar la [preforma anterior del conjunto](../../cad/estudio/preforma-ciguenal-reservas-axiales.step)
 sin giro, con un desplazamiento de +879,7 mm en X. La pieza queda enfrentada
-al plato y separada de las garras. Quedan por definir los tres amarres
-del torneado de pistas, el apoyo y el cargador. El torneado de acabado necesita
-sus propios útiles.
+al plato y separada de las garras.
+
+La [forja adoptada](../../cad/estudio/preforma-ciguenal.step) pasa primero por
+[OP-15](../../../docs/definicion-preformas.md#centrado-por-masas-en-op-15).
+En `OP-20` se tornea entre puntos con contrapunto y plato compensador en la
+brida (referencia SMW-Autoblok CSC-260). Las pistas de X = −602 y −110 mm sirven
+después de amarre para tornear la de −355 mm. El montaje sobre apoyos brutos
+queda como respaldo si se para la centradora. El plato de 254 mm del conjunto
+es el del CAD de Haas. Quedan por modelar el plato compensador, los apoyos
+del segundo amarre y el cargador. El acabado requiere sus propios útiles.
+
+## Encaje del primer amarre de OP-20
+
+El ST-30L tiene nariz A2-6, plato de serie Ø254 mm, 1.588 mm entre nariz
+y contrapunto, caña de 102 mm de recorrido con cono MT4, volteo sobre
+carro de 527 mm y capacidad entre puntos de 227 kg.
+
+El [CSC-260 de SMW-Autoblok, p. 244](https://www.smwautoblok.com/wp-content/uploads/catalogs/turning/products/pdf/CSC_Turning2024_SMWAutoblok.pdf)
+mide Ø260 mm y ocupa 281 mm hasta el inserto sin punta (B = 228 mm y
+Z = 53 mm). Admite Ø175 mm de amarre frente a los Ø156 mm de la brida,
+compensa ±1,0 mm y pesa 70 kg sin mordazas.
+
+En Fusion la forja adoptada va de X = −659,7 a +73,0 mm. Con 732,7 mm
+de forja, 281 mm de plato y sendas estimaciones de 50 mm para adaptador
+y punta y de 150 mm para el punto MT4, el conjunto ocupa unos 1.214 mm
+de los 1.588 mm disponibles. Es una comprobación axial nominal.
+
+El montaje A8 requiere una placa A2-6 a A2-8 o un torno con nariz A2-8.
+Falta confirmar con Haas y SMW la placa, el tirante, la carga admisible
+en el husillo y el acceso del cargador. El límite entre puntos corresponde
+a la pieza. El conjunto compartido con OP-100 conserva el plato de serie.
 
 ## Estudio de accesos en AutoCAD
 

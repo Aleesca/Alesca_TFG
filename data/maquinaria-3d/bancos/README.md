@@ -42,7 +42,7 @@ no presupone ese ensayo.
 
 | Geometría | Procedencia |
 | --- | --- |
-| Piezas | STEP vigentes del proyecto: [preforma de culata](../../cad/estudio/preforma-culata-juntas.step), [culata mecanizada](../../cad/estudio/culata-radios-estudio.step), [preforma de tapa](../../cad/estudio/preforma-tapa-culata-estudio.step), [tapa mecanizada](<../../cad/CAD - Piezas/Tapa Culata.step>) y [preforma de cigüeñal](../../cad/estudio/preforma-ciguenal-reservas-axiales.step). La tapa está girada 8° para apoyar la junta en horizontal. |
+| Piezas | STEP utilizados en estos conjuntos (las [preformas vigentes](../../cad/README.md) se revisaron después): [preforma de culata](../../cad/estudio/preforma-culata-juntas.step), [culata mecanizada](../../cad/estudio/culata-radios-estudio.step), [preforma de tapa](../../cad/estudio/preforma-tapa-culata-estudio.step), [tapa mecanizada](<../../cad/CAD - Piezas/Tapa Culata.step>) y [preforma de cigüeñal](../../cad/estudio/preforma-ciguenal-reservas-axiales.step). La tapa está girada 8° para apoyar la junta en horizontal. |
 | Bancos de aluminio: 2.000 × 800 mm; 2.235 mm de alto y 2.250 mm el de rebabado | Propuesta sin fuente de fabricante. |
 | Banco de cigüeñales: 2.400 × 800 mm; con la pluma, 2.875 × 800 × 2.900 mm | Propuesta sin fuente de fabricante. |
 | Superficie de trabajo a 903 mm, alcances, altura de panel, monitor y lupa | Propuesta ergonómica para trabajo de pie, sin fuente de fabricante ni evaluación del puesto. |

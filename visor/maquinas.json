@@ -4621,6 +4621,12 @@
     ]
   },
   "cesta-revenido": {},
+  "schenck-400-tbtz": {
+    "operario_mm": [
+      1950,
+      -600
+    ]
+  },
   "vetter-ps-250": {
     "ocultar": [
       "07 Alcance del gancho en el suelo · fuera de cuerpo"

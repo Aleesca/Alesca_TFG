@@ -9,11 +9,16 @@ recoge las preformas y las comprobaciones de fabricación.
 
 | Pieza y función | Diseño | STEP de intercambio | Fusion editable |
 | --- | --- | --- | --- |
-| Culata: entrada de material | PF-CUL-J, revisión 2 | [preforma-culata.step](estudio/preforma-culata.step) | — |
+| Culata: entrada de material | PF-CUL-J, revisión 2 | [preforma-culata.step](estudio/preforma-culata.step) | [preforma-culata.f3d](estudio/preforma-culata.f3d) |
 | Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
-| Cigüeñal: entrada nominal de estudio | Forjado con salida en brazos y reserva en hombros | [preforma-ciguenal.step](estudio/preforma-ciguenal.step) | Sin F3D |
-| Tapa: entrada nominal de estudio | PF-TAP-01 | [preforma-tapa-culata.step](estudio/preforma-tapa-culata.step) | Sin F3D |
+| Cigüeñal: entrada nominal de estudio | Forjado con salida en brazos y reserva en hombros | [preforma-ciguenal.step](estudio/preforma-ciguenal.step) | [preforma-ciguenal.f3d](estudio/preforma-ciguenal.f3d) |
+| Tapa: entrada nominal de estudio | PF-TAP-01 | [preforma-tapa-culata.step](estudio/preforma-tapa-culata.step) | [preforma-tapa-culata.f3d](estudio/preforma-tapa-culata.f3d) |
 | Cigüeñal: referencia de la ruta | Original con concesión CIG-5 en la ruta | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
+
+Los tres F3D de entrada son sólidos de edición directa importados de los STEP
+de la tabla. Si se [reconstruyen las preformas](../../scripts/definicion_piezas/fusion/construir_preformas_fusion.py),
+hay que renovar esas copias. La forja se recibe antes de [OP-15](../../docs/definicion-preformas.md#centrado-por-masas-en-op-15).
+La centradora determina el eje de cada pieza, por lo que la entrada no lleva los puntos de torno.
 
 PF-CUL-02 se conserva como antecedente en
 [STEP](estudio/preforma-culata-estudio.step) y [F3D](estudio/preforma-culata-estudio.f3d).

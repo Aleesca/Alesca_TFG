@@ -24,6 +24,7 @@ const PUESTOS: Record<string, string> = {
   lavadora_tapa: "Lavado de tapa",
   control_tapa: "Control de tapa",
   recepcion_ciguenal: "Recepción cigüeñal",
+  centradora_OP15: "Centrado por masas",
   torno_pistas_OP20: "Torneado de pistas",
   turn_mill_OP30_40_50: "Fresado de apoyos",
   centro_taladrado_OP60_110: "Taladrado",
@@ -36,6 +37,7 @@ const PUESTOS: Record<string, string> = {
   control_final_OP140: "Control de cigüeñal",
 };
 const MODELOS: Record<string, string> = {
+  "schenck-400-tbtz": "Schenck 400 TBTZ, envolvente de estudio",
   "haas-st-30l": "Haas ST-30L, CAD del fabricante",
   "widma-oh900": "WIDMA Flex OH-900, referencia geométrica",
   "lagun-l2000": "Lagun L2000, reconstrucción",
