@@ -89,6 +89,7 @@ Scripts ejecutables dentro de Autodesk Fusion MCP.
 | --- | --- |
 | [`evaluar_util_tap01_fusion.py`](definicion_piezas/fusion/evaluar_util_tap01_fusion.py) | Holguras del útil de estudio de TAP-01 frente al barrido continuo, retiradas y montaje en Fusion MCP. |
 | [`construir_preformas_fusion.py`](definicion_piezas/fusion/construir_preformas_fusion.py) | Construye en Fusion las preformas de culata, tapa y cigüeñal y las contrasta con su entrega. |
+| [`medir_equilibrado_ciguenal_fusion.py`](definicion_piezas/fusion/medir_equilibrado_ciguenal_fusion.py) | Mide en Fusion los momentos del cigüeñal terminado y de sus brazos para el equilibrado. |
 
 ## Fabricación y producción
 
@@ -106,6 +107,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_costes_estanterias_manutencion.py`](fabricacion/calcular_costes_estanterias_manutencion.py) | Estima el coste de las estanterías y los equipos de manutención. |
 | [`calcular_costes_laboral.py`](fabricacion/calcular_costes_laboral.py) | Estima el coste laboral por perfil y escenario de dotación. |
 | [`calcular_costes_maquinaria_cnc.py`](fabricacion/calcular_costes_maquinaria_cnc.py) | Estima la inversión del parque CNC general. |
+| [`calcular_equilibrado_ciguenal.py`](fabricacion/calcular_equilibrado_ciguenal.py) | Contrasta el desequilibrio que deja la forja del cigüeñal con lo que corrige `OP-130`. |
 | [`calcular_escenarios_produccion.py`](fabricacion/calcular_escenarios_produccion.py) | Separa volumen, recursos y superficie con las mismas hipotesis por alternativa. |
 | [`calcular_estudio_fabricacion.py`](fabricacion/calcular_estudio_fabricacion.py) | Cálculos de estudio, sin accionar Fusion ni atribuir ensayos a piezas. |
 | [`calcular_produccion_preliminar.py`](fabricacion/calcular_produccion_preliminar.py) | Balance inverso de capacidad y referencias espaciales por bloque de proceso. |

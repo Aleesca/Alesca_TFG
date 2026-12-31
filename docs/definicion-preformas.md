@@ -13,8 +13,8 @@ la capacidad de un proveedor ni sustituyen el diseño del molde, los machos o la
 | Tapa, PF-TAP-01 | [preforma-tapa-culata.step](../data/cad/estudio/preforma-tapa-culata.step) | Pasos cónicos y canales rectos en la reserva |
 | Cigüeñal | [preforma-ciguenal.step](../data/cad/estudio/preforma-ciguenal.step) | Brazos con salida de 1° y hombros con 1,5 mm de reserva axial |
 
-El alumno decidió pedir menos descentramiento en los pasos de la tapa y dejar en manos del proveedor el
-conducto Ø6 de la culata. En lo demás se ha seguido la [práctica más habitual](#decisiones-y-práctica-habitual).
+El alumno decidió pedir menos descentramiento en los pasos de la tapa y recibir la culata con el conducto
+Ø6 ya hecho. En lo demás se ha seguido la [práctica más habitual](#decisiones-y-práctica-habitual).
 
 Las construye y contrasta en Fusion
 [`construir_preformas_fusion.py`](../scripts/definicion_piezas/fusion/construir_preformas_fusion.py) y las registra
@@ -124,9 +124,10 @@ No puede llegar solo de fundición:
 metálicos expansivos y evidencia de paso, limpieza y estanqueidad en cada pieza. La planta conserva
 limpieza y control.
 
-El proveedor tiene que resolver antes del pedido los accesos, los tres ramales obstruidos y el asiento
-del tapón en −X: SFC Koenig pide para Ø6 un cuerpo de unos 8,5 mm y ahí solo hay 2,55 mm hasta el
-primer ramal. Si no hay solución, habría que cambiar el trazado en la entrega.
+Quedan sin demostrar los accesos, los tres ramales obstruidos y el asiento del tapón en −X: SFC Koenig
+pide para Ø6 un cuerpo de unos 8,5 mm y ahí solo hay 2,55 mm hasta el primer ramal. Resolverlo exige
+consultar a un fabricante, que es un [límite declarado del trabajo](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
+El estudio supone que la culata llega con el conducto hecho y conserva el trazado de la entrega.
 
 ### Qué cambia en la culata
 
@@ -196,8 +197,9 @@ descentramiento y localización, y esta última ya consume 0,20. Por eso el núc
 El descentramiento de 0,20 mm es más estricto que lo ordinario. La tabla P-4A-1 de
 [NADCA](https://sksdiecasting.com/uploads/NADCA-Product-Standards-for-Die-Casting.pdf) da para la clase de
 precisión ±0,05 mm hasta 25 mm y 0,025 mm más por cada pulgada, dentro de la misma mitad del molde. Los
-pasos de los extremos quedan lejos del datum C y superan ese valor si se acota desde él. Es una condición especial de
-compra que el proveedor debe aceptar.
+pasos de los extremos quedan lejos del datum C y superan ese valor si se acota desde él. Es una condición
+especial de compra que el estudio supone cumplida; no se ha contrastado con ningún fabricante, por el
+[límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
 
 Las paredes conservadas llevan la salida de la nota general, que añade material. B, C y sus empujadores
 tocan entonces caras algo inclinadas y el equilibrio del amarre, calculado con caras rectas, está
@@ -251,7 +253,7 @@ Y = 0 (partición, apoyos, muñequillas y extremos) y Z = −30 (salida de los b
   ([DIN 7523, en Massivumformung, p. 15](https://www.massivumformung.de/fileadmin/user_upload/6_Presse_und_Medien/Veroeffentlichungen/Extra-Info/00000125.pdf)).
 - **Concesión de la entrega.** La pieza terminada conserva esas cuñas, los radios de forja y la línea de
   rebaba, que [Ciguenal.step](../data/cad/Ciguenal.step) no dibuja. El desequilibrio que deje la forja se
-  corrige en `OP-130`; su capacidad de corrección no se ha comprobado con esta variación.
+  corrige en `OP-130` [con una condición de descentrado](#equilibrado-en-op-130).
 - **Hombros.** El grado E admite hasta 1,1 mm menos en longitudes de 250 a 400 mm. Por eso las cotas parten
   del centro, X = −355, como en el ejemplo del cigüeñal de la norma. Sumadas las demás partidas del
   presupuesto, 1,5 mm las cubre con poco margen. El tiempo añadido en `OP-30` está en la ruta.
@@ -270,6 +272,45 @@ X = −355, y después traslada el apoyo a las pistas ya hechas
 rebaba cruza esos dos apoyos y el forjador la repasa a ras. El desajuste entre estampas descentra el
 agarre, y la ruta no lo ha comprobado.
 
+### Equilibrado en `OP-130`
+
+Se ha comprobado si los taladros de los contrapesos pueden corregir el desequilibrio que deja la forja.
+[`medir_equilibrado_ciguenal_fusion.py`](../scripts/definicion_piezas/fusion/medir_equilibrado_ciguenal_fusion.py)
+mide la pieza terminada en Fusion y
+[`calcular_equilibrado_ciguenal.py`](../scripts/fabricacion/calcular_equilibrado_ciguenal.py) contrasta en dos
+planos los desequilibrios posibles con los corregibles
+(`data/fabricacion/resultados/equilibrado-ciguenal.json`).
+
+**Supuestos.** Taladros Ø8, el único diámetro del intervalo Ø8–12 que respeta los 3 mm de pared lateral, y
+hasta cinco por contrapeso, a 0°, ±15° y ±30°. Cada brazo puede desviarse del eje mecanizado en cualquier
+dirección. La forma varía entre brazos lo que admite el grado E, con los signos más desfavorables.
+
+**Resultado.** `OP-130` no cubre todo el presupuesto de la forja:
+
+- **Pieza nominal.** Las cuñas de salida y los radios casi no la desequilibran.
+- **Descentrado de 0,20 mm (localización) y variación de forma del grado E.** Se corrige en cualquier dirección.
+- **Descentrado de 0,50 mm (localización más variación radial de entrada).** No se corrige si va perpendicular a los
+  contrapesos, porque ahí solo ayuda la parte oblicua de los taladros. El descentrado que sí cabe está en
+  `#/descentrado_maximo_corregible_mm`.
+- **Tiempo.** En la peor dirección, incluso con 0,20 mm, taladrar ocupa más que los 42 s de proceso, que además
+  incluyen la medición. Ese ciclo vale para piezas que necesitan pocos taladros (`#/casos`).
+
+**Condición que resulta.** La reserva de 2,5 mm sigue calculada con los 0,50 mm, pero para equilibrar la pieza los brazos
+no pueden desviarse más de lo que indica el registro respecto al eje de las pistas de `OP-20`. Las piezas que lo
+superen se rechazan en `OP-130`. No se conoce qué parte de la producción sería, porque no hay medidas de forjas reales.
+
+**Contraste con la industria.** El orden de magnitud y el problema coinciden con lo publicado:
+
+- En una línea de cuatro cilindros con centrado geométrico, el desequilibrio inicial rondaba 1.000–1.150 g·mm en
+  algunas cavidades de estampa. Hacían falta casi 10 taladros por pieza y 38 de 200 no se corregían en dos pasadas; al
+  ajustar la forja bajaron a unos 6 ([汽车制造业, 2016](https://auto.jgvogel.cn/c699411.shtml)).
+- La patente [US 4,446,732](https://patents.google.com/patent/US4446732A/en) describe que, si se mecaniza la forja sin
+  buscar antes su eje de masas, gran parte de los cigüeñales terminados ya no se puede compensar.
+
+La solución que recoge esa patente es el **centrado por masas**: medir el desequilibrio de la forja y mecanizar
+sobre su eje de inercia. La ruta no lo incluye, porque `OP-20` se amarra en los apoyos brutos y no usa centros.
+Añadirlo cambiaría `OP-20`, sus máquinas y sus tiempos.
+
 ## Qué queda pendiente
 
 - **Cálculos aguas abajo.** Cambian la masa de las tres preformas y los tiempos de `CUL-01.2`,
@@ -277,7 +318,10 @@ agarre, y la ruta no lo ha comprobado.
   las preformas y su suma consolidada. Las simulaciones de planta, la intralogística y los costes que dependen de ellas conservan las
   entradas anteriores hasta su próxima repetición.
 - **Amarre de la tapa** sobre caras con salida.
-- **Proveedor.** Conducto Ø6, descentramiento de los pasos de la tapa y capacidad de forja.
+- **Equilibrado.** La ruta no controla el descentrado de los brazos antes de mecanizar ni incluye centrado por masas.
+
+El conducto Ø6, el descentramiento de los pasos de la tapa y la capacidad de forja no son tareas pendientes. Solo
+los cerraría un fabricante, y la consulta externa es un [límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).
 
 Para el [plan de almacenes, preformas y mecanizado](../plans/intenciones-almacenes-preformas-mecanizado.md),
 el visor puede tomar los tres sólidos adoptados como forma de entrada.
