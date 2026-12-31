@@ -116,7 +116,7 @@ def main():
                     3.00 - VARIACION_LONGITUD["extremos"] - 0.10 - 0.05, 3
                 ),
                 "masa_preforma_kg": masa,
-                "conclusion": "Un taladro de centrado que quepa en ese material no arrastra la preforma y uno mayor deja resto en x=-656,7 o +70 mm; se prescinde de centros mediante tres pistas Ø64,8x20 mm.",
+                "conclusion": "Un taladro de centrado que quepa en ese material no arrastra la preforma y uno mayor deja resto en x=-656,7 o +70 mm; se admite ese resto en la entrega y los puntos se usan solo para tornear las pistas Ø64,8x20 mm.",
             },
             "interpretacion": "La reserva nominal se reparte en variación de entrada, localización, distorsión, saneado y acabado. El remanente radial es material disponible para desbaste; el remanente axial es margen. Los resultados requieren que las cotas de variación se cumplan en cada zona; el muestreo CAD no demuestra mínimo global.",
         },

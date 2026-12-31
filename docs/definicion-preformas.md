@@ -253,7 +253,7 @@ Y = 0 (partición, apoyos, muñequillas y extremos) y Z = −30 (salida de los b
   ([DIN 7523, en Massivumformung, p. 15](https://www.massivumformung.de/fileadmin/user_upload/6_Presse_und_Medien/Veroeffentlichungen/Extra-Info/00000125.pdf)).
 - **Concesión de la entrega.** La pieza terminada conserva esas cuñas, los radios de forja y la línea de
   rebaba, que [Ciguenal.step](../data/cad/Ciguenal.step) no dibuja. El desequilibrio que deje la forja se
-  corrige en `OP-130` [con una condición de descentrado](#equilibrado-en-op-130).
+  corrige en [`OP-130`](#equilibrado-en-op-130), después de [centrar por masas](#centrado-por-masas-en-op-15).
 - **Hombros.** El grado E admite hasta 1,1 mm menos en longitudes de 250 a 400 mm. Por eso las cotas parten
   del centro, X = −355, como en el ejemplo del cigüeñal de la norma. Sumadas las demás partidas del
   presupuesto, 1,5 mm las cubre con poco margen. El tiempo añadido en `OP-30` está en la ruta.
@@ -266,11 +266,11 @@ El portabrocas Ø16 × 60 mm de `OP-60` no toca la nueva preforma en ninguna de 
 10 mm de vuelo. Se comprobó en Fusion con el mismo criterio que
 [`CIG-5`](definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5).
 
-`OP-20` cierra primero sobre los apoyos brutos exteriores (X = −602 y −110) para tornear la pista de
-X = −355, y después traslada el apoyo a las pistas ya hechas
-([secuencia](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal)). No necesita centros. La línea de
-rebaba cruza esos dos apoyos y el forjador la repasa a ras. El desajuste entre estampas descentra el
-agarre, y la ruta no lo ha comprobado.
+`OP-20` tornea entre puntos sobre el [eje de masas](#centrado-por-masas-en-op-15). Solo si `OP-15` está parada
+cierra sobre los apoyos brutos exteriores (X = −602 y −110)
+([secuencia](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal)). `OP-15` también los usa para girar la forja. La línea de
+rebaba cruza esos dos apoyos y el forjador la repasa a ras. El desajuste entre estampas descentra ese
+agarre, pero no los puntos, que siguen el eje de masas.
 
 ### Equilibrado en `OP-130`
 
@@ -285,19 +285,14 @@ planos los desequilibrios posibles con los corregibles
 hasta cinco por contrapeso, a 0°, ±15° y ±30°. Cada brazo puede desviarse del eje mecanizado en cualquier
 dirección. La forma varía entre brazos lo que admite el grado E, con los signos más desfavorables.
 
-**Resultado.** `OP-130` no cubre todo el presupuesto de la forja:
+**Qué cubre la corrección:**
 
 - **Pieza nominal.** Las cuñas de salida y los radios casi no la desequilibran.
-- **Descentrado de 0,20 mm (localización) y variación de forma del grado E.** Se corrige en cualquier dirección.
-- **Descentrado de 0,50 mm (localización más variación radial de entrada).** No se corrige si va perpendicular a los
-  contrapesos, porque ahí solo ayuda la parte oblicua de los taladros. El descentrado que sí cabe está en
-  `#/descentrado_maximo_corregible_mm`.
-- **Tiempo.** En la peor dirección, incluso con 0,20 mm, taladrar ocupa más que los 42 s de proceso, que además
-  incluyen la medición. Ese ciclo vale para piezas que necesitan pocos taladros (`#/casos`).
-
-**Condición que resulta.** La reserva de 2,5 mm sigue calculada con los 0,50 mm, pero para equilibrar la pieza los brazos
-no pueden desviarse más de lo que indica el registro respecto al eje de las pistas de `OP-20`. Las piezas que lo
-superen se rechazan en `OP-130`. No se conoce qué parte de la producción sería, porque no hay medidas de forjas reales.
+- **Descentrado de 0,50 mm (localización más variación radial de entrada).** Es lo que podía darse al amarrar en los
+  apoyos brutos. No se corrige si va perpendicular a los contrapesos, porque ahí solo ayuda la parte oblicua de los
+  taladros.
+- **Con centrado por masas (0,07 mm residuales).** Se corrige en cualquier dirección, también con la variación de
+  forma del grado E, y los taladros del descentrado caben en los 42 s de `OP-130` (`#/casos`).
 
 **Contraste con la industria.** El orden de magnitud y el problema coinciden con lo publicado:
 
@@ -307,9 +302,34 @@ superen se rechazan en `OP-130`. No se conoce qué parte de la producción serí
 - La patente [US 4,446,732](https://patents.google.com/patent/US4446732A/en) describe que, si se mecaniza la forja sin
   buscar antes su eje de masas, gran parte de los cigüeñales terminados ya no se puede compensar.
 
-La solución que recoge esa patente es el **centrado por masas**: medir el desequilibrio de la forja y mecanizar
-sobre su eje de inercia. La ruta no lo incluye, porque `OP-20` se amarra en los apoyos brutos y no usa centros.
-Añadirlo cambiaría `OP-20`, sus máquinas y sus tiempos.
+### Centrado por masas en `OP-15`
+
+**Decisión del alumno:** la forja se centra por masas antes de `OP-20`. Así se ataca la causa sin cambiar la
+preforma, `OP-130` ni las operaciones a partir de `OP-30`.
+
+1. **`OP-15`.** Una centradora mide el desequilibrio de la forja y taladra un punto en cada extremo sobre su eje
+   de inercia. Sirve de comparador la
+   [Schenck 600 SBRZ](https://www.schenck-rotec.com.au/products/product-catalog/product-details/en-400-sbrz-600-sbrz-400-mbrz.html):
+   forjas de 7–50 kg y 360–790 mm con apoyos de 45–80 mm, 25–32 s sin carga ni descarga, desplazamiento de hasta
+   ±4 mm y excentricidad residual de 0,06–0,07 mm respecto a los contrapesos. Basta una máquina si la carga y la
+   descarga caben en lo que resta del takt.
+2. **`OP-20`.** El mismo torno, que trae contrapunto de serie, tornea entre puntos las pistas de X = −602 y −110. El par
+   lo da un plato de mordazas compensadoras sobre la brida, que no desplaza el eje
+   ([SMW-Autoblok CSC, pp. 234–236](https://www.smwautoblok.com/wp-content/uploads/catalogs/turning/products/pdf/CSC_EN.pdf)).
+   Después amarra en esas dos pistas y tornea la de X = −355.
+3. **`OP-30` en adelante.** Sin cambios: las tres pistas transmiten el nuevo eje.
+
+- **Punto de centrado.** Forma A con piloto Ø4, cono Ø8,5 y 7,4 mm de profundidad, el tamaño que una
+  [tabla de taller](https://ww3.cad.de/foren/ubb/uploads/irgendwas/Zentrierbohrungen.pdf) da para ejes de 22 a 40 mm.
+  La DIN 332-7, que lo elige por el peso de la pieza, no se ha podido consultar.
+- **Concesión de la entrega.** Al refrentar los 3 mm de cada extremo queda parte del punto en la pieza terminada.
+  Se admite: es concéntrico y no la desequilibra. La
+  [ISO 6411](https://cdn.standards.iteh.ai/samples/12753/e745a5ac764443c99c55fd64f9b9710b/ISO-6411-1982.pdf) prevé que el
+  plano pueda aceptarlo.
+- **Sobrematerial.** El eje de masas no coincide con el geométrico. Su desvío por la variación de forma cabe en el
+  remanente radial (`#/variacion_de_forma_grado_E`).
+- **Si `OP-15` se para.** `OP-20` vuelve al amarre sobre apoyos brutos. La línea sigue, pero `OP-130` puede
+  rechazar piezas, porque reaparece el caso de los 0,50 mm. Por eso no se añade una centradora de reserva.
 
 ## Qué queda pendiente
 
@@ -318,7 +338,10 @@ Añadirlo cambiaría `OP-20`, sus máquinas y sus tiempos.
   las preformas y su suma consolidada. Las simulaciones de planta, la intralogística y los costes que dependen de ellas conservan las
   entradas anteriores hasta su próxima repetición.
 - **Amarre de la tapa** sobre caras con salida.
-- **Equilibrado.** La ruta no controla el descentrado de los brazos antes de mecanizar ni incluye centrado por masas.
+- **`OP-15` en los cálculos.** Falta incorporar la centradora y el nuevo amarre de `OP-20` a tiempos, puestos,
+  plantilla, distribución en planta, costes y simulación. Se hará junto con la próxima repetición; hasta entonces, esos
+  registros describen la ruta sin `OP-15`.
+- **Útiles de `OP-20`.** El plato compensador no se ha contrastado con el torno ni con su cargador.
 
 El conducto Ø6, el descentramiento de los pasos de la tapa y la capacidad de forja no son tareas pendientes. Solo
 los cerraría un fabricante, y la consulta externa es un [límite declarado](distribucion-planta.md#límites-fuera-del-alcance-digital-y-sin-consulta-externa).

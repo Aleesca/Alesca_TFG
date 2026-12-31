@@ -29,6 +29,8 @@ FASES_DEG = (-30.0, -15.0, 0.0, 15.0, 30.0)
 VC_M_MIN, FN_MM, POSICIONADO_S = 80.0, 0.15, 2.0
 # Semivariación entre brazos con el grado E: espesor +1,3/−0,7 mm y contorno (+1,7/−0,8)/2 por lado.
 ESPESOR_E_MM, CONTORNO_E_MM = 1.0, 0.625
+# Excentricidad residual de la centradora por masas, respecto a los contrapesos y sobre sus centros.
+CENTRADO_MASAS_MM = 0.07
 MUESTRAS = 200_000
 
 
@@ -65,6 +67,9 @@ def main():
     equilibrado = datos.load(COMPATIBILIDAD, pointer="/D_equilibrado_OP_130")
     rho = equilibrado["densidad_g_mm3"]
     radial = datos.load(RESERVAS, pointer="/apoyos_y_munequillas_radial")
+    masa_preforma = 1000 * datos.load(
+        RESERVAS, pointer="/analisis_sin_centros_extremos/masa_preforma_kg"
+    )
     criterio = next(
         c
         for c in datos.load(REQUISITOS)["criterios_adicionales"]
@@ -117,14 +122,6 @@ def main():
 
     e_max = minimo(lambda w: (capacidad(w) - w @ nominal) / soporte_descentrado(w), 1)
     presupuesto = radial["variacion_entrada_mm"] + radial["localizacion_mm"]
-    localizacion = radial["localizacion_mm"]
-    individual = minimo(
-        lambda w: (
-            (capacidad(w) - w @ nominal - localizacion * soporte_descentrado(w)) / soporte_brazos(w)
-        ),
-        2,
-    )
-
     # Efecto de 1 mm de espesor y de 1 mm de contorno sobre el momento de un brazo.
     espesor = 15.5
     pared = max(abs(b["estatico_mm4"][1]) for b in brazos) * rho / espesor
@@ -134,10 +131,21 @@ def main():
         contorno += (np.hypot(*np.diff(p, axis=0).T) * (p[1:, 1] + p[:-1, 1]) / 2).sum()
     contorno = abs(contorno) * espesor * rho
 
+    forma = ESPESOR_E_MM * pared + CONTORNO_E_MM * contorno
+
+    def uso_forma(e):
+        """Parte de la capacidad que gasta la forma si los ocho brazos se desvían en contra."""
+        margen = minimo(
+            lambda w: (capacidad(w) - w @ nominal - e * soporte_descentrado(w)) / soporte_brazos(w),
+            2,
+        )
+        return round(forma / margen, 2)
+
     corte_s = 60 * fondo / (1000 * VC_M_MIN / (math.pi * DIAMETRO) * FN_MM)
     casos = {}
     for nombre, e in (
-        ("localizacion", localizacion),
+        ("centrado_por_masas", CENTRADO_MASAS_MM),
+        ("localizacion", radial["localizacion_mm"]),
         ("localizacion_y_variacion_de_entrada", presupuesto),
     ):
         # Todos los brazos desviados igual: mínimo de taladros, empezando por los mejor orientados.
@@ -154,6 +162,7 @@ def main():
             "descentrado_mm": e,
             "desequilibrio_total_g_mm": round(u),
             "por_plano_g_mm": round(u / 2),
+            "uso_de_capacidad_por_forma_grado_E": uso_forma(e) if e < e_max else None,
             **minimos,
         }
 
@@ -174,14 +183,12 @@ def main():
         },
         "descentrado_maximo_corregible_mm": round(e_max, 2),
         "descentrado_del_presupuesto_mm": round(presupuesto, 2),
-        "variacion_individual_maxima": {
-            "supuesto": "Además del descentrado de localización, los ocho brazos se desvían a la vez con los signos más desfavorables.",
-            "por_brazo_g_mm": round(individual),
-            "equivale_a_espesor_mm": round(individual / pared, 2),
-            "equivale_a_contorno_mm": round(individual / contorno, 2),
-            "uso_con_grado_E": round(
-                (ESPESOR_E_MM * pared + CONTORNO_E_MM * contorno) / individual, 2
-            ),
+        "variacion_de_forma_grado_E": {
+            "supuesto": "Los ocho brazos se desvían a la vez con los signos más desfavorables.",
+            "por_brazo_g_mm": round(forma),
+            # El eje de masas se aparta del geométrico y ese desvío sale del remanente radial.
+            "desvio_del_eje_de_masas_mm": round(len(brazos) * forma / masa_preforma, 2),
+            "remanente_radial_mm": radial["remanente_mm"],
         },
         "casos": casos,
         "ciclo_OP130_proceso_s": ciclo["proceso_s"],

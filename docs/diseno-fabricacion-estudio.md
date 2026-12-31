@@ -63,9 +63,11 @@ caja CAD alineada. El ejemplo de la norma corresponde a otra pieza y queda
 por identificar qué modifica la
 [corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229).
 
-Se prescinde de centros en los extremos porque el material eliminable no permite alojar un centrado con arrastre suficiente sin dejar
-vestigio. Se crean tres pistas **Ø64,8 × 20 mm**, en el orden **X = −355,
-−602 y −110 mm**, empezando sobre los apoyos brutos exteriores y trasladando
+La forja recibe en `OP-15` un punto por extremo sobre su
+[eje de masas](definicion-preformas.md#centrado-por-masas-en-op-15); el resto que deja se admite en la entrega.
+Se crean tres pistas **Ø64,8 × 20 mm**: **X = −602 y −110 mm** entre puntos y **−355 mm** con amarre en las dos
+anteriores. La secuencia sin centros, **−355, −602 y −110 mm** empezando sobre los apoyos brutos exteriores, queda como
+respaldo si para `OP-15`; en ella se traslada
 el apoyo a las pistas mecanizadas. Los 0,4 mm radiales hasta Ø64 se reservan
 para distorsión (0,1 mm) y rectificado CBN (0,3 mm). La brida se refrenta
 antes de taladrar y la broca sale 1 mm a diámetro completo. El barrido del
@@ -647,7 +649,7 @@ pendientes de oferta e implantación el límite de inercia admisible (no publica
 estructural certificada del puente `Stallion 12-48` (no publicada por Martin/Hennig), el perfil del apoyo
 izquierdo y la elección final de máquina.
 
-**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. Con `Ø8`, la corrección cubre el descentrado de localización, pero no todo el presupuesto radial de la forja ([comprobación y condición](definicion-preformas.md#equilibrado-en-op-130)). El desequilibrio de forjas reales no está medido.
+**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. Con `Ø8`, la corrección no cubre todo el presupuesto radial de la forja, pero sí el descentrado que queda tras el centrado por masas de `OP-15` ([comprobación](definicion-preformas.md#equilibrado-en-op-130)). El desequilibrio de forjas reales no está medido.
 
 **E. Cabina de `SUP-03` (`#/E_cabina_SUP_03`).** Sobre el sólido real, el cigüeñal cabe en una cámara de `700 × 600 × 700 mm` inclinado `45°` en XZ o girado `38,5°` en planta (con giro axial de `39°` sobre su eje). La `DJ-CC767` queda condicionada a que cuna, apoyos y boquillas quepan en la holgura restante; en caso contrario se requiere una cámara de mayor dimensión útil (ver [metrología y limpieza](costes-fabricacion.md#metrología-y-limpieza-de-sup-03)).
 
