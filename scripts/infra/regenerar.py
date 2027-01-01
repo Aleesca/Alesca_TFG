@@ -166,16 +166,27 @@ def _analizar(archivo):
 
 
 @cache
-def huella_codigo(orden):
-    """Huella de los guiones de la orden, de todo lo que importan y del motor si lo usan."""
-    pendientes = {datos.ROOT / "scripts" / parte.split()[0] for parte in orden.split(" && ")}
-    huellas = {}
+def _dependencias_codigo(orden):
+    """Huellas de los archivos de ``orden`` y si alguno importa ``paralelo`` o ``simulador``."""
+    pendientes = {datos.ROOT / "scripts" / p.split()[0] for p in orden.split(" && ")}
+    huellas, paralelo = {}, False
     while pendientes:
         archivo = pendientes.pop()
+        if not archivo.is_file() or archivo.as_posix() in huellas:
+            continue
         huellas[archivo.as_posix()], importados = _analizar(archivo)
-        pendientes |= {
-            i for i in importados if i.as_posix() not in huellas and i.name not in SIN_EFECTO
-        }
+        for imp in importados:
+            if imp.name == "paralelo.py" or "simulador" in imp.parts:
+                paralelo = True
+            if imp.as_posix() not in huellas and imp.name not in SIN_EFECTO:
+                pendientes.add(imp)
+    return huellas, paralelo
+
+
+@cache
+def huella_codigo(orden):
+    """Huella de los guiones de la orden, de todo lo que importan y del motor si lo usan."""
+    huellas = dict(_dependencias_codigo(orden)[0])
     if any("simulador" in nombre for nombre in huellas):
         for fuente in NUCLEO.iterdir():
             # Un ``.cpp`` con módulo propio, como ``puertas``, solo cuenta para quien lo importa.
@@ -268,69 +279,34 @@ def ejecutar(orden):
     return {"codigo": huella_codigo(orden), **accesos, "segundos": segundos}
 
 
-@cache
 def _es_paralelo(orden):
     """Indica si algún guion de la orden importa ``paralelo`` o ``simulador``."""
-    try:
-        pendientes_arch = {
-            datos.ROOT / "scripts" / parte.split()[0] for parte in orden.split(" && ")
-        }
-        vistos = set()
-        while pendientes_arch:
-            archivo = pendientes_arch.pop()
-            if not archivo.is_file() or archivo in vistos:
-                continue
-            vistos.add(archivo)
-            _, importados = _analizar(archivo)
-            for imp in importados:
-                if imp.name == "paralelo.py" or "simulador" in imp.parts:
-                    return True
-                if imp not in vistos and imp.name not in SIN_EFECTO:
-                    pendientes_arch.add(imp)
-    except OSError:
-        return False
-    return False
+    return _dependencias_codigo(orden)[1]
 
 
 def construir_grafo(tareas, estado):
-    """Construye el DAG de dependencias reales entre órdenes a partir de ``estado``.
-
-    Si una orden no tiene accesos registrados todavía, hereda dependencia sobre las líneas
-    previas de ``tareas``. Los ciclos (lectura mutua) y las escrituras al mismo documento
-    se ordenan según la posición declarada en ``tareas``.
-    """
-    linea_de = {orden: idx for idx, grupo in enumerate(tareas) for orden in grupo}
-    posicion_de = {
-        orden: pos for pos, orden in enumerate(orden for grupo in tareas for orden in grupo)
-    }
+    """DAG de dependencias reales desde ``estado``; en frío o en ciclos respeta el orden de ``tareas``."""
+    linea = {o: idx for idx, g in enumerate(tareas) for o in g}
+    pos = {o: i for i, o in enumerate(linea)}
     productores = {}
-    for orden in posicion_de:
-        for nombre, *_ in estado.get(orden, {}).get("escribe", ()):
-            productores.setdefault(nombre, []).append(orden)
+    for o in pos:
+        for nombre, *_ in estado.get(o, {}).get("escribe", ()):
+            productores.setdefault(nombre, []).append(o)
 
-    deps = {orden: set() for orden in posicion_de}
-    for orden in posicion_de:
-        info = estado.get(orden)
+    deps = {o: set() for o in pos}
+    for o in pos:
+        info = estado.get(o)
         if not info or ("lee" not in info and "escribe" not in info):
-            # Arranque en frío sin histórico: respeta el orden por líneas de TAREAS.
-            mi_linea = linea_de[orden]
-            deps[orden].update(o for o, lin in linea_de.items() if lin < mi_linea)
+            deps[o] = {x for x, l in linea.items() if l < linea[o]}
             continue
+        escritos = {n for n, *_ in info.get("escribe", ())}
         for nombre, *_ in info.get("lee", ()):
-            for prod in productores.get(nombre, ()):
-                if prod == orden:
-                    continue
-                # Si hay lectura mutua (ciclo), solo depende del que aparece antes en TAREAS.
-                leidos_prod = {n for n, *_ in estado.get(prod, {}).get("lee", ())}
-                escritos_orden = {n for n, *_ in info.get("escribe", ())}
-                if leidos_prod & escritos_orden and posicion_de[prod] > posicion_de[orden]:
-                    continue
-                deps[orden].add(prod)
-        # Evita escrituras concurrentes al mismo documento por dos órdenes distintas.
-        for nombre, *_ in info.get("escribe", ()):
-            for otro in productores.get(nombre, ()):
-                if otro != orden and posicion_de[otro] < posicion_de[orden]:
-                    deps[orden].add(otro)
+            for p in productores.get(nombre, ()):
+                leidos_p = {n for n, *_ in estado.get(p, {}).get("lee", ())}
+                if p != o and not (leidos_p & escritos and pos[p] > pos[o]):
+                    deps[o].add(p)
+        for nombre in escritos:
+            deps[o].update(x for x in productores.get(nombre, ()) if pos[x] < pos[o])
     return deps
 
 
@@ -342,17 +318,12 @@ def _ejecutar_con_cupo(orden, cupo):
         _CUPO_HILO.cupo = None
 
 
-def _asignar_cupo(orden, libres, hay_otra_paralela_lista, usados):
-    """Devuelve cuántos slots de CPU asignar a ``orden`` (0 si debe esperar)."""
+def _asignar_cupo(orden, libres, otra_par, usados):
     if not _es_paralelo(orden):
-        return 1 if libres >= 1 else 0
-    if hay_otra_paralela_lista and libres >= PRESUPUESTO_CPU:
+        return int(libres >= 1)
+    if otra_par and libres >= PRESUPUESTO_CPU:
         return PRESUPUESTO_CPU // 2
-    if libres >= PRESUPUESTO_CPU // 2:
-        return min(libres, PRESUPUESTO_CPU)
-    if usados == 0 and libres >= 1:
-        return libres
-    return 0
+    return min(libres, PRESUPUESTO_CPU) if libres >= PRESUPUESTO_CPU // 2 or usados == 0 else 0
 
 
 def pendientes(grupo, estado, fallidos=()):
@@ -368,72 +339,51 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--listar", action="store_true", help="no ejecuta nada")
-    listar = parser.parse_args().listar
     memoria = datos.database_path().parent / "regenerar.json"
     estado = json.loads(memoria.read_text(encoding="utf-8")) if memoria.exists() else {}
-    if listar:
+    if parser.parse_args().listar:
         for grupo in TAREAS:
             for orden, por in pendientes(grupo, estado).items():
                 print(f"{orden}: {por}")
         return
     todas = [orden for grupo in TAREAS for orden in grupo]
     posicion = {orden: i for i, orden in enumerate(todas)}
-    fallidos, veces = {}, Counter()
-    activos = {}  # futuro -> (orden, cupo)
-    en_curso = set()
-    usados = 0
+    fallidos, veces, activos, en_curso, usados = {}, Counter(), {}, set(), 0
 
     with ThreadPoolExecutor(PRESUPUESTO_CPU) as hilos:
+
+        def lanzar(orden, cupo, por):
+            nonlocal usados
+            print(f"{time.strftime('%H:%M')} [{cupo}c] {orden}: {por}", flush=True)
+            activos[hilos.submit(_ejecutar_con_cupo, orden, cupo)] = (orden, cupo)
+            en_curso.add(orden)
+            veces[orden] += 1
+            usados += cupo
+
         while True:
             deps = construir_grafo(TAREAS, estado)
             por_hacer = {
-                orden: por
-                for orden in todas
-                if orden not in fallidos
-                and orden not in en_curso
-                and (por := motivo(orden, estado))
+                o: por
+                for o in todas
+                if o not in fallidos and o not in en_curso and (por := motivo(o, estado))
             }
             if not por_hacer and not activos:
                 break
             bloqueantes = set(por_hacer) | en_curso
-            listas = [orden for orden in por_hacer if not (deps[orden] & bloqueantes)]
-            # Prioridad: mayor duración estimada primero (camino crítico), luego orden en TAREAS.
-            listas.sort(key=lambda o: (-estado.get(o, {}).get("segundos", 0.0), posicion[o]))
-            lanzadas = False
+            listas = sorted(
+                (o for o in por_hacer if not (deps[o] & bloqueantes)),
+                key=lambda o: (-estado.get(o, {}).get("segundos", 0.0), posicion[o]),
+            )
             for idx, orden in enumerate(listas):
                 libres = PRESUPUESTO_CPU - usados
                 if libres <= 0:
                     break
                 otra_par = any(_es_paralelo(o) for o in listas[idx + 1 :])
-                cupo = _asignar_cupo(orden, libres, otra_par, usados)
-                if cupo <= 0:
-                    continue
-                print(
-                    f"{time.strftime('%H:%M')} [{cupo}c] {orden}: {por_hacer[orden]}",
-                    flush=True,
-                )
-                futuro = hilos.submit(_ejecutar_con_cupo, orden, cupo)
-                activos[futuro] = (orden, cupo)
-                en_curso.add(orden)
-                veces[orden] += 1
-                usados += cupo
-                lanzadas = True
-
+                if cupo := _asignar_cupo(orden, libres, otra_par, usados):
+                    lanzar(orden, cupo, por_hacer[orden])
             if not activos:
-                # Si quedan tareas pendientes pero ninguna lista (p. ej. ciclo no roto), rompe por orden.
-                siguiente = min(por_hacer, key=posicion.__getitem__)
-                cupo = PRESUPUESTO_CPU if _es_paralelo(siguiente) else 1
-                print(
-                    f"{time.strftime('%H:%M')} [{cupo}c] {siguiente}: {por_hacer[siguiente]}",
-                    flush=True,
-                )
-                futuro = hilos.submit(_ejecutar_con_cupo, siguiente, cupo)
-                activos[futuro] = (siguiente, cupo)
-                en_curso.add(siguiente)
-                veces[siguiente] += 1
-                usados += cupo
-            elif not lanzadas or usados >= PRESUPUESTO_CPU:
-                pass
+                sig = min(por_hacer, key=posicion.__getitem__)
+                lanzar(sig, PRESUPUESTO_CPU if _es_paralelo(sig) else 1, por_hacer[sig])
 
             terminados, _ = wait(activos, return_when=FIRST_COMPLETED)
             for futuro in terminados:

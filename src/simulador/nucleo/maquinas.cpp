@@ -69,12 +69,12 @@ double Motor::sortear(int flujo) {
     Flujo& f = flujos[flujo];
     if (f.usados == f.bloque.size()) {
         f.bloque.resize(BLOQUE);
-        bool ok = false;
-        if (pedir_sorteos_lote) {
+        bool ok;
+        if (mutex_sorteos) {
             std::lock_guard<std::mutex> candado(*mutex_sorteos);
-            ok = pedir_sorteos_lote(replica_lote, flujo, f.bloque.data(), BLOQUE);
+            ok = pedir_sorteos(replica_lote, flujo, f.bloque.data(), BLOQUE);
         } else {
-            ok = pedir_sorteos(flujo, f.bloque.data(), BLOQUE);
+            ok = pedir_sorteos(replica_lote, flujo, f.bloque.data(), BLOQUE);
         }
         if (!ok) throw std::runtime_error("Falló el generador de sorteos");
         f.usados = 0;

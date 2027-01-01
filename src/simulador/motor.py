@@ -1837,13 +1837,8 @@ _RAIZ = Path(__file__).resolve().parents[2]
 _NUCLEO = Path(__file__).resolve().parent / "nucleo"
 # Sin contracción de productos y sumas, los decimales no dependen del procesador.
 _OPCIONES_CPP = ("-std=c++20", "-O3", "-g0", "-shared", "-ffp-contract=off")
-_CACHE_DIR_DEFECTO = _RAIZ / "build" / "cache-des"
 _CACHE_UMBRAL_DATOS = 50_000  # ~réplicas anuales; evita escribir caché en micropruebas.
-_CACHE_MAX_BYTES = 4 * 1024**3  # 4 GiB por defecto; podado por antigüedad.
 _PEDIR = ctypes.CFUNCTYPE(
-    ctypes.c_bool, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
-)
-_PEDIR_LOTE = ctypes.CFUNCTYPE(
     ctypes.c_bool, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
 )
 _EXP = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_double)
@@ -1864,9 +1859,8 @@ _CAMPOS_RNG = frozenset(
 @cache
 def _huella_nucleo() -> str:
     """SHA-256 completo de las opciones de compilación y de todas las fuentes C++."""
-    fuentes = sorted(_NUCLEO.glob("*.cpp"))
     huella = hashlib.sha256(" ".join(_OPCIONES_CPP).encode())
-    for fuente in (*fuentes, _NUCLEO / "motor.hpp"):
+    for fuente in (*sorted(_NUCLEO.glob("*.cpp")), _NUCLEO / "motor.hpp"):
         huella.update(fuente.read_bytes())
     return huella.hexdigest()
 
@@ -1911,29 +1905,18 @@ def compilar() -> Path:
 @cache
 def _biblioteca():
     """Carga el núcleo y la exponencial con la que NumPy sortea la lognormal."""
+    ptr = ctypes.POINTER(ctypes.c_double)
     nucleo = ctypes.CDLL(str(compilar()))
-    nucleo.simular.restype = ctypes.c_int
-    nucleo.simular.argtypes = [
-        ctypes.c_void_p,
-        ctypes.c_size_t,
-        _PEDIR,
-        _EXP,
-        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
-        ctypes.POINTER(ctypes.c_size_t),
-        ctypes.c_char_p,
-        ctypes.c_size_t,
-    ]
-    nucleo.soltar.restype = None
-    nucleo.soltar.argtypes = [ctypes.POINTER(ctypes.c_double)]
+    nucleo.soltar.restype, nucleo.soltar.argtypes = None, [ptr]
     nucleo.simular_lote.restype = ctypes.c_int
     nucleo.simular_lote.argtypes = [
-        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+        ctypes.POINTER(ptr),
         ctypes.POINTER(ctypes.c_size_t),
         ctypes.c_size_t,
         ctypes.c_int,
-        _PEDIR_LOTE,
+        _PEDIR,
         _EXP,
-        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+        ctypes.POINTER(ptr),
         ctypes.POINTER(ctypes.c_size_t),
         ctypes.c_char_p,
         ctypes.c_size_t,
@@ -1943,12 +1926,11 @@ def _biblioteca():
 
 
 @cache
-def _fijar_nucleos_rendimiento() -> None:
+def fijar_nucleos_rendimiento() -> None:
     """En Windows limita el proceso a un hilo por núcleo de rendimiento (8 P-cores)."""
     if os.name != "nt":
         return
-    kernel = ctypes.WinDLL("kernel32")
-    largo = ctypes.c_ulong()
+    kernel, largo = ctypes.WinDLL("kernel32"), ctypes.c_ulong()
     kernel.GetSystemCpuSetInformation(None, 0, ctypes.byref(largo), None, 0)
     if not largo.value:
         return
@@ -1956,46 +1938,35 @@ def _fijar_nucleos_rendimiento() -> None:
     kernel.GetSystemCpuSetInformation(memoria, largo, ctypes.byref(largo), None, 0)
     registros = [memoria.raw[i : i + 32] for i in range(0, largo.value, 32)]
     rapida = max(r[18] for r in registros)
-    hilos = {r[15]: r[14] for r in registros if r[18] == rapida}
-    mascara = sum(1 << hilo for hilo in hilos.values())
+    mascara = sum(1 << h for h in {r[15]: r[14] for r in registros if r[18] == rapida}.values())
     kernel.SetProcessAffinityMask(ctypes.c_void_p(-1), ctypes.c_size_t(mascara))
 
 
 def _limite_hilos(hilos: int | None) -> int:
-    """Presupuesto efectivo de hilos nativos, acotado por ``TFG_PROCESOS_MAX`` y ``_HILOS_MAX``."""
     env = os.environ.get("TFG_PROCESOS_MAX")
-    techo = _HILOS_MAX if not env else max(1, min(_HILOS_MAX, int(env)))
-    if hilos is None:
-        return techo
-    if hilos < 1:
+    techo = max(1, min(_HILOS_MAX, int(env))) if env else _HILOS_MAX
+    if hilos is not None and hilos < 1:
         raise ValueError("hilos debe ser positivo")
-    return min(hilos, techo)
+    return techo if hilos is None else min(hilos, techo)
 
 
 def _sorteos_de_variante(caso_base: _Caso, o: Opciones) -> list[Callable]:
-    """Reconstruye la lista de flujos de sorteo con la misma numeración que ``caso_base``."""
-    sorteos: list[Callable] = []
-    flujos: dict[tuple[int, str], int] = {}
+    """Reconstruye los flujos de sorteo con la misma numeración que ``caso_base``."""
+    sorteos, flujos = [], {}
 
-    def flujo(generador, distribucion: str) -> int:
-        if generador is None:
-            return -1
-        clave = id(generador), distribucion
-        if clave not in flujos:
+    def flujo(gen, dist: str) -> None:
+        if gen is not None and (clave := (id(gen), dist)) not in flujos:
             flujos[clave] = len(sorteos)
-            sorteos.append(getattr(generador, distribucion))
-        return flujos[clave]
+            sorteos.append(getattr(gen, dist))
 
-    def flujos_averia(generador, ley: LeyFallo | None) -> None:
+    def averia(gen, ley: LeyFallo | None) -> None:
         tipos = _tipos(ley) if ley else ()
-        lognormal = any(t.sigma_reparacion is not None for t in tipos)
-        flujo(generador, "standard_exponential")
-        if lognormal:
-            flujo(generador, "standard_normal")
+        flujo(gen, "standard_exponential")
+        if any(t.sigma_reparacion is not None for t in tipos):
+            flujo(gen, "standard_normal")
         if len(tipos) > 1:
-            flujo(generador, "random")
+            flujo(gen, "random")
 
-    # Mismo orden de registro que _Caso.__init__: plantilla, rutas, manutención, laboratorio, calendario.
     for nombre, n in caso_base.parque.items():
         ley = caso_base.ley(nombre)
         for i in range(n):
@@ -2004,125 +1975,70 @@ def _sorteos_de_variante(caso_base: _Caso, o: Opciones) -> list[Callable]:
                 if o.rng_fallos_por_unidad is None
                 else o.rng_fallos_por_unidad.get((nombre, i))
             )
-            flujos_averia(gen, ley)
-    for familia in caso_base.familias:
-        for paso in caso_base.rutas[familia]:
+            averia(gen, ley)
+    for f in caso_base.familias:
+        for p in caso_base.rutas[f]:
             gen = (
                 o.rng_ciclos
                 if o.rng_ciclos_por_clave is None
-                else o.rng_ciclos_por_clave.get((familia, paso.recurso))
+                else o.rng_ciclos_por_clave.get((f, p.recurso))
             )
             flujo(gen, "standard_normal")
     if o.cadenas is not None:
-        for grupo in o.flota:
-            flujos_averia(o.rng_flota.get(grupo), o.leyes_flota.get(grupo))
+        for g in o.flota:
+            averia(o.rng_flota.get(g), o.leyes_flota.get(g))
     if o.turno_s is not None:
         flujo(o.rng_lab, "random")
         flujo(o.rng_mantenimiento, "random")
     return sorteos
 
 
-def _cache_activa(usar_cache: bool | None, longitud_datos: int) -> bool:
-    """Activa la caché para réplicas grandes salvo desactivación explícita."""
-    if usar_cache is False:
-        return False
-    env = os.environ.get("TFG_CACHE_DES", "").strip().lower()
-    if env in ("0", "false", "no", "off"):
-        return False
-    if usar_cache is True:
-        return True
-    return longitud_datos >= _CACHE_UMBRAL_DATOS
-
-
-def _directorio_cache() -> Path:
-    return Path(os.environ.get("TFG_CACHE_DES_DIR") or _CACHE_DIR_DEFECTO)
+def _cache_dir() -> Path:
+    return Path(os.environ.get("TFG_CACHE_DES_DIR") or (_RAIZ / "build" / "cache-des"))
 
 
 def _clave_cache(datos: np.ndarray, sorteos: Sequence[Callable]) -> str | None:
-    """SHA-256 exacto de (binario C++, payload del caso, estructura y estado inicial de los RNG).
-
-    Devuelve ``None`` si algún flujo de sorteo no proviene de ``numpy.random.Generator``.
-    """
-    h = hashlib.sha256()
-    h.update(_huella_nucleo().encode("ascii"))
-    h.update(b"\0")
-    h.update(memoryview(datos).cast("B"))
-    h.update(b"\0")
-    alias_gen: dict[int, int] = {}
-    estados_gen: list[str] = []
-    flujos_desc: list[tuple[int, str]] = []
+    """SHA-256 de (binario C++, payload binario del caso y estado/estructura de los RNG)."""
+    alias: dict[int, int] = {}
+    estados, flujos = [], []
     for fn in sorteos:
         gen = getattr(fn, "__self__", None)
         if not isinstance(gen, np.random.Generator):
             return None
-        gid = id(gen)
-        if gid not in alias_gen:
-            alias_gen[gid] = len(alias_gen)
-            estados_gen.append(json.dumps(gen.bit_generator.state, sort_keys=True))
-        flujos_desc.append((alias_gen[gid], fn.__name__))
-    h.update(json.dumps([flujos_desc, estados_gen], separators=(",", ":")).encode("utf-8"))
+        if (gid := id(gen)) not in alias:
+            alias[gid] = len(alias)
+            estados.append(json.dumps(gen.bit_generator.state, sort_keys=True))
+        flujos.append((alias[gid], fn.__name__))
+    h = hashlib.sha256(_huella_nucleo().encode("ascii"))
+    h.update(memoryview(datos).cast("B"))
+    h.update(json.dumps([flujos, estados], separators=(",", ":")).encode("utf-8"))
     return h.hexdigest()
 
 
-def _ruta_cache(clave: str) -> Path:
-    return _directorio_cache() / clave[:2] / f"{clave}.f64"
-
-
-def _leer_cache(clave: str) -> list[float] | None:
-    ruta = _ruta_cache(clave)
-    if not ruta.is_file():
-        return None
-    try:
-        return np.fromfile(ruta, dtype=np.float64).tolist()
-    except OSError:
-        return None
-
-
-def _escribir_cache(clave: str, datos_salida: np.ndarray) -> None:
-    ruta = _ruta_cache(clave)
+def _guardar_cache(clave: str, vista: np.ndarray) -> None:
+    ruta = _cache_dir() / clave[:2] / f"{clave}.f64"
     if ruta.exists():
         return
     try:
         ruta.parent.mkdir(parents=True, exist_ok=True)
         tmp = ruta.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
-        datos_salida.tofile(tmp)
+        vista.tofile(tmp)
         try:
             os.replace(tmp, ruta)
         except PermissionError:
             tmp.unlink(missing_ok=True)
-        _podar_cache_si_excede()
-    except OSError:
-        return
-
-
-def _podar_cache_si_excede() -> None:
-    """Si la caché local supera el límite configurado, elimina las entradas más antiguas."""
-    raiz = _directorio_cache()
-    if not raiz.is_dir():
-        return
-    limite_gb = os.environ.get("TFG_CACHE_DES_MAX_GB")
-    limite = int(float(limite_gb) * 1024**3) if limite_gb else _CACHE_MAX_BYTES
-    archivos = []
-    total = 0
-    for p in raiz.rglob("*.f64"):
-        try:
-            st = p.stat()
-            archivos.append((st.st_mtime, st.st_size, p))
-            total += st.st_size
-        except OSError:
-            continue
-    if total <= limite:
-        return
-    archivos.sort()
-    objetivo = int(limite * 0.8)
-    for _, tam, p in archivos:
-        if total <= objetivo:
-            break
-        try:
+        limite = int(float(os.environ.get("TFG_CACHE_DES_MAX_GB", "4")) * 1024**3)
+        entradas = sorted(
+            ((st.st_mtime, st.st_size, p) for p in _cache_dir().rglob("*.f64") if (st := p.stat()))
+        )
+        total = sum(tam for _, tam, _ in entradas)
+        for _, tam, p in entradas:
+            if total <= limite:
+                break
             p.unlink(missing_ok=True)
             total -= tam
-        except OSError:
-            continue
+    except OSError:
+        return
 
 
 def simular_lote(
@@ -2135,87 +2051,62 @@ def simular_lote(
     usar_cache: bool | None = None,
     **opciones_comunes,
 ) -> list[Resultado]:
-    """Simula un lote de réplicas en C++ con ``std::thread`` respetando el límite de P-cores.
-
-    Cuando una variante solo cambia generadores aleatorios, reutiliza la serialización binaria
-    del caso base sin volver a codificar la planta. Reutiliza entradas exactas de ``build/cache-des/``.
-    """
+    """Simula un lote en C++ con ``std::thread`` (P-cores), reutilizando serialización y caché."""
     if not variantes:
         return []
     llegadas = tuple(llegadas)
     n_hilos = _limite_hilos(hilos)
     if n_hilos > 1:
-        _fijar_nucleos_rendimiento()
+        fijar_nucleos_rendimiento()
 
-    solo_rng = all(set(v).issubset(_CAMPOS_RNG) for v in variantes)
-    casos: list[_Caso] = []
-    opciones_lista: list[Opciones] = []
-    arrays: list[np.ndarray] = []
-    sorteos_lista: list[list[Callable]] = []
+    def preparar(var):
+        o = Opciones(**{**opciones_comunes, **var})
+        o.nodos_medidos = tuple(o.nodos_medidos)
+        caso = _Caso(rutas, parque, llegadas, _validar(rutas, parque, llegadas, o), o)
+        return caso, o, np.array(caso.datos, dtype=np.float64), caso.sorteos
 
-    if solo_rng:
-        o0 = Opciones(**{**opciones_comunes, **variantes[0]})
-        o0.nodos_medidos = tuple(o0.nodos_medidos)
-        grupos0 = _validar(rutas, parque, llegadas, o0)
-        caso_base = _Caso(rutas, parque, llegadas, grupos0, o0)
-        arr_base = np.array(caso_base.datos, dtype=np.float64)
-        for idx, var in enumerate(variantes):
-            if idx == 0:
-                o_i, sorteos_i = o0, caso_base.sorteos
-            else:
-                o_i = Opciones(**{**opciones_comunes, **var})
-                o_i.nodos_medidos = tuple(o_i.nodos_medidos)
-                _validar_politica(parque, o_i)
-                sorteos_i = _sorteos_de_variante(caso_base, o_i)
-                if len(sorteos_i) != len(caso_base.sorteos):
-                    # Distinta estructura de generadores (p. ej. compartido vs por unidad): serializa aparte.
-                    grupos_i = _validar(rutas, parque, llegadas, o_i)
-                    caso_i = _Caso(rutas, parque, llegadas, grupos_i, o_i)
-                    casos.append(caso_i)
-                    opciones_lista.append(o_i)
-                    arrays.append(np.array(caso_i.datos, dtype=np.float64))
-                    sorteos_lista.append(caso_i.sorteos)
-                    continue
-            casos.append(caso_base)
-            opciones_lista.append(o_i)
-            arrays.append(arr_base)
-            sorteos_lista.append(sorteos_i)
-    else:
-        for var in variantes:
+    items = []
+    if all(set(v).issubset(_CAMPOS_RNG) for v in variantes):
+        caso0, o0, arr0, sort0 = preparar(variantes[0])
+        items.append((caso0, o0, arr0, sort0))
+        for var in variantes[1:]:
             o_i = Opciones(**{**opciones_comunes, **var})
             o_i.nodos_medidos = tuple(o_i.nodos_medidos)
-            grupos_i = _validar(rutas, parque, llegadas, o_i)
-            caso_i = _Caso(rutas, parque, llegadas, grupos_i, o_i)
-            casos.append(caso_i)
-            opciones_lista.append(o_i)
-            arrays.append(np.array(caso_i.datos, dtype=np.float64))
-            sorteos_lista.append(caso_i.sorteos)
+            _validar_politica(parque, o_i)
+            sort_i = _sorteos_de_variante(caso0, o_i)
+            items.append((caso0, o_i, arr0, sort_i) if len(sort_i) == len(sort0) else preparar(var))
+    else:
+        items = [preparar(var) for var in variantes]
 
-    salidas: list[list[float] | None] = [None] * len(arrays)
-    pendientes_idx: list[int] = []
-    claves_pendientes: list[str | None] = []
-    for i, (arr, sorteos) in enumerate(zip(arrays, sorteos_lista, strict=True)):
-        clave = _clave_cache(arr, sorteos) if _cache_activa(usar_cache, len(arr)) else None
-        if clave is not None and (cacheada := _leer_cache(clave)) is not None:
-            salidas[i] = cacheada
+    cache_off = usar_cache is False or os.environ.get("TFG_CACHE_DES", "").strip().lower() in (
+        "0",
+        "false",
+        "no",
+        "off",
+    )
+    salidas: list[list[float] | None] = [None] * len(items)
+    pendientes, claves = [], []
+    for i, (_, _, arr, sorteos) in enumerate(items):
+        activa = not cache_off and (usar_cache is True or len(arr) >= _CACHE_UMBRAL_DATOS)
+        clave = _clave_cache(arr, sorteos) if activa else None
+        ruta = _cache_dir() / clave[:2] / f"{clave}.f64" if clave else None
+        if ruta and ruta.is_file():
+            salidas[i] = np.fromfile(ruta, dtype=np.float64).tolist()
         else:
-            pendientes_idx.append(i)
-            claves_pendientes.append(clave)
+            pendientes.append(i)
+            claves.append(clave)
 
-    if pendientes_idx:
+    if pendientes:
         calculadas = _ejecutar_lote(
-            [arrays[i] for i in pendientes_idx],
-            [sorteos_lista[i] for i in pendientes_idx],
-            min(n_hilos, len(pendientes_idx)),
-            claves_pendientes,
+            [items[i][2] for i in pendientes],
+            [items[i][3] for i in pendientes],
+            min(n_hilos, len(pendientes)),
+            claves,
         )
-        for i, salida in zip(pendientes_idx, calculadas, strict=True):
+        for i, salida in zip(pendientes, calculadas, strict=True):
             salidas[i] = salida
 
-    return [
-        _leer(salida, caso, o)
-        for salida, caso, o in zip(salidas, casos, opciones_lista, strict=True)
-    ]
+    return [_leer(s, caso, o) for s, (caso, o, _, _) in zip(salidas, items, strict=True)]
 
 
 def _ejecutar_lote(
@@ -2224,33 +2115,28 @@ def _ejecutar_lote(
     hilos: int,
     claves_cache: Sequence[str | None] = (),
 ) -> list[list[float]]:
-    """Ejecuta un lote en paralelo en C++ y libera todos los buffers nativos al terminar."""
+    """Ejecuta un lote en C++ y libera todos los buffers nativos al terminar."""
     nucleo, exponencial = _biblioteca()
-    n_rep = len(arrays)
-    fallo_sorteo = None
+    n_rep, fallo_sorteo = len(arrays), None
 
     def pedir(replica, flujo, destino, bloque):
         nonlocal fallo_sorteo
         try:
             sorteos_lista[replica][flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
-        except BaseException as fallo:  # noqa: BLE001
+        except BaseException as fallo:  # noqa: BLE001 - también se relanza KeyboardInterrupt
             fallo_sorteo = fallo
             return False
         return True
 
-    ptr_tipo = ctypes.POINTER(ctypes.c_double)
-    casos_ptrs = (ptr_tipo * n_rep)(*(a.ctypes.data_as(ptr_tipo) for a in arrays))
-    longitudes = (ctypes.c_size_t * n_rep)(*(len(a) for a in arrays))
-    resultados = (ptr_tipo * n_rep)()
-    longitudes_salida = (ctypes.c_size_t * n_rep)()
+    ptr = ctypes.POINTER(ctypes.c_double)
+    resultados, longitudes_salida = (ptr * n_rep)(), (ctypes.c_size_t * n_rep)()
     error = ctypes.create_string_buffer(512)
-
     estado = nucleo.simular_lote(
-        casos_ptrs,
-        longitudes,
+        (ptr * n_rep)(*(a.ctypes.data_as(ptr) for a in arrays)),
+        (ctypes.c_size_t * n_rep)(*(len(a) for a in arrays)),
         n_rep,
         hilos,
-        _PEDIR_LOTE(pedir),
+        _PEDIR(pedir),
         exponencial,
         resultados,
         longitudes_salida,
@@ -2260,14 +2146,13 @@ def _ejecutar_lote(
     if estado:
         if fallo_sorteo is not None:
             raise fallo_sorteo
-        excepcion = ValueError if estado == 1 else RuntimeError
-        raise excepcion(error.value.decode(errors="replace"))
+        raise (ValueError if estado == 1 else RuntimeError)(error.value.decode(errors="replace"))
     try:
         salidas = []
         for i in range(n_rep):
             vista = np.ctypeslib.as_array(resultados[i], (longitudes_salida[i],))
             if i < len(claves_cache) and claves_cache[i] is not None:
-                _escribir_cache(claves_cache[i], vista)
+                _guardar_cache(claves_cache[i], vista)
             salidas.append(vista.tolist())
         return salidas
     finally:
@@ -2281,57 +2166,6 @@ def simular(rutas, parque, llegadas, *, usar_cache: bool | None = None, **opcion
 
     ``rutas`` da los pasos de cada familia y ``parque``, las unidades de cada recurso.
     """
-    o = Opciones(**opciones)
-    # La validación y la codificación recorren estas entradas más de una vez.
-    llegadas = tuple(llegadas)
-    o.nodos_medidos = tuple(o.nodos_medidos)
-    grupos = _validar(rutas, parque, llegadas, o)
-    caso = _Caso(rutas, parque, llegadas, grupos, o)
-    return _leer(_ejecutar(caso, usar_cache=usar_cache), caso, o)
-
-
-def _ejecutar(caso: _Caso, *, usar_cache: bool | None = None) -> list[float]:
-    """Ejecuta el caso codificado y libera el resultado nativo tras copiarlo."""
-    datos = np.array(caso.datos, dtype=np.float64)
-    clave = _clave_cache(datos, caso.sorteos) if _cache_activa(usar_cache, len(datos)) else None
-    if clave is not None and (cacheada := _leer_cache(clave)) is not None:
-        return cacheada
-
-    nucleo, exponencial = _biblioteca()
-    fallo_sorteo = None
-
-    def pedir(flujo, destino, bloque):
-        # ctypes no propaga excepciones. El núcleo se detiene antes de usar el bloque.
-        nonlocal fallo_sorteo
-        try:
-            caso.sorteos[flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
-        except BaseException as fallo:  # noqa: BLE001 - también se relanza KeyboardInterrupt
-            fallo_sorteo = fallo
-            return False
-        return True
-
-    salida = ctypes.POINTER(ctypes.c_double)()
-    n = ctypes.c_size_t()
-    error = ctypes.create_string_buffer(512)
-    estado = nucleo.simular(
-        datos.ctypes.data,
-        len(datos),
-        _PEDIR(pedir),
-        exponencial,
-        salida,
-        n,
-        error,
-        len(error),
-    )
-    if estado:
-        if fallo_sorteo is not None:
-            raise fallo_sorteo
-        excepcion = ValueError if estado == 1 else RuntimeError
-        raise excepcion(error.value.decode(errors="replace"))
-    try:
-        vista = np.ctypeslib.as_array(salida, (n.value,))
-        if clave is not None:
-            _escribir_cache(clave, vista)
-        return vista.tolist()
-    finally:
-        nucleo.soltar(salida)
+    return simular_lote(rutas, parque, llegadas, [{}], hilos=1, usar_cache=usar_cache, **opciones)[
+        0
+    ]
