@@ -457,9 +457,11 @@ void Motor::ocupar(Unidad& u) {
         double cobro = std::max(lotes, int(u.cambio_amarre)) * preparacion;
         if (verificar_reglaje && r.verificacion > 0 && (cobro > 0 || u.cambio_amarre))
             u.por_verificar = true;
+        Preparacion motivo = NORMAL;
         if (sub.vida) {
             int& usos = sub.usos[u.indice];
             if (usos == sub.vida) {
+                motivo = cobro > 0 ? REPOSICION_CON_AJUSTE : REPOSICION;
                 cobro += sub.cambio;
                 usos = 0;
                 if (sub.verificar_cambio && r.verificacion > 0) u.por_verificar = true;
@@ -468,7 +470,7 @@ void Motor::ocupar(Unidad& u) {
         }
         if (con_personal) {
             const double escala = sub.proceso.media ? proceso / sub.proceso.media : 1.0;
-            u.pendientes.push_back({&sub, escala, cobro});
+            u.pendientes.push_back({&sub, escala, cobro, motivo});
             continue;
         }
         const double inicio = cursor;

@@ -1590,6 +1590,14 @@ def _leer_puesto(lector, caso, tipo):
     if tipo == "fases":
         op, fase, persona = lector.enteros(3)
         (solicitud,) = lector.reales(1)
+        if fase < 0:
+            if fase == -3:
+                fila["intervencion"] = "verificacion"
+            else:
+                preajustada = caso.operaciones[op] in caso.o.recargas_preajustadas
+                fila["intervencion"] = "recarga" if preajustada else "sustitucion"
+                fila["con_ajuste"] = fase == -2
+            fase = 0
         fila.update(
             operacion=caso.operaciones[op],
             fase=fase,
