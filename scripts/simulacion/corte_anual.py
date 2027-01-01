@@ -120,7 +120,9 @@ def resumir_familia(piezas, pausa_s, vaciado_agosto_h, cupo):
     """
     entradas, salidas = (
         horas_de_presencia(
-            np.fromiter(map(itemgetter(i), piezas), float), pausa_s, vaciado_agosto_h
+            np.fromiter(map(itemgetter(i), piezas), float, count=len(piezas)),
+            pausa_s,
+            vaciado_agosto_h,
         )
         for i in (1, 2)
     )
