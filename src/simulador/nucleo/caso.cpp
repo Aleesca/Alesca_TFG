@@ -17,6 +17,8 @@ namespace simulador {
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
 constexpr int VERSION_FORMATO = 24;
 constexpr int FORMATO_EVENTOS = 25;
+constexpr int FORMATO_DESGASTE = 26;
+constexpr int FORMATO_DESGASTE_EVENTOS = 27;
 
 class Lector {
     std::span<const double> datos;
@@ -87,8 +89,9 @@ public:
 Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     : pedir_sorteos(pedir), exponencial(exponencial_) {
     const int version = c.entero();
-    registrar_eventos = version == FORMATO_EVENTOS;
-    if (!registrar_eventos && version != VERSION_FORMATO)
+    registrar_eventos = version == FORMATO_EVENTOS || version == FORMATO_DESGASTE_EVENTOS;
+    const bool desgaste = version == FORMATO_DESGASTE || version == FORMATO_DESGASTE_EVENTOS;
+    if (!registrar_eventos && !desgaste && version != VERSION_FORMATO)
         throw std::invalid_argument("Versión incompatible del caso");
     horizonte = c.real();
     limite_eventos = c.entero(1);
@@ -102,7 +105,7 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     flujos.resize(c.cantidad());
     cortes = c.reales();
     leer_plantilla(c);
-    leer_rutas(c);
+    leer_rutas(c, desgaste);
     leer_averias(c);
     if (con_manutencion) leer_manutencion(c);
     if (con_turnos) {
@@ -147,9 +150,10 @@ void Motor::leer_plantilla(Lector& c) {
     }
 }
 
-void Motor::leer_rutas(Lector& c) {
+void Motor::leer_rutas(Lector& c, bool desgaste) {
     reparto_rotativo = c.logico();
     reglaje_por_unidad = c.logico();
+    const bool escalonar = desgaste && c.logico();
     contadores.resize(c.cantidad());
     familias.resize(c.cantidad());
     for (Familia& f : familias) {
@@ -176,7 +180,13 @@ void Motor::leer_rutas(Lector& c) {
                 s.lote_preparacion = c.entero();
                 s.vida = c.entero();
                 s.cambio = c.real();
-                if (s.vida) s.usos.resize(r.unidades);
+                s.verificar_cambio = !desgaste || c.logico();
+                if (s.vida) {
+                    s.usos.resize(r.unidades);
+                    if (escalonar)
+                        for (int i = 1; i < r.unidades; ++i)
+                            s.usos[i] = static_cast<long long>(i) * s.vida / r.unidades;
+                }
                 for (Tiempo* t : {&s.preparacion, &s.proceso}) {
                     t->media = c.real();
                     t->centro = c.real();

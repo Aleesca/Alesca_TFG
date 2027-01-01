@@ -20,11 +20,13 @@ import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import paralelo
 import piloto_integrado as piloto
 import simular_trafico as trafico
+from comprobar_entregas_cliente import peores_semillas
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/cribado-agv-anual.json"
-SEMILLAS = (20263054, 20263035, 20263033, 20263055, 20263001, 20263002)
-SEMILLA_CRITICA = 20263054
+# Cuatro años de menor margen y dos de referencia, sin duplicar réplicas.
+SEMILLAS = tuple(dict.fromkeys((*peores_semillas(4), *fiab.SEMILLAS)))[:6]
+SEMILLA_CRITICA = SEMILLAS[0]
 MITAD_ANO_S = (corte_anual.HORAS / 2.0) * 3600.0
 BAJA_24H_S = 24.0 * 3600.0
 

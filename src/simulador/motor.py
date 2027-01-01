@@ -259,6 +259,8 @@ class Opciones:
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
     campanas: Mapping[str, int] = field(default_factory=dict)
+    escalonar_herramientas: bool = False
+    recargas_preajustadas: tuple[str, ...] = ()
     # Suboperación -> (piezas por herramienta, segundos manuales de sustitución).
     reposicion_herramienta: Mapping[str, tuple[int, float]] = field(default_factory=dict)
     # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
@@ -693,6 +695,13 @@ def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
     pasos = [paso for ruta in rutas.values() for paso in ruta]
     for sub in (s for paso in pasos for s in paso.suboperaciones):
         _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
+    _exigir(
+        not o.escalonar_herramientas or o.reposicion_herramienta, "escalonamiento sin reposición"
+    )
+    _exigir(
+        set(o.recargas_preajustadas) <= o.reposicion_herramienta.keys(),
+        "recarga preajustada sin reposición",
+    )
     for nombre, (vida, cambio) in o.reposicion_herramienta.items():
         ciclos = [p.piezas_ciclo for p in pasos for sub in p.suboperaciones if sub.id == nombre]
         _exigir(ciclos == [1], "la herramienta requiere una suboperación unitaria inequívoca")
@@ -841,6 +850,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
 _VERSION_FORMATO = 24
 _FORMATO_EVENTOS = 25  # Mismo caso, resultado ampliado solo para reproducción.
+_FORMATO_DESGASTE = 26
+_FORMATO_DESGASTE_EVENTOS = 27
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -897,8 +908,11 @@ class _Caso:
         if o.turno_s is not None:
             cuerpo += self._laboratorio() + self._calendario()
         politica = o.politica
+        formato = _FORMATO_EVENTOS if o.registrar_eventos else _VERSION_FORMATO
+        if o.reposicion_herramienta:
+            formato = _FORMATO_DESGASTE_EVENTOS if o.registrar_eventos else _FORMATO_DESGASTE
         self.datos = [
-            _FORMATO_EVENTOS if o.registrar_eventos else _VERSION_FORMATO,
+            formato,
             math.inf if o.horizonte_s is None else o.horizonte_s,
             o.limite_eventos,
             o.comprobar,
@@ -992,6 +1006,16 @@ class _Caso:
         contadores: dict[tuple[str, str], int] = {}
         orden = sorted(self.familias)
         datos: list = [len(self.familias)]
+        cabecera = [o.reparto_rotativo, o.reglaje_por_unidad]
+        herramientas = {}
+        sin_cambio = (0, 0.0)
+        if o.reposicion_herramienta:
+            cabecera.append(o.escalonar_herramientas)
+            sin_cambio = (0, 0.0, False)
+            herramientas = {
+                op: (vida, cambio, op not in o.recargas_preajustadas)
+                for op, (vida, cambio) in o.reposicion_herramienta.items()
+            }
         for familia in self.familias:
             datos += [orden.index(familia), *_lista(self.instantes.get(familia, ()))]
             datos.append(len(self.rutas[familia]))
@@ -1015,7 +1039,7 @@ class _Caso:
                         len(self.operaciones),
                         contador,
                         sub.lote_preparacion,
-                        *o.reposicion_herramienta.get(sub.id, (0, 0.0)),
+                        *herramientas.get(sub.id, sin_cambio),
                         *_tiempo(sub.preparacion_s, politica.cv_preparacion),
                         *_tiempo(sub.proceso_s, politica.cv_proceso),
                         len(fases),
@@ -1023,7 +1047,7 @@ class _Caso:
                     for fase in fases:
                         datos += [fase.duracion_s, fase.manual]
                     self.operaciones.append(sub.id)
-        return [o.reparto_rotativo, o.reglaje_por_unidad, len(contadores), *datos]
+        return [*cabecera, len(contadores), *datos]
 
     def _averias(self) -> list:
         """Leyes de fallo por recurso y fallos explícitos."""

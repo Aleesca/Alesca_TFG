@@ -797,7 +797,7 @@ En operación (`planta.entradas()`), las estaciones dedicadas monorreferencia pa
 montadas en régimen sin montaje periódico automático (`lote_preparacion = 0`), separando
 el recuento estático de estudio y la puesta en servicio de la operación diaria; el reglaje
 solo se carga ante intervenciones reales (cambio de amarre en el tercer centro de
-`OP-60/110`, desgaste en sus sensibilidades, aperturas o averías).
+`OP-60/110`, reposición manual por desgaste, aperturas o averías).
 La sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
 Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
@@ -830,11 +830,9 @@ a otras herramientas).
     admiten herramienta gemela.
   - `OP-20` (`Haas ST-30L`, torreta de `12` posiciones): admite herramienta gemela
     para las tres pistas (confirmar con torreta definitiva).
-  - `OP-60/110`: si el equipo ofertado incorpora ATC, se dota de
-    broca gemela; en configuración monohusillo sin cargador (`Mollart DrillSprint`),
-    la reposición es manual con juegos preparados en `SUP-04`. **Requisito para el
-    equipo:** como máximo **`10 min` de centro por cada 100 cigüeñales** en cambio
-    de herramienta; es la condición para sostener la admisión.
+  - `OP-60/110`: se pide ATC con gemela para cada programa y gestión independiente
+    de la vida de cada broca. Una oferta monohusillo sin cargador necesita su
+    propio contraste anual con reposición manual y primera pieza verificada.
   - `OP-30/40/50` (`Komatsu GPM320`): sin almacén interno de fresas de repuesto;
     cambio manual asistido por las dos plumas de columna de `250 kg` descritas en
     [distribución en planta](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
@@ -860,8 +858,71 @@ a otras herramientas).
   los minutos por cambio de herramienta gastada y hasta la primera pieza buena, la
   vida de la fresa interior de `OP-30/40/50` o de la broca de `OP-60` en nuestras
   condiciones, ni el peso de la fresa de la `GPM320` con su soporte (`250 kg` es
-  un supuesto pendiente de confirmación por el fabricante). El tiempo disponible
-  para estos cambios se acota a partir del margen residual de la prueba conjunta.
+  un supuesto pendiente de confirmación por el fabricante). La oferta se evalúa
+  con los tiempos de intervención y las vidas del conjunto completo.
+
+#### Bandas de reposición
+
+La planta nominal del [motor](../src/simulador/planta.py) adopta el escalonamiento
+y las gemelas de la oferta de referencia. Se exigen **2 min como máximo por recarga de brocas de
+OP-60 o de OP-110, 15 min por cambio de disco y 5 min por recarga de cada etapa
+de aluminio**. Son tiempos de máquina parada. La verificación de primera pieza
+tras el disco se suma aparte. Se mantienen los tiempos de muela y torretas de
+la tabla y se exige la banda corta como mínimo. La compra queda condicionada
+a repetir el [contraste anual](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad)
+con la oferta real. Estos topes forman un conjunto ensayado, sin garantía de
+monotonía al cambiar las coincidencias entre paradas, averías y relevos.
+
+Las siguientes entradas de [sensibilidad](../scripts/simulacion/sensibilidades_motor_des.py)
+son hipótesis de compra. Cada pareja indica piezas por juego en las bandas corta y
+larga. La recarga agrupada de dos juegos preajustados ocupa 120 s tras consumir
+ambos en el contraste `parque_atc_corta`. En la oferta de referencia la recarga de aluminio
+se amplía a 300 s. El salto a la gemela queda en ciclo. Se supone espacio para ella también
+en OP-100, pendiente de comprobar con la oferta.
+
+| Operación | Piezas por juego | Intervención en máquina |
+| --- | --- | --- |
+| OP-60 y OP-110 | 100 / 150 y 330 / 500, respectivamente | 300 s por juego manual o recarga agrupada por operación |
+| OP-30/40/50 | 1.200 / 5.000 | 900 s por disco preajustado con pluma, un contador común para las tres operaciones |
+| OP-90 | 4.200 / 5.900 | 1.200 s por muela, diamantado en ciclo |
+| CUL-01 y TAP-01 | 500 / 1.500 | Recarga agrupada por etapa |
+| OP-20 y OP-100 | 300 / 500 | Recarga agrupada por torreta |
+
+La recepción del equipo debe comprobar las prácticas que permiten esos tiempos.
+
+- El control debe avisar antes del agotamiento, pasar a la gemela cualificada y
+  conservar los contadores de ambos programas al alternar amarres. La gestión
+  de grupos de [SINUMERIK ONE](https://cache.industry.siemens.com/dl/files/996/109973996/att_1295726/v1/ONE_tool_manage_fct_man_0724_en-US.pdf)
+  y el [preajuste externo de ZOLLER](https://solutions.zoller.info/de/einstellen-und-messen/home)
+  ilustran funciones complementarias. Se debe demostrar la transferencia de
+  correctores y la detección en máquina de una gemela ausente o fuera de tolerancia.
+  Si el plan de control exige primera pieza, se vuelve a simular con verificación.
+- Para OP-60/110 se comprobarán el alojamiento y el intercambio de la broca más
+  larga con su portaherramientas, así como la presión y el caudal de refrigerante
+  en punta. [WIDMA Flex OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/)
+  ilustra la integración de ATC y refrigeración en taladrado de galerías.
+  [HELLER](https://www.heller.biz/en/services/retrofit-packages/retrofit-packages-finder/products/in-process-tool-breakage-monitoring-vn9100080)
+  comprueba la punta en el almacén durante el cambio. Su detector tiene límites
+  geométricos y de rotura detectable. El proveedor deberá demostrar para cada
+  programa que el control impide usar una broca dañada dentro del umbral acordado.
+  Esta comprobación de herramienta no acredita las dimensiones del taladro.
+- En fresado se cronometra la retirada y el montaje del disco completo. La
+  renovación de plaquitas sobre el juego retirado se hace en SUP-04, como en
+  la separación entre cambio e indexado externo que muestra
+  [WFL](https://www.wfl.at/en/newsroom/news/detail/kurbelwellen-effizient-vorbearbeiten-wfl-setzt-mit-dem-neuen-scheibenfraesaggregat-erneut-einen-hohen-massstab).
+  El proveedor debe confirmar el medio de elevación para la GPM320.
+- En rectificado se distingue el diamantado con compensación CNC sobre la
+  muela instalada, descrito por [JUNKER JUCRANK](https://www.junker-group.com/grinding-machines/products/jucrank/),
+  de la parada para sustituirla y verificar la primera pieza.
+
+Las bandas proceden del diseño del ensayo. El caso de [Seco](https://www.secotools.com/article/case_studies__crankshaft)
+ilustra el fresado por juegos de plaquitas y [Komatsu](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm320)
+exceptúa la GPM320 del cambio sin grúa. [Tyrolit GENIS](https://www.tyrolit.pl/fileadmin/products/doc/eeb80da3120c_gb-0909_genis_rz_low.pdf#page=4)
+ilustra el uso de CBN en cigüeñales de 42CrMo4. Las bandas
+exploran la menor profundidad de OP-110 frente a OP-60, el filo limitante de
+cada etapa de aluminio y el torneado. Los tiempos y esas vidas requieren ensayo
+del proveedor. SUP-04 prepara los juegos fuera de máquina. Su cola, el reafilado
+y las existencias de herramientas quedan fuera del DES.
 
 ### Centros compartidos de `OP-60` y `OP-110`
 

@@ -22,7 +22,6 @@ import planificar_respuesta_averias as resp
 from contrastar_disponibilidad_estocastica import escenario_disponibilidad
 
 DESTINO = "data/fabricacion/resultados/contingencias-98-y-op20.json"
-SEMILLAS_PEORES_98 = (20263052, 20263014, 20263042, 20263022)
 CAMBIO_PARALELO_INICIO_H = 4.0
 PERDIDA_OP20_PARALELO_H = 8.0
 CAMBIO_OP100_H = float(resp.CAMBIO_OP100_H)
@@ -126,7 +125,8 @@ def main() -> None:
     margenes_59 = {
         k: v["margen_h"] for k, v in prev["casos"].items() if v.get("margen_h") is not None
     }
-    peor_clave = min(margenes_59, key=margenes_59.get)
+    peores = sorted(margenes_59, key=margenes_59.get)[:4]
+    peor_clave = peores[0]
     peor_margen = margenes_59[peor_clave]
     deficit_semanal = max(0.0, fiab.cota_semanal_h() - peor_margen)
     turnos_estaticos = math.ceil(deficit_semanal / 8.0)
@@ -137,7 +137,8 @@ def main() -> None:
     )
     esc = escenario_disponibilidad("A980_medidas")
     with paralelo.abrir() as pool:
-        filas = tipo.lanzar(pool, esc, SEMILLAS_PEORES_98, mantenimiento="cov4_vent")
+        semillas = [prev["casos"][k]["semilla"] for k in peores]
+        filas = tipo.lanzar(pool, esc, semillas, mantenimiento="cov4_vent")
     p9_casos = {f"s{f['semilla']}": {"semilla": f["semilla"], **_resumir(f)} for f in filas}
     print(
         "Simulando punto 10 (doble avería OP-20 con preparación paralela a 4 h y retorno fin admisión)...",
@@ -210,7 +211,7 @@ def main() -> None:
                 "margen_min_h": min(v["margen_h"] for v in sin_vuelta if v["margen_h"] is not None),
             },
         },
-        "limite": "Comprobación dirigida sobre las semillas críticas con el cuadrante de 20 semillas; no reemplaza las campañas largas de 59 años ni la matriz completa de respuesta-averias.json, cuyo relanzado queda pendiente de aprobación explícita.",
+        "limite": "Comprobación dirigida sobre las semillas críticas con el cuadrante de 20 semillas; no reemplaza las campañas largas de 59 años ni la matriz completa de respuesta-averias.json.",
     }
     datos.save(DESTINO, documento)
     print(

@@ -1,4 +1,4 @@
-"""Contrastes del DES. Con --anual aísla el reglaje en la primera semilla de fiabilidad."""
+"""Contrastes del DES. Con --anual contrasta reglaje, desgaste y condiciones de compra."""
 
 import argparse
 from bisect import bisect_right
@@ -9,7 +9,7 @@ import paralelo
 import piloto_integrado as piloto
 from corte_anual import horas_de_presencia, politica_nominal
 from simulacion_estocastica.muestreo import flujos
-from simulador import planta
+from simulador import motor, planta
 
 DESTINO = "data/fabricacion/resultados/sensibilidades-motor-des.json"
 PIEZAS = 2400
@@ -64,6 +64,7 @@ def medir(**opciones):
         "salidas_al_corte": resumen["salidas_al_corte"],
         "wip_al_corte": resumen["wip_al_corte"],
         "marcha_s": res.caminata_s,
+        "espera_personal_s": res.espera_personal_s,
         "cola_max": res.pico_cola_recurso,
         "corte_s": corte.instante_s,
         "preparacion_s": corte.preparacion_s,
@@ -96,8 +97,48 @@ def variantes_operativas():
     if PIEZAS <= vida * max(parque[r] for r in husillos.values()):
         raise ValueError("No se garantiza una reposición en cada banco de mecanizado")
     banco = dict.fromkeys(("OP-60", "OP-110"), (vida, 300))
-    yield "taladrado", {"reposicion_herramienta": banco}
-    yield "mecanizado", {"reposicion_herramienta": dict.fromkeys(husillos, (vida, 60)) | banco}
+    for nombre, reglas in (
+        ("taladrado", banco),
+        ("mecanizado", dict.fromkeys(husillos, (vida, 60)) | banco),
+    ):
+        opciones = {"reposicion_herramienta": reglas}
+        yield nombre, opciones
+        yield nombre + "_escalonado", dict(opciones, escalonar_herramientas=True)
+
+    yield "sin_desgaste", {"reposicion_herramienta": {}}
+    for banda in ("corta", "larga"):
+        for modo in ("manual", "atc"):
+            for alcance in ("brocas", "parque"):
+                yield (
+                    f"{alcance}_{modo}_{banda}",
+                    planta.herramientas(
+                        rutas,
+                        manual=modo == "manual",
+                        larga=banda == "larga",
+                        solo_brocas=alcance == "brocas",
+                        recarga_al_s=120,
+                    ),
+                )
+
+
+def contrastes_compra(variantes):
+    """Extremos conjuntos y cambios de un solo factor sobre la banda corta."""
+    for modo in ("manual", "atc"):
+        base = variantes[f"parque_{modo}_corta"]
+        reglas = base["reposicion_herramienta"]
+        brocas = ("OP-60", "OP-110")
+        aluminio = [op for op in reglas if op.startswith(("CUL-", "TAP-"))]
+        limites = {
+            "brocas": dict.fromkeys(brocas, 450 if modo == "manual" else 300),
+            "disco": {"OP-30": 1800},
+            "aluminio": dict.fromkeys(aluminio, planta.RECARGA_ALUMINIO_S),
+        }
+        conjunto = limites["disco"] | limites["aluminio"]
+        if modo == "atc":
+            conjunto |= limites["brocas"]
+        for nombre, cambios in (limites | {"conjunto": conjunto}).items():
+            nuevas = {op: (reglas[op][0], segundos) for op, segundos in cambios.items()}
+            yield f"{nombre}_{modo}", base | {"reposicion_herramienta": reglas | nuevas}
 
 
 def cortes():
@@ -118,11 +159,12 @@ def cortes():
         yield nombre, corte
 
 
-def medir_anual(opciones):
+def medir_anual(opciones, *, detalle=True):
     tarea = {"semilla": fiab.SEMILLA_INICIAL, "reparto": fiab.REPARTO_BASE, **opciones}
     with piloto.capturar() as captura:
         fila = fiab.simular_ano(tarea)
     campos = (
+        "cumple",
         "margen_h",
         "deficit_liberadas",
         "vaciado_agosto_h",
@@ -133,10 +175,13 @@ def medir_anual(opciones):
     resultado = {k: fila[k] for k in campos if k in fila}
     if "error" not in fila:
         res = captura["resultado"]
+        resultado["vacia_al_cierre"] = res.fin_vaciado_pausa_s <= captura["pausa"][0]
+        if not detalle:
+            return resultado
         # Los tiempos acumulados incluyen el vaciado. Descontar solo el cierre sin actividad.
         ultima_s = max(fines[-1] for fines in captura["fines"].values())
         horas = horas_de_presencia(ultima_s, captura["pausa"], fila["vaciado_agosto_h"])
-        parque = planta.entradas()[1]
+        parque = captura["parque"]
         resultado.update(
             horas_hasta_ultima_salida=horas,
             utilizacion={
@@ -153,21 +198,121 @@ def medir_anual(opciones):
     return resultado
 
 
+def evaluar(fila, reserva):
+    margen = fila["margen_h"]
+    neto = None if margen is None else margen - reserva
+    return {
+        "margen_neto_h": neto,
+        "admisible": (
+            fila["cumple"]
+            and neto is not None
+            and neto >= fiab.UMBRAL_MARGEN_NETO_SEMANAL_H
+            and fila["vacia_al_cierre"]
+            and fila["cabe_alm_pt_325"]
+        ),
+    }
+
+
+def resumen_compra(fila, reserva):
+    campos = (
+        "cumple",
+        "margen_h",
+        "vaciado_agosto_h",
+        "vacia_al_cierre",
+        "cabe_alm_pt_325",
+        "error",
+    )
+    return {k: fila[k] for k in campos if k in fila} | evaluar(fila, reserva)
+
+
+def medir_compra(opciones):
+    return medir_anual(opciones, detalle=False)
+
+
+def contraste_cierre(variantes, pool, reserva, campanas):
+    """Aislar factores en la peor prolongación del cierre de las ofertas conjuntas."""
+    candidatas = (
+        (fila["vaciado_agosto_h"], int(semilla))
+        for nombre in ("conjunto_manual", "conjunto_atc")
+        for semilla, fila in campanas.get(nombre, {}).items()
+        if fila.get("vaciado_agosto_h")
+    )
+    if not (peor := max(candidatas, default=None)):
+        return None
+    _, semilla = peor
+    nombres = (
+        "sin_desgaste",
+        "parque_manual_corta",
+        "parque_atc_corta",
+        "aluminio_manual",
+        "brocas_manual",
+        "disco_manual",
+        "brocas_atc",
+        "disco_atc",
+    )
+    tareas = (variantes[n] | {"semilla": semilla} for n in nombres)
+    return {
+        "semilla": semilla,
+        "casos": {
+            n: resumen_compra(f, reserva)
+            for n, f in zip(nombres, pool.map(medir_compra, tareas), strict=True)
+        },
+    }
+
+
+def diagnostico(variantes):
+    reserva = fiab.cota_semanal_h()
+    with paralelo.abrir() as pool:
+        filas = dict(zip(variantes, pool.map(medir_anual, variantes.values()), strict=True))
+        for fila in filas.values():
+            fila.update(evaluar(fila, reserva))
+        campanas = {
+            nombre: {str(fiab.SEMILLA_INICIAL): resumen_compra(filas[nombre], reserva)}
+            for nombre in ("conjunto_manual", "conjunto_atc", "aluminio_atc")
+            if filas[nombre]["admisible"]
+        }
+        casos = [(n, s) for n in campanas for s in fiab.SEMILLAS[1:]]
+        tareas = (variantes[n] | {"semilla": s} for n, s in casos)
+        for (nombre, semilla), fila in zip(casos, pool.map(medir_compra, tareas), strict=True):
+            campanas[nombre][str(semilla)] = resumen_compra(fila, reserva)
+        cierre = contraste_cierre(variantes, pool, reserva, campanas)
+        # Reproducir el caso que motivó adelantar la última admisión.
+        anterior = {"semilla": 20263018, "antelacion_cierre_s": 10 * 3600}
+        control = resumen_compra(medir_compra(anterior), reserva)
+    return filas, {
+        "semilla": fiab.SEMILLA_INICIAL,
+        "reparto_mecanico": fiab.REPARTO_BASE,
+        "huella_config": fiab.huella_configuracion(),
+        "reserva_semanal_h": reserva,
+        "umbral_neto_h": fiab.UMBRAL_MARGEN_NETO_SEMANAL_H,
+        "campanas": campanas,
+        "contraste_cierre": cierre,
+        "control_admision_anterior": anterior | control,
+        "antelacion_cierre_s": planta.ANTELACION_CIERRE_S,
+    }
+
+
+def medir_piloto(opciones):
+    return medir(**opciones)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anual", action="store_true")
-    if parser.parse_args().anual:
+    anual = parser.parse_args().anual
+    motor.compilar()  # Evitar compilaciones simultáneas en los procesos hijos.
+    if anual:
         destino = "data/fabricacion/resultados/diagnostico-reglaje-anual.json"
         variantes = REGLAJE_BASE | REGLAJE_HISTORICO | dict(variantes_operativas())
-        filas = paralelo.mapear(medir_anual, variantes.values())
-        resultados = dict(zip(variantes, filas, strict=True))
-        meta = {
-            "semilla": fiab.SEMILLA_INICIAL,
-            "reparto_mecanico": fiab.REPARTO_BASE,
-            "huella_config": fiab.huella_configuracion(),
-        }
+        variantes.update(contrastes_compra(variantes))
+        resultados, meta = diagnostico(variantes)
     else:
         destino = DESTINO
-        resultados = {nombre: medir(**opciones) for nombre, opciones in casos()}
+        variantes = dict(casos())
+        filas = paralelo.mapear(medir_piloto, variantes.values())
+        resultados = dict(zip(variantes, filas, strict=True))
         meta = {"semilla": planta.SEMILLA, "piezas_por_familia": PIEZAS}
-    datos.save(destino, {**meta, "huella_planta": planta.huella(), "casos": resultados})
+    reglas = {k: v for k, v in variantes.items() if "reposicion_herramienta" in v}
+    datos.save(
+        destino, {**meta, "huella_planta": planta.huella(), "desgaste": reglas, "casos": resultados}
+    )

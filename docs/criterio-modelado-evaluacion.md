@@ -400,7 +400,7 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     fuentes no detallan qué paradas registran como avería, el `99,6 %` sigue siendo hipótesis sin dato propio y no se ha
     podido leer `VDI 3423` íntegra. El reloj operativo del motor avanza durante toda la ocupación
     de máquina (proceso, preparación y espera de operario en máquina ocupada).
-- **Vuelta a producción.** Tras un cambio de amarre, una reposición por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
+- **Vuelta a producción.** Tras un cambio de amarre, una reposición manual por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
   o avería mayor fijada), las máquinas con husillo, la inducción y la equilibradora sacan una
   primera pieza buena comprobada en el puesto durante el tiempo de ensayo de su familia en la CMM
   (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.3/§8.5.1.4; [FAQ 23](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2021/04/IATF-16949-FAQs_April-2021.pdf#page=20)
@@ -460,7 +460,7 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   montaje inicial de puesta en servicio y el recuento estático de estudio de la operación diaria.
   Solo se cobra reglaje cuando existe una intervención real: el cambio de amarre del tercer centro
   compartido de `OP-60/110` (campaña supuesta de `48` piezas, tiempo de preparación del amarre
-  entrante y primera pieza única), la reposición por desgaste en sus sensibilidades, el
+  entrante y primera pieza única), la reposición escalonada por desgaste, el
   calentamiento y primera pieza tras apertura y el MTTR mecánico (sin duplicar inspección). La
   compensación en proceso, el palpado, el soplado y el relevo de bridas ya forman parte del ciclo,
   y el preajuste externo pertenece a `SUP-04`; referencias industriales de control en proceso y
@@ -477,31 +477,55 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   por el tiempo abierto de todas las unidades del banco en esa ventana. La reparación,
   el WIP y las salidas al corte usan la misma instantánea. Las caminatas, los máximos
   de cola y la última salida incluyen el vaciado. Solo se programan preventivos de la
-  ventana de admisión. El tamaño del piloto supera la vida conjunta de las herramientas
-  iniciales de cada banco para que se produzca al menos un cambio por operación ensayada.
-- **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
-  el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
-  entre OP-60 y OP-110. Cada unidad empieza con herramienta nueva para cada operación.
+  ventana de admisión. Solo en el ensayo uniforme se garantiza al menos una
+  reposición por operación. Para las vidas largas se usa el diagnóstico anual.
+- **Desgaste de herramienta.** En el mismo registro, `taladrado` conserva como control
+  la misma intervención manual en OP-60 y OP-110. En los dos ensayos uniformes
+  cada unidad empieza con herramienta nueva. Sus variantes con sufijo `_escalonado`
+  arrancan con ⌊iL/N⌋ usos por operación para la unidad i (desde cero), vida L y
+  N máquinas. Solo cambia el primer intervalo. Se comparan también las esperas
+  acumuladas de personal y las colas máximas por recurso.
   Antes de superar 100 usos, su operario ocupa el centro 300 s y después verifica la
-  primera pieza en el puesto. El límite cubre la sustitución, con la verificación aparte.
+  primera pieza en el puesto. Ese tiempo solo cubre la sustitución.
   Los contadores sobreviven al cambio de amarre. En `mecanizado` se añade un minuto
   por cada 100 usos en los demás husillos, una vez por paso, para comparar la misma
   carga adicional entre bancos. Es una perturbación de ensayo. Ni la frecuencia ni
   el reparto representan vidas medidas. El ATC sigue dentro del ciclo y el preajuste
-  de SUP-04 queda fuera. La referencia omite el desgaste hasta disponer de datos.
+  de SUP-04 queda fuera. El control `sin_desgaste` omite únicamente la reposición.
+  La referencia usa la banda corta con gemelas, recarga de aluminio de 300 s
+  y escalonamiento, según [la configuración de planta](../src/simulador/planta.py)
+  (`herramientas`). En la reproducción se distinguen la recarga, la sustitución
+  manual y la verificación. Si además hay ajuste, la traza conserva el intervalo
+  conjunto que ocupa al operario.
+  Los ensayos escalonados `brocas` y `parque` aíslan el taladrado y añaden el resto
+  de los husillos, respectivamente. Cruzan cambio manual o ATC en OP-60/110 con
+  las dos [bandas de vida](rutas-fabricacion.md#bandas-de-reposición).
+  Solo la recarga de gemelas cualificadas con preajuste externo y control en máquina
+  queda exenta de verificación adicional por desgaste. La sustitución manual de
+  broca, disco o muela la exige. Si coincide otra causa, se mantiene una única
+  comprobación de primera pieza.
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.
 - **Cierre de agosto.** La línea debe quedar sin piezas al cerrar, como en
   [Škoda](https://www.skoda-media.de/press/detail/1967/), que vacía sus líneas de montaje al empezar las
   vacaciones, o en la [lista de parada](https://supplier.methode.com/wp-content/uploads/2022/05/G-MW-01-Shutdown_Startup-Checklist.xlt)
-  que Methode pide a sus proveedores. Por eso la admisión para `10 h` antes (`ANTELACION_CIERRE_S`): es
-  lo que tarda en salir la última pieza de cigüeñal, la línea más larga, y algo de reserva. No se han
-  encontrado horas publicadas para líneas de mecanizado, así que el valor sale del modelo. En los años
-  con la base se vacía antes de cerrar. Con averías largas
+  que Methode pide a sus proveedores. Se detiene la admisión medio día antes del cierre
+  (`ANTELACION_CIERRE_S`) para dejar margen al vaciado de cigüeñal con reposiciones
+  y bajas. Es una decisión de calendario de esta planta. El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
+  permite comparar el corte anterior (`diagnostico-reglaje-anual.json#/control_admision_anterior`)
+  con la misma semilla de `/campanas/aluminio_atc`. En la referencia se exige la línea vacía al cierre. Con averías largas
   (`A996_largas`) o en planta peor (`A980_ZF`), el vaciado puede prolongarse ya dentro del cierre
   (lo que requiere personal presente), y esas horas cuentan en el plazo una sola vez. Las piezas
   que dejan de entrar se admiten al final del año.
+  El vaciado previo al cierre también se documenta en [Figueruelas](https://www.heraldo.es/noticias/economia/2021/04/10/opel-psa-ajusta-el-calendario-de-vacaciones-este-ano-al-cambio-del-sistema-de-gestion-en-la-fabrica-1483859.html)
+  con motivo de un cambio de sistema de gestión. Para el rearranque se propone
+  conciliar las existencias físicas de preformas, piezas en curso y producto
+  terminado con el registro de planta, siguiendo la [lista de QAD y Quistem](https://connect.qad.com/documents/checklists/operational-restart-readiness-checklist-and-case-study.pdf#page=6).
+  El plan de control identificará la última pieza conforme y la primera
+  comprobada al reabrir, según la estrategia de inspección de [Bosch](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/quality_docs/specific_regulations/supplier-quality-requirements.pdf#page=14).
+  Estas prácticas orientan el cierre y la liberación del proceso. La antelación
+  se contrasta en el DES y la comprobación al reabrir ya figura en el ciclo.
 - **Laboratorio.** El técnico lleva las muestras y no ensaya mientras tanto.
 - **Cuello de tapa.** `TAP-01` marca el caudal de tapa. Con la línea saturada supera la admisión
   (`personal-ciguenal.json#/caudales/matriz`), pero con poca holgura. Ni otra persona ni otro banco o
@@ -722,7 +746,7 @@ más que en la planta; además, alguna rutinaria sorteada puede pasar de `8 h`. 
 vehículos de una subflota coinciden averiados y el técnico tarda, el segundo puede quedarse sin la
 reserva cuando vuelve a estar libre.
 
-Quedan fuera del alcance digital el desgaste, la gestión de existencias del almacén de repuestos
+Quedan fuera del alcance digital el envejecimiento de los equipos, la gestión de existencias del almacén de repuestos
 (dos averías seguidas del mismo conjunto encontrarían el almacén vacío) y la valoración del primer
 juego de conjuntos (máquinas y AGV), que depende de ofertas de proveedores sin tarifa publicada;
 los [recambios](costes-fabricacion.md#costes-complementarios-del-cierre) cubren solo la reposición
@@ -990,10 +1014,10 @@ del plazo y de la reserva de producto terminado se consulta en `/decision_predec
 del estudio de fiabilidad y en `averias-por-tipo.json#/planta_adoptada/decision`.
 La decisión de conservar las existencias adicionales de entrada se apoya en el
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-(`traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`). El desgaste sigue
-como sensibilidad hasta disponer de las vidas de herramienta y los tiempos de cambio
-del equipo ofertado. Antes de aceptar esos tiempos hay que verificar el margen neto
-y el vaciado de agosto con ellos.
+(`traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`). La referencia
+incluye las [condiciones de reposición](rutas-fabricacion.md#bandas-de-reposición)
+como hipótesis de diseño. Antes de aceptar una oferta hay que repetir la comprobación
+del margen neto y del vaciado de agosto con sus vidas y tiempos efectivos.
 
 El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
 con `--anual` compara la primera semilla nominal con las mismas bajas y el mismo reparto
@@ -1010,6 +1034,23 @@ divide proceso y preparación por las horas de presencia de todas las unidades d
 banco hasta la última salida, incluido el vaciado y descontado el cierre sin actividad.
 El margen de fin de año no compensa un vaciado tardío en agosto. Estas sensibilidades
 no acreditan vidas de herramienta ni sustituyen la campaña de fiabilidad.
+
+Para la compra se conserva el calendario nominal, incluido el corte anticipado de
+admisión. El diagnóstico guarda las entradas por operación en `/desgaste` y los
+ensayos de un solo factor y conjuntos en `/casos`. En banda corta se amplía por
+separado el cambio de brocas a 450 s manual o 300 s con ATC, el disco a 1.800 s
+y la recarga de aluminio a 300 s. Los ensayos conjuntos combinan disco y aluminio
+con 300 s de taladrado por intervención en ambas arquitecturas. El contraste
+`/contraste_cierre` aísla los factores en la réplica con mayor prolongación
+del vaciado de agosto entre las dos ofertas conjuntas, si la hay.
+
+En `diagnostico-reglaje-anual.json#/campanas` se exige en cada semilla nominal
+el cupo en plazo, al menos 8 h tras descontar la reserva semanal, capacidad en
+ALM-PT y planta vacía al empezar el cierre, sin redondear el instante. La
+[oferta de referencia](rutas-fabricacion.md#bandas-de-reposición) corresponde a
+`aluminio_atc`, que amplía solo la recarga de aluminio frente a `parque_atc_corta`.
+La selección reutiliza la muestra de contraste. No constituye una estimación
+independiente de fiabilidad ni acredita una frontera continua de tiempos admisibles.
 
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)
@@ -1607,7 +1648,7 @@ equivalen a personal retirable.
   la banda de `A_T` en la que cambia de signo el margen de la semilla crítica
   (`fiabilidad-plazo-cobertura-continua.json#/bloque_c_robustez_y_equilibrio/valores_equilibrio_semilla_critica/A_T`),
   que mantiene fija la reparación media y da aparte el corte neto de la reserva semanal. Es una
-  sensibilidad local de esa semilla, sin desgaste a lo largo del año. Si con datos de planta se
+  sensibilidad local de esa semilla, con tasa de avería independiente de la edad del equipo. Si con datos de planta se
   estudiaran políticas de preventivo, el mínimo sería una ley Weibull (`β ≥ 1`, que con `β = 1` es
   la exponencial actual) sobre horas ocupadas, con edad virtual por máquina, reparación mínima tras
   avería y restauración proporcional en cada preventivo (Kijima II o ARA∞), sin volver a sortear la

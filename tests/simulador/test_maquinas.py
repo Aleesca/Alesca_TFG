@@ -24,13 +24,50 @@ def test_herramienta_nueva_por_unidad_y_cambio_antes_de_exceder_su_vida():
     assert res.preparacion_s["m"] == 7
 
 
-def test_una_verificacion_por_pieza_aunque_coincidan_apertura_reglaje_y_desgaste():
+@pytest.mark.parametrize(
+    "opciones", [{"escalonar_herramientas": True}, {"recargas_preajustadas": ("m",)}]
+)
+def test_no_se_configura_un_cambio_sin_herramienta(opciones):
+    with pytest.raises(ValueError, match="sin reposición"):
+        motor.simular({"CUL": (paso("m", 1),)}, {"m": 1}, [motor.Llegadas("CUL", 1, 0)], **opciones)
+
+
+def test_escalonamiento_redondea_hacia_abajo():
+    res = motor.simular(
+        {"CUL": (paso("m", 1),)},
+        {"m": 3},
+        [motor.Llegadas("CUL", 21, 10)],
+        reparto_rotativo=True,
+        escalonar_herramientas=True,
+        reposicion_herramienta={"m": (4, 2)},
+        comprobar=True,
+    )
+    assert [i for i, fin in enumerate(_fines_paso(res)) if fin == i * 10 + 3] == [8, 10, 12, 20]
+
+
+@pytest.mark.parametrize(("preajustadas", "fin"), [((), 57), (("m",), 37)])
+def test_recarga_solo_exime_su_propia_verificacion(preajustadas, fin):
+    res = simular_turnos(
+        {"CUL": (paso("m", 10),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 3, 0)],
+        ventana=(0, 100),
+        verificacion_s={"m": 20},
+        reposicion_herramienta={"m": (2, 7)},
+        recargas_preajustadas=preajustadas,
+    )
+    assert fines(res) == [10, 20, fin]
+
+
+@pytest.mark.parametrize("preajustadas", [(), ("m",)])
+def test_una_verificacion_por_pieza_aunque_coincidan_apertura_reglaje_y_desgaste(preajustadas):
     res = simular_turnos(
         {"CUL": (paso("m", 10, preparacion_s=5, lote=2),)},
         {"m": 1},
         [motor.Llegadas("CUL", 4, 0)],
         ventana=(0, 100),
         aperturas_s=(0,),
+        recargas_preajustadas=preajustadas,
         verificacion_s={"m": 20},
         reposicion_herramienta={"m": (2, 7)},
     )

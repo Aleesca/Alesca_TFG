@@ -142,6 +142,7 @@ struct Suboperacion {
     int nombre, contador, lote_preparacion;
     Tiempo preparacion, proceso;
     int vida;
+    bool verificar_cambio;
     double cambio;
     vector<int> usos;  // Por unidad física, también cuando alterna amarres.
     vector<Segmento> fases;
@@ -552,7 +553,7 @@ public:
 private:
     // Caso.
     void leer_plantilla(Lector& caso);
-    void leer_rutas(Lector& caso);
+    void leer_rutas(Lector& caso, bool desgaste);
     void leer_averias(Lector& caso);
     void leer_ley(Lector& caso, Ley& ley);
     void leer_flujos_averia(Lector& caso, SorteoAverias& s);
