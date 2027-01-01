@@ -20,9 +20,10 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from functools import cache
 from pathlib import Path
 
@@ -32,10 +33,12 @@ import almacen_datos as datos
 VECES_MAX = 6
 # Ningún cálculo llega a la mitad; uno que lo supere se ha quedado colgado.
 LIMITE_S = 1800
-SIMULTANEAS = 4
+PRESUPUESTO_CPU = 8
+SIMULTANEAS = PRESUPUESTO_CPU
 NUCLEO = datos.ROOT / "src/simulador/nucleo"
 # Guardan valores o reparten trabajo: cambiarlos no cambia ningún resultado.
 SIN_EFECTO = ("almacen_datos.py", "paralelo.py")
+_CUPO_HILO = threading.local()
 # Cada cálculo va detrás de los que lee, salvo donde se leen entre sí. Lo de una misma línea va a la
 # vez; los que reparten su trabajo entre procesos van solos.
 TAREAS = tuple(
@@ -163,16 +166,27 @@ def _analizar(archivo):
 
 
 @cache
-def huella_codigo(orden):
-    """Huella de los guiones de la orden, de todo lo que importan y del motor si lo usan."""
-    pendientes = {datos.ROOT / "scripts" / parte.split()[0] for parte in orden.split(" && ")}
-    huellas = {}
+def _dependencias_codigo(orden):
+    """Huellas de los archivos de ``orden`` y si alguno importa ``paralelo`` o ``simulador``."""
+    pendientes = {datos.ROOT / "scripts" / p.split()[0] for p in orden.split(" && ")}
+    huellas, paralelo = {}, False
     while pendientes:
         archivo = pendientes.pop()
+        if not archivo.is_file() or archivo.as_posix() in huellas:
+            continue
         huellas[archivo.as_posix()], importados = _analizar(archivo)
-        pendientes |= {
-            i for i in importados if i.as_posix() not in huellas and i.name not in SIN_EFECTO
-        }
+        for imp in importados:
+            if imp.name == "paralelo.py" or "simulador" in imp.parts:
+                paralelo = True
+            if imp.as_posix() not in huellas and imp.name not in SIN_EFECTO:
+                pendientes.add(imp)
+    return huellas, paralelo
+
+
+@cache
+def huella_codigo(orden):
+    """Huella de los guiones de la orden, de todo lo que importan y del motor si lo usan."""
+    huellas = dict(_dependencias_codigo(orden)[0])
     if any("simulador" in nombre for nombre in huellas):
         for fuente in NUCLEO.iterdir():
             # Un ``.cpp`` con módulo propio, como ``puertas``, solo cuenta para quien lo importa.
@@ -248,15 +262,68 @@ def _lanzar(guion, argumentos, entorno):
 def ejecutar(orden):
     """Ejecuta un cálculo y devuelve lo que hay que recordar de él; falla si termina con error."""
     inicio = time.perf_counter()
+    cupo = getattr(_CUPO_HILO, "cupo", None)
+    extra_env = {"TFG_PROCESOS_MAX": str(cupo)} if cupo is not None else {}
     with tempfile.TemporaryDirectory(prefix="regenerar-") as carpeta:
         for parte in orden.split(" && "):
             if parte in REANUDAN:
                 datos.unlink(REANUDAN[parte], missing_ok=True)
             guion, *argumentos = parte.split()
-            _lanzar(guion, argumentos, {**os.environ, datos.REGISTRO: carpeta, "PYTHONUTF8": "1"})
+            _lanzar(
+                guion,
+                argumentos,
+                {**os.environ, **extra_env, datos.REGISTRO: carpeta, "PYTHONUTF8": "1"},
+            )
         accesos = leer_accesos(carpeta)
     segundos = round(time.perf_counter() - inicio, 1)
     return {"codigo": huella_codigo(orden), **accesos, "segundos": segundos}
+
+
+def _es_paralelo(orden):
+    """Indica si algún guion de la orden importa ``paralelo`` o ``simulador``."""
+    return _dependencias_codigo(orden)[1]
+
+
+def construir_grafo(tareas, estado):
+    """DAG de dependencias reales desde ``estado``; en frío o en ciclos respeta el orden de ``tareas``."""
+    linea = {o: idx for idx, g in enumerate(tareas) for o in g}
+    pos = {o: i for i, o in enumerate(linea)}
+    productores = {}
+    for o in pos:
+        for nombre, *_ in estado.get(o, {}).get("escribe", ()):
+            productores.setdefault(nombre, []).append(o)
+
+    deps = {o: set() for o in pos}
+    for o, pos_o in pos.items():
+        info = estado.get(o)
+        if not info or ("lee" not in info and "escribe" not in info):
+            deps[o] = {x for x, l in linea.items() if l < linea[o]}
+            continue
+        escritos = {n for n, *_ in info.get("escribe", ())}
+        for nombre, *_ in info.get("lee", ()):
+            for p in productores.get(nombre, ()):
+                leidos_p = {n for n, *_ in estado.get(p, {}).get("lee", ())}
+                if p != o and not (leidos_p & escritos and pos[p] > pos_o):
+                    deps[o].add(p)
+        for nombre in escritos:
+            deps[o].update(x for x in productores.get(nombre, ()) if pos[x] < pos_o)
+    return deps
+
+
+def _ejecutar_con_cupo(orden, cupo):
+    _CUPO_HILO.cupo = cupo
+    try:
+        return ejecutar(orden)
+    finally:
+        _CUPO_HILO.cupo = None
+
+
+def _asignar_cupo(orden, libres, otra_par, usados):
+    if not _es_paralelo(orden):
+        return int(libres >= 1)
+    if otra_par and libres >= PRESUPUESTO_CPU:
+        return PRESUPUESTO_CPU // 2
+    return min(libres, PRESUPUESTO_CPU) if libres >= PRESUPUESTO_CPU // 2 or usados == 0 else 0
 
 
 def pendientes(grupo, estado, fallidos=()):
@@ -267,37 +334,72 @@ def pendientes(grupo, estado, fallidos=()):
 
 
 def main():
-    """Repite lo pendiente hasta que todo queda al día; termina con error si algo falla."""
+    """Repite lo pendiente siguiendo el DAG de dependencias con presupuesto global de CPU."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--listar", action="store_true", help="no ejecuta nada")
-    listar = parser.parse_args().listar
     memoria = datos.database_path().parent / "regenerar.json"
     estado = json.loads(memoria.read_text(encoding="utf-8")) if memoria.exists() else {}
-    if listar:
+    if parser.parse_args().listar:
         for grupo in TAREAS:
             for orden, por in pendientes(grupo, estado).items():
                 print(f"{orden}: {por}")
         return
-    fallidos, veces = {}, Counter()
-    while lote := next(filter(None, (pendientes(g, estado, fallidos) for g in TAREAS)), None):
-        for orden, por in lote.items():
-            print(f"{time.strftime('%H:%M')} {orden}: {por}", flush=True)
-        with ThreadPoolExecutor(SIMULTANEAS) as hilos:
-            futuros = {orden: hilos.submit(ejecutar, orden) for orden in lote}
-        veces.update(list(lote))
-        for orden, futuro in futuros.items():
-            if error := futuro.exception():
-                fallidos[orden] = str(error)
-            else:
-                estado[orden] = futuro.result()
-                print(f"      {estado[orden]['segundos']:6.1f} s  {orden}", flush=True)
-                if veces[orden] == VECES_MAX:
-                    fallidos[orden] = f"se ha repetido {VECES_MAX} veces"
-            if orden in fallidos:
-                print(f"      FALLA {orden}\n{fallidos[orden]}", flush=True)
-        memoria.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
+    todas = [orden for grupo in TAREAS for orden in grupo]
+    posicion = {orden: i for i, orden in enumerate(todas)}
+    fallidos, veces, activos, en_curso, usados = {}, Counter(), {}, set(), 0
+
+    with ThreadPoolExecutor(PRESUPUESTO_CPU) as hilos:
+
+        def lanzar(orden, cupo, por):
+            nonlocal usados
+            print(f"{time.strftime('%H:%M')} [{cupo}c] {orden}: {por}", flush=True)
+            activos[hilos.submit(_ejecutar_con_cupo, orden, cupo)] = (orden, cupo)
+            en_curso.add(orden)
+            veces[orden] += 1
+            usados += cupo
+
+        while True:
+            deps = construir_grafo(TAREAS, estado)
+            por_hacer = {
+                o: por
+                for o in todas
+                if o not in fallidos and o not in en_curso and (por := motivo(o, estado))
+            }
+            if not por_hacer and not activos:
+                break
+            bloqueantes = set(por_hacer) | en_curso
+            listas = sorted(
+                (o for o in por_hacer if not (deps[o] & bloqueantes)),
+                key=lambda o: (-estado.get(o, {}).get("segundos", 0.0), posicion[o]),
+            )
+            for idx, orden in enumerate(listas):
+                libres = PRESUPUESTO_CPU - usados
+                if libres <= 0:
+                    break
+                otra_par = any(_es_paralelo(o) for o in listas[idx + 1 :])
+                if cupo := _asignar_cupo(orden, libres, otra_par, usados):
+                    lanzar(orden, cupo, por_hacer[orden])
+            if not activos:
+                sig = min(por_hacer, key=posicion.__getitem__)
+                lanzar(sig, PRESUPUESTO_CPU if _es_paralelo(sig) else 1, por_hacer[sig])
+
+            terminados, _ = wait(activos, return_when=FIRST_COMPLETED)
+            for futuro in terminados:
+                orden, cupo = activos.pop(futuro)
+                en_curso.discard(orden)
+                usados -= cupo
+                if error := futuro.exception():
+                    fallidos[orden] = str(error)
+                else:
+                    estado[orden] = futuro.result()
+                    print(f"      {estado[orden]['segundos']:6.1f} s  {orden}", flush=True)
+                    if veces[orden] == VECES_MAX:
+                        fallidos[orden] = f"se ha repetido {VECES_MAX} veces"
+                if orden in fallidos:
+                    print(f"      FALLA {orden}\n{fallidos[orden]}", flush=True)
+            memoria.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
     if fallidos:
         raise SystemExit(f"Sin regenerar: {', '.join(fallidos)}")
 

@@ -17,6 +17,8 @@ from bisect import bisect_left
 from datetime import date, timedelta
 from itertools import accumulate
 
+import numpy as np
+
 import almacen_datos as datos
 import cerrar_capacidad as cierre
 import corte_anual
@@ -103,11 +105,8 @@ def comprobar_entregas(familia, liberadas_por_hora, citas, eta):
 
 def serie_desde_fines(fines_s, pausa_s, vaciado_h):
     """Liberadas por hora de presencia a partir de los fines (s) de una familia en una trayectoria."""
-    horas = [int(corte_anual.horas_de_presencia(t, pausa_s, vaciado_h)) for t in fines_s]
-    serie = [0] * (max(horas) + 1)
-    for h in horas:
-        serie[h] += 1
-    return serie
+    horas = corte_anual.horas_de_presencia(np.fromiter(fines_s, float), pausa_s, vaciado_h)
+    return np.bincount(horas.astype(np.intp)).tolist()
 
 
 def serie_retardada(cupo, takt, pausa_s, vaciado_h, retraso_h):

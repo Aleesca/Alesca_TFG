@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <deque>
 #include <limits>
+#include <mutex>
 #include <set>
 #include <utility>
 #include <vector>
@@ -31,8 +32,8 @@ inline int cociente(double a, double b) {
     return static_cast<int>(std::lround((a - std::fmod(a, b)) / b));
 }
 
-// Escribe ``bloque`` sorteos del flujo pedido, en el orden en que los daría NumPy.
-using PedirSorteos = bool (*)(int flujo, double* destino, int bloque);
+// Escribe ``bloque`` sorteos del flujo pedido de ``replica``, en el orden en que los daría NumPy.
+using PedirSorteos = bool (*)(int replica, int flujo, double* destino, int bloque);
 using Exponencial = double (*)(double);
 
 // Orden de los eventos simultáneos. Corte y horizonte solo miden: no mueven la planta.
@@ -546,7 +547,8 @@ struct RegistroCola {
 
 class Motor {
 public:
-    Motor(Lector& caso, PedirSorteos pedir, Exponencial exponencial);
+    Motor(Lector& caso, PedirSorteos pedir, int replica, std::mutex* mutex_sorteos,
+          Exponencial exponencial);
     void correr();
     void escribir(Escritor& salida);
 
@@ -782,7 +784,7 @@ private:
     // Medida.
     void comprobar_conservacion();
     void comprobar_piezas(int familia);
-    void comprobar_personal() const;
+    void comprobar_personal();
     void capturar_corte(double instante);
     void liquidar();
     void escribir_wip(Escritor& e) const;
@@ -791,6 +793,8 @@ private:
 
     // Datos del caso.
     PedirSorteos pedir_sorteos;
+    int replica_lote;
+    std::mutex* mutex_sorteos;
     Exponencial exponencial;
     double horizonte, limite_eventos;
     bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;
@@ -909,6 +913,8 @@ private:
     double fin_vaciado_pausa = NADA, fin_vaciado = NADA;
 
     int revisiones = 0;
+    vector<int> libres_revision, peticiones_revision;
+    vector<vector<char>> asignadas_revision;
     int capturas = 0;
     Escritor capturado;
 };

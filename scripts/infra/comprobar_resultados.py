@@ -121,8 +121,9 @@ def comprobar(orden):
         return len(texto + suffix)
 
     def comparar_texto(ruta, texto, **opciones):
-        # El almacén anota fuera del repositorio que ha restaurado su base.
-        if not ruta.resolve().is_relative_to(datos.ROOT):
+        # El almacén anota fuera del repositorio y el motor compila en build/.
+        resuelta = ruta.resolve()
+        if not resuelta.is_relative_to(datos.ROOT) or resuelta.is_relative_to(datos.ROOT / "build"):
             return escribir(ruta, texto, **opciones)
         if ruta.read_text(encoding="utf-8") != texto:
             fallos.append(f"{ruta.name}: cambia el archivo generado")

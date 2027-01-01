@@ -50,6 +50,17 @@ def test_retraso_de_flujo_no_incluye_el_cierre():
     assert fila["h_liberacion_cupo"] == pytest.approx(50 / 3600)
 
 
+def test_cupo_parcial_con_adelantamientos_y_salida_exacta_al_corte():
+    corte = HORAS * 3600
+    piezas = [(2, corte, corte + 7200), (1, corte - 3600, corte), (0, 0, corte + 3600)]
+    fila = resumir_familia(piezas, (corte * 2, corte * 3), 0, 2)
+    assert fila["h_ultima_entrada"] == HORAS - 1
+    assert fila["h_liberacion_cupo"] == HORAS + 1
+    assert fila["liberadas_hasta_corte"] == 1
+    assert fila["retraso_flujo_h"]["p50"] == 2
+    assert fila["retraso_flujo_h"]["max"] == HORAS + 1
+
+
 def _trayectoria(criterio, *, en_curso=0, sin_admitir=0, cadencia=54.0, mant="cov3", **caso):
     """Trayectoria sintética con su estado al corte de 5.640 h."""
     familias = {}

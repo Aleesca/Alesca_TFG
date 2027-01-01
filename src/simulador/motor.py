@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
+import threading
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -1834,29 +1837,55 @@ _RAIZ = Path(__file__).resolve().parents[2]
 _NUCLEO = Path(__file__).resolve().parent / "nucleo"
 # Sin contracción de productos y sumas, los decimales no dependen del procesador.
 _OPCIONES_CPP = ("-std=c++20", "-O3", "-g0", "-shared", "-ffp-contract=off")
+_CACHE_UMBRAL_DATOS = 50_000  # ~réplicas anuales; evita escribir caché en micropruebas.
 _PEDIR = ctypes.CFUNCTYPE(
-    ctypes.c_bool, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
+    ctypes.c_bool, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
 )
 _EXP = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_double)
+_HILOS_MAX = 8
+_CAMPOS_RNG = frozenset(
+    {
+        "rng_ciclos",
+        "rng_fallos",
+        "rng_ciclos_por_clave",
+        "rng_fallos_por_unidad",
+        "rng_mantenimiento",
+        "rng_lab",
+        "rng_flota",
+    }
+)
+
+
+@cache
+def _huella_nucleo() -> str:
+    """SHA-256 completo de las opciones de compilación y de todas las fuentes C++."""
+    huella = hashlib.sha256(" ".join(_OPCIONES_CPP).encode())
+    for fuente in (*sorted(_NUCLEO.glob("*.cpp")), _NUCLEO / "motor.hpp"):
+        huella.update(fuente.read_bytes())
+    return huella.hexdigest()
 
 
 def compilar() -> Path:
     """Compila el núcleo en ``build/`` si no está ya para estas fuentes."""
     fuentes = sorted(_NUCLEO.glob("*.cpp"))
-    huella = hashlib.sha256(" ".join(_OPCIONES_CPP).encode())
-    for fuente in (*fuentes, _NUCLEO / "motor.hpp"):
-        huella.update(fuente.read_bytes())
     sufijo = ".dll" if sys.platform == "win32" else ".so"
-    destino = _RAIZ / "build" / f"motor-{huella.hexdigest()[:16]}{sufijo}"
+    destino = _RAIZ / "build" / f"motor-{_huella_nucleo()[:16]}{sufijo}"
     if destino.exists():
         return destino
     destino.parent.mkdir(exist_ok=True)
     # Varias corridas pueden compilar a la vez: cada una en su carpeta, y gana la primera.
+    # Los módulos del motor se compilan en una sola unidad (unity build) para inlining entre TUs.
     with tempfile.TemporaryDirectory(prefix="compilando-", dir=destino.parent) as carpeta:
         provisional = Path(carpeta) / destino.name
-        orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP]
+        motor_cpp = [f for f in fuentes if f.stem not in ("muelles", "puertas")]
+        otras_cpp = [f for f in fuentes if f.stem in ("muelles", "puertas")]
+        unidad = Path(carpeta) / "motor_unity.cpp"
+        unidad.write_text(
+            "\n".join(f'#include "{f.as_posix()}"' for f in motor_cpp) + "\n", encoding="utf-8"
+        )
+        orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP, f"-I{_NUCLEO}"]
         proceso = subprocess.run(
-            [*orden, "-o", str(provisional), *map(str, fuentes)],
+            [*orden, "-o", str(provisional), str(unidad), *map(str, otras_cpp)],
             check=False,
             capture_output=True,
             text=True,
@@ -1876,73 +1905,267 @@ def compilar() -> Path:
 @cache
 def _biblioteca():
     """Carga el núcleo y la exponencial con la que NumPy sortea la lognormal."""
+    ptr = ctypes.POINTER(ctypes.c_double)
     nucleo = ctypes.CDLL(str(compilar()))
-    nucleo.simular.restype = ctypes.c_int
-    nucleo.simular.argtypes = [
-        ctypes.c_void_p,
+    nucleo.soltar.restype, nucleo.soltar.argtypes = None, [ptr]
+    nucleo.simular_lote.restype = ctypes.c_int
+    nucleo.simular_lote.argtypes = [
+        ctypes.POINTER(ptr),
+        ctypes.POINTER(ctypes.c_size_t),
         ctypes.c_size_t,
+        ctypes.c_int,
         _PEDIR,
         _EXP,
-        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+        ctypes.POINTER(ptr),
         ctypes.POINTER(ctypes.c_size_t),
         ctypes.c_char_p,
         ctypes.c_size_t,
     ]
-    nucleo.soltar.restype = None
-    nucleo.soltar.argtypes = [ctypes.POINTER(ctypes.c_double)]
     matematica = ctypes.CDLL("ucrtbase" if sys.platform == "win32" else None)
     return nucleo, ctypes.cast(matematica.exp, _EXP)
 
 
-def simular(rutas, parque, llegadas, **opciones) -> Resultado:
-    """Simula una réplica con las ``Opciones`` dadas.
+@cache
+def fijar_nucleos_rendimiento() -> None:
+    """En Windows limita el proceso a un hilo por núcleo de rendimiento (8 P-cores)."""
+    if os.name != "nt":
+        return
+    kernel, largo = ctypes.WinDLL("kernel32"), ctypes.c_ulong()
+    kernel.GetSystemCpuSetInformation(None, 0, ctypes.byref(largo), None, 0)
+    if not largo.value:
+        return
+    memoria = ctypes.create_string_buffer(largo.value)
+    kernel.GetSystemCpuSetInformation(memoria, largo, ctypes.byref(largo), None, 0)
+    registros = [memoria.raw[i : i + 32] for i in range(0, largo.value, 32)]
+    rapida = max(r[18] for r in registros)
+    mascara = sum(1 << h for h in {r[15]: r[14] for r in registros if r[18] == rapida}.values())
+    kernel.SetProcessAffinityMask(ctypes.c_void_p(-1), ctypes.c_size_t(mascara))
 
-    ``rutas`` da los pasos de cada familia y ``parque``, las unidades de cada recurso.
-    """
-    o = Opciones(**opciones)
-    # La validación y la codificación recorren estas entradas más de una vez.
+
+def _limite_hilos(hilos: int | None) -> int:
+    env = os.environ.get("TFG_PROCESOS_MAX")
+    techo = max(1, min(_HILOS_MAX, int(env))) if env else _HILOS_MAX
+    if hilos is not None and hilos < 1:
+        raise ValueError("hilos debe ser positivo")
+    return techo if hilos is None else min(hilos, techo)
+
+
+def _sorteos_de_variante(caso_base: _Caso, o: Opciones) -> list[Callable]:
+    """Reconstruye los flujos de sorteo con la misma numeración que ``caso_base``."""
+    sorteos, flujos = [], {}
+
+    def flujo(gen, dist: str) -> None:
+        if gen is not None and (clave := (id(gen), dist)) not in flujos:
+            flujos[clave] = len(sorteos)
+            sorteos.append(getattr(gen, dist))
+
+    def averia(gen, ley: LeyFallo | None) -> None:
+        tipos = _tipos(ley) if ley else ()
+        flujo(gen, "standard_exponential")
+        if any(t.sigma_reparacion is not None for t in tipos):
+            flujo(gen, "standard_normal")
+        if len(tipos) > 1:
+            flujo(gen, "random")
+
+    for nombre, n in caso_base.parque.items():
+        ley = caso_base.ley(nombre)
+        for i in range(n):
+            gen = (
+                o.rng_fallos
+                if o.rng_fallos_por_unidad is None
+                else o.rng_fallos_por_unidad.get((nombre, i))
+            )
+            averia(gen, ley)
+    for f in caso_base.familias:
+        for p in caso_base.rutas[f]:
+            gen = (
+                o.rng_ciclos
+                if o.rng_ciclos_por_clave is None
+                else o.rng_ciclos_por_clave.get((f, p.recurso))
+            )
+            flujo(gen, "standard_normal")
+    if o.cadenas is not None:
+        for g in o.flota:
+            averia(o.rng_flota.get(g), o.leyes_flota.get(g))
+    if o.turno_s is not None:
+        flujo(o.rng_lab, "random")
+        flujo(o.rng_mantenimiento, "random")
+    return sorteos
+
+
+def _cache_dir() -> Path:
+    return Path(os.environ.get("TFG_CACHE_DES_DIR") or (_RAIZ / "build" / "cache-des"))
+
+
+def _clave_cache(datos: np.ndarray, sorteos: Sequence[Callable]) -> str | None:
+    """SHA-256 de (binario C++, payload binario del caso y estado/estructura de los RNG)."""
+    alias: dict[int, int] = {}
+    estados, flujos = [], []
+    for fn in sorteos:
+        gen = getattr(fn, "__self__", None)
+        if not isinstance(gen, np.random.Generator):
+            return None
+        if (gid := id(gen)) not in alias:
+            alias[gid] = len(alias)
+            estados.append(json.dumps(gen.bit_generator.state, sort_keys=True))
+        flujos.append((alias[gid], fn.__name__))
+    h = hashlib.sha256(_huella_nucleo().encode("ascii"))
+    h.update(memoryview(datos).cast("B"))
+    h.update(json.dumps([flujos, estados], separators=(",", ":")).encode("utf-8"))
+    return h.hexdigest()
+
+
+def _guardar_cache(clave: str, vista: np.ndarray) -> None:
+    ruta = _cache_dir() / clave[:2] / f"{clave}.f64"
+    if ruta.exists():
+        return
+    try:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        tmp = ruta.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+        vista.tofile(tmp)
+        try:
+            os.replace(tmp, ruta)
+        except PermissionError:
+            tmp.unlink(missing_ok=True)
+        limite = int(float(os.environ.get("TFG_CACHE_DES_MAX_GB", "4")) * 1024**3)
+        entradas = sorted(
+            (st.st_mtime, st.st_size, p) for p in _cache_dir().rglob("*.f64") if (st := p.stat())
+        )
+        total = sum(tam for _, tam, _ in entradas)
+        for _, tam, p in entradas:
+            if total <= limite:
+                break
+            p.unlink(missing_ok=True)
+            total -= tam
+    except OSError:
+        return
+
+
+def simular_lote(
+    rutas,
+    parque,
+    llegadas,
+    variantes: Sequence[Mapping[str, object]],
+    *,
+    hilos: int | None = None,
+    usar_cache: bool | None = None,
+    **opciones_comunes,
+) -> list[Resultado]:
+    """Simula un lote en C++ con ``std::thread`` (P-cores), reutilizando serialización y caché."""
+    if not variantes:
+        return []
     llegadas = tuple(llegadas)
-    o.nodos_medidos = tuple(o.nodos_medidos)
-    grupos = _validar(rutas, parque, llegadas, o)
-    caso = _Caso(rutas, parque, llegadas, grupos, o)
-    return _leer(_ejecutar(caso), caso, o)
+    n_hilos = _limite_hilos(hilos)
+    if n_hilos > 1:
+        fijar_nucleos_rendimiento()
+
+    def preparar(var):
+        o = Opciones(**{**opciones_comunes, **var})
+        o.nodos_medidos = tuple(o.nodos_medidos)
+        caso = _Caso(rutas, parque, llegadas, _validar(rutas, parque, llegadas, o), o)
+        return caso, o, np.array(caso.datos, dtype=np.float64), caso.sorteos
+
+    items = []
+    if all(set(v).issubset(_CAMPOS_RNG) for v in variantes):
+        caso0, o0, arr0, sort0 = preparar(variantes[0])
+        items.append((caso0, o0, arr0, sort0))
+        for var in variantes[1:]:
+            o_i = Opciones(**{**opciones_comunes, **var})
+            o_i.nodos_medidos = tuple(o_i.nodos_medidos)
+            _validar_politica(parque, o_i)
+            sort_i = _sorteos_de_variante(caso0, o_i)
+            items.append((caso0, o_i, arr0, sort_i) if len(sort_i) == len(sort0) else preparar(var))
+    else:
+        items = [preparar(var) for var in variantes]
+
+    cache_off = usar_cache is False or os.environ.get("TFG_CACHE_DES", "").strip().lower() in (
+        "0",
+        "false",
+        "no",
+        "off",
+    )
+    salidas: list[list[float] | None] = [None] * len(items)
+    pendientes, claves = [], []
+    for i, (_, _, arr, sorteos) in enumerate(items):
+        activa = not cache_off and (usar_cache is True or len(arr) >= _CACHE_UMBRAL_DATOS)
+        clave = _clave_cache(arr, sorteos) if activa else None
+        ruta = _cache_dir() / clave[:2] / f"{clave}.f64" if clave else None
+        if ruta and ruta.is_file():
+            salidas[i] = np.fromfile(ruta, dtype=np.float64).tolist()
+        else:
+            pendientes.append(i)
+            claves.append(clave)
+
+    if pendientes:
+        calculadas = _ejecutar_lote(
+            [items[i][2] for i in pendientes],
+            [items[i][3] for i in pendientes],
+            min(n_hilos, len(pendientes)),
+            claves,
+        )
+        for i, salida in zip(pendientes, calculadas, strict=True):
+            salidas[i] = salida
+
+    return [_leer(s, caso, o) for s, (caso, o, _, _) in zip(salidas, items, strict=True)]
 
 
-def _ejecutar(caso: _Caso) -> list[float]:
-    """Ejecuta el caso codificado y libera el resultado nativo tras copiarlo."""
+def _ejecutar_lote(
+    arrays: Sequence[np.ndarray],
+    sorteos_lista: Sequence[Sequence[Callable]],
+    hilos: int,
+    claves_cache: Sequence[str | None] = (),
+) -> list[list[float]]:
+    """Ejecuta un lote en C++ y libera todos los buffers nativos al terminar."""
     nucleo, exponencial = _biblioteca()
-    fallo_sorteo = None
+    n_rep, fallo_sorteo = len(arrays), None
 
-    def pedir(flujo, destino, bloque):
-        # ctypes no propaga excepciones. El núcleo se detiene antes de usar el bloque.
+    def pedir(replica, flujo, destino, bloque):
         nonlocal fallo_sorteo
         try:
-            caso.sorteos[flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
+            sorteos_lista[replica][flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
         except BaseException as fallo:  # noqa: BLE001 - también se relanza KeyboardInterrupt
             fallo_sorteo = fallo
             return False
         return True
 
-    datos = np.array(caso.datos, dtype=np.float64)
-    salida = ctypes.POINTER(ctypes.c_double)()
-    n = ctypes.c_size_t()
+    ptr = ctypes.POINTER(ctypes.c_double)
+    resultados, longitudes_salida = (ptr * n_rep)(), (ctypes.c_size_t * n_rep)()
     error = ctypes.create_string_buffer(512)
-    estado = nucleo.simular(
-        datos.ctypes.data,
-        len(datos),
+    estado = nucleo.simular_lote(
+        (ptr * n_rep)(*(a.ctypes.data_as(ptr) for a in arrays)),
+        (ctypes.c_size_t * n_rep)(*(len(a) for a in arrays)),
+        n_rep,
+        hilos,
         _PEDIR(pedir),
         exponencial,
-        salida,
-        n,
+        resultados,
+        longitudes_salida,
         error,
         len(error),
     )
     if estado:
         if fallo_sorteo is not None:
             raise fallo_sorteo
-        excepcion = ValueError if estado == 1 else RuntimeError
-        raise excepcion(error.value.decode(errors="replace"))
+        raise (ValueError if estado == 1 else RuntimeError)(error.value.decode(errors="replace"))
     try:
-        return np.ctypeslib.as_array(salida, (n.value,)).tolist()
+        salidas = []
+        for i in range(n_rep):
+            vista = np.ctypeslib.as_array(resultados[i], (longitudes_salida[i],))
+            if i < len(claves_cache) and claves_cache[i] is not None:
+                _guardar_cache(claves_cache[i], vista)
+            salidas.append(vista.tolist())
+        return salidas
     finally:
-        nucleo.soltar(salida)
+        for i in range(n_rep):
+            if resultados[i]:
+                nucleo.soltar(resultados[i])
+
+
+def simular(rutas, parque, llegadas, *, usar_cache: bool | None = None, **opciones) -> Resultado:
+    """Simula una réplica con las ``Opciones`` dadas.
+
+    ``rutas`` da los pasos de cada familia y ``parque``, las unidades de cada recurso.
+    """
+    return simular_lote(rutas, parque, llegadas, [{}], hilos=1, usar_cache=usar_cache, **opciones)[
+        0
+    ]
