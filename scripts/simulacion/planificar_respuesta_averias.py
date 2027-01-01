@@ -130,14 +130,16 @@ def resumir(filas):
     ):
         op20, tap03 = (perdida_admisible(filas, m, minimo) for m in ("OP20", "TAP03"))
         # Con CUL-03 lavando su parte desde el cambio.
-        cubierta = cambio + max(0, tap03 - cambio) / (1 - parte)
+        cubierta = None if parte >= 1.0 else cambio + max(0, tap03 - cambio) / (1 - parte)
         resumen[criterio] = {
             "margen_minimo_h": minimo,
             "OP20": {"perdida_admisible_h": op20, "reaccion_si_falla_la_reserva_h": op20 - cambio},
             "TAP03": {
                 "perdida_admisible_h": tap03,
                 "averia_cubierta_con_cul03_h": cubierta,
-                "pedir_lavado_externo_antes_de_h": cubierta - PLAZO_LAVADO_EXTERNO_H,
+                "pedir_lavado_externo_antes_de_h": None
+                if cubierta is None
+                else cubierta - PLAZO_LAVADO_EXTERNO_H,
                 "pedir_lavado_contratado_sin_cul03_antes_de_h": tap03 - PLAZO_LAVADO_CONTRATADO_H,
             },
         }

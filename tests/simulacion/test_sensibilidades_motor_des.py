@@ -1,0 +1,52 @@
+import sensibilidades_motor_des as sens
+from cerrar_capacidad import capacidad_estatica
+from simulador import planta
+
+
+def test_la_planta_base_opera_sin_reglaje_periodico_y_conserva_los_tiempos_de_cambio():
+    rutas, _, _, opciones = planta.entradas()
+    assert all(
+        sub.lote_preparacion == 0
+        for ruta in rutas.values()
+        for paso in ruta
+        for sub in paso.suboperaciones
+    )
+    op60_110 = [
+        sub
+        for paso in rutas["CIG"]
+        if paso.recurso == "centro_taladrado_OP60_110"
+        for sub in paso.suboperaciones
+    ]
+    assert opciones["campanas"] == {"centro_taladrado_OP60_110": 48}
+    assert all(sub.preparacion_s > 0 for sub in op60_110)
+
+
+def test_los_lotes_historicos_siguen_reproducibles_sin_alterar_la_base():
+    rutas_20 = planta.entradas(lote_reglaje=sens.LOTE_HISTORICO_20)[0]
+    assert all(
+        sub.lote_preparacion == 20 for paso in rutas_20["CUL"] for sub in paso.suboperaciones
+    )
+    assert all(
+        sub.lote_preparacion == 1000
+        for familia in ("TAP", "CIG")
+        for paso in rutas_20[familia]
+        for sub in paso.suboperaciones
+    )
+    rutas_1000 = planta.entradas(lote_reglaje=1000)[0]
+    assert all(
+        sub.lote_preparacion == 1000
+        for ruta in rutas_1000.values()
+        for paso in ruta
+        for sub in paso.suboperaciones
+    )
+
+
+def test_consumidores_estaticos_admiten_lote_preparacion_cero():
+    res = capacidad_estatica(planta.entradas(), {"base": 0.996}, 0.85)
+    assert res["cuello_por_familia"]
+
+
+def test_las_alternancias_de_cuna_reducen_la_cobertura_del_respaldo(monkeypatch):
+    con_cambios = planta.lavado_tapa_en_cul03(0.95)
+    monkeypatch.setattr(planta, "CAMBIO_CUNA_H", 0)
+    assert con_cambios < planta.lavado_tapa_en_cul03(0.95)

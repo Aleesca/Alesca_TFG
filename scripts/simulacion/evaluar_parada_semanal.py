@@ -69,12 +69,11 @@ def revenido(entradas, disponibilidad):
         for t in cadena
         for n in (t.origen, t.destino)
     } | {t.origen for t in opciones["cadenas"]["CIG", PASO_OP80 - 1]}
-    # Piezas/h de cada estación del cigüeñal, con preparación prorrateada.
+    # Piezas/h de cada estación del cigüeñal, con preparación prorrateada si aplica.
     segundos = Counter()
     for otro in rutas["CIG"]:
         segundos[otro.recurso] += sum(
-            s.proceso_s / otro.piezas_ciclo + s.preparacion_s / s.lote_preparacion
-            for s in otro.suboperaciones
+            s.proceso_s / otro.piezas_ciclo + s.preparacion_por_pieza_s for s in otro.suboperaciones
         )
     capacidad = {r: parque[r] * 3600 / t * disponibilidad for r, t in segundos.items()}
     cuello = min(capacidad, key=capacidad.get)

@@ -27,6 +27,9 @@ void Motor::preparar_calendario() {
         for (double t = calibracion_cada; t < ventana_fin; t += calibracion_cada)
             programar_hito(t, CIERRE, Accion::CALIBRAR_CMM);
     for (double t : aperturas) programar_hito(t, CIERRE, Accion::ABRIR);
+    if (corte_cmm)
+        programar_hito(corte_electrico_inicio + corte_electrico_duracion, APERTURA,
+                       Accion::FIN_CORTE_CMM);
     if (hay(averia_cmm_inicio)) programar_hito(averia_cmm_inicio, CIERRE, Accion::AVERIAR_CMM);
 }
 

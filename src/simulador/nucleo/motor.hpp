@@ -69,6 +69,7 @@ enum class Accion : uint8_t {
     VENCER_ESPERA,
     ENTREGAR_MUESTRAS,
     CALIBRAR_CMM,
+    FIN_CORTE_CMM,
     AVERIAR_CMM,
     REPONER_CMM,
     SOLTAR_TECNICO,
@@ -140,6 +141,9 @@ struct Tiempo {
 struct Suboperacion {
     int nombre, contador, lote_preparacion;
     Tiempo preparacion, proceso;
+    int vida;
+    double cambio;
+    vector<int> usos;  // Por unidad física, también cuando alterna amarres.
     vector<Segmento> fases;
 };
 
@@ -329,7 +333,7 @@ struct Acumulados {
 };
 
 struct Recurso : Acumulados {
-    int unidades = 0, primera_unidad = 0;
+    int unidades = 0, primera_unidad = 0, siguiente_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     int campana = -1;
@@ -582,14 +586,14 @@ private:
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
     void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
-    Unidad* elegir_unidad(const Recurso& r);
+    Unidad* elegir_unidad(Recurso& r);
     void cambiar_amarre(const Recurso& r, Unidad& u);
     int campana_pendiente(const Unidad& u) const;
     void montar_amarre(Unidad& u, int amarre);
     int en_cuna(int recurso) const;
     bool puede_ceder(const Nodo& salida, const Unidad& u) const;
     void ocupar(Unidad& u);
-    int iniciar_lotes(const Suboperacion& sub, int piezas);
+    int iniciar_lotes(const Suboperacion& sub, const Unidad& u);
     void programar_paso(Unidad& u, double fin);
     void programar_fin(Unidad& u, double fin, Accion accion);
     void terminar(Unidad& u, bool bloqueada = false);
@@ -649,6 +653,7 @@ private:
     void averiar_con_pieza(Unidad& u);
     void interrumpir_paso(Unidad& u);
     void interrumpir_atencion(Unidad& u);
+    bool en_corte_comun(const Unidad& u) const;
     void pedir_mantenimiento(Unidad& u);
     void iniciar_reparacion(Unidad& u);
     double vuelta_con_respaldo(Unidad& u, double fin);
@@ -813,6 +818,7 @@ private:
     double pausa_sin_relevo = 0.0;
     vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;
+    bool verificar_reglaje = false, corte_cmm = false;
     double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;
     bool con_cobertura = false;  // Mantenimiento por especialidades en vez de un grupo común.
     double reparto_mecanico = 0.0, desplazamiento_mantenedor = 0.0;
@@ -836,7 +842,8 @@ private:
 
     // Estado de la planta.
     vector<Unidad> unidades;
-    vector<int> contadores;  // Piezas por grupo de preparación.
+    bool reparto_rotativo = false, reglaje_por_unidad = false;
+    vector<vector<int>> contadores;  // Piezas por grupo de preparación.
     int creadas = 0, terminadas = 0;
     int familias_completas = 0;
 

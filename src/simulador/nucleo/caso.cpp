@@ -15,8 +15,8 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 16;
-constexpr int FORMATO_EVENTOS = 17;
+constexpr int VERSION_FORMATO = 24;
+constexpr int FORMATO_EVENTOS = 25;
 
 class Lector {
     std::span<const double> datos;
@@ -148,6 +148,8 @@ void Motor::leer_plantilla(Lector& c) {
 }
 
 void Motor::leer_rutas(Lector& c) {
+    reparto_rotativo = c.logico();
+    reglaje_por_unidad = c.logico();
     contadores.resize(c.cantidad());
     familias.resize(c.cantidad());
     for (Familia& f : familias) {
@@ -170,7 +172,11 @@ void Motor::leer_rutas(Lector& c) {
             for (Suboperacion& s : p.subs) {
                 s.nombre = c.entero();
                 s.contador = c.indice(contadores.size());
+                contadores[s.contador].resize(reglaje_por_unidad ? r.unidades : 1);
                 s.lote_preparacion = c.entero();
+                s.vida = c.entero();
+                s.cambio = c.real();
+                if (s.vida) s.usos.resize(r.unidades);
                 for (Tiempo* t : {&s.preparacion, &s.proceso}) {
                     t->media = c.real();
                     t->centro = c.real();
@@ -403,6 +409,8 @@ void Motor::leer_calendario(Lector& c) {
         p.duracion = c.real();
         p.preventiva = c.logico();
     }
+    verificar_reglaje = c.logico();
+    corte_cmm = c.logico();
     corte_electrico_inicio = c.real();
     corte_electrico_duracion = c.real();
     aperturas = c.reales();

@@ -140,8 +140,9 @@ def _cargas_modelo(rutas):
     for ruta in rutas.values():
         for paso in ruta:
             for sub in paso.suboperaciones:
+                prep = sub.preparacion_por_pieza_s
                 cargas[paso.recurso] = cargas.get(paso.recurso, 0.0) + (
-                    sub.proceso_s / paso.piezas_ciclo + sub.preparacion_s / sub.lote_preparacion
+                    sub.proceso_s / paso.piezas_ciclo + prep
                 )
     return cargas
 

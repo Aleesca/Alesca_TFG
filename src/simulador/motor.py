@@ -69,6 +69,11 @@ class Suboperacion:
     lote_preparacion: int
     grupo: str  # Cuenta las piezas de cada lote de preparación, para toda la planta.
 
+    @property
+    def preparacion_por_pieza_s(self) -> float:
+        """Solo el prorrateo periódico. Los cambios de amarre se cobran al intervenir."""
+        return self.preparacion_s / self.lote_preparacion if self.lote_preparacion else 0.0
+
 
 @dataclass(frozen=True)
 class Paso:
@@ -248,10 +253,14 @@ class Opciones:
     # Sin ``cadenas`` acota la cola de un recurso y bloquea al paso anterior; con ellas
     # limita las cargas que se le envían.
     cola_max: Mapping[str, int] | None = None
+    reparto_rotativo: bool = False
+    reglaje_por_unidad: bool = False
     # Recursos con un amarre por paso, y piezas mínimas entre cambios. Las primeras unidades
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
     campanas: Mapping[str, int] = field(default_factory=dict)
+    # Suboperación -> (piezas por herramienta, segundos manuales de sustitución).
+    reposicion_herramienta: Mapping[str, tuple[int, float]] = field(default_factory=dict)
     # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
     # paso reúne una campaña, deja ahí su pieza y cambia, para que la línea no se cierre sobre ella.
     cuna_cambio: Mapping[str, int] = field(default_factory=dict)
@@ -349,10 +358,12 @@ class Opciones:
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.
     corte_electrico: tuple[float, float] | None = None
+    corte_cmm: bool = False  # Suspende nuevos ensayos durante el corte común.
     # Vuelta a producción, por recurso. La primera pieza tras cada apertura y tras una parada
     # fijada no preventiva se comprueba en el puesto; en averías no eléctricas actúa como suelo
     # dentro de la reparación. Al abrir, la máquina se calienta antes.
     aperturas_s: Sequence[float] = ()  # Reloj productivo, sin la pausa.
+    verificar_reglaje: bool = True
     verificacion_s: Mapping[str, float] = field(default_factory=dict)
     calentamiento_s: Mapping[str, float] = field(default_factory=dict)
     # Recursos cuyo ciclo automático no se retoma si una parada lo corta: el lote pasa este
@@ -412,6 +423,7 @@ _DE_TURNOS = (
     "preventivo",
     "paradas_fijadas",
     "corte_electrico",
+    "corte_cmm",
     "aperturas_s",
     "verificacion_s",
     "calentamiento_s",
@@ -681,6 +693,13 @@ def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
     pasos = [paso for ruta in rutas.values() for paso in ruta]
     for sub in (s for paso in pasos for s in paso.suboperaciones):
         _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
+    for nombre, (vida, cambio) in o.reposicion_herramienta.items():
+        ciclos = [p.piezas_ciclo for p in pasos for sub in p.suboperaciones if sub.id == nombre]
+        _exigir(ciclos == [1], "la herramienta requiere una suboperación unitaria inequívoca")
+        _exigir(
+            type(vida) is int and vida > 0 and math.isfinite(cambio) and cambio > 0,
+            "reposición inválida",
+        )
     recursos = [paso.recurso for paso in pasos]
     _exigir(
         all(parque.get(r, 0) >= recursos.count(r) for r in o.campanas),
@@ -797,6 +816,7 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         all(r.paso_destino or (r.familia, 0) not in o.cadenas for r in o.retornos_calidad),
         "un retorno al primer paso no puede volver a pasar por el almacén",
     )
+    _exigir(not o.corte_cmm or o.corte_electrico, "falta el intervalo del corte común")
     for por_recurso in (o.verificacion_s, o.calentamiento_s, o.cuarentena_interrumpidos_s):
         _exigir(por_recurso.keys() <= parque.keys(), "vuelta a producción fuera de parque")
 
@@ -819,8 +839,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 16
-_FORMATO_EVENTOS = 17  # Mismo caso, resultado ampliado solo para reproducción.
+_VERSION_FORMATO = 24
+_FORMATO_EVENTOS = 25  # Mismo caso, resultado ampliado solo para reproducción.
 
 
 def _nodo_fisico(nodo: str) -> str:
@@ -995,6 +1015,7 @@ class _Caso:
                         len(self.operaciones),
                         contador,
                         sub.lote_preparacion,
+                        *o.reposicion_herramienta.get(sub.id, (0, 0.0)),
                         *_tiempo(sub.preparacion_s, politica.cv_preparacion),
                         *_tiempo(sub.proceso_s, politica.cv_proceso),
                         len(fases),
@@ -1002,7 +1023,7 @@ class _Caso:
                     for fase in fases:
                         datos += [fase.duracion_s, fase.manual]
                     self.operaciones.append(sub.id)
-        return [len(contadores), *datos]
+        return [o.reparto_rotativo, o.reglaje_por_unidad, len(contadores), *datos]
 
     def _averias(self) -> list:
         """Leyes de fallo por recurso y fallos explícitos."""
@@ -1200,6 +1221,7 @@ class _Caso:
                 parada_s,
                 bool(preventiva and preventiva[0]),
             ]
+        datos += [o.verificar_reglaje, o.corte_cmm]
         datos += o.corte_electrico or (math.nan, 0.0)
         datos += _lista(aplicar_pausa(t, o.pausa_calendario) for t in o.aperturas_s)
         for recurso in self.parque:

@@ -330,7 +330,11 @@ caudal sostenido y de la recuperación tras avería.
   supuesto: es el desempate habitual al programar máquinas paralelas
   ([Schutten, 1996](https://ris.utwente.nl/ws/files/6852374/Schutten96list.pdf), apdo. 2) y no se ha
   encontrado cómo se elige en planta. Carga más las primeras máquinas de cada recurso y, donde están
-  alejadas, influye en lo que se anda.
+  alejadas, influye en lo que se anda. Se conserva por reproducibilidad mientras falte
+  una regla de despacho observada. En la base operativa por intervención no hay
+  contadores periódicos de reglaje; el contraste corto conserva `rotativo` frente a
+  `referencia` (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`). La rotación empieza
+  tras la última unidad asignada, respeta los amarres y omite las ocupadas.
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
   parámetros de `ESCENARIOS_DISPONIBILIDAD` con `CV = 0,05`. El modelo anual
@@ -396,21 +400,49 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     fuentes no detallan qué paradas registran como avería, el `99,6 %` sigue siendo hipótesis sin dato propio y no se ha
     podido leer `VDI 3423` íntegra. El reloj operativo del motor avanza durante toda la ocupación
     de máquina (proceso, preparación y espera de operario en máquina ocupada).
-- **Vuelta a producción.** En cada apertura y tras paradas fijadas no preventivas (corte eléctrico
+- **Vuelta a producción.** Tras un cambio de amarre, una reposición por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
   o avería mayor fijada), las máquinas con husillo, la inducción y la equilibradora sacan una
   primera pieza buena comprobada en el puesto durante el tiempo de ensayo de su familia en la CMM
-  (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.4; el tiempo no está publicado en
+  (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.3/§8.5.1.4; [FAQ 23](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2021/04/IATF-16949-FAQs_April-2021.pdf#page=20)
+  limita la validación a cuando proceda y no fija frecuencias; el tiempo no está publicado en
   [rutas](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa) y no ocupa la
   CMM). En averías mecánicas sorteadas esa primera pieza queda absorbida como suelo dentro de la
-  propia reparación para no doblar la pérdida. En cada apertura las máquinas con husillo se
+  propia reparación para no doblar la pérdida. Si coinciden varios motivos en el mismo
+  paso, el operario verifica una sola vez antes de liberar la pieza. El caso `sin_verificar_reglaje` aísla
+  el efecto de la comprobación tras cambio de amarre (y, en los contrastes históricos con lote,
+  tras reglaje de lote). En cada apertura las máquinas con husillo se
   calientan `20 min` antes; el reloj salta el cierre, así que el ciclo en curso acaba antes de
   cerrar y el calentamiento precede al siguiente.
 - **Respaldos.** Tras una avería sorteada en `OP-20` o en `TAP-03`, el puesto recupera el flujo al
-  cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, solo la parte
-  de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos`). El técnico sigue con
+  cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, la parte
+  de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos` y
+  `planta.lavado_tapa_en_cul03`). El técnico sigue con
   la máquina averiada, y si falla también el respaldo no hay relevo hasta que se repara la primera. El
-  modelo no ralentiza la culata mientras `CUL-03` lava tapa. Las paradas fijadas de los ensayos de
+  modelo no ralentiza la culata mientras `CUL-03` lava tapa. Se conserva esta
+  aproximación como cota optimista del servicio conjunto. Al operar sin reglaje periódico en
+  `CUL-03`, la fracción usa los ciclos operativos sin prorrateo estático y distingue la primera
+  entrada a la cuna de tapa —ya incluida en la activación del respaldo de `1 h`, sin duplicarla—
+  de las alternancias sucesivas, en las que cada ciclo de desvío y retorno paga ambos cambios de
+  cuna (`2 × CAMBIO_CUNA_H`) sin descontar ningún reglaje periódico inexistente. El DES no reserva la
+  cámara ni a quien la atiende durante el desvío, por lo que no demuestra que
+  ambas familias puedan cumplir simultáneamente durante la avería y se mantiene el contrato de lavado
+  externo. Las paradas fijadas de los ensayos de
   avería larga no usan el respaldo, porque miden cuánto se puede perder sin él.
+- **Servicios comunes.** El piloto corta durante una hora a partir de la quinta
+  hora cada uno de los [tres circuitos independientes](inventario-equipos-comerciales.md#circuitos-de-fluidos-de-corte-y-rectificado)
+  por separado (`taladrina_al`, `taladrina_fe`, `aceite_cbn`). En `aire` se supone
+  perdida la red incluso con la reserva. Se paran los husillos de las tres familias
+  y se suspenden los nuevos ensayos y calibraciones de CMM hasta recuperar el aire.
+  Se supone que el ensayo en curso termina y el técnico puede trasladar muestras. Los demás
+  consumidores quedan fuera. Es una duración de contraste común con el corte
+  eléctrico, sin estimar frecuencia ni tiempo real de recuperación. Las unidades
+  afectadas comparten el fin del corte sin esperar un técnico por máquina.
+  Una avería o bloqueo previo puede retrasar la vuelta individual.
+- **Frontera operativa.** Quedan fuera las colas internas de preajuste, las rutinas
+  de fluidos y compresores, los recorridos de residuos y la organización interior
+  de las salas de apoyo. Solo se carga su efecto explícito en producción. Si los
+  residuos bloquean una máquina o compiten por un conductor de muelles, habrá
+  que revisar esta separación.
 - **Ciclos interrumpidos.** En inducción, revenido y lavado, la carga cortada se retiene
   `30 min`, el mismo supuesto que el retrabajo, y repite el ciclo entera. En las demás máquinas
   sigue donde se quedó. [CQI-9](https://uploads-ssl.webflow.com/5ce60004d355ee060ae09de8/6070634bea45a1f34b572c55_CQI-9%204th%20Ed%20AMP%20041021.pdf)
@@ -421,9 +453,42 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   [relevistas que ocupan un puesto](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia).
 - **Preventivo.** Para la máquina al acabar un ciclo y con técnico disponible. Si tiene trabajo en
   cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
-- **Reglaje.** Uno cada `1.000` piezas en todas las estaciones de las tres familias, también en
-  `OP-10` y `OP-140`. El recuento estático de puestos conserva lotes menores en culata y en esas
-  dos, lo que lo deja del lado prudente.
+- **Reglaje por intervención.** Ni `20` ni `1.000` piezas tienen respaldo como intervalo
+  periódico de reglaje en operación (`20` procedía de un prorrateo estático de estudio y `1.000`
+  de una hipótesis de campaña). En el DES (`planta.entradas()`), las estaciones dedicadas
+  monorreferencia parten ya montadas en régimen estable (`lote_preparacion = 0`), separando el
+  montaje inicial de puesta en servicio y el recuento estático de estudio de la operación diaria.
+  Solo se cobra reglaje cuando existe una intervención real: el cambio de amarre del tercer centro
+  compartido de `OP-60/110` (campaña supuesta de `48` piezas, tiempo de preparación del amarre
+  entrante y primera pieza única), la reposición por desgaste en sus sensibilidades, el
+  calentamiento y primera pieza tras apertura y el MTTR mecánico (sin duplicar inspección). La
+  compensación en proceso, el palpado, el soplado y el relevo de bridas ya forman parte del ciclo,
+  y el preajuste externo pertenece a `SUP-04`; referencias industriales de control en proceso y
+  gestión de vida ([Renishaw IPC](https://www.renishaw.com/en/ipc-intelligent-process-control--32497),
+  [Haas Advanced Tool Management](https://www.haas.co.uk/resources/better-techniques/milling-tips/advanced-tool-management/))
+  no fijan intervalos ni vidas para esta planta. En recepción, bancos, lavado, metrología y
+  tratamiento térmico se separan del reglaje la logística, el muestreo, la calibración, los baños,
+  el mantenimiento y las reaperturas, sin suprimir ciclos ni controles existentes.
+  El [contraste corto](../scripts/simulacion/sensibilidades_motor_des.py) compara la nueva base
+  por intervención (`referencia` y `sin_verificar_reglaje`) con los lotes históricos `20` y
+  `1.000` (`culata_20` y `culata_1000`) a igual semilla y admisión
+  (`data/fabricacion/resultados/sensibilidades-motor-des.json#/casos`). El plazo anual se evalúa en la campaña de fiabilidad.
+  La utilización suma proceso y preparación hasta el final de la admisión y divide
+  por el tiempo abierto de todas las unidades del banco en esa ventana. La reparación,
+  el WIP y las salidas al corte usan la misma instantánea. Las caminatas, los máximos
+  de cola y la última salida incluyen el vaciado. Solo se programan preventivos de la
+  ventana de admisión. El tamaño del piloto supera la vida conjunta de las herramientas
+  iniciales de cada banco para que se produzca al menos un cambio por operación ensayada.
+- **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
+  el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
+  entre OP-60 y OP-110. Cada unidad empieza con herramienta nueva para cada operación.
+  Antes de superar 100 usos, su operario ocupa el centro 300 s y después verifica la
+  primera pieza en el puesto. El límite cubre la sustitución, con la verificación aparte.
+  Los contadores sobreviven al cambio de amarre. En `mecanizado` se añade un minuto
+  por cada 100 usos en los demás husillos, una vez por paso, para comparar la misma
+  carga adicional entre bancos. Es una perturbación de ensayo. Ni la frecuencia ni
+  el reparto representan vidas medidas. El ATC sigue dentro del ciclo y el preajuste
+  de SUP-04 queda fuera. La referencia omite el desgaste hasta disponer de datos.
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.
@@ -581,7 +646,7 @@ contar restricciones de personal) para fijar `CONJUNTOS_EN_PLANTA` en
 | `CUL-01` (`BRUTO`/`A`/`CIERRES`) | `8/19/18` | Sostiene el ritmo; misma [plataforma](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) que `TAP-01` | Muy alta (`45` centros) | Parcial | Juego común con `TAP-01` | En planta |
 | `CUL-03` (`lavadora_culata`) | `4` | Pierde ritmo en culata y respalda `TAP-03` | Media | Parcial | Ninguno | En planta |
 | `TAP-01` (`centro_tapa`) | `5` | Marca el ritmo de tapa (cuello) | Media-alta | Parcial | Ninguno (juego común `CUL-01`) | En planta |
-| `TAP-03` (`lavadora_tapa`) | `1` | Única; para el lavado de tapa | Baja | Parcial | `CUL-03` parcial + externo `24 h` | En planta |
+| `TAP-03` (`lavadora_tapa`) | `1` | Única; para el lavado de tapa | Baja | Parcial | `CUL-03` condicionado + externo `24 h` | En planta |
 | `OP-20` (`torno_pistas_OP20`) | `1` | Única, cubierta al `100 %` por `OP-20-RES` | Baja | Parcial | `OP-20-RES` + `OP-100` | Entrega `24 h` |
 | `OP-30–50` (`turn_mill_OP30_40_50`) | `4` | Pierde ritmo en cigüeñal | Media | Parcial | Ninguno | En planta |
 | `OP-60/110` (`centro_taladrado_OP60_110`) | `3` | Compartida entre dos operaciones; mayor déficit estático con `N−1` entre las que tienen mayores | Media | Parcial | Ninguno | En planta |
@@ -843,18 +908,17 @@ de cada etapa. Primero descarta con la cota estática las etapas que no llegan a
 cadencia de los cupos (`ensayo-parque-minimo.json#/criba`) y después simula las
 restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
 
-- **`CUL-A` y `OP-130` hacen falta.** Con una menos no se sostiene la admisión con ninguna
-  de las formas de atenderlas que se ensayan.
-- **`CUL-BRUTO` y `CUL-CIERRES` tienen una máquina de reserva.** Se puede quitar una de cualquiera
-  de los dos amarres, o una de cada uno a la vez, con el personal actual. La planta sostiene la
-  admisión, cumple el plazo en los doce años del contraste y resiste el corte de preformas de
-  `36 h` y la avería larga de otra máquina del mismo amarre igual que con el parque completo.
-- **La cuarta `OP-90` se puede cambiar por un puesto si se reorganiza la zona.** Con tres
-  rectificadoras y la plantilla actual no se cumple el plazo, y añadir una persona a la zona tal
-  como está no basta. Sí se cumple, en los doce años y con el corte, si esa persona se dedica solo
-  a `OP-100` y el operario de `OP-90` sale hacia la máquina antes de que termine el ciclo. Aquí la
-  reserva sí protege: con otra `OP-90` averiada `96 h` el margen baja más que con cuatro. Al
-  final del año cubre las paradas semanales sin que sobre casi nada.
+- **CUL-A y OP-130.** Se mantienen todas las unidades con la dotación elegida.
+  La alternativa de retirar una equilibradora y reforzar su zona con dos personas
+  solo se examina en saturación. Para adoptarla haría falta contrastar el plazo y
+  las contingencias con esa dotación.
+- **CUL-BRUTO y CUL-CIERRES.** Se reserva un centro de cada amarre. La retirada
+  individual y conjunta se contrasta con la plantilla actual.
+- **OP-90.** Se conserva la cuarta rectificadora para cubrir averías prolongadas.
+  La alternativa con tres separa la atención de OP-100 y anticipa el desplazamiento
+  hacia OP-90. Distingue entre añadir un puesto y trasladarlo desde OP-20/60/110.
+  Esta última variante solo tiene un contraste anual reducido, por lo que no se
+  extrapola a ella la robustez de la alternativa con refuerzo.
 
 Las averías duran `24`, `48` y `96 h`, a mitad de año, antes de agosto y al final, en el año más
 ajustado con bajas (`#/robustez/averias`; los cortes, en `#/robustez/cortes`). El corte de `36 h` deja un margen que no
@@ -919,6 +983,33 @@ son sensibilidades sin dato (`plazo-ausencias.json#/casos`). No
 cambian esta decisión, que parte de bajas diarias independientes.
 
 #### Decisión sobre una campaña de fiabilidad
+
+**Alcance de la decisión.** La evaluación nominal adopta el reglaje por intervención,
+la primera pieza tras cambio de amarre y el reparto por menor índice. La aceptación
+del plazo y de la reserva de producto terminado se consulta en `/decision_predeclarada`
+del estudio de fiabilidad y en `averias-por-tipo.json#/planta_adoptada/decision`.
+La decisión de conservar las existencias adicionales de entrada se apoya en el
+[balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+(`traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`). El desgaste sigue
+como sensibilidad hasta disponer de las vidas de herramienta y los tiempos de cambio
+del equipo ofertado. Antes de aceptar esos tiempos hay que verificar el margen neto
+y el vaciado de agosto con ellos.
+
+El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
+con `--anual` compara la primera semilla nominal con las mismas bajas y el mismo reparto
+(`data/fabricacion/resultados/diagnostico-reglaje-anual.json#/casos`). Cruza los lotes
+históricos de culata de 20 y 1.000 piezas con la verificación tras reglaje activada o
+desactivada. La base por intervención conserva la primera pieza y el despacho por
+menor índice. El caso `rotativo` permite comprobar el efecto del despacho de forma
+aislada. Una semilla no basta para justificar el cambio de política.
+
+Los casos `taladrado` y `mecanizado` aplican las mismas hipótesis de desgaste que el
+piloto. Se revisan conjuntamente la utilización de TAP-01 y OP-60/110, los máximos de
+cola y de trabajo en curso, las caminatas y el vaciado de agosto. La utilización anual
+divide proceso y preparación por las horas de presencia de todas las unidades del
+banco hasta la última salida, incluido el vaciado y descontado el cierre sin actividad.
+El margen de fin de año no compensa un vaciado tardío en agosto. Estas sensibilidades
+no acreditan vidas de herramienta ni sustituyen la campaña de fiabilidad.
 
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)
@@ -1155,8 +1246,7 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   que por eso se adoptan.
 - **Límites del ensayo.** Las bajas de relevistas solo cuentan cuando tendrían que ocupar un puesto. El corte eléctrico solo detiene las máquinas de proceso, sin `SUP-03` ni AGV. Con
   cortes de preformas, `alm_ent` evalúa las entregas
-  nominales y no el almacén durante el desabastecimiento. El tiempo admisible para
-  cambiar herramientas gastadas es el que sobra sobre la cota semanal.
+  nominales y no el almacén durante el desabastecimiento. Para aceptar tiempos de cambio de herramienta se exige conservar el turno de seguridad sobre la reserva semanal y vaciar antes del cierre de agosto.
 
 Con la base se aceptan `5+2` y `5+3`, y `4+3` no cumple el plazo, así que se elige `5+2`
 (`#/eleccion`): cumple en todas las semillas sin contratar un puesto más por turno. En planta peor
@@ -1313,8 +1403,10 @@ lavado externo sin ese límite:
    (`reposicion-colas-criticas.json#/averia_con_respaldo`). Usa una cuna propia para cuatro tapas,
    de canto e inclinadas para que escurran, que cabe en la cámara de referencia
    (`balance-tapa.json#/respaldo_cul03_hipotesis`). Una sola cámara alterna las dos
-   cunas: lava tapas hasta que se llena la cola de culatas y vuelve. La parte cubierta descuenta ese
-   cambio y la aspersión más larga de `CUL-03`. La cámara se compra con lavado sin giro de cesta, que
+   cunas: lava tapas hasta que se llena la cola de culatas y vuelve. La primera entrada a tapa va
+   incluida en la activación del respaldo (`1 h`); en las alternancias sucesivas la fracción
+   descuenta ida y vuelta de cuna (`2 × CAMBIO_CUNA_H`) y la aspersión más larga de `CUL-03` sobre
+   los ciclos operativos sin reglaje periódico. La cámara se compra con lavado sin giro de cesta, que
    ofrece el [fabricante de referencia](https://www.mecwash.com/downloads/Mecwash-2025-MWX300-400-4pp-brochure-WEB.pdf),
    y con el colector de guías desmontable. El vehículo de reserva de aluminio hace el traslado,
    porque las dos lavadoras están lejos.
@@ -1454,8 +1546,10 @@ tiempo de reparación:
 
 El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
 (`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media.
-Con averías de `4 h` los respaldos no bastan: lo que recupera el plazo es acortar la reparación. Con el
-máximo de `2 h` algún año incumple el plazo, y por eso el objetivo es `1 h`. Al acortarla sube la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
+Se mantiene el objetivo de reparación media de `1 h`. La alternativa de `2 h` se
+evalúa contra el turno de seguridad tras descontar la reserva semanal, además del
+cumplimiento del cupo. Al acortar la reparación a frecuencia constante aumenta la
+disponibilidad, de modo que esas variantes dejan de representar la planta al `98 %`.
 
 El cuarto técnico se mantiene como seguro operativo de arranque (reducción de daño ante
 degradación, sin asegurar el plazo al `98 %` con averías de `4 h`): el `99,6 %` es una hipótesis y

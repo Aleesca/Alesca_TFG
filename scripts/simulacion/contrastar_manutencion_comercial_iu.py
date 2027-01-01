@@ -210,7 +210,7 @@ def _calcular_ocupacion_estatica(
             grupo = grupos.get(paso.recurso, paso.recurso)
             familias_rec[grupo] = familia
             for sub in paso.suboperaciones:
-                prep = (sub.preparacion_s / sub.lote_preparacion) if sub.preparacion_s else 0.0
+                prep = sub.preparacion_por_pieza_s
                 eq = (sub.proceso_s / paso.piezas_ciclo) + prep
                 carga_rec[paso.recurso] += eq
                 carga_grupo[grupo] += eq

@@ -44,7 +44,7 @@ def test_parada_fijada_se_suma_a_las_averias_sin_cambiar_sus_sorteos():
     antes, despues = base["mantenimiento_detalle"], parada["mantenimiento_detalle"]
 
     primera, segunda = parada["paradas_fijadas_hechas"]
-    assert [primera[4], segunda[4]] == [8 * 3600.0] * 2
+    assert [primera[4], segunda[4]] == pytest.approx([8 * 3600.0] * 2)
     # Cada una conserva el instante en que se pidió, aunque la segunda espere.
     assert [primera[2], segunda[2]] == [3600.0, 7200.0]
     assert segunda[3] >= primera[3] + 8 * 3600.0

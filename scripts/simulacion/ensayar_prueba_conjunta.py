@@ -109,12 +109,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
         pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
         inicio = piloto.aplicar_pausa(ensayo_anual.INSTANTES_H["mitad"] * 3600.0, pausa)
         duracion = CORTE_ELECTRICO_H * 3600.0
-        return {
-            "corte_electrico": (inicio, duracion),
-            "paradas_extra": tuple(
-                (r, i, inicio, duracion) for r, n in parque.items() for i in range(n)
-            ),
-        }
+        return planta.corte_comun(parque, inicio, duracion)
     else:
         return {}
     return ensayo_anual.cambios_caso({"ensayo": "averia", **averia})
