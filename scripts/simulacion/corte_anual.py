@@ -6,11 +6,13 @@ entrega, las existencias y la ocupación a las 5.640 h.
 
 from __future__ import annotations
 
-import bisect
 import math
 from collections import Counter
 from dataclasses import replace
 from functools import cache
+from operator import itemgetter
+
+import numpy as np
 
 import almacen_datos as datos
 import cerrar_capacidad as cierre
@@ -98,6 +100,13 @@ def horas_de_presencia(t_s, pausa_s, vaciado_agosto_h):
     """Horas de planta atendida: el vaciado de agosto cuenta; el cierre, no."""
     inicio, fin = pausa_s
     vaciado_s = vaciado_agosto_h * 3600.0
+    if isinstance(t_s, np.ndarray):
+        return (
+            np.where(
+                t_s < fin, np.minimum(t_s, inicio + vaciado_s), t_s - (fin - inicio) + vaciado_s
+            )
+            / 3600.0
+        )
     if t_s < fin:
         return min(t_s, inicio + vaciado_s) / 3600.0
     return (t_s - (fin - inicio) + vaciado_s) / 3600.0
@@ -109,23 +118,30 @@ def resumir_familia(piezas, pausa_s, vaciado_agosto_h, cupo):
     ``piezas`` da ``(identificador, llegada_s, fin_s)``: el retraso de cada pieza va de su propia
     llegada real (con cortes y pausa) a su propio fin, aunque otras la adelanten.
     """
-    llegadas = [horas_de_presencia(a, pausa_s, vaciado_agosto_h) for _, a, _ in piezas]
-    fines = [horas_de_presencia(z, pausa_s, vaciado_agosto_h) for _, _, z in piezas]
-    retrasos = sorted(z - a for a, z in zip(llegadas, fines, strict=True))
-    entradas, salidas = sorted(llegadas), sorted(fines)
+    entradas, salidas = (
+        horas_de_presencia(
+            np.fromiter(map(itemgetter(i), piezas), float), pausa_s, vaciado_agosto_h
+        )
+        for i in (1, 2)
+    )
+    retrasos = salidas - entradas
     n = len(retrasos)
+    indices = {
+        "p50": n // 2,
+        "p99": int(0.99 * (n - 1)),
+        "plazo": math.ceil(CUANTIL_PLAZO * n) - 1,
+        "max": n - 1,
+    }
+    retrasos.partition(list(indices.values()))
+    entradas.partition(cupo - 1)
+    salidas.partition(cupo - 1)
     return {
         "entradas_admitidas": n,
-        "h_ultima_entrada": entradas[cupo - 1],
-        "h_liberacion_cupo": salidas[cupo - 1],
-        "entradas_hasta_corte": bisect.bisect_right(entradas, HORAS),
-        "liberadas_hasta_corte": bisect.bisect_right(salidas, HORAS),
-        "retraso_flujo_h": {
-            "p50": retrasos[n // 2],
-            "p99": retrasos[int(0.99 * (n - 1))],
-            "plazo": retrasos[math.ceil(CUANTIL_PLAZO * n) - 1],
-            "max": retrasos[-1],
-        },
+        "h_ultima_entrada": float(entradas[cupo - 1]),
+        "h_liberacion_cupo": float(salidas[cupo - 1]),
+        "entradas_hasta_corte": int(np.count_nonzero(entradas <= HORAS)),
+        "liberadas_hasta_corte": int(np.count_nonzero(salidas <= HORAS)),
+        "retraso_flujo_h": {k: float(retrasos[i]) for k, i in indices.items()},
     }
 
 
@@ -224,7 +240,7 @@ def evaluar_entregas_alm_pt(
     entregas, fabrica, calendarios, eta = _calendarios_entregas()
     por_familia = {}
     for f in det.FAMILIAS:
-        fines_s = [z for _, _, z in salidas_piezas[f]]
+        fines_s = map(itemgetter(2), salidas_piezas[f])
         serie = entregas.serie_desde_fines(fines_s, pausa_s, vaciado_agosto_h)
         por_familia[f] = max(
             entregas.comprobar_entregas(
