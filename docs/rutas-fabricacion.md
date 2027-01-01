@@ -896,6 +896,15 @@ La recepción del equipo debe comprobar las prácticas que permiten esos tiempos
   ilustran funciones complementarias. Se debe demostrar la transferencia de
   correctores y la detección en máquina de una gemela ausente o fuera de tolerancia.
   Si el plan de control exige primera pieza, se vuelve a simular con verificación.
+- Para OP-60/110 se comprobarán el alojamiento y el intercambio de la broca más
+  larga con su portaherramientas, así como la presión y el caudal de refrigerante
+  en punta. [WIDMA Flex OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/)
+  ilustra la integración de ATC y refrigeración en taladrado de galerías.
+  [HELLER](https://www.heller.biz/en/services/retrofit-packages/retrofit-packages-finder/products/in-process-tool-breakage-monitoring-vn9100080)
+  comprueba la punta en el almacén durante el cambio. Su detector tiene límites
+  geométricos y de rotura detectable. El proveedor deberá demostrar para cada
+  programa que el control impide usar una broca dañada dentro del umbral acordado.
+  Esta comprobación de herramienta no acredita las dimensiones del taladro.
 - En fresado se cronometra la retirada y el montaje del disco completo. La
   renovación de plaquitas sobre el juego retirado se hace en SUP-04, como en
   la separación entre cambio e indexado externo que muestra
