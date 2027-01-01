@@ -782,7 +782,7 @@ private:
     // Medida.
     void comprobar_conservacion();
     void comprobar_piezas(int familia);
-    void comprobar_personal() const;
+    void comprobar_personal();
     void capturar_corte(double instante);
     void liquidar();
     void escribir_wip(Escritor& e) const;
@@ -909,6 +909,8 @@ private:
     double fin_vaciado_pausa = NADA, fin_vaciado = NADA;
 
     int revisiones = 0;
+    vector<int> libres_revision, peticiones_revision;
+    vector<vector<char>> asignadas_revision;
     int capturas = 0;
     Escritor capturado;
 };

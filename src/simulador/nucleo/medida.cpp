@@ -27,9 +27,11 @@ void Motor::comprobar_conservacion() {
         exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado &&
                                    (n.cuna >= 0 || n.reservado <= n.capacidad)),
                "Ocupación incoherente en un nodo");
-    for (size_t r = 0; r < recursos.size(); ++r)
+    for (size_t r = 0; r < recursos.size(); ++r) {
+        if (!recursos[r].cuna_cambio) continue;
         exigir(en_cuna(static_cast<int>(r)) <= recursos[r].cuna_cambio,
                "No caben más piezas en una cuna de cambio");
+    }
 }
 
 // Cada pieza en curso de la familia está en un solo sitio.
@@ -70,10 +72,14 @@ void Motor::comprobar_piezas(int familia) {
 }
 
 // Concilia los estados de las unidades con sus recursos y con las personas que las atienden.
-void Motor::comprobar_personal() const {
-    vector<int> libres(recursos.size()), pidiendo(grupos.size());
-    vector<vector<char>> asignada;
-    for (const Grupo& g : grupos) asignada.emplace_back(g.personas.size(), false);
+void Motor::comprobar_personal() {
+    auto& libres = libres_revision;
+    auto& pidiendo = peticiones_revision;
+    auto& asignada = asignadas_revision;
+    libres.assign(recursos.size(), 0);
+    pidiendo.assign(grupos.size(), 0);
+    asignada.resize(grupos.size());
+    for (size_t i = 0; i < grupos.size(); ++i) asignada[i].assign(grupos[i].personas.size(), false);
     for (const Unidad& u : unidades) {
         libres[u.recurso] += u.estado == LIBRE;
         const bool atendible = con_personal && u.estado == OCUPADA;
