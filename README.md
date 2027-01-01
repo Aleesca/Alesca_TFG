@@ -1,43 +1,68 @@
-# Capacidad y distribución en planta para el mecanizado de componentes de motor
+<h1 align="center">Capacidad y distribución en planta para el mecanizado de componentes de motor</h1>
 
-Trabajo de Fin de Grado sobre capacidad y distribución en planta para el
-mecanizado de componentes de motor. El estudio plantea evaluar el sistema
-mediante simulación de eventos discretos.
+<p align="center">
+  Trabajo de Fin de Grado<br>
+  Diseño de una planta de mecanizado y evaluación de su capacidad mediante simulación de eventos discretos.
+</p>
 
-La [memoria](TFG_Memoria/README.md) es el documento que se presenta. Aquí están
-también los datos, los cálculos en Python y los resultados que la apoyan.
+<p align="center">
+  <a href="TFG_Memoria/README.md"><strong>Memoria</strong></a> ·
+  <a href="visor/README.md">PlantaSim</a> ·
+  <a href="docs/README.md">Estudio técnico</a> ·
+  <a href="data/README.md">Datos</a> ·
+  <a href="#preparar-el-entorno">Reproducir los cálculos</a>
+</p>
 
-El caso es una planta hipotética para un motor genérico. El estudio de mecanizado
-y control de calidad abarca culata, tapa de culata y cigüeñal. El bloque queda fuera.
-El [alcance](docs/criterio-modelado-evaluacion.md#alcance-del-estudio) distingue el estudio completo del
-dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
-motor completo.
+[![Vista exterior diurna de la nave de mecanizado con la cubierta, la fachada y el aparcamiento](.github/readme/plantasim-exterior.webp)](.github/readme/plantasim-exterior.webp)
 
-El TFG adopta Tarancón (Cuenca) como emplazamiento de la planta. La
-[decisión de emplazamiento](docs/definicion-emplazamiento.md#estado-de-la-decisión)
-recoge los motivos de la elección académica y las comprobaciones pendientes.
-El diseño detallado de procesos, la simulación y la evaluación económica
-siguen abiertos según el [criterio de modelado](docs/criterio-modelado-evaluacion.md).
+*Vista exterior de la planta de mecanizado de Tarancón. Captura de [PlantaSim](visor/README.md).*
 
-Para trabajar en fabricación, la [ficha de piezas](docs/definicion-tecnica-piezas.md)
-define culata, tapa y cigüeñal; el [diseño](docs/diseno-fabricacion-estudio.md)
-reúne preformas, suministro, amarres y aceptación; las
-[rutas](docs/rutas-fabricacion.md) reúnen operaciones, controles y tiempos.
-La [distribución](docs/distribucion-planta.md) contiene relaciones, cajas de
-ensayo y recuento de puestos. Cada documento enlaza las mediciones y cálculos
-que respaldan sus decisiones.
+## ¿Puede la planta atender la demanda de las tres familias?
 
-El [dimensionado de plantilla](docs/dimensionado-plantilla.md) distingue carga
-manual, dotación simultánea y nómina. Reúne la cobertura conservadora y los
-contrastes determinista y estocástico de perfiles candidatos.
-El marco de partida del estudio económico está en
-[costes de fabricación](docs/costes-fabricacion.md).
+El caso de estudio plantea fabricar **300.000 piezas buenas al año de cada familia**
+para un motor genérico. Una máquina puede terminar su ciclo y quedar bloqueada
+si no hay dónde dejar la pieza. Por eso el modelo estudia conjuntamente las
+máquinas, el personal, el transporte y el espacio disponible entre operaciones.
+
+| [Culata](data/cad/anejo_figuras/blender/04-culata-superior.png) | [Tapa de culata](data/cad/anejo_figuras/blender/02-tapa-exterior.png) | [Cigüeñal](data/cad/anejo_figuras/blender/01-ciguenal.png) |
+| :---: | :---: | :---: |
+| ![Vista superior de la culata](.github/readme/culata.webp) | ![Cara exterior de la tapa](.github/readme/tapa.webp) | ![Muñequillas y contrapesos del cigüeñal](.github/readme/ciguenal.webp) |
+
+La [ficha de las piezas](docs/definicion-tecnica-piezas.md) define su geometría.
+El [diseño de fabricación](docs/diseno-fabricacion-estudio.md) fija las preformas,
+los amarres y los criterios de aceptación. Las [rutas de fabricación](docs/rutas-fabricacion.md)
+asignan a cada pieza sus operaciones, controles y tiempos.
+
+## Del puesto de mecanizado a los muelles
+
+| Mecanizado de la tapa | Recepción y expedición |
+| :---: | :---: |
+| [![Centro TAP-01 con un operario y el detalle del ciclo de mecanizado](.github/readme/puesto.webp)](.github/readme/puesto.webp) | [![Dos camiones atracados en los muelles de entrada y salida de la nave](.github/readme/muelles.webp)](.github/readme/muelles.webp) |
+
+El estudio adopta [Tarancón](docs/definicion-emplazamiento.md#estado-de-la-decisión)
+como emplazamiento y la [distribución U-45 comercial](docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
+como referencia para el interior de la nave. Sobre esa distribución se dimensionan
+la [plantilla](docs/dimensionado-plantilla.md) y el [transporte interno](docs/intralogistica-automatizada.md).
+
+El [motor de simulación](src/simulador/) calcula la secuencia de eventos.
+[PlantaSim](visor/README.md#omniverse) permite reproducir una jornada en 3D,
+seguir una pieza o introducir una avería en TAP-01 para observar cómo afecta
+al resto de la línea. Las capturas corresponden a una versión de desarrollo del visor.
+
+**Alcance.** La [memoria en LaTeX](TFG_Memoria/README.md) es el entregable del TFG.
+La planta es hipotética y las comprobaciones son digitales. El bloque queda fuera
+del [estudio](docs/criterio-modelado-evaluacion.md#alcance-del-estudio).
+El dimensionado del emplazamiento y la simulación se centran en el mecanizado
+y el control de calidad, sin incluir el montaje ni el ensayo del motor completo.
+Consulta los [supuestos y límites de la simulación](docs/criterio-modelado-evaluacion.md#configuración-de-referencia-y-límites-de-la-simulación)
+y el [estudio de costes](docs/costes-fabricacion.md).
 
 ## Dónde está cada cosa
 
 | Carpeta | Contenido |
 | --- | --- |
 | [TFG_Memoria/](TFG_Memoria/README.md) | Memoria en LaTeX, bibliografía y figuras. |
+| [visor/](visor/README.md) | PlantaSim, visor 3D de la planta en NVIDIA Omniverse. |
 | [data/](data/README.md) | Índice de materiales y resultados agrupados por ámbito. |
 | [data/almacen/](docs/almacen-datos.md) | Copia portable de la base SQLite (`datos.sqlite.gz`) con todos los registros estructurados. |
 | [data/emplazamiento/](data/emplazamiento/README.md) | Geometría, fuentes y salidas gráficas de parcelas, criterios y cálculos de emplazamiento. |
