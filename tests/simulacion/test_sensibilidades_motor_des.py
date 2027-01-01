@@ -69,3 +69,23 @@ def test_solo_las_gemelas_eximen_la_verificacion_por_desgaste():
     assert atc - manual == {"OP-60", "OP-110"}
     assert {"OP-20", "OP-100", "TAP-01"} <= manual
     assert not atc.intersection({"OP-30", "OP-90"})
+
+
+def test_admision_exige_turno_neto_y_vaciado_sin_redondear():
+    fila = {"cumple": True, "margen_h": 25, "vacia_al_cierre": True, "cabe_alm_pt_325": True}
+    assert sens.evaluar(fila, 17)["admisible"]
+    assert not sens.evaluar(fila, 17.01)["admisible"]
+    assert not sens.evaluar(fila | {"vacia_al_cierre": False}, 17)["admisible"]
+    assert not sens.evaluar({"cumple": False, "margen_h": None}, 17)["admisible"]
+
+
+def test_la_oferta_atc_solo_amplia_la_recarga_de_aluminio():
+    casos = dict(sens.variantes_operativas())
+    compra = dict(sens.contrastes_compra(casos))["aluminio_atc"]
+    base = casos["parque_atc_corta"]["reposicion_herramienta"]
+    for op, (vida, cambio) in compra["reposicion_herramienta"].items():
+        if op.startswith(("CUL-", "TAP-")):
+            assert cambio > base[op][1]
+            assert vida == base[op][0]
+        else:
+            assert (vida, cambio) == base[op]

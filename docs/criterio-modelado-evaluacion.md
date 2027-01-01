@@ -479,15 +479,14 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   de cola y la última salida incluyen el vaciado. Solo se programan preventivos de la
   ventana de admisión. Solo en el ensayo uniforme se garantiza al menos una
   reposición por operación. Para las vidas largas se usa el diagnóstico anual.
-- **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
-  el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
-  entre OP-60 y OP-110. En los dos ensayos uniformes
+- **Desgaste de herramienta.** En el mismo registro, `taladrado` conserva como control
+  la misma intervención manual en OP-60 y OP-110. En los dos ensayos uniformes
   cada unidad empieza con herramienta nueva. Sus variantes con sufijo `_escalonado`
   arrancan con ⌊iL/N⌋ usos por operación para la unidad i (desde cero), vida L y
   N máquinas. Solo cambia el primer intervalo. Se comparan también las esperas
   acumuladas de personal y las colas máximas por recurso.
   Antes de superar 100 usos, su operario ocupa el centro 300 s y después verifica la
-  primera pieza en el puesto. El límite cubre la sustitución, con la verificación aparte.
+  primera pieza en el puesto. Ese tiempo solo cubre la sustitución.
   Los contadores sobreviven al cambio de amarre. En `mecanizado` se añade un minuto
   por cada 100 usos en los demás husillos, una vez por paso, para comparar la misma
   carga adicional entre bancos. Es una perturbación de ensayo. Ni la frecuencia ni
@@ -1021,6 +1020,23 @@ divide proceso y preparación por las horas de presencia de todas las unidades d
 banco hasta la última salida, incluido el vaciado y descontado el cierre sin actividad.
 El margen de fin de año no compensa un vaciado tardío en agosto. Estas sensibilidades
 no acreditan vidas de herramienta ni sustituyen la campaña de fiabilidad.
+
+Para la compra se conserva el calendario nominal, incluido el corte anticipado de
+admisión. El diagnóstico guarda las entradas por operación en `/desgaste` y los
+ensayos de un solo factor y conjuntos en `/casos`. En banda corta se amplía por
+separado el cambio de brocas a 450 s manual o 300 s con ATC, el disco a 1.800 s
+y la recarga de aluminio a 300 s. Los ensayos conjuntos combinan disco y aluminio
+con 300 s de taladrado por intervención en ambas arquitecturas. El contraste
+`/contraste_cierre` aísla los factores en la réplica con mayor prolongación
+del vaciado de agosto entre las dos ofertas conjuntas, si la hay.
+
+En `diagnostico-reglaje-anual.json#/campanas` se exige en cada semilla nominal
+el cupo en plazo, al menos 8 h tras descontar la reserva semanal, capacidad en
+ALM-PT y planta vacía al empezar el cierre, sin redondear el instante. La
+[oferta de referencia](rutas-fabricacion.md#bandas-de-reposición) corresponde a
+`aluminio_atc`, que amplía solo la recarga de aluminio frente a `parque_atc_corta`.
+La selección reutiliza la muestra de contraste. No constituye una estimación
+independiente de fiabilidad ni acredita una frontera continua de tiempos admisibles.
 
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)

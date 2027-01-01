@@ -514,8 +514,8 @@ def _correr(
 def capturar(**cambios):
     """Guarda las corridas de ``_correr`` dentro del bloque y les añade ``cambios``.
 
-    Da un diccionario con el resumen, los fines, el resultado completo, el takt, las opciones, la
-    política y la pausa de la última.
+    Guarda el resumen, los fines, el resultado completo, el parque, el takt,
+    las opciones, la política y la pausa de la última corrida.
     """
     correr, corrida = _correr, {}
 
@@ -523,6 +523,7 @@ def capturar(**cambios):
         salida = correr(entradas, piezas, politica, *args, **opciones, **cambios)
         corrida.update(zip(("resumen", "fines", "resultado"), salida, strict=True))
         corrida.update(
+            parque=entradas[1],
             takt=entradas[2],
             opciones=entradas[3],
             politica=politica,
