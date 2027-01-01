@@ -24,6 +24,14 @@ def test_herramienta_nueva_por_unidad_y_cambio_antes_de_exceder_su_vida():
     assert res.preparacion_s["m"] == 7
 
 
+@pytest.mark.parametrize(
+    "opciones", [{"escalonar_herramientas": True}, {"recargas_preajustadas": ("m",)}]
+)
+def test_no_se_configura_un_cambio_sin_herramienta(opciones):
+    with pytest.raises(ValueError, match="sin reposición"):
+        motor.simular({"CUL": (paso("m", 1),)}, {"m": 1}, [motor.Llegadas("CUL", 1, 0)], **opciones)
+
+
 def test_escalonamiento_redondea_hacia_abajo():
     res = motor.simular(
         {"CUL": (paso("m", 1),)},

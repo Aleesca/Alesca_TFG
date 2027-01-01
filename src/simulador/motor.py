@@ -696,6 +696,9 @@ def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
     for sub in (s for paso in pasos for s in paso.suboperaciones):
         _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
     _exigir(
+        not o.escalonar_herramientas or o.reposicion_herramienta, "escalonamiento sin reposición"
+    )
+    _exigir(
         set(o.recargas_preajustadas) <= o.reposicion_herramienta.keys(),
         "recarga preajustada sin reposición",
     )
