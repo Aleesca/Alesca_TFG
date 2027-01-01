@@ -260,6 +260,7 @@ class Opciones:
     # máxima se aplica entonces a cada paso.
     campanas: Mapping[str, int] = field(default_factory=dict)
     escalonar_herramientas: bool = False
+    recargas_preajustadas: tuple[str, ...] = ()
     # Suboperación -> (piezas por herramienta, segundos manuales de sustitución).
     reposicion_herramienta: Mapping[str, tuple[int, float]] = field(default_factory=dict)
     # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
@@ -694,6 +695,10 @@ def _validar_rutas(rutas, parque, llegadas, o: Opciones) -> None:
     pasos = [paso for ruta in rutas.values() for paso in ruta]
     for sub in (s for paso in pasos for s in paso.suboperaciones):
         _exigir_tiempos(f"duración de {sub.id}", sub.proceso_s, sub.preparacion_s)
+    _exigir(
+        set(o.recargas_preajustadas) <= o.reposicion_herramienta.keys(),
+        "recarga preajustada sin reposición",
+    )
     for nombre, (vida, cambio) in o.reposicion_herramienta.items():
         ciclos = [p.piezas_ciclo for p in pasos for sub in p.suboperaciones if sub.id == nombre]
         _exigir(ciclos == [1], "la herramienta requiere una suboperación unitaria inequívoca")
@@ -1017,6 +1022,7 @@ class _Caso:
                         contador,
                         sub.lote_preparacion,
                         *o.reposicion_herramienta.get(sub.id, (0, 0.0)),
+                        sub.id not in o.recargas_preajustadas,
                         *_tiempo(sub.preparacion_s, politica.cv_preparacion),
                         *_tiempo(sub.proceso_s, politica.cv_proceso),
                         len(fases),

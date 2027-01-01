@@ -142,6 +142,7 @@ struct Suboperacion {
     int nombre, contador, lote_preparacion;
     Tiempo preparacion, proceso;
     int vida;
+    bool verificar_cambio;
     double cambio;
     vector<int> usos;  // Por unidad física, también cuando alterna amarres.
     vector<Segmento> fases;

@@ -423,7 +423,7 @@ void Motor::ocupar(Unidad& u) {
             if (usos == sub.vida) {
                 cobro += sub.cambio;
                 usos = 0;
-                if (r.verificacion > 0) u.por_verificar = true;
+                if (sub.verificar_cambio && r.verificacion > 0) u.por_verificar = true;
             }
             ++usos;
         }

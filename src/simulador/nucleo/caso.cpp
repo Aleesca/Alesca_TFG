@@ -177,6 +177,7 @@ void Motor::leer_rutas(Lector& c) {
                 s.lote_preparacion = c.entero();
                 s.vida = c.entero();
                 s.cambio = c.real();
+                s.verificar_cambio = c.logico();
                 if (s.vida) {
                     s.usos.resize(r.unidades);
                     if (escalonar)

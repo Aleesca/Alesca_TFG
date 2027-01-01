@@ -60,3 +60,12 @@ def test_recarga_agrupada_cubre_cada_paso_de_mecanizado_una_vez():
     assert atc["OP-60"][0] == 2 * manual["OP-60"][0]
     assert atc["OP-110"][0] > atc["OP-60"][0]
     assert atc["OP-30"] == manual["OP-30"]
+
+
+def test_solo_las_gemelas_eximen_la_verificacion_por_desgaste():
+    casos = dict(sens.variantes_operativas())
+    manual = set(casos["parque_manual_corta"]["recargas_preajustadas"])
+    atc = set(casos["parque_atc_corta"]["recargas_preajustadas"])
+    assert atc - manual == {"OP-60", "OP-110"}
+    assert {"OP-20", "OP-100", "TAP-01"} <= manual
+    assert not atc.intersection({"OP-30", "OP-90"})

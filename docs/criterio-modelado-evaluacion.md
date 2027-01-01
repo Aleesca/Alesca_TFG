@@ -400,7 +400,7 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     fuentes no detallan qué paradas registran como avería, el `99,6 %` sigue siendo hipótesis sin dato propio y no se ha
     podido leer `VDI 3423` íntegra. El reloj operativo del motor avanza durante toda la ocupación
     de máquina (proceso, preparación y espera de operario en máquina ocupada).
-- **Vuelta a producción.** Tras un cambio de amarre, una reposición por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
+- **Vuelta a producción.** Tras un cambio de amarre, una reposición manual por desgaste, cada apertura y las paradas fijadas no preventivas (corte eléctrico
   o avería mayor fijada), las máquinas con husillo, la inducción y la equilibradora sacan una
   primera pieza buena comprobada en el puesto durante el tiempo de ensayo de su familia en la CMM
   (`VDA 6.3` P6.2.2/6.2.6 e `IATF 16949` §8.5.1.3/§8.5.1.4; [FAQ 23](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2021/04/IATF-16949-FAQs_April-2021.pdf#page=20)
@@ -496,6 +496,10 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   Los ensayos escalonados `brocas` y `parque` aíslan el taladrado y añaden el resto
   de los husillos, respectivamente. Cruzan cambio manual o ATC en OP-60/110 con
   las dos [bandas de vida](rutas-fabricacion.md#bandas-de-reposición).
+  Solo la recarga de gemelas cualificadas con preajuste externo y control en máquina
+  queda exenta de verificación adicional por desgaste. La sustitución manual de
+  broca, disco o muela la exige. Si coincide otra causa, se mantiene una única
+  comprobación de primera pieza.
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.

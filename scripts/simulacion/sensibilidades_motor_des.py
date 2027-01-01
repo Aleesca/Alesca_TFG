@@ -119,11 +119,14 @@ def variantes_operativas():
         }
         for modo, juegos, segundos in (("manual", 1, 300), ("atc", 2, 120)):
             brocas = {"OP-60": (juegos * profunda, segundos), "OP-110": (juegos * brida, segundos)}
+            gemelas = tuple(brocas) if modo == "atc" else ()
             for alcance, reglas in (("brocas", brocas), ("parque", resto | brocas)):
                 yield (
                     f"{alcance}_{modo}_{banda}",
                     {
                         "reposicion_herramienta": reglas,
+                        "recargas_preajustadas": gemelas
+                        + ((*aluminio, "OP-20", "OP-100") if alcance == "parque" else ()),
                         "escalonar_herramientas": True,
                     },
                 )
