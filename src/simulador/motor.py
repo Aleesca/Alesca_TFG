@@ -1880,11 +1880,18 @@ def compilar() -> Path:
         return destino
     destino.parent.mkdir(exist_ok=True)
     # Varias corridas pueden compilar a la vez: cada una en su carpeta, y gana la primera.
+    # Los módulos del motor se compilan en una sola unidad (unity build) para inlining entre TUs.
     with tempfile.TemporaryDirectory(prefix="compilando-", dir=destino.parent) as carpeta:
         provisional = Path(carpeta) / destino.name
-        orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP]
+        motor_cpp = [f for f in fuentes if f.stem not in ("muelles", "puertas")]
+        otras_cpp = [f for f in fuentes if f.stem in ("muelles", "puertas")]
+        unidad = Path(carpeta) / "motor_unity.cpp"
+        unidad.write_text(
+            "\n".join(f'#include "{f.as_posix()}"' for f in motor_cpp) + "\n", encoding="utf-8"
+        )
+        orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP, f"-I{_NUCLEO}"]
         proceso = subprocess.run(
-            [*orden, "-o", str(provisional), *map(str, fuentes)],
+            [*orden, "-o", str(provisional), str(unidad), *map(str, otras_cpp)],
             check=False,
             capture_output=True,
             text=True,
@@ -2066,8 +2073,7 @@ def _leer_cache(clave: str) -> list[float] | None:
     if not ruta.is_file():
         return None
     try:
-        arr = np.fromfile(ruta, dtype=np.float64)
-        return arr.tolist()
+        return np.fromfile(ruta, dtype=np.float64).tolist()
     except OSError:
         return None
 

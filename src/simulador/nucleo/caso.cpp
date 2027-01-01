@@ -451,29 +451,49 @@ void Motor::leer_calendario(Lector& c) {
 #define EXPORTAR extern "C" __attribute__((visibility("default")))
 #endif
 
+namespace {
+int ejecutar_una(const double* caso, size_t n, auto&& construir, double*& resultado,
+                 size_t& n_salida, char* error, size_t n_error, std::mutex* mutex_error = nullptr) {
+    auto anotar = [&](const char* msg) {
+        if (mutex_error) {
+            std::lock_guard<std::mutex> candado(*mutex_error);
+            if (error[0] == '\0') std::snprintf(error, n_error, "%s", msg);
+        } else {
+            std::snprintf(error, n_error, "%s", msg);
+        }
+    };
+    try {
+        simulador::Lector lector({caso, n});
+        const auto motor = construir(lector);
+        motor->correr();
+        simulador::Escritor salida;
+        salida(caso[0]);
+        motor->escribir(salida);
+        n_salida = salida.datos.size();
+        resultado = new double[n_salida];
+        std::memcpy(resultado, salida.datos.data(), n_salida * sizeof(double));
+        return 0;
+    } catch (const std::invalid_argument& e) {
+        anotar(e.what());
+        return 1;
+    } catch (const std::exception& e) {
+        anotar(e.what());
+        return 2;
+    }
+}
+}  // namespace
+
 // ctypes distingue el caso inválido (1) del fallo en ejecución (2). Solo en éxito se llama a
 // soltar.
 EXPORTAR int simular(const double* caso, size_t n, simulador::PedirSorteos pedir,
                      simulador::Exponencial exponencial, double** resultado, size_t* n_salida,
                      char* error, size_t n_error) {
-    try {
-        simulador::Lector lector({caso, n});
-        const auto motor = std::make_unique<simulador::Motor>(lector, pedir, exponencial);
-        motor->correr();
-        simulador::Escritor salida;
-        salida(caso[0]);
-        motor->escribir(salida);
-        *n_salida = salida.datos.size();
-        *resultado = new double[salida.datos.size()];
-        std::memcpy(*resultado, salida.datos.data(), salida.datos.size() * sizeof(double));
-        return 0;
-    } catch (const std::invalid_argument& e) {
-        std::snprintf(error, n_error, "%s", e.what());
-        return 1;
-    } catch (const std::exception& e) {
-        std::snprintf(error, n_error, "%s", e.what());
-        return 2;
-    }
+    return ejecutar_una(
+        caso, n,
+        [&](simulador::Lector& l) {
+            return std::make_unique<simulador::Motor>(l, pedir, exponencial);
+        },
+        *resultado, *n_salida, error, n_error);
 }
 
 EXPORTAR void soltar(double* resultado) { delete[] resultado; }
@@ -487,6 +507,7 @@ EXPORTAR int simular_lote(const double* const* casos, const size_t* longitudes, 
         longitudes_salida[i] = 0;
     }
     if (n_replicas == 0) return 0;
+    if (n_error > 0) error[0] = '\0';
     const size_t n_hilos =
         std::max<size_t>(1, std::min<size_t>(n_replicas, static_cast<size_t>(std::max(1, hilos))));
     std::atomic<size_t> siguiente{0};
@@ -495,35 +516,19 @@ EXPORTAR int simular_lote(const double* const* casos, const size_t* longitudes, 
     std::mutex mutex_error;
 
     auto trabajador = [&]() {
-        while (true) {
-            if (primer_estado.load(std::memory_order_relaxed) != 0) return;
+        while (primer_estado.load(std::memory_order_relaxed) == 0) {
             const size_t idx = siguiente.fetch_add(1, std::memory_order_relaxed);
             if (idx >= n_replicas) return;
-            try {
-                simulador::Lector lector({casos[idx], longitudes[idx]});
-                const auto motor = std::make_unique<simulador::Motor>(
-                    lector, pedir, static_cast<int>(idx), &mutex_sorteos, exponencial);
-                motor->correr();
-                simulador::Escritor salida;
-                salida(casos[idx][0]);
-                motor->escribir(salida);
-                longitudes_salida[idx] = salida.datos.size();
-                resultados[idx] = new double[salida.datos.size()];
-                std::memcpy(resultados[idx], salida.datos.data(),
-                            salida.datos.size() * sizeof(double));
-            } catch (const std::invalid_argument& e) {
-                std::lock_guard<std::mutex> candado(mutex_error);
-                if (primer_estado.load(std::memory_order_relaxed) == 0) {
-                    std::snprintf(error, n_error, "%s", e.what());
-                    primer_estado.store(1, std::memory_order_relaxed);
-                }
-                return;
-            } catch (const std::exception& e) {
-                std::lock_guard<std::mutex> candado(mutex_error);
-                if (primer_estado.load(std::memory_order_relaxed) == 0) {
-                    std::snprintf(error, n_error, "%s", e.what());
-                    primer_estado.store(2, std::memory_order_relaxed);
-                }
+            const int st = ejecutar_una(
+                casos[idx], longitudes[idx],
+                [&](simulador::Lector& l) {
+                    return std::make_unique<simulador::Motor>(l, pedir, static_cast<int>(idx),
+                                                              &mutex_sorteos, exponencial);
+                },
+                resultados[idx], longitudes_salida[idx], error, n_error, &mutex_error);
+            if (st != 0) {
+                int esperado = 0;
+                primer_estado.compare_exchange_strong(esperado, st, std::memory_order_relaxed);
                 return;
             }
         }
