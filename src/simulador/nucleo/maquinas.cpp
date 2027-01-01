@@ -7,21 +7,55 @@
 namespace simulador {
 
 namespace {
-bool despues(const Evento& a, const Evento& b) {
-    if (a.instante != b.instante) return a.instante > b.instante;
-    if (a.clase != b.clase) return a.clase > b.clase;
-    if (a.p1 != b.p1) return a.p1 > b.p1;
-    if (a.p2 != b.p2) return a.p2 > b.p2;
-    if (a.p3 != b.p3) return a.p3 > b.p3;
-    return a.secuencia > b.secuencia;
+inline bool antes(const Evento& a, const Evento& b) {
+    if (a.instante != b.instante) return a.instante < b.instante;
+    if (a.clase != b.clase) return a.clase < b.clase;
+    if (a.p1 != b.p1) return a.p1 < b.p1;
+    if (a.p2 != b.p2) return a.p2 < b.p2;
+    if (a.p3 != b.p3) return a.p3 < b.p3;
+    return a.secuencia < b.secuencia;
+}
+
+inline void heap_push(vector<Evento>& h, Evento ev) {
+    size_t i = h.size();
+    h.push_back(ev);
+    while (i > 0) {
+        const size_t padre = (i - 1) >> 2;
+        if (!antes(ev, h[padre])) break;
+        h[i] = h[padre];
+        i = padre;
+    }
+    h[i] = ev;
+}
+
+inline Evento heap_pop(vector<Evento>& h) {
+    const Evento raiz = h[0];
+    const Evento ultimo = h.back();
+    h.pop_back();
+    const size_t n = h.size();
+    if (n > 0) {
+        size_t i = 0;
+        while (true) {
+            const size_t c0 = (i << 2) + 1;
+            if (c0 >= n) break;
+            size_t mejor = c0;
+            const size_t fin = std::min(c0 + 4, n);
+            for (size_t c = c0 + 1; c < fin; ++c)
+                if (antes(h[c], h[mejor])) mejor = c;
+            if (!antes(h[mejor], ultimo)) break;
+            h[i] = h[mejor];
+            i = mejor;
+        }
+        h[i] = ultimo;
+    }
+    return raiz;
 }
 }  // namespace
 
 void Motor::programar(double instante, Clase clase, int p1, int p2, int p3, Accion accion, int a,
                       int b, int c, double x) {
     if (!std::isfinite(instante)) throw std::invalid_argument("Instante de evento no finito");
-    eventos.push_back({instante, ++secuencia, x, p1, p2, p3, a, b, c, clase, accion});
-    std::push_heap(eventos.begin(), eventos.end(), despues);
+    heap_push(eventos, {instante, ++secuencia, x, p1, p2, p3, a, b, c, clase, accion});
 }
 
 void Motor::programar_hito(double instante, Clase clase, Accion accion, int indice, int a, int b,
@@ -35,8 +69,14 @@ double Motor::sortear(int flujo) {
     Flujo& f = flujos[flujo];
     if (f.usados == f.bloque.size()) {
         f.bloque.resize(BLOQUE);
-        if (!pedir_sorteos(flujo, f.bloque.data(), BLOQUE))
-            throw std::runtime_error("Falló el generador de sorteos");
+        bool ok;
+        if (mutex_sorteos) {
+            std::lock_guard<std::mutex> candado(*mutex_sorteos);
+            ok = pedir_sorteos(replica_lote, flujo, f.bloque.data(), BLOQUE);
+        } else {
+            ok = pedir_sorteos(replica_lote, flujo, f.bloque.data(), BLOQUE);
+        }
+        if (!ok) throw std::runtime_error("Falló el generador de sorteos");
         f.usados = 0;
     }
     return f.bloque[f.usados++];
@@ -54,6 +94,7 @@ void Motor::programar_llegada(int familia, int ordinal) {
 }
 
 void Motor::correr() {
+    eventos.reserve(1024);
     if (con_turnos) preparar_calendario();
     for (double t : cortes)
         if (t <= horizonte) programar_hito(t, CORTE, Accion::CORTAR);
@@ -64,9 +105,7 @@ void Motor::correr() {
     while (!eventos.empty()) {
         if (++eventos_procesados > limite_eventos)
             throw std::runtime_error("La corrida superó el límite de eventos");
-        std::pop_heap(eventos.begin(), eventos.end(), despues);
-        const Evento e = eventos.back();
-        eventos.pop_back();
+        const Evento e = heap_pop(eventos);
         const double previa = ahora;
         ahora = e.instante;
         const bool vigente = ejecutar(e);

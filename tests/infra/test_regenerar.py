@@ -82,3 +82,54 @@ def test_sigue_los_modulos_importados_con_ruta_relativa(tmp_path):
     guion = tmp_path / "guion.py"
     guion.write_text("from .vecino import X\nfrom . import vecino\n", encoding="utf-8")
     assert regenerar._analizar(guion)[1] == {tmp_path / "vecino.py"}
+
+
+def test_dag_ejecuta_en_paralelo_independientes_y_respeta_dependencias(store, monkeypatch):
+    import threading
+    import time
+
+    estado_inicial = {
+        "a.py": {"lee": [], "escribe": [["doc_a.json", None, "h1"]], "segundos": 10.0},
+        "b.py": {"lee": [], "escribe": [["doc_b.json", None, "h2"]], "segundos": 10.0},
+        "c.py": {
+            "lee": [["doc_a.json", None, "h1"]],
+            "escribe": [["doc_c.json", None, "h3"]],
+            "segundos": 1.0,
+        },
+    }
+    memoria = datos.database_path().parent / "regenerar.json"
+    memoria.write_text(__import__("json").dumps(estado_inicial), encoding="utf-8")
+
+    monkeypatch.setattr(regenerar, "TAREAS", (("a.py",), ("b.py",), ("c.py",)))
+    monkeypatch.setattr(regenerar, "_es_paralelo", lambda o: o in ("a.py", "b.py"))
+
+    hechos = set()
+    activos = 0
+    max_activos = 0
+    orden_c = []
+    candado = threading.Lock()
+
+    def falso_motivo(orden, estado):
+        return None if orden in hechos else "pendiente"
+
+    def falso_ejecutar(orden):
+        nonlocal activos, max_activos
+        with candado:
+            activos += 1
+            max_activos = max(max_activos, activos)
+            if orden == "c.py":
+                orden_c.append("a.py" in hechos)
+        time.sleep(0.05)
+        with candado:
+            activos -= 1
+            hechos.add(orden)
+        return estado_inicial[orden]
+
+    monkeypatch.setattr(regenerar, "motivo", falso_motivo)
+    monkeypatch.setattr(regenerar, "ejecutar", falso_ejecutar)
+    monkeypatch.setattr("sys.argv", ["regenerar.py"])
+    regenerar.main()
+
+    assert hechos == {"a.py", "b.py", "c.py"}
+    assert max_activos == 2  # a.py y b.py se solaparon (4+4 = 8 slots)
+    assert orden_c == [True]  # c.py esperó a que terminase a.py
