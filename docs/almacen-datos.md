@@ -97,3 +97,26 @@ La [guía de consulta](busqueda-contexto.md) define los límites de respuesta.
 La gestión de PDF sigue en [gestion-fuentes.md](gestion-fuentes.md); su catálogo
 también se conserva en SQLite. El hook comprueba el catálogo de la copia staged
 en Git, independientemente de la base local de trabajo.
+
+## Regeneración y caché local del motor DES
+
+[`scripts/infra/regenerar.py`](../scripts/infra/regenerar.py) construye el grafo
+de dependencias reales a partir de las lecturas y escrituras registradas en el
+almacén (`regenerar.json`) y ejecuta en paralelo las tareas independientes sin
+superar el presupuesto global de 8 núcleos de rendimiento (`PRESUPUESTO_CPU = 8`,
+propagado a los subprocesos mediante `TFG_PROCESOS_MAX` y acotado por
+[`scripts/simulacion/paralelo.py`](../scripts/simulacion/paralelo.py)). En
+arranque en frío sin histórico previo respeta el orden declarado en `TAREAS`, y
+serializa automáticamente los cálculos que escriben un mismo documento o forman
+dependencias mutuas.
+
+[`src/simulador/motor.py`](../src/simulador/motor.py) ofrece además ejecución
+por lotes nativos en C++ (`simular_lote`, con `std::thread` acotado a los
+núcleos de rendimiento) y una caché local opcional en `build/cache-des/` (fuera
+de Git) para réplicas largas. Cada entrada se indexa por el SHA-256 exacto de
+las fuentes y opciones de compilación del núcleo C++, el payload binario completo
+del caso y la estructura y estado inicial de todos los generadores `NumPy`, de
+modo que cualquier cambio en código, parámetros, política, semilla o modo de
+salida invalida la entrada de forma automática. La caché puede desactivarse con
+`TFG_CACHE_DES=0` o `usar_cache=False`, redirigirse con `TFG_CACHE_DES_DIR` y
+acotarse en tamaño con `TFG_CACHE_DES_MAX_GB` (4 GiB por defecto).
