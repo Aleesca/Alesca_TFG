@@ -863,6 +863,31 @@ a otras herramientas).
   un supuesto pendiente de confirmación por el fabricante). El tiempo disponible
   para estos cambios se acota a partir del margen residual de la prueba conjunta.
 
+#### Bandas de reposición
+
+Las siguientes entradas de [sensibilidad](../scripts/simulacion/sensibilidades_motor_des.py)
+son hipótesis de compra. Cada pareja indica piezas por juego en las bandas corta y
+larga. La recarga agrupada de dos juegos preajustados ocupa 120 s tras consumir
+ambos. El salto a la gemela queda en ciclo. Se supone espacio para ella también
+en OP-100, pendiente de comprobar con la oferta.
+
+| Operación | Piezas por juego | Intervención en máquina |
+| --- | --- | --- |
+| OP-60 y OP-110 | 100 / 150 y 330 / 500, respectivamente | 300 s por juego manual o recarga agrupada por operación |
+| OP-30/40/50 | 1.200 / 5.000 | 900 s por disco preajustado con pluma, una vez por amarre de las tres operaciones |
+| OP-90 | 4.200 / 5.900 | 1.200 s por muela, diamantado en ciclo |
+| CUL-01 y TAP-01 | 500 / 1.500 | Recarga agrupada por etapa |
+| OP-20 y OP-100 | 300 / 500 | Recarga agrupada por torreta |
+
+El caso de [Seco](https://www.secotools.com/article/case_studies__crankshaft)
+orienta el extremo corto del fresado y [Komatsu](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm320)
+exceptúa la GPM320 del cambio sin grúa. [Tyrolit GENIS](https://www.tyrolit.pl/fileadmin/products/doc/eeb80da3120c_gb-0909_genis_rz_low.pdf#page=4)
+documenta ambas vidas de muela en cigüeñales de 42CrMo4. Las demás bandas
+exploran la menor profundidad de OP-110 frente a OP-60, el filo limitante de
+cada etapa de aluminio y el torneado. Los tiempos y esas vidas requieren ensayo
+del proveedor. SUP-04 prepara los juegos fuera de máquina. Su cola, el reafilado
+y las existencias de herramientas quedan fuera del DES.
+
 ### Centros compartidos de `OP-60` y `OP-110`
 
 `OP-60` amarra en pistas en bruto y `OP-110` en apoyos rectificados, así que los tres

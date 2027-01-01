@@ -105,6 +105,29 @@ def variantes_operativas():
         yield nombre, opciones
         yield nombre + "_escalonado", dict(opciones, escalonar_herramientas=True)
 
+    aluminio = [op for op in husillos if op.startswith(("CUL-", "TAP-"))]
+    for banda, vidas in (
+        ("corta", (100, 330, 1200, 4200, 500, 300)),
+        ("larga", (150, 500, 5000, 5900, 1500, 500)),
+    ):
+        profunda, brida, disco, muela, al, torno = vidas
+        resto = {
+            "OP-30": (disco, 900),
+            "OP-90": (muela, 1200),
+            **dict.fromkeys(aluminio, (2 * al, 120)),
+            **dict.fromkeys(("OP-20", "OP-100"), (2 * torno, 120)),
+        }
+        for modo, juegos, segundos in (("manual", 1, 300), ("atc", 2, 120)):
+            brocas = {"OP-60": (juegos * profunda, segundos), "OP-110": (juegos * brida, segundos)}
+            for alcance, reglas in (("brocas", brocas), ("parque", resto | brocas)):
+                yield (
+                    f"{alcance}_{modo}_{banda}",
+                    {
+                        "reposicion_herramienta": reglas,
+                        "escalonar_herramientas": True,
+                    },
+                )
+
 
 def cortes():
     parque = planta.entradas()[1]

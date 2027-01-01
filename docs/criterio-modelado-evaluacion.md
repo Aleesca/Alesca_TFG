@@ -477,8 +477,8 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   por el tiempo abierto de todas las unidades del banco en esa ventana. La reparación,
   el WIP y las salidas al corte usan la misma instantánea. Las caminatas, los máximos
   de cola y la última salida incluyen el vaciado. Solo se programan preventivos de la
-  ventana de admisión. El tamaño del piloto supera la vida conjunta de las herramientas
-  iniciales de cada banco para que se produzca al menos un cambio por operación ensayada.
+  ventana de admisión. Solo en el ensayo uniforme se garantiza al menos una
+  reposición por operación. Para las vidas largas se usa el diagnóstico anual.
 - **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
   el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
   entre OP-60 y OP-110. En los dos ensayos uniformes
@@ -493,6 +493,9 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   carga adicional entre bancos. Es una perturbación de ensayo. Ni la frecuencia ni
   el reparto representan vidas medidas. El ATC sigue dentro del ciclo y el preajuste
   de SUP-04 queda fuera. La referencia omite el desgaste hasta disponer de datos.
+  Los ensayos escalonados `brocas` y `parque` aíslan el taladrado y añaden el resto
+  de los husillos, respectivamente. Cruzan cambio manual o ATC en OP-60/110 con
+  las dos [bandas de vida](rutas-fabricacion.md#bandas-de-reposición).
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.

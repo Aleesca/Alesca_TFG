@@ -50,3 +50,13 @@ def test_las_alternancias_de_cuna_reducen_la_cobertura_del_respaldo(monkeypatch)
     con_cambios = planta.lavado_tapa_en_cul03(0.95)
     monkeypatch.setattr(planta, "CAMBIO_CUNA_H", 0)
     assert con_cambios < planta.lavado_tapa_en_cul03(0.95)
+
+
+def test_recarga_agrupada_cubre_cada_paso_de_mecanizado_una_vez():
+    casos = dict(sens.variantes_operativas())
+    manual = casos["parque_manual_corta"]["reposicion_herramienta"]
+    atc = casos["parque_atc_corta"]["reposicion_herramienta"]
+    assert atc.keys() == manual.keys() == casos["mecanizado"]["reposicion_herramienta"].keys()
+    assert atc["OP-60"][0] == 2 * manual["OP-60"][0]
+    assert atc["OP-110"][0] > atc["OP-60"][0]
+    assert atc["OP-30"] == manual["OP-30"]
