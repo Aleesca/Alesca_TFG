@@ -7,6 +7,14 @@ from concurrent.futures import ProcessPoolExecutor
 PROCESOS_MAX = 8
 
 
+def limite_procesos() -> int:
+    """Procesos efectivos, acotados por ``TFG_PROCESOS_MAX`` y ``PROCESOS_MAX``."""
+    valor = os.environ.get("TFG_PROCESOS_MAX")
+    if not valor:
+        return PROCESOS_MAX
+    return max(1, min(PROCESOS_MAX, int(valor)))
+
+
 def _fijar_nucleos():
     """En Windows limita el proceso a un hilo de cada núcleo rápido; en otros sistemas no hace nada."""
     if os.name != "nt":
@@ -25,8 +33,8 @@ def _fijar_nucleos():
 
 
 def abrir():
-    """Grupo de ``PROCESOS_MAX`` procesos."""
-    return ProcessPoolExecutor(PROCESOS_MAX, initializer=_fijar_nucleos)
+    """Grupo de hasta ``PROCESOS_MAX`` procesos (o el cupo de ``TFG_PROCESOS_MAX``)."""
+    return ProcessPoolExecutor(limite_procesos(), initializer=_fijar_nucleos)
 
 
 def mapear(funcion, tareas):

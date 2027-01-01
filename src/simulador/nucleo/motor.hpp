@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <deque>
 #include <limits>
+#include <mutex>
 #include <set>
 #include <utility>
 #include <vector>
@@ -33,6 +34,7 @@ inline int cociente(double a, double b) {
 
 // Escribe ``bloque`` sorteos del flujo pedido, en el orden en que los daría NumPy.
 using PedirSorteos = bool (*)(int flujo, double* destino, int bloque);
+using PedirSorteosLote = bool (*)(int replica, int flujo, double* destino, int bloque);
 using Exponencial = double (*)(double);
 
 // Orden de los eventos simultáneos. Corte y horizonte solo miden: no mueven la planta.
@@ -547,6 +549,8 @@ struct RegistroCola {
 class Motor {
 public:
     Motor(Lector& caso, PedirSorteos pedir, Exponencial exponencial);
+    Motor(Lector& caso, PedirSorteosLote pedir_lote, int replica, std::mutex* mutex_sorteos,
+          Exponencial exponencial);
     void correr();
     void escribir(Escritor& salida);
 
@@ -790,7 +794,10 @@ private:
     void escribir_manutencion(Escritor& e);
 
     // Datos del caso.
-    PedirSorteos pedir_sorteos;
+    PedirSorteos pedir_sorteos = nullptr;
+    PedirSorteosLote pedir_sorteos_lote = nullptr;
+    int replica_lote = -1;
+    std::mutex* mutex_sorteos = nullptr;
     Exponencial exponencial;
     double horizonte, limite_eventos;
     bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;

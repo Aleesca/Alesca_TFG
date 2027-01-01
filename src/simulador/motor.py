@@ -12,6 +12,7 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -1837,7 +1838,22 @@ _OPCIONES_CPP = ("-std=c++20", "-O3", "-g0", "-shared", "-ffp-contract=off")
 _PEDIR = ctypes.CFUNCTYPE(
     ctypes.c_bool, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
 )
+_PEDIR_LOTE = ctypes.CFUNCTYPE(
+    ctypes.c_bool, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
+)
 _EXP = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_double)
+_HILOS_MAX = 8
+_CAMPOS_RNG = frozenset(
+    {
+        "rng_ciclos",
+        "rng_fallos",
+        "rng_ciclos_por_clave",
+        "rng_fallos_por_unidad",
+        "rng_mantenimiento",
+        "rng_lab",
+        "rng_flota",
+    }
+)
 
 
 def compilar() -> Path:
@@ -1890,8 +1906,227 @@ def _biblioteca():
     ]
     nucleo.soltar.restype = None
     nucleo.soltar.argtypes = [ctypes.POINTER(ctypes.c_double)]
+    nucleo.simular_lote.restype = ctypes.c_int
+    nucleo.simular_lote.argtypes = [
+        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+        ctypes.POINTER(ctypes.c_size_t),
+        ctypes.c_size_t,
+        ctypes.c_int,
+        _PEDIR_LOTE,
+        _EXP,
+        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+        ctypes.POINTER(ctypes.c_size_t),
+        ctypes.c_char_p,
+        ctypes.c_size_t,
+    ]
     matematica = ctypes.CDLL("ucrtbase" if sys.platform == "win32" else None)
     return nucleo, ctypes.cast(matematica.exp, _EXP)
+
+
+@cache
+def _fijar_nucleos_rendimiento() -> None:
+    """En Windows limita el proceso a un hilo por núcleo de rendimiento (8 P-cores)."""
+    if os.name != "nt":
+        return
+    kernel = ctypes.WinDLL("kernel32")
+    largo = ctypes.c_ulong()
+    kernel.GetSystemCpuSetInformation(None, 0, ctypes.byref(largo), None, 0)
+    if not largo.value:
+        return
+    memoria = ctypes.create_string_buffer(largo.value)
+    kernel.GetSystemCpuSetInformation(memoria, largo, ctypes.byref(largo), None, 0)
+    registros = [memoria.raw[i : i + 32] for i in range(0, largo.value, 32)]
+    rapida = max(r[18] for r in registros)
+    hilos = {r[15]: r[14] for r in registros if r[18] == rapida}
+    mascara = sum(1 << hilo for hilo in hilos.values())
+    kernel.SetProcessAffinityMask(ctypes.c_void_p(-1), ctypes.c_size_t(mascara))
+
+
+def _limite_hilos(hilos: int | None) -> int:
+    """Presupuesto efectivo de hilos nativos, acotado por ``TFG_PROCESOS_MAX`` y ``_HILOS_MAX``."""
+    env = os.environ.get("TFG_PROCESOS_MAX")
+    techo = _HILOS_MAX if not env else max(1, min(_HILOS_MAX, int(env)))
+    if hilos is None:
+        return techo
+    if hilos < 1:
+        raise ValueError("hilos debe ser positivo")
+    return min(hilos, techo)
+
+
+def _sorteos_de_variante(caso_base: _Caso, o: Opciones) -> list[Callable]:
+    """Reconstruye la lista de flujos de sorteo con la misma numeración que ``caso_base``."""
+    sorteos: list[Callable] = []
+    flujos: dict[tuple[int, str], int] = {}
+
+    def flujo(generador, distribucion: str) -> int:
+        if generador is None:
+            return -1
+        clave = id(generador), distribucion
+        if clave not in flujos:
+            flujos[clave] = len(sorteos)
+            sorteos.append(getattr(generador, distribucion))
+        return flujos[clave]
+
+    def flujos_averia(generador, ley: LeyFallo | None) -> None:
+        tipos = _tipos(ley) if ley else ()
+        lognormal = any(t.sigma_reparacion is not None for t in tipos)
+        flujo(generador, "standard_exponential")
+        if lognormal:
+            flujo(generador, "standard_normal")
+        if len(tipos) > 1:
+            flujo(generador, "random")
+
+    # Mismo orden de registro que _Caso.__init__: plantilla, rutas, manutención, laboratorio, calendario.
+    for nombre, n in caso_base.parque.items():
+        ley = caso_base.ley(nombre)
+        for i in range(n):
+            gen = (
+                o.rng_fallos
+                if o.rng_fallos_por_unidad is None
+                else o.rng_fallos_por_unidad.get((nombre, i))
+            )
+            flujos_averia(gen, ley)
+    for familia in caso_base.familias:
+        for paso in caso_base.rutas[familia]:
+            gen = (
+                o.rng_ciclos
+                if o.rng_ciclos_por_clave is None
+                else o.rng_ciclos_por_clave.get((familia, paso.recurso))
+            )
+            flujo(gen, "standard_normal")
+    if o.cadenas is not None:
+        for grupo in o.flota:
+            flujos_averia(o.rng_flota.get(grupo), o.leyes_flota.get(grupo))
+    if o.turno_s is not None:
+        flujo(o.rng_lab, "random")
+        flujo(o.rng_mantenimiento, "random")
+    return sorteos
+
+
+def simular_lote(
+    rutas,
+    parque,
+    llegadas,
+    variantes: Sequence[Mapping[str, object]],
+    *,
+    hilos: int | None = None,
+    **opciones_comunes,
+) -> list[Resultado]:
+    """Simula un lote de réplicas en C++ con ``std::thread`` respetando el límite de P-cores.
+
+    Cuando una variante solo cambia generadores aleatorios, reutiliza la serialización binaria
+    del caso base sin volver a codificar la planta.
+    """
+    if not variantes:
+        return []
+    llegadas = tuple(llegadas)
+    n_hilos = _limite_hilos(hilos)
+    if n_hilos > 1:
+        _fijar_nucleos_rendimiento()
+
+    solo_rng = all(set(v).issubset(_CAMPOS_RNG) for v in variantes)
+    casos: list[_Caso] = []
+    opciones_lista: list[Opciones] = []
+    arrays: list[np.ndarray] = []
+    sorteos_lista: list[list[Callable]] = []
+
+    if solo_rng:
+        o0 = Opciones(**{**opciones_comunes, **variantes[0]})
+        o0.nodos_medidos = tuple(o0.nodos_medidos)
+        grupos0 = _validar(rutas, parque, llegadas, o0)
+        caso_base = _Caso(rutas, parque, llegadas, grupos0, o0)
+        arr_base = np.array(caso_base.datos, dtype=np.float64)
+        for idx, var in enumerate(variantes):
+            if idx == 0:
+                o_i, sorteos_i = o0, caso_base.sorteos
+            else:
+                o_i = Opciones(**{**opciones_comunes, **var})
+                o_i.nodos_medidos = tuple(o_i.nodos_medidos)
+                _validar_politica(parque, o_i)
+                sorteos_i = _sorteos_de_variante(caso_base, o_i)
+                if len(sorteos_i) != len(caso_base.sorteos):
+                    # Distinta estructura de generadores (p. ej. compartido vs por unidad): serializa aparte.
+                    grupos_i = _validar(rutas, parque, llegadas, o_i)
+                    caso_i = _Caso(rutas, parque, llegadas, grupos_i, o_i)
+                    casos.append(caso_i)
+                    opciones_lista.append(o_i)
+                    arrays.append(np.array(caso_i.datos, dtype=np.float64))
+                    sorteos_lista.append(caso_i.sorteos)
+                    continue
+            casos.append(caso_base)
+            opciones_lista.append(o_i)
+            arrays.append(arr_base)
+            sorteos_lista.append(sorteos_i)
+    else:
+        for var in variantes:
+            o_i = Opciones(**{**opciones_comunes, **var})
+            o_i.nodos_medidos = tuple(o_i.nodos_medidos)
+            grupos_i = _validar(rutas, parque, llegadas, o_i)
+            caso_i = _Caso(rutas, parque, llegadas, grupos_i, o_i)
+            casos.append(caso_i)
+            opciones_lista.append(o_i)
+            arrays.append(np.array(caso_i.datos, dtype=np.float64))
+            sorteos_lista.append(caso_i.sorteos)
+
+    salidas = _ejecutar_lote(arrays, sorteos_lista, n_hilos)
+    return [
+        _leer(salida, caso, o)
+        for salida, caso, o in zip(salidas, casos, opciones_lista, strict=True)
+    ]
+
+
+def _ejecutar_lote(
+    arrays: Sequence[np.ndarray],
+    sorteos_lista: Sequence[Sequence[Callable]],
+    hilos: int,
+) -> list[list[float]]:
+    """Ejecuta un lote en paralelo en C++ y libera todos los buffers nativos al terminar."""
+    nucleo, exponencial = _biblioteca()
+    n_rep = len(arrays)
+    fallo_sorteo = None
+
+    def pedir(replica, flujo, destino, bloque):
+        nonlocal fallo_sorteo
+        try:
+            sorteos_lista[replica][flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
+        except BaseException as fallo:  # noqa: BLE001
+            fallo_sorteo = fallo
+            return False
+        return True
+
+    ptr_tipo = ctypes.POINTER(ctypes.c_double)
+    casos_ptrs = (ptr_tipo * n_rep)(*(a.ctypes.data_as(ptr_tipo) for a in arrays))
+    longitudes = (ctypes.c_size_t * n_rep)(*(len(a) for a in arrays))
+    resultados = (ptr_tipo * n_rep)()
+    longitudes_salida = (ctypes.c_size_t * n_rep)()
+    error = ctypes.create_string_buffer(512)
+
+    estado = nucleo.simular_lote(
+        casos_ptrs,
+        longitudes,
+        n_rep,
+        hilos,
+        _PEDIR_LOTE(pedir),
+        exponencial,
+        resultados,
+        longitudes_salida,
+        error,
+        len(error),
+    )
+    if estado:
+        if fallo_sorteo is not None:
+            raise fallo_sorteo
+        excepcion = ValueError if estado == 1 else RuntimeError
+        raise excepcion(error.value.decode(errors="replace"))
+    try:
+        return [
+            np.ctypeslib.as_array(resultados[i], (longitudes_salida[i],)).tolist()
+            for i in range(n_rep)
+        ]
+    finally:
+        for i in range(n_rep):
+            if resultados[i]:
+                nucleo.soltar(resultados[i])
 
 
 def simular(rutas, parque, llegadas, **opciones) -> Resultado:

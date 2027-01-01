@@ -2,13 +2,17 @@
 //
 // El caso y el resultado son listas de ``double`` que ``motor.py`` escribe y lee en este
 // mismo orden. Un real ausente es ``NaN`` y un índice opcional ausente es -1.
+#include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <span>
 #include <stdexcept>
+#include <thread>
 
 #include "motor.hpp"
 
@@ -85,6 +89,14 @@ public:
         if (!datos.empty()) throw std::invalid_argument("Sobran datos del caso");
     }
 };
+
+Motor::Motor(Lector& c, PedirSorteosLote pedir_lote, int replica, std::mutex* mutex_sorteos_,
+             Exponencial exponencial_)
+    : Motor(c, nullptr, exponencial_) {
+    pedir_sorteos_lote = pedir_lote;
+    replica_lote = replica;
+    mutex_sorteos = mutex_sorteos_;
+}
 
 Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     : pedir_sorteos(pedir), exponencial(exponencial_) {
@@ -465,3 +477,71 @@ EXPORTAR int simular(const double* caso, size_t n, simulador::PedirSorteos pedir
 }
 
 EXPORTAR void soltar(double* resultado) { delete[] resultado; }
+
+EXPORTAR int simular_lote(const double* const* casos, const size_t* longitudes, size_t n_replicas,
+                          int hilos, simulador::PedirSorteosLote pedir,
+                          simulador::Exponencial exponencial, double** resultados,
+                          size_t* longitudes_salida, char* error, size_t n_error) {
+    for (size_t i = 0; i < n_replicas; ++i) {
+        resultados[i] = nullptr;
+        longitudes_salida[i] = 0;
+    }
+    if (n_replicas == 0) return 0;
+    const size_t n_hilos =
+        std::max<size_t>(1, std::min<size_t>(n_replicas, static_cast<size_t>(std::max(1, hilos))));
+    std::atomic<size_t> siguiente{0};
+    std::atomic<int> primer_estado{0};
+    std::mutex mutex_sorteos;
+    std::mutex mutex_error;
+
+    auto trabajador = [&]() {
+        while (true) {
+            if (primer_estado.load(std::memory_order_relaxed) != 0) return;
+            const size_t idx = siguiente.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= n_replicas) return;
+            try {
+                simulador::Lector lector({casos[idx], longitudes[idx]});
+                const auto motor = std::make_unique<simulador::Motor>(
+                    lector, pedir, static_cast<int>(idx), &mutex_sorteos, exponencial);
+                motor->correr();
+                simulador::Escritor salida;
+                salida(casos[idx][0]);
+                motor->escribir(salida);
+                longitudes_salida[idx] = salida.datos.size();
+                resultados[idx] = new double[salida.datos.size()];
+                std::memcpy(resultados[idx], salida.datos.data(),
+                            salida.datos.size() * sizeof(double));
+            } catch (const std::invalid_argument& e) {
+                std::lock_guard<std::mutex> candado(mutex_error);
+                if (primer_estado.load(std::memory_order_relaxed) == 0) {
+                    std::snprintf(error, n_error, "%s", e.what());
+                    primer_estado.store(1, std::memory_order_relaxed);
+                }
+                return;
+            } catch (const std::exception& e) {
+                std::lock_guard<std::mutex> candado(mutex_error);
+                if (primer_estado.load(std::memory_order_relaxed) == 0) {
+                    std::snprintf(error, n_error, "%s", e.what());
+                    primer_estado.store(2, std::memory_order_relaxed);
+                }
+                return;
+            }
+        }
+    };
+
+    std::vector<std::thread> trabajadores;
+    trabajadores.reserve(n_hilos - 1);
+    for (size_t t = 1; t < n_hilos; ++t) trabajadores.emplace_back(trabajador);
+    trabajador();
+    for (std::thread& t : trabajadores) t.join();
+
+    const int estado = primer_estado.load(std::memory_order_relaxed);
+    if (estado != 0) {
+        for (size_t i = 0; i < n_replicas; ++i) {
+            delete[] resultados[i];
+            resultados[i] = nullptr;
+            longitudes_salida[i] = 0;
+        }
+    }
+    return estado;
+}
