@@ -1291,14 +1291,14 @@ test("la preparación entre ciclos lleva al operario al panel sin enseñar la de
   const u = turno.modelo.unidades[j],
     ficha = fichas[instalados[j].modelo];
   const historial = turno.porPuesto.get(clave(u))!;
-  const e = historial.find((x) => x.tipo === "fases" && !x.fase);
+  const e = historial.find((x): x is Fase => x.tipo === "fases" && !x.fase);
   assert.ok(e);
   const operaciones = Object.keys(turno.modelo.ruta).filter((o) => turno.modelo.ruta[o].recurso === u.recurso);
   // También cuando el turno empieza con ella.
   for (const suyo of [historial, [e]]) {
     const s = situacion(planta, ficha, suyo, e.inicio_s + 60, e);
     const { persona } = ver(fichas, instalados[j].modelo, operaciones, s);
-    assert.equal(s.gesto!.b.haz, "Prepara la máquina");
+    assert.equal(s.gesto!.b.haz, preparacion(60, e.intervencion, e.con_ajuste).b.haz);
     assert.equal(s.presente, false);
     assert.deepEqual(persona!.sitio, ficha.puesto.sitios.panel);
   }
@@ -2073,4 +2073,19 @@ test("cada incidente y bloque preventivo va a la especialidad que decide el moto
       `preventivo (${p.tecnico}) en ${p.inicio_s}`,
     );
   }
+});
+
+test("las reposiciones de herramienta y sus verificaciones se distinguen en la ficha y el gesto", () => {
+  const intervenciones = [...jornada.porPuesto.values()]
+    .flat()
+    .filter((e): e is Fase => e.tipo === "fases" && !e.fase && Boolean(e.intervencion));
+  assert.ok(intervenciones.length > 0);
+  const ejemplo = intervenciones[0];
+  const u = jornada.modelo.unidades.find((x) => clave(x) === clave(ejemplo))!;
+  const datos = Object.fromEntries(ficha(jornada, u, ejemplo, ejemplo.inicio_s).datos);
+  assert.notEqual(datos.Tarea, "Preparación o tarea auxiliar");
+  assert.equal(preparacion(1, "recarga", false).b.haz, "Recarga herramientas");
+  assert.equal(preparacion(1, "recarga", true).b.haz, "Recarga herramientas y ajusta");
+  assert.equal(preparacion(1, "sustitucion", false).b.haz, "Sustituye herramienta");
+  assert.equal(preparacion(1, "verificacion", false).b.haz, "Verifica la primera pieza");
 });

@@ -111,10 +111,19 @@ export function situar(turno: Turno, t: Segundos) {
   return { ocupadas, viajes, estados: turno.modelo.unidades.map((u) => estado(ocupadas.get(clave(u)))) };
 }
 
-const tareaDe = (turno: Turno, e: Ocupacion) =>
-  e.fase
-    ? fase(turno.modelo.ruta[e.operacion!].fases[e.fase - 1].nombre)
-    : "Preparación o tarea auxiliar";
+const INTERVENCIONES = {
+  recarga: "Recarga de herramienta preajustada",
+  sustitucion: "Sustitución manual de herramienta",
+  verificacion: "Verificación de primera pieza",
+};
+const tareaDe = (turno: Turno, e: Ocupacion) => {
+  if (e.fase) return fase(turno.modelo.ruta[e.operacion!].fases[e.fase - 1].nombre);
+  if ((e.tipo === "fases" || e.tipo === "esperas_personal") && e.intervencion) {
+    const base = INTERVENCIONES[e.intervencion];
+    return e.con_ajuste ? base + " y ajuste" : base;
+  }
+  return "Preparación o tarea auxiliar";
+};
 function piezas({ familia, piezas: ids }: Ocupacion) {
   if (!familia || !ids?.length) return "";
   return LINEAS[familia] + " " + (ids.length > 4 ? ids[0] + " y " + (ids.length - 1) + " más" : ids.join(", "));

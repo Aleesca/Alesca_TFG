@@ -1,4 +1,4 @@
-import type { Milimetros, Paso, Segundos } from "./datos.mjs";
+import type { Intervencion, Milimetros, Paso, Segundos } from "./datos.mjs";
 type Mandos = Record<string, number | undefined>;
 interface Postura {
   haz?: string; en: string | null; mira: string | null; izq: string; der: string;
@@ -580,8 +580,23 @@ function secuencia(ficha: FichaTareas, op: string, fases: Paso[], n: number, tot
 }
 
 const PREPARA = { ...siguiente(reposo(null), { haz: "Prepara la máquina", en: "panel", der: "marcha", mira: "pantalla" }), mandos: {} };
+const GESTOS_INTERVENCION: Record<Intervencion, string> = {
+  recarga: "Recarga herramientas",
+  sustitucion: "Sustituye herramienta",
+  verificacion: "Verifica la primera pieza",
+};
 /** Gesto de la preparación entre dos ciclos, que no es una fase de la ruta. El operario acude al panel y se queda. */
-export const preparacion = (hecho: Segundos) => ({ a: PREPARA, b: PREPARA, u: suave(acotar(hecho / 1.5)), empieza: true });
+export const preparacion = (
+  hecho: Segundos,
+  intervencion?: Intervencion | null,
+  conAjuste?: boolean | null,
+) => {
+  const texto = intervencion
+    ? GESTOS_INTERVENCION[intervencion] + (conAjuste ? " y ajusta" : "")
+    : PREPARA.haz;
+  const postura = texto === PREPARA.haz ? PREPARA : { ...PREPARA, haz: texto };
+  return { a: postura, b: postura, u: suave(acotar(hecho / 1.5)), empieza: true };
+};
 
 /**
  * Lo que hace el puesto en un instante de la fase `n`. Devuelve el estado de partida `a`, el de llegada `b` y la
