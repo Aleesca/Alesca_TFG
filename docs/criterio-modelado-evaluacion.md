@@ -460,7 +460,7 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   montaje inicial de puesta en servicio y el recuento estático de estudio de la operación diaria.
   Solo se cobra reglaje cuando existe una intervención real: el cambio de amarre del tercer centro
   compartido de `OP-60/110` (campaña supuesta de `48` piezas, tiempo de preparación del amarre
-  entrante y primera pieza única), la reposición por desgaste en sus sensibilidades, el
+  entrante y primera pieza única), la reposición escalonada por desgaste, el
   calentamiento y primera pieza tras apertura y el MTTR mecánico (sin duplicar inspección). La
   compensación en proceso, el palpado, el soplado y el relevo de bridas ya forman parte del ciclo,
   y el preajuste externo pertenece a `SUP-04`; referencias industriales de control en proceso y
@@ -491,7 +491,12 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   por cada 100 usos en los demás husillos, una vez por paso, para comparar la misma
   carga adicional entre bancos. Es una perturbación de ensayo. Ni la frecuencia ni
   el reparto representan vidas medidas. El ATC sigue dentro del ciclo y el preajuste
-  de SUP-04 queda fuera. La referencia omite el desgaste hasta disponer de datos.
+  de SUP-04 queda fuera. El control `sin_desgaste` omite únicamente la reposición.
+  La referencia usa la banda corta con gemelas, recarga de aluminio de 300 s
+  y escalonamiento, según [la configuración de planta](../src/simulador/planta.py)
+  (`herramientas`). En la reproducción se distinguen la recarga, la sustitución
+  manual y la verificación. Si además hay ajuste, la traza conserva el intervalo
+  conjunto que ocupa al operario.
   Los ensayos escalonados `brocas` y `parque` aíslan el taladrado y añaden el resto
   de los husillos, respectivamente. Cruzan cambio manual o ATC en OP-60/110 con
   las dos [bandas de vida](rutas-fabricacion.md#bandas-de-reposición).
@@ -505,13 +510,22 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
 - **Cierre de agosto.** La línea debe quedar sin piezas al cerrar, como en
   [Škoda](https://www.skoda-media.de/press/detail/1967/), que vacía sus líneas de montaje al empezar las
   vacaciones, o en la [lista de parada](https://supplier.methode.com/wp-content/uploads/2022/05/G-MW-01-Shutdown_Startup-Checklist.xlt)
-  que Methode pide a sus proveedores. Por eso la admisión para `10 h` antes (`ANTELACION_CIERRE_S`): es
-  lo que tarda en salir la última pieza de cigüeñal, la línea más larga, y algo de reserva. No se han
-  encontrado horas publicadas para líneas de mecanizado, así que el valor sale del modelo. En los años
-  con la base se vacía antes de cerrar. Con averías largas
+  que Methode pide a sus proveedores. Se detiene la admisión medio día antes del cierre
+  (`ANTELACION_CIERRE_S`) para dejar margen al vaciado de cigüeñal con reposiciones
+  y bajas. Es una decisión de calendario de esta planta. El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
+  permite comparar el corte anterior (`diagnostico-reglaje-anual.json#/control_admision_anterior`)
+  con la misma semilla de `/campanas/aluminio_atc`. En la referencia se exige la línea vacía al cierre. Con averías largas
   (`A996_largas`) o en planta peor (`A980_ZF`), el vaciado puede prolongarse ya dentro del cierre
   (lo que requiere personal presente), y esas horas cuentan en el plazo una sola vez. Las piezas
   que dejan de entrar se admiten al final del año.
+  El vaciado previo al cierre también se documenta en [Figueruelas](https://www.heraldo.es/noticias/economia/2021/04/10/opel-psa-ajusta-el-calendario-de-vacaciones-este-ano-al-cambio-del-sistema-de-gestion-en-la-fabrica-1483859.html)
+  con motivo de un cambio de sistema de gestión. Para el rearranque se propone
+  conciliar las existencias físicas de preformas, piezas en curso y producto
+  terminado con el registro de planta, siguiendo la [lista de QAD y Quistem](https://connect.qad.com/documents/checklists/operational-restart-readiness-checklist-and-case-study.pdf#page=6).
+  El plan de control identificará la última pieza conforme y la primera
+  comprobada al reabrir, según la estrategia de inspección de [Bosch](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/quality_docs/specific_regulations/supplier-quality-requirements.pdf#page=14).
+  Estas prácticas orientan el cierre y la liberación del proceso. La antelación
+  se contrasta en el DES y la comprobación al reabrir ya figura en el ciclo.
 - **Laboratorio.** El técnico lleva las muestras y no ensaya mientras tanto.
 - **Cuello de tapa.** `TAP-01` marca el caudal de tapa. Con la línea saturada supera la admisión
   (`personal-ciguenal.json#/caudales/matriz`), pero con poca holgura. Ni otra persona ni otro banco o
@@ -732,7 +746,7 @@ más que en la planta; además, alguna rutinaria sorteada puede pasar de `8 h`. 
 vehículos de una subflota coinciden averiados y el técnico tarda, el segundo puede quedarse sin la
 reserva cuando vuelve a estar libre.
 
-Quedan fuera del alcance digital el desgaste, la gestión de existencias del almacén de repuestos
+Quedan fuera del alcance digital el envejecimiento de los equipos, la gestión de existencias del almacén de repuestos
 (dos averías seguidas del mismo conjunto encontrarían el almacén vacío) y la valoración del primer
 juego de conjuntos (máquinas y AGV), que depende de ofertas de proveedores sin tarifa publicada;
 los [recambios](costes-fabricacion.md#costes-complementarios-del-cierre) cubren solo la reposición
@@ -1000,10 +1014,10 @@ del plazo y de la reserva de producto terminado se consulta en `/decision_predec
 del estudio de fiabilidad y en `averias-por-tipo.json#/planta_adoptada/decision`.
 La decisión de conservar las existencias adicionales de entrada se apoya en el
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-(`traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`). El desgaste sigue
-como sensibilidad hasta disponer de las vidas de herramienta y los tiempos de cambio
-del equipo ofertado. Antes de aceptar esos tiempos hay que verificar el margen neto
-y el vaciado de agosto con ellos.
+(`traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4`). La referencia
+incluye las [condiciones de reposición](rutas-fabricacion.md#bandas-de-reposición)
+como hipótesis de diseño. Antes de aceptar una oferta hay que repetir la comprobación
+del margen neto y del vaciado de agosto con sus vidas y tiempos efectivos.
 
 El [diagnóstico anual](../scripts/simulacion/sensibilidades_motor_des.py)
 con `--anual` compara la primera semilla nominal con las mismas bajas y el mismo reparto
@@ -1634,7 +1648,7 @@ equivalen a personal retirable.
   la banda de `A_T` en la que cambia de signo el margen de la semilla crítica
   (`fiabilidad-plazo-cobertura-continua.json#/bloque_c_robustez_y_equilibrio/valores_equilibrio_semilla_critica/A_T`),
   que mantiene fija la reparación media y da aparte el corte neto de la reserva semanal. Es una
-  sensibilidad local de esa semilla, sin desgaste a lo largo del año. Si con datos de planta se
+  sensibilidad local de esa semilla, con tasa de avería independiente de la edad del equipo. Si con datos de planta se
   estudiaran políticas de preventivo, el mínimo sería una ley Weibull (`β ≥ 1`, que con `β = 1` es
   la exponencial actual) sobre horas ocupadas, con edad virtual por máquina, reparación mínima tras
   avería y restauración proporcional en cada preventivo (Kijima II o ARA∞), sin volver a sortear la

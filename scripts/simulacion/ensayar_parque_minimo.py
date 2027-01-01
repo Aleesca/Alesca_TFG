@@ -25,6 +25,7 @@ import paralelo
 import piloto_integrado as piloto
 import planificar_respuesta_averias as averias
 import reparto as diseno
+import validar_plazo_cobertura_continua as continua
 import validar_plazo_reparto as plazo
 from simulacion_determinista import simulacion_determinista as det
 from simulador import planta
@@ -32,8 +33,16 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/ensayo-parque-minimo.json"
 # También se simula la etapa que queda justo por debajo de la admisión.
 MARGEN_CRIBA = 0.01
-# Reparto de averías y semilla con menor margen en el contraste de plazo.
-PEOR_CASO = (1.0, 20261131)
+
+
+def caso_critico():
+    """Reparto y semilla con menor margen entre los años con bajas de la planta completa."""
+    casos = datos.load(continua.DESTINO, pointer="/casos")
+    return min(
+        ((r, s) for r, s, bajas, _ in plazo.tareas() if bajas),
+        key=lambda par: casos[plazo.clave_caso(*par, True)]["margen_h"],
+    )
+
 
 OP90, OP130 = "rectificadora_cbn_OP90", "equilibradora_OP130"
 BRUTO, CIERRES = "CUL-01-BRUTO", "CUL-01-CIERRES"
@@ -179,12 +188,12 @@ def _corte(tarea):
 
 def _averia(tarea):
     """Año más ajustado, con bajas, y otra máquina de la etapa averiada varias horas."""
-    retiradas, atencion, maquina, horas, instante = tarea
+    retiradas, atencion, maquina, horas, instante, critico = tarea
     pausa = corte_anual.cierre._calendario_anual()["pausa_calendario_s"]
     inicio_s = piloto.aplicar_pausa(averias.inicio_h(maquina, instante, horas) * 3600.0, pausa)
     try:
         clave, fila = plazo.simular(
-            (*PEOR_CASO, True, False),
+            (*critico, True, False),
             **_cambios(retiradas, atencion),
             paradas_extra=((maquina, 0, inicio_s, horas * 3600.0),),
         )
@@ -195,7 +204,7 @@ def _averia(tarea):
             "maquina": maquina,
             "duracion_h": horas,
             "instante": instante,
-            "caso": str(PEOR_CASO),
+            "caso": str(critico),
             "margen_h": None,
             "deficit_liberadas": None,
             "colapso_agosto": True,
@@ -215,8 +224,9 @@ def _averia(tarea):
 def robustez():
     """Cortes y averías largas de cada parque; la planta completa pasa las de todas las etapas."""
     cortes = [(*p, (r, s)) for p in PARQUES for r, s, bajas, _ in plazo.tareas() if bajas]
+    critico = caso_critico()
     largas = [
-        (retiradas, atencion, maquina, horas, instante)
+        (retiradas, atencion, maquina, horas, instante, critico)
         for retiradas, atencion in PARQUES
         for maquina in retiradas or (BRUTO, CIERRES, OP90)
         for horas in averias.VUELTA_TORNO_H
@@ -232,8 +242,9 @@ def ejecutar():
     candidatas = [r for r, f in filas.items() if f["se_simula"]]
     casos = [((r,), atencion) for r in candidatas for atencion in ({}, *ATENCION[r])]
     casos += [p for p in PARQUES if p not in casos]
+    critico = caso_critico()
     anuales = [(*p, caso) for p in PARQUES for caso in plazo.tareas()] + [
-        (*p, (*PEOR_CASO, bajas, False))
+        (*p, (*critico, bajas, False))
         for p in [*(((r,), {}) for r in candidatas), ((OP90,), OP90_DEDICADA_MISMA_PLANTILLA)]
         if p not in PARQUES
         for bajas in (False, True)

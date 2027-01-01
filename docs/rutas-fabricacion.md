@@ -797,7 +797,7 @@ En operación (`planta.entradas()`), las estaciones dedicadas monorreferencia pa
 montadas en régimen sin montaje periódico automático (`lote_preparacion = 0`), separando
 el recuento estático de estudio y la puesta en servicio de la operación diaria; el reglaje
 solo se carga ante intervenciones reales (cambio de amarre en el tercer centro de
-`OP-60/110`, desgaste en sus sensibilidades, aperturas o averías).
+`OP-60/110`, reposición manual por desgaste, aperturas o averías).
 La sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
 Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
@@ -863,7 +863,8 @@ a otras herramientas).
 
 #### Bandas de reposición
 
-La oferta de referencia exige **2 min como máximo por recarga de brocas de
+La planta nominal del [motor](../src/simulador/planta.py) adopta el escalonamiento
+y las gemelas de la oferta de referencia. Se exigen **2 min como máximo por recarga de brocas de
 OP-60 o de OP-110, 15 min por cambio de disco y 5 min por recarga de cada etapa
 de aluminio**. Son tiempos de máquina parada. La verificación de primera pieza
 tras el disco se suma aparte. Se mantienen los tiempos de muela y torretas de
@@ -875,7 +876,7 @@ monotonía al cambiar las coincidencias entre paradas, averías y relevos.
 Las siguientes entradas de [sensibilidad](../scripts/simulacion/sensibilidades_motor_des.py)
 son hipótesis de compra. Cada pareja indica piezas por juego en las bandas corta y
 larga. La recarga agrupada de dos juegos preajustados ocupa 120 s tras consumir
-ambos en el ensayo base. En la oferta de referencia la recarga de aluminio
+ambos en el contraste `parque_atc_corta`. En la oferta de referencia la recarga de aluminio
 se amplía a 300 s. El salto a la gemela queda en ciclo. Se supone espacio para ella también
 en OP-100, pendiente de comprobar con la oferta.
 

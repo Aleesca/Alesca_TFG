@@ -109,7 +109,7 @@ PLAZAS_TEMPLADAS = {"WIP-CIG-2A": 36, "OP-80:entrada": 36}
 ESPERA_CESTA_S = 2700.0
 # Admisión parada antes del cierre de agosto: lo que tarda en salir la última pieza de cigüeñal,
 # la línea más larga, y algo de reserva.
-ANTELACION_CIERRE_S = 10 * 3600.0
+ANTELACION_CIERRE_S = 12 * 3600.0
 # Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
 # pieza buena al abrir y tras una avería mecánica.
 CON_HUSILLO = {
@@ -213,6 +213,42 @@ def flota_adoptada() -> dict[str, int]:
     subflotas = datos.load(ENCAJE_INTRALOGISTICA, pointer="/subflotas_agv_amr")
     activos = {s["id"]: s["activos_base"] for s in subflotas}
     return {grupo: activos[subflota] for grupo, subflota in SUBFLOTAS.items()}
+
+
+RECARGA_ALUMINIO_S = 300
+
+
+def herramientas(
+    rutas, *, manual=False, larga=False, solo_brocas=False, recarga_al_s=RECARGA_ALUMINIO_S
+):
+    """Reposición por etapa. Cada par es el intervalo entre paradas y su duración."""
+    profunda, brida, disco, muela, al, torno = (
+        (150, 500, 5000, 5900, 1500, 500) if larga else (100, 330, 1200, 4200, 500, 300)
+    )
+    juegos, segundos = (1, 300) if manual else (2, 120)
+    reglas = {"OP-60": (juegos * profunda, segundos), "OP-110": (juegos * brida, segundos)}
+    gemelas = () if manual else tuple(reglas)
+    if not solo_brocas:
+        aluminio = tuple(
+            paso.suboperaciones[0].id
+            for f in ("CUL", "TAP")
+            for paso in rutas[f]
+            if paso.recurso in CON_HUSILLO[f]
+        )
+        reglas.update(
+            {
+                "OP-30": (disco, 900),
+                "OP-90": (muela, 1200),
+                **dict.fromkeys(aluminio, (2 * al, recarga_al_s)),
+                **dict.fromkeys(("OP-20", "OP-100"), (2 * torno, 120)),
+            }
+        )
+        gemelas += (*aluminio, "OP-20", "OP-100")
+    return {
+        "reposicion_herramienta": reglas,
+        "recargas_preajustadas": gemelas,
+        "escalonar_herramientas": True,
+    }
 
 
 def entradas(
@@ -425,6 +461,7 @@ def entradas(
             "espera_max_despacho_s": 1800.0,
             "recarga_flota_pct": dict.fromkeys(flota, 0.10),
             "cargadores_flota": {g: n for g, n in CARGADORES.items() if g in flota},
+            **({} if "reposicion_herramienta" in opciones_motor else herramientas(rutas)),
             **opciones_motor,
         },
     )

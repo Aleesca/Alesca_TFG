@@ -89,3 +89,12 @@ def test_la_oferta_atc_solo_amplia_la_recarga_de_aluminio():
             assert vida == base[op][0]
         else:
             assert (vida, cambio) == base[op]
+
+
+def test_planta_nominal_aplica_la_oferta_y_permite_aislar_el_desgaste():
+    casos = dict(sens.variantes_operativas())
+    oferta = dict(sens.contrastes_compra(casos))["aluminio_atc"]
+    opciones = planta.entradas()[3]
+    assert all(opciones[k] == v for k, v in oferta.items())
+    control = planta.entradas(**casos["sin_desgaste"])[3]
+    assert not any(control.get(k) for k in oferta)

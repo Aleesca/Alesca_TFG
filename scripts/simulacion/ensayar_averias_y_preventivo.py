@@ -50,11 +50,17 @@ INSTANTES_H = {
 }
 # Inicio (h productivas) de la avería de 24 h junto al cierre de agosto (3.480 h): ``OP-20`` vuelve
 # al parar la admisión y ``TAP-03`` cae una hora antes de esa parada.
-INICIO_PREAGOSTO_H = {"OP20": 3440.0, "TAP03": 3463.0}
+FIN_ADMISION_AGOSTO_H = (
+    corte_anual.cierre._calendario_anual()["horas_pre_agosto"] - planta.ANTELACION_CIERRE_S / 3600
+)
 DURACION_PREAGOSTO_H = 24
+INICIO_PREAGOSTO_H = {
+    "OP20": FIN_ADMISION_AGOSTO_H - DURACION_PREAGOSTO_H,
+    "TAP03": FIN_ADMISION_AGOSTO_H - 1,
+}
 # Con OP-20-RES la producción para un turno mientras entra la reserva, con el mismo final que la
 # avería de 24 h.
-CAMBIO_OP20_RES = {"inicio_h": 3456.0, "duracion_h": 8}
+CAMBIO_OP20_RES = {"inicio_h": FIN_ADMISION_AGOSTO_H - 8, "duracion_h": 8}
 # La planta elegida repasa el 2 %.
 RETRABAJOS = (0.0, 0.005, 0.01)
 

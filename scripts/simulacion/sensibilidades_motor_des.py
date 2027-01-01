@@ -105,30 +105,19 @@ def variantes_operativas():
         yield nombre, opciones
         yield nombre + "_escalonado", dict(opciones, escalonar_herramientas=True)
 
-    aluminio = [op for op in husillos if op.startswith(("CUL-", "TAP-"))]
-    for banda, vidas in (
-        ("corta", (100, 330, 1200, 4200, 500, 300)),
-        ("larga", (150, 500, 5000, 5900, 1500, 500)),
-    ):
-        profunda, brida, disco, muela, al, torno = vidas
-        resto = {
-            "OP-30": (disco, 900),
-            "OP-90": (muela, 1200),
-            **dict.fromkeys(aluminio, (2 * al, 120)),
-            **dict.fromkeys(("OP-20", "OP-100"), (2 * torno, 120)),
-        }
-        for modo, juegos, segundos in (("manual", 1, 300), ("atc", 2, 120)):
-            brocas = {"OP-60": (juegos * profunda, segundos), "OP-110": (juegos * brida, segundos)}
-            gemelas = tuple(brocas) if modo == "atc" else ()
-            for alcance, reglas in (("brocas", brocas), ("parque", resto | brocas)):
+    yield "sin_desgaste", {"reposicion_herramienta": {}}
+    for banda in ("corta", "larga"):
+        for modo in ("manual", "atc"):
+            for alcance in ("brocas", "parque"):
                 yield (
                     f"{alcance}_{modo}_{banda}",
-                    {
-                        "reposicion_herramienta": reglas,
-                        "recargas_preajustadas": gemelas
-                        + ((*aluminio, "OP-20", "OP-100") if alcance == "parque" else ()),
-                        "escalonar_herramientas": True,
-                    },
+                    planta.herramientas(
+                        rutas,
+                        manual=modo == "manual",
+                        larga=banda == "larga",
+                        solo_brocas=alcance == "brocas",
+                        recarga_al_s=120,
+                    ),
                 )
 
 
@@ -142,7 +131,7 @@ def contrastes_compra(variantes):
         limites = {
             "brocas": dict.fromkeys(brocas, 450 if modo == "manual" else 300),
             "disco": {"OP-30": 1800},
-            "aluminio": dict.fromkeys(aluminio, 300),
+            "aluminio": dict.fromkeys(aluminio, planta.RECARGA_ALUMINIO_S),
         }
         conjunto = limites["disco"] | limites["aluminio"]
         if modo == "atc":
@@ -252,7 +241,7 @@ def contraste_cierre(variantes, pool, reserva, campanas):
         return None
     _, semilla = peor
     nombres = (
-        "referencia",
+        "sin_desgaste",
         "parque_manual_corta",
         "parque_atc_corta",
         "aluminio_manual",
@@ -287,6 +276,9 @@ def diagnostico(variantes):
         for (nombre, semilla), fila in zip(casos, pool.map(medir_compra, tareas), strict=True):
             campanas[nombre][str(semilla)] = resumen_compra(fila, reserva)
         cierre = contraste_cierre(variantes, pool, reserva, campanas)
+        # Reproducir el caso que motivó adelantar la última admisión.
+        anterior = {"semilla": 20263018, "antelacion_cierre_s": 10 * 3600}
+        control = resumen_compra(medir_compra(anterior), reserva)
     return filas, {
         "semilla": fiab.SEMILLA_INICIAL,
         "reparto_mecanico": fiab.REPARTO_BASE,
@@ -295,6 +287,8 @@ def diagnostico(variantes):
         "umbral_neto_h": fiab.UMBRAL_MARGEN_NETO_SEMANAL_H,
         "campanas": campanas,
         "contraste_cierre": cierre,
+        "control_admision_anterior": anterior | control,
+        "antelacion_cierre_s": planta.ANTELACION_CIERRE_S,
     }
 
 

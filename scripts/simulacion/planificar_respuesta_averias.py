@@ -18,10 +18,7 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/respuesta-averias.json"
 PERDIDAS_H = tuple(range(8, 37, 4))
 # Antes de agosto la parada acaba con la admisión en OP-20 y empieza una hora antes en TAP-03.
-FIN_ADMISION_AGOSTO_H = (
-    ensayo_anual.corte_anual.cierre._calendario_anual()["horas_pre_agosto"]
-    - planta.ANTELACION_CIERRE_S / 3600
-)
+FIN_ADMISION_AGOSTO_H = ensayo_anual.FIN_ADMISION_AGOSTO_H
 # Plazo habitual que publica un taller de lavado, con la fábrica abierta las 24 h.
 PLAZO_LAVADO_EXTERNO_H = 48
 # Plazo que se exige en el contrato, para no depender de CUL-03.
