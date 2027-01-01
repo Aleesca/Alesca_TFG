@@ -64,6 +64,7 @@ def medir(**opciones):
         "salidas_al_corte": resumen["salidas_al_corte"],
         "wip_al_corte": resumen["wip_al_corte"],
         "marcha_s": res.caminata_s,
+        "espera_personal_s": res.espera_personal_s,
         "cola_max": res.pico_cola_recurso,
         "corte_s": corte.instante_s,
         "preparacion_s": corte.preparacion_s,
@@ -96,8 +97,13 @@ def variantes_operativas():
     if PIEZAS <= vida * max(parque[r] for r in husillos.values()):
         raise ValueError("No se garantiza una reposición en cada banco de mecanizado")
     banco = dict.fromkeys(("OP-60", "OP-110"), (vida, 300))
-    yield "taladrado", {"reposicion_herramienta": banco}
-    yield "mecanizado", {"reposicion_herramienta": dict.fromkeys(husillos, (vida, 60)) | banco}
+    for nombre, reglas in (
+        ("taladrado", banco),
+        ("mecanizado", dict.fromkeys(husillos, (vida, 60)) | banco),
+    ):
+        opciones = {"reposicion_herramienta": reglas}
+        yield nombre, opciones
+        yield nombre + "_escalonado", dict(opciones, escalonar_herramientas=True)
 
 
 def cortes():

@@ -24,6 +24,19 @@ def test_herramienta_nueva_por_unidad_y_cambio_antes_de_exceder_su_vida():
     assert res.preparacion_s["m"] == 7
 
 
+def test_escalonamiento_redondea_hacia_abajo():
+    res = motor.simular(
+        {"CUL": (paso("m", 1),)},
+        {"m": 3},
+        [motor.Llegadas("CUL", 21, 10)],
+        reparto_rotativo=True,
+        escalonar_herramientas=True,
+        reposicion_herramienta={"m": (4, 2)},
+        comprobar=True,
+    )
+    assert [i for i, fin in enumerate(_fines_paso(res)) if fin == i * 10 + 3] == [8, 10, 12, 20]
+
+
 def test_una_verificacion_por_pieza_aunque_coincidan_apertura_reglaje_y_desgaste():
     res = simular_turnos(
         {"CUL": (paso("m", 10, preparacion_s=5, lote=2),)},

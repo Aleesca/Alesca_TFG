@@ -481,7 +481,11 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   iniciales de cada banco para que se produzca al menos un cambio por operación ensayada.
 - **Desgaste de herramienta.** En el mismo registro, `taladrado` reparte por igual
   el [límite de compra](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)
-  entre OP-60 y OP-110. Cada unidad empieza con herramienta nueva para cada operación.
+  entre OP-60 y OP-110. En los dos ensayos uniformes
+  cada unidad empieza con herramienta nueva. Sus variantes con sufijo `_escalonado`
+  arrancan con ⌊iL/N⌋ usos por operación para la unidad i (desde cero), vida L y
+  N máquinas. Solo cambia el primer intervalo. Se comparan también las esperas
+  acumuladas de personal y las colas máximas por recurso.
   Antes de superar 100 usos, su operario ocupa el centro 300 s y después verifica la
   primera pieza en el puesto. El límite cubre la sustitución, con la verificación aparte.
   Los contadores sobreviven al cambio de amarre. En `mecanizado` se añade un minuto

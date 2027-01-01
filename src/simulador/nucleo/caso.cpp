@@ -150,6 +150,7 @@ void Motor::leer_plantilla(Lector& c) {
 void Motor::leer_rutas(Lector& c) {
     reparto_rotativo = c.logico();
     reglaje_por_unidad = c.logico();
+    const bool escalonar = c.logico();
     contadores.resize(c.cantidad());
     familias.resize(c.cantidad());
     for (Familia& f : familias) {
@@ -176,7 +177,12 @@ void Motor::leer_rutas(Lector& c) {
                 s.lote_preparacion = c.entero();
                 s.vida = c.entero();
                 s.cambio = c.real();
-                if (s.vida) s.usos.resize(r.unidades);
+                if (s.vida) {
+                    s.usos.resize(r.unidades);
+                    if (escalonar)
+                        for (int i = 1; i < r.unidades; ++i)
+                            s.usos[i] = static_cast<long long>(i) * s.vida / r.unidades;
+                }
                 for (Tiempo* t : {&s.preparacion, &s.proceso}) {
                     t->media = c.real();
                     t->centro = c.real();

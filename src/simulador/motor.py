@@ -259,6 +259,7 @@ class Opciones:
     # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
     # máxima se aplica entonces a cada paso.
     campanas: Mapping[str, int] = field(default_factory=dict)
+    escalonar_herramientas: bool = False
     # Suboperación -> (piezas por herramienta, segundos manuales de sustitución).
     reposicion_herramienta: Mapping[str, tuple[int, float]] = field(default_factory=dict)
     # Piezas que caben en una cuna junto a esos recursos. Si una unidad no puede descargar y otro
@@ -1023,7 +1024,13 @@ class _Caso:
                     for fase in fases:
                         datos += [fase.duracion_s, fase.manual]
                     self.operaciones.append(sub.id)
-        return [o.reparto_rotativo, o.reglaje_por_unidad, len(contadores), *datos]
+        return [
+            o.reparto_rotativo,
+            o.reglaje_por_unidad,
+            o.escalonar_herramientas,
+            len(contadores),
+            *datos,
+        ]
 
     def _averias(self) -> list:
         """Leyes de fallo por recurso y fallos explícitos."""
