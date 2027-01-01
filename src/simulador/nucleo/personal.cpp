@@ -20,7 +20,7 @@ void Motor::suboperacion(Unidad& u) {
     u.siguiente_segmento = 0;
     u.ordinal_fase = 0;
     if (u.caliente_desde > ahora) u.segmentos.push_back({u.caliente_desde - ahora, false, true});
-    if (p.cobro > 0) u.segmentos.push_back({p.cobro, true, true});
+    if (p.cobro > 0) u.segmentos.push_back({p.cobro, true, true, p.motivo});
     u.segmentos.insert(u.segmentos.end(), p.sub->fases.begin(), p.sub->fases.end());
     avanzar_fases(u);
 }
@@ -40,7 +40,7 @@ void Motor::avanzar_fases(Unidad& u) {
     if (acabada && u.por_verificar && u.siguiente_sub == u.pendientes.size()) {
         // Se comprueba en el puesto y la máquina no sigue hasta darla por buena.
         u.por_verificar = false;
-        u.segmentos.push_back({recursos[u.recurso].verificacion, true, true});
+        u.segmentos.push_back({recursos[u.recurso].verificacion, true, true, VERIFICACION});
     } else if (acabada) {
         cerrar_suboperacion(u);
         suboperacion(u);
@@ -166,8 +166,9 @@ void Motor::imputar_segmento(Unidad& u, double hecho) {
     const bool manual = u.fase == EJECUTANDO_MANUAL;
     if (registrar_eventos && hecho > 0) {
         fases_ejecutadas(u.id, u.familia, u.ciclo, u.sub_actual,
-                         u.segmento.es_prep ? 0 : u.ordinal_fase, manual ? u.persona : -1,
-                         manual ? u.solicitud_desde : u.fase_inicio, u.fase_inicio, ahora);
+                         u.segmento.es_prep ? u.segmento.motivo : u.ordinal_fase,
+                         manual ? u.persona : -1, manual ? u.solicitud_desde : u.fase_inicio,
+                         u.fase_inicio, ahora);
         fases_ejecutadas.lista(ids_de(u.piezas));
     }
     u.fase = SIN_FASE;

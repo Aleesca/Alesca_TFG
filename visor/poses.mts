@@ -54,7 +54,15 @@ export function situacion(modelo: Modelo | Planta, ficha: Ficha, historial: Ocup
     // El horno que espera su primera cesta del turno la recibe abierto y con el carro fuera.
     if (ficha.puesto?.carretilla_mm && historial.find((e) => e.tipo === "fases")?.fase === 1)
       Object.assign(s, { cierre: 0, carro_dentro: 0 });
-    return prepara ? enlazada({ ...s, gesto: preparacion(t - actual.inicio_s) }, modelo, ficha, historial, actual) : s;
+    return prepara
+      ? enlazada(
+          { ...s, gesto: preparacion(t - actual.inicio_s, actual.intervencion, actual.con_ajuste) },
+          modelo,
+          ficha,
+          historial,
+          actual,
+        )
+      : s;
   }
   const { hecho, total } = fase,
     { operacion, fase: n } = fase.e,

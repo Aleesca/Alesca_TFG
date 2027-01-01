@@ -55,8 +55,11 @@ def test_recarga_solo_exime_su_propia_verificacion(preajustadas, fin):
         verificacion_s={"m": 20},
         reposicion_herramienta={"m": (2, 7)},
         recargas_preajustadas=preajustadas,
+        registrar_eventos=True,
     )
     assert fines(res) == [10, 20, fin]
+    cambios = [f["intervencion"] for f in res.eventos["fases"] if not f["fase"]]
+    assert cambios == (["recarga"] if preajustadas else ["sustitucion", "verificacion"])
 
 
 @pytest.mark.parametrize("preajustadas", [(), ("m",)])

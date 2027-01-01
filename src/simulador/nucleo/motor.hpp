@@ -128,10 +128,19 @@ inline vector<int> ids_de(const vector<EnLote>& piezas) {
     return ids;
 }
 
+// En la traza los ordinales positivos identifican las fases de proceso.
+enum Preparacion : int8_t {
+    NORMAL = 0,
+    REPOSICION = -1,
+    REPOSICION_CON_AJUSTE = -2,
+    VERIFICACION = -3
+};
+
 struct Segmento {
     double duracion;
     bool manual;
     bool es_prep;
+    Preparacion motivo = NORMAL;
 };
 
 // Parámetros de una duración: con ``sigma`` ausente es fija y no consume sorteos.
@@ -158,6 +167,7 @@ struct TramoTrabajo {
 struct Pendiente {
     const Suboperacion* sub;
     double escala, cobro;
+    Preparacion motivo;
 };
 
 struct Paso {

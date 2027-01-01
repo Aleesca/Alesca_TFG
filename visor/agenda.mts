@@ -358,7 +358,7 @@ export function agendas(modelo: Modelo, fichas: Fichas, instaladas: Instalada[],
     const media = [fuera[0], fuera[1], fuera[2] + 180];
     mueve(fuera, media);
     const timon = delCuerpo(media, [0, -TIMON_MM, 0]).slice(0, 2);
-    const cruzado = sigue([media.slice(0, 2), timon, ...nave.toReversed().filter((p) => distancia(p, media) > 2 * TIMON_MM), [px - 700, calle - 1300], [px, calle], [px + TIMON_MM, calle]]);
+    const cruzado = sigue([media.slice(0, 2), timon, ...nave.toReversed().filter((p) => distancia(p, media) > 2 * TIMON_MM), [puerta[0], calle - 1300], [px - 700, calle - 1300], [px, calle], [px + TIMON_MM, calle]]);
     // El rumbo de llegada difiere del de la calle en menos de un grado.
     mueve([...cruzado.slice(0, 2), 90 + ((((cruzado[2] - 90) % 360) + 540) % 360) - 180], cruce);
     mueve(cruce, frente);

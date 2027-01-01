@@ -7,6 +7,7 @@ export type PuntoM = [x: Metros, y: Metros];
 export type XYZmm = [x: Milimetros, y: Milimetros, z: Milimetros];
 export type Familia = "CUL" | "TAP" | "CIG";
 export type Especialidad = "mec" | "elec" | "poli";
+export type Intervencion = "recarga" | "sustitucion" | "verificacion";
 export interface Intervalo { inicio_s: Segundos; fin_s: Segundos }
 export interface Puesto { recurso: string; unidad: number }
 export interface Unidad extends Puesto { bloque: string; maquina: number; grupo: string }
@@ -19,6 +20,8 @@ interface Trabajo extends Puesto, Lote {
   solicitud_s: Segundos;
   persona: number | null;
   visitas: number[];
+  intervencion?: Intervencion | null;
+  con_ajuste?: boolean | null;
 }
 export type Fase = Trabajo & { tipo: "fases" };
 export type Ocupacion = Fase | (Trabajo & { tipo: "esperas_personal" }) |

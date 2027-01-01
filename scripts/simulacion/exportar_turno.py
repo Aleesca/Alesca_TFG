@@ -357,10 +357,13 @@ def caminos(plano, misiones):
 
 def guardar(turno, destino, version=1):
     # Cada tabla lleva sus columnas una sola vez. Las marcas conservan la precisión del motor.
-    tablas = {
-        k: [list(v[0]), *[list(e.values()) for e in v]] if v else [[]]
-        for k, v in turno["eventos"].items()
-    }
+    tablas = {}
+    for k, v in turno["eventos"].items():
+        if not v:
+            tablas[k] = [[]]
+        else:
+            cols = list(dict.fromkeys(c for e in v for c in e))
+            tablas[k] = [cols, *([e.get(c) for c in cols] for e in v)]
     contenido = json.dumps(
         {**turno, "eventos": tablas}, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     ).encode()

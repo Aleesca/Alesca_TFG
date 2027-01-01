@@ -1,12 +1,14 @@
 """Aceptación del recorte interior y del caso mínimo de la especificación U-45."""
 
+import gzip
+import json
 from collections import Counter
 
 import exportar_turno as exportar
 from simulador import motor, planta
 
 
-def test_recorte_interior_conserva_visitas_y_ocupacion():
+def test_recorte_interior_conserva_visitas_y_ocupacion(tmp_path):
     # Cuatro horas bastan para cruzar una repetición de cesta. El visor prueba el turno completo.
     turno = exportar.calcular(ventana=exportar.Ventana(360, 7200, 21600))
     modelo = turno["modelo"]
@@ -30,6 +32,17 @@ def test_recorte_interior_conserva_visitas_y_ocupacion():
         e["tecnico"] in (*motor.TECNICOS, None) and isinstance(e["preventiva"], bool)
         for e in turno["eventos"]["incidentes"]
     )
+    # Con desgaste nominal, la serialización tabular conserva las columnas opcionales alineadas.
+    assert any(e.get("intervencion") for e in fases)
+    exportar.guardar(turno, tmp_path, version=1)
+    with gzip.open(tmp_path / "turno.jsonl.gz", "rt", encoding="utf-8") as archivo:
+        archivo.readline()
+        paquete = json.loads(archivo.readline())
+    cols, *filas = paquete["eventos"]["fases"]
+    assert "intervencion" in cols and "con_ajuste" in cols
+    assert all(len(fila) == len(cols) for fila in filas)
+    idx = cols.index("intervencion")
+    assert any(fila[idx] in {"recarga", "sustitucion", "verificacion"} for fila in filas)
 
 
 def test_cuatro_tapas_una_cesta():
