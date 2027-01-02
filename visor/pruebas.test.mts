@@ -219,9 +219,11 @@ test("las pistas conservan el instante absoluto y el puesto de la atención", ()
   const ensayos = pistaRecurso(turno, lab);
   assert.deepEqual(ensayos.map((e) => e.t), turno.ensayos.filter((e) => e.equipo === "CMM").map((e) => Math.max(inicio_s,e.inicio_s)));
   const persona = recursos.findIndex((r) => "persona" in r);
-  const atencion = pistaRecurso(turno, persona)[0];
+  const pista = pistaRecurso(turno, persona);
+  const atencion = pista[0];
   const u = turno.modelo.unidades[atencion.i!];
   assert.ok(tramos(turno, u).some((b) => b.k === "manual" && b.t === atencion.t));
+  for (let i = 1; i < pista.length; i++) assert.ok(pista[i - 1].b <= pista[i].a + 1e-9);
   const p = resultados(turno).grupos.flatMap((g) => g.puestos).find((p) => p.i === atencion.i)!;
   assert.ok(p.saltos.manual!.t <= atencion.t);
 });

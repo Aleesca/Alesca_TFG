@@ -38,12 +38,15 @@ export function tramos({ porPuesto, config: { inicio_s, fin_s } }: Turno, u: Uni
 
 // Solo se envía la pista elegida. Los ensayos no identifican un puesto de mecanizado.
 export function recursosGantt(turno: Turno) {
-  const personas = new Set<number>();
-  for (const lista of turno.porPuesto.values())
-    for (const e of lista) if (e.persona != null) personas.add(e.persona);
+  const personas = new Map<string, { grupo: string; persona: number }>();
+  for (const u of turno.modelo.unidades)
+    for (const e of turno.porPuesto.get(clave(u)) ?? [])
+      if (e.persona != null) personas.set(`${u.grupo}/${e.persona}`, { grupo: u.grupo, persona: e.persona });
   return [
-    ...(turno.resumen?.ventana.actividad ? [{nombre:"Cuello cambiante", actividad:true}] : []),
-    ...[...personas].sort((a,b) => a-b).map((persona) => ({ nombre: "Persona " + persona, persona })),
+    ...(turno.resumen?.ventana.actividad ? [{ nombre: "Cuello cambiante", actividad: true }] : []),
+    ...[...personas.values()]
+      .sort((a, b) => a.grupo.localeCompare(b.grupo) || a.persona - b.persona)
+      .map(({ grupo, persona }) => ({ nombre: `${grupo} · persona ${persona + 1}`, grupo, persona })),
     ...[...new Set(turno.ensayos.map((e) => e.equipo))].map((equipo) => ({ nombre: equipo ?? "Recogida de muestras", equipo })),
   ];
 }
@@ -51,19 +54,25 @@ export function recursosGantt(turno: Turno) {
 export function pistaRecurso(turno: Turno, indice: number) {
   const recurso = recursosGantt(turno)[indice];
   const { inicio_s, fin_s } = turno.config;
-  const parte = (t: number) => Math.max(0, Math.min(1, (t-inicio_s)/(fin_s-inicio_s)));
+  const parte = (t: number) => Math.max(0, Math.min(1, (t - inicio_s) / (fin_s - inicio_s)));
   const barra = (x: number, y: number, i: number | null) => ({
-    t: Math.max(inicio_s,x), a: parte(x), b: parte(y), i, alto: 1, k: i == null ? "fases" : "manual",
+    t: Math.max(inicio_s, x), a: parte(x), b: parte(y), i, alto: 1, k: i == null ? "fases" : "manual",
   });
   if ("actividad" in recurso)
     return turno.resumen!.ventana.actividad!.cuellos.map((e) => {
-      const [r,u] = e.puestos[0];
-      const i = turno.modelo.unidades.findIndex(p => p.recurso === r && p.unidad === u);
-      return {...barra(e.inicio_s,e.fin_s,i), k: e.puestos.length > 1 ? "esperas_personal" : "bloqueos"};
+      const [r, u] = e.puestos[0];
+      const i = turno.modelo.unidades.findIndex((p) => p.recurso === r && p.unidad === u);
+      return { ...barra(e.inicio_s, e.fin_s, i), k: e.puestos.length > 1 ? "esperas_personal" : "bloqueos" };
     });
   if ("equipo" in recurso)
-    return turno.ensayos.filter((e) => e.equipo === recurso.equipo).map((e) => barra(e.inicio_s,e.fin_s,null));
-  return turno.modelo.unidades.flatMap((u,i) => (turno.porPuesto.get(clave(u)) ?? [])
-    .filter((e) => e.persona === recurso.persona)
-    .map((e) => barra(e.inicio_s,e.fin_s,i))).sort((a,b) => a.t-b.t);
+    return turno.ensayos.filter((e) => e.equipo === recurso.equipo).map((e) => barra(e.inicio_s, e.fin_s, null));
+  return turno.modelo.unidades
+    .flatMap((u, i) =>
+      u.grupo === recurso.grupo
+        ? (turno.porPuesto.get(clave(u)) ?? [])
+            .filter((e) => e.persona === recurso.persona)
+            .map((e) => barra(e.inicio_s, e.fin_s, i))
+        : [],
+    )
+    .sort((a, b) => a.t - b.t);
 }

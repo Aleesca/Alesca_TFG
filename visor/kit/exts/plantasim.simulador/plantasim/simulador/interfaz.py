@@ -633,6 +633,8 @@ class Interfaz:
             self._dejar_contactos(self.revision)
         self.cabecera.turno()
         self.diferencia = None
+        if self.selector_mapa.get_item_value_model().as_int > 3:
+            self.selector_mapa.get_item_value_model().as_int = 0
         if not self.filas:
             self._puestos()
             self._rotular()
@@ -792,6 +794,10 @@ class Interfaz:
             return
         for r in self.etiquetas:
             r["lugar"].visible = not indice
+        if not indice:
+            for lugar, _, _ in self.indicadores:
+                lugar.visible = False
+            return
         valores = (
             [fila[indice - 4] for fila in self.diferencia["valores"]]
             if indice > 3
@@ -799,17 +805,14 @@ class Interfaz:
         )
         escala = 100 if indice == 1 else max(map(abs, valores)) or 1
         for (lugar, fondo, cifra), valor in zip(self.indicadores, valores, strict=True):
-            lugar.visible = bool(indice)
-            if indice:
-                nivel = abs(valor) / escala
+            lugar.visible = True
+            nivel = abs(valor) / escala
+            fondo.color = ui.color(0.08 + 0.65 * nivel, 0.30 - 0.18 * nivel, 0.46 - 0.32 * nivel)
+            if indice > 3:
                 fondo.color = ui.color(
-                    0.08 + 0.65 * nivel, 0.30 - 0.18 * nivel, 0.46 - 0.32 * nivel
+                    0.25 + 0.5 * nivel * (valor > 0), 0.25, 0.25 + 0.5 * nivel * (valor < 0)
                 )
-                if indice > 3:
-                    fondo.color = ui.color(
-                        0.25 + 0.5 * nivel * (valor > 0), 0.25, 0.25 + 0.5 * nivel * (valor < 0)
-                    )
-                cifra.text = f"{valor:+.1f}" if indice > 3 else f"{valor:.1f}"
+            cifra.text = f"{valor:+.1f}" if indice > 3 else f"{valor:.1f}"
 
     def inventario(self):
         self.ver_inventario = not self.existencias.visible
@@ -1468,7 +1471,9 @@ class Interfaz:
                     for familia in ("CIG", "CUL", "TAP"):
                         with campo(f"{familia} · segundos/pieza"):
                             valor = ui.StringField().model
-                            valor.as_string = str(s.turno["nominal"])
+                            valor.as_string = str(
+                                (s.turno.get("intervalos") or {}).get(familia, s.turno["nominal"])
+                            )
                             campos.append(valor)
                     averia = ui.VStack(height=0, spacing=10, enabled=False)
                     with averia:
