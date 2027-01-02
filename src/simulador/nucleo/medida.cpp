@@ -1,6 +1,7 @@
 // Comprobaciones de balance, instantáneas en los cortes y resultado de la réplica.
 #include <algorithm>
 #include <array>
+#include <ranges>
 #include <stdexcept>
 #include <string>
 
@@ -93,17 +94,16 @@ void Motor::comprobar_personal() {
                    "Persona asignada a dos fases");
         pidiendo[grupo] += u.fase == ESPERANDO_PERSONAL;
     }
-    for (size_t i = 0; i < recursos.size(); ++i)
-        exigir(libres[i] == recursos[i].libres, "Recuento de unidades incoherente");
-    for (size_t i = 0; i < grupos.size(); ++i) {
-        const Grupo& g = grupos[i];
+    for (const auto& [libres_r, r] : std::views::zip(libres, recursos))
+        exigir(libres_r == r.libres, "Recuento de unidades incoherente");
+    for (const auto& [g, asignada_g, pidiendo_g] : std::views::zip(grupos, asignada, pidiendo)) {
         int ocupadas = 0;
-        for (size_t j = 0; j < g.personas.size(); ++j) {
-            exigir(asignada[i][j] == !g.personas[j].libre, "Asignación de personal incoherente");
-            ocupadas += asignada[i][j];
+        for (const auto& [asig, p] : std::views::zip(asignada_g, g.personas)) {
+            exigir(asig == !p.libre, "Asignación de personal incoherente");
+            ocupadas += asig;
         }
         exigir(ocupadas == g.dotacion - g.libres, "No se conserva el personal");
-        exigir(pidiendo[i] == static_cast<int>(g.peticiones.size()),
+        exigir(pidiendo_g == static_cast<int>(g.peticiones.size()),
                "Las peticiones no coinciden con las unidades en espera");
         int persona;
         double viaje;
@@ -218,13 +218,12 @@ void Motor::escribir_wip(Escritor& e) const {
             wip[q.familia][q.paso][EN_VUELO] += q.en_viaje;
         }
     }
-    for (size_t i = 0; i < familias.size(); ++i) {
-        const Familia& f = familias[i];
+    for (const auto& [f, final, filas] : std::views::zip(familias, transporte_final, wip)) {
         e(f.retenidas.size(), f.liberadas_directas, f.liberadas_retencion, f.cuarentena.size());
-        e(transporte_final[i]);
-        for (int p = 0; p < f.pasos; ++p) {
-            e(f.ruta[p].entradas, f.ruta[p].salidas);
-            for (int n : wip[i][p]) e(n);
+        e(final);
+        for (const auto& [paso, cuenta] : std::views::zip(f.ruta, filas)) {
+            e(paso.entradas, paso.salidas);
+            for (int n : cuenta) e(n);
         }
     }
 }
@@ -315,15 +314,16 @@ void Motor::escribir(Escritor& e) {
     e(maximo_fallos);
     for (const Recurso& r : recursos) escribir_acumulados(e, r);
     for (const Recurso& r : recursos) e(r.preventivo_fijado, r.ocupado);
-    for (size_t i = 0; i < recursos.size(); ++i) {
-        const Recurso& r = recursos[i];
-        e(r.fallos, r.demoradas, r.pico_cola, en_tope[i]);
-    }
+    for (const auto& [r, tope] : std::views::zip(recursos, en_tope))
+        e(r.fallos, r.demoradas, r.pico_cola, tope);
     for (const Recurso& r : recursos)
         for (const TipoAveria& t : r.ley.tipos) e(t.averias);
     for (const Grupo& g : grupos) e(g.caminata, g.pico_cola);
-    for (int i = 0; i < ESPECIALIDADES; ++i) e(espera_especialidad[i], fallos_especialidad[i]);
-    for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i], pico_por_equipo[i]);
+    for (const auto& [espera, fallos_esp] :
+         std::views::zip(espera_especialidad, fallos_especialidad))
+        e(espera, fallos_esp);
+    for (const auto& [ocupacion, pico] : std::views::zip(ocupacion_equipo, pico_por_equipo))
+        e(ocupacion, pico);
     for (const Retorno& r : retornos) e(r.piezas);
     e.lista(inicios_reparacion);
     e.lista(fines_reparacion);
