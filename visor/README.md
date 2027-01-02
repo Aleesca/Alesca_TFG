@@ -10,6 +10,8 @@ En **Resultados**, pasa el ratón sobre una familia, grupo o puesto para ver los
 
 En las vistas aéreas con cubierta abierta, el selector de la barra de estado muestra el porcentaje de trabajo sobre la ventana o los minutos de bloqueo o espera por puesto. La escala de color va de cero al 100 % para utilización y de cero al máximo observado para minutos.
 
+En **Simulación → Mapa B − A**, la ejecución abierta es B. Elige un paquete A con la misma geometría y los mismos cortes. La barra de estado permite alternar diferencias de uso en puntos porcentuales y diferencias de bloqueo o espera en minutos. Rojo indica un aumento y azul una disminución. Es la diferencia entre dos trazas individuales. Los intervalos de confianza pertenecen a la campaña.
+
 ## Campañas emparejadas
 
 Cada archivo JSON describe diferencias sobre `planta.entradas()` con la ley `A996_base`. Para comparar la planta actual con un polivalente adicional, usa `{}` en A y `{"tecnicos":{"poli":3}}` en B. La [lista de parámetros admitidos](../scripts/simulacion/escenarios_plantasim.py) restringe plazas, colas y retenciones a la capacidad instalada. Las alternativas con distinta dotación o composición técnica se evalúan numéricamente. La agenda de la escena mantiene un mecánico, un electricista y dos polivalentes.

@@ -104,3 +104,22 @@ export function tabla(turno: Turno) {
     .map((fila) => fila.join(","))
     .join("\n");
 }
+
+export function mapaVentana(turno: Turno) {
+  const minutos = (turno.config.fin_s-turno.config.inicio_s)/60;
+  return resultados(turno).grupos.flatMap((g) => g.puestos).sort((a,b) => a.i-b.i)
+    .map((p) => [100*p.trabajando, minutos*p.reparto.bloqueos, minutos*p.reparto.esperas_personal]);
+}
+
+export function mismaGeometria(a: Turno, b: Turno) {
+  const geometria = ({modelo}: Turno) => JSON.stringify([modelo.plano,
+    modelo.unidades.map(({recurso,unidad,bloque,maquina}) => [recurso,unidad,bloque,maquina])]);
+  return geometria(a) === geometria(b);
+}
+
+export function diferencial(a: Turno, b: Turno) {
+  if (!mismaGeometria(a,b) || a.config.inicio_s !== b.config.inicio_s || a.config.fin_s !== b.config.fin_s)
+    throw Error("El mapa necesita la misma implantación y los mismos cortes");
+  const base = mapaVentana(a);
+  return mapaVentana(b).map((fila,i) => fila.map((x,j) => x-base[i][j]));
+}

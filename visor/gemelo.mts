@@ -8,6 +8,7 @@ import { bytes, json } from "./recursos.mjs";
 type Vista = { modo: keyof typeof VISTAS | keyof typeof VISTAS_RECINTO | keyof typeof VISTAS_SERVICIOS | keyof typeof PISOS; seleccion: number };
 interface Entradas {
   turno: { archivo: string };
+  comparar: { archivo: string };
   ejes: { centros: Ejes };
   vista: Vista;
   cuadro: Vista & {
@@ -64,7 +65,7 @@ import { celdaPieza } from "./pieza.mjs";
 import { retrocesos } from "./patio.mjs";
 import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";
-import { resultados, tabla } from "./resultados.mjs";
+import { diferencial, mapaVentana, mismaGeometria, resultados, tabla } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
@@ -147,14 +148,21 @@ function siCambia<V>(clave_: string, valor: V) {
 const ordenes = {
   async turno({ archivo }: Entradas["turno"]) {
     const nuevo = await leer(readFileSync(archivo));
-    if (turno)
-      exigir(JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo), "Ese turno es de otro modelo de planta");
+    const tecnicos = nuevo.config.tecnicos;
+    exigir(!tecnicos || (tecnicos.mec === 1 && tecnicos.elec === 1 && tecnicos.poli === 2),
+      "La agenda 3D requiere un mecánico, un electricista y dos polivalentes. Usa la comparación numérica.");
+    if (turno) {
+      exigir(mismaGeometria(turno, nuevo), "Implantación distinta de la escena abierta");
+      const recursos = ({modelo:m}:Turno) => JSON.stringify([m.dotacion, m.flota, m.tapa, m.unidades.map(u => u.grupo)]);
+      exigir(recursos(turno) === recursos(nuevo), "La plantilla o los recursos visuales no coinciden");
+      exigir(JSON.stringify(turno.modelo.ruta) === JSON.stringify(nuevo.modelo.ruta), "Ruta incompatible con la animación");
+    }
+    const carga = mapaVentana(nuevo);
     escena ??= await planta(nuevo.modelo);
     // Si el archivo no vale, se queda abierto el anterior.
     const consulta = nuevo.logistica && consultas(nuevo, escena.almacenes.de(nuevo).estado, escena.sitios);
     [turno, jornada, enviado] = [nuevo, consulta, {}];
     const { unidades } = turno.modelo;
-    const carga = resultados(turno).grupos.flatMap((g) => g.puestos).sort((a,b) => a.i-b.i);
     const { inicio_s, fin_s } = turno.config;
     return {
       ejecucion: turno.meta.runId,
@@ -182,8 +190,7 @@ const ordenes = {
       puestos: unidades.map((u, j) => ({
         nombre: puesto(u),
         centro: escena.mapa.posiciones[j].centro.toArray(),
-        mapa: [100 * carga[j].trabajando, ...[carga[j].reparto.bloqueos, carga[j].reparto.esperas_personal]
-          .map((x) => x * (fin_s - inicio_s) / 60)],
+        mapa: carga[j],
         bloque: u.bloque,
         equipo: nombreModelo(escena.mapa.posiciones[j].modelo),
         carcasa: escena.mapa.conCarcasa(j),
@@ -197,6 +204,10 @@ const ordenes = {
       averias: averias(turno),
       rotulos: escena.mapa.rotulos.map(({ ids, p, label, ancho }) => ({ ids, p: p.toArray(), texto: label.textContent, ancho })),
     };
+  },
+  async comparar({archivo}: Entradas["comparar"]) {
+    const a = await leer(readFileSync(archivo));
+    return { a: a.meta.runId, b: turno.meta.runId, valores: diferencial(a,turno) };
   },
   ejes({ centros }: Entradas["ejes"]) {
     escena.almacenes.de(turno).ejes = centros;

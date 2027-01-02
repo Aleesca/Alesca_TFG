@@ -373,7 +373,14 @@ class Cabecera:
                         "simular",
                         self.i.dialogo,
                         "Repetir la referencia o introducir una avería",
-                    )
+                    ),
+                    (
+                        "comparar",
+                        "Mapa B − A",
+                        "abrir",
+                        self._orden(self.i.comparar),
+                        "Elegir A y conservar la ejecución abierta como B",
+                    ),
                 ],
             ),
             (

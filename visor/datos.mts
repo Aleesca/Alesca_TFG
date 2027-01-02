@@ -127,6 +127,8 @@ export interface Paquete {
     intervalo_s?: number;
     intervalos_s?: Record<Familia, number>;
     escenario?: string;
+    tecnicos?: Record<string,number>;
+    cambios?: Record<string,unknown>;
     fallo: (Puesto & { inicio_s: Segundos }) | null;
     calendario?: { inicio: string; dia_productivo: string };
   };

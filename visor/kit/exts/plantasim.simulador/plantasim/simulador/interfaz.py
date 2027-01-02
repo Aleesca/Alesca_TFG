@@ -565,6 +565,9 @@ class Interfaz:
                         "Utilización (%)",
                         "Bloqueo (min)",
                         "Espera de personal (min)",
+                        "Δ Uso (puntos)",
+                        "Δ Bloqueo (min)",
+                        "Δ Espera (min)",
                         width=190,
                     ).model
                     self.selector_mapa.add_item_changed_fn(lambda *_: self._mapa())
@@ -629,6 +632,7 @@ class Interfaz:
         if self.revision:
             self._dejar_contactos(self.revision)
         self.cabecera.turno()
+        self.diferencia = None
         if not self.filas:
             self._puestos()
             self._rotular()
@@ -782,18 +786,30 @@ class Interfaz:
         if not hasattr(self, "indicadores"):
             return
         indice = self.selector_mapa.get_item_value_model().as_int
+        if indice > 3 and not self.diferencia:
+            self.selector_mapa.get_item_value_model().as_int = 0
+            self.avisar("Elige la referencia A en Simulación → Mapa B − A")
+            return
         for r in self.etiquetas:
             r["lugar"].visible = not indice
-        valores = [p["mapa"][indice - 1] for p in self.s.turno["puestos"]]
-        escala = 100 if indice == 1 else max(valores) or 1
+        valores = (
+            [fila[indice - 4] for fila in self.diferencia["valores"]]
+            if indice > 3
+            else [p["mapa"][indice - 1] for p in self.s.turno["puestos"]]
+        )
+        escala = 100 if indice == 1 else max(map(abs, valores)) or 1
         for (lugar, fondo, cifra), valor in zip(self.indicadores, valores, strict=True):
             lugar.visible = bool(indice)
             if indice:
-                nivel = valor / escala
+                nivel = abs(valor) / escala
                 fondo.color = ui.color(
                     0.08 + 0.65 * nivel, 0.30 - 0.18 * nivel, 0.46 - 0.32 * nivel
                 )
-                cifra.text = f"{valor:.1f}"
+                if indice > 3:
+                    fondo.color = ui.color(
+                        0.25 + 0.5 * nivel * (valor > 0), 0.25, 0.25 + 0.5 * nivel * (valor < 0)
+                    )
+                cifra.text = f"{valor:+.1f}" if indice > 3 else f"{valor:.1f}"
 
     def inventario(self):
         self.ver_inventario = not self.existencias.visible
@@ -1336,6 +1352,16 @@ class Interfaz:
         ruta = elegir(False, "", "*.gz")
         if ruta:
             await self.s.abrir(ruta)
+
+    async def comparar(self):
+        ruta = elegir(False, "", "*.gz")
+        if ruta:
+            diferencia = await self.s.gemelo.pedir("comparar", archivo=ruta)
+            if diferencia["b"] == self.s.turno["ejecucion"]:
+                self.diferencia = diferencia
+                self.selector_mapa.get_item_value_model().as_int = 4
+                self._mapa()
+                self.avisar(f"B {diferencia['b']} menos A {diferencia['a']}")
 
     async def guardar_turno(self):
         origen = Path(self.s.archivo)
