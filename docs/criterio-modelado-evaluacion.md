@@ -762,6 +762,14 @@ El [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) debe justifica
 las competencias y las coincidencias, también en las entregas entre turnos.
 Los relevistas cuentan en nómina sin añadir máquinas ni puestos productivos.
 
+Se supone un rendimiento operativo homogéneo en los turnos de mañana, tarde
+y noche. A igualdad de tarea y condiciones, el modelo aplica los mismos
+tiempos y distribuciones en los tres turnos. La producción de cada turno
+puede variar por las bajas, las averías o el trabajo en curso que recibe
+del turno anterior. Queda fuera del alcance estimar y comparar el efecto
+propio de cada turno sobre la productividad. Por tanto, el estudio no
+cuantifica una posible pérdida de rendimiento durante la noche.
+
 La ocupación se mide sobre horas de puesto abierto. La pausa personal cubierta
 no reduce esas horas. La espera de una máquina por una persona ocupada,
 la falta de alimentación y el bloqueo por falta de espacio son pérdidas de
