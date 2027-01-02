@@ -12,6 +12,10 @@ En las vistas aéreas con cubierta abierta, el selector de la barra de estado mu
 
 En **Simulación → Mapa B − A**, la ejecución abierta es B. Elige un paquete A con la misma geometría y los mismos cortes. La barra de estado permite alternar diferencias de uso en puntos porcentuales y diferencias de bloqueo o espera en minutos. Rojo indica un aumento y azul una disminución. Es la diferencia entre dos trazas individuales. Los intervalos de confianza pertenecen a la campaña.
 
+### Clasificación y salida física
+
+El exportador admite `--desecho-cada 10 12 15` como ejemplo de ensayo periódico para CIG, CUL y TAP respectivamente. Cero desactiva el descarte de una familia. El contador de conformes y los rechazos cambian a la salida física. Una pieza ya clasificada sigue en el WIP mientras viaja. La descomposición del paso incluye todas las salidas físicas. El ensayo se limita al turno porque la reconstrucción de expediciones de la jornada no distingue material rechazado.
+
 ### Causas registradas
 
 El núcleo conserva los intervalos de restricción en `causas`. Una fila de puesto explica la espera de asignación, mantenimiento, retención, plaza de salida o cola siguiente. La ficha muestra el motivo, el recurso requerido y la condición de liberación mientras dure. Una fila de cola describe la disponibilidad de transporte y la admisión en destino. Si se desconoce qué entidad concreta impide avanzar, el campo correspondiente queda a nulo. La simultaneidad de dos esperas no demuestra causalidad.

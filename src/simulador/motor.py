@@ -1695,6 +1695,15 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
         for tecnico, a, b in batched(lector.lista(), 3, strict=True)
     ]
     eventos["causas"] = _leer_causas(lector.lista(), caso)
+    eventos["clasificaciones"] = [
+        {
+            "familia": caso.familias[int(f)],
+            "pieza": int(i),
+            "clasificacion_s": t,
+            "rechazo": bool(rechazo),
+        }
+        for f, i, t, rechazo in batched(lector.lista(), 4, strict=True)
+    ]
     return eventos
 
 

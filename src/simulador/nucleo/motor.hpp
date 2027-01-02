@@ -781,7 +781,7 @@ private:
     void apartar(int familia, int paso_destino, double demora, vector<int> ids);
     void salir_de_cuarentena(int cuarentena);
     void despachar_retrabajos();
-    void clasificar_salida(Familia& f);
+    void clasificar_salida(int familia, int id);
 
     // Calendario.
     void preparar_calendario();
@@ -816,7 +816,7 @@ private:
     bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;
     int ciclos = 0;
     Escritor fases_ejecutadas, misiones, incidentes, bloqueos, colas_pieza, retenciones,
-        esperas_transporte, laboratorio, ensayos, preventivos, causas;
+        esperas_transporte, laboratorio, ensayos, preventivos, causas, clasificaciones;
     bool con_personal, con_manutencion, con_turnos;
     vector<Familia> familias;
     vector<Recurso> recursos;

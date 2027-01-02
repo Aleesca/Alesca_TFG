@@ -132,7 +132,7 @@ export interface Paquete {
     fallo: (Puesto & { inicio_s: Segundos }) | null;
     calendario?: { inicio: string; dia_productivo: string };
   };
-  piezas: (Intervalo & { pieza: number; familia: Familia })[];
+  piezas: (Intervalo & { pieza: number; familia: Familia; clasificacion_s?: number; rechazo?: boolean })[];
   eventos: Record<Evento["tipo"], Tabla>;
   balance: Record<Familia, { inicial: number; entradas: number; buenas: number; rechazos: number; final: number }>;
   logistica?: Logistica;

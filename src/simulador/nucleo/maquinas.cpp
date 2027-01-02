@@ -272,7 +272,7 @@ void Motor::entrar(int familia, int id, int paso, double desde) {
 // Clasifica una pieza liberada y la entrega a la cadena final, si la hay.
 void Motor::salir(int familia, int id) {
     Familia& f = familias[familia];
-    clasificar_salida(f);
+    clasificar_salida(familia, id);
     const int cola = f.ruta[f.pasos].cola;
     if (cola >= 0)
         encolar_tramo(cola, id);

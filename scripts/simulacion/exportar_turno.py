@@ -111,8 +111,12 @@ def modelo(rutas, parque, opciones):
 
 def piezas_turno(res, ventana, cantidades):
     """Los cortes del núcleo se toman antes de los eventos del instante de corte."""
-    if res.en_curso or res.desechadas_por_familia:
-        raise ValueError("Se necesita vaciado completo y clasificación individual de desechos")
+    if res.en_curso:
+        raise ValueError("Se necesita vaciado completo")
+    clasificaciones = res.eventos.pop("clasificaciones")
+    calidad = {(e["familia"], e["pieza"]): e for e in clasificaciones}
+    if len(calidad) != len(clasificaciones) or len(calidad) != sum(cantidades.values()):
+        raise ValueError("Clasificaciones incompletas o duplicadas")
     piezas = []
     balance = {}
     a_s, b_s = ventana.inicio_s, ventana.fin_s
@@ -130,18 +134,24 @@ def piezas_turno(res, ventana, cantidades):
         inicial = apertura.wip_por_familia[f]
         final = cierre.wip_por_familia[f]
         entradas = sum(a_s <= a < b_s for _, a, _ in filas)
-        buenas = sum(a_s <= b < b_s for _, _, b in filas)
-        if inicial + entradas != buenas + final:
+        if any(not a <= calidad[f, i]["clasificacion_s"] <= b for i, a, b in filas):
+            raise ValueError(f"Clasificación fuera del recorrido de {f}")
+        descartes = [b for i, _, b in filas if calidad[f, i]["rechazo"]]
+        if len(descartes) != res.desechadas_por_familia.get(f, 0):
+            raise ValueError(f"No concuerdan los rechazos de {f}")
+        rechazos = sum(a_s <= b < b_s for b in descartes)
+        buenas = cierre.terminadas_por_familia[f] - apertura.terminadas_por_familia[f] - rechazos
+        if inicial + entradas != buenas + rechazos + final:
             raise ValueError(f"No se conserva el inventario de {f}")
         balance[f] = {
             "inicial": inicial,
             "entradas": entradas,
             "buenas": buenas,
-            "rechazos": 0,
+            "rechazos": rechazos,
             "final": final,
         }
         piezas.extend(
-            {"familia": f, "pieza": i, "inicio_s": a, "fin_s": b}
+            {**calidad[f, i], "inicio_s": a, "fin_s": b}
             for i, a, b in filas
             if a < b_s and b >= a_s
         )
@@ -397,6 +407,7 @@ def calcular(
             "intervalos_s": pasos,
             "nominal_s": takt,
             "n": cantidades,
+            "desecho_cada": opciones.get("desecho_cada", {}),
             "escenario": "A996_base" if a996 else "Referencia reproducible",
             "maquinas": sorted(set(parque) - disponibilidad.RECURSOS_MANUALES),
             "semilla_crn": piloto.SEMILLA if a996 else None,
@@ -493,6 +504,7 @@ if __name__ == "__main__":
     cli.add_argument("--recurso", default="centro_tapa")
     cli.add_argument("--a996", action="store_true")
     cli.add_argument("--intervalos", nargs=3, type=float, metavar=("CIG", "CUL", "TAP"))
+    cli.add_argument("--desecho-cada", nargs=3, type=int, metavar=("CIG", "CUL", "TAP"))
     cli.add_argument("--escenario", type=Path)
     cli.add_argument("--replica", type=int, default=0)
     args = cli.parse_args()
@@ -505,6 +517,14 @@ if __name__ == "__main__":
         dict(zip(("CIG", "CUL", "TAP"), args.intervalos, strict=True)) if args.intervalos else None
     )
     planta_elegida = planta.entradas()
+    if args.desecho_cada:
+        if args.referencia or args.escenario or args.jornada or min(args.desecho_cada) < 0:
+            cli.error(
+                "El desecho periódico solo se aplica al turno independiente. Usa 0 para desactivarlo."
+            )
+        planta_elegida[3]["desecho_cada"] = dict(
+            zip(("CIG", "CUL", "TAP"), args.desecho_cada, strict=True)
+        )
     ventana = jornada(DIA_JORNADA, planta_elegida[2]) if args.jornada else TURNO
     fallo = motor.FalloExplicito(args.recurso, *args.fallo) if args.fallo else None
     if fallo and not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s:

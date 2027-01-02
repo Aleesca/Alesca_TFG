@@ -160,14 +160,17 @@ export async function leer(bytes: BlobPart) {
   const indices = (Object.keys(balance) as Familia[]).map((f) => {
     const idsFamilia = piezas.filter((p) => p.familia === f);
     const ordenar = (k: "inicio_s" | "fin_s") => idsFamilia.map((p) => p[k]).toSorted((x, y) => x - y);
-    return [f, ordenar("inicio_s"), ordenar("fin_s")] as const;
+    const descartes = idsFamilia.filter(p => p.rechazo).map(p=>p.fin_s).sort((x,y)=>x-y);
+    exigir(idsFamilia.every(p => p.rechazo === undefined || (typeof p.rechazo === "boolean" &&
+      p.clasificacion_s !== undefined && p.inicio_s <= p.clasificacion_s && p.clasificacion_s <= p.fin_s)), "Clasificación incoherente");
+    return [f, ordenar("inicio_s"), ordenar("fin_s"), descartes] as const;
   });
   const contar = (lista: number[], t: Segundos) => cuantos(lista, (x) => hasta(x, t));
-  for (const [f, inicios, fines] of indices) {
+  for (const [f, inicios, fines, descartes] of indices) {
     const v = balance[f];
     exigir(
       contar(inicios, b) - contar(fines, b) === v.final &&
-        contar(fines, b) === v.buenas &&
+        contar(fines, b) === v.buenas + v.rechazos && contar(descartes,b) === v.rechazos &&
         inicios.filter((x) => x < a).length === v.inicial &&
         v.inicial + v.entradas === v.buenas + v.final + v.rechazos,
       "Balance incoherente",
@@ -197,9 +200,9 @@ export async function leer(bytes: BlobPart) {
     // Misiones cuya carga es un bastidor con nombre y lo dibuja la logística.
     identificadas: new Set([...(logistica?.vias ?? []), ...(logistica?.vueltas ?? [])].map(([id]) => id)),
     indicadores: (t: Segundos) =>
-      indices.map(([f, entradas, salidas]) => {
+      indices.map(([f, entradas, salidas, descartes]) => {
         const n = contar(salidas, t);
-        return [f, contar(entradas, t) - n, n] as const;
+        return [f, contar(entradas, t) - n, n - contar(descartes,t)] as const;
       }),
     activos: (t: Segundos) =>
       minutos[Math.min(minutos.length - 1, Math.floor((t - a) / 60))].filter(
