@@ -444,8 +444,8 @@ class Simulador:
                 self.reproducir(False)
         self._pendientes.append(self.pedir_cuadro())
 
-    async def simular(self, fallo, a996, intervalos, progreso):
-        """Mantiene abierta la ejecución actual hasta recibir un paquete completo."""
+    @staticmethod
+    def _orden_python():
         orden = [
             "powershell",
             "-NoProfile",
@@ -455,7 +455,21 @@ class Simulador:
             str(RAIZ / "scripts/uv.ps1"),
         ]
         orden += ["run", "--locked", "--group", "geometria", "python"]
-        orden += ["scripts/simulacion/exportar_turno.py"]
+        return orden
+
+    async def campana(self, a, b, replicas, progreso):
+        orden = self._orden_python() + [
+            "scripts/simulacion/campana_plantasim.py",
+            a,
+            b,
+            "--replicas",
+            str(replicas),
+        ]
+        return await exportar(orden, RAIZ, progreso, "informe.json")
+
+    async def simular(self, fallo, a996, intervalos, progreso):
+        """Mantiene abierta la ejecución actual hasta recibir un paquete completo."""
+        orden = self._orden_python() + ["scripts/simulacion/exportar_turno.py"]
         jornada = self.turno["jornada"]
         if jornada:
             orden.append("--jornada")

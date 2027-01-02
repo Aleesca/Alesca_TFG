@@ -30,7 +30,7 @@ def detener(proceso):
         proceso.wait(timeout=10)
 
 
-async def exportar(orden, raiz, progreso):
+async def exportar(orden, raiz, progreso, extension=".jsonl.gz"):
     bucle = asyncio.get_running_loop()
     inicio = bucle.run_in_executor(None, iniciar, orden, raiz)
 
@@ -39,9 +39,11 @@ async def exportar(orden, raiz, progreso):
         with proceso.stdout:
             for linea in proceso.stdout:
                 salida.append(linea.strip())
-                if salida[-1] in ("Simulando", "Comprimiendo"):
+                if salida[-1] in ("Simulando", "Comprimiendo") or salida[-1].startswith(
+                    "Replicas "
+                ):
                     bucle.call_soon_threadsafe(progreso, salida[-1])
-        if proceso.wait() or not salida or not salida[-1].endswith(".jsonl.gz"):
+        if proceso.wait() or not salida or not salida[-1].endswith(extension):
             raise ValueError("Error al simular. " + " ".join(salida)[-350:])
         return salida[-1]
 

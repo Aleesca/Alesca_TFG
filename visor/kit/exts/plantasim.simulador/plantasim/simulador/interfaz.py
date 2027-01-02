@@ -18,6 +18,7 @@ from omni.ui import scene as sc
 from .archivos import elegir
 from .buscador import llano
 from .cabecera import Cabecera, icono
+from .campanas import Campanas
 from .captura import grabar, guardar_imagen, guardar_presentacion
 from .contactos import TRAMO_S
 from .resultados import Resultados
@@ -70,6 +71,35 @@ def estilo(oscuro):
         "Label::pie": {"color": tenue, "font_size": 12},
         "Label::cuello": {"color": acento, "font_size": 13},
         "Label::cifra": {"color": tinta, "font_size": 20},
+        "Label::cifra_sm": {"color": tinta, "font_size": 17},
+        "Label::acento": {"color": acento, "font_size": 13},
+        "Rectangle::tarjeta": {
+            "background_color": cinta,
+            "border_width": 1,
+            "border_color": raya,
+            "border_radius": 6,
+        },
+        "Rectangle::tarjeta_activa": {
+            "background_color": seleccion,
+            "border_width": 1,
+            "border_color": acento,
+            "border_radius": 6,
+        },
+        "Button::segmento": {
+            "background_color": cinta,
+            "border_width": 1,
+            "border_color": raya,
+            "border_radius": 5,
+            "padding": 6,
+            "margin": 0,
+        },
+        "Button::segmento:hovered": {"background_color": pasa},
+        "Button::segmento:checked": {
+            "background_color": seleccion,
+            "border_color": acento,
+        },
+        "Button.Label::segmento": {"color": tenue, "font_size": 14},
+        "Button.Label::segmento:checked": {"color": tinta, "font_size": 14},
         "Button::archivo": {"background_color": acento, "border_radius": 0, "padding": 10},
         "Button::archivo:hovered": {"background_color": ui.color("#3aa3e6")},
         "Button.Label::archivo": {"color": ui.color.white},
@@ -191,6 +221,7 @@ class Interfaz:
         self.estilo = estilo(self.oscuro)
         self.cabecera = Cabecera(self)
         self.resultados = Resultados(self)
+        self.campanas = Campanas(self)
         self.modo_visto = None
         self.filtrado = None  # estado elegido en la barra de estado
         self._ventanas()
@@ -612,6 +643,7 @@ class Interfaz:
                     ui.Spacer()
                 ui.Spacer()
             self.resultados.construir()
+            self.campanas.construir()
 
     def simbolo(self, estado, lado=11):
         """Dibujo del estado, distinto en forma y en color. `source_url` y el estilo cambian con él."""
@@ -748,9 +780,9 @@ class Interfaz:
                     visible=False,
                 )
                 with lugar, sc.Transform(scale_to=sc.Space.SCREEN):
-                    fondo = sc.Rectangle(42, 17)
+                    fondo = sc.Rectangle(34, 15)
                     cifra = sc.Label(
-                        "", alignment=ui.Alignment.CENTER, color=ui.color.white, size=11
+                        "", alignment=ui.Alignment.CENTER, color=ui.color.white, size=10
                     )
                 self.indicadores.append((lugar, fondo, cifra))
             for r in self.s.turno["rotulos"]:
@@ -784,19 +816,32 @@ class Interfaz:
                     }
                 )
 
+    def elegir_mapa(self, indice):
+        """Activa o desactiva un mapa 3D desde la cinta y abre la nave si es necesario."""
+        actual = self.selector_mapa.get_item_value_model().as_int
+        nuevo = 0 if indice and actual == indice else indice
+        if nuevo > 3 and not self.diferencia:
+            self.lanzar(self.comparar())
+            return
+        if nuevo and self.s.aerea and not self.s.abierta:
+            self.s.alternar_cubierta()
+        self.selector_mapa.get_item_value_model().as_int = nuevo
+        self._mapa()
+
     def _mapa(self):
         if not hasattr(self, "indicadores"):
             return
         indice = self.selector_mapa.get_item_value_model().as_int
         if indice > 3 and not self.diferencia:
             self.selector_mapa.get_item_value_model().as_int = 0
-            self.avisar("Elige la referencia A en Simulación → Mapa B − A")
+            self.avisar("Elige la referencia A en Simulación / Comparar B - A")
             return
         for r in self.etiquetas:
             r["lugar"].visible = not indice
         if not indice:
             for lugar, _, _ in self.indicadores:
                 lugar.visible = False
+            self.cabecera.marcar()
             return
         valores = (
             [fila[indice - 4] for fila in self.diferencia["valores"]]
@@ -812,7 +857,13 @@ class Interfaz:
                 fondo.color = ui.color(
                     0.25 + 0.5 * nivel * (valor > 0), 0.25, 0.25 + 0.5 * nivel * (valor < 0)
                 )
-            cifra.text = f"{valor:+.1f}" if indice > 3 else f"{valor:.1f}"
+            if indice == 1:
+                cifra.text = f"{valor:.0f}%"
+            elif indice == 4:
+                cifra.text = f"{valor:+.0f}"
+            else:
+                cifra.text = f"{valor:+.1f}" if indice > 3 else f"{valor:.1f}"
+        self.cabecera.marcar()
 
     def inventario(self):
         self.ver_inventario = not self.existencias.visible
@@ -1150,7 +1201,7 @@ class Interfaz:
         )
 
     def _en_lienzo(self, punto):
-        if self.cabecera.desplegado or self.resultados.visible:
+        if self.cabecera.desplegado or self.resultados.visible or self.campanas.visible:
             return False
         return self.dentro(self.marco, punto) and not any(
             self.dentro(w, punto) for w in (self.detener, self.existencias)
@@ -1275,6 +1326,8 @@ class Interfaz:
             r["fondo"].color = self.estilo["Rectangle::fondo"]["background_color"]
             if r["peor"]:
                 r["label"].color = self.estilo["Label"]["color"]
+        self.resultados.refrescar_tema()
+        self.campanas.refrescar_tema()
 
     def retroceso(self, maniobra):
         self.s.saltar(maniobra["t"])
@@ -1362,6 +1415,8 @@ class Interfaz:
             diferencia = await self.s.gemelo.pedir("comparar", archivo=ruta)
             if diferencia["b"] == self.s.turno["ejecucion"]:
                 self.diferencia = diferencia
+                if self.s.aerea and not self.s.abierta:
+                    self.s.alternar_cubierta()
                 self.selector_mapa.get_item_value_model().as_int = 4
                 self._mapa()
                 self.avisar(f"B {diferencia['b']} menos A {diferencia['a']}")

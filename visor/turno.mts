@@ -23,6 +23,7 @@ interface Resumen {
     }>;
     actividad?: { cuellos: { inicio_s: number; fin_s: number; puestos: [string,number][] }[] };
     puestos_s: (Puesto & { tiempos: Record<string,number> })[];
+    cola_horaria?: { unidad: string; granularidad_s: number; agregacion: string; series: { cola: string; horas: Record<string, number> }[] };
   };
 }
 export function exigir(ok: unknown, motivo: string): asserts ok {
