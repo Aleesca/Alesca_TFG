@@ -80,7 +80,8 @@ void Motor::comprobar_personal() {
     libres.assign(recursos.size(), 0);
     pidiendo.assign(grupos.size(), 0);
     asignada.resize(grupos.size());
-    for (size_t i = 0; i < grupos.size(); ++i) asignada[i].assign(grupos[i].personas.size(), false);
+    for (auto&& [asig, g] : std::views::zip(asignada, grupos))
+        asig.assign(g.personas.size(), false);
     for (const Unidad& u : unidades) {
         libres[u.recurso] += u.estado == LIBRE;
         const bool atendible = con_personal && u.estado == OCUPADA;
@@ -221,7 +222,9 @@ void Motor::escribir_wip(Escritor& e) const {
     for (const auto& [f, final, filas] : std::views::zip(familias, transporte_final, wip)) {
         e(f.retenidas.size(), f.liberadas_directas, f.liberadas_retencion, f.cuarentena.size());
         e(final);
-        for (const auto& [paso, cuenta] : std::views::zip(f.ruta, filas)) {
+        // ``f.ruta`` añade un paso final sin máquina que no entra en ``wip``.
+        for (const auto& [paso, cuenta] :
+             std::views::zip(f.ruta | std::views::take(f.pasos), filas)) {
             e(paso.entradas, paso.salidas);
             for (int n : cuenta) e(n);
         }
@@ -287,9 +290,9 @@ void Motor::escribir_manutencion(Escritor& e) {
             if (n > 0) ++pares;
         e(pares);
         if (pares > 0) {
-            const auto conteos = f.conteos_vacio(n_nodos_fisicos);
-            for (int a = 0; a < conteos.extent(0); ++a)
-                for (int b = 0; b < conteos.extent(1); ++b)
+            const auto conteos = f.conteos_vacio();
+            for (size_t a = 0; a < conteos.extent(0); ++a)
+                for (size_t b = 0; b < conteos.extent(1); ++b)
                     if (const int n = conteos[a, b]; n > 0) e(a, b, n);
         }
     }

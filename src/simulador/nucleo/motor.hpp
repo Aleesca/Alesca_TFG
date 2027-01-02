@@ -445,11 +445,13 @@ struct Flota {
     vector<Vehiculo> vehiculos;
     vector<vector<double>> t_vacio;  // ``[nodo_fisico_a][nodo_fisico_b]``.
     vector<int> conteo_vacio;        // ``[origen, destino]`` dentro de la ventana.
-    auto conteos_vacio(int n_nodos) {
-        return std::mdspan<int, std::dextents<int, 2>>(conteo_vacio.data(), n_nodos, n_nodos);
+    auto conteos_vacio() {
+        return std::mdspan<int, std::dextents<size_t, 2>>(conteo_vacio.data(), t_vacio.size(),
+                                                          t_vacio.size());
     }
-    auto conteos_vacio(int n_nodos) const {
-        return std::mdspan<const int, std::dextents<int, 2>>(conteo_vacio.data(), n_nodos, n_nodos);
+    auto conteos_vacio() const {
+        return std::mdspan<const int, std::dextents<size_t, 2>>(conteo_vacio.data(), t_vacio.size(),
+                                                                t_vacio.size());
     }
     int disponibles() const {
         if (!con_posicion) return medios < 0 ? 1 : std::max(0, medios - ocupados - averiados);

@@ -220,7 +220,7 @@ def test_puertas_conserva_ejes_familia_y_minuto_en_matriz_rectangular():
     saldos_ret, _ = puertas.evaluar([[(10.0, 40.0)]], cancelados=False)
     assert saldos_ret.tolist() == [[200 - 44, 500 - 132]]
     # Con citas canceladas en [10, 40], en t=80 (aviso=70) se repone hasta carga_max=40:
-    # familia 0 alcanza su plan (200-84=116); familia 1 queda en 40 < 60 y cierra en min 119
-    # con 500 + 40 - 3*119 = 183.
+    # familia 0 cubre su plan (40 >= 20, saldo 200-84=116); familia 1 queda en 40 < 60 y
+    # cierra en min 119 con 500 + 40 - 3*119 = 183.
     saldos_can, _ = puertas.evaluar([[(10.0, 40.0)]], cancelados=True)
     assert saldos_can.tolist() == [[200 - 84, 500 + 40 - 3 * 119]]

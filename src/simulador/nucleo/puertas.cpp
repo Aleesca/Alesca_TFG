@@ -57,7 +57,7 @@ class Puertas {
     vector<std::pair<double, size_t>> citas;
 
     std::span<const int64_t> entregado_antes(size_t k) const {
-        return {&entregado[k * familias()], familias()};
+        return {entregado.data() + k * familias(), familias()};
     }
     size_t familias() const { return consumidos.extent(0); }
 
