@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <deque>
 #include <limits>
+#include <mdspan>
 #include <mutex>
 #include <set>
 #include <utility>
@@ -443,7 +444,13 @@ struct Flota {
     int libres_pos = 0;
     vector<Vehiculo> vehiculos;
     vector<vector<double>> t_vacio;  // ``[nodo_fisico_a][nodo_fisico_b]``.
-    vector<int> conteo_vacio;        // ``[a * n_fis + b]`` dentro de la ventana.
+    vector<int> conteo_vacio;        // ``[origen, destino]`` dentro de la ventana.
+    auto conteos_vacio(int n_nodos) {
+        return std::mdspan<int, std::dextents<int, 2>>(conteo_vacio.data(), n_nodos, n_nodos);
+    }
+    auto conteos_vacio(int n_nodos) const {
+        return std::mdspan<const int, std::dextents<int, 2>>(conteo_vacio.data(), n_nodos, n_nodos);
+    }
     int disponibles() const {
         if (!con_posicion) return medios < 0 ? 1 : std::max(0, medios - ocupados - averiados);
         return libres_pos;

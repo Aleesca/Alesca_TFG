@@ -363,7 +363,7 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     ++f.en_mision;
     const double t_aprox = f.t_vacio[veh.nodo][q.nodo_origen_fis];
     if (ventana_inicio <= ahora && ahora < ventana_fin && t_aprox > 0.0)
-        ++f.conteo_vacio[static_cast<size_t>(veh.nodo) * n_nodos_fisicos + q.nodo_origen_fis];
+        ++f.conteos_vacio(n_nodos_fisicos)[veh.nodo, q.nodo_origen_fis];
     ++q.viajes_totales;
     const bool hace_vacio = q.pila_vacios > 0 && (q.viajes_totales % q.pila_vacios == 0);
     const double t_dev = hace_vacio ? q.devolucion_vacio : 0.0;

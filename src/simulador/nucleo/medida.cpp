@@ -288,11 +288,10 @@ void Motor::escribir_manutencion(Escritor& e) {
             if (n > 0) ++pares;
         e(pares);
         if (pares > 0) {
-            for (int a = 0; a < n_nodos_fisicos; ++a)
-                for (int b = 0; b < n_nodos_fisicos; ++b) {
-                    const int n = f.conteo_vacio[static_cast<size_t>(a) * n_nodos_fisicos + b];
-                    if (n > 0) e(a, b, n);
-                }
+            const auto conteos = f.conteos_vacio(n_nodos_fisicos);
+            for (int a = 0; a < conteos.extent(0); ++a)
+                for (int b = 0; b < conteos.extent(1); ++b)
+                    if (const int n = conteos[a, b]; n > 0) e(a, b, n);
         }
     }
 }
