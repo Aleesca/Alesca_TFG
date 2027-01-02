@@ -232,7 +232,7 @@ bajas. El [cálculo de amarres](../scripts/fabricacion/amarres/calcular_amarres_
   compacta autocontenida `Roemheld B1.827`), fijación de las cuatro esquinas del marco (modelo 3D y cálculo
   resistente `VDI 2230` sobre referencia `4 × M10` clase `10.9`, penetración `28 mm`; para cumplir el
   tiempo de descarga inversa en [rutas](rutas-fabricacion.md#culata) se requieren amarres rápidos de
-  alta capacidad —punto cero o tracción hidráulica `≥ 10 kN` por esquina en alcance `4.2b`, pendientes de
+  alta capacidad —punto cero o tracción hidráulica `≥ 10 kN` por esquina en maquinaria especial y auxiliares, pendientes de
   oferta y actualización CAD—, descartando cierres ligeros de cuarto de vuelta), placas de extremo fijadas
   al puente (`4 × M10` clase `10.9` en `Y = ±65 mm` + dos pasadores `Ø8`), bases de los apoyos `A`
   (`4 × M6` clase `10.9`, zapata `Ø12 × 20` a compresión y pandeo), palancas laterales y ejes `Ø10`, y las
@@ -640,7 +640,7 @@ El tope longitudinal `C` y su apriete `OC` actúan enfrentados en el canto exter
 
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 
-**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. Los **19 puentes giratorios de `CUL-01-A`** con divisor `HRT450` pasan a la **inversión base** (`4.2a`,
+**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). La comprobación usa el [marco superior](#referencias-y-amarres-de-estudio) con sus cilindros y las placas de extremo. Los **19 puentes giratorios de `CUL-01-A`** con divisor `HRT450` pasan a la **inversión base** de centros CNC (
 sustituyendo al contrapunto de esas 19 unidades; los `18` de `CUL-01-CIERRES` conservan mesa basculante
 `±8°` y quedan como sensibilidad opcional). La comprobación reproducible de masa, par de indexado y par de
 freno a partir de las propiedades CAD y la envolvente `FS = 2` se publica en
@@ -653,7 +653,7 @@ izquierdo y la elección final de máquina.
 
 **E. Cabina de `SUP-03` (`#/E_cabina_SUP_03`).** Sobre el sólido real, el cigüeñal cabe en una cámara de `700 × 600 × 700 mm` inclinado `45°` en XZ o girado `38,5°` en planta (con giro axial de `39°` sobre su eje). La `DJ-CC767` queda condicionada a que cuna, apoyos y boquillas quepan en la holgura restante; en caso contrario se requiere una cámara de mayor dimensión útil (ver [metrología y limpieza](costes-fabricacion.md#metrología-y-limpieza-de-sup-03)).
 
-**F. Muela y broca (`#/F_muela_y_broca` y `ruta-tiempos-ciguenal.json#/contraste_op60_28xd_y_compartido_op110`).** El barrido anular de muela `Ø500` con acuerdo `R1,5` quedó libre en los nueve muñones (sin modelar brida ni buje). En `OP-60` se adoptan **`140,0 mm` útiles** (`28×D` en `Ø5 mm`) porque la broca de `135 mm` del ensayo anterior interfería en `CIG-5-1`. Mantener compartidos los centros `OP-60/110` exige refrigeración interior y el avance mínimo calculado en el registro; con un avance menor o con taladro piloto separado se necesita otro centro. La vida de la herramienta y el coste específico de la broca `28×D` quedan sin tarifa en el Bloque 4.4.
+**F. Muela y broca (`#/F_muela_y_broca` y `ruta-tiempos-ciguenal.json#/contraste_op60_28xd_y_compartido_op110`).** El barrido anular de muela `Ø500` con acuerdo `R1,5` quedó libre en los nueve muñones (sin modelar brida ni buje). En `OP-60` se adoptan **`140,0 mm` útiles** (`28×D` en `Ø5 mm`) porque la broca de `135 mm` del ensayo anterior interfería en `CIG-5-1`. Mantener compartidos los centros `OP-60/110` exige refrigeración interior y el avance mínimo calculado en el registro; con un avance menor o con taladro piloto separado se necesita otro centro. La vida de la herramienta y el coste específico de la broca `28×D` quedan sin tarifa en mantenimiento externo y consumibles.
 
 ### Equipos condicionales y de reserva (`OP-95` y `OP-20-RES`)
 

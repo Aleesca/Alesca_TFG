@@ -229,7 +229,7 @@ Sirve como margen de diseño y no da la frecuencia de años incumplidos.
 La [decisión sobre la campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad)
 recoge la campaña vigente, con cobertura continua. La base de partida presupuesta
 `303.461` entradas por familia y la valoración económica de entrega en plazo
-([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000))
+([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-v300000))
 ya incorpora las entradas adicionales de los cupos.
 
 ### Preserie inicial y separación del año de arranque

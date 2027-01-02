@@ -34,7 +34,7 @@ y no las reabre:
   económico, con los `304` certificados por lote fijos, se valora como
   sensibilidad en la
   [consolidación final](#incertidumbres-críticas-que-pueden-cambiar-la-lectura-del-coste).
-  El [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
+  El [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-v300000)
   añade los cupos del corte anual. **El escenario de volumen queda cerrado en
   `V300000`.**
 - **Piezas, preformas, rutas y equipos:** culata (`AlSi7MgCu0.5 T5`), tapa de
@@ -228,14 +228,14 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 ### Parámetros internos de partida y base salarial/TGSS (Nivel 1 y Nivel 2)
 
-La base de comparación `cov3` valora los puestos por turno en `5.640 h/año` de
+La base de comparación, con tres mantenedores por turno, valora los puestos por turno en `5.640 h/año` de
 apertura (`/parametros_internos_nivel_1/puestos_turno`). Los directos del
 [reparto adoptado](../scripts/plantilla/reparto.py) se imputan a culata,
 tapa y cigüeñal, con los puestos de `REC-AL` asignados inicialmente a cada
 familia de aluminio. La consolidación redistribuye el coste de esa recepción
 según su carga. La bolsa de planta recoge manutención residual, mantenimiento de
-turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se
-valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
+turno, calidad, utillaje y coordinación. El cuarto mantenedor se
+valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-v300000).
 El preventivo externo queda en el
 [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
 
@@ -361,7 +361,7 @@ Como sensibilidad financiera, se toma exclusivamente el CAPEX valorado, en `10` 
 Las variaciones técnicas se valoran con las tarifas adoptadas: carga de oportunidad, disponibilidad, márgenes separados, estrés, sin reserva física, pool de almacén, portacargas de taller separados, refuerzo dedicado de célula y reserva compartida Fe/térmico. Son sensibilidades independientes, no cambios simultáneos de la base (`#/sensibilidades`).
 **Referencias no adoptadas** (consulta `2026-12-10`): [TOPREGAL PR9000](https://www.topregal.com/en/pallet-racks/10-3-m-pallet-rack-pr9000-80-cm-deep-5-m-high-5-levels-for-66-euro-pallets.html) oferta `66` plazas por `2.979,90 €` sin IVA y montaje a consultar; sus bastidores de `5 m` no son la coronación de `8,70 m`. Los [montantes sueltos PR9000](https://www.topregal.es/es/estanterias-pales/tipo-pr9000/piezas-sueltas-y-accesorios/estanterias-de-paletizacion-pr9000-montantes/) no dan un €/m constante. El [lote usado BITO P25 de 8,40 m](https://www.werktuigen.nl/30%2C80+lfm+bito+p25+12+palettenregal-h+8%2C40+m+%7C+t+1%2C10+m+%7C+2.700+kg%2Ffach/wt-232-95471) queda fuera del total por las razones ya dichas. [Toyota RAE160-250](https://toyota-forklifts.eu/automated-solutions/automated-warehouse-trucks/) anuncia hasta `11 m` y `2,5 t` sin tarifa. Una KPC de `8 m` en [MagMag](https://magmag.pt/en/forklifts/kpc-fbr20-8-electric-retractable-stacker) figura a `38.319 €` con impuestos; no sustituye la tarifa neta de `34.228 €` ni aporta el suplemento de automatización. El [T150](https://www.rh-bots.com/robots/t150/) queda fuera del total por su menor margen de carga (150 kg nominales) y la falta de tarifa de elevación. Un transportador de rodillos no se adopta como estación `P&D`.
 
-La [tabla de amortización de la AEAT](https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/que-base-imponible-se-determina-sociedades/amortizaciones.html) y el artículo 12.1.a de la LIS clasifican aquí las estanterías como mobiliario de almacén (`10 %` máximo lineal; período máximo `20 años`) y los vehículos como transporte interno (`10 %`). Las baterías incluidas en KPC, Torkka y TVL151 forman parte del vehículo, sin activo separado; MiR y MP2000 no tienen partida propia de batería. La licencia anual es un gasto, no una adquisición de software amortizable. La [NTP 617 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/18-serie-ntp-numeros-611-a-645-ano-2003/ntp-617-locales-de-carga-de-baterias-de-acumuladores-electricos-de-plomo-acido-sulfurico) describe el local de carga y no da superficie ni precio. La rentabilidad queda condicionada a acreditar servicio equivalente y valorar las partidas excluidas en P06.
+La [tabla de amortización de la AEAT](https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/que-base-imponible-se-determina-sociedades/amortizaciones.html) y el artículo 12.1.a de la LIS clasifican aquí las estanterías como mobiliario de almacén (`10 %` máximo lineal; período máximo `20 años`) y los vehículos como transporte interno (`10 %`). Las baterías incluidas en KPC, Torkka y TVL151 forman parte del vehículo, sin activo separado; MiR y MP2000 no tienen partida propia de batería. La licencia anual es un gasto, no una adquisición de software amortizable. La [NTP 617 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/18-serie-ntp-numeros-611-a-645-ano-2003/ntp-617-locales-de-carga-de-baterias-de-acumuladores-electricos-de-plomo-acido-sulfurico) describe el local de carga y no da superficie ni precio. La rentabilidad queda condicionada a acreditar servicio equivalente y valorar las partidas excluidas de la [implantación de AGV/AMR](#implantación-y-soporte-de-agvamr).
 
 ## Bloque 4.2b: Maquinaria especial y auxiliares (`V300000`)
 
@@ -581,7 +581,7 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   cigüeñal añade preformas (`cierre-capacidad.json`), sin escalar los `304`
   certificados fijos por lote ni incluir su coste de transformación. La compra se
   incorpora al
-  [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
+  [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-v300000)
   en `/puente_desde_base_307/pasos_puente/1_hito1_307_preformas`. Cifras en
   `/incertidumbres_criticas/solapamientos_preformas_y_hito_1`.
 - **Opciones condicionadas, fiscales y exclusiones sin coste cero:** los `18` puentes
@@ -591,11 +591,11 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   `RD 634/2015` (`56/225`, sujeto a uso habitual > 1 turno y exclusión de uso
   continuado). Importes en
   `/incertidumbres_criticas/opciones_condicionadas_y_fiscales`. Para el coste de
-  las reservas se usa el escenario `cov4` del cierre. Siguen excluidos los portes
+  las reservas se usa el escenario de entrega en plazo. Siguen excluidos los portes
   externos, comercialización, AJD/PCI/acometidas/honorarios de `4.1`, `MODUS`,
   montaje/P&D/FMS de `4.3` y los auxiliares sin plan de `4.4`.
 
-### Coste de entrega en plazo (`54,5 pz/h`, `cov4`, `V300000`)
+### Coste de entrega en plazo (`54,5 pz/h`, `V300000`)
 
 [`calcular_costes_cierre_plazo.py`](../scripts/fabricacion/calcular_costes_cierre_plazo.py)
 publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
@@ -604,7 +604,7 @@ publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
 [refuerzo adoptado](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado).
 [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
 publica `results/costes/comparativa-refuerzo-mantenimiento-v300000.json`, de donde
-el primero toma el coste incremental de `cov4` y el de externalizar el preventivo en turno. Cada
+el primero toma el coste incremental del cuarto mantenedor y el de externalizar el preventivo en turno. Cada
 resultado se [lee en el almacén](busqueda-contexto.md) con su JSON pointer; los
 siguientes son del registro de cierre salvo que se indique otro.
 
@@ -617,13 +617,13 @@ siguientes son del registro de cierre salvo que se indique otro.
   `/puente_desde_base_307/pasos_puente/2_preformas_reserva_plazo`.
 - Energía marginal y comprobación de membranas:
   `/puente_desde_base_307/pasos_puente/3_transformacion_adicional`.
-- Refuerzo `cov4`:
+- Cuarto mantenedor por turno:
   `/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`.
 - Obra y equipos, sin importe por aparcamiento ni vestuarios:
   `/puente_desde_base_307/pasos_puente/5_modificaciones_equipos_obra_cov4`.
 - Llega a `cierre_cov4_base`: `/puente_desde_base_307/cierre_cov4_base`.
 
-El intervalo de `cierre_cov4_base` está en
+El intervalo de la entrega en plazo está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
 cobertura estadística ni probabilidad asignada). El plazo se cumple sin bajas en el
 [contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
@@ -645,7 +645,7 @@ anuales y unitarios por caso:
 - `cierre_cov4_base`, con su nómina: `/tabla_comparativa_eur_pieza_buena/0`. El
   refuerzo de mantenimiento está en
   `/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`.
-- Ausencias del `5,72 %`, `6,39 %` y `7,71 %`, sumadas a `cov4`:
+- Ausencias del `5,72 %`, `6,39 %` y `7,71 %`, sumadas a la entrega en plazo:
   `/tabla_comparativa_eur_pieza_buena/2`,
   `/tabla_comparativa_eur_pieza_buena/3` y
   `/tabla_comparativa_eur_pieza_buena/4`; nómina en
@@ -660,7 +660,7 @@ anuales y unitarios por caso:
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
   repetida con cobertura continua.
 - Externalizar el preventivo en turno a `50 €/h`, con tres técnicos, resultaba más caro que el
-  refuerzo interno `cov4`, sobre la nómina del reparto actual:
+  refuerzo interno, sobre la nómina del reparto actual:
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
   preventivo externo aplicada solo a las horas trasladadas está en
@@ -705,7 +705,7 @@ Esa alternativa solo se compara económicamente. Su coste se imputa a `comun_pla
 - **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
   directa de la base medida, con el reparto anterior, de `15` puestos en cigüeñal frente a los `16` adoptados,
   entre trabajo manual, marchas, pausas y disponibilidad en los casos sin bajas
-  de `cov4`, con relevo de `CUL-03`, cuatro zonas de cigüeñal y buffers finitos.
+  con cuatro mantenedores por turno, relevo de `CUL-03`, cuatro zonas de cigüeñal y buffers finitos.
   El tiempo manual incluye el reglaje automático cuando el DES lo modela como
   manual. La disponibilidad incluye espera de sincronización y variabilidad, por
   lo que su valoración no es un ahorro.
@@ -714,7 +714,7 @@ Esa alternativa solo se compara económicamente. Su coste se imputa a `comun_pla
 
 [`calcular_costes_complementarios.py`](../scripts/fabricacion/calcular_costes_complementarios.py)
 publica `results/costes/costes-complementarios-v300000.json`. Estima partidas que
-`cierre_cov4_base` no valora o solo cubre en parte y las suma aparte, sin modificar
+la entrega en plazo no valora o solo cubre en parte y las suma aparte, sin modificar
 la base ni repartirlas por familia. Es una estimación de Nivel 3 con extremos de
 escenario. Cuando no hay una estimación central propia, la base es el punto medio.
 
@@ -792,8 +792,8 @@ trabaja 2 h dentro de cada domingo o festivo de apertura. El
 fija `50 €` al mes cuando el calendario a turnos incluye domingos o festivos. No
 aclara si basta con dos horas, así que se paga a toda la plantilla a turnos, los
 12 meses y con cotización. La nocturnidad de esas horas ya estaba en la nómina.
-Aquí se valora la nómina de `cov4`. El resto de la plantilla a turnos se añade en
-el cierre P08 (`ajuste_plus_domingos_festivos`). Las reservas opcionales de
+Aquí se valora la nómina de la entrega en plazo. El resto de la plantilla a turnos se añade en
+el coste industrial de planta (`ajuste_plus_domingos_festivos`). Las reservas opcionales de
 relevistas y mandos no lo incluyen.
 
 **Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
@@ -907,9 +907,9 @@ sigue las acciones. La estimación externa corresponde al servicio
 especializado. El pliego municipal de 2022–2024 no determina la modalidad
 preventiva ni el precio de las evaluaciones específicas del taller.
 
-### Implantación y soporte de AGV/AMR (P06)
+### Implantación y soporte de AGV/AMR
 
-Para comparar ofertas de [implantación](intralogistica-automatizada.md#implantación-y-aceptación-de-las-alternativas-de-p05)
+Para comparar ofertas de [implantación](intralogistica-automatizada.md#implantación-y-aceptación-de-las-alternativas-de-manutención)
 se separan las siguientes referencias. Ninguna se suma al presupuesto de la planta.
 
 | Concepto | Tarifa y límite de comparación |
@@ -959,7 +959,7 @@ arranque y del soporte anual. En ambas opciones descontar lo ya cubierto por
 formación general, cargadores incluidos y licencia AMS de los equipos comunes.
 Para ENT y PT comparar por separado las interfaces y recarga automáticas con
 la adaptación para conductores y el local de plomo si procede. Sustituir la
-licencia presupuestada si cambia el gestor. El [umbral de P05](costes-manutencion.md)
+licencia presupuestada si cambia el gestor. El [umbral de sobrecoste](costes-manutencion.md)
 solo sigue siendo aplicable sin ajustes si los gastos omitidos se compensan.
 El número de vehículos del escenario no define por sí solo el alcance de
 integración ni las interfaces; sin ofertas homogéneas no es defendible un
@@ -971,8 +971,8 @@ dos preventivos al año, pero tampoco publica precios
 ### Equipamiento adicional de SUP-08
 
 El [cálculo de dotación](../scripts/distribucion_planta/valorar_equipamiento_sup08.py)
-aplica `TARIFAS` al exceso de cada elemento sobre la dotación de diseño de
-[P07](distribucion-planta.md#encaje-de-la-plantilla-ampliada). Se supone que
+aplica `TARIFAS` al exceso de cada elemento sobre la dotación de diseño del
+[encaje en planta](distribucion-planta.md#encaje-de-la-plantilla-ampliada). Se supone que
 la partida original de nave cubre esa dotación. Una oferta que ya incluyera
 el incremento obligaría a retirarlo. En limpieza externa se reserva el mismo
 número de taquillas que con personal propio hasta conocer la rotación real.
@@ -995,28 +995,28 @@ taquillas, y la lectura con punta de grupos sin solape, donde el déficit se
 limita a mobiliario. Ambas dependen del relevo en ocho grupos y del reparto
 interior, en coherencia con
 [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie).
-El importe entra en el registro de P08, en `/dotacion_p07_inversion_eur`. Se
+El importe entra en el registro del coste industrial de planta, en `/dotacion_p07_inversion_eur`. Se
 mantiene la envolvente sin presupuestar una ampliación ni dar por resueltas las
 maniobras de almacén.
 
-### Cierre conjunto para V300000
+### Coste industrial de planta para V300000
 
-El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_conjunto.py)
+El [cálculo del coste industrial de planta](../scripts/fabricacion/calcular_costes_cierre_conjunto.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
-alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
+alternativas se mantienen los cupos de entrega, los cuatro mantenedores por turno, la ingeniería base
 y diez mandos por turno. Cada clave de `/casos` combina el almacén automático
 o tripulado con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
 común con reserva física `N+1`, retráctiles de almacén tripuladas (`4` activas y
 `1` de reserva física, relevo compartido), tres conductores residuales, `16`
-puestos en cigüeñal y limpieza externa, la estimación parcial cerrada en P08 está
+puestos en cigüeñal y limpieza externa, la estimación parcial del coste industrial de planta está
 en `/casos/almacen_tripulado_externa` (claves `total_eur_ano` y
 `plantilla_propia`). Los tres conductores residuales, necesarios por el
 [intercambio de vacíos en los muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores),
 y sus contrapesadas están ya en el coste de partida. Las cinco retráctiles
 autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no
-haberse consultado a fabricantes; el umbral de sobrecoste de P05 se conserva
+haberse consultado a fabricantes; el umbral de sobrecoste se conserva
 como criterio de viabilidad futura. En el caso tripulado el recorrido entre
 almacenes cabía en el relevo, aunque un único relevista no cubre los cuatro
 titulares. La limpieza externa presentaba menor coste central en las dos
@@ -1031,8 +1031,8 @@ comprobación integrada de toda la planta.
 suman una vez las partidas de `pasos_eur_ano` del caso.
 
 1. Se aplica la reserva de ausencias a la nómina de partida. Se sustituye
-   el coste de sus conductores por el de los titulares y relevistas de P05.
-   Los demás relevistas de P02 se incorporan por zonas. El coordinador,
+   el coste de sus conductores por el de los titulares y relevistas de manutención.
+   Los demás relevistas de pausa se incorporan por zonas. El coordinador,
    los cuatro técnicos de mantenimiento y las entregas entre turnos ya
    figuran en la base con sus ajustes de plantilla.
 2. Se añaden mandos, ingeniería y servicios. `servicios_desglose_eur_ano`
@@ -1042,18 +1042,18 @@ suman una vez las partidas de `pasos_eur_ano` del caso.
 3. La flota tripulada conserva la amortización de las cinco retráctiles y
    retira sus licencias AMS. La automática conserva las licencias y elimina
    la amortización calculada con precio tripulado. La inversión de referencia
-   de P05, incluidas las partidas comunes de estanterías y manutención,
+   de la flota, incluidas las partidas comunes de estanterías y manutención,
    se consulta en `capex_flota_referencia_eur`. **Falta el precio de las cinco
    autónomas**. La diferencia entre totales parciales es el máximo coste anual
    adicional que admite la opción de menor importe antes de igualar a la otra,
-   sumando amortización y diferencias recurrentes. El [umbral de P05](costes-manutencion.md)
+   sumando amortización y diferencias recurrentes. El [umbral de sobrecoste](costes-manutencion.md)
    compara con relevo compartido y tiene otra base de cálculo.
 4. Se suman los complementos y se ajustan la formación anual a la nómina propia y
    el plus de domingos y festivos a la plantilla a turnos.
    `sensibilidad_complementos_total_eur_ano` varía esas partidas manteniendo
    fijo el resto. La energía y los recambios conservan la referencia anterior.
    Los consumos por ciclo y recarga disponen de acotación pública informativa
-   (Bloque E, no sumada al total), mientras que mantenimiento diferencial,
+   (verificación de tarifas públicas, no sumada al total), mientras que mantenimiento diferencial,
    renovaciones y licencias de integración requieren oferta no consultada a
    proveedores. El soporte incluido por el proveedor se descontaría antes de
    añadir otro contrato.
@@ -1068,8 +1068,8 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
 
 **Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
 
-- *Incluido en el total P08:* preformas con cupos de cierre, laboral de taller
-  (`cov4`, con `16` puestos en cigüeñal), relevistas de pausa, `10`
+- *Incluido en el coste industrial de planta:* preformas con cupos de cierre, laboral de taller
+  (cuatro mantenedores por turno y `16` puestos en cigüeñal), relevistas de pausa, `10`
   mandos/turno, ingeniería base, servicios diurnos y limpieza externa, energía
   parcial, fábrica/maquinaria/estanterías/flota común, las `5` retráctiles
   tripuladas, mantenimiento externo/consumibles y
@@ -1080,7 +1080,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   energía por ciclo VDI 2198/Eurostat, catering de visitas
   (`5,00–7,50 €/persona`), prevención especializada
   (`prevencion_externa_sensibilidad_eur_ano`), equipamiento adicional de
-  `SUP-08`/P07 sin amortizar, **dos plumas giratorias de columna de `250 kg` con
+  `SUP-08` sin amortizar, **dos plumas giratorias de columna de `250 kg` con
   polipasto eléctrico para `OP-30/40/50`** (orden de magnitud Nivel 3 a partir de
   [`8.867 €` sin IVA](https://www.jungheinrich-profishop.es/p/grua-giratoria-vetter-incl-polipasto-de-cadena-electrico-liftket-version-de-columna-290275-233200)
   por una pluma Vetter de `250 kg` y brazo de `3,895 m`, amortizada al `12 %`
@@ -1096,7 +1096,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   incluidos), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
-  y cunas específicas de culata, implantación/obra/integración específica P06,
+  y cunas específicas de culata, implantación/obra/integración específica de AGV/AMR,
   mantenimiento diferencial AGV frente a tripulada, señalización, defensas y
   acondicionamiento del carril de vacíos de `OP-IN` y bastidores metálicos adicionales (sin tarifa pública
   comparable), renovaciones e integración
@@ -1105,21 +1105,20 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   definitiva del taller.
 - *Reservas de refuerzo fuera de nómina base:* la reserva mixta de relevistas y
   la reserva de mandos para bajar los huecos por debajo del `5 %` quedan
-  documentadas como opciones de refuerzo o sensibilidad, fuera de la nómina base
-  cerrada de P08.
+  documentadas como opciones de refuerzo o sensibilidad, fuera de la nómina base.
 
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
 adicional sin amortizar; `/formacion_inicial_eur` conserva la referencia
 inicial de taller y `/ingenieria_arranque` separa la carga temporal. Las horas
 cubiertas en jornada no generan otra nómina. Quedan fuera del total el refuerzo
 externo, la capacitación específica adicional, las pruebas de aceptación y las
-[interfaces y obras de P06](#implantación-y-soporte-de-agvamr-p06), no
+[interfaces y obras de AGV/AMR](#implantación-y-soporte-de-agvamr), no
 consultadas a proveedores.
 
-### Verificación de tarifas públicas (Bloque E)
+### Verificación de tarifas públicas
 
 Comprobación exhaustiva en fuentes públicas europeas y españolas (consulta:
-20 de diciembre de 2026) sobre las seis partidas excluidas del cierre P08.
+20 de diciembre de 2026) sobre las seis partidas excluidas del coste industrial de planta.
 Solo se incorporan a presupuesto tarifas públicas comparables; las partidas sin
 tarifa de mercado comparable permanecen fuera del total (sin coste cero):
 
@@ -1137,7 +1136,7 @@ tarifa de mercado comparable permanecen fuera del total (sin coste cero):
   `92,6 %` Li-ion / `92,4 %` plomo). Con la tarifa industrial de España de
   Eurostat del [bloque 3](#bloque-3-energía-v300000), el coste energético directo
   de la autónoma resultaba menor que el de la tripulada. Queda como acotación
-  informativa sin modificar el bloque de energía de P08 al no haberse fijado un
+  informativa sin modificar el bloque de energía del coste industrial de planta al no haberse fijado un
   perfil medido de ciclos por turno.
 - **Catering de visitas (tarifa pública española verificable):**
   [Madrid Catering Coffee Breaks 2025](https://eventosmadridcatering.com/wp-content/uploads/2025/03/MC-Coffee-Breaks-2025.pdf#page=2)
@@ -1147,7 +1146,7 @@ tarifa de mercado comparable permanecen fuera del total (sin coste cero):
   fija `13,50 €/coffee break` y `48,00 €/brunch`. Para los `500` visitantes/año
   de hipótesis en [servicios de planta](servicios-planta.md#visitantes-y-garita),
   respalda la sensibilidad de `5–10 €/visitante`, a tarifa unitaria o con el
-  pedido mínimo por grupo, sin sumar al total P08 hasta fijar frecuencia y
+  pedido mínimo por grupo, sin sumar al coste industrial de planta hasta fijar frecuencia y
   logística.
 - **Partidas confirmadas solo bajo oferta (sin tarifa pública comparable,
   excluidas del total):**
@@ -1188,8 +1187,8 @@ abierto. El saldo parcial no acredita la rentabilidad de la automatización.
 | 4.3. Estanterías y manutención | `calcular_costes_estanterias_manutencion.py` | `costes-estanterias-manutencion-v300000.json` |
 | 4.4. Mantenimiento externo y consumibles | `calcular_costes_mantenimiento.py` | `costes-mantenimiento-v300000.json` |
 | Consolidación y subactividad | `calcular_costes_consolidados.py` | `costes-consolidados-v300000.json` |
-| Entrega en plazo (`54,5 pz/h`, `cov4`) | `calcular_costes_cierre_plazo.py` | `costes-cierre-plazo-v300000.json` |
+| Entrega en plazo (`54,5 pz/h`) | `calcular_costes_cierre_plazo.py` | `costes-cierre-plazo-v300000.json` |
 | Costes complementarios | `calcular_costes_complementarios.py` | `costes-complementarios-v300000.json` |
-| Cierre conjunto P08 | `calcular_costes_cierre_conjunto.py` | `costes-cierre-p08-v300000.json` |
+| Coste industrial de planta | `calcular_costes_cierre_conjunto.py` | `costes-cierre-p08-v300000.json` |
 
 Los scripts están en [`scripts/fabricacion`](../scripts/fabricacion/).

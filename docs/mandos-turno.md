@@ -15,7 +15,7 @@ Se cuentan personas simultáneas bajo supervisión, no puestos ocupados: los
 titulares directos y relevistas de producción, incluidos aunque estén
 cubriendo una pausa. Se excluyen del reparto de producción el personal de
 servicios de taller (mantenimiento, conductores, calidad, utillaje y
-coordinación, más el de almacén en la referencia presupuestaria de P08 con
+coordinación, más el de almacén en la planta completa de referencia con
 retráctiles tripuladas) y los propios mandos; su mando funcional se trata aparte.
 Los subordinados se distribuyen sin duplicaciones entre culata y lavado,
 recepción común, tapa y cigüeñal. El reparto y los recuentos salen de
@@ -84,7 +84,7 @@ salida del [cálculo](../scripts/plantilla/comprobar_mandos.py),
 Las parejas M1–M2, M3–M4 y M5–M6 se amplían con M7–M8 y M9–M10 en la
 opción de diez. Cada pareja toma tres rondas de pausa (10, 20 y 10 min)
 repartidas dentro del turno, con los tiempos de entrega, marcha y descanso de
-[P02](dimensionado-plantilla.md#relevistas-de-pausa). El compañero asume ambos
+los [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa). El compañero asume ambos
 grupos. Si hay una incidencia abierta se retrasa el relevo hasta confirmar la
 entrega. Una baja requiere activar la reserva habilitada antes de aplicar estas
 parejas. Sin sustituto disponible no se garantiza la pausa ni la atención
@@ -94,7 +94,7 @@ simultánea.
 
 [`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py) guarda
 estas comprobaciones en `mandos-bajas.json`. Los mandos entran en el mismo
-sorteo del 7,71 % que los relevistas de P02 y las cesiones entre grupos de
+sorteo del 7,71 % que los relevistas de pausa y las cesiones entre grupos de
 titulares de [ausencias por competencia](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia),
 con la nómina de 21 o 35 personas y las 100 réplicas de 705 turnos. La reserva
 cubre primero un puesto de cada pareja con ambos mandos caídos, para no dejar
@@ -122,16 +122,16 @@ parejas enteras sin mando mientras se pueda, y después completa las parejas con
   se conoce. Las bajas de calidad, manutención y coordinación se cuantifican en
   [ausencias fuera del sorteo independiente](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente).
 
-En el cierre de P08 se adopta **diez mandos por turno** como referencia de
+En la planta completa de referencia se adoptan **diez mandos por turno** como criterio de
 cobertura, porque con seis, la alternativa económica, cada mando recibe más
 avisos cuando falta el compañero. El refuerzo de reserva de mandos para bajar los
-huecos queda documentado como sensibilidad fuera de la nómina base de P08.
-Ninguna opción libera un puesto de P02.
+huecos queda documentado como sensibilidad fuera de la nómina base.
+Ninguna opción libera un puesto de relevista.
 
 Las cesiones entre grupos por bajas siguen el
 [ensayo de ausencias](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia):
 el mando receptor informa al de origen y verifica habilitación y dotación residual;
-el traslado no crea una persona adicional. El ensayo conjunto con P02
+el traslado no crea una persona adicional. El ensayo conjunto con los relevistas
 figura en [bajas, cesiones y atención](#bajas-cesiones-y-atención-entre-zonas).
 
 ## Coste incremental orientativo

@@ -332,12 +332,12 @@ La producción lejana tiene además dos
 La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /comprobaciones`,
 `--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
-dictamen de la dotación [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4),
+dictamen de la dotación con [cuatro mantenedores por turno](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo),
 su nómina y las rutas del encaje. Es una comprobación de la dotación inicial y de los
 [núcleos de taller](#núcleos-de-aseos-de-taller). El indicador de duchas de
 `validar_sup08.py` aplica una ratio de aparatos por grupo. Para comprobar
 tiempos y colas y evaluar la nueva plantilla se utiliza el
-[contraste de P07](#encaje-de-la-plantilla-ampliada).
+[contraste del encaje](#encaje-de-la-plantilla-ampliada).
 
 ##### Relevo escalonado
 
@@ -452,9 +452,9 @@ Ejecutar desde la raíz con `scripts/uv.ps1 run --locked python` seguido de
 [contrastar_presencia.py](../scripts/distribucion_planta/contrastar_presencia.py)
 o [balancear_superficies_sup08.py](../scripts/distribucion_planta/balancear_superficies_sup08.py)
 con su ruta. En el primero, elegir en `casos/<mandos>/alternativas` la flota de
-[P05](costes-manutencion.md). El segundo usa `casos/<mandos>/<flota>`.
-Ambos mantienen los relevistas por zonas de P02. Se sustituye el grupo de
-conductores completo, incluidos sus relevistas, y se añaden los mandos de P03.
+[manutención](costes-manutencion.md). El segundo usa `casos/<mandos>/<flota>`.
+Ambos mantienen los relevistas de pausa por zonas. Se sustituye el grupo de
+conductores completo, incluidos sus relevistas, y se añaden los mandos de turno.
 El caso adoptado tiene tres conductores residuales y
 comparte un relevo de almacén entre ENT y PT, cuyo
 [recorrido cabe](costes-manutencion.md) en el tiempo reservado.
@@ -480,8 +480,8 @@ P3 también bastan. La cabina accesible de visitas de PB se incluye en el balanc
 sanitario inferior.
 
 En `comedor`, dos servicios de 84 plazas no bastan para una comida por persona de
-taller, limpieza y oficinas, ni en operación ni en arranque. La
-[resolución del Bloque D](../scripts/distribucion_planta/dimensionar_servicios_personal.py)
+taller, limpieza y oficinas, ni en operación ni en arranque. El
+[dimensionado de servicios al personal](../scripts/distribucion_planta/dimensionar_servicios_personal.py)
 (`data/distribucion-planta/resultados/bloque-d-sup08.json#/comedor`)
 construye la **línea temporal continua minuto a minuto (`06:00–18:00`)**
 combinando las pausas `10+20+10` de los turnos de **mañana y tarde** (sin
@@ -617,7 +617,7 @@ aparcar vehículos o montar cargadores.
 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de
 corredores y cruces peatonales. Cubren todas las necesidades (una reserva por
 subflota, [dos cargadores para aluminio y dos para acero](intralogistica-automatizada.md#criterio-de-dimensionado-márgenes-sin-apilar-y-reserva-física),
-uno para cada una de las otras tres y el rescate de P06) **evitando asignar
+uno para cada una de las otras tres y el rescate de AGV/AMR) **evitando asignar
 puestos fijos al fondo de saco `TRUNK-DIV-W`**; los accesos por subflota y la asignación están en
 `cobertura_de_necesidades`. El giro a 90° con la banda peatonal de 1,2 m tiene
 margen positivo para MiR y MP2000. Para `ALM_5N` (`Ast <= 3,40 m`) es negativo en
@@ -816,7 +816,7 @@ bastidor identificado, y cada uno se cuenta una vez.
    exceso. Los cuatro huecos de transferencia no se usan.
 
 **Avería de 24 h o más en una máquina única.** Si se paran `OP-20` o `TAP-03`, la cola
-crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
+crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en el [escenario de estrés combinado `S4`](#jornada-punta-del-frente-oeste)):
 
 - *Los envíos aún se pueden cambiar.* La regla deja de pedir y el almacén queda
   lleno, con algún bastidor esperando en su remolque, también con 48 h de parada.
@@ -1198,7 +1198,7 @@ precedentes justifican el método; los registros reales de portería, báscula y
 SGA para calibrarlo no existen en fase académica y quedan fuera del alcance
 digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
 
-Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`
+Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en emplazamiento y nave
 (`data/distribucion-planta/resultados/dimensionado-muelles-des.json`,
 `/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`):
 
@@ -1638,7 +1638,7 @@ soportes en la banda frontal de `CUL-01` y tres cunas más en el bloque de `WIP-
 
 ## Límites fuera del alcance digital y sin consulta externa
 
-El Bloque D cerró en digital el comedor, duchas, taquillas, aparcamiento minuto
+El dimensionado de servicios al personal cerró en digital el comedor, duchas, taquillas, aparcamiento minuto
 a minuto y cuadrante de recepción y anfitriones (`bloque-d-sup08.json`).
 Permanecen explícitamente fuera del alcance digital del TFG (al requerir
 ensayo físico, consulta a proveedores/fabricantes, texto normativo de pago o

@@ -304,7 +304,7 @@ playa y `2` esperas de pesados en el cribado base. El
 recomienda `4` esperas para las incidencias ensayadas, y la
 [contingencia de averías](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 las convierte en requisito. Su patio sigue como
-[partida condicionada](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000),
+[partida condicionada](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-v300000),
 sin sumar a la base.
 
 El [plano de implantación de I-12](../data/emplazamiento/resultados/tarancon-implantacion-maniobras.dwg)
@@ -314,7 +314,7 @@ convencionales y los giros de EMS y dúo-tráiler en ventana exclusiva dentro
 del patio. La prolongación de las salidas cruza el vial PCI sur. El
 [contraste de cotas y maniobras](distribucion-planta.md#jornada-punta-del-frente-oeste)
 recoge las mediciones y las comprobaciones pendientes. El
-[Bloque 4.1](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12)
+[emplazamiento y nave](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12)
 valora la caja base de cribado y estima por separado el coste de urbanización
 del patio y el vial PCI medidos en el CAD.
 

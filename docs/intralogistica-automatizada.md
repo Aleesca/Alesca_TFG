@@ -15,7 +15,7 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > intercambiables** (`intralogistica-automatizada.json#/subflotas_agv_amr`), junto con **`3` puestos tripulados
 > residuales por turno** justificados por el
 > [ensayo de muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores). La valoración
-> económica del **Bloque 4.3** queda fuera de este documento. La implantación
+> económica de estanterías y manutención queda fuera de este documento. La implantación
 > queda condicionada a la compatibilidad de vehículos, placas residuales al
 > centro de carga real y detalle de interfaces.
 
@@ -152,13 +152,13 @@ Condiciones para la compra:
   modelo propio, y la toma de la cesta recién salida del horno. El barrido no
   incluye los campos de protección.
 
-## Implantación y aceptación de las alternativas de P05
+## Implantación y aceptación de las alternativas de manutención
 
 La [comparación de servicio](servicio-manutencion.md) cambia la conducción en
 ENT y PT. En ambas opciones el integrador debe coordinar el taller, la célula
 y el horno con las contrapesadas de muelle y los traslados de cuarentena y
 viruta. Se propone el siguiente alcance para comprobar el encaje y pedir
-[ofertas comparables](costes-fabricacion.md#implantación-y-soporte-de-agvamr-p06).
+[ofertas comparables](costes-fabricacion.md#implantación-y-soporte-de-agvamr).
 
 ### Navegación y adaptaciones sobre el plano
 
@@ -355,7 +355,7 @@ de turno. Los resultados están en
   pasillos. La ocupación de pasillo es tiempo de presencia de vehículos sobre el
   horizonte; en `TRUNK-CIG-M`, que admite hasta dos a la vez, no indica
   saturación. Al inyectar únicamente la `retencion_en_origen` media por flujo
-  (con los desplazamientos en vacío reales de Fase 2) en el motor anual no
+  (con los desplazamientos en vacío reales del modelo de tráfico) en el motor anual no
   cambian las decisiones de flota ni de plazo
   (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias`), por lo
   que no se incorporan cantones dinámicos de tráfico dentro del núcleo C++.
@@ -378,7 +378,7 @@ de las baterías y de la programación. La
 (`data/distribucion-planta/resultados/reservas.json`) sitúa en el suelo libre
 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de corredores y
 cruces peatonales. Caben una reserva por subflota, dos cargadores para aluminio, dos para
-acero, uno para cada una de las demás y el rescate de P06, **sin asignar puestos
+acero, uno para cada una de las demás y el rescate de AGV/AMR, **sin asignar puestos
 fijos al fondo de saco `TRUNK-DIV-W`** (`cobertura_de_necesidades/asignacion`). El
 módulo es el área frontal del cargador MiR;
 faltan largo, anchura con campo de protección y radio de giro de cada vehículo,
@@ -391,8 +391,8 @@ Se conservan los ejes y distancias del modelo. El relevo de almacén se comparte
 entre ENT y PT y el recorrido entre centroides cabía en el tiempo reservado. Si
 un apartadero desplaza una entrega o modifica un paso, actualizar el grafo, la
 [secuencia de relevos](costes-manutencion.md) y el
-[servicio](servicio-manutencion.md). En el cierre P08 se adoptan las retráctiles
-tripuladas con relevo compartido como referencia presupuestaria.
+[servicio](servicio-manutencion.md). En la planta completa de referencia se adoptan las retráctiles
+tripuladas con relevo compartido.
 
 ## Criterio de dimensionado, márgenes sin apilar y reserva física
 
@@ -517,7 +517,7 @@ hay que medirla y asignarla antes de aceptar la dotación.
   (`comprobar_jornada_muelles.py`). Con la descarga de llenos y la carga de
   vacíos en cada cita, `S-01`/`S-02`, los residuos `W-01/02/03A` y una bolsa
   supuesta de `1.500 h/año` (`W-03B`, consumibles e incidencias), dos conductores
-  también se saturaban en `S4`
+  también se saturaban en el estrés combinado de muelles
   ([contraste](dimensionado-plantilla.md#dos-frente-a-tres-conductores)). La
   carga equivalente publicada en `intralogistica-automatizada.json` usa una
   cita anterior y no rige.

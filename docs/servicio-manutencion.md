@@ -4,7 +4,7 @@ El servicio se atiende con tres conductores residuales por turno y cuatro de
 retráctil, uno en entrada y tres en producto terminado. Se mantienen cuatro
 retráctiles activas y una reserva física común; esta reserva no es una persona
 adicional ni cubre pausas o ausencias. El transporte horizontal automático es
-común. En el **cierre presupuestario de P08**, la referencia adoptada son las
+común. En la **planta completa de referencia**, la opción adoptada son las
 retráctiles de almacén tripuladas (`4` activas + `1` reserva física, relevo
 compartido) junto a los tres conductores residuales por turno. Las cinco
 retráctiles autónomas quedan como alternativa sin cotización por no haberse
@@ -40,7 +40,7 @@ se [adoptan tres](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
 (`conductores-residuales.json#/decision`).
 Las cargas extra de cuarentena son sensibilidades, no frecuencias observadas.
 El DES residual comparte conductores entre muelles y auxiliares y descuenta
-pausas, a diferencia del cálculo de relevo P02. No representa recorridos, cruces ni medios físicos; sus resultados son
+pausas, a diferencia del cálculo de relevistas. No representa recorridos, cruces ni medios físicos; sus resultados son
 aplicables a la parte residual común, no certifican el servicio del almacén
 tripulado añadido.
 

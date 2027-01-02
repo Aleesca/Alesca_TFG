@@ -5,9 +5,9 @@ y **plantilla total en nómina**. La dotación por turno suma los
 [puestos directos](#cobertura-real-por-turno), con `16` en cigüeñal,
 y los indirectos tras la
 [automatización intralogística](intralogistica-automatizada.md) y el
-[refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4). La referencia
+[refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo). La referencia
 presupuestaria adoptada mantiene las retráctiles tripuladas y se desarrolla en el
-[cierre conjunto](costes-fabricacion.md#cierre-conjunto-para-v300000).
+[coste industrial de planta](costes-fabricacion.md#coste-industrial-de-planta-para-v300000).
 La [cobertura de pausas](#relevistas-de-pausa) añade relevistas por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
@@ -32,17 +32,17 @@ Las contratas de intervención puntual requieren comprobar su coincidencia.
 
 **Conciliación por turno.** En la salida del contraste, bajo
 `casos/<flota>/<limpieza>`, se retiran los titulares y relevistas de
-conducción de P02 y se incorpora cada grupo de P05 una sola vez. Las claves
+conducción de la plantilla de taller y se incorpora cada grupo de manutención una sola vez. Las claves
 `competencias_p02_sin_conductores` y `competencias_manutencion` identifican
 quién puede dar el relevo. Los diez mandos se añaden al taller. El coordinador
-ya está incluido. Se contrasta la nómina con la demanda de taquillas de P07
+ya está incluido. Se contrasta la nómina con la demanda de taquillas del [encaje en planta](distribucion-planta.md#encaje-de-la-plantilla-ampliada)
 sumando oficinas y excluyendo la limpieza contratada. Vigilancia, visitas y
 personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
 Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
 PT, cuyo [recorrido cabe](costes-manutencion.md). La dotación y la nómina del caso
 con limpieza externa están en `almacen_tripulado/externa`. Los
-aforos de mañana, tarde y noche de `aforo_por_turno` coinciden con P07 en ambas
+aforos de mañana, tarde y noche de `aforo_por_turno` coinciden con ese encaje en ambas
 modalidades de limpieza. La contrata presta el servicio previsto con dos
 personas por la mañana y una por la tarde y por la noche. Su plantilla real se
 desconoce.
@@ -120,7 +120,7 @@ sustituyen estos atributos físicos.
 | Orden y frecuencia de intervenciones | Comprobar colisiones y acoplamiento | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y atención | Imputar una vez cada reglaje | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
 | Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno) |
-| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol), también para `cov4` (`235` días Tarancón `2025`) |
+| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol), también con cuatro mantenedores por turno (`235` días Tarancón `2025`) |
 | Fallos y reparación por especialidad | Dimensionar mantenedores y esperas | Sin parámetros de planta trazables |
 | Viajes, cargas y recorridos | Dimensionar medios y conductores | [Contraste de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación por turno |
 
@@ -619,8 +619,8 @@ orden tareas mecánicas y eléctricas
 [SMS Elotherm](https://www.sms-elotherm.com/es/servicio/inspeccion-y-mantenimiento),
 [STUDER](https://cdn.studer.com/fileadmin/content_live_2019/www.studer.com/01_pdf/06_customer_care/STUDER_Flyer-Wartung_mit_System_A4_EN.pdf),
 [Ecoclean](https://ecoclean-group.us/fileadmin/pdf/ECOCLEAN/SEUS_Service_Training/EN/SEUS_Flyer_Service_Maintenance_EN_2025-04.pdf)).
-Por eso todo preventivo, pare o no la máquina, va primero a los polivalentes de
-`cov4`. Los respalda el eléctrico, el menos cargado de averías con el reparto
+Por eso todo preventivo, pare o no la máquina, va primero a los dos polivalentes
+de cada turno. Los respalda el eléctrico, el menos cargado de averías con el reparto
 `70/30`, y el mecánico queda libre para las averías más frecuentes. El correctivo
 conserva la prioridad (`ORDEN_TECNICOS` en el [motor](../src/simulador/motor.py)). La máquina
 para al acabar su ciclo y cuando ya hay técnico, no antes. Las guías
@@ -691,7 +691,7 @@ como referencia de FP. Rigen estas:
   [RD 1066/2026](https://www.boe.es/buscar/act.php?id=BOE-A-2026-24928) desde el 2027-01-02:
   personal certificado para los circuitos con gases fluorados.
 
-Los técnicos de `cov4` necesitan formación
+Los cuatro mantenedores de cada turno necesitan formación
 cruzada. El mecánico aprende a desconectar y conectar un motor, y el eléctrico, a
 desmontar acoplamientos, como describe
 [Reliable Plant](https://www.reliableplant.com/Read/13917/multi-skill-maintenance).
@@ -717,13 +717,16 @@ del alcance digital del TFG.
 El año simulado resuelve la cola de averías por especialidad, con el
 desplazamiento integrado en la reparación, y cuenta como parada de máquina el
 preventivo en turno. El trabajo fuera de turno se ejecuta en fines de semana,
-festivos y cierre de agosto vía Bloque 4.4 para no rebasar las `80 h/año` de
+festivos y cierre de agosto en la partida de mantenimiento externo para no rebasar las `80 h/año` de
 horas extra por trabajador (`ET art. 35.2`). Las tasas empíricas de fallos por
 especialidad y los plazos contractuales de apoyo OEM no se han consultado a
 proveedores y quedan fuera del alcance digital del TFG. La dotación que rige es
-la de `cov4`, que sigue.
+la del refuerzo que sigue.
 
-#### Refuerzo adoptado para el plazo (`cov4`)
+#### Refuerzo adoptado para el plazo
+
+Son cuatro mantenedores por turno. Los registros y scripts identifican esta
+dotación con la clave `cov4`.
 
 El [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mantiene cuatro técnicos por turno, un mecánico, un eléctrico y dos
@@ -771,7 +774,7 @@ real puede ser mayor. `S-01` y `S-02` se atienden tras cada camión de salida.
 
 **Se adoptan `3` conductores por turno** (`#/decision`), condicionados al modelo
 base de `S-01/S-02` a `2,0 m`. El criterio era no pasar del `80 %` de uso en el
-estrés combinado `S4`:
+[escenario de estrés combinado de muelles (`S4`)](distribucion-planta.md#jornada-punta-del-frente-oeste):
 
 - Con dos, el uso llega a la saturación y la cola de tareas auxiliares crece sin
   límite. Con tres se cumple el criterio en la base
@@ -784,7 +787,7 @@ estrés combinado `S4`:
   superan el umbral del `80 %` (`#/decision/uso_s4_pct`). Solo con la cita
   supuesta de `55/45 min` bastarían dos.
 - El tercero añade nómina y una contrapesada, incluidas en la base de
-  [costes](costes-fabricacion.md#cierre-conjunto-para-v300000).
+  [costes](costes-fabricacion.md#coste-industrial-de-planta-para-v300000).
 - Aun con tres, las tareas auxiliares en `S4` no cumplirían una respuesta inferior
   a `10 min` si alguna cuarentena la exigiera.
 
@@ -866,7 +869,7 @@ del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
 
 **Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
 La asignación cubre los `705` turnos sin incumplimientos en la base
-y en `cov4`. La verificación comprueba competencia en los
+y con cuatro mantenedores por turno. La verificación comprueba competencia en los
 relevos, cobertura de pausas, jornada máxima de `1.774 h`, vacaciones y
 descansos diario y semanal de al menos `12 h` y `36 h`.
 
@@ -884,7 +887,7 @@ ensayan aparte.
 
 El riesgo directo mide turnos cuya dotación efectiva carece de respaldo
 en el ensayo de capacidad. El bloqueo indirecto mide falta de competencias.
-En `cov4`, dos mantenedores presentes pueden cubrir mecánica y eléctrica
+Con cuatro mantenedores por turno, dos presentes pueden cubrir mecánica y eléctrica
 con ayuda de los polivalentes. El generador conserva las bajas por especialidad
 para simular la capacidad de reparación de cada turno y su efecto en el plazo.
 
@@ -1008,8 +1011,8 @@ de modo que se comparte. El relevo de muelles exige habilitación para contrapes
 y el de almacén para retráctil en altura. Los puestos
 1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
 la reserva sin aumentar la nómina. No supone presencia de otro conductor
-durante una baja. El aforo de P04 corresponde a la primera fila, sin
-conductores de almacén; P07 y P08 usan las dos.
+durante una baja. El aforo del [cálculo conjunto de estructura](../scripts/plantilla/conciliar_estructura.py) corresponde a la primera fila, sin
+conductores de almacén; el encaje en planta y la planta completa de referencia usan las dos.
 
 **Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
 relevista y minutos desde el inicio del turno. Los números de puesto dentro
@@ -1088,15 +1091,15 @@ ningún grupo tenga hueco en más del 5 % de los turnos. Se contrastan también 
   [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre),
   que no acredita el dominio del puesto.
 
-**Posición en el cierre P08.** La reserva mixta (igual que la reserva de mandos en
+**Posición en el coste industrial de planta.** La reserva mixta (igual que la reserva de mandos en
 [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
 queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
-base cerrada de P08**. No elimina todos los turnos de la planta con algún hueco,
+base**. No elimina todos los turnos de la planta con algún hueco,
 porque once grupos suman sus probabilidades. Los objetivos del 10 % y el 1 %
 están en `#/objetivos/{10.0,1.0}`. Son resultados de una búsqueda heurística
 (parte de la menor reserva común y de la adoptada, reajusta con la simulación
 conjunta y retira de una en una), no un mínimo global demostrado. La propuesta
-**no está incorporada** a la reserva de relevistas ni al cierre P08.
+**no está incorporada** a la reserva de relevistas ni al coste industrial de planta.
 
 Con el reparto vigente y competencia térmica,
 las cesiones entre zonas y los huecos de relevista en los grupos implicados están
@@ -1110,7 +1113,7 @@ El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-co
 cubre el taller con las bajas de producción y mantenimiento. El coste
 adicional figura en `totales/incremento_coste_anual_reserva_eur`, con el
 [encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py),
-y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-para-v300000).
+y se incorpora una sola vez al [coste industrial de planta](costes-fabricacion.md#coste-industrial-de-planta-para-v300000).
 Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
 cuatro titulares por relevista, pero pasa más tiempo entre pausas.
 

@@ -126,11 +126,11 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`verificar_suministro_preformas.py`](fabricacion/verificar_suministro_preformas.py) | Deriva reservas y controles nominales de recepción, sin declarar lotes conformes. |
 | [`vista_balance_fabricacion.py`](fabricacion/vista_balance_fabricacion.py) | Compara cargas existentes con el parque condicionado, sin crear otro registro. |
 | [`vista_entradas_fabricacion.py`](fabricacion/vista_entradas_fabricacion.py) | Vista de operaciones y preparaciones desde los resultados canónicos. |
-| [`calcular_costes_cierre_conjunto.py`](fabricacion/calcular_costes_cierre_conjunto.py) | Coste anual conjunto: suma al cierre cov4 los complementos, la estructura y la manutención. |
+| [`calcular_costes_cierre_conjunto.py`](fabricacion/calcular_costes_cierre_conjunto.py) | Coste anual conjunto: suma a la entrega en plazo los complementos, la estructura y la manutención. |
 | [`calcular_costes_cierre_plazo.py`](fabricacion/calcular_costes_cierre_plazo.py) | Calcula el coste de entrega en plazo del reparto adoptado y sus conciliaciones (V300000). |
 | [`calcular_costes_energia.py`](fabricacion/calcular_costes_energia.py) | Calcula la referencia parcial de energía a plena potencia por fase. |
 | [`calcular_costes_mantenimiento.py`](fabricacion/calcular_costes_mantenimiento.py) | Costes anuales de preventivo externo, repuestos y consumibles de V300000. |
-| [`calcular_costes_maquinaria_especial.py`](fabricacion/calcular_costes_maquinaria_especial.py) | Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas. |
+| [`calcular_costes_maquinaria_especial.py`](fabricacion/calcular_costes_maquinaria_especial.py) | Maquinaria especial y auxiliares: CAPEX adoptado, amortización y censo de potencias publicadas. |
 | [`comparar_refuerzo_mantenimiento.py`](fabricacion/comparar_refuerzo_mantenimiento.py) | Compara el refuerzo interno de mantenimiento con externalizar el preventivo en turno. |
 | [`programa_anual.py`](fabricacion/programa_anual.py) | Programa anual y supuestos de capacidad que comparten los cálculos de fabricación. |
 
@@ -218,7 +218,7 @@ distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion
 | Script | Descripción |
 | --- | --- |
 | [`cerrar_capacidad.py`](simulacion/cerrar_capacidad.py) | Cierre de capacidad: balance anual con la pérdida de transición nominal y cota estática por recurso. |
-| [`ensayar_fiabilidad_plazo_cobertura_continua.py`](simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | Campaña de fiabilidad anual 95/95 en cobertura continua (Plano 0, Bloque A 59 semillas, Bloque B de cola y Bloque C de equilibrios). |
+| [`ensayar_fiabilidad_plazo_cobertura_continua.py`](simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | Campaña de fiabilidad anual 95/95 en cobertura continua (caso base, 59 semillas nominales, diagnóstico de cola y bandas de robustez). |
 | [`ensayar_parque_minimo.py`](simulacion/ensayar_parque_minimo.py) | Ensaya la planta con una máquina menos en cada etapa productiva: cota estática, saturación y año más ajustado. |
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
 | [`corte_anual.py`](simulacion/corte_anual.py) | Corte anual con cupos exactos: riesgo conjunto de rechazo y plazo, entrega, existencias y ocupación a las 5.640 h. |

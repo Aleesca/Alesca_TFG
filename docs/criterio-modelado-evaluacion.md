@@ -589,7 +589,7 @@ alargar las reparaciones se mide aparte, en la [planta peor](#corte-anual-con-cu
   donde el cuello de `TAP-01` suma paradas preventivas y espera organizativa a técnico (que
   `VDI 3423` separa de la disponibilidad técnica), y con la primera palanca activada
   (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, que traslada el
-  preventivo a días sin producción conservando el cuadrante y las bajas de `cov4`), cuyo balance
+  preventivo a días sin producción conservando el cuadrante y las bajas de los cuatro mantenedores por turno), cuyo balance
   dinámico de `ALM-ENT` figura en
   `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`.
 
@@ -757,7 +757,7 @@ anual.
 Durante las ocho horas deben coincidir todos los puestos del
 [reparto](../scripts/plantilla/reparto.py) (`DOTACION`), incluido el puesto
 térmico. La cobertura debe mantener también el laboratorio, la manutención y la
-capacidad de intervención de un mecánico, un eléctrico y dos polivalentes de `cov4`.
+capacidad de intervención de un mecánico, un eléctrico y dos polivalentes por turno.
 El [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) debe justificar
 las competencias y las coincidencias, también en las entregas entre turnos.
 Los relevistas cuentan en nómina sin añadir máquinas ni puestos productivos.
@@ -799,7 +799,7 @@ El [ensayo de capacidad](../scripts/simulacion/ensayar_capacidad_reparto.py)
 alimenta `36.000` piezas por familia a `62 pz/h` desde `ALM-ENT` (omitiendo la
 frontera `OP-IN -> ALM-ENT` para no inyectar descargas sintéticas de camiones a
 `62 pz/h` sobre la flota, mientras los ensayos anuales a cadencia nominal sí
-incluyen `L-01` y `L-03A`), con los buffers finitos y el mantenimiento `cov4`.
+incluyen `L-01` y `L-03A`), con los buffers finitos y cuatro mantenedores por turno.
 Mide las salidas entre las horas 16 y 576 con veinte semillas comunes. La
 admisión se sostiene si el límite inferior del intervalo de confianza del 95 %
 de la media llega a la cadencia en las tres familias. El 1 % adicional sobre la
@@ -894,7 +894,7 @@ los seis enlaces de culata y la agrupación de muestras. Para reproducirlo, ejec
 ### Cierre de capacidad para `V300000`
 
 El [contraste anual](../scripts/simulacion/validar_plazo_cobertura_continua.py)
-usa el [reparto por zonas](../scripts/plantilla/reparto.py), `cov4`,
+usa el [reparto por zonas](../scripts/plantilla/reparto.py), cuatro mantenedores por turno,
 cobertura continua y buffers finitos. El resultado se consulta en
 `data/fabricacion/resultados/plazo-cobertura-continua.json#/casos`.
 
@@ -979,13 +979,13 @@ en menos paradas y `A980_ZF` (`98,0 %`, `4 h`, `σ = 1,0`, planta peor). Los tre
 una sola vez en `ESCENARIOS_DISPONIBILIDAD` de
 [`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py).
 
-**Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4`, cobertura continua, reparto `5+2`
+**Decisión.** Se mantiene la admisión de `54,5 pz/h` con cuatro mantenedores por turno, cobertura continua, reparto `5+2`
 (`OP-15/20/60/110` y `OP-90/100`, con `2` puestos en `OP-30–50`) y calendario sin abrir fines de semana ni el 31 de diciembre. La decisión de plazo se apoya en
 `plazo-cobertura-continua.json`, la [campaña](#decisión-sobre-una-campaña-de-fiabilidad) y el
 balance dinámico de `traslado-vacios-alm-pt.json` (incluida la semilla de cola máxima de
 `cierre-limitaciones.json`), y se contrasta con [averías por tipo](#averías-por-tipo) en la planta
 adoptada (`averias-por-tipo.json#/planta_adoptada/decision` y
-`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_medidas`). El motivo de `cov4` está en
+`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_medidas`). El motivo de esa dotación está en
 [su apartado](#refuerzo-de-mantenimiento-adoptado). Con
 averías largas (`A996_largas`) todas las semillas liberan los cupos, caben en `ALM-PT` y cubren la
 reserva semanal y el colchón de un turno (`8 h` netas), porque la pieza sale de la máquina averiada
@@ -1067,7 +1067,7 @@ antemano y el caso base (`fiabilidad-plazo-cobertura-continua.json`). Separa:
 - **Bloque C robustez (`/bloque_c_robustez_y_equilibrio`):** busca en qué banda de
   `A_T`, `CV` y rendimiento cambia de signo el margen de la semilla crítica (sin interpolar raíz
   puntual cuando la curva no es monótona; no es una cota al 95 %). Solo se busca con el refuerzo de
-  mantenimiento adoptado (`cov4`). Remite por enlace a los
+  mantenimiento adoptado. Remite por enlace a los
   ensayos independientes de ausencias y cortes de suministro sin incrustar copias previas.
 - **Bloque de averías largas (`/bloque_averias_largas_59`):** repite las 59 semillas con
   `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No entra en las cotas de A.
@@ -1526,11 +1526,11 @@ Calidad y Planificación.
 
 #### Refuerzo de mantenimiento adoptado
 
-Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
-polivalentes por turno. La [comparación de costes](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
+Se mantienen cuatro mantenedores por turno: un mecánico, un especialista eléctrico/CNC y dos
+polivalentes. La [comparación de costes](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-v300000)
 da más caro externalizar el preventivo en turno.
 
-La comparación con tres técnicos (`cov3`) se resolvió antes y no se repite; su registro está en el
+La comparación con tres técnicos se resolvió antes y no se repite; su registro está en el
 commit `0407454e` (`fiabilidad-plazo-cov3.json`). Con la planta adoptada tres técnicos también cumplen
 el plazo: el cuarto reduce la espera a mantenimiento y el atraso si la planta sale peor de lo previsto.
 
@@ -1568,7 +1568,7 @@ tiempo de reparación:
      `averias-por-tipo.json#/escenarios`), sin sacar el preventivo del turno ni abrir fines de semana.
   2. *Escalón 1 (aviso trimestral `A_T < 99,0 %`):* [sacar el preventivo de máquinas fuera de turno](#averías-por-tipo)
      (`averias-por-tipo.json#/escenarios/A980_medidas_preventivo`, `cov4_vent`, y
-     `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`), manteniendo `cov4`
+     `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`), manteniendo los cuatro mantenedores
      y los conjuntos críticos en planta. La comprobación dirigida sobre las semillas críticas con el
      cuadrante revisado sobre `20` semillas se guarda en
      [`comprobar_contingencias_98_y_op20.py`](../scripts/simulacion/comprobar_contingencias_98_y_op20.py)
@@ -1599,7 +1599,7 @@ la planta arranca sin historial propio. Su coste anual está en
 Se revisa con un año de datos medidos de `A_T` y `MTTR`: si la disponibilidad y la espera se
 mantienen cerca de la base, puede pasar a tres.
 El [año con cobertura continua](#corte-anual-con-cupos-exactos) mantiene
-`cov4` y ejecuta el preventivo previsto.
+los cuatro mantenedores por turno y ejecuta el preventivo previsto.
 
 #### Cola de `CUL-02` y ocupación del personal directo
 
