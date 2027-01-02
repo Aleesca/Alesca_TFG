@@ -17,6 +17,7 @@ interface Resumen {
     intervalo_s: [number, number];
     balance: Paquete["balance"];
     familias: Record<Familia, {
+      little?: {wip_implicito:number; diferencia_piezas:number} | null;
       wip: { media: number; maximo: number; deriva: number };
       paso_s: { media: number; mediana: number; p90: number; p95: number; media_por_estado: Record<string,number> } | null;
     }>;

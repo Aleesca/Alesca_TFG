@@ -84,6 +84,8 @@ export function resultados({ resumen, config: { inicio_s, fin_s }, modelo, porPu
         ["Rechazos", String(rechazos)],
         ["En curso", `de ${inicial} a ${final}`],
         ["Paso medio", acabadas.length ? duracion(paso) : "–"],
+        ["Deriva WIP", indicadores ? String(indicadores.wip.deriva) : "–"],
+        ["WIP Little", indicadores?.little ? indicadores.little.wip_implicito.toFixed(2) : "–"],
         ["Mediana", pasoS ? duracion(pasoS.mediana) : "–"],
         ["P90 / P95", pasoS ? [pasoS.p90, pasoS.p95].map(duracion).join(" / ") : "–"],
         ["WIP med./máx.", indicadores ? indicadores.wip.media.toFixed(2) + " / " + indicadores.wip.maximo : "–"],

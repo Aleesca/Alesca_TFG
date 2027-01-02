@@ -27,6 +27,22 @@ def inventario(filas, inicial, a, b):
     return {"media": area / (b - a), "maximo": pico, "deriva": nivel - inicial}
 
 
+def contraste_little(filas, a, b, wip):
+    """Filtro conservador de estabilidad, sin asumir equilibrio por la duración del turno."""
+    medio = (a + b) / 2
+    salidas = [y - x for _, x, y in filas if a <= y < b]
+    primera = sum(a <= y < medio for _, _, y in filas)
+    entradas = sum(a <= x < medio for _, x, _ in filas)
+    if not salidas or wip["deriva"] or entradas != primera or 2 * primera != len(salidas):
+        return None
+    producto = sum(salidas) / (b - a)
+    return {
+        "caudal_por_h": len(salidas) * 3600 / (b - a),
+        "wip_implicito": producto,
+        "diferencia_piezas": wip["media"] - producto,
+    }
+
+
 def estado(tipo, e):
     if tipo != "fases":
         return tipo
@@ -92,8 +108,10 @@ def resumen(res, parque, balance, fin_medida):
         paso = list(salidas[f].values())
         if not math.isclose(sum(paso), tiempos[f].total(), abs_tol=1e-5):
             raise ValueError(f"Tiempo de paso sin conciliar en {f}")
+        wip = inventario(filas, balance[f]["inicial"], a, b)
         familias[f] = {
-            "wip": inventario(filas, balance[f]["inicial"], a, b),
+            "wip": wip,
+            "little": contraste_little(filas, a, b, wip),
             "paso_s": {
                 "media": fmean(paso),
                 "mediana": percentil(paso, 0.5),
@@ -104,7 +122,29 @@ def resumen(res, parque, balance, fin_medida):
             if paso
             else None,
         }
+    series = {
+        "balance": ("piezas", "familia", "inventario en cortes y diferencias de contadores"),
+        "familias.wip": ("piezas", "familia", "media temporal, máximo y deriva"),
+        "familias.paso_s": (
+            "s",
+            "salida física por familia",
+            "media y cuantiles de recorridos completos",
+        ),
+        "estaciones": ("s", "recurso", "diferencia de acumulados"),
+        "puestos_s": ("s", "unidad", "suma de intersecciones por estado"),
+        "actividad": ("s", "unidad", "periodos completos y solapes de líderes"),
+        "cola_horaria": ("piezas", "cola medida y hora completa", "máximo"),
+    }
     return {
+        "series": {
+            nombre: {
+                "unidad": unidad,
+                "intervalo_s": [a, b],
+                "granularidad": granularidad,
+                "agregacion": agregacion,
+            }
+            for nombre, (unidad, granularidad, agregacion) in series.items()
+        },
         "ventana": {
             "intervalo_s": [a, b],
             "balance": balance,

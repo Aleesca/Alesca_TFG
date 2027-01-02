@@ -7,7 +7,7 @@ from collections import Counter
 import pytest
 
 import exportar_turno as exportar
-from monitorizacion import inventario
+from monitorizacion import contraste_little, inventario
 from simulador import motor, planta
 
 
@@ -99,3 +99,11 @@ def test_averia_durante_espera_no_pierde_la_solicitud():
     assert espera["inicio_s"] == espera["solicitud_s"] < fallo.inicio_s
     assert espera["persona"] is None
     assert espera["recurso"] == fallo.recurso and espera["unidad"] == fallo.unidad
+
+
+def test_little_se_reserva_a_mitades_equilibradas():
+    filas = [(1, 0, 2), (2, 5, 7)]
+    wip = inventario(filas, 0, 0, 10)
+    assert contraste_little(filas, 0, 10, wip)["wip_implicito"] == pytest.approx(wip["media"])
+    agrupadas = [(1, 0, 2), (2, 2, 4)]
+    assert contraste_little(agrupadas, 0, 10, inventario(agrupadas, 0, 0, 10)) is None

@@ -37,12 +37,12 @@ MARGEN_S = 5 * logistica.HORA_S
 
 @dataclass(frozen=True)
 class Ventana:
-    """Piezas que entran por familia, intervalo ``[inicio_s, fin_s)`` que se guarda y versión del paquete."""
+    """Entradas nominales, intervalo visible y tipo de ventana, independiente del esquema."""
 
     piezas: int
     inicio_s: float
     fin_s: float
-    version: int = 1
+    tipo: str = "turno"
 
 
 TURNO = Ventana(1080, piloto.TURNO_S, 2 * piloto.TURNO_S)
@@ -51,7 +51,7 @@ TURNO = Ventana(1080, piloto.TURNO_S, 2 * piloto.TURNO_S)
 def jornada(dia, takt):
     """Día productivo ``dia``, contado desde 0, con entradas hasta seis horas después de su cierre."""
     fin = (dia + 1) * DIA_S
-    return Ventana(math.ceil((fin + 6 * 3600) / takt), dia * DIA_S, fin, 2)
+    return Ventana(math.ceil((fin + 6 * 3600) / takt), dia * DIA_S, fin, "jornada")
 
 
 def receta_tapa():
@@ -382,14 +382,16 @@ def calcular(
         m["deposito_s"] = opciones["cadenas"][familia, paso][i].deposito_s
     piezas, balance = piezas_turno(res, ventana, cantidades)
     # ``recortar`` se queda solo con los eventos de la ventana y la jornada necesita los anteriores.
-    con_logistica = ventana.version == 2 and {"logistica": historia_logistica(res, ventana, pasos)}
+    con_logistica = ventana.tipo == "jornada" and {
+        "logistica": historia_logistica(res, ventana, pasos)
+    }
     fin_medida = ventana.piezas * takt
     causas = res.eventos.pop("causas")
     eventos = recortar(res, estatico, ventana, fin_medida)
     return {
-        "tipo_ventana": "jornada" if con_logistica else "turno",
+        "tipo_ventana": ventana.tipo,
         "procedencia": {
-            "simulado": ["eventos", "piezas", "resumen_motor.corrida"],
+            "simulado": ["eventos", "piezas", "causas", "resumen_motor.corrida"],
             "calculado": ["balance", "resumen_motor.ventana"],
             "estimado_comparable": ["energia_parcial"],
             "ilustrativo": ["animacion"],

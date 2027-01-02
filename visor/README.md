@@ -6,6 +6,8 @@ Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. D
 
 El paquete v3 separa la ventana visible de la corrida. Los acumulados por estación se restan entre cortes anteriores a los eventos de cada extremo. El WIP se integra por tiempo y su máximo se toma después de agrupar cambios simultáneos. El tiempo de paso incluye el recorrido completo de quienes salen durante la ventana, aunque entraran antes. En Resultados, «–» indica que falta el dato o que no hubo salidas. Los archivos v1 y v2 se leen sin convertirlos.
 
+El contraste con la ley de Little se limita a familias con salidas, inventario sin deriva en cada mitad e igual número de salidas en ambas mitades. Este filtro conservador no demuestra estacionariedad. Se muestra el WIP implícito por caudal y paso medio junto a la media integrada y la deriva. Un guion indica que el contraste no está disponible.
+
 En **Resultados**, pasa el ratón sobre una familia, grupo o puesto para ver los minutos acumulados por estado. La parada programada se presenta aparte de la reparación correctiva, aunque el corte del núcleo sume ambas. El desglose del paso medio se refiere a piezas salidas. Pulsa un tramo del reparto de un puesto para ir a su primer intervalo, o una barra de la pista temporal para ir al instante elegido. El selector de personal y laboratorio lleva al puesto atendido o a metrología. No asigna los ensayos a una máquina de fabricación.
 
 En las vistas aéreas con cubierta abierta, el selector de la barra de estado muestra el porcentaje de trabajo sobre la ventana o los minutos de bloqueo o espera por puesto. La escala de color va de cero al 100 % para utilización y de cero al máximo observado para minutos.
