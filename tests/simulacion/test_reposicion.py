@@ -184,3 +184,43 @@ def test_un_corte_vacio_o_anterior_al_ano_no_llega_al_nucleo(cortes):
     """Regresión: el núcleo leía fuera de sus matrices."""
     with pytest.raises(ValueError, match="corte"):
         _puertas().visitas_retenidos(cortes)
+
+
+def test_puertas_conserva_ejes_familia_y_minuto_en_matriz_rectangular():
+    """Regresión: invertir (familia, minuto) en consumidos alteraría los saldos por familia."""
+    from simulador.puertas import Puertas
+
+    # Matriz rectangular (2 familias x 120 minutos) con consumos acumulados distintos.
+    minutos = np.arange(120, dtype=np.int64)
+    consumidos = np.ascontiguousarray(np.vstack([minutos, 3 * minutos]), dtype=np.int64)
+    # Columnas: llegada, fin, cantidad, familia, hasta_fin, ocupa, cita.
+    camiones = np.ascontiguousarray(
+        [
+            [20.0, 25.0, 10.0, 0.0, 5.0, 5.0, 20.0],
+            [20.0, 25.0, 30.0, 1.0, 5.0, 5.0, 20.0],
+            [80.0, 85.0, 10.0, 0.0, 5.0, 5.0, 80.0],
+            [80.0, 85.0, 30.0, 1.0, 5.0, 5.0, 80.0],
+        ],
+        dtype=np.float64,
+    )
+    puertas = Puertas(
+        camiones=camiones,
+        nivel=np.array([200, 500], dtype=np.int64),
+        minimo=np.array([200, 500], dtype=np.int64),
+        consumidos=consumidos,
+        descarga_extra=np.zeros(41, dtype=np.float64),
+        liberacion_min=0.0,
+        aviso_min=10.0,
+        puertas=2,
+        carga_max=40,
+        posiciones=100,
+        por_bastidor_min=0.1,
+    )
+    # Corte [10, 40]: retiene ambos camiones de t=20 hasta t=40 (fin=45, consumos en min 44: 44 y 132).
+    saldos_ret, _ = puertas.evaluar([[(10.0, 40.0)]], cancelados=False)
+    assert saldos_ret.tolist() == [[200 - 44, 500 - 132]]
+    # Con citas canceladas en [10, 40], en t=80 (aviso=70) se repone hasta carga_max=40:
+    # familia 0 alcanza su plan (200-84=116); familia 1 queda en 40 < 60 y cierra en min 119
+    # con 500 + 40 - 3*119 = 183.
+    saldos_can, _ = puertas.evaluar([[(10.0, 40.0)]], cancelados=True)
+    assert saldos_can.tolist() == [[200 - 84, 500 + 40 - 3 * 119]]

@@ -512,6 +512,28 @@ def test_flota_con_posicion_aproximacion_vacia_y_devolucion_pila_sin_doble_compu
     assert res.manutencion["aproximacion_vacia_od"]["g"]
 
 
+def test_conteo_vacio_conserva_sentido_origen_destino():
+    """Regresión: invertir (origen, destino) en conteo_vacio trocaría B->C por C->B."""
+    matriz = {
+        (a, b): 12.0 if (a, b) == ("B", "C") else 30.0 for a in "ABCD" for b in "ABCD" if a != b
+    }
+    res = motor.simular(
+        {"CUL": (paso("m1", 1),), "TAP": (paso("m2", 1),)},
+        {"m1": 1, "m2": 1},
+        [motor.Llegadas("CUL", 1, 0, inicio_s=0), motor.Llegadas("TAP", 1, 0, inicio_s=10)],
+        cadenas={
+            ("CUL", 0): (motor.Tramo("A", "B", "g", 1, 5, 0, 0, 0),),
+            ("TAP", 0): (motor.Tramo("C", "D", "g", 1, 5, 0, 0, 0),),
+        },
+        flota={"g": 1},
+        matriz_vacio_flota_s={"g": matriz},
+        ventana=(0.0, 200.0),
+        comprobar=True,
+    )
+    assert res.manutencion["aproximacion_vacia_od"]["g"] == {"B->C": 1}
+    assert res.manutencion["flota_desglose"]["g"]["aproximacion_vacia_s"] == pytest.approx(12.0)
+
+
 @pytest.mark.parametrize(("tope_s", "culatas_antes"), [(4, 1), (100, 3)])
 def test_el_vehiculo_va_a_la_carga_cercana_salvo_que_otra_agote_su_espera(tope_s, culatas_antes):
     # En t=5 queda libre en A, con una culata allí desde t=3 y una tapa en C desde t=1.
