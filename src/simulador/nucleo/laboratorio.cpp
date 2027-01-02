@@ -255,9 +255,12 @@ void Motor::despachar_retrabajos() {
 }
 
 // El balance físico incluye desechos; la entrega conforme los excluye.
-void Motor::clasificar_salida(Familia& f) {
+void Motor::clasificar_salida(int familia, int id) {
+    Familia& f = familias[familia];
     ++f.salidas_calidad;
-    if (!f.desecho_cada || f.salidas_calidad % f.desecho_cada) return;
+    const bool rechazo = f.desecho_cada && f.salidas_calidad % f.desecho_cada == 0;
+    if (registrar_eventos) clasificaciones(familia, id, ahora, rechazo);
+    if (!rechazo) return;
     ++f.desechadas;
     if (ahora <= ventana_fin) ++f.desechadas_al_corte;
 }

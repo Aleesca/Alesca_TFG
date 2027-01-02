@@ -1589,6 +1589,8 @@ def _leer_puesto(lector, caso, tipo):
     fila["ciclo"] = ciclo if ciclo >= 0 else None
     if tipo == "fases":
         op, fase, persona = lector.enteros(3)
+        if persona == -2:
+            fila["espera_interrumpida"] = True
         (solicitud,) = lector.reales(1)
         if fase < 0:
             if fase == -3:
@@ -1636,8 +1638,13 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
             else:
                 fila, familia, a, b = _leer_puesto(lector, caso, tipo)
             ids = lector.enteros(lector.cantidad())
-            filas.append(
-                dict(fila, id=len(filas), familia=familia, piezas=ids, inicio_s=a, fin_s=b)
+            destino = (
+                eventos.setdefault("esperas_personal", [])
+                if fila.pop("espera_interrumpida", False)
+                else filas
+            )
+            destino.append(
+                dict(fila, id=len(destino), familia=familia, piezas=ids, inicio_s=a, fin_s=b)
             )
         if lector.leidos != fin:
             raise RuntimeError(f"Registro incompleto de {tipo}")
@@ -1687,7 +1694,72 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
         {"tecnico": TECNICOS[int(tecnico)], "piezas": [], "inicio_s": a, "fin_s": b}
         for tecnico, a, b in batched(lector.lista(), 3, strict=True)
     ]
+    eventos["causas"] = _leer_causas(lector.lista(), caso)
+    eventos["clasificaciones"] = [
+        {
+            "familia": caso.familias[int(f)],
+            "pieza": int(i),
+            "clasificacion_s": t,
+            "rechazo": bool(rechazo),
+        }
+        for f, i, t, rechazo in batched(lector.lista(), 4, strict=True)
+    ]
     return eventos
+
+
+def _leer_causas(datos, caso):
+    motivos = (
+        "agrupación",
+        "sin vehículo",
+        "destino no admite carga",
+        "sin vehículo ni admisión en destino",
+        "retención llena",
+        "salida sin capacidad",
+        "cola llena",
+        "espera de personal",
+        "espera de mantenimiento",
+    )
+    condiciones = (
+        "formar carga o vencer espera",
+        "disponer de vehículo",
+        "admitir la carga",
+        "disponer de vehículo y admitir la carga",
+        "admitir la retención",
+        "admitir el lote o ceder el amarre",
+        "admitir el lote",
+        "asignar persona o cancelar petición",
+        "iniciar intervención",
+    )
+    catalogos = (
+        caso.familias,
+        caso.nodos,
+        list(caso.parque),
+        list(caso.grupo),
+        ("mec", "elec", "cualquiera", "preventivo"),
+    )
+    filas = []
+    for a, b, entidad, codigo, objetivo in batched(datos, 5, strict=True):
+        i, k = int(entidad), int(codigo)
+        if k < 4:
+            f, paso, j = caso.colas[i]
+            tramo = caso.cadenas[f, paso][j]
+            afectada = ("cola", f, paso, j)
+            requerido = (tramo.origen, tramo.grupo, tramo.destino, (tramo.grupo, tramo.destino))[k]
+        else:
+            afectada = ("puesto", *caso.unidades[i])
+            requerido = catalogos[k - 4][int(objetivo)]
+        filas.append(
+            {
+                "inicio_s": a,
+                "fin_s": b,
+                "entidad_afectada": afectada,
+                "motivo": motivos[k],
+                "recurso_o_nodo_requerido": requerido,
+                "entidad_que_impide_el_avance": None,
+                "condicion_de_liberacion": condiciones[k],
+            }
+        )
+    return filas
 
 
 def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:

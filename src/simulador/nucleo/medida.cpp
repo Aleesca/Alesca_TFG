@@ -351,6 +351,8 @@ void Motor::escribir(Escritor& e) {
         e.lista(laboratorio.datos);
         e.lista(ensayos.datos);
         e.lista(preventivos.datos);
+        e.lista(causas.datos);
+        e.lista(clasificaciones.datos);
     }
     escribir_manutencion(e);
     e(capturas);

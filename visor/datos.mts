@@ -121,11 +121,22 @@ export interface Logistica {
 }
 export interface Paquete {
   modelo: Modelo;
+  energia_parcial?: {
+    criterio: string;
+    bandas: Record<"inferior"|"superior", { kwh:number; kwh_por_conforme: number|null }>;
+  };
   config: Intervalo & {
+    maquinas?: string[];
+    nominal_s?: number;
+    intervalo_s?: number;
+    intervalos_s?: Record<Familia, number>;
+    escenario?: string;
+    tecnicos?: Record<string,number>;
+    cambios?: Record<string,unknown>;
     fallo: (Puesto & { inicio_s: Segundos }) | null;
     calendario?: { inicio: string; dia_productivo: string };
   };
-  piezas: (Intervalo & { pieza: number; familia: Familia })[];
+  piezas: (Intervalo & { pieza: number; familia: Familia; clasificacion_s?: number; rechazo?: boolean })[];
   eventos: Record<Evento["tipo"], Tabla>;
   balance: Record<Familia, { inicial: number; entradas: number; buenas: number; rechazos: number; final: number }>;
   logistica?: Logistica;

@@ -5,8 +5,27 @@ export interface Avance { e: Fase; hecho: Segundos; total: Segundos }
 interface Tramo { a: XYZmm; b: XYZmm; centro: number[] | null }
 
 // Las marcas son segundos absolutos. Las ventanas son semiabiertas.
-// Duración de cada versión del paquete: un turno de 8 h o una jornada con su logística.
-const VENTANA_S = { 1: 28800, 2: 86400 };
+const VENTANA_S = { turno: 28800, jornada: 86400 };
+interface Causa {
+  inicio_s: number; fin_s: number;
+  entidad_afectada: ["puesto", string, number] | ["cola", string, number, number];
+  motivo: string; recurso_o_nodo_requerido: string | (string | number | null)[];
+  condicion_de_liberacion: string;
+}
+interface Resumen {
+  ventana: {
+    intervalo_s: [number, number];
+    balance: Paquete["balance"];
+    familias: Record<Familia, {
+      little?: {wip_implicito:number; diferencia_piezas:number} | null;
+      wip: { media: number; maximo: number; deriva: number };
+      paso_s: { media: number; mediana: number; p90: number; p95: number; media_por_estado: Record<string,number> } | null;
+    }>;
+    actividad?: { cuellos: { inicio_s: number; fin_s: number; puestos: [string,number][] }[] };
+    puestos_s: (Puesto & { tiempos: Record<string,number> })[];
+    cola_horaria?: { unidad: string; granularidad_s: number; agregacion: string; series: { cola: string; horas: Record<string, number> }[] };
+  };
+}
 export function exigir(ok: unknown, motivo: string): asserts ok {
   if (!ok) throw Error(motivo);
 }
@@ -20,20 +39,28 @@ export async function leer(bytes: BlobPart) {
   const datos = new Uint8Array(await inflar(bytes));
   const salto = datos.indexOf(10);
   const dec = new TextDecoder();
-  const meta: { schemaVersion: 1 | 2; units: string[]; sha256: string; runId: string } = JSON.parse(dec.decode(datos.subarray(0, salto)));
-  exigir(meta.schemaVersion in VENTANA_S && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
+  const meta: { schemaVersion: 1 | 2 | 3; units: string[]; sha256: string; runId: string } = JSON.parse(dec.decode(datos.subarray(0, salto)));
+  exigir([1, 2, 3].includes(meta.schemaVersion) && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
   const cuerpo = datos.subarray(salto + 1);
   const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", cuerpo));
   exigir(
     sha.toHex() === meta.sha256 && meta.runId === meta.sha256.slice(0, 16),
     "Huella de ejecución incorrecta",
   );
-  const { modelo, config, balance, piezas, eventos, logistica }: Paquete = JSON.parse(dec.decode(cuerpo));
+  const paquete: Paquete & { causas?: Causa[]; tipo_ventana?: keyof typeof VENTANA_S; resumen_motor?: Resumen; procedencia?: Record<string, string[]> } = JSON.parse(dec.decode(cuerpo));
+  const { modelo, config, balance, piezas, eventos, logistica } = paquete;
+  const tipo = meta.schemaVersion === 3 ? paquete.tipo_ventana : meta.schemaVersion === 1 ? "turno" : "jornada";
+  exigir(tipo && VENTANA_S[tipo] && (tipo === "jornada") === Boolean(logistica), "Tipo de ventana incompatible");
+  const resumen = meta.schemaVersion === 3 ? paquete.resumen_motor : undefined;
+  if (meta.schemaVersion === 3) {
+    exigir(resumen && paquete.procedencia && resumen.ventana.intervalo_s.join() === [config.inicio_s, config.fin_s].join()
+      && JSON.stringify(resumen.ventana.balance) === JSON.stringify(balance), "Resumen de ventana incoherente");
+  }
   const { inicio_s: a, fin_s: b } = config;
   const bloques = new Set(modelo.plano.elementos.map((e) => e.id));
   const puestos = new Map(modelo.unidades.map((u) => [clave(u), u]));
   exigir(
-    b > a && b - a === VENTANA_S[meta.schemaVersion] && puestos.size === 117 && modelo.unidades.every((u) => bloques.has(u.bloque)),
+    b > a && b - a === VENTANA_S[tipo] && puestos.size === 117 && modelo.unidades.every((u) => bloques.has(u.bloque)),
     "Plano o turno incompleto",
   );
   const ids = new Set(piezas.map((p) => p.familia + p.pieza));
@@ -62,6 +89,12 @@ export async function leer(bytes: BlobPart) {
       puestos.has(clave(config.fallo)) && config.fallo.inicio_s >= a && config.fallo.inicio_s < b,
       "Fallo fuera del turno",
     );
+  const causas = new Map<string,Causa[]>();
+  for (const c of paquete.causas ?? []) {
+    const [tipo, recurso, unidad] = c.entidad_afectada;
+    if (tipo === "puesto") agrupar(causas,clave({recurso,unidad}),c);
+  }
+  for (const lista of causas.values()) lista.sort((x,y)=>x.inicio_s-y.inicio_s);
   const minutos = Array.from({ length: Math.ceil((b - a) / 60) }, (): Evento[] => []);
   const ciclos = new Map<number, Ocupacion[]>();
   const porPuesto = new Map<string, Ocupacion[]>();
@@ -129,14 +162,17 @@ export async function leer(bytes: BlobPart) {
   const indices = (Object.keys(balance) as Familia[]).map((f) => {
     const idsFamilia = piezas.filter((p) => p.familia === f);
     const ordenar = (k: "inicio_s" | "fin_s") => idsFamilia.map((p) => p[k]).toSorted((x, y) => x - y);
-    return [f, ordenar("inicio_s"), ordenar("fin_s")] as const;
+    const descartes = idsFamilia.filter(p => p.rechazo).map(p=>p.fin_s).sort((x,y)=>x-y);
+    exigir(idsFamilia.every(p => p.rechazo === undefined || (typeof p.rechazo === "boolean" &&
+      p.clasificacion_s !== undefined && p.inicio_s <= p.clasificacion_s && p.clasificacion_s <= p.fin_s)), "Clasificación incoherente");
+    return [f, ordenar("inicio_s"), ordenar("fin_s"), descartes] as const;
   });
   const contar = (lista: number[], t: Segundos) => cuantos(lista, (x) => hasta(x, t));
-  for (const [f, inicios, fines] of indices) {
+  for (const [f, inicios, fines, descartes] of indices) {
     const v = balance[f];
     exigir(
       contar(inicios, b) - contar(fines, b) === v.final &&
-        contar(fines, b) === v.buenas &&
+        contar(fines, b) === v.buenas + v.rechazos && contar(descartes,b) === v.rechazos &&
         inicios.filter((x) => x < a).length === v.inicial &&
         v.inicial + v.entradas === v.buenas + v.final + v.rechazos,
       "Balance incoherente",
@@ -144,6 +180,13 @@ export async function leer(bytes: BlobPart) {
   }
   return {
     meta,
+    energia: paquete.energia_parcial,
+    causa(u:Puesto,t:number) {
+      const lista=causas.get(clave(u)) ?? [];
+      const c=lista[cuantos(lista,x=>x.inicio_s<=t)-1];
+      return c && t<c.fin_s ? c : undefined;
+    },
+    tipo, resumen, procedencia: paquete.procedencia,
     modelo,
     config,
     balance,
@@ -160,9 +203,9 @@ export async function leer(bytes: BlobPart) {
     // Misiones cuya carga es un bastidor con nombre y lo dibuja la logística.
     identificadas: new Set([...(logistica?.vias ?? []), ...(logistica?.vueltas ?? [])].map(([id]) => id)),
     indicadores: (t: Segundos) =>
-      indices.map(([f, entradas, salidas]) => {
+      indices.map(([f, entradas, salidas, descartes]) => {
         const n = contar(salidas, t);
-        return [f, contar(entradas, t) - n, n] as const;
+        return [f, contar(entradas, t) - n, n - contar(descartes,t)] as const;
       }),
     activos: (t: Segundos) =>
       minutos[Math.min(minutos.length - 1, Math.floor((t - a) / 60))].filter(

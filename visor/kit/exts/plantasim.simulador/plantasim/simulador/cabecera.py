@@ -12,9 +12,7 @@ from .marco import Marco
 ICONOS = Path(__file__).resolve().parents[2] / "data/iconos"
 TITULO_PX, CINTA_PX = 36, 78
 BOTON_PX, ICONO_PX, FILA_PX = 68, 24, 32
-# Iconos de las marcas de los huecos.
 DE_MARCA = {"": "ninguna", "cambios": "cambios", "estado": "calidad"}
-# Pestaña que recoge cada vista.
 EDIFICIO = ("entrada", "aparcamiento", "porteria")
 
 
@@ -26,15 +24,15 @@ class Cabecera:
     def __init__(self, interfaz):
         self.i, self.s = interfaz, interfaz.s
         self.abierta, self.plegada = "Planta", False
-        self.botones = {}  # clave de la orden: su botón, solo en la pestaña abierta
+        self.botones = {}
         self.menu = None
         self.pestanas = {
             "Planta": self._planta,
             "Logística": self._logistica,
-            "Servicios": self._servicios,
-            "Edificio": self._edificio,
+            "Recinto": self._recinto,
             "Simulación": self._simulacion,
-            "Resultados": self._resultados,
+            "Análisis": self._analisis,
+            "Experimentos": self._experimentos,
             "Presentación": self._presentacion,
         }
         self.ventana = None
@@ -132,10 +130,8 @@ class Cabecera:
         """Muestra la pestaña de la vista nueva, sin desplegar la cinta."""
         t = self.s.turno
         suya = (
-            "Edificio"
-            if modo in t["pisos"] or modo in EDIFICIO
-            else "Servicios"
-            if modo in t["servicios"]
+            "Recinto"
+            if modo in t["pisos"] or modo in EDIFICIO or modo in t["servicios"]
             else "Logística"
             if modo in t["recinto"] or self.s.muelle
             else "Planta"
@@ -149,7 +145,8 @@ class Cabecera:
 
     # Cinta
     def rellenar(self):
-        self.i.resultados.mostrar(self.abierta == "Resultados")
+        self.i.resultados.mostrar(self.abierta == "Análisis")
+        self.i.campanas.mostrar(self.abierta == "Experimentos")
         for nombre, (boton, raya) in self.rotulos.items():
             boton.selected = raya.visible = nombre == self.abierta
         self.botones = {}
@@ -165,7 +162,7 @@ class Cabecera:
                                 texto,
                                 name="orden",
                                 image_url=icono(dibujo),
-                                image_width=ancho - 8,  # el dibujo se centra en ese ancho
+                                image_width=ancho - 8,
                                 image_height=ICONO_PX,
                                 width=ancho,
                                 spacing=3,
@@ -184,11 +181,18 @@ class Cabecera:
     def marcar(self):
         """Pone al día qué órdenes están activas y cuáles se pueden usar."""
         s, i = self.s, self.i
+        mapa = i.selector_mapa.get_item_value_model().as_int if hasattr(i, "selector_mapa") else 0
         activas = {
             s.modo,
             "marca/" + s.marcas,
             "oscuro" if i.oscuro else "claro",
             "orden/carga" if i.resultados.por_carga else "orden/ruta",
+            "analisis/" + i.resultados.seccion,
+            "exp/" + i.campanas.seccion,
+            *(["mapa/" + str(mapa)] if 1 <= mapa <= 3 else []),
+            *(["mapa/dif"] if mapa > 3 else []),
+            *(["exterior"] if s.modo in EDIFICIO else []),
+            *(["oficinas"] if s.modo in s.turno["pisos"] else []),
             *(k for k, v in (("nave", s.abierta and s.aerea), ("estados", s.estados)) if v),
             *(k for k, v in (("interior", s.interior), ("inventario", i.ver_inventario)) if v),
         }
@@ -233,7 +237,7 @@ class Cabecera:
         for pestana, grupos in self.pestanas.items():
             for titulo, ordenes in grupos():
                 for clave, texto, dibujo, orden, ayuda in ordenes:
-                    if clave == "retroceso":  # su menú cuelga del botón
+                    if clave in ("retroceso", "exterior", "oficinas"):
                         continue
                     anadir(
                         f"{pestana}  ·  {titulo}",
@@ -245,10 +249,14 @@ class Cabecera:
                     )
         for texto, dibujo, orden in self._maniobras():
             anadir("Logística  ·  Patio", "Retroceso " + texto, dibujo, orden)
-        anadir("Pestaña", "Resultados", "orden_carga", partial(self._mostrar, "Resultados"))
+        for texto, dibujo, orden in self._exterior():
+            anadir("Recinto  ·  Exterior", texto, dibujo, orden)
+        for texto, dibujo, orden in self._oficinas():
+            anadir("Recinto  ·  Oficinas", texto, dibujo, orden)
+        anadir("Pestaña", "Análisis", "orden_carga", partial(self.elegir, "Análisis"))
+        anadir("Pestaña", "Experimentos", "simular", partial(self.elegir, "Experimentos"))
         anadir("Panel", "Lista de puestos", "izquierda", partial(self.i.panel, "Puestos"))
         anadir("Panel", "Ficha del puesto", "derecha", partial(self.i.panel, "Puesto"))
-        # Las órdenes de abrir ya están en Simulación.
         for grupo in self._de_archivo()[1:]:
             for texto, dibujo, orden in grupo:
                 anadir("Archivo", texto, dibujo, orden)
@@ -285,6 +293,39 @@ class Cabecera:
                         "interior",
                         self.i.interior,
                         "Retirar o reponer la carcasa de esta máquina",
+                    ),
+                ],
+            ),
+            (
+                "Mapas 3D",
+                [
+                    (
+                        "mapa/1",
+                        "Utilización",
+                        "orden_carga",
+                        partial(self.i.elegir_mapa, 1),
+                        "Porcentaje de trabajo en la ventana sobre cada máquina",
+                    ),
+                    (
+                        "mapa/2",
+                        "Bloqueo",
+                        "cambios",
+                        partial(self.i.elegir_mapa, 2),
+                        "Minutos bloqueados por salida o cola sobre cada máquina",
+                    ),
+                    (
+                        "mapa/3",
+                        "Espera",
+                        "calidad",
+                        partial(self.i.elegir_mapa, 3),
+                        "Minutos de espera de personal sobre cada máquina",
+                    ),
+                    (
+                        "mapa/dif",
+                        "Mapa B - A",
+                        "estados",
+                        partial(self.i.elegir_mapa, 4),
+                        "Comparar en 3D esta ejecución (B) frente a un paquete A",
                     ),
                 ],
             ),
@@ -342,38 +383,58 @@ class Cabecera:
             ("Marcas en los huecos", marcas),
         ]
 
-    def _servicios(self):
-        return [
-            ("Laboratorio", self._vistas("metrologia", "limpieza")),
-            ("Fluidos de corte y viruta", self._vistas("fluidos", "residuos")),
-            ("Utillaje y mantenimiento", self._vistas("utillaje", "taller")),
-        ]
-
-    def _edificio(self):
-        escaleras = [
+    def _recinto(self):
+        edificio = []
+        if self._exterior():
+            edificio.append(
+                (
+                    "exterior",
+                    "Exterior",
+                    "entrada",
+                    self._abrir_exterior,
+                    "Entrada, aparcamiento y portería",
+                )
+            )
+        if self._oficinas():
+            edificio.append(
+                (
+                    "oficinas",
+                    "Oficinas",
+                    "oficina2",
+                    self._abrir_oficinas,
+                    "Plantas del edificio de oficinas",
+                )
+            )
+        edificio += [
             ("subir", "Subir", "subir", partial(self.s.escaleras, 1), "Subir por la escalera"),
             ("bajar", "Bajar", "bajar", partial(self.s.escaleras, -1), "Bajar por la escalera"),
         ]
-        exterior = self._vistas(*EDIFICIO)
         return [
-            *([("Exterior", exterior)] if exterior else []),
-            ("Oficinas", self._vistas(*self.s.turno["pisos"])),
-            ("Escalera", escaleras),
+            ("Laboratorio", self._vistas("metrologia", "limpieza")),
+            ("Taller y fluidos", self._vistas("fluidos", "residuos", "utillaje", "taller")),
+            ("Edificio", edificio),
         ]
 
     def _simulacion(self):
         s = self.s
         grupos = [
             (
-                "Calcular",
+                "Ejecutar",
                 [
                     (
                         "simular",
                         "Nueva simulación",
                         "simular",
                         self.i.dialogo,
-                        "Repetir la referencia o introducir una avería",
-                    )
+                        "Referencia reproducible, avería explícita o A996_base",
+                    ),
+                    (
+                        "comparar",
+                        "Comparar B - A",
+                        "estados",
+                        self._orden(self.i.comparar),
+                        "Elegir A y mantener la ejecución abierta como B en el mapa 3D",
+                    ),
                 ],
             ),
             (
@@ -398,21 +459,53 @@ class Cabecera:
             ),
         ]
         if s.turno["jornada"]:
-            revisar = (
-                "contactos",
-                "Revisar contactos",
-                "contactos",
-                self._orden(self.i.contactos),
-                "Buscar qué se toca en los dos minutos siguientes",
+            grupos.append(
+                (
+                    "Comprobar",
+                    [
+                        (
+                            "contactos",
+                            "Revisar contactos",
+                            "contactos",
+                            self._orden(self.i.contactos),
+                            "Buscar qué se toca en los dos minutos siguientes",
+                        )
+                    ],
+                )
             )
-            grupos.append(("Comprobar", [revisar]))
         return grupos
 
-    def _resultados(self):
+    def _analisis(self):
         r = self.i.resultados
         return [
             (
-                "Orden de cada línea",
+                "Sección",
+                [
+                    (
+                        "analisis/resumen",
+                        "Resumen",
+                        "inventario",
+                        partial(r.ver_seccion, "resumen"),
+                        "Familias, ley de Little, energía, Gantt interactivo y gráfica",
+                    ),
+                    (
+                        "analisis/graficas",
+                        "Gráficas",
+                        "imagen",
+                        partial(r.ver_seccion, "graficas"),
+                        "Desglose del tiempo de paso, capacidad por familia y cola horaria",
+                    ),
+                    (
+                        "analisis/puestos",
+                        "Puestos",
+                        "orden_carga",
+                        partial(r.ver_seccion, "puestos"),
+                        "Balance de pérdidas por línea, grupo y puesto con salto al 3D",
+                    ),
+                ],
+            ),
+            (
+                "Orden de puestos",
                 [
                     (
                         "orden/ruta",
@@ -431,7 +524,7 @@ class Cabecera:
                 ],
             ),
             (
-                "Guardar",
+                "Exportar",
                 [
                     (
                         "tabla",
@@ -439,7 +532,76 @@ class Cabecera:
                         "guardar",
                         self._orden(r.guardar),
                         "Reparto del tiempo de cada puesto",
-                    )
+                    ),
+                    (
+                        "grafica_turno",
+                        "Gráfica PNG",
+                        "imagen",
+                        r.guardar_grafica,
+                        "Guardar la gráfica activa del turno",
+                    ),
+                ],
+            ),
+        ]
+
+    def _experimentos(self):
+        c = self.i.campanas
+        return [
+            (
+                "Sección",
+                [
+                    (
+                        "exp/analisis",
+                        "Comparador A/B",
+                        "orden_carga",
+                        partial(c.ver_seccion, "analisis"),
+                        "Tabla estadística, tarjetas de cambio y las cinco gráficas A/B",
+                    ),
+                    (
+                        "exp/editor",
+                        "Editor A/B",
+                        "simular",
+                        partial(c.ver_seccion, "editor"),
+                        "Configurar escenarios A y B por bloques o en JSON",
+                    ),
+                ],
+            ),
+            (
+                "Campaña",
+                [
+                    (
+                        "lanzar_campana",
+                        "Ejecutar A/B",
+                        "simular",
+                        c.lanzar_o_cancelar,
+                        "Lanzar o cancelar la campaña emparejada actual",
+                    ),
+                    (
+                        "abrir_informe",
+                        "Abrir informe",
+                        "abrir",
+                        c.abrir_informe,
+                        "Cargar un archivo informe.json de campaña A/B",
+                    ),
+                ],
+            ),
+            (
+                "Exportar",
+                [
+                    (
+                        "campana_csv",
+                        "Pares CSV",
+                        "guardar",
+                        c.guardar_csv,
+                        "Guardar la tabla de réplicas emparejadas en CSV",
+                    ),
+                    (
+                        "campana_png",
+                        "Gráfica PNG",
+                        "imagen",
+                        c.guardar_png,
+                        "Guardar la gráfica A/B activa en PNG",
+                    ),
                 ],
             ),
         ]
@@ -570,6 +732,22 @@ class Cabecera:
             )
             for m in self.s.turno["retrocesos"]
         ]
+
+    def _exterior(self):
+        nombres = self.s.turno["vistas"]
+        return [(nombres[k], k, partial(self.i.ir_a_vista, k)) for k in EDIFICIO if k in nombres]
+
+    def _abrir_exterior(self):
+        self._desplegar(self.botones["exterior"], self._exterior())
+
+    def _oficinas(self):
+        return [
+            (nombre, k, partial(self.i.ir_a_vista, k))
+            for k, nombre in self.s.turno["pisos"].items()
+        ]
+
+    def _abrir_oficinas(self):
+        self._desplegar(self.botones["oficinas"], self._oficinas())
 
     # Datos
     def turno(self):

@@ -205,6 +205,15 @@ void Motor::interrumpir_paso(Unidad& u) {
 // Interrumpe la fase en curso, libera a su persona y guarda el tiempo restante.
 void Motor::interrumpir_atencion(Unidad& u) {
     ++u.token;
+    // Si la avería cancela la petición o el desplazamiento, no habrá fase manual
+    // de la que recuperar la espera. -2 identifica una espera sin trabajo iniciado.
+    if (registrar_eventos && ahora > u.solicitud_desde &&
+        (u.fase == ESPERANDO_PERSONAL || (u.fase == EJECUTANDO_MANUAL && ahora <= u.fase_inicio))) {
+        fases_ejecutadas(u.id, u.familia, u.ciclo, u.sub_actual,
+                         u.segmento.es_prep ? u.segmento.motivo : u.ordinal_fase, -2,
+                         u.solicitud_desde, u.solicitud_desde, ahora);
+        fases_ejecutadas.lista(ids_de(u.piezas));
+    }
     if (u.fase == ESPERANDO_PERSONAL) {
         abandonar_peticion(u, true);
         partir_suboperacion(u);
@@ -489,6 +498,8 @@ void Motor::soltar_mantenedor(int tecnico) {
 
 void Motor::imputar_espera_mantenimiento(Unidad& u) {
     const double espera = ahora - u.espera_desde;
+    if (registrar_eventos && espera > 0)
+        causas(u.espera_desde, ahora, u.id, MANTENIMIENTO, u.especialidad);
     espera_mantenimiento_total += espera;
     recursos[u.recurso].espera_mantenimiento += espera;
     u.espera_desde = NADA;

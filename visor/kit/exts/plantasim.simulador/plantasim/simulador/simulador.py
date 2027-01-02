@@ -2,7 +2,6 @@
 
 import asyncio
 import math
-import subprocess
 import time
 from collections import deque
 
@@ -12,6 +11,7 @@ from omni.kit.viewport.utility import get_active_viewport
 from pxr import Gf, Sdf, UsdGeom
 
 from .contactos import PASO_S, TRAMO_S, Revision
+from .ejecucion import exportar
 from .escena import BASE, CAMARA, Escena, mirar, nombre_usd
 from .gemelo import RAIZ, RECURSOS, Gemelo
 
@@ -444,8 +444,8 @@ class Simulador:
                 self.reproducir(False)
         self._pendientes.append(self.pedir_cuadro())
 
-    async def simular(self, *fallo):
-        """Vuelve a calcular el turno o la jornada con el motor. `fallo` es el centro, la hora en segundos y la reparación."""
+    @staticmethod
+    def _orden_python():
         orden = [
             "powershell",
             "-NoProfile",
@@ -455,30 +455,33 @@ class Simulador:
             str(RAIZ / "scripts/uv.ps1"),
         ]
         orden += ["run", "--locked", "--group", "geometria", "python"]
-        orden += ["scripts/simulacion/exportar_turno.py"]
+        return orden
+
+    async def campana(self, a, b, replicas, progreso):
+        orden = self._orden_python() + [
+            "scripts/simulacion/campana_plantasim.py",
+            a,
+            b,
+            "--replicas",
+            str(replicas),
+        ]
+        return await exportar(orden, RAIZ, progreso, "informe.json")
+
+    async def simular(self, fallo, a996, intervalos, progreso):
+        """Mantiene abierta la ejecución actual hasta recibir un paquete completo."""
+        orden = self._orden_python() + ["scripts/simulacion/exportar_turno.py"]
         jornada = self.turno["jornada"]
         if jornada:
             orden.append("--jornada")
         if fallo:
-            orden += ["--fallo", *map(str, fallo)]
-
-        def calcular():
-            return subprocess.run(
-                orden,
-                cwd=RAIZ,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
-
-        resultado = await asyncio.get_event_loop().run_in_executor(None, calcular)
-        if resultado.returncode:
-            raise ValueError("Error al simular. " + resultado.stderr[-350:])
-        nombre = ("turno", "averia"), ("jornada", "jornada-averia")
-        await self.abrir(RECURSOS / f"{nombre[jornada][bool(fallo)]}.jsonl.gz")
+            recurso, *datos = fallo
+            orden += ["--recurso", recurso, "--fallo", *map(str, datos)]
+        if a996:
+            orden.append("--a996")
+        orden += ["--intervalos", *map(str, intervalos)]
+        archivo = await exportar(orden, RAIZ, progreso)
+        progreso("Abriendo")
+        await self.abrir(RECURSOS / archivo)
 
     def cerrar(self):
         self.gemelo.cerrar()

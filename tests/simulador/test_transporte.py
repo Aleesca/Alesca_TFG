@@ -148,10 +148,15 @@ def test_plaza_finita_bloquea_salida():
         flota={"g": 1},
         plazas={"a:sal": 1},
         nodos_medidos=iter(["a:sal"]),
+        registrar_eventos=True,
         ventana=(0, 1000),
     )
     assert res.terminadas["CUL"] == 5
     assert res.pico_nodos_medidos["a:sal"] == 1
+    causas = [c for c in res.eventos["causas"] if c["entidad_afectada"] == ("puesto", "a", 0)]
+    assert {c["recurso_o_nodo_requerido"] for c in causas} == {"a:sal"}
+    assert sum(c["fin_s"] - c["inicio_s"] for c in causas) == res.bloqueo_s["a"]
+    assert any(c["motivo"] == "sin vehículo" for c in res.eventos["causas"])
     assert res.bloqueo_s["a"] > 0
 
 
@@ -163,10 +168,15 @@ def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
         cadenas={("CUL", 1): (motor.Tramo("a:sal", "b:ent", "g", 1, 1, 1, 0, 0),)},
         flota={"g": 1},
         cola_max={"b": 1},
+        registrar_eventos=True,
         ventana=(0, 500),
     )
     assert res.terminadas["CUL"] == 5
     assert res.pico_cola_recurso["b"] <= 1
+    assert any(
+        c["motivo"] == "cola llena" and c["recurso_o_nodo_requerido"] == "b"
+        for c in res.eventos["causas"]
+    )
     assert res.bloqueo_s["a"] > 0
 
 

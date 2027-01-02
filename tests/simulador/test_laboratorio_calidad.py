@@ -114,3 +114,21 @@ def test_el_lote_apartado_repite_entero_sin_mezclarse_con_el_que_se_forma():
     # El primer lote sale a los 35 s y vuelve a los 55, cuando ya esperan dos piezas del segundo,
     # que se completa a los 70.
     assert [round(t) for t in fines(res)] == [60] * 4 + [100] * 4
+
+
+def test_rechazo_se_clasifica_antes_de_la_salida_fisica():
+    r = simular_turnos(
+        {"TAP": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("TAP", 1, 10)],
+        cadenas={("TAP", 1): (motor.Tramo("o", "d", "g", 1, 20, 1, 1, 1),)},
+        flota={"g": 1},
+        ventana=(0, 60),
+        cortes_s=[15],
+        desecho_cada={"TAP": 1},
+        registrar_eventos=True,
+    )
+    (e,) = r.eventos["clasificaciones"]
+    assert e["rechazo"] and e["clasificacion_s"] == 10
+    assert r.instantaneas_cortes[0].wip_por_familia["TAP"] == 1
+    assert r.salidas_piezas["TAP"][0][2] > 15

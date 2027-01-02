@@ -18,6 +18,7 @@ from omni.ui import scene as sc
 from .archivos import elegir
 from .buscador import llano
 from .cabecera import Cabecera, icono
+from .campanas import Campanas
 from .captura import grabar, guardar_imagen, guardar_presentacion
 from .contactos import TRAMO_S
 from .resultados import Resultados
@@ -70,6 +71,35 @@ def estilo(oscuro):
         "Label::pie": {"color": tenue, "font_size": 12},
         "Label::cuello": {"color": acento, "font_size": 13},
         "Label::cifra": {"color": tinta, "font_size": 20},
+        "Label::cifra_sm": {"color": tinta, "font_size": 17},
+        "Label::acento": {"color": acento, "font_size": 13},
+        "Rectangle::tarjeta": {
+            "background_color": cinta,
+            "border_width": 1,
+            "border_color": raya,
+            "border_radius": 6,
+        },
+        "Rectangle::tarjeta_activa": {
+            "background_color": seleccion,
+            "border_width": 1,
+            "border_color": acento,
+            "border_radius": 6,
+        },
+        "Button::segmento": {
+            "background_color": cinta,
+            "border_width": 1,
+            "border_color": raya,
+            "border_radius": 5,
+            "padding": 6,
+            "margin": 0,
+        },
+        "Button::segmento:hovered": {"background_color": pasa},
+        "Button::segmento:checked": {
+            "background_color": seleccion,
+            "border_color": acento,
+        },
+        "Button.Label::segmento": {"color": tenue, "font_size": 14},
+        "Button.Label::segmento:checked": {"color": tinta, "font_size": 14},
         "Button::archivo": {"background_color": acento, "border_radius": 0, "padding": 10},
         "Button::archivo:hovered": {"background_color": ui.color("#3aa3e6")},
         "Button.Label::archivo": {"color": ui.color.white},
@@ -191,6 +221,7 @@ class Interfaz:
         self.estilo = estilo(self.oscuro)
         self.cabecera = Cabecera(self)
         self.resultados = Resultados(self)
+        self.campanas = Campanas(self)
         self.modo_visto = None
         self.filtrado = None  # estado elegido en la barra de estado
         self._ventanas()
@@ -529,7 +560,7 @@ class Interfaz:
                             style={"background_color": NADA}, opaque_for_mouse_events=True
                         )
                         self.barra.set_mouse_pressed_fn(
-                            lambda x, _y, boton, _m: self._arrastrar(x, boton == 0)
+                            lambda x, _y, boton, _m: self._pulsar_pista(x, boton)
                         )
                         self.barra.set_mouse_moved_fn(
                             lambda x, *_: self._arrastrar(x, self.arrastra)
@@ -559,6 +590,18 @@ class Interfaz:
                     ui.Spacer(width=6)
                     self.leyenda = ui.HStack(width=0)
                     ui.Spacer()
+                    self.selector_mapa = ui.ComboBox(
+                        0,
+                        "Sin mapa",
+                        "Utilización (%)",
+                        "Bloqueo (min)",
+                        "Espera de personal (min)",
+                        "Δ Uso (puntos)",
+                        "Δ Bloqueo (min)",
+                        "Δ Espera (min)",
+                        width=190,
+                    ).model
+                    self.selector_mapa.add_item_changed_fn(lambda *_: self._mapa())
                     self.lectura = ui.Label("", name="tenue", width=0)
                     ui.Spacer(width=14)
 
@@ -600,6 +643,7 @@ class Interfaz:
                     ui.Spacer()
                 ui.Spacer()
             self.resultados.construir()
+            self.campanas.construir()
 
     def simbolo(self, estado, lado=11):
         """Dibujo del estado, distinto en forma y en color. `source_url` y el estilo cambian con él."""
@@ -620,9 +664,13 @@ class Interfaz:
         if self.revision:
             self._dejar_contactos(self.revision)
         self.cabecera.turno()
+        self.diferencia = None
+        if self.selector_mapa.get_item_value_model().as_int > 3:
+            self.selector_mapa.get_item_value_model().as_int = 0
         if not self.filas:
             self._puestos()
             self._rotular()
+        self._mapa()
         self.marcas.clear()
         largo = turno["fin_s"] - turno["inicio_s"]
         with self.marcas:
@@ -722,7 +770,21 @@ class Interfaz:
 
     def _rotular(self):
         self.etiquetas = []
+        self.indicadores = []
         with self.rotulos.scene:
+            for puesto in self.s.turno["puestos"]:
+                x, y, z = puesto["centro"]
+                lugar = sc.Transform(
+                    transform=sc.Matrix44.get_translation_matrix(x, max(y, 4), z),
+                    look_at=sc.Transform.LookAt.CAMERA,
+                    visible=False,
+                )
+                with lugar, sc.Transform(scale_to=sc.Space.SCREEN):
+                    fondo = sc.Rectangle(34, 15)
+                    cifra = sc.Label(
+                        "", alignment=ui.Alignment.CENTER, color=ui.color.white, size=10
+                    )
+                self.indicadores.append((lugar, fondo, cifra))
             for r in self.s.turno["rotulos"]:
                 lugar = sc.Transform(
                     transform=sc.Matrix44.get_translation_matrix(*r["p"]),
@@ -753,6 +815,55 @@ class Interfaz:
                         "peor": None,
                     }
                 )
+
+    def elegir_mapa(self, indice):
+        """Activa o desactiva un mapa 3D desde la cinta y abre la nave si es necesario."""
+        actual = self.selector_mapa.get_item_value_model().as_int
+        nuevo = 0 if indice and actual == indice else indice
+        if nuevo > 3 and not self.diferencia:
+            self.lanzar(self.comparar())
+            return
+        if nuevo and self.s.aerea and not self.s.abierta:
+            self.s.alternar_cubierta()
+        self.selector_mapa.get_item_value_model().as_int = nuevo
+        self._mapa()
+
+    def _mapa(self):
+        if not hasattr(self, "indicadores"):
+            return
+        indice = self.selector_mapa.get_item_value_model().as_int
+        if indice > 3 and not self.diferencia:
+            self.selector_mapa.get_item_value_model().as_int = 0
+            self.avisar("Elige la referencia A en Simulación / Comparar B - A")
+            return
+        for r in self.etiquetas:
+            r["lugar"].visible = not indice
+        if not indice:
+            for lugar, _, _ in self.indicadores:
+                lugar.visible = False
+            self.cabecera.marcar()
+            return
+        valores = (
+            [fila[indice - 4] for fila in self.diferencia["valores"]]
+            if indice > 3
+            else [p["mapa"][indice - 1] for p in self.s.turno["puestos"]]
+        )
+        escala = 100 if indice == 1 else max(map(abs, valores)) or 1
+        for (lugar, fondo, cifra), valor in zip(self.indicadores, valores, strict=True):
+            lugar.visible = True
+            nivel = abs(valor) / escala
+            fondo.color = ui.color(0.08 + 0.65 * nivel, 0.30 - 0.18 * nivel, 0.46 - 0.32 * nivel)
+            if indice > 3:
+                fondo.color = ui.color(
+                    0.25 + 0.5 * nivel * (valor > 0), 0.25, 0.25 + 0.5 * nivel * (valor < 0)
+                )
+            if indice == 1:
+                cifra.text = f"{valor:.0f}%"
+            elif indice == 4:
+                cifra.text = f"{valor:+.0f}"
+            else:
+                cifra.text = f"{valor:+.1f}" if indice > 3 else f"{valor:.1f}"
+        self.cabecera.marcar()
 
     def inventario(self):
         self.ver_inventario = not self.existencias.visible
@@ -835,6 +946,10 @@ class Interfaz:
 
     def _pista(self, barras):
         """Turno del puesto elegido. La altura también distingue el estado."""
+        self.barras = barras
+        self.dibujar_pista(self.pista, barras)
+
+    def dibujar_pista(self, proveedor, barras):
         ancho, alto = PISTA
         imagen = np.zeros((alto, ancho, 4), np.uint8)
         for b in barras:
@@ -847,7 +962,7 @@ class Interfaz:
                 rgb & 255,
                 255,
             )
-        self.pista.set_data_array(imagen, [ancho, alto])
+        proveedor.set_data_array(imagen, [ancho, alto])
 
     def _cuadro(self):
         s, c = self.s, self.s.cuadro
@@ -1086,7 +1201,7 @@ class Interfaz:
         )
 
     def _en_lienzo(self, punto):
-        if self.cabecera.desplegado or self.resultados.visible:
+        if self.cabecera.desplegado or self.resultados.visible or self.campanas.visible:
             return False
         return self.dentro(self.marco, punto) and not any(
             self.dentro(w, punto) for w in (self.detener, self.existencias)
@@ -1118,6 +1233,17 @@ class Interfaz:
 
     def _alternar(self):
         self.s.reproducir(self.s.pausa)
+
+    def _pulsar_pista(self, x, boton):
+        if boton != 0:
+            return
+        parte = (x - self.barra.screen_position_x) / max(self.barra.computed_width, 1)
+        for b in reversed(getattr(self, "barras", ())):
+            if b["k"] != "libre" and b["a"] <= parte < b["b"]:
+                self.s.saltar(b["t"])
+                self.arrastra = True
+                return
+        self._arrastrar(x, True)
 
     def _arrastrar(self, x, activo):
         self.arrastra = activo
@@ -1200,6 +1326,8 @@ class Interfaz:
             r["fondo"].color = self.estilo["Rectangle::fondo"]["background_color"]
             if r["peor"]:
                 r["label"].color = self.estilo["Label"]["color"]
+        self.resultados.refrescar_tema()
+        self.campanas.refrescar_tema()
 
     def retroceso(self, maniobra):
         self.s.saltar(maniobra["t"])
@@ -1281,6 +1409,18 @@ class Interfaz:
         if ruta:
             await self.s.abrir(ruta)
 
+    async def comparar(self):
+        ruta = elegir(False, "", "*.gz")
+        if ruta:
+            diferencia = await self.s.gemelo.pedir("comparar", archivo=ruta)
+            if diferencia["b"] == self.s.turno["ejecucion"]:
+                self.diferencia = diferencia
+                if self.s.aerea and not self.s.abierta:
+                    self.s.alternar_cubierta()
+                self.selector_mapa.get_item_value_model().as_int = 4
+                self._mapa()
+                self.avisar(f"B {diferencia['b']} menos A {diferencia['a']}")
+
     async def guardar_turno(self):
         origen = Path(self.s.archivo)
         ruta = elegir(True, origen.name, "*.gz")
@@ -1347,12 +1487,12 @@ class Interfaz:
         s.reproducir(False)
         if self.caso:
             self.caso.destroy()
-        centros = [p for p in s.turno["puestos"] if p["centro_tapa"] is not None]
+        centros = [p for p in s.turno["puestos"] if p["elegible"]]
         elegido = s.turno["puestos"][s.seleccion]
         self.caso = ui.Window(
             "Simular la jornada" if s.turno["jornada"] else "Simular el segundo turno",
-            width=420,
-            height=330,
+            width=530,
+            height=510,
             flags=ui.WINDOW_FLAGS_MODAL
             | ui.WINDOW_FLAGS_NO_RESIZE
             | ui.WINDOW_FLAGS_NO_SCROLLBAR
@@ -1379,11 +1519,20 @@ class Interfaz:
 
                     with campo("Escenario"):
                         tipo = ui.ComboBox(
-                            0, "Planta de referencia", "Avería en mecanizado de tapa"
+                            0, "Referencia reproducible", "Avería explícita", "A996_base"
                         ).model
+                    ui.Label("Laboratorio y mantenimiento conservan sus semillas.", height=22)
+                    campos = []
+                    for familia in ("CIG", "CUL", "TAP"):
+                        with campo(f"{familia} · segundos/pieza"):
+                            valor = ui.StringField().model
+                            valor.as_string = str(
+                                (s.turno.get("intervalos") or {}).get(familia, s.turno["nominal"])
+                            )
+                            campos.append(valor)
                     averia = ui.VStack(height=0, spacing=10, enabled=False)
                     with averia:
-                        with campo("Centro"):
+                        with campo("Máquina"):
                             centro = ui.ComboBox(
                                 centros.index(elegido) if elegido in centros else 0,
                                 *(p["nombre"] for p in centros),
@@ -1425,21 +1574,42 @@ class Interfaz:
                 # La hora puede ser del día siguiente al que empieza la jornada.
                 hora = inicio + (h * 3600 + m * 60 + seg - inicio - origen) % DIA_S
                 dura = reparacion.as_int
-                if hora >= fin:
+                if not (0 <= h < 24 and 0 <= m < 60 and 0 <= seg < 60) or hora >= fin:
                     aviso.text = f"La hora debe estar entre {reloj(inicio + origen)} y {reloj(fin + origen - 1)}"
                     return
                 if not 1 <= dura <= REPARACION_MAX_S:
                     aviso.text = f"La reparación debe durar entre 1 y {REPARACION_MAX_S} segundos"
                     return
-                fallo = (centros[centro.get_item_value_model().as_int]["centro_tapa"], hora, dura)
-            boton.enabled = cancelar.enabled = False
-            aviso.text = "Calculando la jornada" if s.turno["jornada"] else "Calculando el turno"
+                puesto = centros[centro.get_item_value_model().as_int]
+                fallo = (puesto["recurso"], puesto["unidad"], int(hora), dura)
             try:
-                await s.simular(*fallo)
+                pasos = [float(v.as_string.replace(",", ".")) for v in campos]
+                if not all(0 < t < float("inf") for t in pasos):
+                    raise ValueError
+            except ValueError:
+                aviso.text = "Introduce segundos por pieza positivos en las tres familias."
+                return
+            boton.enabled = False
+            aviso.text = "Iniciando el motor"
+
+            def progreso(texto):
+                aviso.text = texto
+                if texto == "Abriendo":
+                    cancelar.enabled = False
+
+            tarea = asyncio.create_task(
+                s.simular(fallo, tipo.get_item_value_model().as_int == 2, pasos, progreso)
+            )
+            cancelar.set_clicked_fn(tarea.cancel)
+            try:
+                await tarea
                 self.caso.visible = False
+            except asyncio.CancelledError:
+                aviso.text = "Simulación cancelada"
             except (ValueError, OSError) as error:
                 aviso.text = str(error)
             finally:
+                cancelar.set_clicked_fn(lambda: setattr(self.caso, "visible", False))
                 boton.enabled = cancelar.enabled = True
 
         boton.set_clicked_fn(lambda: self.lanzar(calcular()))

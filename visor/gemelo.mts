@@ -8,6 +8,7 @@ import { bytes, json } from "./recursos.mjs";
 type Vista = { modo: keyof typeof VISTAS | keyof typeof VISTAS_RECINTO | keyof typeof VISTAS_SERVICIOS | keyof typeof PISOS; seleccion: number };
 interface Entradas {
   turno: { archivo: string };
+  comparar: { archivo: string };
   ejes: { centros: Ejes };
   vista: Vista;
   cuadro: Vista & {
@@ -20,6 +21,7 @@ interface Entradas {
   volumenes: Ventana;
   balance: Record<never, never>;
   resultados: Record<never, never>;
+  pista: { indice: number };
   tabla: Record<never, never>;
 }
 // Mueve la planta sin dibujarla. La aplicación de Omniverse le pide instantes por la entrada estándar, una orden JSON
@@ -56,14 +58,14 @@ import {
   verPieza,
   verPlanta,
 } from "./informe.mjs";
-import { averias, tramos } from "./linea.mjs";
+import { averias, pistaRecurso, recursosGantt, tramos } from "./linea.mjs";
 import { camara, nave, visibilidad } from "./nave.mjs";
 import { colores, ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
 import { retrocesos } from "./patio.mjs";
 import { piezas } from "./proceso.mjs";
 import { recorrido } from "./recorrido.mjs";
-import { resultados, tabla } from "./resultados.mjs";
+import { diferencial, mapaVentana, mismaGeometria, resultados, tabla } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { clave, exigir, leer } from "./turno.mjs";
 
@@ -146,8 +148,16 @@ function siCambia<V>(clave_: string, valor: V) {
 const ordenes = {
   async turno({ archivo }: Entradas["turno"]) {
     const nuevo = await leer(readFileSync(archivo));
-    if (turno)
-      exigir(JSON.stringify(turno.modelo) === JSON.stringify(nuevo.modelo), "Ese turno es de otro modelo de planta");
+    const tecnicos = nuevo.config.tecnicos;
+    exigir(!tecnicos || (tecnicos.mec === 1 && tecnicos.elec === 1 && tecnicos.poli === 2),
+      "La agenda 3D requiere un mecánico, un electricista y dos polivalentes. Usa la comparación numérica.");
+    if (turno) {
+      exigir(mismaGeometria(turno, nuevo), "Implantación distinta de la escena abierta");
+      const recursos = ({modelo:m}:Turno) => JSON.stringify([m.dotacion, m.flota, m.tapa, m.unidades.map(u => u.grupo)]);
+      exigir(recursos(turno) === recursos(nuevo), "La plantilla o los recursos visuales no coinciden");
+      exigir(JSON.stringify(turno.modelo.ruta) === JSON.stringify(nuevo.modelo.ruta), "Ruta incompatible con la animación");
+    }
+    const carga = mapaVentana(nuevo);
     escena ??= await planta(nuevo.modelo);
     // Si el archivo no vale, se queda abierto el anterior.
     const consulta = nuevo.logistica && consultas(nuevo, escena.almacenes.de(nuevo).estado, escena.sitios);
@@ -156,6 +166,9 @@ const ordenes = {
     const { inicio_s, fin_s } = turno.config;
     return {
       ejecucion: turno.meta.runId,
+      nominal: turno.config.nominal_s ?? turno.config.intervalo_s,
+      escenario: turno.config.escenario,
+      intervalos: turno.config.intervalos_s,
       inicio_s,
       fin_s,
       ...apertura(turno),
@@ -176,15 +189,25 @@ const ordenes = {
       sin_zancada: SIN_ZANCADA,
       puestos: unidades.map((u, j) => ({
         nombre: puesto(u),
+        centro: escena.mapa.posiciones[j].centro.toArray(),
+        mapa: carga[j],
         bloque: u.bloque,
         equipo: nombreModelo(escena.mapa.posiciones[j].modelo),
         carcasa: escena.mapa.conCarcasa(j),
-        centro_tapa: u.recurso === "centro_tapa" ? u.unidad : null,
+        recurso: u.recurso,
+        unidad: u.unidad,
+        // En v1/v2 la recepción manual de cigüeñales incluye una fase automática auxiliar.
+        elegible: turno.config.maquinas?.includes(u.recurso) ?? (u.recurso !== "recepcion_ciguenal" &&
+          Object.values(turno.modelo.ruta).some((op) => op.recurso === u.recurso && op.fases.some((fase) => !fase.manual))),
       })),
       lineas: [...lineas(turno.modelo)],
       averias: averias(turno),
       rotulos: escena.mapa.rotulos.map(({ ids, p, label, ancho }) => ({ ids, p: p.toArray(), texto: label.textContent, ancho })),
     };
+  },
+  async comparar({archivo}: Entradas["comparar"]) {
+    const a = await leer(readFileSync(archivo));
+    return { a: a.meta.runId, b: turno.meta.runId, valores: diferencial(a,turno) };
   },
   ejes({ centros }: Entradas["ejes"]) {
     escena.almacenes.de(turno).ejes = centros;
@@ -212,11 +235,13 @@ const ordenes = {
     const situacion = situar(turno, t);
     const e = situacion.ocupadas.get(clave(u));
     const elegido = objeto && jornada?.ficha(objeto, t);
-    const evento = elegido ? JSON.stringify([objeto, elegido.marca]) : seleccion + "/" + suceso(turno, u, e, t);
+    const causa = turno.causa(u,t);
+    const evento = elegido ? JSON.stringify([objeto, elegido.marca]) : seleccion + "/" + suceso(turno, u, e, t) + "/" + causa?.inicio_s;
     const { modelo: equipo } = escena.mapa.posiciones[seleccion];
     const datos = () => {
       if (elegido) return { forma: "libre", ciclo: "", ...elegido };
       const f = ficha(turno, u, e, t);
+      if (causa) f.datos.push(["Motivo",causa.motivo],["Requiere",String(causa.recurso_o_nodo_requerido)],["Se libera",causa.condicion_de_liberacion]);
       return { nombre: puesto(u), equipo: nombreModelo(equipo), forma: f.estado, ...f, estado: ESTADOS[f.estado] };
     };
     const lectura =
@@ -262,7 +287,8 @@ const ordenes = {
     return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
-  resultados: () => resultados(turno),
+  resultados: () => ({ ...resultados(turno), recursos: recursosGantt(turno), energia: turno.energia, colas_horarias: turno.resumen?.ventana.cola_horaria }),
+  pista: ({ indice }: Entradas["pista"]) => ({ barras: pistaRecurso(turno, indice) }),
   tabla: () => ({ csv: tabla(turno) }),
 };
 

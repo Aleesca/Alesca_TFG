@@ -22,7 +22,7 @@ import { esquemas } from "./esquemas.mjs";
 import { carretillas } from "./carretillas.mjs";
 import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
-import { averias } from "./linea.mjs";
+import { averias, pistaRecurso, recursosGantt, tramos } from "./linea.mjs";
 import { ratoEn } from "./agenda.mjs";
 import { rotulo } from "./letras.mjs";
 import { recintos } from "./recintos.mjs";
@@ -34,7 +34,7 @@ import { enCaja, enPatio, modulos, retrocesos } from "./patio.mjs";
 import { celdaPieza, piezaEnCurso } from "./pieza.mjs";
 import { UTILES, piezas, procesoEn, rasgosDe, trabajados } from "./proceso.mjs";
 import { galerias } from "./reservas.mjs";
-import { resultados } from "./resultados.mjs";
+import { diferencial, resultados } from "./resultados.mjs";
 import { celdaTapa } from "./tapa.mjs";
 import { avanceEn, clave, faseEn, leer, pendientes, recorrido } from "./turno.mjs";
 import { separacion, trafico } from "./vehiculos.mjs";
@@ -201,6 +201,31 @@ test("los resultados reparten el turno entero de cada puesto y señalan un posib
   const suyo = resultados(cortado).grupos.flatMap((g) => g.puestos).find((p) => p.i === 0)!;
   assert.deepEqual([suyo.reparto.incidentes, suyo.reparto.libre, suyo.trabajando], [0.25, 0.75, 0]);
   assert.deepEqual(grupos.filter((g) => g.cuello).map((g) => g.linea), ["Culata", "Tapa", "Cigüeñal"]);
+});
+
+test("el diferencial resta A de B por unidad y rechaza puestos desplazados", () => {
+  const vacio = {...turno,porPuesto:new Map()};
+  const delta = diferencial(vacio,turno);
+  assert.equal(delta.length,117);
+  assert.ok(delta.some(([uso])=>uso>0));
+  assert.deepEqual(diferencial(turno,vacio),delta.map(f=>f.map(x=>x ? -x : 0)));
+  const otro = {...turno,modelo:{...turno.modelo,unidades:turno.modelo.unidades.toReversed()}};
+  assert.throws(()=>diferencial(turno,otro),/implantación/);
+});
+
+test("las pistas conservan el instante absoluto y el puesto de la atención", () => {
+  const recursos = recursosGantt(turno);
+  const lab = recursos.findIndex((r) => "equipo" in r && r.equipo === "CMM");
+  const ensayos = pistaRecurso(turno, lab);
+  assert.deepEqual(ensayos.map((e) => e.t), turno.ensayos.filter((e) => e.equipo === "CMM").map((e) => Math.max(inicio_s,e.inicio_s)));
+  const persona = recursos.findIndex((r) => "persona" in r);
+  const pista = pistaRecurso(turno, persona);
+  const atencion = pista[0];
+  const u = turno.modelo.unidades[atencion.i!];
+  assert.ok(tramos(turno, u).some((b) => b.k === "manual" && b.t === atencion.t));
+  for (let i = 1; i < pista.length; i++) assert.ok(pista[i - 1].b <= pista[i].a + 1e-9);
+  const p = resultados(turno).grupos.flatMap((g) => g.puestos).find((p) => p.i === atencion.i)!;
+  assert.ok(p.saltos.manual!.t <= atencion.t);
 });
 
 test("los saltos recorren todas las averías que empiezan en el turno", () => {

@@ -179,7 +179,11 @@ def cantidades_citas(consumos, takt, dias):
                 cantidad[vid] = (n, n)
             continue
         t = dia * DIA_S + 60 * v.cita - reposicion.AVISO_H * HORA_S
-        consumido = (bisect_right(piezas[f], t) if t >= 0 else math.floor(t / takt)) // PIEZAS
+        consumido = (
+            bisect_right(piezas[f], t)
+            if t >= 0
+            else math.floor(t / (takt[f] if isinstance(takt, dict) else takt))
+        ) // PIEZAS
         pide = min(reposicion.CARGA_MAX, max(0, consumido - autorizado.setdefault(f, consumido)))
         autorizado[f] += pide
         if vid < 0:
@@ -314,7 +318,6 @@ class Jornada:
         politica="preferente",
     ):
         self.t, self.fin_s, self.caminos = 0.0, fin_s, caminos
-        self.cadencia = PIEZAS * takt  # segundos entre bastidores de una familia
         self.eta = rechazo.calcular()["calidad_estimada"]
         self.cola, self.orden = [], count()
         self.bastidores, self.inicial = [], []
