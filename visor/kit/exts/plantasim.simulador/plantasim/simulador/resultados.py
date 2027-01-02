@@ -15,6 +15,36 @@ def numero(v):
     return f"{v:.1f}".replace(".", ",")
 
 
+NOMBRES = {
+    "automatico": "Automático",
+    "manual": "Manual",
+    "preparacion": "Preparación y herramienta",
+    "esperas_personal": "Espera de personal",
+    "bloqueos": "Bloqueo de salida",
+    "reparacion": "Reparación",
+    "espera_mantenimiento": "Espera de mantenimiento",
+    "programada": "Parada programada",
+    "libre": "Libre sin causa determinada",
+    "misiones": "Transporte",
+    "colas": "Cola",
+    "laboratorio": "Laboratorio",
+    "esperas_transporte": "Espera de transporte",
+    "esperas_destino": "Espera en destino",
+    "retenciones": "Retención",
+    "incidentes": "Incidentes",
+}
+
+
+def desglose(tiempos):
+    if not tiempos:
+        return "No disponible"
+    return "\n".join(
+        f"{nombre} · {numero(tiempos.get(k, 0) / 60)} min"
+        for k, nombre in NOMBRES.items()
+        if k in tiempos
+    )
+
+
 class Resultados:
     def __init__(self, interfaz):
         self.i, self.s = interfaz, interfaz.s
@@ -71,6 +101,8 @@ class Resultados:
                     for f in self.datos["familias"]:
                         self._familia(f)
                 ui.Spacer(height=20)
+                if self.datos["recursos"]:
+                    self._gantt()
                 self._leyenda()
                 ui.Spacer(height=6)
                 with ui.HStack(height=22):
@@ -85,9 +117,61 @@ class Resultados:
                 ui.Spacer(height=16)
             ui.Spacer(width=20)
 
+    def _gantt(self):
+        with ui.HStack(height=32, spacing=8):
+            selector = ui.ComboBox(
+                0,
+                "Personal y laboratorio",
+                *(r["nombre"] for r in self.datos["recursos"]),
+                width=190,
+            ).model
+            self.proveedor = ui.ByteImageProvider()
+            imagen = ui.ImageWithProvider(
+                self.proveedor,
+                fill_policy=ui.IwpFillPolicy.IWP_STRETCH,
+                height=24,
+                tooltip="Pulsa una barra para ir al inicio de la atención o del ensayo",
+            )
+            self.barras = []
+
+            async def cargar(indice, proveedor):
+                datos = (
+                    await self.s.gemelo.pedir("pista", indice=indice)
+                    if indice >= 0
+                    else {"barras": []}
+                )
+                if (
+                    proveedor is self.proveedor
+                    and selector.get_item_value_model().as_int == indice + 1
+                ):
+                    self.barras = datos["barras"]
+                    self.i.dibujar_pista(proveedor, self.barras)
+
+            def saltar(x, *_):
+                parte = (x - imagen.screen_position_x) / max(1, imagen.computed_width)
+                for b in self.barras:
+                    if b["a"] <= parte < b["b"]:
+                        if b["i"] is None:
+                            self.s.saltar(b["t"])
+                            self.i.cabecera.elegir("Planta")
+                            self.s.ver("metrologia")
+                        else:
+                            self._ir(b["i"], b["t"])
+                        break
+
+            imagen.set_mouse_pressed_fn(saltar)
+            selector.add_item_changed_fn(
+                lambda m, _: self.i.lanzar(
+                    cargar(m.get_item_value_model().as_int - 1, self.proveedor)
+                )
+            )
+
     def _familia(self, f):
         with ui.VStack(height=0, spacing=2):
-            ui.Label(f["nombre"], name="grupo", height=24)
+            ui.Label(f["nombre"], name="grupo", height=24, tooltip=desglose(f["tiempos"]))
+            ui.Label(
+                "Desglose del paso medio", name="tenue", height=18, tooltip=desglose(f.get("paso"))
+            )
             with ui.HStack(height=28, spacing=6):
                 ui.Label(str(f["acabadas"]), name="cifra", width=0)
                 ui.Label("acabadas", name="tenue")
@@ -124,12 +208,17 @@ class Resultados:
             ui.Rectangle(name="fila", tooltip=ayuda, mouse_pressed_fn=lambda *_: orden())
             with ui.HStack():
                 ui.Spacer(width=sangria)
-                ui.Label(x["nombre"], width=NOMBRE_PX - sangria, elided_text=True)
+                ui.Label(
+                    x["nombre"],
+                    width=NOMBRE_PX - sangria,
+                    elided_text=True,
+                    tooltip=desglose(x["tiempos"]),
+                )
                 with ui.VStack():
                     ui.Spacer(height=7)
                     with ui.HStack():
                         for k in self.datos["orden"]:
-                            self._tramo(k, x["reparto"][k])
+                            self._tramo(k, x["reparto"][k], x.get("saltos", {}).get(k))
                     ui.Spacer(height=7)
                 for (_, ancho), v in zip(COLUMNAS, valores, strict=True):
                     ui.Label(
@@ -139,7 +228,7 @@ class Resultados:
                         alignment=ui.Alignment.RIGHT_CENTER,
                     )
 
-    def _tramo(self, estado, parte):
+    def _tramo(self, estado, parte, salto):
         if parte <= 0:
             return
         turno = self.s.turno
@@ -148,7 +237,11 @@ class Resultados:
             ui.Rectangle(width=ui.Fraction(parte), tooltip=ayuda, name="raya")
             return
         rgb = turno["colores"][estado]
+        if salto:
+            ayuda += " · Ir al primer intervalo"
         ui.Rectangle(
+            mouse_pressed_fn=lambda *_: self._ir(salto["i"], salto["t"]) if salto else None,
+            opaque_for_mouse_events=bool(salto),
             width=ui.Fraction(parte),
             tooltip=ayuda,
             style={
@@ -162,7 +255,9 @@ class Resultados:
         self.abiertos ^= {recurso}
         self.puestos[recurso].visible = recurso in self.abiertos
 
-    def _ir(self, i):
+    def _ir(self, i, t=None):
         self.s.elegir(i)
+        if t is not None:
+            self.s.saltar(t)
         self.i.cabecera.elegir("Planta")
         self.s.ver("foco")

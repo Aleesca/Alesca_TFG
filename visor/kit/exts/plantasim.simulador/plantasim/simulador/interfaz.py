@@ -529,7 +529,7 @@ class Interfaz:
                             style={"background_color": NADA}, opaque_for_mouse_events=True
                         )
                         self.barra.set_mouse_pressed_fn(
-                            lambda x, _y, boton, _m: self._arrastrar(x, boton == 0)
+                            lambda x, _y, boton, _m: self._pulsar_pista(x, boton)
                         )
                         self.barra.set_mouse_moved_fn(
                             lambda x, *_: self._arrastrar(x, self.arrastra)
@@ -559,6 +559,15 @@ class Interfaz:
                     ui.Spacer(width=6)
                     self.leyenda = ui.HStack(width=0)
                     ui.Spacer()
+                    self.selector_mapa = ui.ComboBox(
+                        0,
+                        "Sin mapa",
+                        "Utilización (%)",
+                        "Bloqueo (min)",
+                        "Espera de personal (min)",
+                        width=190,
+                    ).model
+                    self.selector_mapa.add_item_changed_fn(lambda *_: self._mapa())
                     self.lectura = ui.Label("", name="tenue", width=0)
                     ui.Spacer(width=14)
 
@@ -623,6 +632,7 @@ class Interfaz:
         if not self.filas:
             self._puestos()
             self._rotular()
+        self._mapa()
         self.marcas.clear()
         largo = turno["fin_s"] - turno["inicio_s"]
         with self.marcas:
@@ -722,7 +732,21 @@ class Interfaz:
 
     def _rotular(self):
         self.etiquetas = []
+        self.indicadores = []
         with self.rotulos.scene:
+            for puesto in self.s.turno["puestos"]:
+                x, y, z = puesto["centro"]
+                lugar = sc.Transform(
+                    transform=sc.Matrix44.get_translation_matrix(x, max(y, 4), z),
+                    look_at=sc.Transform.LookAt.CAMERA,
+                    visible=False,
+                )
+                with lugar, sc.Transform(scale_to=sc.Space.SCREEN):
+                    fondo = sc.Rectangle(42, 17)
+                    cifra = sc.Label(
+                        "", alignment=ui.Alignment.CENTER, color=ui.color.white, size=11
+                    )
+                self.indicadores.append((lugar, fondo, cifra))
             for r in self.s.turno["rotulos"]:
                 lugar = sc.Transform(
                     transform=sc.Matrix44.get_translation_matrix(*r["p"]),
@@ -753,6 +777,23 @@ class Interfaz:
                         "peor": None,
                     }
                 )
+
+    def _mapa(self):
+        if not hasattr(self, "indicadores"):
+            return
+        indice = self.selector_mapa.get_item_value_model().as_int
+        for r in self.etiquetas:
+            r["lugar"].visible = not indice
+        valores = [p["mapa"][indice - 1] for p in self.s.turno["puestos"]]
+        escala = 100 if indice == 1 else max(valores) or 1
+        for (lugar, fondo, cifra), valor in zip(self.indicadores, valores, strict=True):
+            lugar.visible = bool(indice)
+            if indice:
+                nivel = valor / escala
+                fondo.color = ui.color(
+                    0.08 + 0.65 * nivel, 0.30 - 0.18 * nivel, 0.46 - 0.32 * nivel
+                )
+                cifra.text = f"{valor:.1f}"
 
     def inventario(self):
         self.ver_inventario = not self.existencias.visible
@@ -835,6 +876,10 @@ class Interfaz:
 
     def _pista(self, barras):
         """Turno del puesto elegido. La altura también distingue el estado."""
+        self.barras = barras
+        self.dibujar_pista(self.pista, barras)
+
+    def dibujar_pista(self, proveedor, barras):
         ancho, alto = PISTA
         imagen = np.zeros((alto, ancho, 4), np.uint8)
         for b in barras:
@@ -847,7 +892,7 @@ class Interfaz:
                 rgb & 255,
                 255,
             )
-        self.pista.set_data_array(imagen, [ancho, alto])
+        proveedor.set_data_array(imagen, [ancho, alto])
 
     def _cuadro(self):
         s, c = self.s, self.s.cuadro
@@ -1118,6 +1163,17 @@ class Interfaz:
 
     def _alternar(self):
         self.s.reproducir(self.s.pausa)
+
+    def _pulsar_pista(self, x, boton):
+        if boton != 0:
+            return
+        parte = (x - self.barra.screen_position_x) / max(self.barra.computed_width, 1)
+        for b in reversed(getattr(self, "barras", ())):
+            if b["k"] != "libre" and b["a"] <= parte < b["b"]:
+                self.s.saltar(b["t"])
+                self.arrastra = True
+                return
+        self._arrastrar(x, True)
 
     def _arrastrar(self, x, activo):
         self.arrastra = activo

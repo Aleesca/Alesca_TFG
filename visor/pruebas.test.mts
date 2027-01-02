@@ -22,7 +22,7 @@ import { esquemas } from "./esquemas.mjs";
 import { carretillas } from "./carretillas.mjs";
 import { consultas } from "./existencias.mjs";
 import { ficha, horario, suceso } from "./informe.mjs";
-import { averias } from "./linea.mjs";
+import { averias, pistaRecurso, recursosGantt, tramos } from "./linea.mjs";
 import { ratoEn } from "./agenda.mjs";
 import { rotulo } from "./letras.mjs";
 import { recintos } from "./recintos.mjs";
@@ -201,6 +201,19 @@ test("los resultados reparten el turno entero de cada puesto y señalan un posib
   const suyo = resultados(cortado).grupos.flatMap((g) => g.puestos).find((p) => p.i === 0)!;
   assert.deepEqual([suyo.reparto.incidentes, suyo.reparto.libre, suyo.trabajando], [0.25, 0.75, 0]);
   assert.deepEqual(grupos.filter((g) => g.cuello).map((g) => g.linea), ["Culata", "Tapa", "Cigüeñal"]);
+});
+
+test("las pistas conservan el instante absoluto y el puesto de la atención", () => {
+  const recursos = recursosGantt(turno);
+  const lab = recursos.findIndex((r) => "equipo" in r && r.equipo === "CMM");
+  const ensayos = pistaRecurso(turno, lab);
+  assert.deepEqual(ensayos.map((e) => e.t), turno.ensayos.filter((e) => e.equipo === "CMM").map((e) => Math.max(inicio_s,e.inicio_s)));
+  const persona = recursos.findIndex((r) => "persona" in r);
+  const atencion = pistaRecurso(turno, persona)[0];
+  const u = turno.modelo.unidades[atencion.i!];
+  assert.ok(tramos(turno, u).some((b) => b.k === "manual" && b.t === atencion.t));
+  const p = resultados(turno).grupos.flatMap((g) => g.puestos).find((p) => p.i === atencion.i)!;
+  assert.ok(p.saltos.manual!.t <= atencion.t);
 });
 
 test("los saltos recorren todas las averías que empiezan en el turno", () => {

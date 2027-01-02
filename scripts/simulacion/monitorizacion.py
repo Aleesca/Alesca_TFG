@@ -63,18 +63,29 @@ def resumen(res, parque, balance, fin_medida):
                 continue
             p = puestos[e["recurso"], e["unidad"]]
             if tipo == "incidentes":
-                if e["parada"]:
-                    k = "programada"
-                else:
-                    t = min(y, max(x, e["reparacion_s"]))
-                    p["espera_mantenimiento"] += max(0, min(t, b) - max(x, a))
-                    x, k = t, "reparacion"
+                t = min(y, max(x, e["reparacion_s"]))
+                p["espera_mantenimiento"] += max(0, min(t, b) - max(x, a))
+                x, k = t, "programada" if e["parada"] else "reparacion"
             p[k] += max(0, min(y, b) - max(x, a))
     for p in puestos.values():
         libre = b - a - p.total()
         if libre < -1e-6:
             raise ValueError("Ocupación superior a la ventana")
         p["libre"] = max(0, libre)
+    # Los cortes incluyen las paradas programadas en reparación. En el reparto
+    # de tiempo son categorías disjuntas para no descontar dos veces el preventivo.
+    for r, n in parque.items():
+        total = sum((puestos[r, u] for u in range(n)), Counter())
+        medidas = (
+            total["automatico"] + total["manual"],
+            total["preparacion"],
+            total["bloqueos"],
+            total["reparacion"] + total["programada"],
+            total["espera_mantenimiento"],
+        )
+        for campo, segundos in zip(campos, medidas, strict=True):
+            if not math.isclose(estaciones[r][campo], segundos, abs_tol=1e-5):
+                raise ValueError(f"{r}: {campo} no concuerda con los cortes")
     familias = {}
     for f, filas in res.salidas_piezas.items():
         paso = list(salidas[f].values())

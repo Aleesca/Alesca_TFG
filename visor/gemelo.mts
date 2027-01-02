@@ -20,6 +20,7 @@ interface Entradas {
   volumenes: Ventana;
   balance: Record<never, never>;
   resultados: Record<never, never>;
+  pista: { indice: number };
   tabla: Record<never, never>;
 }
 // Mueve la planta sin dibujarla. La aplicación de Omniverse le pide instantes por la entrada estándar, una orden JSON
@@ -56,7 +57,7 @@ import {
   verPieza,
   verPlanta,
 } from "./informe.mjs";
-import { averias, tramos } from "./linea.mjs";
+import { averias, pistaRecurso, recursosGantt, tramos } from "./linea.mjs";
 import { camara, nave, visibilidad } from "./nave.mjs";
 import { colores, ALERTAS, ESTADOS, LINEAS, lineas, modelo as nombreModelo, puesto } from "./nombres.mjs";
 import { celdaPieza } from "./pieza.mjs";
@@ -153,6 +154,7 @@ const ordenes = {
     const consulta = nuevo.logistica && consultas(nuevo, escena.almacenes.de(nuevo).estado, escena.sitios);
     [turno, jornada, enviado] = [nuevo, consulta, {}];
     const { unidades } = turno.modelo;
+    const carga = resultados(turno).grupos.flatMap((g) => g.puestos).sort((a,b) => a.i-b.i);
     const { inicio_s, fin_s } = turno.config;
     return {
       ejecucion: turno.meta.runId,
@@ -179,6 +181,9 @@ const ordenes = {
       sin_zancada: SIN_ZANCADA,
       puestos: unidades.map((u, j) => ({
         nombre: puesto(u),
+        centro: escena.mapa.posiciones[j].centro.toArray(),
+        mapa: [100 * carga[j].trabajando, ...[carga[j].reparto.bloqueos, carga[j].reparto.esperas_personal]
+          .map((x) => x * (fin_s - inicio_s) / 60)],
         bloque: u.bloque,
         equipo: nombreModelo(escena.mapa.posiciones[j].modelo),
         carcasa: escena.mapa.conCarcasa(j),
@@ -269,7 +274,8 @@ const ordenes = {
     return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
-  resultados: () => resultados(turno),
+  resultados: () => ({ ...resultados(turno), recursos: recursosGantt(turno) }),
+  pista: ({ indice }: Entradas["pista"]) => ({ barras: pistaRecurso(turno, indice) }),
   tabla: () => ({ csv: tabla(turno) }),
 };
 

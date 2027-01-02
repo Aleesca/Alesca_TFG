@@ -16,6 +16,21 @@ const trabajando = (r: Reparto) => r.fases + r.manual;
 export function resultados({ resumen, config: { inicio_s, fin_s }, modelo, porPuesto, colas, piezas, balance }: Turno) {
   const largo: Segundos = fin_s - inicio_s;
   const dentro = (e: Intervalo) => Math.max(0, Math.min(fin_s, e.fin_s) - Math.max(inicio_s, e.inicio_s)) / largo;
+  const detalle = new Map(resumen?.ventana.puestos_s.map((p) => [clave(p), p.tiempos]));
+  const primeros = modelo.unidades.map((u, i) => {
+    const saltos: Partial<Record<Estado, {i:number; t:number}>> = {};
+    for (const e of porPuesto.get(clave(u)) ?? [])
+      saltos[estado(e)] ??= {i, t: Math.max(inicio_s, e.inicio_s)};
+    return saltos;
+  });
+  const sumar = (indices: number[]) => {
+    if (!resumen) return null;
+    const tiempos: Record<string,number> = {};
+    for (const i of indices)
+      for (const [k,v] of Object.entries(detalle.get(clave(modelo.unidades[i]))!))
+        tiempos[k] = (tiempos[k] ?? 0) + v;
+    return tiempos;
+  };
   const repartos = modelo.unidades.map((u) => {
     const r: Reparto = { fases: 0, manual: 0, esperas_personal: 0, bloqueos: 0, incidentes: 0, libre: 1 };
     for (const e of porPuesto.get(clave(u)) ?? []) {
@@ -36,6 +51,7 @@ export function resultados({ resumen, config: { inicio_s, fin_s }, modelo, porPu
         recurso,
         nombre: grupo(recurso),
         reparto,
+        tiempos: sumar(suyos),
         trabajando: trabajando(reparto),
         cola: cola.get(recurso) ?? 0,
         cuello: false,
@@ -43,6 +59,8 @@ export function resultados({ resumen, config: { inicio_s, fin_s }, modelo, porPu
           i,
           nombre: puesto(modelo.unidades[i]),
           reparto: repartos[i],
+          saltos: primeros[i],
+          tiempos: sumar([i]),
           trabajando: trabajando(repartos[i]),
         })),
       };
@@ -60,6 +78,8 @@ export function resultados({ resumen, config: { inicio_s, fin_s }, modelo, porPu
     return {
       nombre: LINEAS[f],
       acabadas: buenas,
+      tiempos: sumar(modelo.unidades.flatMap((u,i) => ruta.has(u.recurso) ? [i] : [])),
+      paso: pasoS?.media_por_estado,
       datos: [
         ["Rechazos", String(rechazos)],
         ["En curso", `de ${inicial} a ${final}`],
