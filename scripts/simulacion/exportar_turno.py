@@ -373,6 +373,7 @@ def calcular(
     # ``recortar`` se queda solo con los eventos de la ventana y la jornada necesita los anteriores.
     con_logistica = ventana.version == 2 and {"logistica": historia_logistica(res, ventana, pasos)}
     fin_medida = ventana.piezas * takt
+    causas = res.eventos.pop("causas")
     eventos = recortar(res, estatico, ventana, fin_medida)
     return {
         "tipo_ventana": "jornada" if con_logistica else "turno",
@@ -383,6 +384,9 @@ def calcular(
             "ilustrativo": ["animacion"],
         },
         "resumen_motor": resumen(res, parque, balance, fin_medida),
+        "causas": [
+            e for e in causas if e["inicio_s"] < ventana.fin_s and e["fin_s"] > ventana.inicio_s
+        ],
         "modelo": estatico,
         "piezas": piezas,
         "balance": balance,

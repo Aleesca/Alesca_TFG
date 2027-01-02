@@ -532,7 +532,10 @@ void Motor::avisar_sitio(const Paso& p) {
     if (p.cola >= 0 && colas[p.cola].tope_en_paso >= 0) por_clasificar = true;
 }
 
-void Motor::bloquear(Unidad& u) {
+void Motor::bloquear(Unidad& u, Motivo motivo, int requerido) {
+    u.desde_motivo = ahora;
+    u.motivo_bloqueo = motivo;
+    u.requerido = requerido;
     fijar_estado(u, BLOQUEADA);
     u.bloqueo_desde = ahora;
 }
@@ -554,7 +557,7 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
         return;
     }
     if (u.paso + 1 == f.pasos && !cabe_retencion(u.familia, u.piezas)) {
-        bloquear(u);
+        bloquear(u, RETENCION_LLENA, u.familia);
         bloqueos_retencion.push_back(u.id);
         ++f.bloqueos_retencion;
         return;
@@ -564,7 +567,8 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
         const Cola& q = colas[siguiente.cola];
         if (!salida_admite(q, n)) {
             if (!puede_ceder(nodos[q.origen], u)) {
-                bloquear(u);
+                bloquear(u, SALIDA_LLENA, q.origen);
+                bloqueo_salida(u, q);
                 bloqueos_salida.push_back(u.id);
                 return;
             }
@@ -592,7 +596,7 @@ void Motor::contabilizar_y_pasar(Unidad& u) {
     if (u.paso + 1 < f.pasos) {
         Recurso& destino = recursos[f.ruta[u.paso + 1].recurso];
         if (!cabe(destino)) {
-            bloquear(u);
+            bloquear(u, COLA_LLENA, f.ruta[u.paso + 1].recurso);
             u.retenida = true;
             destino.bloqueados.push_back(u.id);
             return;
@@ -634,6 +638,8 @@ void Motor::soltar_bloqueos(int recurso) {
 
 double Motor::imputar_bloqueo(Unidad& u) {
     if (registrar_eventos) {
+        if (ahora > u.desde_motivo)
+            causas(u.desde_motivo, ahora, u.id, u.motivo_bloqueo, u.requerido);
         bloqueos(u.id, u.familia, u.ciclo, u.bloqueo_desde, ahora);
         bloqueos.lista(ids_de(u.piezas));
     }

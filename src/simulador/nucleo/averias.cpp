@@ -498,6 +498,8 @@ void Motor::soltar_mantenedor(int tecnico) {
 
 void Motor::imputar_espera_mantenimiento(Unidad& u) {
     const double espera = ahora - u.espera_desde;
+    if (registrar_eventos && espera > 0)
+        causas(u.espera_desde, ahora, u.id, MANTENIMIENTO, u.especialidad);
     espera_mantenimiento_total += espera;
     recursos[u.recurso].espera_mantenimiento += espera;
     u.espera_desde = NADA;

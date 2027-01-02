@@ -97,6 +97,24 @@ void Motor::clasificar() {
 // Cierra las esperas anteriores y deja cada cola acumulando lo que le falta.
 void Motor::fijar_esperas() {
     contar_esperas();
+    if (registrar_eventos) {
+        // Cierre y apertura en el mismo instante al cambiar la restricción.
+        for (const auto& [i, anterior] : esperas_en_curso) {
+            Cola& q = colas[i];
+            const auto actual = std::find_if(situaciones.begin(), situaciones.end(),
+                                             [i](const Situacion& s) { return s.cola == i; });
+            if (actual != situaciones.end() && actual->falta == anterior) continue;
+            if (ahora > q.desde_motivo) causas(q.desde_motivo, ahora, i, anterior, -1);
+            q.motivo_trazado = NINGUNA;
+        }
+        for (const Situacion& s : situaciones) {
+            Cola& q = colas[s.cola];
+            if (s.falta != q.motivo_trazado) {
+                q.motivo_trazado = s.falta;
+                q.desde_motivo = ahora;
+            }
+        }
+    }
     esperas_en_curso.clear();
     std::fill(sin_medio_buf.begin(), sin_medio_buf.end(), false);
     for (const Situacion& s : situaciones) {
@@ -669,6 +687,18 @@ void Motor::despachar_cargas() {
     }
 }
 
+void Motor::bloqueo_salida(Unidad& u, const Cola& q) {
+    if (!registrar_eventos) return;
+    // Si cabe en el origen, salida_admite solo puede fallar en la cola del recurso.
+    const Motivo motivo =
+        cabe_en_nodo(q.origen, static_cast<int>(u.piezas.size())) ? COLA_LLENA : SALIDA_LLENA;
+    if (motivo == u.motivo_bloqueo) return;
+    if (ahora > u.desde_motivo) causas(u.desde_motivo, ahora, u.id, u.motivo_bloqueo, u.requerido);
+    u.desde_motivo = ahora;
+    u.motivo_bloqueo = motivo;
+    u.requerido = motivo == COLA_LLENA ? q.recurso : q.origen;
+}
+
 void Motor::descargar_bloqueadas() {
     if (bloqueos_salida.empty()) return;
     const vector<int> bloqueadas = bloqueos_salida;
@@ -676,8 +706,10 @@ void Motor::descargar_bloqueadas() {
         Unidad& u = unidades[id];
         const Cola& q = colas[paso_de(u.familia, u.paso + 1).cola];
         if (!salida_admite(q, static_cast<int>(u.piezas.size())) &&
-            !puede_ceder(nodos[q.origen], u))
+            !puede_ceder(nodos[q.origen], u)) {
+            bloqueo_salida(u, q);
             continue;
+        }
         recursos[u.recurso].bloqueo_ventana += en_ventana(u.bloqueo_desde, ahora);
         std::erase(bloqueos_salida, id);
         desbloquear(u);

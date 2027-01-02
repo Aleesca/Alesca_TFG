@@ -6,6 +6,12 @@ interface Tramo { a: XYZmm; b: XYZmm; centro: number[] | null }
 
 // Las marcas son segundos absolutos. Las ventanas son semiabiertas.
 const VENTANA_S = { turno: 28800, jornada: 86400 };
+interface Causa {
+  inicio_s: number; fin_s: number;
+  entidad_afectada: ["puesto", string, number] | ["cola", string, number, number];
+  motivo: string; recurso_o_nodo_requerido: string | (string | number | null)[];
+  condicion_de_liberacion: string;
+}
 interface Resumen {
   ventana: {
     intervalo_s: [number, number];
@@ -39,7 +45,7 @@ export async function leer(bytes: BlobPart) {
     sha.toHex() === meta.sha256 && meta.runId === meta.sha256.slice(0, 16),
     "Huella de ejecución incorrecta",
   );
-  const paquete: Paquete & { tipo_ventana?: keyof typeof VENTANA_S; resumen_motor?: Resumen; procedencia?: Record<string, string[]> } = JSON.parse(dec.decode(cuerpo));
+  const paquete: Paquete & { causas?: Causa[]; tipo_ventana?: keyof typeof VENTANA_S; resumen_motor?: Resumen; procedencia?: Record<string, string[]> } = JSON.parse(dec.decode(cuerpo));
   const { modelo, config, balance, piezas, eventos, logistica } = paquete;
   const tipo = meta.schemaVersion === 3 ? paquete.tipo_ventana : meta.schemaVersion === 1 ? "turno" : "jornada";
   exigir(tipo && VENTANA_S[tipo] && (tipo === "jornada") === Boolean(logistica), "Tipo de ventana incompatible");
@@ -81,6 +87,12 @@ export async function leer(bytes: BlobPart) {
       puestos.has(clave(config.fallo)) && config.fallo.inicio_s >= a && config.fallo.inicio_s < b,
       "Fallo fuera del turno",
     );
+  const causas = new Map<string,Causa[]>();
+  for (const c of paquete.causas ?? []) {
+    const [tipo, recurso, unidad] = c.entidad_afectada;
+    if (tipo === "puesto") agrupar(causas,clave({recurso,unidad}),c);
+  }
+  for (const lista of causas.values()) lista.sort((x,y)=>x.inicio_s-y.inicio_s);
   const minutos = Array.from({ length: Math.ceil((b - a) / 60) }, (): Evento[] => []);
   const ciclos = new Map<number, Ocupacion[]>();
   const porPuesto = new Map<string, Ocupacion[]>();
@@ -163,6 +175,11 @@ export async function leer(bytes: BlobPart) {
   }
   return {
     meta,
+    causa(u:Puesto,t:number) {
+      const lista=causas.get(clave(u)) ?? [];
+      const c=lista[cuantos(lista,x=>x.inicio_s<=t)-1];
+      return c && t<c.fin_s ? c : undefined;
+    },
     tipo, resumen, procedencia: paquete.procedencia,
     modelo,
     config,

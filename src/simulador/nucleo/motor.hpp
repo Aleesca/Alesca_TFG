@@ -241,6 +241,8 @@ struct Unidad : SorteoAverias {
     vector<EnLote> piezas;
     vector<TramoTrabajo> tramos;
     double inicio = 0.0, preparacion = 0.0, proceso = 0.0, bloqueo_desde = 0.0;
+    int motivo_bloqueo = 0, requerido = -1;
+    double desde_motivo = 0.0;
     int token = 0;  // Invalida los fines programados antes de una interrupción.
     // Avería y reloj operativo.
     double interrumpida_desde = NADA, espera_desde = NADA, reparacion_inicio = NADA;
@@ -476,6 +478,8 @@ struct Cola {
     double agrupando_desde = NADA;
     bool lista = false;  // Tiene al menos una carga completa.
     double esperas[FALTAS] = {};
+    int motivo_trazado = NINGUNA;
+    double desde_motivo = 0.0;
     int viajes = 0, pico = 0;
 };
 
@@ -616,7 +620,9 @@ private:
     void apartar_lote(Unidad& u);
     void quitar_lote(Unidad& u);
     void avisar_sitio(const Paso& p);
-    void bloquear(Unidad& u);
+    enum Motivo { RETENCION_LLENA = 4, SALIDA_LLENA, COLA_LLENA, PERSONAL, MANTENIMIENTO };
+    void bloquear(Unidad& u, Motivo motivo, int requerido);
+    void bloqueo_salida(Unidad& u, const Cola& q);
     double imputar_bloqueo(Unidad& u);
     double desbloquear(Unidad& u);
     void soltar_unidad(Unidad& u);
@@ -810,7 +816,7 @@ private:
     bool comprobar, conservar_operaciones, registrar_traza, registrar_eventos;
     int ciclos = 0;
     Escritor fases_ejecutadas, misiones, incidentes, bloqueos, colas_pieza, retenciones,
-        esperas_transporte, laboratorio, ensayos, preventivos;
+        esperas_transporte, laboratorio, ensayos, preventivos, causas;
     bool con_personal, con_manutencion, con_turnos;
     vector<Familia> familias;
     vector<Recurso> recursos;

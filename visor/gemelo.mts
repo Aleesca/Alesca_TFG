@@ -235,11 +235,13 @@ const ordenes = {
     const situacion = situar(turno, t);
     const e = situacion.ocupadas.get(clave(u));
     const elegido = objeto && jornada?.ficha(objeto, t);
-    const evento = elegido ? JSON.stringify([objeto, elegido.marca]) : seleccion + "/" + suceso(turno, u, e, t);
+    const causa = turno.causa(u,t);
+    const evento = elegido ? JSON.stringify([objeto, elegido.marca]) : seleccion + "/" + suceso(turno, u, e, t) + "/" + causa?.inicio_s;
     const { modelo: equipo } = escena.mapa.posiciones[seleccion];
     const datos = () => {
       if (elegido) return { forma: "libre", ciclo: "", ...elegido };
       const f = ficha(turno, u, e, t);
+      if (causa) f.datos.push(["Motivo",causa.motivo],["Requiere",String(causa.recurso_o_nodo_requerido)],["Se libera",causa.condicion_de_liberacion]);
       return { nombre: puesto(u), equipo: nombreModelo(equipo), forma: f.estado, ...f, estado: ESTADOS[f.estado] };
     };
     const lectura =

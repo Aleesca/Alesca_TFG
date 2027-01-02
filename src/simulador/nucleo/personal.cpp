@@ -153,6 +153,7 @@ void Motor::empezar_manual(Unidad& u, double viaje) {
 
 void Motor::imputar_espera_personal(Unidad& u, double espera) {
     if (espera <= 0.0) return;
+    if (registrar_eventos) causas(u.solicitud_desde, ahora, u.id, PERSONAL, u.grupo);
     recursos[u.recurso].espera_personal += espera;
     ++recursos[u.recurso].demoradas;
     imputar_piezas(u, espera, &Pieza::espera_personal);
