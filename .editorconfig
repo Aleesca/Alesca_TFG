@@ -1,0 +1,58 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+
+# Python (ruff, pyproject.toml) and C++ (.clang-format)
+[*.{py,cpp,hpp}]
+indent_size = 4
+max_line_length = 100
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Hash-pinned Python scripts kept in CRLF (.gitattributes) and excluded from ruff format.
+[scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py]
+end_of_line = crlf
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[scripts/fabricacion/amarres/util_tap01.py]
+end_of_line = crlf
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# Web sources and Oxc configs formatted by oxfmt (.oxfmtrc.json, .gitattributes)
+[.ox{lint,fmt}rc.json]
+indent_size = 2
+max_line_length = 80
+end_of_line = lf
+insert_final_newline = true
+
+[web/*.{mjs,json,md}]
+indent_size = 2
+max_line_length = 80
+end_of_line = lf
+insert_final_newline = true
+
+[web/src/**/*.{astro,ts,css,json}]
+indent_size = 2
+max_line_length = 80
+end_of_line = lf
+insert_final_newline = true
+
+# Keep trailing spaces meaningful in Markdown and preserve LF on hashed notes.
+[*.md]
+trim_trailing_whitespace = false
+
+[data/emplazamiento/mis_valoraciones.md]
+end_of_line = lf
+
+# CAD STEP line endings (.gitattributes)
+[*.step]
+end_of_line = crlf
+
+[data/cad/estudio/preforma-ciguenal-estudio.step]
+end_of_line = lf
