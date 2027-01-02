@@ -178,6 +178,7 @@ export async function leer(bytes: BlobPart) {
   }
   return {
     meta,
+    energia: paquete.energia_parcial,
     causa(u:Puesto,t:number) {
       const lista=causas.get(clave(u)) ?? [];
       const c=lista[cuantos(lista,x=>x.inicio_s<=t)-1];

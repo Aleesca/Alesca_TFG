@@ -121,6 +121,10 @@ export interface Logistica {
 }
 export interface Paquete {
   modelo: Modelo;
+  energia_parcial?: {
+    criterio: string;
+    bandas: Record<"inferior"|"superior", { kwh:number; kwh_por_conforme: number|null }>;
+  };
   config: Intervalo & {
     maquinas?: string[];
     nominal_s?: number;

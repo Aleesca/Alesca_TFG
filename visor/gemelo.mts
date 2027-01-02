@@ -287,7 +287,7 @@ const ordenes = {
     return volumenes(turno, json("logistica.json"), enMarcha, { desde, hasta, paso });
   },
   balance: () => ({ csv: balance(turno) }),
-  resultados: () => ({ ...resultados(turno), recursos: recursosGantt(turno) }),
+  resultados: () => ({ ...resultados(turno), recursos: recursosGantt(turno), energia: turno.energia }),
   pista: ({ indice }: Entradas["pista"]) => ({ barras: pistaRecurso(turno, indice) }),
   tabla: () => ({ csv: tabla(turno) }),
 };

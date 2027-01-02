@@ -16,6 +16,7 @@ import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
 import contrastar_disponibilidad_estocastica as disponibilidad
 import distribucion_elegida
+import energia_plantasim
 import escenarios_plantasim as escenarios
 import jornada_logistica as logistica
 import piloto_integrado as piloto
@@ -390,13 +391,14 @@ def calcular(
         "procedencia": {
             "simulado": ["eventos", "piezas", "resumen_motor.corrida"],
             "calculado": ["balance", "resumen_motor.ventana"],
-            "estimado_comparable": [],
+            "estimado_comparable": ["energia_parcial"],
             "ilustrativo": ["animacion"],
         },
         "resumen_motor": resumen(res, parque, balance, fin_medida),
         "causas": [
             e for e in causas if e["inicio_s"] < ventana.fin_s and e["fin_s"] > ventana.inicio_s
         ],
+        "energia_parcial": energia_plantasim.estimar(estatico, eventos["fases"], ventana, balance),
         "modelo": estatico,
         "piezas": piezas,
         "balance": balance,

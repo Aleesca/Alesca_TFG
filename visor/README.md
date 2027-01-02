@@ -12,6 +12,10 @@ En las vistas aéreas con cubierta abierta, el selector de la barra de estado mu
 
 En **Simulación → Mapa B − A**, la ejecución abierta es B. Elige un paquete A con la misma geometría y los mismos cortes. La barra de estado permite alternar diferencias de uso en puntos porcentuales y diferencias de bloqueo o espera en minutos. Rojo indica un aumento y azul una disminución. Es la diferencia entre dos trazas individuales. Los intervalos de confianza pertenecen a la campaña.
 
+### Energía parcial estimada
+
+El [balance de ventana](../scripts/simulacion/energia_plantasim.py) aplica las hipótesis de [costes de fabricación](../docs/costes-fabricacion.md) y el [inventario de equipos](../docs/inventario-equipos-comerciales.md). OP-80 cuenta una vez el intervalo térmico de cada cesta. El secado de CUL-03 se resta del comparable de lavado, con suelo cero para el resto. Los centros, tornos y rectificadoras extrapolan la potencia del CNC de referencia en ocupación y reposo durante el resto de la ventana, incluso en paradas. Los extremos combinan la banda de lavado y los servicios auxiliares sobre CNC. No son intervalos estadísticos. El denominador suma las piezas conformes que salen en las tres familias. La cobertura por grupo y los equipos excluidos figuran en `energia_parcial.cobertura`. No incluye transporte, demanda instantánea ni consumos medidos de la instalación.
+
 ### Clasificación y salida física
 
 El exportador admite `--desecho-cada 10 12 15` como ejemplo de ensayo periódico para CIG, CUL y TAP respectivamente. Cero desactiva el descarte de una familia. El contador de conformes y los rechazos cambian a la salida física. Una pieza ya clasificada sigue en el WIP mientras viaja. La descomposición del paso incluye todas las salidas físicas. El ensayo se limita al turno porque la reconstrucción de expediciones de la jornada no distingue material rechazado.

@@ -101,6 +101,19 @@ class Resultados:
                     for f in self.datos["familias"]:
                         self._familia(f)
                 ui.Spacer(height=20)
+                energia = self.datos.get("energia")
+                if energia:
+                    bandas = energia["bandas"]
+
+                    def rango(k):
+                        valores = [bandas[b][k] for b in ("inferior", "superior")]
+                        return "–" if None in valores else " – ".join(numero(v) for v in valores)
+
+                    ui.Label(
+                        f"Energía parcial estimada · {rango('kwh')} kWh · {rango('kwh_por_conforme')} kWh por pieza conforme",
+                        height=28,
+                        tooltip=energia["criterio"],
+                    )
                 if self.datos["recursos"]:
                     self._gantt()
                 self._leyenda()
