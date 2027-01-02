@@ -13,7 +13,7 @@ const media = (partes: Reparto[]) =>
   Object.fromEntries(ORDEN.map((k) => [k, partes.reduce((s, p) => s + p[k], 0) / partes.length])) as Reparto;
 const trabajando = (r: Reparto) => r.fases + r.manual;
 
-export function resultados({ config: { inicio_s, fin_s }, modelo, porPuesto, colas, piezas, balance }: Turno) {
+export function resultados({ resumen, config: { inicio_s, fin_s }, modelo, porPuesto, colas, piezas, balance }: Turno) {
   const largo: Segundos = fin_s - inicio_s;
   const dentro = (e: Intervalo) => Math.max(0, Math.min(fin_s, e.fin_s) - Math.max(inicio_s, e.inicio_s)) / largo;
   const repartos = modelo.unidades.map((u) => {
@@ -54,6 +54,8 @@ export function resultados({ config: { inicio_s, fin_s }, modelo, porPuesto, col
     grupos.filter((g) => ruta.has(g.recurso)).reduce((a, b) => (b.trabajando > a.trabajando ? b : a)).cuello = true;
     const acabadas = piezas.filter((p) => p.familia === f && p.fin_s >= inicio_s && p.fin_s < fin_s);
     const paso = acabadas.reduce((s, p) => s + p.fin_s - p.inicio_s, 0) / acabadas.length;
+    const indicadores = resumen?.ventana.familias[f];
+    const pasoS = indicadores?.paso_s;
     const { inicial, buenas, rechazos, final } = balance[f];
     return {
       nombre: LINEAS[f],
@@ -62,6 +64,9 @@ export function resultados({ config: { inicio_s, fin_s }, modelo, porPuesto, col
         ["Rechazos", String(rechazos)],
         ["En curso", `de ${inicial} a ${final}`],
         ["Paso medio", acabadas.length ? duracion(paso) : "–"],
+        ["Mediana", pasoS ? duracion(pasoS.mediana) : "–"],
+        ["P90 / P95", pasoS ? [pasoS.p90, pasoS.p95].map(duracion).join(" / ") : "–"],
+        ["WIP med./máx.", indicadores ? indicadores.wip.media.toFixed(2) + " / " + indicadores.wip.maximo : "–"],
       ],
     };
   });

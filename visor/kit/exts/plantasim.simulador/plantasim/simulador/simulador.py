@@ -477,8 +477,7 @@ class Simulador:
         resultado = await asyncio.get_event_loop().run_in_executor(None, calcular)
         if resultado.returncode:
             raise ValueError("Error al simular. " + resultado.stderr[-350:])
-        nombre = ("turno", "averia"), ("jornada", "jornada-averia")
-        await self.abrir(RECURSOS / f"{nombre[jornada][bool(fallo)]}.jsonl.gz")
+        await self.abrir(RECURSOS / resultado.stdout.splitlines()[-1])
 
     def cerrar(self):
         self.gemelo.cerrar()

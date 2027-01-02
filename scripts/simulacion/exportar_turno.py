@@ -6,9 +6,11 @@ import hashlib
 import json
 import math
 import subprocess
+import tempfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
@@ -19,6 +21,7 @@ import recorridos_camion as recorridos
 import util_tap01
 from _encaje_iu_grafo import construir_red
 from dimensionar_intralogistica import _trazar_ruta_corta
+from monitorizacion import resumen
 from programacion_turnos import construir_calendario_anual_2025
 from simulador import motor, planta
 
@@ -321,11 +324,21 @@ def calcular(fallo=None, ventana=TURNO, planta_elegida=None):
     piezas, balance = piezas_turno(res, ventana)
     # ``recortar`` se queda solo con los eventos de la ventana y la jornada necesita los anteriores.
     con_logistica = ventana.version == 2 and {"logistica": historia_logistica(res, ventana, takt)}
+    fin_medida = ventana.piezas * takt
+    eventos = recortar(res, estatico, ventana, fin_medida)
     return {
+        "tipo_ventana": "jornada" if con_logistica else "turno",
+        "procedencia": {
+            "simulado": ["eventos", "piezas", "resumen_motor.corrida"],
+            "calculado": ["balance", "resumen_motor.ventana"],
+            "estimado_comparable": [],
+            "ilustrativo": ["animacion"],
+        },
+        "resumen_motor": resumen(res, parque, balance, fin_medida),
         "modelo": estatico,
         "piezas": piezas,
         "balance": balance,
-        "eventos": recortar(res, estatico, ventana, ventana.piezas * takt),
+        "eventos": eventos,
         "config": {
             "inicio_s": ventana.inicio_s,
             "fin_s": ventana.fin_s,
@@ -355,7 +368,7 @@ def caminos(plano, misiones):
     }
 
 
-def guardar(turno, destino, version=1):
+def guardar(turno, destino, *, referencia=False):
     # Cada tabla lleva sus columnas una sola vez. Las marcas conservan la precisión del motor.
     tablas = {}
     for k, v in turno["eventos"].items():
@@ -369,7 +382,7 @@ def guardar(turno, destino, version=1):
     ).encode()
     huella = hashlib.sha256(contenido).hexdigest()
     paquete = {
-        "schemaVersion": version,
+        "schemaVersion": 3,
         "runId": huella[:16],
         "sha256": huella,
         "units": ["s", "m"],
@@ -379,18 +392,32 @@ def guardar(turno, destino, version=1):
         ).strip(),
     }
     destino.mkdir(parents=True, exist_ok=True)
-    averia = bool(turno["config"]["fallo"])
-    nombre = (("turno", "averia"), ("jornada", "jornada-averia"))[version - 1][averia]
-    ruta = destino / f"{nombre}.jsonl.gz"
-    temporal = ruta.with_suffix(".tmp")
-    with gzip.open(temporal, "wb", compresslevel=3) as archivo:
+    ruta = destino / f"{paquete['runId']}.jsonl.gz"
+    with (
+        tempfile.NamedTemporaryFile(dir=destino, delete=False) as temporal,
+        gzip.GzipFile(fileobj=temporal, mode="wb", compresslevel=3) as archivo,
+    ):
         archivo.write(json.dumps(paquete).encode() + b"\n")
         archivo.write(contenido)
-    if not turno["config"]["fallo"]:
+    tmp = Path(temporal.name)
+    try:
+        ruta.hardlink_to(tmp)
+    except FileExistsError:
+        with gzip.open(ruta) as existente:
+            if (
+                json.loads(existente.readline())["sha256"] != huella
+                or existente.read() != contenido
+            ):
+                raise ValueError("Conflicto de ejecución") from None
+    finally:
+        tmp.unlink()
+    if referencia:
         red = caminos(turno["modelo"]["plano"], turno["eventos"]["misiones"])
         (destino / "pasillos.json").write_text(json.dumps(red), encoding="utf-8")
-    temporal.replace(ruta)
-    print(paquete["runId"], turno["balance"])
+        alias = destino / f"{turno['tipo_ventana']}.jsonl.gz"
+        alias.write_bytes(ruta.read_bytes())
+    print(ruta.name, flush=True)
+    return ruta
 
 
 if __name__ == "__main__":
@@ -399,10 +426,13 @@ if __name__ == "__main__":
         "--fallo", nargs=3, type=int, metavar=("UNIDAD_TAP01", "INICIO_S", "REPARACION_S")
     )
     cli.add_argument("--jornada", action="store_true", help="un día productivo con su logística")
+    cli.add_argument(
+        "--referencia", action="store_true", help="preparar recursos iniciales del visor"
+    )
     args = cli.parse_args()
     planta_elegida = planta.entradas()
     ventana = jornada(DIA_JORNADA, planta_elegida[2]) if args.jornada else TURNO
     fallo = motor.FalloExplicito("centro_tapa", *args.fallo) if args.fallo else None
     if fallo and not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s:
         cli.error("El fallo debe empezar dentro de la ventana")
-    guardar(calcular(fallo, ventana, planta_elegida), DESTINO, ventana.version)
+    guardar(calcular(fallo, ventana, planta_elegida), DESTINO, referencia=args.referencia)

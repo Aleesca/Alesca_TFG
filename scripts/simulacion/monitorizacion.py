@@ -1,0 +1,126 @@
+"""Medidas de la ventana visible y de la cohorte que sale físicamente en ella."""
+
+import math
+from collections import Counter
+from statistics import fmean
+
+from programa_anual import RECURSOS_MANUALES
+from simulacion_estocastica.ventanas import _resumir_estaciones_ventana, percentil
+
+
+def inventario(filas, inicial, a, b):
+    # Salidas y entradas simultáneas forman un único cambio de inventario.
+    cambios = Counter()
+    for _, entrada, salida in filas:
+        if a <= entrada < b:
+            cambios[entrada] += 1
+        if a <= salida < b:
+            cambios[salida] -= 1
+    anterior, nivel, pico, area = a, inicial, 0, 0.0
+    for t, delta in sorted(cambios.items()) + [(b, 0)]:
+        if t > anterior:
+            pico = max(pico, nivel)
+            area += nivel * (t - anterior)
+        nivel += delta
+        anterior = t
+    return {"media": area / (b - a), "maximo": pico, "deriva": nivel - inicial}
+
+
+def estado(tipo, e):
+    if tipo != "fases":
+        return tipo
+    if not e["fase"]:
+        return "preparacion"
+    return "automatico" if e["persona"] is None else "manual"
+
+
+def resumen(res, parque, balance, fin_medida):
+    ini, fin = res.instantaneas_cortes
+    a, b = ini.instante_s, fin.instante_s
+    estaciones = _resumir_estaciones_ventana(
+        ini, fin, parque, b - a, recursos_manuales=RECURSOS_MANUALES, calidad_eta=None
+    )
+    campos = ("proceso_s", "preparacion_s", "bloqueo_s", "reparacion_s", "espera_mantenimiento_s")
+    salidas = {
+        f: {i: y - x for i, x, y in filas if a <= y < b} for f, filas in res.salidas_piezas.items()
+    }
+    tiempos = {f: Counter() for f in balance}
+    puestos = {(r, u): Counter() for r, n in parque.items() for u in range(n)}
+    for tipo, filas in res.eventos.items():
+        for e in filas:
+            x, y = e["inicio_s"], e["fin_s"]
+            k = estado(tipo, e)
+            if e["piezas"]:
+                f = e["familia"]
+                n = sum(i in salidas[f] for i in e["piezas"])
+                if n:
+                    tiempos[f][k] += n * ((e["entrega_s"] if tipo == "misiones" else y) - x)
+            if (
+                tipo not in ("fases", "esperas_personal", "bloqueos", "incidentes")
+                or x >= b
+                or y <= a
+            ):
+                continue
+            p = puestos[e["recurso"], e["unidad"]]
+            if tipo == "incidentes":
+                if e["parada"]:
+                    k = "programada"
+                else:
+                    t = min(y, max(x, e["reparacion_s"]))
+                    p["espera_mantenimiento"] += max(0, min(t, b) - max(x, a))
+                    x, k = t, "reparacion"
+            p[k] += max(0, min(y, b) - max(x, a))
+    for p in puestos.values():
+        libre = b - a - p.total()
+        if libre < -1e-6:
+            raise ValueError("Ocupación superior a la ventana")
+        p["libre"] = max(0, libre)
+    familias = {}
+    for f, filas in res.salidas_piezas.items():
+        paso = list(salidas[f].values())
+        if not math.isclose(sum(paso), tiempos[f].total(), abs_tol=1e-5):
+            raise ValueError(f"Tiempo de paso sin conciliar en {f}")
+        familias[f] = {
+            "wip": inventario(filas, balance[f]["inicial"], a, b),
+            "paso_s": {
+                "media": fmean(paso),
+                "mediana": percentil(paso, 0.5),
+                "p90": percentil(paso, 0.9),
+                "p95": percentil(paso, 0.95),
+                "media_por_estado": {k: v / len(paso) for k, v in tiempos[f].items()},
+            }
+            if paso
+            else None,
+        }
+    return {
+        "ventana": {
+            "intervalo_s": [a, b],
+            "balance": balance,
+            "familias": familias,
+            "estaciones": {r: {k: v[k] for k in campos} for r, v in estaciones.items()},
+            "puestos_s": [
+                {"recurso": r, "unidad": u, "tiempos": p} for (r, u), p in puestos.items()
+            ],
+            "cola_horaria": {
+                "unidad": "piezas",
+                "granularidad_s": 3600,
+                "agregacion": "máximo por cola medida",
+                "series": [
+                    {
+                        "cola": cola,
+                        "horas": {
+                            h: n for h, n in horas.items() if a <= h * 3600 and (h + 1) * 3600 <= b
+                        },
+                    }
+                    for cola, horas in res.cola_horaria.items()
+                ],
+            },
+        },
+        "corrida": {
+            "fin_medida_s": fin_medida,
+            "fin_vaciado_s": res.makespan_s,
+            "laboratorio_s": res.ocupacion_equipo_lab_s,
+            "preventivo_s": res.preventivo_ejecutado_s,
+            "recarga_flota_s": res.tiempo_recarga_flota_s,
+        },
+    }

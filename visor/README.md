@@ -2,7 +2,9 @@
 
 Simulador 3D de la planta de mecanizado e intralogística en NVIDIA Omniverse. Dibuja la nave y el patio con trazado de rayos RTX y reproduce tanto una [jornada entera](#jornada) (24 h con almacenes, muelles y camiones) como el segundo turno de 8 h.
 
-**Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Guarda el turno antes de cambiar de caso si quieres conservarlo. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
+**Nueva simulación** ejecuta el [motor del TFG](../src/simulador/motor.py) a través del [exportador](../scripts/simulacion/exportar_turno.py). Puedes volver a calcular la referencia o introducir una avería en un centro TAP-01. Cada ejecución se guarda por su huella en `build/plantasim/recursos/<runId>.jsonl.gz`. Solo la preparación de recursos con `--referencia` publica también los accesos iniciales de turno y jornada y los pasillos de la implantación. **Abrir turno** comprueba la huella y exige el mismo modelo de planta.
+
+El paquete v3 separa la ventana visible de la corrida. Los acumulados por estación se restan entre cortes anteriores a los eventos de cada extremo. El WIP se integra por tiempo y su máximo se toma después de agrupar cambios simultáneos. El tiempo de paso incluye el recorrido completo de quienes salen durante la ventana, aunque entraran antes. En Resultados, «–» indica que falta el dato o que no hubo salidas. Los archivos v1 y v2 se leen sin convertirlos.
 
 ## Manejo
 

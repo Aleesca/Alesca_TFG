@@ -5,8 +5,18 @@ export interface Avance { e: Fase; hecho: Segundos; total: Segundos }
 interface Tramo { a: XYZmm; b: XYZmm; centro: number[] | null }
 
 // Las marcas son segundos absolutos. Las ventanas son semiabiertas.
-// Duración de cada versión del paquete: un turno de 8 h o una jornada con su logística.
-const VENTANA_S = { 1: 28800, 2: 86400 };
+const VENTANA_S = { turno: 28800, jornada: 86400 };
+interface Resumen {
+  ventana: {
+    intervalo_s: [number, number];
+    balance: Paquete["balance"];
+    familias: Record<Familia, {
+      wip: { media: number; maximo: number; deriva: number };
+      paso_s: { media: number; mediana: number; p90: number; p95: number; media_por_estado: Record<string,number> } | null;
+    }>;
+    puestos_s: (Puesto & { tiempos: Record<string,number> })[];
+  };
+}
 export function exigir(ok: unknown, motivo: string): asserts ok {
   if (!ok) throw Error(motivo);
 }
@@ -20,20 +30,28 @@ export async function leer(bytes: BlobPart) {
   const datos = new Uint8Array(await inflar(bytes));
   const salto = datos.indexOf(10);
   const dec = new TextDecoder();
-  const meta: { schemaVersion: 1 | 2; units: string[]; sha256: string; runId: string } = JSON.parse(dec.decode(datos.subarray(0, salto)));
-  exigir(meta.schemaVersion in VENTANA_S && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
+  const meta: { schemaVersion: 1 | 2 | 3; units: string[]; sha256: string; runId: string } = JSON.parse(dec.decode(datos.subarray(0, salto)));
+  exigir([1, 2, 3].includes(meta.schemaVersion) && meta.units?.join() === "s,m", "Versión o unidades incompatibles");
   const cuerpo = datos.subarray(salto + 1);
   const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", cuerpo));
   exigir(
     sha.toHex() === meta.sha256 && meta.runId === meta.sha256.slice(0, 16),
     "Huella de ejecución incorrecta",
   );
-  const { modelo, config, balance, piezas, eventos, logistica }: Paquete = JSON.parse(dec.decode(cuerpo));
+  const paquete: Paquete & { tipo_ventana?: keyof typeof VENTANA_S; resumen_motor?: Resumen; procedencia?: Record<string, string[]> } = JSON.parse(dec.decode(cuerpo));
+  const { modelo, config, balance, piezas, eventos, logistica } = paquete;
+  const tipo = meta.schemaVersion === 3 ? paquete.tipo_ventana : meta.schemaVersion === 1 ? "turno" : "jornada";
+  exigir(tipo && VENTANA_S[tipo] && (tipo === "jornada") === Boolean(logistica), "Tipo de ventana incompatible");
+  const resumen = meta.schemaVersion === 3 ? paquete.resumen_motor : undefined;
+  if (meta.schemaVersion === 3) {
+    exigir(resumen && paquete.procedencia && resumen.ventana.intervalo_s.join() === [config.inicio_s, config.fin_s].join()
+      && JSON.stringify(resumen.ventana.balance) === JSON.stringify(balance), "Resumen de ventana incoherente");
+  }
   const { inicio_s: a, fin_s: b } = config;
   const bloques = new Set(modelo.plano.elementos.map((e) => e.id));
   const puestos = new Map(modelo.unidades.map((u) => [clave(u), u]));
   exigir(
-    b > a && b - a === VENTANA_S[meta.schemaVersion] && puestos.size === 117 && modelo.unidades.every((u) => bloques.has(u.bloque)),
+    b > a && b - a === VENTANA_S[tipo] && puestos.size === 117 && modelo.unidades.every((u) => bloques.has(u.bloque)),
     "Plano o turno incompleto",
   );
   const ids = new Set(piezas.map((p) => p.familia + p.pieza));
@@ -144,6 +162,7 @@ export async function leer(bytes: BlobPart) {
   }
   return {
     meta,
+    tipo, resumen, procedencia: paquete.procedencia,
     modelo,
     config,
     balance,
