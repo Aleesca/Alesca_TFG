@@ -1589,6 +1589,8 @@ def _leer_puesto(lector, caso, tipo):
     fila["ciclo"] = ciclo if ciclo >= 0 else None
     if tipo == "fases":
         op, fase, persona = lector.enteros(3)
+        if persona == -2:
+            fila["espera_interrumpida"] = True
         (solicitud,) = lector.reales(1)
         if fase < 0:
             if fase == -3:
@@ -1636,8 +1638,13 @@ def _leer_eventos(lector: _Lector, caso: _Caso) -> dict[str, list[dict]]:
             else:
                 fila, familia, a, b = _leer_puesto(lector, caso, tipo)
             ids = lector.enteros(lector.cantidad())
-            filas.append(
-                dict(fila, id=len(filas), familia=familia, piezas=ids, inicio_s=a, fin_s=b)
+            destino = (
+                eventos.setdefault("esperas_personal", [])
+                if fila.pop("espera_interrumpida", False)
+                else filas
+            )
+            destino.append(
+                dict(fila, id=len(destino), familia=familia, piezas=ids, inicio_s=a, fin_s=b)
             )
         if lector.leidos != fin:
             raise RuntimeError(f"Registro incompleto de {tipo}")

@@ -122,6 +122,11 @@ export interface Logistica {
 export interface Paquete {
   modelo: Modelo;
   config: Intervalo & {
+    maquinas?: string[];
+    nominal_s?: number;
+    intervalo_s?: number;
+    intervalos_s?: Record<Familia, number>;
+    escenario?: string;
     fallo: (Puesto & { inicio_s: Segundos }) | null;
     calendario?: { inicio: string; dia_productivo: string };
   };

@@ -72,3 +72,30 @@ def test_cuatro_tapas_una_cesta():
 def test_wip_simultaneo_y_cierre_excluido():
     filas = [(1, 0, 10), (2, 10, 15), (3, 12, 20), (4, 20, 30)]
     assert inventario(filas, 1, 10, 20) == {"media": 1.3, "maximo": 2, "deriva": 0}
+
+
+def test_escenario_con_cadencias_y_fallos_reproducibles():
+    elegido = planta.entradas()
+    pasos = {"CIG": 65, "CUL": 67, "TAP": 68}
+    turno = exportar.calcular(planta_elegida=elegido, intervalos=pasos, a996=True)
+    config = turno["config"]
+    assert config["semilla_crn"] and config["escenario"] == "A996_base"
+    assert len(set(config["n"].values())) == 3
+    assert all(n * pasos[f] > config["fin_s"] for f, n in config["n"].items())
+    assert any(not e["parada"] for e in turno["eventos"]["incidentes"])
+    fallo = motor.FalloExplicito("CUL-01-A", 0, 30000, 600)
+    with pytest.raises(ValueError, match="incompatible"):
+        exportar.simular(fallo, exportar.TURNO, elegido, a996=True)
+    explicito = exportar.simular(fallo, exportar.TURNO, elegido)
+    assert any(
+        e["recurso"] == fallo.recurso and not e["parada"] for e in explicito.eventos["incidentes"]
+    )
+
+
+def test_averia_durante_espera_no_pierde_la_solicitud():
+    fallo = motor.FalloExplicito("celda_induccion_OP70", 1, 57150, 90)
+    turno = exportar.calcular(fallo)
+    (espera,) = [e for e in turno["eventos"]["esperas_personal"] if e["fin_s"] == fallo.inicio_s]
+    assert espera["inicio_s"] == espera["solicitud_s"] < fallo.inicio_s
+    assert espera["persona"] is None
+    assert espera["recurso"] == fallo.recurso and espera["unidad"] == fallo.unidad

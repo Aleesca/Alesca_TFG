@@ -156,6 +156,9 @@ const ordenes = {
     const { inicio_s, fin_s } = turno.config;
     return {
       ejecucion: turno.meta.runId,
+      nominal: turno.config.nominal_s ?? turno.config.intervalo_s,
+      escenario: turno.config.escenario,
+      intervalos: turno.config.intervalos_s,
       inicio_s,
       fin_s,
       ...apertura(turno),
@@ -179,7 +182,11 @@ const ordenes = {
         bloque: u.bloque,
         equipo: nombreModelo(escena.mapa.posiciones[j].modelo),
         carcasa: escena.mapa.conCarcasa(j),
-        centro_tapa: u.recurso === "centro_tapa" ? u.unidad : null,
+        recurso: u.recurso,
+        unidad: u.unidad,
+        // En v1/v2 la recepción manual de cigüeñales incluye una fase automática auxiliar.
+        elegible: turno.config.maquinas?.includes(u.recurso) ?? (u.recurso !== "recepcion_ciguenal" &&
+          Object.values(turno.modelo.ruta).some((op) => op.recurso === u.recurso && op.fases.some((fase) => !fase.manual))),
       })),
       lineas: [...lineas(turno.modelo)],
       averias: averias(turno),

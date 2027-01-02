@@ -14,6 +14,7 @@ from pathlib import Path
 
 import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
+import contrastar_disponibilidad_estocastica as disponibilidad
 import distribucion_elegida
 import jornada_logistica as logistica
 import piloto_integrado as piloto
@@ -107,15 +108,16 @@ def modelo(rutas, parque, opciones):
     }
 
 
-def piezas_turno(res, ventana):
+def piezas_turno(res, ventana, cantidades):
     """Los cortes del núcleo se toman antes de los eventos del instante de corte."""
     if res.en_curso or res.desechadas_por_familia:
         raise ValueError("Se necesita vaciado completo y clasificación individual de desechos")
     piezas = []
     balance = {}
-    n, a_s, b_s = ventana.piezas, ventana.inicio_s, ventana.fin_s
+    a_s, b_s = ventana.inicio_s, ventana.fin_s
     apertura, cierre = res.instantaneas_cortes
     for f, filas in res.salidas_piezas.items():
+        n = cantidades[f]
         if len(filas) != n or len({i for i, _, _ in filas}) != n:
             raise ValueError(f"Faltan salidas únicas de {f}")
         for corte in (apertura, cierre):
@@ -169,7 +171,8 @@ def recortar(res, estatico, ventana, fin_medida):
     # Una sola fila por cesta. Una avería no incrementa la visita al reanudar.
     visitas = Counter()
     vistos = {}
-    for e in eventos["fases"]:
+    interrumpidas = eventos.get("esperas_personal", [])
+    for e in sorted(eventos["fases"] + interrumpidas, key=lambda e: e["inicio_s"]):
         op = e["operacion"]
         clave = (op, e["ciclo"])
         if clave not in vistos:
@@ -178,7 +181,7 @@ def recortar(res, estatico, ventana, fin_medida):
             vistos[clave] = [visitas[op, i] for i in e["piezas"]]
         e["visitas"] = vistos[clave]
     ocupacion = eventos["fases"] + eventos["bloqueos"] + eventos["incidentes"]
-    esperas = []
+    esperas = interrumpidas
     for e in manuales:
         if e["solicitud_s"] < e["inicio_s"]:
             esperas.append(
@@ -246,26 +249,56 @@ def conciliar_recorridos(salidas, eventos):
         raise ValueError("Hay piezas sin salida")
 
 
-def simular(fallo, ventana, planta_elegida):
+def programa(ventana, planta_elegida, intervalos):
+    rutas, _, takt, _ = planta_elegida
+    fin = ventana.piezas * takt
+    pasos = dict.fromkeys(rutas, takt) | (intervalos or {})
+    if pasos.keys() != rutas.keys() or any(not math.isfinite(t) or t <= 0 for t in pasos.values()):
+        raise ValueError("Se necesita un intervalo positivo en segundos por familia")
+    cantidades = {f: ventana.piezas if t == takt else math.ceil(fin / t) for f, t in pasos.items()}
+    if sum(cantidades.values()) > 50_000_000:
+        raise ValueError("Las admisiones superan el límite de eventos")
+    return pasos, cantidades
+
+
+def simular(fallo, ventana, planta_elegida, *, intervalos=None, a996=False):
     """Corrida del piloto con sus eventos y los de la avería, si la hay."""
     rutas, parque, takt, opciones = planta_elegida
     fin = ventana.piezas * takt
     if fin <= ventana.fin_s:
         raise ValueError("El turno debe ser interior a las llegadas")
+    pasos, cantidades = programa(ventana, planta_elegida, intervalos)
+    if fallo and (
+        a996
+        or fallo.recurso in disponibilidad.RECURSOS_MANUALES
+        or not 0 <= fallo.unidad < parque.get(fallo.recurso, 0)
+        or not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s
+    ):
+        raise ValueError("Avería incompatible con la máquina, la ventana o A996_base")
+    politica = motor.Politica(fallos=(fallo,) if fallo else ())
+    rng = None
+    if a996:
+        politica = disponibilidad._politica_disponibilidad(
+            parque, disponibilidad.escenario_disponibilidad("A996_base")
+        )
+        rng = next(piloto.flujos(piloto.SEMILLA, 1))
+    ciclos, fallos = piloto._flujos_crn(rutas, parque, rng)
     kw = piloto._opciones_motor(
         ventana=(0, fin),
         cortes_s=[ventana.inicio_s, ventana.fin_s],
         conservar_intervalos=False,
-        rng_ciclos=None,
-        rng_fallos=None,
+        rng_ciclos=rng[0] if rng else None,
+        rng_fallos=rng[1] if rng else None,
+        rng_ciclos_por_clave=ciclos,
+        rng_fallos_por_unidad=fallos,
         **opciones,
     )
     kw["registrar_eventos"] = True
     res = motor.simular(
         rutas,
         parque,
-        [motor.Llegadas(f, ventana.piezas, takt) for f in rutas],
-        politica=motor.Politica(fallos=(fallo,) if fallo else ()),
+        [motor.Llegadas(f, cantidades[f], pasos[f]) for f in rutas],
+        politica=politica,
         limite_eventos=50_000_000,
         **kw,
     )
@@ -313,17 +346,18 @@ def origen_calendario(ventana):
     }
 
 
-def calcular(fallo=None, ventana=TURNO, planta_elegida=None):
+def calcular(fallo=None, ventana=TURNO, planta_elegida=None, *, intervalos=None, a996=False):
     planta_elegida = planta_elegida or planta.entradas()
     rutas, parque, takt, opciones = planta_elegida
-    res = simular(fallo, ventana, planta_elegida)
+    pasos, cantidades = programa(ventana, planta_elegida, intervalos)
+    res = simular(fallo, ventana, planta_elegida, intervalos=pasos, a996=a996)
     estatico = modelo(rutas, parque, opciones)
     for m in res.eventos["misiones"]:
         familia, paso, i = m["tramo"]
         m["deposito_s"] = opciones["cadenas"][familia, paso][i].deposito_s
-    piezas, balance = piezas_turno(res, ventana)
+    piezas, balance = piezas_turno(res, ventana, cantidades)
     # ``recortar`` se queda solo con los eventos de la ventana y la jornada necesita los anteriores.
-    con_logistica = ventana.version == 2 and {"logistica": historia_logistica(res, ventana, takt)}
+    con_logistica = ventana.version == 2 and {"logistica": historia_logistica(res, ventana, pasos)}
     fin_medida = ventana.piezas * takt
     eventos = recortar(res, estatico, ventana, fin_medida)
     return {
@@ -342,8 +376,16 @@ def calcular(fallo=None, ventana=TURNO, planta_elegida=None):
         "config": {
             "inicio_s": ventana.inicio_s,
             "fin_s": ventana.fin_s,
-            "intervalo_s": takt,
-            "n": ventana.piezas,
+            "intervalos_s": pasos,
+            "nominal_s": takt,
+            "n": cantidades,
+            "escenario": "A996_base" if a996 else "Referencia reproducible",
+            "maquinas": sorted(set(parque) - disponibilidad.RECURSOS_MANUALES),
+            "semilla_crn": piloto.SEMILLA if a996 else None,
+            "replica": 0 if a996 else None,
+            "semilla_mantenimiento": opciones["cobertura_mantenimiento"].get(
+                "semilla_mant", piloto.SEMILLA + 91
+            ),
             "semilla_lab": piloto.SEMILLA + 77,
             "fallo": vars(fallo) if fallo else None,
             "origen": "planta.entradas",
@@ -422,17 +464,26 @@ def guardar(turno, destino, *, referencia=False):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument(
-        "--fallo", nargs=3, type=int, metavar=("UNIDAD_TAP01", "INICIO_S", "REPARACION_S")
-    )
+    cli.add_argument("--fallo", nargs=3, type=int, metavar=("UNIDAD", "INICIO_S", "REPARACION_S"))
     cli.add_argument("--jornada", action="store_true", help="un día productivo con su logística")
     cli.add_argument(
         "--referencia", action="store_true", help="preparar recursos iniciales del visor"
     )
+    cli.add_argument("--recurso", default="centro_tapa")
+    cli.add_argument("--a996", action="store_true")
+    cli.add_argument("--intervalos", nargs=3, type=float, metavar=("CIG", "CUL", "TAP"))
     args = cli.parse_args()
+    if args.referencia and (args.fallo or args.a996 or args.intervalos):
+        cli.error("La referencia inicial requiere los parámetros nominales")
+    intervalos = (
+        dict(zip(("CIG", "CUL", "TAP"), args.intervalos, strict=True)) if args.intervalos else None
+    )
     planta_elegida = planta.entradas()
     ventana = jornada(DIA_JORNADA, planta_elegida[2]) if args.jornada else TURNO
-    fallo = motor.FalloExplicito("centro_tapa", *args.fallo) if args.fallo else None
+    fallo = motor.FalloExplicito(args.recurso, *args.fallo) if args.fallo else None
     if fallo and not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s:
         cli.error("El fallo debe empezar dentro de la ventana")
-    guardar(calcular(fallo, ventana, planta_elegida), DESTINO, referencia=args.referencia)
+    print("Simulando", flush=True)
+    turno = calcular(fallo, ventana, planta_elegida, intervalos=intervalos, a996=args.a996)
+    print("Comprimiendo", flush=True)
+    guardar(turno, DESTINO, referencia=args.referencia)

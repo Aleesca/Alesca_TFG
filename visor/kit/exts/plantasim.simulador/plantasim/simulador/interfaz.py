@@ -1347,12 +1347,12 @@ class Interfaz:
         s.reproducir(False)
         if self.caso:
             self.caso.destroy()
-        centros = [p for p in s.turno["puestos"] if p["centro_tapa"] is not None]
+        centros = [p for p in s.turno["puestos"] if p["elegible"]]
         elegido = s.turno["puestos"][s.seleccion]
         self.caso = ui.Window(
             "Simular la jornada" if s.turno["jornada"] else "Simular el segundo turno",
-            width=420,
-            height=330,
+            width=530,
+            height=510,
             flags=ui.WINDOW_FLAGS_MODAL
             | ui.WINDOW_FLAGS_NO_RESIZE
             | ui.WINDOW_FLAGS_NO_SCROLLBAR
@@ -1379,11 +1379,18 @@ class Interfaz:
 
                     with campo("Escenario"):
                         tipo = ui.ComboBox(
-                            0, "Planta de referencia", "Avería en mecanizado de tapa"
+                            0, "Referencia reproducible", "Avería explícita", "A996_base"
                         ).model
+                    ui.Label("Laboratorio y mantenimiento conservan sus semillas.", height=22)
+                    campos = []
+                    for familia in ("CIG", "CUL", "TAP"):
+                        with campo(f"{familia} · segundos/pieza"):
+                            valor = ui.StringField().model
+                            valor.as_string = str(s.turno["nominal"])
+                            campos.append(valor)
                     averia = ui.VStack(height=0, spacing=10, enabled=False)
                     with averia:
-                        with campo("Centro"):
+                        with campo("Máquina"):
                             centro = ui.ComboBox(
                                 centros.index(elegido) if elegido in centros else 0,
                                 *(p["nombre"] for p in centros),
@@ -1425,21 +1432,42 @@ class Interfaz:
                 # La hora puede ser del día siguiente al que empieza la jornada.
                 hora = inicio + (h * 3600 + m * 60 + seg - inicio - origen) % DIA_S
                 dura = reparacion.as_int
-                if hora >= fin:
+                if not (0 <= h < 24 and 0 <= m < 60 and 0 <= seg < 60) or hora >= fin:
                     aviso.text = f"La hora debe estar entre {reloj(inicio + origen)} y {reloj(fin + origen - 1)}"
                     return
                 if not 1 <= dura <= REPARACION_MAX_S:
                     aviso.text = f"La reparación debe durar entre 1 y {REPARACION_MAX_S} segundos"
                     return
-                fallo = (centros[centro.get_item_value_model().as_int]["centro_tapa"], hora, dura)
-            boton.enabled = cancelar.enabled = False
-            aviso.text = "Calculando la jornada" if s.turno["jornada"] else "Calculando el turno"
+                puesto = centros[centro.get_item_value_model().as_int]
+                fallo = (puesto["recurso"], puesto["unidad"], int(hora), dura)
             try:
-                await s.simular(*fallo)
+                pasos = [float(v.as_string.replace(",", ".")) for v in campos]
+                if not all(0 < t < float("inf") for t in pasos):
+                    raise ValueError
+            except ValueError:
+                aviso.text = "Introduce segundos por pieza positivos en las tres familias."
+                return
+            boton.enabled = False
+            aviso.text = "Iniciando el motor"
+
+            def progreso(texto):
+                aviso.text = texto
+                if texto == "Abriendo":
+                    cancelar.enabled = False
+
+            tarea = asyncio.create_task(
+                s.simular(fallo, tipo.get_item_value_model().as_int == 2, pasos, progreso)
+            )
+            cancelar.set_clicked_fn(tarea.cancel)
+            try:
+                await tarea
                 self.caso.visible = False
+            except asyncio.CancelledError:
+                aviso.text = "Simulación cancelada"
             except (ValueError, OSError) as error:
                 aviso.text = str(error)
             finally:
+                cancelar.set_clicked_fn(lambda: setattr(self.caso, "visible", False))
                 boton.enabled = cancelar.enabled = True
 
         boton.set_clicked_fn(lambda: self.lanzar(calcular()))
