@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <mdspan>
 #include <span>
 #include <tuple>
 #include <utility>
@@ -51,29 +52,34 @@ struct Visita {
 class Puertas {
     const Entrada& e;
     std::span<const Camion> camiones;
+    std::mdspan<const int64_t, std::dextents<size_t, 2>> consumidos;  // [familia, minuto].
     vector<int64_t> entregado;  // De cada familia antes de cada camión, y al acabar.
     vector<std::pair<double, size_t>> citas;
 
-    int64_t consumidos(size_t f, int64_t minuto) const {
-        return e.consumidos[static_cast<int64_t>(f) * e.minutos + minuto];
+    std::span<const int64_t> entregado_antes(size_t k) const {
+        return {entregado.data() + k * familias(), familias()};
     }
-    const int64_t* entregado_antes(size_t k) const { return &entregado[k * familias()]; }
-    size_t familias() const { return static_cast<size_t>(e.familias); }
+    size_t familias() const { return consumidos.extent(0); }
 
     // Bastidores liberados justo antes de liberar una descarga que acaba en ``fin``.
     int64_t liberados(size_t f, int64_t descargados, double fin) const {
         const auto minuto = static_cast<int64_t>(std::ceil(fin + e.liberacion));
-        return e.nivel[f] + descargados - consumidos(f, std::min(minuto, e.minutos) - 1);
+        return e.nivel[f] + descargados - consumidos[f, std::min(minuto, e.minutos) - 1];
     }
 
 public:
     explicit Puertas(const Entrada& entrada)
-        : e(entrada), camiones(entrada.camiones, static_cast<size_t>(entrada.n_camiones)) {
+        : e(entrada),
+          camiones(entrada.camiones, static_cast<size_t>(entrada.n_camiones)),
+          consumidos(entrada.consumidos, static_cast<size_t>(entrada.familias),
+                     static_cast<size_t>(entrada.minutos)) {
         entregado.assign((camiones.size() + 1) * familias(), 0);
+        const std::mdspan<int64_t, std::dextents<size_t, 2>> ent(entregado.data(),
+                                                                 camiones.size() + 1, familias());
         for (size_t k = 0; k < camiones.size(); ++k) {
             const auto antes = entregado.begin() + static_cast<int64_t>(k * familias());
             std::copy_n(antes, familias(), antes + e.familias);
-            entregado[(k + 1) * familias() + static_cast<size_t>(camiones[k].familia)] +=
+            ent[k + 1, static_cast<size_t>(camiones[k].familia)] +=
                 static_cast<int64_t>(camiones[k].cantidad);
             citas.emplace_back(camiones[k].cita, k);
         }
@@ -95,7 +101,8 @@ public:
         size_t j = static_cast<size_t>(
             std::ranges::lower_bound(camiones, cortes.front().desde, {}, &Camion::llegada) -
             camiones.begin());
-        vector<int64_t> descargado(entregado_antes(j), entregado_antes(j) + familias());
+        const auto antes_j = entregado_antes(j);
+        vector<int64_t> descargado(antes_j.begin(), antes_j.end());
         const auto puertas = static_cast<size_t>(e.puertas);
         vector<double> libres(puertas, 0.0);
         for (size_t p = 0; p < std::min(puertas, j); ++p) {
@@ -112,7 +119,7 @@ public:
             const int64_t minuto = std::min(static_cast<int64_t>(t), e.minutos - 1);
             const auto elegido = std::ranges::min_element(espera, {}, [&](size_t k) {
                 const auto f = static_cast<size_t>(camiones[k].familia);
-                return e.nivel[f] + descargado[f] - consumidos(f, minuto);
+                return e.nivel[f] + descargado[f] - consumidos[f, minuto];
             });
             const size_t k = *elegido;
             espera.erase(elegido);
@@ -171,7 +178,8 @@ public:
             }
         }
         if (primera == camiones.size()) return;
-        vector<int64_t> pedido(entregado_antes(primera), entregado_antes(primera) + familias());
+        const auto antes_primera = entregado_antes(primera);
+        vector<int64_t> pedido(antes_primera.begin(), antes_primera.end());
         for (size_t k = primera; k < camiones.size(); ++k) {
             if (anulada[k]) continue;
             const Camion& c = camiones[k];
@@ -183,7 +191,7 @@ public:
             if (!en_firme) {
                 const double aviso = c.cita - e.aviso;
                 const int64_t gastados =
-                    aviso >= 0 ? consumidos(f, static_cast<int64_t>(aviso)) : 0;
+                    aviso >= 0 ? consumidos[f, static_cast<int64_t>(aviso)] : 0;
                 cantidad = std::clamp<int64_t>(gastados - pedido[f], 0, e.carga_max);
             }
             const double fin = c.fin + (e.descarga_extra[cantidad] -
@@ -191,16 +199,16 @@ public:
             minimo[f] = std::min(minimo[f], liberados(f, pedido[f], fin));
             pedido[f] += cantidad;
             // Cuando lo pedido alcanza al plan sin corte, el resto del año ya no cambia.
-            if (k > ultima &&
-                std::ranges::equal(pedido, std::span(entregado_antes(k + 1), familias()))) {
+            if (k > ultima && std::ranges::equal(pedido, entregado_antes(k + 1))) {
                 return;
             }
         }
         // Sin más entregas antes de acabar el año: cuenta lo que queda al cerrar.
+        const auto total_entregado = entregado_antes(camiones.size());
         for (size_t f = 0; f < familias(); ++f) {
-            if (pedido[f] < entregado_antes(camiones.size())[f]) {
+            if (pedido[f] < total_entregado[f]) {
                 minimo[f] =
-                    std::min(minimo[f], e.nivel[f] + pedido[f] - consumidos(f, e.minutos - 1));
+                    std::min(minimo[f], e.nivel[f] + pedido[f] - consumidos[f, e.minutos - 1]);
             }
         }
     }

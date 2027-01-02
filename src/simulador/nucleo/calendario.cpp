@@ -1,5 +1,6 @@
 // Turnos, pausa de agosto, mantenimiento preventivo y revisión tras cada evento.
 #include <algorithm>
+#include <ranges>
 
 #include "motor.hpp"
 
@@ -120,12 +121,12 @@ void Motor::aplicar_bajas(double comienzo) {
     const size_t turno = static_cast<size_t>(cociente(reloj, turno_s));
     if (turno >= turnos.size()) return;  // Fuera de plazo solo se vacía con el último turno.
     const Turno& t = turnos[turno];
-    for (size_t g = 0; g < grupos.size(); ++g)
-        grupos[g].presentes = grupos[g].dotacion - t.bajas_grupo[g];
-    for (int i = 0; i < TECNICOS; ++i) {
+    for (auto&& [g, baja] : std::views::zip(grupos, t.bajas_grupo)) g.presentes = g.dotacion - baja;
+    for (auto&& [libres, bajas, baja_turno] :
+         std::views::zip(tecnicos_libres, bajas_tecnicos, t.bajas_tecnicos)) {
         // Un saldo negativo impide otra asignación hasta terminar la intervención.
-        tecnicos_libres[i] += bajas_tecnicos[i] - t.bajas_tecnicos[i];
-        bajas_tecnicos[i] = t.bajas_tecnicos[i];
+        libres += bajas - baja_turno;
+        bajas = baja_turno;
     }
     const int pausas = t.pausas_grupo.empty() ? 0 : std::ranges::max(t.pausas_grupo);
     for (int tramo = 0; pausas && tramo <= pausas; ++tramo)
@@ -137,8 +138,8 @@ void Motor::aplicar_bajas(double comienzo) {
 // En cada tramo falta una persona de los grupos que aún tienen pausas sin relevo.
 void Motor::escalonar_pausas(int turno, int tramo) {
     const Turno& t = turnos[turno];
-    for (size_t g = 0; g < grupos.size(); ++g)
-        grupos[g].presentes = grupos[g].dotacion - t.bajas_grupo[g] - (tramo < t.pausas_grupo[g]);
+    for (auto&& [g, baja, pausas] : std::views::zip(grupos, t.bajas_grupo, t.pausas_grupo))
+        g.presentes = g.dotacion - baja - (tramo < pausas);
     despertar_grupos();
 }
 

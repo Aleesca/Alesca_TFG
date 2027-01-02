@@ -1916,7 +1916,7 @@ def _leer_wip(e: _Lector, ruta) -> dict:
 _RAIZ = Path(__file__).resolve().parents[2]
 _NUCLEO = Path(__file__).resolve().parent / "nucleo"
 # Sin contracción de productos y sumas, los decimales no dependen del procesador.
-_OPCIONES_CPP = ("-std=c++20", "-O3", "-g0", "-shared", "-ffp-contract=off")
+_OPCIONES_CPP = ("-std=c++23", "-O3", "-g0", "-shared", "-ffp-contract=off")
 _CACHE_UMBRAL_DATOS = 50_000  # ~réplicas anuales; evita escribir caché en micropruebas.
 _PEDIR = ctypes.CFUNCTYPE(
     ctypes.c_bool, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int

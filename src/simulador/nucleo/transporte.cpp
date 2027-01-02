@@ -4,6 +4,7 @@
 // aproxima desde su último nodo. Las esperas de las colas se devengan de forma perezosa: lo que
 // altera a qué esperan activa ``por_clasificar`` y se revisa al acabar el evento.
 #include <algorithm>
+#include <ranges>
 #include <tuple>
 
 #include "motor.hpp"
@@ -122,11 +123,10 @@ void Motor::fijar_esperas() {
         const int recurso = colas[s.cola].recurso;  // La cadena final no alimenta ninguna máquina.
         if (s.falta == SIN_MEDIO && recurso >= 0) sin_medio_buf[recurso] = true;
     }
-    for (size_t i = 0; i < recursos.size(); ++i) {
-        Recurso& r = recursos[i];
-        if (r.esperando_medio == static_cast<bool>(sin_medio_buf[i])) continue;
+    for (auto&& [r, sin_medio] : std::views::zip(recursos, sin_medio_buf)) {
+        if (r.esperando_medio == static_cast<bool>(sin_medio)) continue;
         actualizar_inactividad(r, r.inact_libres);
-        r.esperando_medio = sin_medio_buf[i];
+        r.esperando_medio = sin_medio;
     }
 }
 
@@ -363,7 +363,7 @@ void Motor::despachar(int cola, int carga, int vehiculo) {
     ++f.en_mision;
     const double t_aprox = f.t_vacio[veh.nodo][q.nodo_origen_fis];
     if (ventana_inicio <= ahora && ahora < ventana_fin && t_aprox > 0.0)
-        ++f.conteo_vacio[static_cast<size_t>(veh.nodo) * n_nodos_fisicos + q.nodo_origen_fis];
+        ++f.conteos_vacio()[veh.nodo, q.nodo_origen_fis];
     ++q.viajes_totales;
     const bool hace_vacio = q.pila_vacios > 0 && (q.viajes_totales % q.pila_vacios == 0);
     const double t_dev = hace_vacio ? q.devolucion_vacio : 0.0;

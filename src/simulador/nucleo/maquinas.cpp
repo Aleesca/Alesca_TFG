@@ -1,5 +1,6 @@
 // Bucle de eventos, colas, lotes, preparaciones y bloqueos.
 #include <algorithm>
+#include <ranges>
 #include <stdexcept>
 
 #include "motor.hpp"
@@ -360,7 +361,7 @@ void Motor::arrancar(int recurso) {
         ocupar(u);
         if (!r.bloqueados.empty()) soltar_bloqueos(recurso);
     }
-    for (size_t k = 0; k < antes.size(); ++k) anotar_cola(r.registros[k], antes[k]);
+    for (const auto& [reg, a] : std::views::zip(r.registros, antes)) anotar_cola(reg, a);
 }
 
 // La primera unidad libre con trabajo toma el lote más antiguo de su amarre.

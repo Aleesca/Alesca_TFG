@@ -9,6 +9,7 @@
 #include <deque>
 #include <functional>
 #include <limits>
+#include <mdspan>
 #include <optional>
 #include <queue>
 #include <tuple>
@@ -175,11 +176,13 @@ class Muelles {
         if (playa_ocupada) total.playa += dt;
         total.op_trabajo += dt * static_cast<double>(op_muelle + op_aux);
         total.op_pausa += dt * static_cast<double>(op_en_pausa);
+        const std::mdspan<double, std::extents<size_t, std::dynamic_extent, 3>> tiempos_muelle(
+            por_muelle.data(), muelles.size());
         for (size_t m = 0; m < muelles.size(); ++m) {
             const bool averiado = muelles[m].estado == Muelle::AVERIADO;
-            if (muelles[m].estado == Muelle::OCUPADO) por_muelle[3 * m] += dt;
-            if (averiado) por_muelle[3 * m + 1] += dt;
-            if (averiado || muelles[m].pendiente) por_muelle[3 * m + 2] += dt;
+            if (muelles[m].estado == Muelle::OCUPADO) tiempos_muelle[m, 0] += dt;
+            if (averiado) tiempos_muelle[m, 1] += dt;
+            if (averiado || muelles[m].pendiente) tiempos_muelle[m, 2] += dt;
         }
         total.fisica_max = std::max(total.fisica_max, fisica);
         total.externa_max = std::max(total.externa_max, elegible - fisica);
