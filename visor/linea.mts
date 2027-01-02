@@ -42,6 +42,7 @@ export function recursosGantt(turno: Turno) {
   for (const lista of turno.porPuesto.values())
     for (const e of lista) if (e.persona != null) personas.add(e.persona);
   return [
+    ...(turno.resumen?.ventana.actividad ? [{nombre:"Cuello cambiante", actividad:true}] : []),
     ...[...personas].sort((a,b) => a-b).map((persona) => ({ nombre: "Persona " + persona, persona })),
     ...[...new Set(turno.ensayos.map((e) => e.equipo))].map((equipo) => ({ nombre: equipo ?? "Recogida de muestras", equipo })),
   ];
@@ -54,6 +55,12 @@ export function pistaRecurso(turno: Turno, indice: number) {
   const barra = (x: number, y: number, i: number | null) => ({
     t: Math.max(inicio_s,x), a: parte(x), b: parte(y), i, alto: 1, k: i == null ? "fases" : "manual",
   });
+  if ("actividad" in recurso)
+    return turno.resumen!.ventana.actividad!.cuellos.map((e) => {
+      const [r,u] = e.puestos[0];
+      const i = turno.modelo.unidades.findIndex(p => p.recurso === r && p.unidad === u);
+      return {...barra(e.inicio_s,e.fin_s,i), k: e.puestos.length > 1 ? "esperas_personal" : "bloqueos"};
+    });
   if ("equipo" in recurso)
     return turno.ensayos.filter((e) => e.equipo === recurso.equipo).map((e) => barra(e.inicio_s,e.fin_s,null));
   return turno.modelo.unidades.flatMap((u,i) => (turno.porPuesto.get(clave(u)) ?? [])

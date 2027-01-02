@@ -12,6 +12,10 @@ En las vistas aéreas con cubierta abierta, el selector de la barra de estado mu
 
 En **Simulación → Mapa B − A**, la ejecución abierta es B. Elige un paquete A con la misma geometría y los mismos cortes. La barra de estado permite alternar diferencias de uso en puntos porcentuales y diferencias de bloqueo o espera en minutos. Rojo indica un aumento y azul una disminución. Es la diferencia entre dos trazas individuales. Los intervalos de confianza pertenecen a la campaña.
 
+### Cuello cambiante
+
+La pista «Cuello cambiante» aplica el criterio retrospectivo de [Roser, Nakano y Tanaka](https://www.allaboutlean.com/wp-content/uploads/2014/05/2002_Roser_ISS-Detecting-Shifting-Bottlenecks_Preprint.pdf). Cada máquina paralela compite por separado. El trabajo, el reglaje y la intervención efectiva mantienen la actividad. El bloqueo, el tiempo libre y las esperas de personal o técnico la interrumpen. Se comparan las duraciones completas antes de recortar al turno. El naranja señala una sola unidad y el amarillo el solapamiento de líderes, incluidos empates. El salto abre la primera unidad en orden de recurso y número. Los periodos completos y todas las unidades del relevo quedan en `resumen_motor.ventana.actividad`. Es un diagnóstico retrospectivo, sin atribución de aumento de caudal.
+
 ## Campañas emparejadas
 
 Cada archivo JSON describe diferencias sobre `planta.entradas()` con la ley `A996_base`. Para comparar la planta actual con un polivalente adicional, usa `{}` en A y `{"tecnicos":{"poli":3}}` en B. La [lista de parámetros admitidos](../scripts/simulacion/escenarios_plantasim.py) restringe plazas, colas y retenciones a la capacidad instalada. Las alternativas con distinta dotación o composición técnica se evalúan numéricamente. La agenda de la escena mantiene un mecánico, un electricista y dos polivalentes.

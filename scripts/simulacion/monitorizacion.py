@@ -4,6 +4,7 @@ import math
 from collections import Counter
 from statistics import fmean
 
+from periodos_activos import diagnostico
 from programa_anual import RECURSOS_MANUALES
 from simulacion_estocastica.ventanas import _resumir_estaciones_ventana, percentil
 
@@ -108,6 +109,7 @@ def resumen(res, parque, balance, fin_medida):
             "intervalo_s": [a, b],
             "balance": balance,
             "familias": familias,
+            "actividad": diagnostico(res.eventos, a, b),
             "estaciones": {r: {k: v[k] for k in campos} for r, v in estaciones.items()},
             "puestos_s": [
                 {"recurso": r, "unidad": u, "tiempos": p} for (r, u), p in puestos.items()

@@ -14,6 +14,7 @@ interface Resumen {
       wip: { media: number; maximo: number; deriva: number };
       paso_s: { media: number; mediana: number; p90: number; p95: number; media_por_estado: Record<string,number> } | null;
     }>;
+    actividad?: { cuellos: { inicio_s: number; fin_s: number; puestos: [string,number][] }[] };
     puestos_s: (Puesto & { tiempos: Record<string,number> })[];
   };
 }
