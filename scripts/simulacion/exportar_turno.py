@@ -16,6 +16,7 @@ import almacen_datos as datos
 import calcular_ciclo_tapa as ciclo
 import contrastar_disponibilidad_estocastica as disponibilidad
 import distribucion_elegida
+import escenarios_plantasim as escenarios
 import jornada_logistica as logistica
 import piloto_integrado as piloto
 import recorridos_camion as recorridos
@@ -261,7 +262,9 @@ def programa(ventana, planta_elegida, intervalos):
     return pasos, cantidades
 
 
-def simular(fallo, ventana, planta_elegida, *, intervalos=None, a996=False):
+def caso_motor(
+    fallo, ventana, planta_elegida, *, intervalos=None, a996=False, cambios=None, replica=0
+):
     """Corrida del piloto con sus eventos y los de la avería, si la hay."""
     rutas, parque, takt, opciones = planta_elegida
     fin = ventana.piezas * takt
@@ -276,32 +279,22 @@ def simular(fallo, ventana, planta_elegida, *, intervalos=None, a996=False):
     ):
         raise ValueError("Avería incompatible con la máquina, la ventana o A996_base")
     politica = motor.Politica(fallos=(fallo,) if fallo else ())
-    rng = None
     if a996:
-        politica = disponibilidad._politica_disponibilidad(
-            parque, disponibilidad.escenario_disponibilidad("A996_base")
-        )
-        rng = next(piloto.flujos(piloto.SEMILLA, 1))
-    ciclos, fallos = piloto._flujos_crn(rutas, parque, rng)
+        politica = escenarios.politica_a996(parque, cambios or {})
     kw = piloto._opciones_motor(
         ventana=(0, fin),
         cortes_s=[ventana.inicio_s, ventana.fin_s],
         conservar_intervalos=False,
-        rng_ciclos=rng[0] if rng else None,
-        rng_fallos=rng[1] if rng else None,
-        rng_ciclos_por_clave=ciclos,
-        rng_fallos_por_unidad=fallos,
+        **(escenarios.flujos(rutas, parque, replica) if a996 else {}),
         **opciones,
     )
-    kw["registrar_eventos"] = True
-    res = motor.simular(
-        rutas,
-        parque,
-        [motor.Llegadas(f, cantidades[f], pasos[f]) for f in rutas],
-        politica=politica,
-        limite_eventos=50_000_000,
-        **kw,
-    )
+    kw.update(politica=politica, limite_eventos=50_000_000)
+    return rutas, parque, [motor.Llegadas(f, cantidades[f], pasos[f]) for f in rutas], kw
+
+
+def simular(fallo, ventana, planta_elegida, **parametros):
+    rutas, parque, llegadas, kw = caso_motor(fallo, ventana, planta_elegida, **parametros)
+    res = motor.simular(rutas, parque, llegadas, registrar_eventos=True, **kw)
     if fallo and not any(not i["parada"] for i in res.eventos["incidentes"]):
         raise ValueError("El centro ya estaba parado. Elige otro instante para la avería.")
     return res
@@ -346,11 +339,32 @@ def origen_calendario(ventana):
     }
 
 
-def calcular(fallo=None, ventana=TURNO, planta_elegida=None, *, intervalos=None, a996=False):
+def calcular(
+    fallo=None,
+    ventana=TURNO,
+    planta_elegida=None,
+    *,
+    intervalos=None,
+    a996=False,
+    cambios=None,
+    replica=0,
+):
+    if cambios is not None:
+        planta_elegida = escenarios.preparar(cambios)
+        intervalos = cambios.get("intervalos_s")
+        a996 = True
     planta_elegida = planta_elegida or planta.entradas()
     rutas, parque, takt, opciones = planta_elegida
     pasos, cantidades = programa(ventana, planta_elegida, intervalos)
-    res = simular(fallo, ventana, planta_elegida, intervalos=pasos, a996=a996)
+    res = simular(
+        fallo,
+        ventana,
+        planta_elegida,
+        intervalos=pasos,
+        a996=a996,
+        cambios=cambios,
+        replica=replica,
+    )
     estatico = modelo(rutas, parque, opciones)
     for m in res.eventos["misiones"]:
         familia, paso, i = m["tramo"]
@@ -382,7 +396,10 @@ def calcular(fallo=None, ventana=TURNO, planta_elegida=None, *, intervalos=None,
             "escenario": "A996_base" if a996 else "Referencia reproducible",
             "maquinas": sorted(set(parque) - disponibilidad.RECURSOS_MANUALES),
             "semilla_crn": piloto.SEMILLA if a996 else None,
-            "replica": 0 if a996 else None,
+            "replica": replica if a996 else None,
+            "cambios": cambios or {},
+            "tecnicos": opciones["cobertura_mantenimiento"]["especialidades"],
+            "puestos_fijos": opciones["puestos_fijos"],
             "semilla_mantenimiento": opciones["cobertura_mantenimiento"].get(
                 "semilla_mant", piloto.SEMILLA + 91
             ),
@@ -472,7 +489,12 @@ if __name__ == "__main__":
     cli.add_argument("--recurso", default="centro_tapa")
     cli.add_argument("--a996", action="store_true")
     cli.add_argument("--intervalos", nargs=3, type=float, metavar=("CIG", "CUL", "TAP"))
+    cli.add_argument("--escenario", type=Path)
+    cli.add_argument("--replica", type=int, default=0)
     args = cli.parse_args()
+    if args.escenario and (args.fallo or args.intervalos or args.referencia):
+        cli.error("El escenario ya especifica las condiciones de la réplica")
+    cambios = json.loads(args.escenario.read_text(encoding="utf-8-sig")) if args.escenario else None
     if args.referencia and (args.fallo or args.a996 or args.intervalos):
         cli.error("La referencia inicial requiere los parámetros nominales")
     intervalos = (
@@ -484,6 +506,14 @@ if __name__ == "__main__":
     if fallo and not ventana.inicio_s <= fallo.inicio_s < ventana.fin_s:
         cli.error("El fallo debe empezar dentro de la ventana")
     print("Simulando", flush=True)
-    turno = calcular(fallo, ventana, planta_elegida, intervalos=intervalos, a996=args.a996)
+    turno = calcular(
+        fallo,
+        ventana,
+        planta_elegida,
+        intervalos=intervalos,
+        a996=args.a996,
+        cambios=cambios,
+        replica=args.replica,
+    )
     print("Comprimiendo", flush=True)
     guardar(turno, DESTINO, referencia=args.referencia)

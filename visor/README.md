@@ -10,6 +10,17 @@ En **Resultados**, pasa el ratón sobre una familia, grupo o puesto para ver los
 
 En las vistas aéreas con cubierta abierta, el selector de la barra de estado muestra el porcentaje de trabajo sobre la ventana o los minutos de bloqueo o espera por puesto. La escala de color va de cero al 100 % para utilización y de cero al máximo observado para minutos.
 
+## Campañas emparejadas
+
+Cada archivo JSON describe diferencias sobre `planta.entradas()` con la ley `A996_base`. Para comparar la planta actual con un polivalente adicional, usa `{}` en A y `{"tecnicos":{"poli":3}}` en B. La [lista de parámetros admitidos](../scripts/simulacion/escenarios_plantasim.py) restringe plazas, colas y retenciones a la capacidad instalada. Las alternativas con distinta dotación o composición técnica se evalúan numéricamente. La agenda de la escena mantiene un mecánico, un electricista y dos polivalentes.
+
+```powershell
+./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/campana_plantasim.py A.json B.json --replicas 12
+./scripts/uv.ps1 run --locked --group geometria python scripts/simulacion/exportar_turno.py --escenario A.json --replica 0
+```
+
+El primer comando mide el segundo turno. Repetirlo con las mismas entradas y revisión recupera los pares completos de `build/plantasim/campanas`. El segundo regenera una réplica con traza. La réplica empieza en cero. Los intervalos t del 95 % se calculan sobre B menos A. Varían los flujos de ciclos y averías por réplica, emparejados por familia y recurso o por unidad. Los intervalos son condicionales a las semillas fijas de laboratorio y mantenimiento. Una misma semilla no garantiza que dos trayectorias consuman cada sorteo en el mismo instante.
+
 ## Manejo
 
 - **Tema.** PlantaSim arranca en **Tema oscuro**. En la pestaña **Presentación** puedes elegir **Claro** u **Oscuro** para la sesión. El cambio conserva la cámara, el puesto, el instante del turno y la disposición de los paneles.
